@@ -94,6 +94,80 @@ class ModelEditorTest {
   }
 
   @Test
+  void aSpecificEarlierTransactionIsUndoneOnlyWhenItsRecordsAreUnchanged() {
+    var editor = new ModelEditor(orders, Ids.seeded(3), 10);
+    var agent = editor.execute(new Rename(ORDER, "AgentOrder"));
+    var user = editor.execute(new Rename(CUSTOMER, "Client"));
+    var before = editor.state();
+
+    // Stale revision and unknown transactions change nothing.
+    assertThrows(
+        StaleRevisionException.class,
+        () -> editor.undoTransaction(agent.transaction().id(), "Undo agent", 0L));
+    assertEquals(
+        "UNDO_UNAVAILABLE",
+        assertThrows(
+                CommandException.class,
+                () -> editor.undoTransaction(UUID.randomUUID(), "Undo agent", null))
+            .code());
+    assertSame(before, editor.state());
+
+    // The earlier agent transaction is reverted alone; the user's later rename stays.
+    var reversal = editor.undoTransaction(agent.transaction().id(), "Undo agent", null);
+    assertEquals("Undo agent", reversal.transaction().label());
+    assertEquals(before.revision() + 1, editor.state().revision());
+    assertEquals(
+        "Order", ElementProperties.get(editor.state().snapshot().element(ORDER).get(), "name"));
+    assertEquals(
+        "Client", ElementProperties.get(editor.state().snapshot().element(CUSTOMER).get(), "name"));
+    assertEquals(
+        List.of(user.transaction().id(), reversal.transaction().id()),
+        editor.history().stream().map(Transaction::id).toList());
+    // The reversal is itself undoable, re-applying the agent's change.
+    editor.undo();
+    assertEquals(
+        "AgentOrder",
+        ElementProperties.get(editor.state().snapshot().element(ORDER).get(), "name"));
+
+    // A transaction whose records were edited later cannot be undone alone.
+    var second = editor.execute(new Rename(ORDER, "Second"));
+    editor.execute(new Rename(ORDER, "Third"));
+    var conflicted = editor.state();
+    var e =
+        assertThrows(
+            CommandException.class,
+            () -> editor.undoTransaction(second.transaction().id(), "Undo", null));
+    assertEquals("UNDO_CONFLICT", e.code());
+    assertEquals(List.of(ORDER), e.problems().getFirst().ids());
+    assertSame(conflicted, editor.state());
+
+    // The latest transaction is undone linearly and can be redone.
+    var latest = editor.nextUndo().orElseThrow().id();
+    editor.undoTransaction(latest, "ignored", conflicted.revision());
+    assertTrue(editor.canRedo());
+    assertEquals(
+        "Second", ElementProperties.get(editor.state().snapshot().element(ORDER).get(), "name"));
+  }
+
+  @Test
+  void undoingAnEarlierCreationIsRejectedWhenLaterEditsDependOnIt() {
+    var editor = new ModelEditor(orders, Ids.seeded(4), 10);
+    var type = UUID.fromString("10000000-0000-4000-8000-000000000002");
+    var created =
+        editor.execute(
+            new CreateElement(
+                type, ElementKind.PRIMITIVE_TYPE, TYPES, Map.of("name", "Money"), null));
+    editor.execute(new SetProperty(ORDER_TOTAL, "typeId", type));
+    var before = editor.state();
+    var e =
+        assertThrows(
+            CommandException.class,
+            () -> editor.undoTransaction(created.transaction().id(), "Undo", null));
+    assertEquals("DANGLING_REFERENCE", e.code());
+    assertSame(before, editor.state());
+  }
+
+  @Test
   void historyIsBounded() {
     var editor = new ModelEditor(orders, Ids.seeded(3), 3);
     for (int i = 0; i < 5; i++) editor.execute(new Rename(ORDER, "Name " + i));

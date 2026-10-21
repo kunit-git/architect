@@ -11,7 +11,7 @@ class ArchitectTest {
     var bytes = new ByteArrayOutputStream();
     var out = new PrintStream(bytes);
     assertEquals(0, Architect.run(new String[] {"--help"}, out, out));
-    assertTrue(bytes.toString().contains("--prototype"));
+    assertTrue(bytes.toString().contains("mcp --model <dir>"));
     assertTrue(bytes.toString().contains("open <dir>"));
     assertEquals(0, Architect.run(new String[] {"--version"}, out, out));
     for (var args :
@@ -20,11 +20,36 @@ class ArchitectTest {
           {"validate", "a", "b"},
           {"init", "a", "--title", "x"},
           {"mcp"},
-          {"mcp", "--prototype", "--mode", "read-write"},
+          {"mcp", "--prototype"},
+          {"mcp", "--mode", "read-write"},
+          {"mcp", "--model", "a", "--mode", "admin"},
+          {"mcp", "--model", "a", "--model", "b"},
+          {"mcp", "--model"},
           {"--help", "extra"},
           {"open"},
           {"open", "a", "b"}
         }) assertEquals(2, Architect.run(args, out, out));
+  }
+
+  @Test
+  void mcpExplainsUnreadableAndLockedModels(
+      @org.junit.jupiter.api.io.TempDir java.nio.file.Path temp) throws Exception {
+    var bytes = new ByteArrayOutputStream();
+    var err = new PrintStream(bytes, true, java.nio.charset.StandardCharsets.UTF_8);
+    var missing = temp.resolve("missing").toString();
+    assertEquals(1, Architect.run(new String[] {"mcp", "--model", missing}, err, err));
+    assertEquals(
+        1,
+        Architect.run(new String[] {"mcp", "--mode", "read-write", "--model", missing}, err, err));
+    var model = temp.resolve("model");
+    try (var open = dev.architect.commands.ModelSession.create(model, "Locked")) {
+      assertEquals(
+          1,
+          Architect.run(
+              new String[] {"mcp", "--model", model.toString(), "--mode", "read-write"}, err, err));
+      assertTrue(
+          bytes.toString(java.nio.charset.StandardCharsets.UTF_8).contains("attach over HTTP"));
+    }
   }
 
   @Test

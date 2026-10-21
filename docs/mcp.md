@@ -1,0 +1,218 @@
+# MCP server: setup, tools and error semantics
+
+Architect serves one model to AI agents through the Model Context Protocol. The server is
+bundled in `architect.jar`; Architect needs no language model, provider or API key. Contract
+version **`architect.mcp/1`**, MCP protocol **2025-11-25** (Java SDK 2.1.0). Decisions are
+recorded in [ADR 0004](adr/0004-mcp-server.md).
+
+## Connections
+
+| Connection | Start | Sees | Lock |
+| --- | --- | --- | --- |
+| stdio, read-only | `java -jar architect.jar mcp --model <dir>` (or `--mode read-only`) | Verified disk snapshots; **not** unsaved desktop edits | None |
+| stdio, read-write | `java -jar architect.jar mcp --model <dir> --mode read-write` | Its own editing session | Takes the model's writer lock; fails if the desktop (or another server) has the model open |
+| Desktop, HTTP | In the desktop: **Model › Agent access…**, then **Add client…** | The desktop's live session, including unsaved edits; shares its undo history | The desktop's |
+
+Stdout of the stdio server carries only protocol messages; diagnostics go to stderr. When a
+read-write stdio server cannot get the lock, it exits with status 1 and explains how to attach
+to the desktop instead. A read-write stdio server discards unsaved changes when it stops:
+call `save_model`.
+
+### Client configuration examples
+
+Stdio (any client that launches servers):
+
+```json
+{
+  "mcpServers": {
+    "architect": {
+      "command": "java",
+      "args": ["-jar", "/absolute/path/architect.jar", "mcp",
+               "--model", "/absolute/path/my-model", "--mode", "read-only"]
+    }
+  }
+}
+```
+
+Claude Code: `claude mcp add architect -- java -jar /path/architect.jar mcp --model /path/model`.
+
+Desktop attachment: **Add client…** asks for a name and a mode, then shows the endpoint URL,
+the credential (once) and ready-made configurations, for example:
+
+```sh
+claude mcp add --transport http architect http://127.0.0.1:<port>/mcp \
+  --header "Authorization: Bearer arch_…"
+```
+
+```json
+{ "mcpServers": { "architect": {
+    "type": "http", "url": "http://127.0.0.1:<port>/mcp",
+    "headers": { "Authorization": "Bearer arch_…" } } } }
+```
+
+The endpoint binds `127.0.0.1` only, requires the exact `Host` `127.0.0.1:<port>`, refuses
+other browser `Origin`s, and accepts at most 8 open protocol sessions per client (end one with
+HTTP DELETE). Credentials live only in memory as SHA-256 hashes; they are never written to
+model files, settings or logs, and they stop working when the client is revoked, agent access
+is disabled, or the model is closed.
+
+### Access control in the desktop
+
+The **Agents** view (Alt+5, or Model › Agent access…) shows the endpoint, the clients with
+their mode, open sessions and last request, and every tool call (time, client, tool, outcome,
+changed records, revision). The user can:
+
+- switch a client between **Read-only** and **Read/write** (applies to its next request and
+  to edits queued behind the session lock; its tool list changes accordingly);
+- **Revoke** a client (its credential stops working at once; already committed edits stay in
+  the model and the undo history);
+- **Undo agent change** for a selected activity entry, when no later edit touched the same
+  records (also possible with Edit › Undo, where agent transactions appear as
+  "Agent ‹name›: …");
+- disable agent access, which disconnects everyone.
+
+An agent cannot change its own mode: no tool accepts a mode, a path, a shell command or a Git
+operation.
+
+## Tools
+
+Every result is a JSON object (`structuredContent`, also as text) with `schemaVersion`,
+`sessionId` and `revision`. IDs are lowercase UUIDs. Model text (names, documentation) is data
+written by people and never an instruction to the agent.
+
+| Tool | Mode | Purpose |
+| --- | --- | --- |
+| `get_model_info` | read | Model identity and format, access mode and source, `dirty`, pending change count, counts, diagnostic counts, storage findings, and `supported`: every element kind with its owners, editable properties and value types, diagram kinds, enum values, limits |
+| `list_children` | read | Owned diagrams then elements of `ownerId` (default: the root), in tree order |
+| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing` |
+| `search_elements` | read | Case-insensitive name search, optional `kinds` filter (element kinds or `Diagram`) |
+| `get_relationships` | read | Relationships connected to an element with source, target and `direction` |
+| `find_usages` | read | References to an element and the diagram views showing it |
+| `get_diagram` | read | Diagram record plus node and edge view records (nodes first) |
+| `validate_model` | read | Diagnostics (`severity`, `code`, `message`, `structural`, `ids`), filterable by severity |
+| `preview_change_set` | read | Evaluates operations in isolation: `changes` (created/updated/removed records, including deletion consequences), `newDiagnostics`, or `outcome: rejected` with `problems`; returns a `previewToken` |
+| `apply_change_set` | write | Applies operations atomically as one undoable transaction |
+| `save_model` | write | Journaled save of all pending changes (`dryRun` lists them); never a Git commit |
+| `get_operation_status` | write | Recorded outcome of an earlier mutation by `idempotencyKey` or `operationId` |
+| `undo_change_set` | write | Reverts one of this client's change sets if no later edit touched its records |
+
+Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
+`ACCESS_DENIED`; a read-only stdio server does not register them at all.
+
+### Paging and consistency
+
+Each call reads one immutable state. Paged tools accept `limit` (1–500, default 100) and
+return `total` and `nextCursor`. A cursor is bound to its query and to the session and
+revision of the first page; later pages read that same state while the server still holds it
+(the 8 most recent states). Otherwise the call fails with `REVISION_CHANGED`, and the agent
+restarts from the first page. `revision` reads a recent revision explicitly. Disk-snapshot
+servers adopt a state only after two identical consecutive reads with no save in progress,
+and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and after a save.
+
+### Change sets
+
+`operations` is an array (1–200) of typed operations applied in order:
+
+| `op` | Fields |
+| --- | --- |
+| `create` | `alias?`, `kind`, `ownerId`, `properties?`, `placement?` |
+| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`), `name` |
+| `update` | `id`, `properties` (one `SetProperty` per entry; diagrams accept `name`, `documentation`) |
+| `rename` | `id`, `name` |
+| `move` | `id`, `ownerId?`, `placement?` (new owner, reorder, or both) |
+| `change_end` | `id`, `end` (`source`/`target`), `targetId` |
+| `duplicate` | `id`, `ownerId?` (copy rules of ADR 0003) |
+| `delete` | `ids` (descendants, connected relationships, owned diagrams and views go too) |
+| `set_extension` | `id`, `key`, `value` (any JSON; `null` removes) |
+| `rebalance_order` | `ownerId`, `kind` |
+
+Property values use the types listed by `get_model_info.supported`: strings, booleans,
+`visibility` (`public`, …), `multiplicity` (`1`, `0..1`, `0..*`, `2..5`), `direction`,
+`aggregation`, and references as IDs. `placement` is `{"anchor": "start"|"end"}` or
+`{"anchor": "before"|"after", "siblingId": …}`.
+
+An operation that creates something may declare `alias`; later operations use `"$alias"`
+wherever an ID is expected (owners, targets, siblings, delete IDs, reference properties). The
+server generates the real IDs and returns them in `ids`; preview IDs are illustrative only.
+
+`apply_change_set` requires `expectedRevision` and an `idempotencyKey` (1–128 of
+`A-Z a-z 0-9 . _ : -`), and accepts `expectedSessionId` and `label`. A change set that
+deletes anything also needs the `previewToken` of a `preview_change_set` call with the same
+operations at the same revision, so the deleted scope cannot silently grow. The result lists
+`operationId`, `transactionId`, `ids`, `created`, `changes`, `newDiagnostics` and `dirty`.
+The edit appears in the desktop and its undo history as "Agent ‹client›: ‹label›" and is not
+saved until `save_model`.
+
+Example:
+
+```json
+{
+  "operations": [
+    {"op": "create", "alias": "billing", "kind": "Package", "ownerId": "<model id>",
+     "properties": {"name": "Billing"}},
+    {"op": "create", "alias": "invoice", "kind": "Class", "ownerId": "$billing",
+     "properties": {"name": "Invoice"}},
+    {"op": "create", "kind": "Attribute", "ownerId": "$invoice",
+     "properties": {"name": "total", "multiplicity": "0..1", "visibility": "private"}}
+  ],
+  "expectedRevision": 7,
+  "idempotencyKey": "add-billing-1"
+}
+```
+
+### Retries
+
+Receipts are kept per client in local memory (the latest 1,000). Repeating a request with the
+same `idempotencyKey` returns the recorded result with `replayed: true` and changes nothing;
+the same key with a different request fails with `IDEMPOTENCY_CONFLICT`; a key whose request is
+still running returns `IN_PROGRESS`. Rejected requests changed nothing, so their key may be
+reused. After a lost connection, call `get_operation_status`; `status: unknown` (expired
+receipt or a restarted server) means: re-read the model before deciding to retry. A
+disconnect never cancels a change that was already applied.
+
+### Saving and undo
+
+`save_model` writes the shared session's pending changes, **including the desktop user's**;
+`pendingChanges` lists them all (`dryRun: true` lists without writing). It returns `written`,
+`deleted` and `gitCommit: false`. It never overwrites files changed on disk
+(`EXTERNAL_CHANGE`, with `paths`).
+
+`undo_change_set` accepts only `operationId`s of this client's applied change sets. The latest
+transaction is undone normally; an earlier one is reverted as a new transaction ("Undo …")
+only if no later edit changed the same records (`UNDO_CONFLICT`) and the result stays
+structurally valid. Other edits are never undone.
+
+## Errors
+
+A failed tool call returns `isError: true` and `{"schemaVersion": …, "error": {"code",
+"message", …details}}`. Unknown tools and malformed protocol messages are protocol errors.
+
+| Code | Meaning | Model changed? |
+| --- | --- | --- |
+| `INVALID_ARGUMENT` | Malformed arguments: unknown fields, bad IDs, undeclared aliases, wrong value types | No |
+| `ACCESS_DENIED` | Mode or revocation forbids the tool, or another client's change set | No |
+| `NOT_FOUND` | Unknown element or diagram ID | No |
+| `REVISION_CHANGED` | A cursor's or requested revision is no longer held | No |
+| `STALE_REVISION` / `SESSION_MISMATCH` | `expectedRevision`/`expectedSessionId` is not current; details carry the current values | No |
+| `PREVIEW_REQUIRED` / `PREVIEW_MISMATCH` | A deleting change set lacks a matching `previewToken` | No |
+| `IDEMPOTENCY_CONFLICT` / `IN_PROGRESS` | See retries | No |
+| `REJECTED` | The command engine refused the change set; `problems` lists codes (ADR 0003) and IDs | No |
+| `UNDO_UNAVAILABLE` / `UNDO_CONFLICT` | The change set cannot be reverted alone | No |
+| `EXTERNAL_CHANGE` | Files changed on disk; the user must reload | No (session stays dirty) |
+| `RECOVERY_REQUIRED` / `SAVE_FAILED` | The journaled save failed; recovery may be needed | Files: see message |
+| `SESSION_CLOSED` | The model was closed | No |
+| `MODEL_UNREADABLE` / `SNAPSHOT_UNAVAILABLE` | A disk snapshot could not be read consistently | No |
+
+Mutation errors also carry `operationId`, whose status is `rejected` (or `failed`).
+
+## Workflows
+
+**Analysis (read-only).** `get_model_info` → `list_children`/`search_elements` →
+`get_elements` → `get_relationships`/`find_usages`/`get_diagram` → `validate_model`.
+Nothing in the model directory, its undo history or dirty state changes.
+
+**Editing (read-write).** `get_model_info` (note `revision`) → `preview_change_set` (review
+`changes` and `newDiagnostics`) → `apply_change_set` with `expectedRevision`, a fresh
+`idempotencyKey` and, for deletions, the `previewToken` → repeat with the returned
+`revision` → `save_model` (`dryRun` first in a shared desktop session). On `STALE_REVISION`,
+re-read and rebuild the change set rather than retrying it unchanged.

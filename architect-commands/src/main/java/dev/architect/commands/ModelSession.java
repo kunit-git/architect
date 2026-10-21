@@ -169,6 +169,13 @@ public final class ModelSession implements AutoCloseable {
     return editor.redo();
   }
 
+  /** Reverts one specific transaction; see {@link ModelEditor#undoTransaction}. */
+  public synchronized CommitResult undoTransaction(
+      UUID transactionId, String label, Long expectedRevision) {
+    requireOpen();
+    return editor.undoTransaction(transactionId, label, expectedRevision);
+  }
+
   public boolean canUndo() {
     return editor.canUndo();
   }

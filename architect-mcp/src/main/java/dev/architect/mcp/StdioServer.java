@@ -1,0 +1,115 @@
+package dev.architect.mcp;
+
+import dev.architect.commands.ModelSession;
+import dev.architect.storage.ModelLockedException;
+import io.modelcontextprotocol.json.McpJsonDefaults;
+import io.modelcontextprotocol.server.McpSyncServer;
+import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
+import java.io.*;
+import java.nio.file.Path;
+
+/**
+ * {@code architect mcp --model <dir> --mode read-only|read-write}: one agent on stdin/stdout.
+ * Stdout carries only protocol messages; diagnostics go to stderr.
+ *
+ * <p>Read-only serves verified disk snapshots without taking the model lock (unsaved desktop edits
+ * are not visible). Read-write opens an editing session with the model's writer lock, exactly as
+ * the desktop does; if another process holds it, startup fails with guidance to attach to that
+ * process instead. Unsaved changes are discarded when the server stops.
+ */
+public final class StdioServer implements AutoCloseable {
+  /** Largest accepted protocol message. */
+  static final int MAX_MESSAGE = 1 << 20;
+
+  private final McpSyncServer server;
+  private final ModelSession session;
+  private final ModelTools tools;
+
+  private StdioServer(McpSyncServer server, ModelSession session, ModelTools tools) {
+    this.server = server;
+    this.session = session;
+    this.tools = tools;
+  }
+
+  /**
+   * @throws IOException if the model cannot be read, or (read-write) cannot be opened for editing;
+   *     the message explains what to do
+   */
+  public static StdioServer start(Path model, AccessMode mode, InputStream in, OutputStream out)
+      throws IOException {
+    ModelSession session = null;
+    ModelSource source;
+    if (mode == AccessMode.READ_WRITE) {
+      try {
+        session = ModelSession.open(model);
+      } catch (ModelLockedException e) {
+        throw new IOException(
+            "The model is open in another Architect process. To let an agent edit it there,"
+                + " enable agent access in that desktop window (Model › Agent access) and attach"
+                + " over HTTP; or close it, or use --mode read-only. ("
+                + e.getMessage()
+                + ")",
+            e);
+      }
+      source = ModelSource.live(session, "standalone-session");
+    } else {
+      source = ModelSource.diskSnapshot(model);
+      try {
+        source.state();
+      } catch (ToolError e) {
+        throw new IOException(e.getMessage(), e);
+      }
+    }
+    try {
+      var tools = new ModelTools(source, mode, new ActivityLog());
+      var client = new AgentClient("stdio", "stdio", mode);
+      var transport =
+          new StdioServerTransportProvider(McpJsonDefaults.getMapper(), in, out, MAX_MESSAGE);
+      return new StdioServer(ArchitectMcp.stdio(transport, tools, client), session, tools);
+    } catch (RuntimeException e) {
+      if (session != null) session.close();
+      throw e;
+    }
+  }
+
+  ModelTools tools() {
+    return tools;
+  }
+
+  /** Stops serving and, in read-write mode, releases the model lock without saving. */
+  @Override
+  public void close() throws IOException {
+    try {
+      server.close();
+    } finally {
+      if (session != null) session.close();
+    }
+  }
+
+  /** Runs on System.in/System.out until the process ends. */
+  public static void run(Path model, AccessMode mode, PrintStream err) throws IOException {
+    var server = start(model, mode, System.in, System.out);
+    err.println(
+        "Architect MCP server ("
+            + mode.id()
+            + ", protocol "
+            + ArchitectMcp.PROTOCOL
+            + ") serving "
+            + model.toAbsolutePath()
+            + (mode == AccessMode.READ_ONLY
+                ? "; disk snapshots, unsaved desktop edits are not visible"
+                : "; unsaved changes are lost unless save_model is called"));
+    Runtime.getRuntime()
+        .addShutdownHook(
+            new Thread(
+                () -> {
+                  try {
+                    if (server.session != null && server.session.isDirty())
+                      err.println("Architect MCP server stopped with unsaved changes (discarded)");
+                    server.close();
+                  } catch (IOException | RuntimeException e) {
+                    err.println("Closing the model failed: " + e.getMessage());
+                  }
+                }));
+  }
+}

@@ -1,7 +1,11 @@
 import dev.architect.cli.Architect;
 import dev.architect.commands.ModelSession;
-import dev.architect.commands.PrototypeSession;
-import dev.architect.mcp.LocalAttachment;
+import dev.architect.commands.Rename;
+import dev.architect.mcp.AccessMode;
+import dev.architect.mcp.ActivityLog;
+import dev.architect.mcp.LocalEndpoint;
+import dev.architect.mcp.ModelSource;
+import dev.architect.mcp.ModelTools;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
@@ -19,7 +23,7 @@ import javax.swing.*;
 
 /**
  * Run with: java -cp architect.jar scripts/PackagedSmoke.java [--ui screenshot.png]. Checks the
- * prototype MCP HTTP transport, then (with --ui) a keyboard-only editor workflow on a display.
+ * MCP HTTP endpoint on a live session, then (with --ui) a keyboard-only editor workflow on a display.
  */
 class PackagedSmoke {
   static void check(boolean condition, String message) {
@@ -35,9 +39,9 @@ class PackagedSmoke {
     return McpClient.sync(transport).requestTimeout(Duration.ofSeconds(10)).build();
   }
 
-  static String info(McpSyncClient client) {
-    var result = client.callTool(new McpSchema.CallToolRequest("get_model_info", Map.of()));
-    check(!Boolean.TRUE.equals(result.isError()), "Read-only query failed");
+  static String call(McpSyncClient client, String tool, Map<String, Object> args) {
+    var result = client.callTool(new McpSchema.CallToolRequest(tool, args));
+    check(!Boolean.TRUE.equals(result.isError()), tool + " failed: " + result);
     return ((McpSchema.TextContent) result.content().getFirst()).text();
   }
 
@@ -80,14 +84,32 @@ class PackagedSmoke {
 
   public static void main(String[] args) throws Exception {
     // Runs entirely against classes and service providers from the release JAR.
-    var session = new PrototypeSession();
-    try (var attachment = new LocalAttachment(session)) {
-      var client = client(attachment.endpoint(), attachment.credential());
+    var mcpModel = Files.createTempDirectory("architect-mcp-smoke").resolve("modèle");
+    try (var session = ModelSession.create(mcpModel, "Réservable");
+        var endpoint =
+            new LocalEndpoint(
+                new ModelTools(
+                    ModelSource.live(session, "desktop-session"),
+                    AccessMode.READ_WRITE,
+                    new ActivityLog()),
+                0,
+                java.time.Clock.systemUTC())) {
+      var issued = endpoint.addClient("Smoke", AccessMode.READ_ONLY);
+      var client = client(endpoint.url(), issued.credential());
       try {
         check(client.initialize().protocolVersion().equals("2025-11-25"), "Protocol negotiation failed");
-        check(info(client).contains("Réservable"), "Bundled Unicode fixture missing");
-        session.rename(session.snapshot().elements().get(1).id(), "Shared sample");
-        check(info(client).contains("Shared sample"), "HTTP does not see shared session");
+        check(call(client, "get_model_info", Map.of()).contains("Réservable"), "Unicode model name missing");
+        var root = session.state().snapshot().modelId();
+        session.execute(new Rename(root, "Shared session"));
+        check(
+            call(client, "get_elements", Map.of("ids", java.util.List.of(root.toString())))
+                .contains("Shared session"),
+            "HTTP does not see the shared session");
+        check(
+            Boolean.TRUE.equals(
+                client.callTool(new McpSchema.CallToolRequest("save_model", Map.of())).isError()),
+            "A read-only client could call save_model");
+        check(session.isDirty(), "The unsaved rename disappeared");
       } finally { client.closeGracefully(); }
     }
     if (args.length > 0 && args[0].equals("--ui")) {

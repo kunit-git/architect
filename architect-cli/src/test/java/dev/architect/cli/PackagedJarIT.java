@@ -110,29 +110,112 @@ class PackagedJarIT {
     }
   }
 
-  @Test
-  void packagedStdioNegotiatesListsCallsAndRejectsMutations() throws Exception {
-    var jar = artifact();
+  private io.modelcontextprotocol.client.McpSyncClient stdio(Path jar, Path model, String mode) {
     var params =
         ServerParameters.builder(javaExecutable())
-            .args("-Djava.awt.headless=true", "-jar", jar.toString(), "mcp", "--prototype")
+            .args(
+                "-Djava.awt.headless=true",
+                "-jar",
+                jar.toString(),
+                "mcp",
+                "--model",
+                model.toString(),
+                "--mode",
+                mode)
             .build();
     var transport =
         new StdioClientTransport(params, io.modelcontextprotocol.json.McpJsonDefaults.getMapper());
-    var client = McpClient.sync(transport).requestTimeout(Duration.ofSeconds(10)).build();
+    return McpClient.sync(transport).requestTimeout(Duration.ofSeconds(20)).build();
+  }
+
+  private static Map<?, ?> call(
+      io.modelcontextprotocol.client.McpSyncClient client, String tool, Map<String, Object> args) {
+    var result = client.callTool(new McpSchema.CallToolRequest(tool, args));
+    assertFalse(Boolean.TRUE.equals(result.isError()), result.toString());
+    return (Map<?, ?>) result.structuredContent();
+  }
+
+  @Test
+  void packagedStdioServesBothModesFromTheReleaseJar() throws Exception {
+    var jar = artifact();
+    var model = temp.resolve(windows() ? "agent model" : "agent modèle ✓");
+    var init =
+        new ProcessBuilder(javaExecutable(), "-jar", jar.toString(), "init", model.toString())
+            .redirectErrorStream(true)
+            .start();
+    assertTrue(init.waitFor(30, TimeUnit.SECONDS));
+    assertEquals(0, init.exitValue());
+    var before = Files.readString(model.resolve("architect-model.json"));
+
+    // Read-only: no mutation tools, forged calls rejected, nothing written.
+    var reader = stdio(jar, model, "read-only");
     try {
-      assertEquals("2025-11-25", client.initialize().protocolVersion());
-      assertEquals(
-          List.of("get_model_info"),
-          client.listTools().tools().stream().map(McpSchema.Tool::name).toList());
-      var result = client.callTool(new McpSchema.CallToolRequest("get_model_info", Map.of()));
-      assertTrue(
-          ((McpSchema.TextContent) result.content().getFirst()).text().contains("Réservable"));
+      assertEquals("2025-11-25", reader.initialize().protocolVersion());
+      var tools = reader.listTools().tools().stream().map(McpSchema.Tool::name).toList();
+      assertTrue(tools.contains("get_model_info") && tools.contains("preview_change_set"));
+      assertFalse(tools.contains("apply_change_set") || tools.contains("save_model"));
+      var info = call(reader, "get_model_info", Map.of());
+      assertEquals("read-only", ((Map<?, ?>) info.get("access")).get("mode"));
       assertThrows(
           Exception.class,
-          () -> client.callTool(new McpSchema.CallToolRequest("save_model", Map.of())));
+          () -> reader.callTool(new McpSchema.CallToolRequest("save_model", Map.of())));
     } finally {
-      client.closeGracefully();
+      reader.closeGracefully();
+    }
+
+    // Read-write: create, save, and the content is on disk after the server exits.
+    var writer = stdio(jar, model, "read-write");
+    try {
+      writer.initialize();
+      var info = call(writer, "get_model_info", Map.of());
+      var modelId = ((Map<?, ?>) info.get("model")).get("id");
+      var applied =
+          call(
+              writer,
+              "apply_change_set",
+              Map.of(
+                  "operations",
+                  List.of(
+                      Map.of(
+                          "op",
+                          "create",
+                          "alias",
+                          "p",
+                          "kind",
+                          "Package",
+                          "ownerId",
+                          modelId,
+                          "properties",
+                          Map.of("name", "Agentur")),
+                      Map.of(
+                          "op",
+                          "create",
+                          "kind",
+                          "Class",
+                          "ownerId",
+                          "$p",
+                          "properties",
+                          Map.of("name", "Zähler"))),
+                  "expectedRevision",
+                  info.get("revision"),
+                  "idempotencyKey",
+                  "packaged-1"));
+      assertEquals("applied", applied.get("outcome"));
+      assertEquals("saved", call(writer, "save_model", Map.of()).get("outcome"));
+    } finally {
+      writer.closeGracefully();
+    }
+    assertEquals(before, Files.readString(model.resolve("architect-model.json")));
+    var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+    while (true) {
+      try (var reopened = dev.architect.commands.ModelSession.open(model)) {
+        assertEquals(1, reopened.state().index().named("Zähler").size());
+        break;
+      } catch (dev.architect.storage.ModelLockedException e) {
+        // The server process releases the lock as it exits.
+        if (System.nanoTime() > deadline) throw e;
+        Thread.sleep(100);
+      }
     }
   }
 

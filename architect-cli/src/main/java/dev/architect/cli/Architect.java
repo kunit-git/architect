@@ -18,7 +18,10 @@ public final class Architect {
                                          errors or non-canonical files
         canonicalize <dir>               rewrite non-canonical files through a journaled save
         recover <dir>                    complete or undo an interrupted save
-        mcp --prototype                  read-only stdio sample; no disk model or editing tools
+        mcp --model <dir> [--mode read-only|read-write]
+                                         serve the model to one MCP agent over stdio (default
+                                         read-only: verified disk snapshots, no lock taken;
+                                         read-write: takes the model lock, edits need save_model)
         --help | --version
 
       Exit codes: 0 success, 1 diagnostics or operation failure, 2 usage error.
@@ -33,17 +36,15 @@ public final class Architect {
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
-      out.println("Architect 0.1.0-SNAPSHOT (Phase 3; native format 1; Java 25+)");
+      out.println(
+          "Architect 0.1.0-SNAPSHOT (Phase 3 + 2A; native format 1; MCP 2025-11-25; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
       out.println(HELP);
       return 0;
     }
-    if (Arrays.equals(args, new String[] {"mcp", "--prototype"})) {
-      dev.architect.mcp.PrototypeMcp.stdio();
-      return 0;
-    }
+    if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
     if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
     if (args.length == 2
         || (args.length == 4 && args[0].equals("init") && args[2].equals("--name")))
@@ -70,6 +71,48 @@ public final class Architect {
       return USAGE;
     }
     return gui(null, err);
+  }
+
+  /** {@code mcp --model <dir> [--mode m]} in either order; stdout is reserved for the protocol. */
+  private static int mcp(String[] args, PrintStream err) {
+    Path model = null;
+    var mode = dev.architect.mcp.AccessMode.READ_ONLY;
+    var modeGiven = false;
+    for (int i = 1; i < args.length; i += 2) {
+      if (i + 1 >= args.length) return mcpUsage(err);
+      switch (args[i]) {
+        case "--model" -> {
+          if (model != null) return mcpUsage(err);
+          model = Path.of(args[i + 1]);
+        }
+        case "--mode" -> {
+          if (modeGiven) return mcpUsage(err);
+          modeGiven = true;
+          try {
+            mode = dev.architect.mcp.AccessMode.parse(args[i + 1]);
+          } catch (IllegalArgumentException e) {
+            err.println(e.getMessage());
+            return USAGE;
+          }
+        }
+        default -> {
+          return mcpUsage(err);
+        }
+      }
+    }
+    if (model == null) return mcpUsage(err);
+    try {
+      dev.architect.mcp.StdioServer.run(model, mode, err);
+      return 0;
+    } catch (java.io.IOException e) {
+      err.println("Cannot serve " + model + ": " + e.getMessage());
+      return 1;
+    }
+  }
+
+  private static int mcpUsage(PrintStream err) {
+    err.println("Usage: java -jar architect.jar mcp --model <dir> [--mode read-only|read-write]");
+    return USAGE;
   }
 
   private static int gui(Path model, PrintStream err) {

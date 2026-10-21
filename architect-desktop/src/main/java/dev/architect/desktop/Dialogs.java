@@ -32,6 +32,12 @@ public interface Dialogs {
 
   void error(String title, String message);
 
+  /**
+   * Shows selectable text the user may copy (for example a credential shown once), with an
+   * explanation.
+   */
+  void showText(String title, String message, String text);
+
   /** What to do with unsaved changes before closing the model. */
   Unsaved unsaved(String modelName);
 

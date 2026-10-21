@@ -12,13 +12,13 @@ P0 IDs cover this prototype. MVP IDs define the proposed scope for subsequent ph
 | P0-03 | Sample identities, ownership, Unicode and immutable snapshots survive repeated reads | `SampleModelTest`; `PrototypeSessionTest` |
 | P0-04 | Tree/property rename updates the same sample, rejects blank names, preserves IDs, and increments revision only on changes | `PrototypeSessionTest` (the Phase 0 panel was replaced by the Phase 3 editor; see P3-04/P3-07) |
 | P0-05 | Java2D canvas paints and supports bounded 25–200% zoom | Retired with the Phase 0 canvas in Phase 3; diagram rendering returns in Phase 4 |
-| P0-06 | Stdio initializes, discovers and queries the sample from the single JAR; mutation calls are rejected | `PackagedJarIT.packagedStdioNegotiatesListsCallsAndRejectsMutations` |
-| P0-07 | Authenticated HTTP reads current desktop session, without modifying it; invalid arguments and forged mutations fail | `LocalAttachmentTest.protocolReadsLiveSessionWithoutMutationAndDeniesForgedTools`; packaged GUI smoke |
-| P0-08 | HTTP checks credential, Host and Origin before dispatch on GET, POST and DELETE | `LocalAttachmentTest.authenticationOriginAndHostAreCheckedBeforeProtocol` |
+| P0-06 | Stdio initializes, discovers and queries the sample from the single JAR; mutation calls are rejected | Superseded by the production server: P2A-01, `PackagedJarIT.packagedStdioServesBothModesFromTheReleaseJar` |
+| P0-07 | Authenticated HTTP reads current desktop session, without modifying it; invalid arguments and forged mutations fail | Superseded: P2A-07, P2A-08 (`LocalEndpointTest`); packaged smoke |
+| P0-08 | HTTP checks credential, Host and Origin before dispatch on GET, POST and DELETE | `LocalEndpointTest.authenticationOriginAndHostAreCheckedBeforeTheProtocol` |
 | P0-09 | Closing the HTTP prototype stops its listener and permits the JVM to exit | `PackagedJarIT.packagedHttpTerminatesAfterClose`; packaged GUI smoke |
 | P0-10 | Same release JAR launches on target OSes and without writing next to itself | CI packaged-artifact matrix; `scripts/verify-artifact.py` |
 | P0-11 | Clean rebuilds produce identical bytes | `scripts/reproducible-build.py`; reproducibility CI job |
-| P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | Desktop attachment retired in Phase 3 until Phase 2A provides the production server; keyboard workflow: P3-14 |
+| P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | Desktop attachment: P3-18 (`AgentPanelTest`); keyboard workflow: P3-14 |
 
 ## Phase 1 functions
 
@@ -93,6 +93,27 @@ Classes are under `architect-desktop/src/test/java` unless named otherwise. Test
 | P3-15 | Window bounds, split positions and recent models are stored in a per-user settings file outside model directories, atomically and without timestamps | `UserSettingsTest` |
 | P3-16 | `open <dir>` launches the editor with a model; without a display the GUI commands exit 2 with guidance | cli `ArchitectTest` |
 | P3-17 | Tree/property edit latency at 1k/10k elements | `DesktopBenchmark` (opt-in); [results](desktop-benchmark.md) |
+| P3-18 | Agent access controls: enable/disable the local endpoint for the open model, add clients with a mode and one-time credential plus connection instructions, change mode and revoke with immediate effect (selection kept), activity history, undo of an agent change from the desktop; attached agents see unsaved edits and their edits appear in the shared undo history; closing the model stops the endpoint | `AgentPanelTest` |
+
+## Phase 2A functions
+
+MCP server ([contract](mcp.md), [ADR 0004](adr/0004-mcp-server.md)). Classes are under
+`architect-mcp/src/test/java` unless named otherwise; every tool runs against real sessions,
+storage and files, never mocked responses.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| P2A-01 | `mcp --model <dir> [--mode read-only\|read-write]` serves stdio from the release JAR; read-only lists no write tools and rejects them; read-write creates, saves and releases the lock on exit; bad options exit 2; unreadable or locked models exit 1 with guidance to attach to the desktop | cli `PackagedJarIT.packagedStdioServesBothModesFromTheReleaseJar`, `ArchitectTest.helpVersionAndInvalidArgumentsHaveExplicitExitCodes`, `mcpExplainsUnreadableAndLockedModels` |
+| P2A-02 | Read-only analysis (info, children, elements, search, relationships, usages, diagram, validate, preview) changes no file, timestamp or lock; write tools are denied for read-only clients and on read-only servers; unexpected arguments such as paths are refused | `ModelToolsTest.readOnlyAnalysisChangesNothingAndMutationsAreDenied` |
+| P2A-03 | Disk snapshots are adopted only when consistent, follow saved changes, and exclude unsaved desktop edits | `ModelToolsTest.diskSnapshotsFollowSavedChangesButNotUnsavedOnes` |
+| P2A-04 | Paged results stay on their revision while the model changes; a cursor cannot be reused for another query; an expired revision reports `REVISION_CHANGED` | `ModelToolsTest.pagesStayConsistentWhileTheModelChangesUntilTheirStateExpires` |
+| P2A-05 | Change sets apply atomically as one labelled undo entry, resolve aliases to server IDs, require the current revision, and leave no partial edit when stale, malformed or rejected; retries with the same idempotency key return the recorded result without re-applying; the same key for another request is refused; rejected keys may be retried | `ModelToolsTest.changeSetsApplyAtomicallyWithAliasesRevisionsAndIdempotency` |
+| P2A-06 | Deleting change sets need the preview token of the same operations at the same revision; previews list the full deletion consequences | `ModelToolsTest.deletionsNeedAMatchingPreview` |
+| P2A-07 | Downgrade and revocation apply to the next call; discovery follows the grant | `ModelToolsTest.downgradeAndRevocationApplyToTheNextCall`; `LocalEndpointTest.clientsShareTheLiveSessionWithPerClientModes` |
+| P2A-08 | HTTP clients share the live session (unsaved edits visible; agent edits in the desktop undo history), with per-client modes; forged calls to hidden tools are rejected by the server; credential, Host and Origin are checked first; sessions per client are bounded; closing stops listening | `LocalEndpointTest` |
+| P2A-09 | Agents undo only their own change sets, only when no later edit touched the same records; other edits are kept | `ModelToolsTest.agentsUndoOnlyTheirOwnChangeSetsAndOnlyWhenSafe`; commands `ModelEditorTest.aSpecificEarlierTransactionIsUndoneOnlyWhenItsRecordsAreUnchanged`, `undoingAnEarlierCreationIsRejectedWhenLaterEditsDependOnIt` |
+| P2A-10 | Save lists and persists every pending change (desktop and agent), never commits, is idempotent by key, and refuses to overwrite external changes; agent edits produce the same files as equivalent desktop commands and reopen equal | `ModelToolsTest.savingPersistsEveryPendingChange…`, `saveConflictsAreReportedWithoutOverwritingDiskChanges` |
+| P2A-11 | The HTTP endpoint and a live read work from the release JAR | `scripts/PackagedSmoke.java` (`PackagedJarIT.packagedHttpTerminatesAfterClose`) |
 
 ## Proposed MVP support matrix
 

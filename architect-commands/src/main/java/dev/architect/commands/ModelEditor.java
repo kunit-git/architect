@@ -194,6 +194,64 @@ public final class ModelEditor {
     return Optional.of(replay(transaction, transaction.delta(), ModelChange.Kind.REDO));
   }
 
+  /**
+   * Reverts one specific transaction from the undo history, which need not be the latest. This is
+   * the constrained reversal agents use: it never reverts any other transaction. The latest entry
+   * is undone as by {@link #undo()}. An earlier entry is reverted only if none of its records
+   * changed since; the reversal is then a new transaction labelled {@code label} (so it can itself
+   * be undone), the original leaves the history and redo history is cleared.
+   *
+   * @param expectedRevision if not null, rejected with {@link StaleRevisionException} unless the
+   *     state is still at this revision
+   * @throws CommandException {@code UNDO_UNAVAILABLE} if the transaction is not in the undo history
+   *     (already undone, cleared by a reload or dropped by the history limit), {@code
+   *     UNDO_CONFLICT} if later edits changed its records, or a structural code if reverting it now
+   *     would break the model; nothing is changed
+   */
+  public synchronized CommitResult undoTransaction(
+      UUID transactionId, String label, Long expectedRevision) {
+    checkNotNotifying();
+    if (expectedRevision != null && expectedRevision != state.revision())
+      throw new StaleRevisionException(expectedRevision, state.revision());
+    var transaction =
+        undo.stream()
+            .filter(t -> t.id().equals(transactionId))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    Problems.reject(
+                        "UNDO_UNAVAILABLE",
+                        "Transaction "
+                            + transactionId
+                            + " is not in the undo history (already undone, cleared by a reload"
+                            + " or too old)"));
+    if (transaction == undo.peek()) return undo().orElseThrow();
+    var inverse = transaction.delta().inverse();
+    var conflicts = inverse.conflictsWith(state.snapshot());
+    if (!conflicts.isEmpty())
+      throw Problems.reject(
+          "UNDO_CONFLICT",
+          "Later edits changed records of '" + transaction.label() + "'; it cannot be undone alone",
+          conflicts.toArray(UUID[]::new));
+    var result =
+        new ModelState(
+            sessionId,
+            state.revision(),
+            inverse.applyTo(state.snapshot()),
+            state.index().apply(inverse));
+    rejectNewStructuralErrors(new Preview(state, result, inverse, List.of()));
+    var reversal = new Transaction(UUID.randomUUID(), label, inverse, state.revision() + 1);
+    undo.remove(transaction);
+    undo.push(reversal);
+    redo.clear();
+    commit(
+        new ModelState(sessionId, reversal.revision(), result.snapshot(), result.index()),
+        inverse,
+        ModelChange.Kind.EXECUTE,
+        label);
+    return new CommitResult(reversal, state, List.of());
+  }
+
   private CommitResult replay(Transaction transaction, ModelDelta delta, ModelChange.Kind kind) {
     // Linear history guarantees every record still has the delta's "before" value.
     var next =

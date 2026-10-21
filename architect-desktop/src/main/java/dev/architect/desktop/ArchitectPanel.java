@@ -24,6 +24,8 @@ public final class ArchitectPanel extends JPanel {
   private final PropertyPanel properties;
   private final ProblemsPanel problems;
   private final UsagesPanel usages;
+  private final AgentAccess agentAccess;
+  private final AgentPanel agents;
   private final JTabbedPane bottom = new JTabbedPane();
   private final JSplitPane mainSplit;
   private final JSplitPane rightSplit;
@@ -49,6 +51,8 @@ public final class ArchitectPanel extends JPanel {
     properties = new PropertyPanel(actions, this::navigate);
     problems = new ProblemsPanel(this::navigate);
     usages = new UsagesPanel(this::navigate);
+    agentAccess = new AgentAccess(workspace, 0);
+    agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
     actions.setSelector(this::navigate);
     actions.setCommitPendingEdits(
         () -> treePanel.commitPendingEdit() && properties.commitPendingEdits());
@@ -57,8 +61,10 @@ public final class ArchitectPanel extends JPanel {
 
     bottom.addTab("Problems", problems);
     bottom.addTab("Usages", usages);
+    bottom.addTab("Agents", agents);
     bottom.setMnemonicAt(0, KeyEvent.VK_P);
     bottom.setMnemonicAt(1, KeyEvent.VK_U);
+    bottom.setMnemonicAt(2, KeyEvent.VK_A);
     rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, properties, bottom);
     rightSplit.setResizeWeight(0.65);
     mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treePanel, rightSplit);
@@ -132,6 +138,14 @@ public final class ArchitectPanel extends JPanel {
 
   public UsagesPanel usages() {
     return usages;
+  }
+
+  public AgentPanel agents() {
+    return agents;
+  }
+
+  public AgentAccess agentAccess() {
+    return agentAccess;
   }
 
   /** A command by its menu name (for example "Save"), for tests and the smoke harness. */
@@ -370,6 +384,23 @@ public final class ArchitectPanel extends JPanel {
           bottom.setSelectedComponent(usages);
           usages.usageList().requestFocusInWindow();
         });
+    define(
+        "Agents",
+        KeyEvent.VK_G,
+        key(KeyEvent.VK_5, InputEvent.ALT_DOWN_MASK),
+        () -> {
+          bottom.setSelectedComponent(agents);
+          agents.clientsTable().requestFocusInWindow();
+        });
+    define(
+        "Agent access…",
+        KeyEvent.VK_A,
+        null,
+        () -> {
+          bottom.setSelectedComponent(agents);
+          if (!agentAccess.isEnabled()) agents.toggle();
+          agents.clientsTable().requestFocusInWindow();
+        });
     // Ctrl+Y also redoes, as on Windows.
     getInputMap(WHEN_IN_FOCUSED_WINDOW).put(key(KeyEvent.VK_Y, cmd), "Redo");
     getActionMap().put("Redo", registry.get("Redo"));
@@ -406,8 +437,13 @@ public final class ArchitectPanel extends JPanel {
     boolean one = selection.size() == 1;
     for (var name :
         List.of(
-            "Save", "Save a copy…", "Reload from disk", "Close model", "Validate", "Filter tree"))
-      registry.get(name).setEnabled(open);
+            "Save",
+            "Save a copy…",
+            "Reload from disk",
+            "Close model",
+            "Validate",
+            "Filter tree",
+            "Agent access…")) registry.get(name).setEnabled(open);
     registry.get("Undo").setEnabled(editable && session.canUndo());
     registry.get("Redo").setEnabled(editable && session.canRedo());
     registry
@@ -523,11 +559,14 @@ public final class ArchitectPanel extends JPanel {
     var model = new JMenu("Model");
     model.setMnemonic('M');
     model.add(registry.get("Validate"));
+    model.addSeparator();
+    model.add(registry.get("Agent access…"));
     bar.add(model);
 
     var view = new JMenu("View");
     view.setMnemonic('V');
-    for (var name : List.of("Filter tree", "Containment tree", "Properties", "Problems", "Usages"))
+    for (var name :
+        List.of("Filter tree", "Containment tree", "Properties", "Problems", "Usages", "Agents"))
       view.add(registry.get(name));
     bar.add(view);
     return bar;

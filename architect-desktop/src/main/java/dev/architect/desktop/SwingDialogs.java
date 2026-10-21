@@ -69,6 +69,31 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public void showText(String title, String message, String text) {
+    var area = new JTextArea(text, Math.min(16, (int) text.lines().count() + 1), 72);
+    area.setEditable(false);
+    area.setLineWrap(false);
+    area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, area.getFont().getSize()));
+    area.getAccessibleContext().setAccessibleName(title);
+    area.selectAll();
+    var options = new Object[] {"Copy to clipboard", "Close"};
+    var choice =
+        JOptionPane.showOptionDialog(
+            parent,
+            new Object[] {text(message), new JScrollPane(area)},
+            title,
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.INFORMATION_MESSAGE,
+            null,
+            options,
+            options[1]);
+    if (choice == 0)
+      Toolkit.getDefaultToolkit()
+          .getSystemClipboard()
+          .setContents(new java.awt.datatransfer.StringSelection(text), null);
+  }
+
+  @Override
   public Unsaved unsaved(String modelName) {
     Object[] options = {"Save", "Don't save", "Cancel"};
     int choice =

@@ -2,11 +2,12 @@
 
 A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1 (native
 storage format, persistence library and merge proof), Phase 2 (headless domain model,
-command engine and save/reload lifecycle) and Phase 3 (desktop shell, containment tree and
-property editors) are implemented. The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md);
+command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, read-only and
+read-write) and Phase 3 (desktop shell, containment tree, property editors and agent access
+controls) are implemented. The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md);
 evidence and remaining gates are in [docs/phase-0.md](docs/phase-0.md),
-[docs/phase-1.md](docs/phase-1.md), [docs/phase-2.md](docs/phase-2.md) and
-[docs/phase-3.md](docs/phase-3.md).
+[docs/phase-1.md](docs/phase-1.md), [docs/phase-2.md](docs/phase-2.md),
+[docs/phase-2a.md](docs/phase-2a.md) and [docs/phase-3.md](docs/phase-3.md).
 
 ## Build and run
 
@@ -76,35 +77,27 @@ files changed on disk, which `reload()` merges record by record with unsaved edi
 copy/delete semantics and recovery are in [ADR 0003](docs/adr/0003-domain-model-and-command-engine.md);
 an example is in [docs/phase-2.md](docs/phase-2.md).
 
-## MCP transport prototype
+## MCP server for AI agents
 
 ```sh
-java -jar architect-cli/target/architect.jar mcp --prototype
+java -jar architect-cli/target/architect.jar mcp --model my-model                    # read-only
+java -jar architect-cli/target/architect.jar mcp --model my-model --mode read-write
 ```
 
-This starts a read-only stdio server for the bundled sample. Only `get_model_info`
-is exposed. No filesystem path, access-mode switch, or model-editing tool is accepted.
-Stdout is reserved for MCP JSON-RPC messages. Example client launch configuration:
+The bundled MCP server (protocol 2025-11-25) lets an external agent inspect, search, validate
+and preview changes to one model, and in read-write mode apply change sets, undo its own
+change sets and save. Read-only serves verified disk snapshots without taking the model lock;
+read-write takes the lock like the desktop and refuses to start if the model is open there.
+Stdout is reserved for protocol messages.
 
-```json
-{
-  "mcpServers": {
-    "architect-prototype": {
-      "command": "java",
-      "args": ["-jar", "/absolute/path/architect.jar", "mcp", "--prototype"]
-    }
-  }
-}
-```
+To let agents work on the model open in the desktop (including unsaved edits, with their edits
+in the same undo history), use **Model › Agent access…**: it starts a loopback-only endpoint,
+issues a per-client credential with a read-only or read/write grant, shows connection
+instructions, and lists every agent call. Modes can be changed or revoked at any time.
 
-The Phase 0 desktop attachment (a Streamable HTTP endpoint serving the disposable sample)
-was removed from the window together with the sample in Phase 3. Its transport code
-(`LocalAttachment`: loopback only, random bearer credential, Host/Origin checks) remains
-tested headlessly; desktop MCP controls on the real model arrive with Phase 2A.
-
-Compatibility baseline: Java MCP SDK 2.1.0 / MCP 2025-11-25. SDK clients and a raw HTTP
-security harness are tested. A real external agent-client acceptance run is pending.
-Production `mcp --model … --mode …` commands belong to Phase 2A.
+Tools, change-set operations, error codes, client configuration and workflows:
+[docs/mcp.md](docs/mcp.md). Design: [ADR 0004](docs/adr/0004-mcp-server.md). Status:
+[Phase 2A](docs/phase-2a.md).
 
 ## Development and tests
 
@@ -119,7 +112,7 @@ python3 scripts/reproducible-build.py # two clean builds; compare release JAR by
 The smoke harness is development-only and needs JDK 25. Its GUI mode requires a real
 display, keyboard automation access (Accessibility on macOS), and screen-capture access
 for the optional screenshot. Linux CI uses Xvfb. It tests the exact release JAR: the
-prototype HTTP transport, then a keyboard-only editor workflow (create a package from the
+MCP HTTP endpoint on a live session, then a keyboard-only editor workflow (create a package from the
 context menu, F2 rename, save, exit) whose saved files it verifies.
 
 The desktop benchmark is opt-in and writes `architect-desktop/target/desktop-benchmark.md`

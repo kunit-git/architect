@@ -16,6 +16,15 @@
       <artifactId>architect-model</artifactId>
     </dependency>
     <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-storage</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>io.modelcontextprotocol.sdk</groupId>
       <artifactId>mcp</artifactId>
     </dependency>

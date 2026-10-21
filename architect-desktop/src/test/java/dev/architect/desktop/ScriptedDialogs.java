@@ -53,6 +53,14 @@ final class ScriptedDialogs implements Dialogs {
     errors.add(title + ": " + message);
   }
 
+  final List<String> shownTexts = new ArrayList<>();
+
+  @Override
+  public void showText(String title, String message, String text) {
+    asked.add("text shown: " + title);
+    shownTexts.add(text);
+  }
+
   @Override
   public Unsaved unsaved(String modelName) {
     return (Unsaved) next("unsaved: " + modelName);
