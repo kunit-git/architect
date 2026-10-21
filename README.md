@@ -1,9 +1,11 @@
 # Architect
 
-A portable Java UML modeling application. Phase 0 (technical prototype) and Phase 1 (native
-storage format, persistence library and merge proof) are implemented. The roadmap is in
+A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1 (native
+storage format, persistence library and merge proof) and Phase 2 (headless domain model,
+command engine and save/reload lifecycle) are implemented. The roadmap is in
 [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
-[docs/phase-0.md](docs/phase-0.md) and [docs/phase-1.md](docs/phase-1.md).
+[docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md) and
+[docs/phase-2.md](docs/phase-2.md).
 
 ## Build and run
 
@@ -47,10 +49,21 @@ java -jar architect.jar recover my-model              # finish or undo an interr
 Exit codes: `0` success, `1` diagnostics or operation failure, `2` usage error. These
 commands never load the desktop toolkit and never commit to Git. Use `check` and
 `validate` in CI after merges: a clean Git merge can still produce, for example, a
-containment cycle. Model editing commands arrive in Phase 2; until then models are
-edited through the Java API (`ModelStore`) or by hand followed by `check`.
+containment cycle. Models are edited through the headless Java API (`ModelSession` in
+`architect-commands`, see below) until the desktop editor arrives in Phase 3.
 A sample model is in
 [architect-storage/src/test/resources/golden/orders](architect-storage/src/test/resources/golden/orders).
+
+## Editing API (headless)
+
+`ModelSession` opens a model directory with its writer lock and edits it through typed
+commands (`CreateElement`, `Rename`, `SetProperty`, `Move`, `ChangeEnd`, `Duplicate`,
+`Delete`, …). Each `execute` call is one atomic, undoable transaction; a transaction that
+fails or would add a structural error changes nothing. `save()` writes only changed records
+through the journaled storage transaction and never commits to Git; it refuses to overwrite
+files changed on disk, which `reload()` merges record by record with unsaved edits. Rules,
+copy/delete semantics and recovery are in [ADR 0003](docs/adr/0003-domain-model-and-command-engine.md);
+an example is in [docs/phase-2.md](docs/phase-2.md).
 
 ## MCP transport prototype
 
@@ -106,6 +119,14 @@ The storage benchmark is opt-in and writes `architect-git/target/storage-benchma
 
 ```sh
 ./mvnw -pl architect-git -am test -Djacoco.skip=true -Dtest=StorageBenchmark \
+  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
+```
+
+The edit benchmark is opt-in too and writes `architect-commands/target/edit-benchmark.md`
+([last results](docs/edit-benchmark.md)):
+
+```sh
+./mvnw -pl architect-commands -am test -Djacoco.skip=true -Dtest=EditBenchmark \
   -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
 ```
 

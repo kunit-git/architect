@@ -1,7 +1,9 @@
 # Performance measurement contract
 
 These are targets. Phase 1 storage measurements are in
-[storage-benchmark.md](storage-benchmark.md) (one reference machine, warm cache). The Phase 0 shell uses six fixture elements
+[storage-benchmark.md](storage-benchmark.md) (one reference machine, warm cache); Phase 2
+in-memory edit measurements are in [edit-benchmark.md](edit-benchmark.md) (cloud container,
+JDK 21, not yet the reference machine). The Phase 0 shell uses six fixture elements
 and two drawn classes, so it cannot validate large-model performance.
 
 | Scenario | Initial target | Measurement stage |

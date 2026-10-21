@@ -216,6 +216,13 @@ Any reading error makes the model read-only; readable records stay available for
 diagnosis. Validation errors do not block opening, because a merge result must be
 editable in order to be repaired.
 
+Validation codes are also classified for editing (see
+[ADR 0003](adr/0003-domain-model-and-command-engine.md)): `GENERALIZATION_CYCLE`,
+`DUPLICATE_PARAMETER_NAME`, `DUPLICATE_ORDER_KEY` and `DUPLICATE_NAME` are *semantic* and
+never block an edit; all other validation codes are *structural*, and an edit that would
+introduce a new structural finding is rejected. The classification does not change
+severities or the CLI exit codes.
+
 ## 7. Saving, locking and recovery
 
 - Opening a model for editing takes an exclusive lock on `.architect-local/lock`. A

@@ -1,5 +1,7 @@
 package dev.architect.model;
 
+import java.util.*;
+
 /**
  * Owner-local fractional ordering key over {@code 0-9A-Za-z}, compared by ASCII value. Keys never
  * end in {@code 0}, so another key always fits between two distinct keys.
@@ -20,6 +22,36 @@ public record OrderKey(String value) implements Comparable<OrderKey> {
     if (b != null && a.compareTo(b) >= 0)
       throw new IllegalArgumentException("Keys are not in ascending order: " + a + ", " + b);
     return new OrderKey(midpoint(a, b));
+  }
+
+  /**
+   * {@code count} strictly ascending, evenly spaced keys of minimal equal width (before stripping
+   * trailing zeros), used to rebalance a sibling group explicitly.
+   */
+  public static List<OrderKey> sequence(int count) {
+    if (count < 0) throw new IllegalArgumentException("Negative key count");
+    int width = 1;
+    long range = DIGITS.length();
+    while (range <= count) {
+      width++;
+      range = Math.multiplyExact(range, DIGITS.length());
+    }
+    var keys = new ArrayList<OrderKey>(count);
+    for (int i = 0; i < count; i++) {
+      long value =
+          java.math.BigInteger.valueOf(i + 1L)
+              .multiply(java.math.BigInteger.valueOf(range))
+              .divide(java.math.BigInteger.valueOf(count + 1L))
+              .longValueExact();
+      var digits = new char[width];
+      for (int d = width - 1; d >= 0; d--) {
+        digits[d] = DIGITS.charAt((int) (value % DIGITS.length()));
+        value /= DIGITS.length();
+      }
+      var text = new String(digits).replaceAll("0+$", "");
+      keys.add(new OrderKey(text));
+    }
+    return List.copyOf(keys);
   }
 
   private static String midpoint(String a, String b) {

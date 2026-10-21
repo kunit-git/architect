@@ -90,7 +90,8 @@ public final class ModelSnapshot {
     return index.getOrDefault(ownerId, List.of());
   }
 
-  private static final Comparator<Element> TREE_ORDER =
+  /** Tree order: ordered members by key then ID, others by label then ID. */
+  public static final Comparator<Element> TREE_ORDER =
       Comparator.<Element>comparingInt(e -> e instanceof Element.Ordered ? 0 : 1)
           .thenComparing(
               e -> e instanceof Element.Ordered o ? o.order().value() : e.label(),

@@ -239,4 +239,27 @@ class ModelValidatorTest {
     assertTrue(first.getFirst().isError());
     assertFalse(first.getLast().isError());
   }
+
+  @Test
+  void structuralAndSemanticFindingsAreSeparated() {
+    var m = SampleModels.orders();
+    var cyclic =
+        m.edit()
+            .put(ElementEdits.moved(m.elements().get(SALES), ORDERING))
+            .put(new Generalization(UUID.randomUUID(), ORDER, PRIORITY_ORDER, "", NONE))
+            .put(ElementEdits.renamed(m.elements().get(LINE_ITEM), "Order"))
+            .build();
+    var structural = ModelValidator.validateStructure(cyclic);
+    var semantic = ModelValidator.validateSemantics(cyclic);
+    assertEquals(List.of("OWNERSHIP_CYCLE"), structural.stream().map(Diagnostic::code).toList());
+    assertEquals(
+        Set.of("GENERALIZATION_CYCLE", "DUPLICATE_NAME"),
+        new HashSet<>(semantic.stream().map(Diagnostic::code).toList()));
+    assertTrue(structural.stream().allMatch(ModelValidator::isStructural));
+    assertTrue(semantic.stream().noneMatch(ModelValidator::isStructural));
+    var all = new ArrayList<>(structural);
+    all.addAll(semantic);
+    all.sort(Diagnostic.ORDER);
+    assertEquals(all, ModelValidator.validate(cyclic));
+  }
 }

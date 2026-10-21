@@ -87,6 +87,46 @@ public final class ModelStore implements AutoCloseable {
     return diagnostics;
   }
 
+  /** True after a failed journaled save: close, recover and reopen before continuing. */
+  public synchronized boolean isRecoveryRequired() {
+    return recoveryRequired;
+  }
+
+  /**
+   * Model-relative paths whose bytes on disk differ from this store's baseline (the content last
+   * loaded, saved or adopted): modified, deleted and newly created record files, sorted. {@code
+   * disk} must be a fresh {@link ModelReader#load} of this store's root.
+   */
+  public synchronized SortedSet<String> changedOnDisk(LoadResult disk) {
+    checkOpen();
+    var changed = new TreeSet<String>();
+    disk.baseline()
+        .forEach(
+            (path, hash) -> {
+              if (!hash.equals(baseline.get(path))) changed.add(path);
+            });
+    for (var path : baseline.keySet()) if (!disk.baseline().containsKey(path)) changed.add(path);
+    // Unreadable files have no hash; report them so callers never assume the disk is unchanged.
+    for (var d : disk.diagnostics())
+      if (d.isError() && d.path() != null && !disk.baseline().containsKey(d.path()))
+        changed.add(d.path());
+    return changed;
+  }
+
+  /**
+   * Makes freshly read disk content the new baseline and saved snapshot, after an external change
+   * was reconciled. Later saves are checked against these bytes.
+   */
+  public synchronized void adopt(LoadResult disk) throws ModelNotWritableException {
+    checkOpen();
+    if (!disk.writable()) throw new ModelNotWritableException(disk.diagnostics());
+    checkSavable(disk.snapshot());
+    snapshot = disk.snapshot();
+    baseline.clear();
+    baseline.putAll(disk.baseline());
+    diagnostics = disk.diagnostics();
+  }
+
   public SaveResult save(ModelSnapshot next) throws IOException {
     return save(next, Journal.Hook.NONE);
   }

@@ -1,43 +1,37 @@
 package dev.architect.validation;
 
-import static dev.architect.model.ElementKind.*;
-
 import dev.architect.model.*;
 import java.util.*;
 
 /**
- * Structural and supported-UML checks over a snapshot. Errors make a model unusable as-is (for
- * example after a clean textual Git merge that created a containment cycle); warnings are modeling
- * issues that may remain while work is in progress.
+ * Structural and supported-UML checks over a snapshot.
+ *
+ * <p><b>Structural</b> findings ({@link #STRUCTURAL_CODES}) concern the integrity every tool relies
+ * on: identity, the containment tree, reference targets and view integrity. The command engine
+ * refuses any transaction that introduces one. A model can still contain them after a clean textual
+ * Git merge (for example a containment cycle); it opens so that it can be repaired.
+ *
+ * <p><b>Semantic</b> findings are modeling issues that may remain temporarily unresolved while
+ * editing: inheritance cycles, duplicate names and parameter names, and colliding order keys. They
+ * are reported but never block an edit. Severity is independent of the category: {@code architect
+ * validate} fails on any error.
  */
 public final class ModelValidator {
-  private static final Set<ElementKind> CONTAINERS = EnumSet.of(MODEL, PACKAGE);
-  private static final Set<ElementKind> TYPES =
-      EnumSet.of(CLASS, INTERFACE, COMPONENT, PRIMITIVE_TYPE);
-  private static final Set<ElementKind> STRUCTURED = EnumSet.of(CLASS, INTERFACE, COMPONENT);
-  private static final Map<ElementKind, Set<ElementKind>> OWNERS = new EnumMap<>(ElementKind.class);
-  private static final Set<ElementKind> DEPENDENCY_ENDS =
-      EnumSet.of(PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, COMPONENT, ATTRIBUTE, OPERATION, PORT);
-  private static final Set<ElementKind> NODE_ELEMENTS =
-      EnumSet.of(PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, COMPONENT, PORT);
-  private static final Set<ElementKind> DIAGRAM_OWNERS =
-      EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT);
-
-  static {
-    OWNERS.put(PACKAGE, CONTAINERS);
-    OWNERS.put(CLASS, EnumSet.of(MODEL, PACKAGE, COMPONENT));
-    OWNERS.put(INTERFACE, EnumSet.of(MODEL, PACKAGE, COMPONENT));
-    OWNERS.put(PRIMITIVE_TYPE, CONTAINERS);
-    OWNERS.put(COMPONENT, EnumSet.of(MODEL, PACKAGE, COMPONENT));
-    OWNERS.put(ATTRIBUTE, EnumSet.of(CLASS, INTERFACE));
-    OWNERS.put(OPERATION, EnumSet.of(CLASS, INTERFACE));
-    OWNERS.put(PARAMETER, EnumSet.of(OPERATION));
-    OWNERS.put(PORT, EnumSet.of(COMPONENT));
-    OWNERS.put(GENERALIZATION, STRUCTURED);
-    OWNERS.put(INTERFACE_REALIZATION, EnumSet.of(CLASS, COMPONENT));
-    OWNERS.put(DEPENDENCY, CONTAINERS);
-    OWNERS.put(ASSOCIATION, CONTAINERS);
-  }
+  /** Codes of structural findings; every other validation code is semantic. */
+  public static final Set<String> STRUCTURAL_CODES =
+      Set.of(
+          "DUPLICATE_ID",
+          "MISSING_ROOT",
+          "MULTIPLE_ROOTS",
+          "MISSING_OWNER",
+          "INVALID_OWNER_KIND",
+          "OWNERSHIP_CYCLE",
+          "DANGLING_REFERENCE",
+          "INVALID_REFERENCE_KIND",
+          "VIEW_OF_MISSING_ELEMENT",
+          "INVALID_VIEW_KIND",
+          "EDGE_ENDPOINT_MISSING",
+          "EDGE_ENDPOINT_MISMATCH");
 
   private final ModelSnapshot model;
   private final List<Diagnostic> out = new ArrayList<>();
@@ -48,22 +42,40 @@ public final class ModelValidator {
 
   /** All findings, deterministically sorted. */
   public static List<Diagnostic> validate(ModelSnapshot model) {
-    var validator = new ModelValidator(model);
-    validator.run();
-    return validator.out.stream().sorted(Diagnostic.ORDER).toList();
+    return run(model, true, true);
   }
 
-  private void run() {
-    checkUniqueIds();
-    checkRoot();
-    for (var element : model.elements().values()) {
-      checkOwner(element);
-      checkReferences(element);
+  /** Structural findings only: the integrity that every committed edit must preserve. */
+  public static List<Diagnostic> validateStructure(ModelSnapshot model) {
+    return run(model, true, false);
+  }
+
+  /** Semantic findings only: modeling issues that may remain while work is in progress. */
+  public static List<Diagnostic> validateSemantics(ModelSnapshot model) {
+    return run(model, false, true);
+  }
+
+  public static boolean isStructural(Diagnostic diagnostic) {
+    return STRUCTURAL_CODES.contains(diagnostic.code());
+  }
+
+  private static List<Diagnostic> run(ModelSnapshot model, boolean structural, boolean semantic) {
+    var validator = new ModelValidator(model);
+    if (structural) {
+      validator.checkUniqueIds();
+      validator.checkRoot();
+      for (var element : model.elements().values()) {
+        validator.checkOwner(element);
+        validator.checkReferences(element);
+      }
+      validator.checkOwnershipCycles();
+      validator.checkDiagrams();
     }
-    checkOwnershipCycles();
-    checkGeneralizationCycles();
-    checkSiblings();
-    checkDiagrams();
+    if (semantic) {
+      validator.checkGeneralizationCycles();
+      validator.checkSiblings();
+    }
+    return validator.out.stream().sorted(Diagnostic.ORDER).toList();
   }
 
   private String path(Element e) {
@@ -129,7 +141,7 @@ public final class ModelValidator {
               e.ownerId()));
       return;
     }
-    if (!OWNERS.get(e.kind()).contains(owner.kind()))
+    if (!UmlRules.canOwn(owner.kind(), e.kind()))
       out.add(
           Diagnostic.error(
               "INVALID_OWNER_KIND",
@@ -175,17 +187,8 @@ public final class ModelValidator {
   }
 
   private Set<ElementKind> allowedTargets(Element e, String field) {
-    return switch (e) {
-      case UmlPort p -> STRUCTURED;
-      case Association a -> STRUCTURED;
-      case Generalization g -> {
-        var owner = model.elements().get(g.ownerId());
-        yield owner == null ? EnumSet.allOf(ElementKind.class) : EnumSet.of(owner.kind());
-      }
-      case InterfaceRealization r -> EnumSet.of(INTERFACE);
-      case Dependency d -> DEPENDENCY_ENDS;
-      default -> TYPES;
-    };
+    var owner = e.ownerId() == null ? null : model.elements().get(e.ownerId());
+    return UmlRules.referenceTargets(e.kind(), field, owner == null ? null : owner.kind());
   }
 
   /** Every element must reach the root through owners; anything else is a cycle or orphan. */
@@ -351,7 +354,7 @@ public final class ModelValidator {
                 "Diagram '" + d.name() + "' is owned by missing element " + d.ownerId(),
                 d.id(),
                 d.ownerId()));
-      else if (!DIAGRAM_OWNERS.contains(owner.kind()))
+      else if (!UmlRules.DIAGRAM_OWNERS.contains(owner.kind()))
         out.add(
             Diagnostic.error(
                 "INVALID_OWNER_KIND",
@@ -371,7 +374,7 @@ public final class ModelValidator {
                 "Node view shows missing element " + n.elementId(),
                 n.id(),
                 n.elementId()));
-      else if (!NODE_ELEMENTS.contains(element.kind()))
+      else if (!UmlRules.NODE_ELEMENTS.contains(element.kind()))
         out.add(
             Diagnostic.error(
                 "INVALID_VIEW_KIND",
@@ -419,7 +422,7 @@ public final class ModelValidator {
         }
       }
       if (element != null && endpointsOk) {
-        var ends = relationshipEnds(element);
+        var ends = UmlRules.relationshipEnds(element);
         var actual = List.of(source.elementId(), target.elementId());
         boolean matches =
             ends.equals(actual)
@@ -434,15 +437,5 @@ public final class ModelValidator {
                   element.id()));
       }
     }
-  }
-
-  private static List<UUID> relationshipEnds(Element e) {
-    return switch (e) {
-      case Generalization g -> List.of(g.ownerId(), g.generalId());
-      case InterfaceRealization r -> List.of(r.ownerId(), r.contractId());
-      case Dependency d -> List.of(d.clientId(), d.supplierId());
-      case Association a -> List.of(a.ends().get(0).typeId(), a.ends().get(1).typeId());
-      default -> List.of();
-    };
   }
 }

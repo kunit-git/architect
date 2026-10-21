@@ -42,11 +42,40 @@ named module.
 | P1-13 | Real Git: independent additions, rename/edit, move/edit, package move, view moves, ordered insertions merge cleanly; same-property, adjacent-field, same-view and delete/edit cases conflict visibly; clean merges creating cycles or dangling references fail validation; rebase behaves the same | git `GitMergeScenariosTest` |
 | P1-14 | Storage benchmark at 1k/10k/100k elements | git `StorageBenchmark` (opt-in); [results](storage-benchmark.md) |
 
+## Phase 2 functions
+
+Design: [ADR 0003](adr/0003-domain-model-and-command-engine.md). Classes are under
+`src/test/java` of the named module.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| P2-01 | One rule table defines owners, reference targets, view kinds and name/text rules; every kind's editable properties are typed, readable and writable; identity, owner, order and extensions are not properties | model `ElementPropertiesTest`; validation `ModelValidatorTest` (unchanged behaviour) |
+| P2-02 | Every supported kind can be created with documented defaults; owners, required properties, value rules, reference targets, IDs and placement are checked with specific codes | commands `CommandsTest.everySupportedKindCanBeCreatedWithDefaults`, `creationChecksOwnersPropertiesReferencesAndIds` |
+| P2-03 | Rename and property edits change one record; diagrams can be renamed and documented; no-op edits produce no transaction | commands `CommandsTest.renameAndPropertyEditsChangeOneRecord` |
+| P2-04 | Moves check owner kinds and cycles and rewrite only the moved record; ordered members are placed and reordered; colliding keys require an explicit rebalance | commands `CommandsTest.movesCheckOwnerKindsAndCyclesAndTouchOnlyTheMovedRecord`, `orderedMembersArePlacedReorderedAndRebalancedExplicitly` |
+| P2-05 | Relationship ends are retargeted with kind checks; a generalization's or realization's source is its owner; edge views that no longer match are removed at the end of the transaction | commands `CommandsTest.relationshipEndsAreRetargetedAndStaleEdgeViewsRemoved` |
+| P2-06 | Duplication follows the documented copy rules: new IDs (including association ends and views), internal references remapped, external ones kept, unique copy names, owned diagrams copied; cyclic source subtrees are rejected | commands `CommandsTest.duplicating*` |
+| P2-07 | Deletion previews and removes descendants, connected relationships, owned diagrams and affected views, clears optional references, never deletes elements for a diagram or view deletion, and refuses the root | commands `CommandsTest.deletion*`, `deletingAPackage*` |
+| P2-08 | Extensions are set and removed individually; unknown extensions survive | commands `CommandsTest.extensionsAreSetAndRemovedWithoutTouchingOthers` |
+| P2-09 | Composite transactions are atomic: a rejected transaction leaves the same state object, no event, no undo entry | commands `ModelEditorTest.aTransactionAppliesAllCommandsOrNone`, `CommandsTest` (`rejection` helper) |
+| P2-10 | Undo/redo restore exact record values, are linear and bounded; command/inverse sequences restore equivalent states; deletions and duplication preserve reference integrity | commands `ModelEditorTest.undoAndRedo*`, `historyIsBounded`, `randomCommandSequencesAndTheirInversesRestoreEquivalentStates` (12 seeds × 60 random commands) |
+| P2-11 | Containment, name, incoming-reference, diagram-usage and association-end indexes are updated incrementally and always equal a full rebuild | commands `IndexAndDeltaTest`, `ModelEditorTest.randomCommandSequences…` |
+| P2-12 | Structural findings block only new errors; existing ones stay editable; semantic findings never block | validation `ModelValidatorTest.structuralAndSemanticFindingsAreSeparated`; commands `ModelEditorTest.newStructuralErrorsAreRejected…`, `CommandsTest.multipleBrokenRelationshipReferencesCanBeRepairedAtomically` |
+| P2-13 | Revisions, stale-revision rejection, previews without side effects, ordered change events; listeners cannot edit, save, reload or close the session from a callback, or roll back a change | commands `ModelEditorTest.staleRevisionsAreRejected`, `previewsComputeResultsWithoutChangingTheState`, `listenersCannotEdit…`; commands `ModelSessionTest.savingFromAListener…`, `reloadingOrClosingFromAListener…` |
+| P2-14 | Dirty state follows the saved state through undo/redo; saving writes only changed records, never commits, and keeps undo history; save/close/reopen keeps identities and canonical bytes | commands `ModelEditorTest.dirtyState…`, `ModelSessionTest.editsSaveAndReopen…`, `aRenameSavesExactlyOneFile…` |
+| P2-15 | One editing session per model; invalid session options leave no lock or created files; closed sessions refuse edits and saves | commands `ModelSessionTest.onlyOneSessionCanEditAModel`, `invalidSessionOptionsDoNotKeepTheModelLockedOrCreateFiles` |
+| P2-16 | Saves never overwrite external changes; external changes are detected by hash, merged record by record with unsaved edits, and conflicts or unreadable content change nothing; unsaved work can be saved as a copy | commands `ModelSessionTest.savingNeverOverwrites…`, `reloadMerges…`, `conflictingExternalChanges…`, `unreadableDiskContent…` |
+| P2-17 | A failed save blocks editing until recovery; recovery completes or rolls back the journal and keeps unsaved edits; a model with an interrupted save must be recovered before opening | commands `ModelSessionTest.aCrashAfterTheCommitPoint…`, `aCrashBeforeTheCommitPoint…`, `aModelWithAnInterruptedSave…` |
+| P2-18 | A file watcher reports verified external changes and not the session's own saves | commands `ModelSessionTest.theWatcherReports…` |
+| P2-19 | Edit latency at 1k/10k/100k elements | commands `EditBenchmark` (opt-in); [results](edit-benchmark.md) |
+
 ## Proposed MVP support matrix
 
-Nothing in this table claims complete UML conformance. Apart from the sample display,
-these are **planned**, not implemented. Concrete validity rules will be approved with
-the domain model in Phase 2; native format v1 schemas are drafted in [format-v1.md](format-v1.md).
+Nothing in this table claims complete UML conformance. The model, commands and structural
+rules for every construct in rows "Model / Package" through "Component / Port" are
+implemented headlessly (Phase 2, `UmlRules`); editors and notation arrive in the target
+phases. Connectors and component-specific validity rules (provided/required interfaces) are
+still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.md).
 
 | Construct | Proposed scope and constraints | Target phase |
 | --- | --- | --- |
@@ -67,7 +96,7 @@ the domain model in Phase 2; native format v1 schemas are drafted in [format-v1.
 
 | ID | Workflow and expected result | Evidence planned |
 | --- | --- | --- |
-| MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | Phase 2 command suite + Phase 3 UI |
+| MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (done headlessly); Phase 3 UI |
 | MVP-02 | Save/reopen nested Unicode model with unchanged IDs and identical canonical bytes | P1-03/P1-04 (done for storage) |
 | MVP-03 | Show Order on two diagrams; moving/removing a view does not duplicate/delete Order | Phase 4 semantic/presentation suite |
 | MVP-04 | Two contributors add independent elements on branches, merge, validate, reopen | P1-13 (storage level); UI in Phase 3 |
