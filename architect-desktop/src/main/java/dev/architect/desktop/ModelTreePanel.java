@@ -36,6 +36,7 @@ public final class ModelTreePanel extends JPanel {
   private final CardLayout cards = new CardLayout();
   private final JPanel center = new JPanel(cards);
   private Supplier<JPopupMenu> popup = JPopupMenu::new;
+  private Consumer<TreeRef> openHandler = ref -> {};
   private boolean renameAccepted;
 
   public ModelTreePanel(ModelActions actions, Consumer<String> status) {
@@ -58,8 +59,8 @@ public final class ModelTreePanel extends JPanel {
     tree.getAccessibleContext().setAccessibleName("Model containment");
     tree.getAccessibleContext()
         .setAccessibleDescription(
-            "Packages, elements and diagrams by owner. F2 renames, Delete deletes, Shift+F10 opens"
-                + " the context menu.");
+            "Packages, elements and diagrams by owner. Enter opens a diagram, F2 renames, Delete"
+                + " deletes, Shift+F10 opens the context menu.");
     ToolTipManager.sharedInstance().registerComponent(tree);
     // Drag gestures need a display; headless tests exercise moves through ModelActions.
     if (!GraphicsEnvironment.isHeadless()) tree.setDragEnabled(true);
@@ -161,6 +162,19 @@ public final class ModelTreePanel extends JPanel {
 
   public ModelTreeModel model() {
     return model;
+  }
+
+  /** Receives a diagram the user opens with Enter or a double-click. */
+  public void setOpenHandler(Consumer<TreeRef> handler) {
+    openHandler = Objects.requireNonNull(handler);
+  }
+
+  /** Opens the selected diagram, if exactly one diagram is selected. */
+  public boolean openSelected() {
+    var selected = selection();
+    if (selected.size() != 1 || !selected.getFirst().diagram()) return false;
+    openHandler.accept(selected.getFirst());
+    return true;
   }
 
   /** Supplies the context menu for the current selection. */
@@ -321,6 +335,14 @@ public final class ModelTreePanel extends JPanel {
             maybeShow(e);
           }
 
+          @Override
+          public void mouseClicked(MouseEvent e) {
+            if (e.getClickCount() != 2 || !SwingUtilities.isLeftMouseButton(e)) return;
+            var path = tree.getPathForLocation(e.getX(), e.getY());
+            if (path != null && ((TreeRef) path.getLastPathComponent()).diagram())
+              openHandler.accept((TreeRef) path.getLastPathComponent());
+          }
+
           private void maybeShow(MouseEvent e) {
             if (!e.isPopupTrigger()) return;
             var path = tree.getPathForLocation(e.getX(), e.getY());
@@ -338,6 +360,7 @@ public final class ModelTreePanel extends JPanel {
         };
     bind(tree, KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK, "architect-popup", keyboardPopup);
     bind(tree, KeyEvent.VK_CONTEXT_MENU, 0, "architect-popup", keyboardPopup);
+    bind(tree, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
   }
 
   static void bind(JComponent c, int key, int modifiers, String name, Runnable action) {

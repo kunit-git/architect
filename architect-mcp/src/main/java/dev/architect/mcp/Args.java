@@ -1,6 +1,8 @@
 package dev.architect.mcp;
 
+import dev.architect.model.Geometry;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 /**
@@ -80,6 +82,27 @@ final class Args {
     if (result < min || result > max)
       throw ToolError.invalid(where + ": '" + key + "' must be between " + min + " and " + max);
     return result;
+  }
+
+  /**
+   * A geometry decimal: any finite JSON number, rounded half-even to 0.01 as the format requires of
+   * producers, with magnitude at most 1,000,000.
+   */
+  BigDecimal decimal(String key, boolean required) {
+    var value = values.get(key);
+    if (value == null) {
+      if (required) throw ToolError.invalid(where + ": '" + key + "' is required");
+      return null;
+    }
+    try {
+      if (!(value instanceof Number n)) throw new NumberFormatException();
+      var rounded = new BigDecimal(n.toString()).setScale(2, RoundingMode.HALF_EVEN);
+      return Geometry.canonical(rounded);
+    } catch (NumberFormatException e) {
+      throw ToolError.invalid(where + ": '" + key + "' must be a number");
+    } catch (IllegalArgumentException e) {
+      throw ToolError.invalid(where + ": '" + key + "': " + e.getMessage());
+    }
   }
 
   Boolean bool(String key) {

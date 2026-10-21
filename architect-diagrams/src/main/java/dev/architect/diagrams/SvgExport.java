@@ -1,0 +1,221 @@
+package dev.architect.diagrams;
+
+import dev.architect.diagrams.EdgeNotation.Decoration;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+/**
+ * Writes a scene as a standalone SVG document. The export is derived output: it is not read back
+ * and never affects native persistence. The same scene always produces the same bytes (fixed number
+ * formatting, paint order and attribute order), so exports can be compared in reviews.
+ */
+public final class SvgExport {
+  /** Space around the drawing, in diagram units. */
+  public static final double MARGIN = 20;
+
+  private SvgExport() {}
+
+  public static String write(DiagramScene scene) {
+    var extent = scene.extent();
+    var area = extent == null ? new Rect(0, 0, 200, 100) : extent.grow(MARGIN);
+    var title = scene.diagram() == null ? "Diagram" : scene.diagram().name();
+    var svg = new StringBuilder();
+    svg.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\"")
+        .append(" width=\"")
+        .append(num(area.width()))
+        .append("\" height=\"")
+        .append(num(area.height()))
+        .append("\" viewBox=\"")
+        .append(num(area.x()))
+        .append(' ')
+        .append(num(area.y()))
+        .append(' ')
+        .append(num(area.width()))
+        .append(' ')
+        .append(num(area.height()))
+        .append("\" font-family=\"sans-serif\" font-size=\"12\">\n");
+    svg.append("  <title>").append(escape(title)).append("</title>\n");
+    svg.append("  <rect x=\"")
+        .append(num(area.x()))
+        .append("\" y=\"")
+        .append(num(area.y()))
+        .append("\" width=\"")
+        .append(num(area.width()))
+        .append("\" height=\"")
+        .append(num(area.height()))
+        .append("\" fill=\"")
+        .append(Colors.CANVAS)
+        .append("\"/>\n");
+    for (var node : scene.nodes()) node(svg, node);
+    for (var edge : scene.edges()) edge(svg, edge);
+    svg.append("</svg>\n");
+    return svg.toString();
+  }
+
+  private static void node(StringBuilder svg, DiagramScene.NodeShape node) {
+    var layout = node.layout();
+    var fill = Colors.fill(node);
+    var line = Colors.line(node.style());
+    var text = Colors.text(node.style());
+    var dashed = node.content().shape() == NodeContent.Shape.MISSING;
+    svg.append("  <g id=\"").append(node.id()).append("\">\n");
+    if (layout.isPackage()) rect(svg, layout.tab(), fill, line, false);
+    rect(svg, layout.body(), fill, line, dashed);
+    var b = node.bounds();
+    svg.append("    <clipPath id=\"clip-")
+        .append(node.id())
+        .append("\"><rect x=\"")
+        .append(num(b.x()))
+        .append("\" y=\"")
+        .append(num(b.y()))
+        .append("\" width=\"")
+        .append(num(b.width()))
+        .append("\" height=\"")
+        .append(num(b.height()))
+        .append("\"/></clipPath>\n");
+    for (var y : layout.separators())
+      svg.append("    <line x1=\"")
+          .append(num(b.x()))
+          .append("\" y1=\"")
+          .append(num(y))
+          .append("\" x2=\"")
+          .append(num(b.maxX()))
+          .append("\" y2=\"")
+          .append(num(y))
+          .append("\" stroke=\"")
+          .append(line)
+          .append("\"/>\n");
+    boolean port = node.content().shape() == NodeContent.Shape.PORT;
+    for (var t : layout.texts()) {
+      svg.append("    <text x=\"").append(num(t.x())).append("\" y=\"").append(num(t.baseline()));
+      svg.append("\" fill=\"").append(text).append('"');
+      if (t.anchor() == NodeLayout.Anchor.MIDDLE) svg.append(" text-anchor=\"middle\"");
+      if (t.bold()) svg.append(" font-weight=\"bold\"");
+      if (t.italic()) svg.append(" font-style=\"italic\"");
+      if (t.underline()) svg.append(" text-decoration=\"underline\"");
+      if (!port) svg.append(" clip-path=\"url(#clip-").append(node.id()).append(")\"");
+      svg.append('>').append(escape(t.text())).append("</text>\n");
+    }
+    svg.append("  </g>\n");
+  }
+
+  private static void rect(StringBuilder svg, Rect r, String fill, String line, boolean dashed) {
+    svg.append("    <rect x=\"")
+        .append(num(r.x()))
+        .append("\" y=\"")
+        .append(num(r.y()))
+        .append("\" width=\"")
+        .append(num(r.width()))
+        .append("\" height=\"")
+        .append(num(r.height()))
+        .append("\" fill=\"")
+        .append(fill)
+        .append("\" stroke=\"")
+        .append(line)
+        .append('"');
+    if (dashed) svg.append(" stroke-dasharray=\"6 4\"");
+    svg.append("/>\n");
+  }
+
+  private static void edge(StringBuilder svg, DiagramScene.EdgeShape edge) {
+    var path = edge.path();
+    var notation = edge.notation();
+    var line = Colors.line(edge.style());
+    var text = Colors.text(edge.style());
+    svg.append("  <g id=\"").append(edge.id()).append("\">\n");
+    svg.append("    <polyline points=\"").append(points(path)).append("\" fill=\"none\" stroke=\"");
+    svg.append(line).append('"');
+    if (notation.dashed()) svg.append(" stroke-dasharray=\"6 4\"");
+    svg.append("/>\n");
+    decoration(svg, notation.source(), path.get(0), path.get(1), line);
+    decoration(svg, notation.target(), path.getLast(), path.get(path.size() - 2), line);
+    if (!notation.label().isEmpty()) {
+      var mid = Routing.midpoint(path);
+      label(svg, List.of(notation.label()), mid.plus(0, -6), "middle", text);
+    }
+    endLabels(svg, notation.sourceLabels(), path.get(0), path.get(1), text);
+    endLabels(svg, notation.targetLabels(), path.getLast(), path.get(path.size() - 2), text);
+    svg.append("  </g>\n");
+  }
+
+  private static void endLabels(
+      StringBuilder svg, List<String> labels, Pt end, Pt next, String color) {
+    for (var label : Routing.endLabels(labels, end, next))
+      label(svg, List.of(label.text()), label.baseline(), "middle", color);
+  }
+
+  private static void label(
+      StringBuilder svg, List<String> lines, Pt at, String anchor, String color) {
+    double y = at.y() - (lines.size() - 1) * Notation.LINE_HEIGHT;
+    for (var line : lines) {
+      svg.append("    <text x=\"")
+          .append(num(at.x()))
+          .append("\" y=\"")
+          .append(num(y))
+          .append("\" fill=\"")
+          .append(color)
+          .append("\" text-anchor=\"")
+          .append(anchor)
+          .append("\">")
+          .append(escape(line))
+          .append("</text>\n");
+      y += Notation.LINE_HEIGHT;
+    }
+  }
+
+  private static void decoration(
+      StringBuilder svg, Decoration decoration, Pt tip, Pt from, String line) {
+    var outline = Routing.decoration(decoration, tip, from);
+    if (outline.isEmpty()) return;
+    if (decoration == Decoration.OPEN_ARROW) {
+      svg.append("    <polyline points=\"")
+          .append(points(outline))
+          .append("\" fill=\"none\" stroke=\"")
+          .append(line)
+          .append("\"/>\n");
+      return;
+    }
+    var fill = decoration == Decoration.FILLED_DIAMOND ? line : Colors.CANVAS;
+    svg.append("    <polygon points=\"")
+        .append(points(outline))
+        .append("\" fill=\"")
+        .append(fill)
+        .append("\" stroke=\"")
+        .append(line)
+        .append("\"/>\n");
+  }
+
+  private static String points(List<Pt> points) {
+    var out = new StringJoiner(" ");
+    for (var p : points) out.add(num(p.x()) + "," + num(p.y()));
+    return out.toString();
+  }
+
+  /** Two decimals, half-even, without trailing zeros or negative zero. */
+  static String num(double value) {
+    var d = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_EVEN).stripTrailingZeros();
+    if (d.signum() == 0) return "0";
+    return d.scale() < 0 ? d.setScale(0).toPlainString() : d.toPlainString();
+  }
+
+  static String escape(String text) {
+    var out = new StringBuilder(text.length());
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      switch (c) {
+        case '<' -> out.append("&lt;");
+        case '>' -> out.append("&gt;");
+        case '&' -> out.append("&amp;");
+        case '"' -> out.append("&quot;");
+        default -> {
+          // Control characters are not allowed in XML 1.0.
+          if (c < 0x20 && c != '\t' && c != '\n') out.append('�');
+          else out.append(c);
+        }
+      }
+    }
+    return out.toString();
+  }
+}

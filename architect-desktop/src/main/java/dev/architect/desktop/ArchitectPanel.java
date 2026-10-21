@@ -1,6 +1,7 @@
 package dev.architect.desktop;
 
 import dev.architect.commands.*;
+import dev.architect.diagrams.*;
 import dev.architect.model.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -11,10 +12,13 @@ import javax.swing.*;
 import javax.swing.event.*;
 
 /**
- * The main window content: containment tree, property form, problems and usages views, a banner for
- * external changes and recovery, and a status bar. {@link #menuBar()} provides the menus; every
- * command has a keyboard accelerator or mnemonic. The panel holds no model state of its own: it
- * renders the {@link Workspace}'s current state and sends every edit through {@link ModelActions}.
+ * The main window content: containment tree, diagram tabs, property form, problems and usages
+ * views, a banner for external changes and recovery, and a status bar. Tree, diagrams and
+ * properties show one selection: selecting a shape selects its element in the tree and form, and
+ * selecting an element in the tree highlights its views in the active diagram. {@link #menuBar()}
+ * provides the menus; every command has a keyboard accelerator or mnemonic. The panel holds no
+ * model state of its own: it renders the {@link Workspace}'s current state and sends every edit
+ * through {@link ModelActions}.
  */
 public final class ArchitectPanel extends JPanel {
   private final ModelActions actions;
@@ -26,8 +30,11 @@ public final class ArchitectPanel extends JPanel {
   private final UsagesPanel usages;
   private final AgentAccess agentAccess;
   private final AgentPanel agents;
+  private final DiagramActions diagramActions;
+  private final DiagramTabs diagrams;
   private final JTabbedPane bottom = new JTabbedPane();
   private final JSplitPane mainSplit;
+  private final JSplitPane editorSplit;
   private final JSplitPane rightSplit;
   private final JLabel status = new JLabel("Open or create a model to begin");
   private final JLabel dirty = new JLabel(" ");
@@ -39,8 +46,10 @@ public final class ArchitectPanel extends JPanel {
   private final JMenu elementMenu = new JMenu("Element");
   private Consumer<String> titleListener = t -> {};
   private Runnable exitHandler = () -> {};
+  private final JCheckBoxMenuItem snapItem = new JCheckBoxMenuItem("Snap to grid", true);
   private UUID shownSession;
   private boolean refreshingTree;
+  private boolean syncingSelection;
 
   public ArchitectPanel(Workspace workspace, UserSettings settings, Dialogs dialogs) {
     super(new BorderLayout());
@@ -53,11 +62,15 @@ public final class ArchitectPanel extends JPanel {
     usages = new UsagesPanel(this::navigate);
     agentAccess = new AgentAccess(workspace, 0);
     agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
+    diagramActions = new DiagramActions(actions, this::setStatus);
+    diagrams = new DiagramTabs(diagramActions, this::attach);
     actions.setSelector(this::navigate);
     actions.setCommitPendingEdits(
         () -> treePanel.commitPendingEdit() && properties.commitPendingEdits());
     properties.setUsagesListener(this::showUsages);
     treePanel.setPopupMenu(this::contextMenu);
+    treePanel.setOpenHandler(ref -> openDiagram(ref.id()));
+    diagrams.tabbedPane().addChangeListener(e -> diagramTabChanged());
 
     bottom.addTab("Problems", problems);
     bottom.addTab("Usages", usages);
@@ -67,8 +80,10 @@ public final class ArchitectPanel extends JPanel {
     bottom.setMnemonicAt(2, KeyEvent.VK_A);
     rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, properties, bottom);
     rightSplit.setResizeWeight(0.65);
-    mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treePanel, rightSplit);
-    mainSplit.setResizeWeight(0.35);
+    editorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, diagrams, rightSplit);
+    editorSplit.setResizeWeight(0.7);
+    mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treePanel, editorSplit);
+    mainSplit.setResizeWeight(0.2);
 
     banner.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
     banner.setBackground(new Color(0xFEF3C7));
@@ -113,9 +128,12 @@ public final class ArchitectPanel extends JPanel {
    */
   public void restoreLayout() {
     var main = settings.integer("divider.main");
+    var editor = settings.integer("divider.editor");
     var right = settings.integer("divider.right");
     if (main.isPresent()) mainSplit.setDividerLocation(main.getAsInt());
-    else mainSplit.setDividerLocation(0.32);
+    else mainSplit.setDividerLocation(0.22);
+    if (editor.isPresent()) editorSplit.setDividerLocation(editor.getAsInt());
+    else editorSplit.setDividerLocation(0.68);
     if (right.isPresent()) rightSplit.setDividerLocation(right.getAsInt());
     else rightSplit.setDividerLocation(0.62);
   }
@@ -148,6 +166,14 @@ public final class ArchitectPanel extends JPanel {
     return agentAccess;
   }
 
+  DiagramTabs diagrams() {
+    return diagrams;
+  }
+
+  DiagramActions diagramActions() {
+    return diagramActions;
+  }
+
   /** A command by its menu name (for example "Save"), for tests and the smoke harness. */
   public Action action(String name) {
     return Objects.requireNonNull(registry.get(name), name);
@@ -176,6 +202,7 @@ public final class ArchitectPanel extends JPanel {
   public boolean prepareExit() {
     if (!actions.closeModel()) return false;
     settings.setInteger("divider.main", mainSplit.getDividerLocation());
+    settings.setInteger("divider.editor", editorSplit.getDividerLocation());
     settings.setInteger("divider.right", rightSplit.getDividerLocation());
     return true;
   }
@@ -203,6 +230,8 @@ public final class ArchitectPanel extends JPanel {
     if (!Objects.equals(session, shownSession)) {
       shownSession = session;
       hideBanner();
+      diagrams.closeAll();
+      diagrams.update(state);
       treePanel.reset(state);
       usages.show(null, null);
       problems.show(state, state == null ? List.of() : state.diagnostics());
@@ -229,6 +258,7 @@ public final class ArchitectPanel extends JPanel {
       }
       problems.show(state, state.diagnostics());
       if (usages.subject() != null) usages.show(state, usages.subject());
+      diagrams.update(state);
     }
     if (change.kind() == ModelChange.Kind.RELOAD) hideBanner();
     var lead = treePanel.selection();
@@ -268,7 +298,285 @@ public final class ArchitectPanel extends JPanel {
     if (refreshingTree) return;
     var selection = treePanel.selection();
     properties.show(workspace.state(), selection.isEmpty() ? null : selection.getFirst());
+    if (!syncingSelection)
+      activeCanvas()
+          .ifPresent(
+              c ->
+                  c.showElements(
+                      selection.stream().filter(r -> !r.diagram()).map(TreeRef::id).toList()));
     refresh();
+  }
+
+  // Diagrams.
+
+  /** Opens a diagram in a tab (or selects its tab) and focuses its canvas. */
+  public DiagramEditor openDiagram(UUID diagramId) {
+    var editor = diagrams.open(diagramId);
+    editor.canvas().requestFocusInWindow();
+    setStatus("Opened diagram '" + editor.canvas().scene().diagram().name() + "'");
+    refresh();
+    return editor;
+  }
+
+  /** The canvas of the selected diagram tab. */
+  public Optional<DiagramCanvas> activeCanvas() {
+    return diagrams.active().map(DiagramEditor::canvas);
+  }
+
+  private void attach(DiagramEditor editor) {
+    editor
+        .canvas()
+        .addListener(
+            new DiagramCanvas.Listener() {
+              @Override
+              public void selectionChanged(DiagramCanvas canvas) {
+                canvasSelectionChanged(canvas);
+              }
+
+              @Override
+              public void activated(DiagramCanvas canvas, UUID elementId) {
+                treePanel.clearFilter();
+                treePanel.select(elementId);
+                focusProperties();
+              }
+
+              @Override
+              public void rename(DiagramCanvas canvas, UUID elementId) {
+                renameFromDiagram(elementId);
+              }
+
+              @Override
+              public void contextMenu(DiagramCanvas canvas, int x, int y) {
+                diagramMenu(canvas).show(canvas, x, y);
+              }
+            });
+  }
+
+  private void diagramTabChanged() {
+    activeCanvas()
+        .ifPresent(
+            canvas -> {
+              if (canvas.selection().isEmpty()) {
+                treePanel.clearFilter();
+                treePanel.select(canvas.diagramId());
+              } else canvasSelectionChanged(canvas);
+            });
+    refresh();
+  }
+
+  private void canvasSelectionChanged(DiagramCanvas canvas) {
+    var elements = canvas.selectedElements();
+    if (!elements.isEmpty()) {
+      syncingSelection = true;
+      try {
+        treePanel.clearFilter();
+        treePanel.select(elements.getFirst());
+      } finally {
+        syncingSelection = false;
+      }
+    }
+    refresh();
+  }
+
+  private void renameFromDiagram(UUID elementId) {
+    var state = workspace.state();
+    var current = state == null ? null : Labels.name(state, elementId);
+    if (current == null) return;
+    var name = actions.dialogs().askText("Rename", "New name:", current);
+    if (name != null && !name.equals(current)) actions.rename(elementId, name);
+  }
+
+  /** The context menu of a diagram canvas for its current selection. */
+  public JPopupMenu diagramMenu(DiagramCanvas canvas) {
+    var menu = new JPopupMenu();
+    var selection = canvas.selection();
+    boolean editable =
+        workspace.isOpen() && workspace.session().status() == ModelSession.Status.OPEN;
+    if (!editable) {
+      menu.add(disabled("No editable model"));
+      return menu;
+    }
+    if (selection.isEmpty()) {
+      menu.add(newOnDiagramMenu(canvas));
+      menu.addSeparator();
+    }
+    var single = selection.size() == 1 ? selection.getFirst() : null;
+    if (single != null && canvas.scene().node(single).isPresent()) {
+      var connect = connectMenu(canvas, single);
+      if (connect.getItemCount() > 0) menu.add(connect);
+    }
+    for (var name : List.of("Remove from diagram", "Delete from model…"))
+      menu.add(registry.get(name));
+    menu.addSeparator();
+    menu.add(alignMenu());
+    menu.add(styleMenu(canvas));
+    menu.add(registry.get("Straighten connector"));
+    menu.addSeparator();
+    menu.add(registry.get("Select all in diagram"));
+    if (single != null) {
+      var rename = new JMenuItem("Rename…");
+      rename.addActionListener(
+          e -> canvas.selectedElements().stream().findFirst().ifPresent(this::renameFromDiagram));
+      rename.setEnabled(
+          canvas.selectedElements().size() == 1
+              && Labels.name(workspace.state(), canvas.selectedElements().getFirst()) != null);
+      menu.add(rename);
+      var show = new JMenuItem("Show in tree");
+      show.addActionListener(
+          e -> canvas.selectedElements().stream().findFirst().ifPresent(this::navigate));
+      menu.add(show);
+    }
+    return menu;
+  }
+
+  private JMenu newOnDiagramMenu(DiagramCanvas canvas) {
+    var menu = new JMenu("New on diagram");
+    menu.setMnemonic('N');
+    var diagram = canvas.scene().diagram();
+    if (diagram == null) return menu;
+    for (var tool : DiagramTool.palette(diagram.kind()))
+      if (tool.createsNode()) {
+        var item = new JMenuItem(tool.label + "…", Labels.icon(tool.kind));
+        item.addActionListener(
+            e -> {
+              var state = workspace.state();
+              var occupied = canvas.scene().nodes().stream().map(n -> n.bounds()).toList();
+              var size = new Rect(0, 0, 120, 70);
+              var at = Arrange.freePosition(canvas.visibleOrigin(), size, occupied);
+              if (state != null) {
+                var node = diagramActions.createElement(canvas.diagramId(), tool.kind, at);
+                if (node != null) canvas.select(List.of(node));
+                canvas.requestFocusInWindow();
+              }
+            });
+        menu.add(item);
+      }
+    return menu;
+  }
+
+  /** "Connect to ›": relationship kinds from the selected shape to another shape on the diagram. */
+  private JMenu connectMenu(DiagramCanvas canvas, UUID sourceNode) {
+    var menu = new JMenu("Connect to");
+    menu.setMnemonic('C');
+    var diagram = canvas.scene().diagram();
+    if (diagram == null) return menu;
+    for (var tool : DiagramTool.palette(diagram.kind()))
+      if (tool.createsEdge()) {
+        var item = new JMenuItem(tool.label + "…");
+        item.addActionListener(e -> connectByKeyboard(canvas, sourceNode, tool));
+        menu.add(item);
+      }
+    return menu;
+  }
+
+  private void connectByKeyboard(DiagramCanvas canvas, UUID sourceNode, DiagramTool tool) {
+    var choices = new ArrayList<Dialogs.Choice>();
+    for (var node : canvas.scene().nodes())
+      if (node.kind() != null)
+        choices.add(
+            new Dialogs.Choice(
+                node.id(),
+                node.content().name(),
+                Labels.kind(node.kind()),
+                Labels.icon(node.kind())));
+    choices.sort(
+        Comparator.comparing((Dialogs.Choice c) -> c.label().toLowerCase(Locale.ROOT))
+            .thenComparing(Dialogs.Choice::id));
+    var target =
+        actions
+            .dialogs()
+            .pick(tool.label + " from '" + canvas.describe(sourceNode) + "' to…", choices);
+    if (target == null) return;
+    var edge = diagramActions.connect(canvas.diagramId(), tool, sourceNode, target);
+    if (edge != null) canvas.select(List.of(edge));
+    canvas.requestFocusInWindow();
+  }
+
+  private JMenu alignMenu() {
+    var menu = new JMenu("Align");
+    menu.setMnemonic('L');
+    for (var alignment : Arrange.Alignment.values()) menu.add(registry.get(alignName(alignment)));
+    return menu;
+  }
+
+  private static String alignName(Arrange.Alignment alignment) {
+    return switch (alignment) {
+      case LEFT -> "Align left";
+      case CENTER -> "Align centers";
+      case RIGHT -> "Align right";
+      case TOP -> "Align top";
+      case MIDDLE -> "Align middles";
+      case BOTTOM -> "Align bottom";
+    };
+  }
+
+  /** Theme-independent fill and line colors for the selected views, and a reset. */
+  private JMenu styleMenu(DiagramCanvas canvas) {
+    var menu = new JMenu("Style");
+    menu.setMnemonic('Y');
+    var selection = canvas.selection();
+    var scene = canvas.scene();
+    var nodes = selection.stream().filter(id -> scene.node(id).isPresent()).toList();
+    for (var fill :
+        List.of(
+            Map.entry("Blue fill", "#dbeafe"),
+            Map.entry("Green fill", "#dcfce7"),
+            Map.entry("Grey fill", "#f1f5f9"),
+            Map.entry("Red fill", "#fee2e2"),
+            Map.entry("Yellow fill", "#fff4cc"))) {
+      var item = new JMenuItem(fill.getKey());
+      item.addActionListener(e -> restyle(scene, nodes, fill.getValue(), null, "Set fill color"));
+      item.setEnabled(!nodes.isEmpty());
+      menu.add(item);
+    }
+    menu.addSeparator();
+    for (var line :
+        List.of(
+            Map.entry("Blue lines", "#1d4ed8"),
+            Map.entry("Grey lines", "#64748b"),
+            Map.entry("Red lines", "#b91c1c"))) {
+      var item = new JMenuItem(line.getKey());
+      item.addActionListener(
+          e -> restyle(scene, selection, null, line.getValue(), "Set line color"));
+      item.setEnabled(!selection.isEmpty());
+      menu.add(item);
+    }
+    menu.addSeparator();
+    var reset = new JMenuItem("Default style");
+    reset.addActionListener(e -> diagramActions.style(selection, Style.DEFAULT));
+    reset.setEnabled(!selection.isEmpty());
+    menu.add(reset);
+    return menu;
+  }
+
+  /** Sets a fill or line color on each view, keeping its other style values; one undo step. */
+  private void restyle(
+      DiagramScene scene, List<UUID> views, String fill, String line, String label) {
+    var commands = new ArrayList<Command>();
+    for (var id : views) {
+      var style =
+          scene
+              .node(id)
+              .map(DiagramScene.NodeShape::style)
+              .or(() -> scene.edge(id).map(DiagramScene.EdgeShape::style))
+              .orElse(Style.DEFAULT);
+      commands.add(
+          new SetStyle(
+              id,
+              new Style(
+                  fill == null ? style.fillColor() : fill,
+                  line == null ? style.lineColor() : line,
+                  style.textColor())));
+    }
+    if (!commands.isEmpty()) diagramActions.run("Cannot set style", label, commands);
+  }
+
+  private void addSelectionToDiagram() {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null) return;
+    var ids = treePanel.selection().stream().filter(r -> !r.diagram()).map(TreeRef::id).toList();
+    if (ids.isEmpty()) return;
+    canvas.dropElements(ids, canvas.visibleOrigin());
   }
 
   // Actions.
@@ -401,6 +709,95 @@ public final class ArchitectPanel extends JPanel {
           if (!agentAccess.isEnabled()) agents.toggle();
           agents.clientsTable().requestFocusInWindow();
         });
+    define("Open diagram", KeyEvent.VK_O, null, treePanel::openSelected);
+    define(
+        "Add to diagram",
+        KeyEvent.VK_A,
+        key(KeyEvent.VK_A, cmd | shift),
+        this::addSelectionToDiagram);
+    define(
+        "Remove from diagram",
+        KeyEvent.VK_R,
+        null,
+        () -> activeCanvas().ifPresent(DiagramCanvas::removeSelection));
+    define(
+        "Delete from model…",
+        KeyEvent.VK_D,
+        null,
+        () -> activeCanvas().ifPresent(DiagramCanvas::deleteSelection));
+    define(
+        "Select all in diagram",
+        KeyEvent.VK_S,
+        null,
+        () -> activeCanvas().ifPresent(DiagramCanvas::selectAll));
+    for (var alignment : Arrange.Alignment.values())
+      define(
+          alignName(alignment),
+          0,
+          null,
+          () ->
+              activeCanvas()
+                  .ifPresent(c -> diagramActions.align(c.scene(), c.selection(), alignment)));
+    define(
+        "Straighten connector",
+        KeyEvent.VK_T,
+        null,
+        () ->
+            activeCanvas()
+                .ifPresent(
+                    c -> {
+                      var commands = new ArrayList<Command>();
+                      for (var id : c.selection())
+                        c.scene()
+                            .edge(id)
+                            .filter(e -> !e.bends().isEmpty())
+                            .ifPresent(e -> commands.add(new SetRoute(e.id(), List.of())));
+                      if (!commands.isEmpty())
+                        diagramActions.run(
+                            "Cannot change the route", "Straighten connector", commands);
+                    }));
+    define(
+        "Zoom in",
+        KeyEvent.VK_I,
+        key(KeyEvent.VK_EQUALS, cmd),
+        () -> diagrams.active().ifPresent(e -> e.zoomBy(1.25)));
+    define(
+        "Zoom out",
+        KeyEvent.VK_U,
+        key(KeyEvent.VK_MINUS, cmd),
+        () -> diagrams.active().ifPresent(e -> e.zoomBy(1 / 1.25)));
+    define(
+        "Actual size",
+        KeyEvent.VK_Z,
+        key(KeyEvent.VK_0, cmd),
+        () -> diagrams.active().ifPresent(e -> e.setZoom(1)));
+    define(
+        "Export as SVG…",
+        KeyEvent.VK_V,
+        null,
+        () -> activeCanvas().ifPresent(c -> diagramActions.exportSvg(c.scene())));
+    define(
+        "Export as PNG…",
+        KeyEvent.VK_P,
+        null,
+        () -> activeCanvas().ifPresent(c -> diagramActions.exportPng(c.scene(), c.getFont())));
+    define(
+        "Close diagram",
+        KeyEvent.VK_C,
+        key(KeyEvent.VK_F4, cmd),
+        () -> diagrams.active().ifPresent(e -> diagrams.close(e.diagramId())));
+    define(
+        "Diagram editor",
+        KeyEvent.VK_D,
+        key(KeyEvent.VK_6, InputEvent.ALT_DOWN_MASK),
+        () -> activeCanvas().ifPresent(DiagramCanvas::requestFocusInWindow));
+    snapItem.setMnemonic(KeyEvent.VK_G);
+    snapItem.addActionListener(e -> diagrams.setSnapToGrid(snapItem.isSelected()));
+    // Ctrl+Plus on keyboards with a separate plus key, and the keypad.
+    getInputMap(WHEN_IN_FOCUSED_WINDOW).put(key(KeyEvent.VK_ADD, cmd), "Zoom in");
+    getInputMap(WHEN_IN_FOCUSED_WINDOW).put(key(KeyEvent.VK_SUBTRACT, cmd), "Zoom out");
+    getActionMap().put("Zoom in", registry.get("Zoom in"));
+    getActionMap().put("Zoom out", registry.get("Zoom out"));
     // Ctrl+Y also redoes, as on Windows.
     getInputMap(WHEN_IN_FOCUSED_WINDOW).put(key(KeyEvent.VK_Y, cmd), "Redo");
     getActionMap().put("Redo", registry.get("Redo"));
@@ -479,6 +876,43 @@ public final class ArchitectPanel extends JPanel {
     registry.get("Move up").setEnabled(ordered);
     registry.get("Move down").setEnabled(ordered);
     registry.get("Find usages").setEnabled(open && one && !selection.getFirst().diagram());
+    var canvas = activeCanvas().orElse(null);
+    boolean diagramOpen = open && canvas != null;
+    var shown = canvas == null ? List.<UUID>of() : canvas.selection();
+    registry.get("Open diagram").setEnabled(open && one && selection.getFirst().diagram());
+    registry
+        .get("Add to diagram")
+        .setEnabled(
+            editable
+                && diagramOpen
+                && selection.stream().anyMatch(r -> !r.diagram())
+                && anyNonRoot);
+    registry.get("Remove from diagram").setEnabled(editable && !shown.isEmpty());
+    registry.get("Delete from model…").setEnabled(editable && !shown.isEmpty());
+    registry.get("Select all in diagram").setEnabled(diagramOpen);
+    for (var alignment : Arrange.Alignment.values())
+      registry
+          .get(alignName(alignment))
+          .setEnabled(
+              editable
+                  && shown.stream().filter(id -> canvas.scene().node(id).isPresent()).count() > 1);
+    registry
+        .get("Straighten connector")
+        .setEnabled(
+            editable
+                && shown.stream()
+                    .anyMatch(
+                        id ->
+                            canvas.scene().edge(id).filter(e -> !e.bends().isEmpty()).isPresent()));
+    for (var name :
+        List.of(
+            "Zoom in",
+            "Zoom out",
+            "Actual size",
+            "Export as SVG…",
+            "Export as PNG…",
+            "Close diagram",
+            "Diagram editor")) registry.get(name).setEnabled(diagramOpen);
     elementMenu.setEnabled(editable);
     dirty.setText(!open ? " " : session.isDirty() ? "● Unsaved changes" : "Saved");
     dirty.getAccessibleContext().setAccessibleName(dirty.getText());
@@ -556,6 +990,22 @@ public final class ArchitectPanel extends JPanel {
         });
     bar.add(elementMenu);
 
+    var diagram = new JMenu("Diagram");
+    diagram.setMnemonic('D');
+    for (var name : List.of("Open diagram", "Add to diagram", "Close diagram"))
+      diagram.add(registry.get(name));
+    diagram.addSeparator();
+    for (var name : List.of("Remove from diagram", "Delete from model…", "Select all in diagram"))
+      diagram.add(registry.get(name));
+    diagram.add(alignMenu());
+    diagram.add(registry.get("Straighten connector"));
+    diagram.add(snapItem);
+    diagram.addSeparator();
+    for (var name : List.of("Zoom in", "Zoom out", "Actual size")) diagram.add(registry.get(name));
+    diagram.addSeparator();
+    for (var name : List.of("Export as SVG…", "Export as PNG…")) diagram.add(registry.get(name));
+    bar.add(diagram);
+
     var model = new JMenu("Model");
     model.setMnemonic('M');
     model.add(registry.get("Validate"));
@@ -566,8 +1016,14 @@ public final class ArchitectPanel extends JPanel {
     var view = new JMenu("View");
     view.setMnemonic('V');
     for (var name :
-        List.of("Filter tree", "Containment tree", "Properties", "Problems", "Usages", "Agents"))
-      view.add(registry.get(name));
+        List.of(
+            "Filter tree",
+            "Containment tree",
+            "Diagram editor",
+            "Properties",
+            "Problems",
+            "Usages",
+            "Agents")) view.add(registry.get(name));
     bar.add(view);
     return bar;
   }
@@ -628,6 +1084,17 @@ public final class ArchitectPanel extends JPanel {
         }
         menu.add(diagrams);
       }
+      menu.addSeparator();
+    }
+    if (selection.size() == 1 && selection.getFirst().diagram()) {
+      menu.add(registry.get("Open diagram"));
+      menu.addSeparator();
+    }
+    if (registry.get("Add to diagram").isEnabled()) {
+      var canvas = activeCanvas().orElseThrow();
+      var item = new JMenuItem(registry.get("Add to diagram"));
+      item.setText("Add to diagram '" + canvas.scene().diagram().name() + "'");
+      menu.add(item);
       menu.addSeparator();
     }
     for (var name : List.of("Rename", "Duplicate", "Delete…", "Move to…", "Move up", "Move down"))

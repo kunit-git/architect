@@ -11,7 +11,7 @@ P0 IDs cover this prototype. MVP IDs define the proposed scope for subsequent ph
 | P0-02 | Help/version work headlessly; unsupported commands fail with exit code 2 | `ArchitectTest.helpVersionAndInvalidArgumentsHaveExplicitExitCodes`; packaged CLI tests |
 | P0-03 | Sample identities, ownership, Unicode and immutable snapshots survive repeated reads | `SampleModelTest`; `PrototypeSessionTest` |
 | P0-04 | Tree/property rename updates the same sample, rejects blank names, preserves IDs, and increments revision only on changes | `PrototypeSessionTest` (the Phase 0 panel was replaced by the Phase 3 editor; see P3-04/P3-07) |
-| P0-05 | Java2D canvas paints and supports bounded 25–200% zoom | Retired with the Phase 0 canvas in Phase 3; diagram rendering returns in Phase 4 |
+| P0-05 | Java2D canvas paints and supports bounded 25–200% zoom | Superseded by the Phase 4 editor: P4-11 (zoom 25–400%), P4-15 (painting) |
 | P0-06 | Stdio initializes, discovers and queries the sample from the single JAR; mutation calls are rejected | Superseded by the production server: P2A-01, `PackagedJarIT.packagedStdioServesBothModesFromTheReleaseJar` |
 | P0-07 | Authenticated HTTP reads current desktop session, without modifying it; invalid arguments and forged mutations fail | Superseded: P2A-07, P2A-08 (`LocalEndpointTest`); packaged smoke |
 | P0-08 | HTTP checks credential, Host and Origin before dispatch on GET, POST and DELETE | `LocalEndpointTest.authenticationOriginAndHostAreCheckedBeforeTheProtocol` |
@@ -115,6 +115,32 @@ storage and files, never mocked responses.
 | P2A-10 | Save lists and persists every pending change (desktop and agent), never commits, is idempotent by key, and refuses to overwrite external changes; agent edits produce the same files as equivalent desktop commands and reopen equal | `ModelToolsTest.savingPersistsEveryPendingChange…`, `saveConflictsAreReportedWithoutOverwritingDiskChanges` |
 | P2A-11 | The HTTP endpoint and a live read work from the release JAR | `scripts/PackagedSmoke.java` (`PackagedJarIT.packagedHttpTerminatesAfterClose`) |
 
+## Phase 4 functions
+
+Diagram framework and class diagrams ([ADR 0005](adr/0005-diagram-framework.md),
+[status](phase-4.md)). Classes are under `src/test/java` of the named module; desktop tests run
+headless and under a display.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| P4-01 | Node views show existing node-kind elements on a diagram without changing them, any number of times; edge views connect two node views of the same diagram showing the relationship's ends in its direction (associations either way); wrong kinds, diagrams, endpoints and IDs are rejected with specific codes | commands `DiagramCommandsTest.nodesShowExistingElements…`, `edgesConnectNodesShowingTheRelationshipEnds…` |
+| P4-02 | Moving views rewrites only the moved nodes, plus bend points of edges that are listed or have both ends moved; a manual route with one moving end is kept; resize, route and style change one record; zero moves are no transaction; out-of-range geometry is rejected; command/inverse sequences including view commands restore equivalent states | commands `DiagramCommandsTest.movingNodesRewritesOnlyTheirRecords…`, `oneGestureIsOneUndoStep…`; `ModelEditorTest.randomCommandSequences…` |
+| P4-03 | Removing a view (and its attached edges) never deletes the element; deleting an element removes all its views; deleting a diagram closes its tab and keeps its elements | commands `DiagramCommandsTest.removingAViewNeverDeletes…`; desktop `DiagramEditorTest.keyboardSelectsMovesRemovesAndDeletes`, `diagramsOpenFromTheTree…` |
+| P4-04 | Saving a node move writes exactly its presentation record (a group move also the edges whose bend points moved); reopening restores the same layout | commands `DiagramCommandsTest.movingANodeSavesOnlyItsPresentationRecord`; desktop `DiagramEditorTest.layoutSavesAsPresentationRecords…` |
+| P4-05 | Class, interface, primitive type, component, package and port notation with keywords, abstract/static styling and ordered member compartments; relationship lines and decorations (generalization, realization, dependency, association with aggregation, navigability, names and end labels); deterministic, font-independent default sizes | diagrams `NotationTest` |
+| P4-06 | Edge end points derive from node bounds and follow moves; stored bend points are kept; parallel straight edges fan out and self-loops stack deterministically; hit testing returns the topmost view; marquee selects contained views; paint order is deterministic | diagrams `DiagramSceneTest` |
+| P4-07 | Grid snapping keeps groups together, alignment uses the selection's bounding box and changes only positions, new shapes are placed in free space | diagrams `ArrangeTest`; desktop `DiagramEditorTest.aDragIsOneUndoableMove…`, `alignmentAndStylesChangeOnlyPresentation`, `existingElementsAreAdded…` |
+| P4-08 | Adding elements to a diagram also draws their relationships to elements already shown, once, as one transaction; elements already shown are selected rather than duplicated; non-node elements are explained | diagrams `ConnectionsTest`; desktop `DiagramEditorTest.existingElementsAreAddedWithTheirRelationships…` |
+| P4-09 | Diagrams open in tabs from the tree (Enter, double-click, menu), are retitled on rename and closed on deletion, by Ctrl+F4 and when the model closes | desktop `DiagramEditorTest.diagramsOpenFromTheTreeInTabsThatFollowTheModel` |
+| P4-10 | Palette tools create an element with its view, or a relationship with its edge, as one undo step, with the owner (diagram owner or nearest package; relationship rules as in the tree) named; invalid connections and cancelled names change nothing | desktop `DiagramEditorTest.paletteToolsCreateElementsAndViewsInOneUndoStep…` |
+| P4-11 | Pointer gestures preview without changing the model and commit one command at release: snapped drag (Alt free), marquee and Shift/Ctrl selection, corner-handle resize with a minimum size, bend points added, moved and removed; real mouse events, middle-button pan and Ctrl+wheel zoom | desktop `DiagramEditorTest.aDragIsOneUndoableMove…`, `marqueeAndExtendedSelection…`, `resizeHandlesAndBendPoints…`, `mouseEventsDriveTheSameGestures`, `gestureReleaseUsesTheFinalPositionAndModifiersInOneUndoStep`, `addingABendToAGeneratedLoopPreservesItsRouteAndIsUndoable` |
+| P4-12 | Keyboard: Tab/Shift+Tab cycle views, arrows and Shift+arrows move, Delete removes views, Shift+Delete deletes elements after confirmation, Ctrl+A, Escape, F2 rename, Enter shows properties; context menu creates elements and connections with pickers | desktop `DiagramEditorTest.keyboardSelectsMovesRemovesAndDeletes`, `keyboardCreationAndConnectionUseTheContextMenu`, `treeDiagramAndProperties…` |
+| P4-13 | Tree, diagram and property selection stay synchronized without feedback loops; property edits and edits from other threads (agents) appear on open diagrams | desktop `DiagramEditorTest.treeDiagramAndPropertiesShareOneSelection`, `agentEditsFromAnotherThreadAppearOnTheOpenDiagram`, `tabChangesSynchronizeTheActiveSelectionWithTreeAndProperties` |
+| P4-14 | Alignment and fill/line styles change only presentation records, one undo step each; Default style resets | desktop `DiagramEditorTest.alignmentAndStylesChangeOnlyPresentation` |
+| P4-15 | SVG export is well-formed, deterministic, escaped, includes styles and negative coordinates; PNG export renders the same painter; nothing is written unless a file is chosen; the canvas paints headless | diagrams `SvgExportTest`; desktop `DiagramEditorTest.diagramsExportAsSvgAndPng…` |
+| P4-16 | MCP change sets add, move, resize, route and style views and remove them via `delete` (with the preview token), producing the same files as equivalent desktop commands; malformed geometry, colors and points are `INVALID_ARGUMENT`, engine rejections `REJECTED`, with no change; read-only clients may preview but not apply | mcp `DiagramToolsTest` |
+| P4-17 | Drag frame and commit timings for a 200-node diagram | desktop `DiagramBenchmark` (opt-in); [results](diagram-benchmark.md) |
+
 ## Proposed MVP support matrix
 
 Nothing in this table claims complete UML conformance. The model, commands and structural
@@ -135,7 +161,7 @@ still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.
 | Association | Initially binary; endpoint types and multiplicities; aggregation/composition constraints explicitly specified before implementation | 2–4 |
 | Component / Port | Component ownership; typed boundary ports; provided/required interfaces | 2–5 |
 | Assembly / Delegation connector | Only supported component/port patterns with explicit validity rules | 5 |
-| Class / Component diagram | Owned resources; multiple independent views of semantic elements; geometry separate from semantics | 4–5 |
+| Class / Component diagram | Owned resources; multiple independent views of semantic elements; geometry separate from semantics. Class diagrams editable (Phase 4, P4-01…P4-16); component notation in Phase 5 | 4–5 |
 | Other UML diagram families, profiles, XMI | Explicitly deferred; no implicit import or conformance claims | 7+ |
 
 ## Representative acceptance workflows
@@ -144,7 +170,7 @@ still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.
 | --- | --- | --- |
 | MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (headless); P3-01…P3-06 (UI) |
 | MVP-02 | Save/reopen nested Unicode model with unchanged IDs and identical canonical bytes | P1-03/P1-04 (done for storage) |
-| MVP-03 | Show Order on two diagrams; moving/removing a view does not duplicate/delete Order | Phase 4 semantic/presentation suite |
+| MVP-03 | Show Order on two diagrams; moving/removing a view does not duplicate/delete Order | P4-01…P4-04 (commands, desktop) |
 | MVP-04 | Two contributors add independent elements on branches, merge, validate, reopen | P1-13 (storage level); UI in Phase 3 |
 | MVP-05 | Delete/edit conflict or clean textual merge introducing a cycle is reported without losing inputs | Phase 1 diagnostics; Phase 6 semantic merge |
 | MVP-06 | Read-only agent analysis changes no model state/files; write-enabled edits are atomic and revision checked | Phase 2A protocol and authorization suite |

@@ -17,6 +17,9 @@ final class Problems {
   static final String ORDER_KEYS_NEED_REBALANCE = "ORDER_KEYS_NEED_REBALANCE";
   static final String ROOT_IMMUTABLE = "ROOT_IMMUTABLE";
   static final String UNSUPPORTED = "UNSUPPORTED";
+  static final String INVALID_VIEW_KIND = "INVALID_VIEW_KIND";
+  static final String EDGE_ENDPOINT_MISSING = "EDGE_ENDPOINT_MISSING";
+  static final String EDGE_ENDPOINT_MISMATCH = "EDGE_ENDPOINT_MISMATCH";
 
   private Problems() {}
 

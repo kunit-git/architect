@@ -9,7 +9,7 @@ import java.util.*;
  * @param transaction what was applied; its delta is empty when the commands changed nothing, in
  *     which case no revision, undo entry or event was produced
  * @param state the resulting state
- * @param created IDs of elements and diagrams created by the commands, in creation order
+ * @param created IDs of elements, diagrams and views created by the commands, in creation order
  */
 public record CommitResult(Transaction transaction, ModelState state, List<UUID> created) {
   public CommitResult {

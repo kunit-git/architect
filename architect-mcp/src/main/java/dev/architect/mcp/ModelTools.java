@@ -372,6 +372,8 @@ public final class ModelTools {
         "diagramOwners",
         UmlRules.DIAGRAM_OWNERS.stream().map(ElementKind::jsonName).sorted().toList());
     out.put(
+        "nodeKinds", UmlRules.NODE_ELEMENTS.stream().map(ElementKind::jsonName).sorted().toList());
+    out.put(
         "values",
         Map.of(
             "visibility", Arrays.stream(Visibility.values()).map(Visibility::jsonName).toList(),

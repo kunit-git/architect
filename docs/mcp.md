@@ -125,11 +125,25 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 | `delete` | `ids` (descendants, connected relationships, owned diagrams and views go too) |
 | `set_extension` | `id`, `key`, `value` (any JSON; `null` removes) |
 | `rebalance_order` | `ownerId`, `kind` |
+| `add_node` | `alias?`, `diagramId`, `elementId`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content) |
+| `add_edge` | `alias?`, `diagramId`, `relationshipId`, `sourceId`, `targetId` (node view IDs in the relationship's direction; associations either way), `points?` |
+| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move; bend points move for listed edges and edges whose two ends move |
+| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height` |
+| `set_route` | `id` (edge view), `points` (`[]` for a straight edge) |
+| `set_style` | `id` (node or edge view), `fillColor?`, `lineColor?`, `textColor?` (`#rrggbb`; omitted means the notation default) |
 
 Property values use the types listed by `get_model_info.supported`: strings, booleans,
 `visibility` (`public`, …), `multiplicity` (`1`, `0..1`, `0..*`, `2..5`), `direction`,
 `aggregation`, and references as IDs. `placement` is `{"anchor": "start"|"end"}` or
 `{"anchor": "before"|"after", "siblingId": …}`.
+
+Diagram operations change only presentation records ([ADR 0005](adr/0005-diagram-framework.md)).
+Geometry is any JSON number, rounded half-even to 0.01, with magnitude at most 1,000,000;
+`points` are up to 100 `{"x": …, "y": …}` objects. Edge end points are not stored: they follow
+the end nodes, and only bend points are given. Node kinds are listed in
+`get_model_info.supported.nodeKinds`; `get_diagram` returns the view records. Removing views
+uses `delete` with view IDs: attached edges go too, elements never do, and like every deletion
+it needs a `previewToken`.
 
 An operation that creates something may declare `alias`; later operations use `"$alias"`
 wherever an ID is expected (owners, targets, siblings, delete IDs, reference properties). The
@@ -153,7 +167,9 @@ Example:
     {"op": "create", "alias": "invoice", "kind": "Class", "ownerId": "$billing",
      "properties": {"name": "Invoice"}},
     {"op": "create", "kind": "Attribute", "ownerId": "$invoice",
-     "properties": {"name": "total", "multiplicity": "0..1", "visibility": "private"}}
+     "properties": {"name": "total", "multiplicity": "0..1", "visibility": "private"}},
+    {"op": "add_node", "alias": "invoiceShape", "diagramId": "<diagram id>",
+     "elementId": "$invoice", "x": 400, "y": 120}
   ],
   "expectedRevision": 7,
   "idempotencyKey": "add-billing-1"

@@ -21,6 +21,12 @@ public interface Dialogs {
   /** A directory, or null if cancelled. */
   Path chooseDirectory(String title, String approveLabel);
 
+  /**
+   * A file to write, or null if cancelled. The name gets {@code extension} (for example ".svg") if
+   * it has none; replacing an existing file is confirmed by the dialog.
+   */
+  Path chooseSaveFile(String title, String suggestedName, String extension);
+
   /** Text entered by the user, or null if cancelled. */
   String askText(String title, String prompt, String initial);
 

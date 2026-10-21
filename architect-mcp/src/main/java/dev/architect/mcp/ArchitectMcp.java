@@ -158,10 +158,10 @@ public final class ArchitectMcp {
       """
       "operations": {
         "type": "array", "minItems": 1, "maxItems": 200,
-        "description": "Typed operations applied in order as one transaction. Ops: create {alias?, kind, ownerId, properties?, placement?}; create_diagram {alias?, ownerId, diagramKind, name}; update {id, properties}; rename {id, name}; move {id, ownerId?, placement?}; change_end {id, end: source|target, targetId}; duplicate {id, ownerId?}; delete {ids}; set_extension {id, key, value|null}; rebalance_order {ownerId, kind}. IDs may be \\"$alias\\" of an earlier create. Placement: {anchor: start|end|before|after, siblingId?}. Property names and value types are listed by get_model_info.supported.",
+        "description": "Typed operations applied in order as one transaction. Ops: create {alias?, kind, ownerId, properties?, placement?}; create_diagram {alias?, ownerId, diagramKind, name}; update {id, properties}; rename {id, name}; move {id, ownerId?, placement?}; change_end {id, end: source|target, targetId}; duplicate {id, ownerId?}; delete {ids}; set_extension {id, key, value|null}; rebalance_order {ownerId, kind}; add_node {alias?, diagramId, elementId, x, y, width?, height?} (default size from the notation when width and height are omitted); add_edge {alias?, diagramId, relationshipId, sourceId, targetId, points?} (source/target are node view IDs in the relationship's direction); move_views {ids, dx, dy}; set_bounds {id, x, y, width, height}; set_route {id, points: [{x, y}]}; set_style {id, fillColor?, lineColor?, textColor?} (#rrggbb; omitted = notation default). Removing views is delete {ids} with view IDs and never deletes elements. Geometry is rounded to 0.01. IDs may be \\"$alias\\" of an earlier create. Placement: {anchor: start|end|before|after, siblingId?}. Property names and value types are listed by get_model_info.supported.",
         "items": {
           "type": "object", "required": ["op"],
-          "properties": {"op": {"enum": ["create", "create_diagram", "update", "rename", "move", "change_end", "duplicate", "delete", "set_extension", "rebalance_order"]}}
+          "properties": {"op": {"enum": ["create", "create_diagram", "update", "rename", "move", "change_end", "duplicate", "delete", "set_extension", "rebalance_order", "add_node", "add_edge", "move_views", "set_bounds", "set_route", "set_style"]}}
         }
       }""";
 

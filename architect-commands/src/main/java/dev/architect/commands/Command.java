@@ -16,7 +16,13 @@ public sealed interface Command
         Duplicate,
         Delete,
         SetExtension,
-        RebalanceOrder {
+        RebalanceOrder,
+        AddNode,
+        AddEdge,
+        MoveViews,
+        SetBounds,
+        SetRoute,
+        SetStyle {
   void execute(EditContext ctx);
 
   /** A short human-readable description for undo menus and activity history. */

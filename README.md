@@ -3,11 +3,12 @@
 A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1 (native
 storage format, persistence library and merge proof), Phase 2 (headless domain model,
 command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, read-only and
-read-write) and Phase 3 (desktop shell, containment tree, property editors and agent access
-controls) are implemented. The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md);
-evidence and remaining gates are in [docs/phase-0.md](docs/phase-0.md),
-[docs/phase-1.md](docs/phase-1.md), [docs/phase-2.md](docs/phase-2.md),
-[docs/phase-2a.md](docs/phase-2a.md) and [docs/phase-3.md](docs/phase-3.md).
+read-write), Phase 3 (desktop shell, containment tree, property editors and agent access
+controls) and Phase 4 (diagram framework and class diagram editor) are implemented. The
+roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
+[docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md),
+[docs/phase-2.md](docs/phase-2.md), [docs/phase-2a.md](docs/phase-2a.md),
+[docs/phase-3.md](docs/phase-3.md) and [docs/phase-4.md](docs/phase-4.md).
 
 ## Build and run
 
@@ -37,7 +38,17 @@ and usages views, undo/redo, filter, drag-and-drop moves and full keyboard acces
 in [docs/phase-3.md](docs/phase-3.md)). Every edit goes through the same command engine as the
 headless API, so saves write only changed records and never create Git commits. Files changed
 on disk (for example by `git pull`) are reported in a banner and merged on reload; conflicting
-records are never overwritten silently. Graphical diagram editing arrives in Phase 4.
+records are never overwritten silently.
+
+Diagrams open in tabs (Enter on a diagram in the tree). The class diagram editor draws
+classes, interfaces, packages and their relationships in UML notation; shapes are created from
+a palette or dragged in from the tree (their relationships to shapes already shown are drawn
+too), moved, resized, aligned and snapped to a grid, and connectors are rerouted with bend
+points. Every gesture is one undo step and writes only presentation records: moving a shape
+changes one file. Tree, diagram and properties share one selection; Delete removes a view,
+Shift+Delete deletes the element. Diagrams export as SVG or PNG. Mouse and keyboard controls
+are in [docs/phase-4.md](docs/phase-4.md); design in
+[ADR 0005](docs/adr/0005-diagram-framework.md).
 
 Window size, split positions and recent models are per-user preferences stored outside
 models (`%APPDATA%\Architect`, `~/Library/Application Support/Architect` or
@@ -70,7 +81,8 @@ A sample model is in
 
 `ModelSession` opens a model directory with its writer lock and edits it through typed
 commands (`CreateElement`, `Rename`, `SetProperty`, `Move`, `ChangeEnd`, `Duplicate`,
-`Delete`, …). Each `execute` call is one atomic, undoable transaction; a transaction that
+`Delete`, and for diagrams `AddNode`, `AddEdge`, `MoveViews`, `SetBounds`, `SetRoute`,
+`SetStyle`, …). Each `execute` call is one atomic, undoable transaction; a transaction that
 fails or would add a structural error changes nothing. `save()` writes only changed records
 through the journaled storage transaction and never commits to Git; it refuses to overwrite
 files changed on disk, which `reload()` merges record by record with unsaved edits. Rules,
@@ -85,8 +97,9 @@ java -jar architect-cli/target/architect.jar mcp --model my-model --mode read-wr
 ```
 
 The bundled MCP server (protocol 2025-11-25) lets an external agent inspect, search, validate
-and preview changes to one model, and in read-write mode apply change sets, undo its own
-change sets and save. Read-only serves verified disk snapshots without taking the model lock;
+and preview changes to one model, and in read-write mode apply change sets (including diagram
+layout: adding, moving, resizing, routing and styling views), undo its own change sets and
+save. Read-only serves verified disk snapshots without taking the model lock;
 read-write takes the lock like the desktop and refuses to start if the model is open there.
 Stdout is reserved for protocol messages.
 
@@ -120,6 +133,14 @@ The desktop benchmark is opt-in and writes `architect-desktop/target/desktop-ben
 
 ```sh
 ./mvnw -pl architect-desktop -am test -Djacoco.skip=true -Dtest=DesktopBenchmark \
+  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
+```
+
+The diagram benchmark (drag frames and commits on a 200-shape diagram) is opt-in too and writes
+`architect-desktop/target/diagram-benchmark.md` ([last results](docs/diagram-benchmark.md)):
+
+```sh
+./mvnw -pl architect-desktop -am test -Djacoco.skip=true -Dtest=DiagramBenchmark \
   -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
 ```
 

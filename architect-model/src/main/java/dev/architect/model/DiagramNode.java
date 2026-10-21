@@ -27,6 +27,19 @@ public record DiagramNode(
       throw new IllegalArgumentException("Node width and height must be positive");
   }
 
+  public Bounds bounds() {
+    return new Bounds(x, y, width, height);
+  }
+
+  public DiagramNode withBounds(Bounds b) {
+    return new DiagramNode(
+        id, diagramId, elementId, b.x(), b.y(), b.width(), b.height(), style, extensions);
+  }
+
+  public DiagramNode withStyle(Style newStyle) {
+    return new DiagramNode(id, diagramId, elementId, x, y, width, height, newStyle, extensions);
+  }
+
   public DiagramNode movedTo(double newX, double newY) {
     return new DiagramNode(
         id,

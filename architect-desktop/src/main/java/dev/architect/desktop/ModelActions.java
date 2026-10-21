@@ -373,7 +373,11 @@ public final class ModelActions {
   public Optional<String> tryExecute(String label, List<? extends Command> commands) {
     try {
       var result = workspace.execute(label, commands);
-      if (!result.created().isEmpty()) selector.accept(result.created().getFirst());
+      var snapshot = result.state().snapshot();
+      result.created().stream()
+          .filter(id -> snapshot.elements().containsKey(id) || snapshot.diagrams().containsKey(id))
+          .findFirst()
+          .ifPresent(selector);
       return Optional.empty();
     } catch (CommandException e) {
       return Optional.of(explain(e));
@@ -608,7 +612,8 @@ public final class ModelActions {
     return element == null ? id.toString() : Labels.summary(state, element);
   }
 
-  private String defaultName(UUID ownerId, ElementKind kind) {
+  /** "Class1", "Class2", …: the first name of that pattern unused among the owner's children. */
+  String defaultName(UUID ownerId, ElementKind kind) {
     var base = Labels.kind(kind).replace(" ", "");
     var taken = new HashSet<String>();
     var state = workspace.state();

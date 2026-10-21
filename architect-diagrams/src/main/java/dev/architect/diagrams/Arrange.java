@@ -1,0 +1,85 @@
+package dev.architect.diagrams;
+
+import java.util.*;
+
+/** Grid snapping, alignment and free-position placement of node views. */
+public final class Arrange {
+  /** The grid spacing used for snapping, in diagram units. */
+  public static final double GRID = 10;
+
+  /** Space left between nodes placed by {@link #freePosition}. */
+  public static final double GAP = 40;
+
+  private Arrange() {}
+
+  public enum Alignment {
+    LEFT,
+    CENTER,
+    RIGHT,
+    TOP,
+    MIDDLE,
+    BOTTOM
+  }
+
+  /** {@code value} rounded to the nearest grid line. */
+  public static double snap(double value) {
+    return Math.round(value / GRID) * GRID;
+  }
+
+  /**
+   * The offset that moves {@code r}'s top-left corner, after adding {@code dx, dy}, onto the
+   * nearest grid point. The same offset is then applied to every dragged shape, so a group keeps
+   * its internal layout.
+   */
+  public static Pt snapOffset(Rect r, double dx, double dy) {
+    return new Pt(snap(r.x() + dx) - r.x(), snap(r.y() + dy) - r.y());
+  }
+
+  /**
+   * New bounds that align {@code nodes} to an edge or center line of their common bounding box.
+   * Only nodes whose position changes are returned; sizes never change.
+   */
+  public static Map<UUID, Rect> align(Map<UUID, Rect> nodes, Alignment alignment) {
+    var out = new TreeMap<UUID, Rect>();
+    if (nodes.size() < 2) return out;
+    Rect box = null;
+    for (var r : nodes.values()) box = box == null ? r : box.union(r);
+    for (var entry : new TreeMap<>(nodes).entrySet()) {
+      var r = entry.getValue();
+      var aligned =
+          switch (alignment) {
+            case LEFT -> new Rect(box.x(), r.y(), r.width(), r.height());
+            case CENTER -> new Rect(box.center().x() - r.width() / 2, r.y(), r.width(), r.height());
+            case RIGHT -> new Rect(box.maxX() - r.width(), r.y(), r.width(), r.height());
+            case TOP -> new Rect(r.x(), box.y(), r.width(), r.height());
+            case MIDDLE ->
+                new Rect(r.x(), box.center().y() - r.height() / 2, r.width(), r.height());
+            case BOTTOM -> new Rect(r.x(), box.maxY() - r.height(), r.width(), r.height());
+          };
+      if (!aligned.toBounds().equals(r.toBounds())) out.put(entry.getKey(), aligned);
+    }
+    return out;
+  }
+
+  /**
+   * Where to put a new node of {@code size} near {@code preferred} (its top-left corner) without
+   * overlapping {@code occupied}: the preferred position snapped to the grid if it is free,
+   * otherwise the first free position scanning right, then in rows below. Deterministic.
+   */
+  public static Pt freePosition(Pt preferred, Rect size, Collection<Rect> occupied) {
+    double startX = snap(preferred.x()), startY = snap(preferred.y());
+    for (int row = 0; row < 200; row++)
+      for (int column = 0; column < 20; column++) {
+        var candidate =
+            new Rect(
+                startX + column * (size.width() + GAP),
+                startY + row * (size.height() + GAP),
+                size.width(),
+                size.height());
+        var padded = candidate.grow(GAP / 2 - 1);
+        if (occupied.stream().noneMatch(padded::intersects))
+          return new Pt(candidate.x(), candidate.y());
+      }
+    return new Pt(startX, startY);
+  }
+}

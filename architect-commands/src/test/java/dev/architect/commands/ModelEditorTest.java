@@ -332,7 +332,11 @@ class ModelEditorTest {
     Collections.sort(diagrams);
     var e = elements.get(random.nextInt(elements.size()));
     var other = elements.get(random.nextInt(elements.size()));
-    return switch (random.nextInt(9)) {
+    var nodes = new ArrayList<>(state.snapshot().nodes().keySet());
+    Collections.sort(nodes);
+    var edges = new ArrayList<>(state.snapshot().edges().keySet());
+    Collections.sort(edges);
+    return switch (random.nextInt(11)) {
       case 0 -> new Rename(e.id(), "N" + random.nextInt(5));
       case 1 -> new Move(e.id(), other.id(), null);
       case 2 -> new Duplicate(e.id(), random.nextBoolean() ? null : other.id());
@@ -362,6 +366,45 @@ class ModelEditorTest {
               : random.nextBoolean()
                   ? Delete.of(diagrams.get(random.nextInt(diagrams.size())))
                   : new Duplicate(diagrams.get(random.nextInt(diagrams.size())), null);
+      case 8 ->
+          diagrams.isEmpty()
+              ? new Rename(e.id(), "y")
+              : random.nextBoolean()
+                  ? AddNode.defaultSize(
+                      null,
+                      diagrams.get(random.nextInt(diagrams.size())),
+                      e.id(),
+                      Point.of(random.nextInt(500), random.nextInt(500)))
+                  : nodes.size() < 2
+                      ? new Rename(e.id(), "z")
+                      : new AddEdge(
+                          null,
+                          state.snapshot().nodes().get(nodes.getFirst()).diagramId(),
+                          e.id(),
+                          nodes.get(random.nextInt(nodes.size())),
+                          nodes.get(random.nextInt(nodes.size())),
+                          List.of(Point.of(random.nextInt(100), 5)));
+      case 9 -> {
+        if (nodes.isEmpty()) yield new Rename(e.id(), "w");
+        var node = nodes.get(random.nextInt(nodes.size()));
+        yield switch (random.nextInt(3)) {
+          case 0 -> MoveViews.of(Set.of(node), random.nextInt(21) - 10, random.nextInt(21) - 10);
+          case 1 ->
+              new SetBounds(node, Bounds.of(random.nextInt(300), 7.5, 40 + random.nextInt(9), 30));
+          default ->
+              new SetStyle(
+                  node, random.nextBoolean() ? Style.DEFAULT : new Style("#abcdef", null, null));
+        };
+      }
+      case 10 ->
+          edges.isEmpty()
+              ? new Rename(e.id(), "v")
+              : random.nextBoolean()
+                  ? new SetRoute(
+                      edges.get(random.nextInt(edges.size())),
+                      random.nextBoolean() ? List.of() : List.of(Point.of(1, 2), Point.of(3.25, 4)))
+                  : MoveViews.of(
+                      new HashSet<>(edges.subList(0, 1 + random.nextInt(edges.size()))), 2, -3);
       default ->
           UmlRules.isOrdered(e.kind())
               ? Move.reorder(e.id(), random.nextBoolean() ? Placement.START : Placement.END)

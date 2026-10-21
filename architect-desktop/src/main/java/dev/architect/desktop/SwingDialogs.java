@@ -2,6 +2,8 @@ package dev.architect.desktop;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.List;
@@ -28,6 +30,26 @@ public final class SwingDialogs implements Dialogs {
     var file = chooser.getSelectedFile();
     if (file == null) return null;
     var path = file.toPath().toAbsolutePath();
+    lastDirectory = path.getParent();
+    return path;
+  }
+
+  @Override
+  public Path chooseSaveFile(String title, String suggestedName, String extension) {
+    var chooser = new JFileChooser(lastDirectory == null ? null : lastDirectory.toFile());
+    chooser.setDialogTitle(title);
+    chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+    chooser.setSelectedFile(
+        new File(lastDirectory == null ? null : lastDirectory.toFile(), suggestedName + extension));
+    if (chooser.showSaveDialog(parent) != JFileChooser.APPROVE_OPTION) return null;
+    var file = chooser.getSelectedFile();
+    if (file == null) return null;
+    var path = file.toPath().toAbsolutePath();
+    var name = path.getFileName().toString();
+    if (!name.toLowerCase(Locale.ROOT).endsWith(extension))
+      path = path.resolveSibling(name + extension);
+    if (Files.exists(path) && !confirm("Replace file", "Replace the existing file?\n" + path))
+      return null;
     lastDirectory = path.getParent();
     return path;
   }

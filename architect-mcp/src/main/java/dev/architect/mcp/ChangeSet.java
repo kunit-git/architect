@@ -145,14 +145,103 @@ final class ChangeSet {
         var a = args(operation, "ownerId", "kind");
         commands.add(new RebalanceOrder(ref(a, "ownerId", true), kind(a.string("kind", true, 64))));
       }
+      case "add_node" -> {
+        var a = args(operation, "alias", "diagramId", "elementId", "x", "y", "width", "height");
+        var diagram = ref(a, "diagramId", true);
+        var element = ref(a, "elementId", true);
+        var position = new Point(a.decimal("x", true), a.decimal("y", true));
+        var width = a.decimal("width", false);
+        var height = a.decimal("height", false);
+        if ((width == null) != (height == null))
+          throw ToolError.invalid(where + ": give both 'width' and 'height', or neither");
+        commands.add(new AddNode(declare(a), diagram, element, position, width, height));
+      }
+      case "add_edge" -> {
+        var a =
+            args(
+                operation,
+                "alias",
+                "diagramId",
+                "relationshipId",
+                "sourceId",
+                "targetId",
+                "points");
+        var diagram = ref(a, "diagramId", true);
+        var relationship = ref(a, "relationshipId", true);
+        var source = ref(a, "sourceId", true);
+        var target = ref(a, "targetId", true);
+        var points = points(a, false);
+        commands.add(new AddEdge(declare(a), diagram, relationship, source, target, points));
+      }
+      case "move_views" -> {
+        var a = args(operation, "ids", "dx", "dy");
+        var targets = new TreeSet<UUID>();
+        for (var item : a.list("ids", true, 1000)) {
+          if (!(item instanceof String s))
+            throw ToolError.invalid(where + ": 'ids' must be strings");
+          targets.add(resolve(s, "'ids'"));
+        }
+        commands.add(new MoveViews(targets, a.decimal("dx", true), a.decimal("dy", true)));
+      }
+      case "set_bounds" -> {
+        var a = args(operation, "id", "x", "y", "width", "height");
+        var id = ref(a, "id", true);
+        try {
+          commands.add(
+              new SetBounds(
+                  id,
+                  new Bounds(
+                      a.decimal("x", true),
+                      a.decimal("y", true),
+                      a.decimal("width", true),
+                      a.decimal("height", true))));
+        } catch (IllegalArgumentException e) {
+          throw ToolError.invalid(where + ": " + e.getMessage());
+        }
+      }
+      case "set_route" -> {
+        var a = args(operation, "id", "points");
+        commands.add(new SetRoute(ref(a, "id", true), points(a, true)));
+      }
+      case "set_style" -> {
+        var a = args(operation, "id", "fillColor", "lineColor", "textColor");
+        var id = ref(a, "id", true);
+        try {
+          commands.add(
+              new SetStyle(
+                  id,
+                  new Style(
+                      a.string("fillColor", false, 7),
+                      a.string("lineColor", false, 7),
+                      a.string("textColor", false, 7))));
+        } catch (IllegalArgumentException e) {
+          throw ToolError.invalid(where + ": " + e.getMessage());
+        }
+      }
       default ->
           throw ToolError.invalid(
               where
                   + ": unknown op '"
                   + op
                   + "'; use create, create_diagram, update, rename, move, change_end, duplicate,"
-                  + " delete, set_extension or rebalance_order");
+                  + " delete, set_extension, rebalance_order, add_node, add_edge, move_views,"
+                  + " set_bounds, set_route or set_style");
     }
+  }
+
+  /** Bend points: an array of at most 100 {@code {x, y}} objects; absent means none. */
+  private List<Point> points(Args a, boolean required) {
+    var items = a.list("points", false, 100);
+    if (items == null) {
+      if (required) throw ToolError.invalid(where + ": 'points' is required (use [] for none)");
+      return List.of();
+    }
+    var out = new ArrayList<Point>();
+    for (int i = 0; i < items.size(); i++) {
+      var p = Args.of(items.get(i), where + ".points[" + i + "]", Set.of("x", "y"));
+      out.add(new Point(p.decimal("x", true), p.decimal("y", true)));
+    }
+    return out;
   }
 
   private Args args(Object operation, String... allowed) {

@@ -32,6 +32,11 @@ final class ScriptedDialogs implements Dialogs {
   }
 
   @Override
+  public Path chooseSaveFile(String title, String suggestedName, String extension) {
+    return (Path) next("save file: " + title + " [" + suggestedName + extension + "]");
+  }
+
+  @Override
   public String askText(String title, String prompt, String initial) {
     var answer = next("text: " + title + " [" + initial + "]");
     return answer == null ? null : answer.toString();

@@ -11,5 +11,10 @@
       <groupId>dev.architect</groupId>
       <artifactId>architect-model</artifactId>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>
