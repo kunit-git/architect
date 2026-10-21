@@ -1,0 +1,13 @@
+{
+  "id": "f3588589-3cef-462e-8e32-3cd403c2184b",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "l",
+  "kind": "Operation",
+  "name": "cancel",
+  "visibility": "public",
+  "returnTypeId": null,
+  "isAbstract": false,
+  "isStatic": false,
+  "documentation": "",
+  "extensions": {}
+}

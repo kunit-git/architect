@@ -1,0 +1,88 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Verify and inventory runtime dependencies
+        shell: bash
+        run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime
+      - name: Check reviewed runtime dependency hashes
+        run: python scripts/check-dependencies.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-reports-${{ matrix.os }}
+          path: |
+            **/target/surefire-reports/**
+            **/target/failsafe-reports/**
+            **/target/site/jacoco/**
+      - uses: actions/upload-artifact@v7
+        if: matrix.os == 'ubuntu-24.04'
+        with:
+          name: architect-release-jar
+          path: architect-cli/target/architect.jar
+  packaged:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/download-artifact@v8
+        with:
+          name: architect-release-jar
+          path: release
+      - name: Test the same JAR without Maven or an external classpath
+        run: python scripts/verify-artifact.py release/architect.jar
+      - name: Golden model is canonical and valid on this platform
+        shell: bash
+        run: |
+          java -Djava.awt.headless=true -jar release/architect.jar check architect-storage/src/test/resources/golden/orders
+          java -Djava.awt.headless=true -jar release/architect.jar validate architect-storage/src/test/resources/golden/orders
+      - name: HTTP lifecycle from release JAR
+        shell: bash
+        run: java -Djava.awt.headless=true -cp release/architect.jar scripts/PackagedSmoke.java
+      - name: Native GUI, keyboard and live desktop attachment
+        if: runner.os == 'Linux'
+        run: xvfb-run -a java -cp release/architect.jar scripts/PackagedSmoke.java --ui target/ui-smoke.png
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: packaged-evidence-${{ matrix.os }}
+          path: |
+            release/architect.jar.sha256
+            target/ui-smoke.png
+  reproducibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: python scripts/reproducible-build.py

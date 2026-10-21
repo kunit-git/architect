@@ -1,0 +1,10 @@
+{
+  "id": "e1c9bc18-e3ad-4767-aef3-327eb5fe3404",
+  "ownerId": "17d2cefe-4425-4773-8558-e6899fc17e37",
+  "kind": "Component",
+  "name": "OrderService",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

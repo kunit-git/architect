@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.java text eol=lf
+*.xml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+mvnw text eol=lf
+mvnw.cmd text eol=crlf
+# Preserve upstream license notices verbatim, including line endings and whitespace.
+architect-cli/src/main/resources/META-INF/architect/licenses/*.txt -text -whitespace

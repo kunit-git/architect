@@ -1,0 +1,13 @@
+{
+  "id": "12814a22-ff0f-481e-968c-847c77c1077d",
+  "ownerId": "6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c",
+  "order": "V",
+  "kind": "Operation",
+  "name": "total",
+  "visibility": "public",
+  "returnTypeId": "235c8cc1-4b5b-44de-af3c-c4a81441324c",
+  "isAbstract": true,
+  "isStatic": false,
+  "documentation": "",
+  "extensions": {}
+}

@@ -1,0 +1,18 @@
+{
+  "id": "80b2b4ed-83b2-4435-884c-b845b923bc66",
+  "elementId": "2a1b7ac2-7557-4011-abcf-3e89d38140e0",
+  "sourceId": "d2605b46-2abb-4f94-a7ac-20670a6dfcc5",
+  "targetId": "16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+  "points": [
+    {
+      "x": 140,
+      "y": 220
+    },
+    {
+      "x": 140.5,
+      "y": 200
+    }
+  ],
+  "style": {},
+  "extensions": {}
+}

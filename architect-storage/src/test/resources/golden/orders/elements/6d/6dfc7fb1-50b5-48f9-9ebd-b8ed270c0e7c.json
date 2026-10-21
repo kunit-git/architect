@@ -1,0 +1,9 @@
+{
+  "id": "6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c",
+  "ownerId": "3b30887b-2488-4251-857c-db00169f4b75",
+  "kind": "Interface",
+  "name": "Priced",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

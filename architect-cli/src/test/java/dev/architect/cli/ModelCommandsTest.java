@@ -1,0 +1,122 @@
+package dev.architect.cli;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.architect.model.ElementEdits;
+import dev.architect.storage.*;
+import dev.architect.testkit.SampleModels;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class ModelCommandsTest {
+  @TempDir Path temp;
+  final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+  final PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+
+  int run(String... args) {
+    bytes.reset();
+    return Architect.run(args, out, out);
+  }
+
+  String output() {
+    return bytes.toString(StandardCharsets.UTF_8);
+  }
+
+  Path sample() throws IOException {
+    var dir = temp.resolve("orders ✓");
+    try (var store = ModelStore.create(dir, SampleModels.MODEL, "Orders")) {
+      store.save(SampleModels.orders());
+    }
+    return dir;
+  }
+
+  @Test
+  void initCreatesAValidCanonicalModel() {
+    var dir = temp.resolve("Neues Modell");
+    assertEquals(0, run("init", dir.toString(), "--name", "Shop ✓"));
+    assertTrue(output().contains("Created model 'Shop ✓'"));
+    assertEquals(0, run("validate", dir.toString()));
+    assertTrue(output().contains("0 error(s), 0 warning(s)"));
+    assertEquals(0, run("check", dir.toString()));
+    assertEquals(1, run("init", dir.toString()), "refuses a non-empty directory");
+    assertEquals(0, run("init", temp.resolve("Defaulted").toString()));
+    assertTrue(output().contains("'Defaulted'"));
+  }
+
+  @Test
+  void initRejectsABlankNameWithoutCreatingAModel() {
+    var dir = temp.resolve("invalid");
+    assertEquals(1, run("init", dir.toString(), "--name", " "));
+    assertFalse(Files.exists(dir));
+  }
+
+  @Test
+  void validateReportsSemanticErrorsThatCheckDoesNot() throws Exception {
+    var dir = sample();
+    try (var store = ModelStore.open(dir)) {
+      var m = store.snapshot();
+      store.save(
+          m.edit()
+              .put(ElementEdits.moved(m.elements().get(SampleModels.SALES), SampleModels.ORDERING))
+              .build());
+    }
+    assertEquals(0, run("check", dir.toString()), output());
+    assertEquals(1, run("validate", dir.toString()));
+    assertTrue(output().contains("error OWNERSHIP_CYCLE elements/"), output());
+    assertTrue(output().contains("1 error(s), 0 warning(s)"), output());
+  }
+
+  @Test
+  void checkFailsOnNonCanonicalBytesUntilCanonicalized() throws Exception {
+    var dir = sample();
+    var file = ModelLayout.resolve(dir, ModelLayout.element(SampleModels.ORDER));
+    Files.writeString(file, Files.readString(file).replace("\n", "\r\n"));
+    assertEquals(1, run("check", dir.toString()));
+    assertTrue(
+        output().contains("warning NON_CANONICAL " + ModelLayout.element(SampleModels.ORDER)));
+    assertEquals(0, run("validate", dir.toString()), "non-canonical bytes are only a warning");
+    assertEquals(0, run("canonicalize", dir.toString()));
+    assertTrue(output().contains("1 file(s) rewritten"));
+    assertEquals(0, run("check", dir.toString()));
+  }
+
+  @Test
+  void storageErrorsFailBothCommandsAndBlockCanonicalize() throws Exception {
+    var dir = sample();
+    var file = ModelLayout.resolve(dir, ModelLayout.element(SampleModels.ORDER));
+    Files.writeString(file, "{\n<<<<<<< ours\n=======\n>>>>>>> theirs\n}\n");
+    assertEquals(1, run("check", dir.toString()));
+    assertTrue(output().contains("error GIT_CONFLICT_MARKERS"));
+    assertEquals(1, run("validate", dir.toString()));
+    assertEquals(1, run("canonicalize", dir.toString()));
+    assertTrue(output().contains("fix them first"));
+    assertEquals(1, run("validate", temp.resolve("missing").toString()));
+    assertTrue(output().contains("NOT_A_MODEL"));
+  }
+
+  @Test
+  void canonicalizeRespectsTheWriterLock() throws Exception {
+    var dir = sample();
+    try (var store = ModelStore.open(dir)) {
+      assertEquals(1, run("canonicalize", dir.toString()));
+      assertTrue(output().contains("another Architect session"));
+    }
+  }
+
+  @Test
+  void recoverReportsWhenThereIsNothingToDo() throws Exception {
+    var dir = sample();
+    assertEquals(0, run("recover", dir.toString()));
+    assertTrue(output().contains("No interrupted save found."));
+  }
+
+  @Test
+  void helpListsModelCommands() {
+    assertEquals(0, run("--help"));
+    for (var command : new String[] {"init", "validate", "check", "canonicalize", "recover"})
+      assertTrue(output().contains(command + " <dir>"), command);
+  }
+}

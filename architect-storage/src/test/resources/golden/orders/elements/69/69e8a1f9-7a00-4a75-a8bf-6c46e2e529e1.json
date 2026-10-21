@@ -1,0 +1,9 @@
+{
+  "id": "69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1",
+  "ownerId": "0a41d20f-5bf7-498d-ac20-e3ff57debd59",
+  "kind": "PrimitiveType",
+  "name": "String",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

@@ -1,0 +1,9 @@
+{
+  "id": "366d56dc-e286-4f1e-84d2-f59e7eae7f55",
+  "ownerId": "0a41d20f-5bf7-498d-ac20-e3ff57debd59",
+  "kind": "PrimitiveType",
+  "name": "Integer",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

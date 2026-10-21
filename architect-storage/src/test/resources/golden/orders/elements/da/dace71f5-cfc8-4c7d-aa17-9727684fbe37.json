@@ -1,0 +1,14 @@
+{
+  "id": "dace71f5-cfc8-4c7d-aa17-9727684fbe37",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "l",
+  "kind": "Attribute",
+  "name": "total",
+  "visibility": "private",
+  "typeId": "235c8cc1-4b5b-44de-af3c-c4a81441324c",
+  "multiplicity": "1",
+  "isStatic": false,
+  "defaultValue": "",
+  "documentation": "Empty string default, distinct from no default.",
+  "extensions": {}
+}

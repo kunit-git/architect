@@ -1,0 +1,14 @@
+{
+  "id": "07646eb6-d3e9-49a7-a1c5-859b54e43277",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "d",
+  "kind": "Attribute",
+  "name": "status",
+  "visibility": "private",
+  "typeId": "69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1",
+  "multiplicity": "1",
+  "isStatic": false,
+  "defaultValue": "\"NEW\"",
+  "documentation": "",
+  "extensions": {}
+}

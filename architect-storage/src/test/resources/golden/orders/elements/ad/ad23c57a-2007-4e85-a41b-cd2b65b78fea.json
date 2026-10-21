@@ -1,0 +1,12 @@
+{
+  "id": "ad23c57a-2007-4e85-a41b-cd2b65b78fea",
+  "ownerId": "565260df-b176-4b57-b3c3-0214753608b3",
+  "order": "V",
+  "kind": "Parameter",
+  "name": "product",
+  "direction": "in",
+  "typeId": "69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1",
+  "multiplicity": "1",
+  "documentation": "",
+  "extensions": {}
+}

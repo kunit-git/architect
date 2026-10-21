@@ -1,0 +1,7 @@
+**/target/
+.idea/
+*.iml
+.DS_Store
+.architect-local/
+__pycache__/
+*.py[cod]

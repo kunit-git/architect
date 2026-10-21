@@ -1,0 +1,26 @@
+{
+  "id": "9caffd48-3d93-40b9-aa8e-4464916d3f07",
+  "ownerId": "67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "kind": "Association",
+  "name": "lines",
+  "ends": [
+    {
+      "id": "1cdf4b21-5c65-4058-903e-4aae689f3441",
+      "typeId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+      "name": "order",
+      "multiplicity": "1",
+      "aggregation": "composite",
+      "navigable": false
+    },
+    {
+      "id": "d84944b5-c732-4614-abb4-c3d839ccae20",
+      "typeId": "da295aca-1d65-414c-83ca-44c0bb9fc0b6",
+      "name": "lines",
+      "multiplicity": "0..*",
+      "aggregation": "none",
+      "navigable": true
+    }
+  ],
+  "documentation": "",
+  "extensions": {}
+}

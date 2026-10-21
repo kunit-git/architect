@@ -1,0 +1,156 @@
+[
+  {
+    "coordinate": "com.ethlo.time:itu:1.14.0",
+    "license": "Apache-2.0",
+    "sha256": "5cf40ab0cc77828ab2b875b1f3ecd71c8295d7721933476abc2e08fddcea164a",
+    "notice": "itu-1.14.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/ethlo/time/itu/1.14.0/itu-1.14.0-sources.jar"
+  },
+  {
+    "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "license": "Apache-2.0",
+    "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
+    "notice": "jackson-annotations-2.21.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21-sources.jar"
+  },
+  {
+    "coordinate": "tools.jackson.core:jackson-core:3.1.4",
+    "license": "Apache-2.0",
+    "sha256": "3bda1cd6eff0a8d47bdfcaeae7c2bd5311d6c8ed494ef5f3e51029bb44aa9bdf",
+    "notice": "jackson-core-3.1.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
+  },
+  {
+    "coordinate": "tools.jackson.core:jackson-databind:3.1.4",
+    "license": "Apache-2.0",
+    "sha256": "14034bfdf392b6ebec1b4bb6c1de29d604f0aa97251259a19d5f19af8719bb20",
+    "notice": "jackson-databind-3.1.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-databind/3.1.4/jackson-databind-3.1.4-sources.jar"
+  },
+  {
+    "coordinate": "tools.jackson.dataformat:jackson-dataformat-yaml:3.1.4",
+    "license": "Apache-2.0",
+    "sha256": "f583bd16b6d39a0ec900e37948507616bb651caea58fb882560d7e63efbe56db",
+    "notice": "jackson-dataformat-yaml-3.1.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-yaml/3.1.4/jackson-dataformat-yaml-3.1.4-sources.jar"
+  },
+  {
+    "coordinate": "jakarta.servlet:jakarta.servlet-api:6.0.0",
+    "license": "EPL-2.0 (selected option)",
+    "sha256": "c034eb1afb158987dbb53a5fea0cadf611c8dae8daadd59c44d9d5ab70129cef",
+    "notice": "jakarta.servlet-api-6.0.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/jakarta/servlet/jakarta.servlet-api/6.0.0/jakarta.servlet-api-6.0.0-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty.ee10:jetty-ee10-servlet:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "cfea6fa831b8bf119ab97a73271fb61194a678c9ffca0661aaecefde53368eda",
+    "notice": "jetty-ee10-servlet-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/ee10/jetty-ee10-servlet/12.1.14/jetty-ee10-servlet-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-http:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "a898f3dad99c2505409047d849cac7f652eced5853f9dad711395a26cd681e13",
+    "notice": "jetty-http-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-http/12.1.14/jetty-http-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-io:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "9a41452f362f5bd96e017f16d6b66d19d2d60a5981eafd3729367c1d535eb5e9",
+    "notice": "jetty-io-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-io/12.1.14/jetty-io-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-security:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "62d4a246b978adee64d081025546466a05ee7b57b1dd6293d93953a80ba4cbe7",
+    "notice": "jetty-security-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-security/12.1.14/jetty-security-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-server:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "62a2c691ecb3b60178e7b1a64d498261d31bcef76dd19147b89dcb2c6f784f30",
+    "notice": "jetty-server-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-server/12.1.14/jetty-server-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-session:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "5b091e6132ba30a56ce872e07cdc0de263163e46f88d5dea99310d3a6d00899a",
+    "notice": "jetty-session-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-session/12.1.14/jetty-session-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "org.eclipse.jetty:jetty-util:12.1.14",
+    "license": "Apache-2.0",
+    "sha256": "deb2a47bb9659c69076da1020d058c0ededba61dcd1aebccf83fce4719164adc",
+    "notice": "jetty-util-12.1.14.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.14/jetty-util-12.1.14-sources.jar"
+  },
+  {
+    "coordinate": "com.networknt:json-schema-validator:3.0.6",
+    "license": "Apache-2.0",
+    "sha256": "f6f727370bbc53de6d1321710b7e90288774042e69e3bb6992d6801048f56800",
+    "notice": "json-schema-validator-3.0.6.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/networknt/json-schema-validator/3.0.6/json-schema-validator-3.0.6-sources.jar"
+  },
+  {
+    "coordinate": "io.modelcontextprotocol.sdk:mcp:2.1.0",
+    "license": "MIT",
+    "sha256": "34df64fbfa961786021ec3a6b1830c4fe92f64e34b9a41191ae2a7482db26fb1",
+    "notice": "mcp-2.1.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp/2.1.0/mcp-2.1.0-sources.jar"
+  },
+  {
+    "coordinate": "io.modelcontextprotocol.sdk:mcp-core:2.1.0",
+    "license": "MIT",
+    "sha256": "450eb2278a8bd8ba694064667f84d26a52e2d6845ec81dfb42885cd5e96a7f75",
+    "notice": "mcp-core-2.1.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-core/2.1.0/mcp-core-2.1.0-sources.jar"
+  },
+  {
+    "coordinate": "io.modelcontextprotocol.sdk:mcp-json-jackson3:2.1.0",
+    "license": "MIT",
+    "sha256": "cb7a41816f457ab9db70e58b224d0d5a928608717c437a0255591f0d13358fdf",
+    "notice": "mcp-json-jackson3-2.1.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-json-jackson3/2.1.0/mcp-json-jackson3-2.1.0-sources.jar"
+  },
+  {
+    "coordinate": "org.reactivestreams:reactive-streams:1.0.4",
+    "license": "MIT-0",
+    "sha256": "f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+    "notice": "reactive-streams-1.0.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4-sources.jar"
+  },
+  {
+    "coordinate": "io.projectreactor:reactor-core:3.7.0",
+    "license": "Apache-2.0",
+    "sha256": "14aebad4882def1f88389656cf9b46177f6b090bb00a0707025d76aeacaaead2",
+    "notice": "reactor-core-3.7.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.7.0/reactor-core-3.7.0-sources.jar"
+  },
+  {
+    "coordinate": "org.slf4j:slf4j-api:2.0.17",
+    "license": "MIT",
+    "sha256": "7b751d952061954d5abfed7181c1f645d336091b679891591d63329c622eb832",
+    "notice": "slf4j-api-2.0.17.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17-sources.jar"
+  },
+  {
+    "coordinate": "org.slf4j:slf4j-simple:2.0.17",
+    "license": "MIT",
+    "sha256": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
+    "notice": "slf4j-simple-2.0.17.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/2.0.17/slf4j-simple-2.0.17-sources.jar"
+  },
+  {
+    "coordinate": "org.snakeyaml:snakeyaml-engine:3.0.1",
+    "license": "Apache-2.0",
+    "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
+    "notice": "snakeyaml-engine-3.0.1.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/snakeyaml/snakeyaml-engine/3.0.1/snakeyaml-engine-3.0.1-sources.jar"
+  }
+]

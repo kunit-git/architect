@@ -1,0 +1,13 @@
+{
+  "id": "565260df-b176-4b57-b3c3-0214753608b3",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "V",
+  "kind": "Operation",
+  "name": "addLine",
+  "visibility": "public",
+  "returnTypeId": "da295aca-1d65-414c-83ca-44c0bb9fc0b6",
+  "isAbstract": false,
+  "isStatic": false,
+  "documentation": "",
+  "extensions": {}
+}

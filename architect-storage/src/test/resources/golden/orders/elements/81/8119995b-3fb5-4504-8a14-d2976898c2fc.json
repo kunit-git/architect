@@ -1,0 +1,10 @@
+{
+  "id": "8119995b-3fb5-4504-8a14-d2976898c2fc",
+  "ownerId": "3b30887b-2488-4251-857c-db00169f4b75",
+  "kind": "Class",
+  "name": "顧客",
+  "visibility": "public",
+  "isAbstract": true,
+  "documentation": "Customer (顧客).",
+  "extensions": {}
+}

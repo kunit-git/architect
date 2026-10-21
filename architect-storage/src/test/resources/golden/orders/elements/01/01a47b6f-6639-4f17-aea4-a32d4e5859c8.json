@@ -1,0 +1,10 @@
+{
+  "id": "01a47b6f-6639-4f17-aea4-a32d4e5859c8",
+  "ownerId": "67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "kind": "Class",
+  "name": "PriorityOrder",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}
