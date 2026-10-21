@@ -13,6 +13,10 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-mcp</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-git</artifactId>
     </dependency>
     <dependency>

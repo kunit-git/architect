@@ -1,89 +1,77 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.PrototypeSession;
-import dev.architect.mcp.LocalAttachment;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.IOException;
+import java.nio.file.Path;
 import javax.swing.*;
 
+/** Creates the main window. Preferences are kept in {@link UserSettings}, outside model files. */
 public final class DesktopApplication {
+  /** Quiet period before the file watcher verifies changes. */
+  static final long WATCH_SETTLE_MILLIS = 400;
+
   private DesktopApplication() {}
 
-  public static void launch() {
-    SwingUtilities.invokeLater(
-        () -> {
-          var session = new PrototypeSession();
-          var frame = new JFrame("Architect · Phase 0 prototype");
-          frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-          frame.add(new PrototypePanel(session), BorderLayout.CENTER);
-          var endpointButton = new JButton("Enable read-only MCP attachment");
-          var connection = new JTextArea(3, 50);
-          connection.setEditable(false);
-          connection.setLineWrap(true);
-          connection.getAccessibleContext().setAccessibleName("Local MCP connection details");
-          var attachment = new LocalAttachment[1];
-          endpointButton.addActionListener(
-              event -> {
-                endpointButton.setEnabled(false);
-                new SwingWorker<LocalAttachment, Void>() {
-                  @Override
-                  protected LocalAttachment doInBackground() throws Exception {
-                    if (attachment[0] != null) {
-                      attachment[0].close();
-                      return null;
-                    }
-                    return new LocalAttachment(session);
-                  }
+  /**
+   * Shows the main window on the event dispatch thread.
+   *
+   * @param model a model directory to open, or null
+   */
+  public static void launch(Path model) {
+    SwingUtilities.invokeLater(() -> open(model));
+  }
 
-                  @Override
-                  protected void done() {
-                    try {
-                      attachment[0] = get();
-                      if (!frame.isDisplayable() && attachment[0] != null) {
-                        attachment[0].close();
-                        attachment[0] = null;
-                      }
-                      connection.setText(
-                          attachment[0] == null
-                              ? "Attachment disabled"
-                              : attachment[0].endpoint()
-                                  + "\nAuthorization: Bearer "
-                                  + attachment[0].credential());
-                      endpointButton.setText(
-                          attachment[0] == null
-                              ? "Enable read-only MCP attachment"
-                              : "Disable MCP and revoke credential");
-                    } catch (Exception ex) {
-                      connection.setText(
-                          "Could not change endpoint state; close this window to revoke attachment.");
-                    }
-                    endpointButton.setEnabled(true);
-                  }
-                }.execute();
-              });
-          var controls = new JPanel(new BorderLayout());
-          controls.add(endpointButton, BorderLayout.NORTH);
-          controls.add(connection, BorderLayout.CENTER);
-          frame.add(controls, BorderLayout.SOUTH);
-          frame.addWindowListener(
-              new WindowAdapter() {
-                @Override
-                public void windowClosed(WindowEvent event) {
-                  if (attachment[0] != null)
-                    Thread.ofPlatform()
-                        .start(
-                            () -> {
-                              try {
-                                attachment[0].close();
-                              } catch (Exception ex) {
-                                System.err.println("MCP shutdown failed");
-                              }
-                            });
-                }
-              });
-          frame.setSize(1150, 700);
-          frame.setLocationByPlatform(true);
-          frame.setVisible(true);
+  static JFrame open(Path model) {
+    var settings = UserSettings.load(UserSettings.defaultDirectory());
+    var frame = new JFrame("Architect");
+    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+    var workspace = new Workspace(WATCH_SETTLE_MILLIS);
+    var panel = new ArchitectPanel(workspace, settings, new SwingDialogs(frame));
+    frame.setJMenuBar(panel.menuBar());
+    frame.setContentPane(panel);
+    panel.setTitleListener(
+        title -> {
+          frame.setTitle(title);
+          // macOS shows a dot in the close button for unsaved documents.
+          frame.getRootPane().putClientProperty("Window.documentModified", title.startsWith("*"));
         });
+    Runnable exit =
+        () -> {
+          if (frame.getExtendedState() == Frame.NORMAL) settings.setWindowBounds(frame.getBounds());
+          settings.setWindowMaximized((frame.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0);
+          try {
+            settings.save();
+          } catch (IOException e) {
+            System.err.println("Could not save preferences: " + e.getMessage());
+          }
+          frame.dispose();
+        };
+    panel.setExitHandler(exit);
+    frame.addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosing(WindowEvent e) {
+            if (panel.prepareExit()) exit.run();
+          }
+        });
+    var bounds = settings.windowBounds().filter(DesktopApplication::onScreen);
+    if (bounds.isPresent()) frame.setBounds(bounds.get());
+    else {
+      frame.setSize(1200, 760);
+      frame.setLocationByPlatform(true);
+    }
+    if (settings.windowMaximized()) frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+    frame.setVisible(true);
+    panel.restoreLayout();
+    if (model != null) panel.actions().openPath(model);
+    return frame;
+  }
+
+  /** Ignores saved bounds that no longer intersect any screen (for example a removed monitor). */
+  private static boolean onScreen(Rectangle bounds) {
+    for (var device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices())
+      if (device.getDefaultConfiguration().getBounds().intersects(bounds)) return true;
+    return false;
   }
 }

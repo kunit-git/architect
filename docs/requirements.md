@@ -10,15 +10,15 @@ P0 IDs cover this prototype. MVP IDs define the proposed scope for subsequent ph
 | P0-01 | A Java 25 checkout builds an executable artifact with bundled resources and no test libraries | `PackagedJarIT.standaloneJarLaunchesAndContainsResourcesAndNoTests`; CI build matrix |
 | P0-02 | Help/version work headlessly; unsupported commands fail with exit code 2 | `ArchitectTest.helpVersionAndInvalidArgumentsHaveExplicitExitCodes`; packaged CLI tests |
 | P0-03 | Sample identities, ownership, Unicode and immutable snapshots survive repeated reads | `SampleModelTest`; `PrototypeSessionTest` |
-| P0-04 | Tree/property rename updates the same sample, rejects blank names, preserves IDs, and increments revision only on changes | `PrototypeSessionTest`; `PrototypePanelTest.treeAndPropertiesRenameTheSharedSession` |
-| P0-05 | Java2D canvas paints and supports bounded 25–200% zoom | `PrototypePanelTest.zoomIsBoundedAndCanvasPaints`; packaged GUI smoke |
+| P0-04 | Tree/property rename updates the same sample, rejects blank names, preserves IDs, and increments revision only on changes | `PrototypeSessionTest` (the Phase 0 panel was replaced by the Phase 3 editor; see P3-04/P3-07) |
+| P0-05 | Java2D canvas paints and supports bounded 25–200% zoom | Retired with the Phase 0 canvas in Phase 3; diagram rendering returns in Phase 4 |
 | P0-06 | Stdio initializes, discovers and queries the sample from the single JAR; mutation calls are rejected | `PackagedJarIT.packagedStdioNegotiatesListsCallsAndRejectsMutations` |
 | P0-07 | Authenticated HTTP reads current desktop session, without modifying it; invalid arguments and forged mutations fail | `LocalAttachmentTest.protocolReadsLiveSessionWithoutMutationAndDeniesForgedTools`; packaged GUI smoke |
 | P0-08 | HTTP checks credential, Host and Origin before dispatch on GET, POST and DELETE | `LocalAttachmentTest.authenticationOriginAndHostAreCheckedBeforeProtocol` |
 | P0-09 | Closing the HTTP prototype stops its listener and permits the JVM to exit | `PackagedJarIT.packagedHttpTerminatesAfterClose`; packaged GUI smoke |
 | P0-10 | Same release JAR launches on target OSes and without writing next to itself | CI packaged-artifact matrix; `scripts/verify-artifact.py` |
 | P0-11 | Clean rebuilds produce identical bytes | `scripts/reproducible-build.py`; reproducibility CI job |
-| P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | `scripts/PackagedSmoke.java --ui`; Linux UI CI job |
+| P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | Desktop attachment retired in Phase 3 until Phase 2A provides the production server; keyboard workflow: P3-14 |
 
 ## Phase 1 functions
 
@@ -69,6 +69,31 @@ Design: [ADR 0003](adr/0003-domain-model-and-command-engine.md). Classes are und
 | P2-18 | A file watcher reports verified external changes and not the session's own saves | commands `ModelSessionTest.theWatcherReports…` |
 | P2-19 | Edit latency at 1k/10k/100k elements | commands `EditBenchmark` (opt-in); [results](edit-benchmark.md) |
 
+## Phase 3 functions
+
+Classes are under `architect-desktop/src/test/java` unless named otherwise. Tests run headless
+(and under a display in CI on macOS/Windows); the packaged smoke drives a real display.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| P3-01 | Create, open, close and reopen a model from the UI; recent locations are remembered and missing ones removed; identities, containment, names and order survive save/reopen | `ModelActionsTest.aModelIsCreatedOrganizedEditedValidatedSavedAndReopened`, `closingAskedAboutUnsavedChanges`, `openingExplainsLocks…` |
+| P3-02 | Closing or switching models commits pending fields before asking about unsaved changes (save, discard, cancel); invalid fields block closing; cancel keeps the model open; the dirty state is shown in the title and status bar and follows undo | `ModelActionsTest.closingAskedAboutUnsavedChanges`; `ArchitectPanelTest.closeAndWindowExitPromptForUncommittedFields`, `saveCopyAndModelSwitchAlsoCommitPendingFields`, `invalidDraftsBlockSaveAndExitWithoutLosingOtherDrafts`, `inlineRenameInTheTreeIsOneUndoableCommand` |
+| P3-03 | Locked models, missing folders and storage errors are explained; an interrupted save is offered for recovery before opening | `ModelActionsTest.openingExplainsLocksMissingFoldersAndStorageErrors`, `anInterruptedSaveIsRecoveredBeforeOpening` |
+| P3-04 | The containment tree is a lazy projection of ownership with diagrams under their semantic owners; ordered members keep their persisted order; edits refresh only affected parents and keep expansion and selection | `ModelTreeModelTest`; `ArchitectPanelTest.theTreeShowsTheModelAndFollowsSelectionInTheProperties` |
+| P3-05 | Inline rename (F2) is one undoable command; Save finishes an active rename; unnamed relationships cannot be renamed inline | `ArchitectPanelTest.inlineRenameInTheTreeIsOneUndoableCommand`, `saveFinishesAnActiveInlineRename` |
+| P3-06 | Context menu and Element menu create elements, relationships (including self-associations) and diagrams allowed by the ownership rules; Duplicate, Delete (with impact preview and confirmation), Move to…, Move up/down | `ArchitectPanelTest.contextMenuAndMenusOfferKeyboardAccessibleCommands`; `ModelActionsTest.deletionShowsItsImpact…`, `duplicateAndMoveTo…`, `associationPickerAllowsTheOnlyClassToReferenceItself` |
+| P3-07 | Schema-aware property forms commit each value as one `SetProperty` command; Save commits pending text atomically; invalid values are explained and retained; refresh preserves editors and other drafts; optional text distinguishes null from empty; a late focus-loss commit applies to the element it was typed for | `ArchitectPanelTest.propertyEditorsCommitThroughCommands…`, `aLateFocusLossCommit…`, `saveCommitsAllTextDraftsWithoutRequiringEnterOrFocusLoss`, `invalidDraftsBlockSaveAndExitWithoutLosingOtherDrafts`, `propertyCommitsKeepEditorsAndOtherPendingInputInPlace` |
+| P3-08 | Reference pickers offer only kinds the reference may target; Clear and Go to work; breadcrumbs navigate to owners | `ArchitectPanelTest.propertyEditorsCommitThroughCommands…`, `theTreeShowsTheModel…` |
+| P3-09 | Invalid containment moves (owner kind, cycle, root, diagrams) are explained before execution; engine rejections are explained too; nothing changes | `MoveCheckTest`; `ModelActionsTest.invalidMovesAndRejectedEditsAreExplainedAndChangeNothing` |
+| P3-10 | Filter finds elements and diagrams by name and selects the match in the tree | `ArchitectPanelTest.filterFindsElementsAndSelectsThemInTheTree` |
+| P3-11 | Validation and live problems view with navigation to affected elements; usages (references and diagrams) with navigation | `ArchitectPanelTest.problemsAndUsagesNavigateToElements`; `ModelActionsTest` (validate) |
+| P3-12 | Saves never overwrite external changes; external changes show a banner and reload merges them; conflicts offer save-a-copy then load-from-disk and never pick a side silently | `ModelActionsTest.savingNeverOverwritesExternalChangesAndOffersReload`; `ArchitectPanelTest.externalChangesShowABannerAndReloadMergesThem` |
+| P3-13 | Tree, property and background-thread edits share one session, command engine and undo history; UI listeners run on the event dispatch thread | `WorkspaceTest`; `ArchitectPanelTest.propertyEditorsCommitThroughCommands…` |
+| P3-14 | Keyboard workflow on a real display: context menu (Shift+F10) creation, F2 rename, Ctrl+S save, Ctrl+Q exit releasing the lock; menus have mnemonics and core commands accelerators | `scripts/PackagedSmoke.java --ui` (Linux CI, Xvfb); `ArchitectPanelTest.contextMenuAndMenusOffer…` |
+| P3-15 | Window bounds, split positions and recent models are stored in a per-user settings file outside model directories, atomically and without timestamps | `UserSettingsTest` |
+| P3-16 | `open <dir>` launches the editor with a model; without a display the GUI commands exit 2 with guidance | cli `ArchitectTest` |
+| P3-17 | Tree/property edit latency at 1k/10k elements | `DesktopBenchmark` (opt-in); [results](desktop-benchmark.md) |
+
 ## Proposed MVP support matrix
 
 Nothing in this table claims complete UML conformance. The model, commands and structural
@@ -96,14 +121,14 @@ still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.
 
 | ID | Workflow and expected result | Evidence planned |
 | --- | --- | --- |
-| MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (done headlessly); Phase 3 UI |
+| MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (headless); P3-01…P3-06 (UI) |
 | MVP-02 | Save/reopen nested Unicode model with unchanged IDs and identical canonical bytes | P1-03/P1-04 (done for storage) |
 | MVP-03 | Show Order on two diagrams; moving/removing a view does not duplicate/delete Order | Phase 4 semantic/presentation suite |
 | MVP-04 | Two contributors add independent elements on branches, merge, validate, reopen | P1-13 (storage level); UI in Phase 3 |
 | MVP-05 | Delete/edit conflict or clean textual merge introducing a cycle is reported without losing inputs | Phase 1 diagnostics; Phase 6 semantic merge |
 | MVP-06 | Read-only agent analysis changes no model state/files; write-enabled edits are atomic and revision checked | Phase 2A protocol and authorization suite |
 | MVP-07 | Interrupt a multi-file save; reopen and recover without silent loss | P1-10 (process crash and I/O failure injection); power-loss testing pending |
-| MVP-08 | Keyboard-only navigation/rename/reference selection, diagnostics and focus handling | Phase 3 UI + accessibility review |
+| MVP-08 | Keyboard-only navigation/rename/reference selection, diagnostics and focus handling | P3-05…P3-11, P3-14 automated; screen-reader and accessibility review pending |
 
 ## Operating assumptions to validate with pilots
 

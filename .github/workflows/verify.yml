@@ -65,7 +65,7 @@ jobs:
       - name: HTTP lifecycle from release JAR
         shell: bash
         run: java -Djava.awt.headless=true -cp release/architect.jar scripts/PackagedSmoke.java
-      - name: Native GUI, keyboard and live desktop attachment
+      - name: Native GUI keyboard workflow (create, rename, save, exit)
         if: runner.os == 'Linux'
         run: xvfb-run -a java -cp release/architect.jar scripts/PackagedSmoke.java --ui target/ui-smoke.png
       - uses: actions/upload-artifact@v7

@@ -1,0 +1,658 @@
+package dev.architect.desktop;
+
+import dev.architect.commands.*;
+import dev.architect.model.*;
+import dev.architect.storage.*;
+import java.io.IOException;
+import java.nio.file.*;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+/**
+ * The desktop's user workflows: model lifecycle (new, open, save, close, reload, recovery) and
+ * edits started from the tree, menus and property forms. Every edit is a command executed through
+ * the {@link Workspace}, so all surfaces share one undo history. Questions go through {@link
+ * Dialogs}; short outcomes go to the status consumer. Call on the event dispatch thread.
+ */
+public final class ModelActions {
+  private final Workspace workspace;
+  private final UserSettings settings;
+  private final Dialogs dialogs;
+  private final Consumer<String> status;
+  private Consumer<UUID> selector = id -> {};
+  private BooleanSupplier commitPendingEdits = () -> true;
+
+  public ModelActions(
+      Workspace workspace, UserSettings settings, Dialogs dialogs, Consumer<String> status) {
+    this.workspace = workspace;
+    this.settings = settings;
+    this.dialogs = dialogs;
+    this.status = status;
+  }
+
+  /** Receives the element or diagram to select after an edit creates it. */
+  public void setSelector(Consumer<UUID> selector) {
+    this.selector = Objects.requireNonNull(selector);
+  }
+
+  /** Commits UI drafts before saving or leaving the model; false cancels the action. */
+  public void setCommitPendingEdits(BooleanSupplier commitPendingEdits) {
+    this.commitPendingEdits = Objects.requireNonNull(commitPendingEdits);
+  }
+
+  public Workspace workspace() {
+    return workspace;
+  }
+
+  public Dialogs dialogs() {
+    return dialogs;
+  }
+
+  // Lifecycle.
+
+  /** Asks for an empty directory and a name, then creates and opens a model. */
+  public boolean newModel() {
+    if (!closeModel()) return false;
+    var dir = dialogs.chooseDirectory("New model: choose an empty or new folder", "Create");
+    if (dir == null) return false;
+    var defaultName = dir.getFileName() == null ? "Model" : dir.getFileName().toString();
+    var name = dialogs.askText("New model", "Model name:", defaultName);
+    if (name == null) return false;
+    try {
+      workspace.create(dir, name.strip());
+    } catch (IllegalArgumentException | IOException e) {
+      dialogs.error("Cannot create model", message(e));
+      return false;
+    }
+    remember(dir);
+    status.accept("Created model '" + name.strip() + "' in " + dir);
+    return true;
+  }
+
+  public boolean openModel() {
+    if (!closeModel()) return false;
+    var dir = dialogs.chooseDirectory("Open model folder", "Open");
+    return dir != null && openPath(dir);
+  }
+
+  /** Opens a model directory, offering recovery of an interrupted save. Closes the current one. */
+  public boolean openPath(Path dir) {
+    if (!closeModel()) return false;
+    if (!Files.isDirectory(dir)) {
+      dialogs.error("Cannot open model", "The folder does not exist: " + dir);
+      settings.removeRecent(dir);
+      saveSettings();
+      return false;
+    }
+    try {
+      workspace.open(dir);
+    } catch (ModelLockedException e) {
+      dialogs.error(
+          "Model is in use",
+          "Another Architect window or process is editing this model. Switch to it, or close it"
+              + " first.\n\n"
+              + e.getMessage());
+      return false;
+    } catch (ModelNotWritableException e) {
+      return openNotWritable(dir, e);
+    } catch (IOException | RuntimeException e) {
+      dialogs.error("Cannot open model", message(e));
+      return false;
+    }
+    remember(dir);
+    var warnings = workspace.session().storageDiagnostics();
+    status.accept(
+        "Opened "
+            + dir
+            + (warnings.isEmpty() ? "" : " · " + warnings.size() + " storage warning(s)"));
+    return true;
+  }
+
+  private boolean openNotWritable(Path dir, ModelNotWritableException e) {
+    var recovery = e.diagnostics().stream().anyMatch(d -> d.code().equals("RECOVERY_PENDING"));
+    if (recovery) {
+      if (!dialogs.confirm(
+          "Interrupted save",
+          "The last save of this model was interrupted. Recover it now?\n\n"
+              + "Recovery completes the save if it reached its commit point, otherwise restores"
+              + " the files as they were before it. No model content is guessed.")) return false;
+      try {
+        var result = ModelSession.recoverDirectory(dir);
+        if (!result.resolved()) {
+          dialogs.error(
+              "Recovery blocked",
+              "Files hold unexpected content, so nothing was changed:\n"
+                  + String.join("\n", result.problems()));
+          return false;
+        }
+        status.accept("Recovered interrupted save: " + result.outcomes());
+      } catch (IOException ex) {
+        dialogs.error("Recovery failed", message(ex));
+        return false;
+      }
+      return openPath(dir);
+    }
+    var errors = e.diagnostics().stream().filter(Diagnostic::isError).limit(10).toList();
+    dialogs.error(
+        "Model cannot be edited",
+        "The model has storage errors and cannot be opened for editing:\n"
+            + String.join("\n", errors.stream().map(Diagnostic::toString).toList())
+            + "\n\nRun 'java -jar architect.jar check <folder>' for the full report.");
+    return false;
+  }
+
+  /**
+   * Closes the open model, asking what to do with unsaved changes.
+   *
+   * @return false if the user cancelled or saving failed; the model then stays open
+   */
+  public boolean closeModel() {
+    if (!workspace.isOpen()) return true;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    var session = workspace.session();
+    if (session.status() == ModelSession.Status.RECOVERY_REQUIRED || session.isDirty()) {
+      switch (dialogs.unsaved(modelName())) {
+        case CANCEL -> {
+          return false;
+        }
+        case SAVE -> {
+          if (!save()) return false;
+        }
+        case DISCARD -> {}
+      }
+    }
+    try {
+      workspace.close();
+    } catch (IOException e) {
+      dialogs.error("Close failed", message(e));
+    }
+    status.accept("Model closed");
+    return true;
+  }
+
+  /** Saves; on conflicts or failures explains them and offers the safe next steps. */
+  public boolean save() {
+    if (!workspace.isOpen()) return false;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    var session = workspace.session();
+    if (session.status() == ModelSession.Status.RECOVERY_REQUIRED) return recover() && save();
+    try {
+      var result = workspace.save();
+      status.accept(
+          result.isEmpty()
+              ? "Nothing to save"
+              : "Saved: "
+                  + result.written().size()
+                  + " file(s) written, "
+                  + result.deleted().size()
+                  + " deleted");
+      return true;
+    } catch (ExternalChangeException e) {
+      int choice =
+          dialogs.choose(
+              "Files changed on disk",
+              "The save was stopped because these files changed on disk since they were loaded"
+                  + " (for example by Git):\n"
+                  + String.join("\n", e.paths())
+                  + "\n\nNothing was overwritten.",
+              List.of("Reload and merge, then save", "Save a copy…", "Cancel"));
+      if (choice == 0) return reload() && reloadThenSave();
+      if (choice == 1) saveCopy();
+      return false;
+    } catch (IOException | RuntimeException e) {
+      if (session.status() == ModelSession.Status.RECOVERY_REQUIRED) {
+        if (dialogs.confirm(
+            "Save failed",
+            "The save failed: "
+                + message(e)
+                + "\n\nEditing is blocked until the interrupted save is recovered. Recover now?"))
+          recover();
+      } else {
+        dialogs.error("Save failed", message(e));
+      }
+      return false;
+    }
+  }
+
+  private boolean reloadThenSave() {
+    if (workspace.session().status() != ModelSession.Status.OPEN) return false;
+    try {
+      workspace.save();
+      status.accept("Merged external changes and saved");
+      return true;
+    } catch (IOException | RuntimeException e) {
+      dialogs.error("Save failed", message(e));
+      return false;
+    }
+  }
+
+  /**
+   * Merges external file changes with unsaved edits. Conflicting records are never resolved
+   * silently: the user may save a copy of their work and then reload from disk.
+   *
+   * @return true if the session now reflects the disk content
+   */
+  public boolean reload() {
+    if (!workspace.isOpen()) return false;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    try {
+      var result = workspace.reload();
+      return handleReload(result);
+    } catch (IOException | RuntimeException e) {
+      dialogs.error("Reload failed", message(e));
+      return false;
+    }
+  }
+
+  private boolean handleReload(ReloadResult result) throws IOException {
+    switch (result.outcome()) {
+      case UNCHANGED -> {
+        status.accept("No external changes");
+        return true;
+      }
+      case RELOADED -> {
+        status.accept(
+            "Reloaded " + result.changedPaths().size() + " changed file(s); undo history cleared");
+        return true;
+      }
+      case BLOCKED -> {
+        dialogs.error(
+            "Cannot reload",
+            "The files on disk cannot be loaded (for example unresolved Git conflict markers):\n"
+                + String.join(
+                    "\n",
+                    result.diagnostics().stream().limit(10).map(Diagnostic::toString).toList())
+                + "\n\nYour edits are kept in memory. Resolve the files, then reload again.");
+        return false;
+      }
+      case CONFLICT -> {
+        return resolveConflict(result.conflicts());
+      }
+    }
+    return false;
+  }
+
+  private boolean resolveConflict(Collection<UUID> conflicts) throws IOException {
+    var names = new ArrayList<String>();
+    var state = workspace.state();
+    for (var id : conflicts) {
+      var name = Labels.name(state, id);
+      names.add((name == null ? "" : name + " ") + "(" + id + ")");
+    }
+    int choice =
+        dialogs.choose(
+            "Conflicting changes",
+            "These records changed both here and on disk:\n"
+                + String.join("\n", names.stream().limit(20).toList())
+                + "\n\nNothing was changed. You can save a copy of your version as a separate"
+                + " model, then load the disk version.",
+            List.of(
+                "Save a copy, then load from disk",
+                "Load from disk, discarding my changes",
+                "Cancel"));
+    if (choice == 0 && !saveCopy()) return false;
+    if (choice != 0 && choice != 1) return false;
+    var result = workspace.reloadDiscardingChanges();
+    if (result.outcome() == ReloadResult.Outcome.BLOCKED) return handleReload(result);
+    status.accept("Loaded the disk version; undo history cleared");
+    return true;
+  }
+
+  /** Recovers after a failed save and reconciles in-memory edits. */
+  public boolean recover() {
+    try {
+      var outcome = workspace.recover();
+      if (outcome.resolved()) {
+        status.accept("Recovered the interrupted save; your edits are kept");
+        return true;
+      }
+      if (outcome.reload() == null) {
+        dialogs.error(
+            "Recovery blocked",
+            "Files hold unexpected content, so nothing was changed:\n"
+                + String.join("\n", outcome.journal().problems()));
+        return false;
+      }
+      return resolveConflict(outcome.reload().conflicts());
+    } catch (IOException | RuntimeException e) {
+      dialogs.error("Recovery failed", message(e));
+      return false;
+    }
+  }
+
+  /** Writes the current in-memory model to a new folder without changing the open session. */
+  public boolean saveCopy() {
+    if (!workspace.isOpen()) return false;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    var dir = dialogs.chooseDirectory("Save a copy in an empty or new folder", "Save copy");
+    if (dir == null) return false;
+    try {
+      workspace.session().saveCopy(dir);
+      status.accept("Saved a copy in " + dir);
+      return true;
+    } catch (IOException | RuntimeException e) {
+      dialogs.error("Cannot save copy", message(e));
+      return false;
+    }
+  }
+
+  /** Validates the current state; returns all findings (also shown in the problems view). */
+  public List<Diagnostic> validate() {
+    if (!workspace.isOpen()) return List.of();
+    var diagnostics = workspace.state().diagnostics();
+    long errors = diagnostics.stream().filter(Diagnostic::isError).count();
+    status.accept(
+        diagnostics.isEmpty()
+            ? "Validation: no problems"
+            : "Validation: "
+                + errors
+                + " error(s), "
+                + (diagnostics.size() - errors)
+                + " warning(s)");
+    return diagnostics;
+  }
+
+  public void undo() {
+    if (workspace.isOpen())
+      run(() -> workspace.undo().ifPresent(r -> status.accept("Undid " + r.transaction().label())));
+  }
+
+  public void redo() {
+    if (workspace.isOpen())
+      run(() -> workspace.redo().ifPresent(r -> status.accept("Redid " + r.transaction().label())));
+  }
+
+  // Edits.
+
+  /**
+   * Executes commands as one transaction.
+   *
+   * @return the rejection message, or empty if the transaction was applied
+   */
+  public Optional<String> tryExecute(String label, List<? extends Command> commands) {
+    try {
+      var result = workspace.execute(label, commands);
+      if (!result.created().isEmpty()) selector.accept(result.created().getFirst());
+      return Optional.empty();
+    } catch (CommandException e) {
+      return Optional.of(explain(e));
+    } catch (IllegalStateException | IllegalArgumentException e) {
+      return Optional.of(message(e));
+    }
+  }
+
+  /** Executes commands as one transaction and explains a rejection in a dialog. */
+  public boolean execute(String title, String label, List<? extends Command> commands) {
+    var problem = tryExecute(label, commands);
+    problem.ifPresent(p -> dialogs.error(title, p));
+    return problem.isEmpty();
+  }
+
+  public boolean rename(UUID id, String name) {
+    return execute("Cannot rename", "Rename to '" + name + "'", List.of(new Rename(id, name)));
+  }
+
+  /** Asks for a name and creates a child element of {@code kind}. */
+  public boolean createElement(UUID ownerId, ElementKind kind) {
+    var name =
+        dialogs.askText(
+            "New " + Labels.kind(kind).toLowerCase(Locale.ROOT),
+            Labels.kind(kind) + " name:",
+            defaultName(ownerId, kind));
+    if (name == null) return false;
+    return execute(
+        "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
+        "Create " + Labels.kind(kind) + " '" + name + "'",
+        List.of(CreateElement.named(kind, ownerId, name)));
+  }
+
+  /** Asks for a name and creates a diagram owned by {@code ownerId}. */
+  public boolean createDiagram(UUID ownerId, DiagramKind kind) {
+    var name =
+        dialogs.askText(
+            "New " + Labels.kind(kind).toLowerCase(Locale.ROOT), "Name:", Labels.kind(kind));
+    if (name == null) return false;
+    return execute(
+        "Cannot create diagram",
+        "Create diagram '" + name + "'",
+        List.of(new CreateDiagram(null, ownerId, kind, name)));
+  }
+
+  /** The relationship kinds that can start at {@code source}. */
+  public static List<ElementKind> relationshipKinds(Element source) {
+    var kinds = new ArrayList<ElementKind>();
+    if (UmlRules.STRUCTURED.contains(source.kind())) kinds.add(ElementKind.GENERALIZATION);
+    if (UmlRules.allowedOwners(ElementKind.INTERFACE_REALIZATION).contains(source.kind()))
+      kinds.add(ElementKind.INTERFACE_REALIZATION);
+    if (UmlRules.DEPENDENCY_ENDS.contains(source.kind())) kinds.add(ElementKind.DEPENDENCY);
+    if (UmlRules.STRUCTURED.contains(source.kind())) kinds.add(ElementKind.ASSOCIATION);
+    return kinds;
+  }
+
+  /**
+   * Creates a relationship from {@code sourceId} after asking for its target. Generalizations and
+   * interface realizations are owned by their source; dependencies and associations by the nearest
+   * package (or the model) containing the source.
+   */
+  public boolean createRelationship(UUID sourceId, ElementKind kind) {
+    var state = workspace.state();
+    var source = state.snapshot().elements().get(sourceId);
+    if (source == null || !relationshipKinds(source).contains(kind)) return false;
+    Set<ElementKind> targets =
+        switch (kind) {
+          case GENERALIZATION -> EnumSet.of(source.kind());
+          case INTERFACE_REALIZATION -> EnumSet.of(ElementKind.INTERFACE);
+          case DEPENDENCY -> UmlRules.DEPENDENCY_ENDS;
+          default -> UmlRules.STRUCTURED;
+        };
+    var target =
+        dialogs.pick(
+            Labels.kind(kind) + " from '" + source.label() + "' to…",
+            choices(
+                state,
+                e ->
+                    targets.contains(e.kind())
+                        && (kind == ElementKind.ASSOCIATION || !e.id().equals(sourceId))));
+    if (target == null) return false;
+    Map<String, Object> properties = new LinkedHashMap<>();
+    UUID owner = sourceId;
+    switch (kind) {
+      case GENERALIZATION -> properties.put("generalId", target);
+      case INTERFACE_REALIZATION -> properties.put("contractId", target);
+      case DEPENDENCY -> {
+        properties.put("clientId", sourceId);
+        properties.put("supplierId", target);
+        owner = enclosingContainer(state, sourceId);
+      }
+      default -> {
+        properties.put("ends[0].typeId", sourceId);
+        properties.put("ends[1].typeId", target);
+        owner = enclosingContainer(state, sourceId);
+      }
+    }
+    return execute(
+        "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
+        "Create " + Labels.kind(kind),
+        List.of(new CreateElement(null, kind, owner, properties, null)));
+  }
+
+  /** The nearest package or model strictly containing {@code id}. */
+  static UUID enclosingContainer(ModelState state, UUID id) {
+    var elements = state.snapshot().elements();
+    var current = elements.get(elements.get(id).ownerId());
+    var seen = new HashSet<UUID>();
+    while (current != null && seen.add(current.id())) {
+      if (UmlRules.CONTAINERS.contains(current.kind())) return current.id();
+      current = current.ownerId() == null ? null : elements.get(current.ownerId());
+    }
+    return state.snapshot().modelId();
+  }
+
+  /** Previews what a deletion affects, asks for confirmation and deletes in one transaction. */
+  public boolean delete(Collection<TreeRef> refs) {
+    if (refs.isEmpty() || !workspace.isOpen()) return false;
+    var ids = refs.stream().map(TreeRef::id).toList();
+    DeletionImpact impact;
+    try {
+      impact = workspace.session().previewDelete(ids);
+    } catch (CommandException e) {
+      dialogs.error("Cannot delete", explain(e));
+      return false;
+    }
+    var state = workspace.state();
+    var message = new StringBuilder();
+    message.append("Delete ");
+    message.append(
+        refs.size() == 1 ? "'" + displayName(state, ids.getFirst()) + "'" : refs.size() + " items");
+    message.append("?\n\nThis also affects:\n");
+    int extraElements =
+        impact.elements().size() - (int) ids.stream().filter(impact.elements()::contains).count();
+    message.append("• ").append(extraElements).append(" owned or connected element(s)\n");
+    message.append("• ").append(impact.diagrams().size()).append(" diagram(s)\n");
+    message.append("• ").append(impact.views().size()).append(" diagram view(s)\n");
+    message
+        .append("• ")
+        .append(impact.clearedReferences().size())
+        .append(" reference(s) cleared\n");
+    message.append("\nDeleting a diagram never deletes the elements it shows. You can undo this.");
+    if (!dialogs.confirm("Confirm deletion", message.toString())) return false;
+    return execute(
+        "Cannot delete",
+        new Delete(new HashSet<>(ids)).label(),
+        List.of(new Delete(new HashSet<>(ids))));
+  }
+
+  public boolean duplicate(TreeRef ref) {
+    return execute("Cannot duplicate", "Duplicate", List.of(new Duplicate(ref.id(), null)));
+  }
+
+  /** Moves elements or diagrams to a new owner in one transaction, explaining invalid moves. */
+  public boolean move(Collection<TreeRef> refs, UUID targetId) {
+    if (!workspace.isOpen()) return false;
+    var reason = MoveCheck.explain(workspace.state(), refs, targetId);
+    if (reason.isPresent()) {
+      dialogs.error("Cannot move", reason.get());
+      return false;
+    }
+    var moves = refs.stream().map(r -> Move.to(r.id(), targetId)).toList();
+    return execute(
+        "Cannot move", refs.size() == 1 ? "Move" : "Move " + refs.size() + " items", moves);
+  }
+
+  /** Asks for a new owner among the elements that can own every selected item, then moves. */
+  public boolean moveTo(Collection<TreeRef> refs) {
+    if (refs.isEmpty() || !workspace.isOpen()) return false;
+    var state = workspace.state();
+    var target =
+        dialogs.pick(
+            "Move to…", choices(state, e -> MoveCheck.explain(state, refs, e.id()).isEmpty()));
+    return target != null && move(refs, target);
+  }
+
+  /** Moves an ordered member (attribute, operation, parameter) one place up or down. */
+  public boolean reorder(TreeRef ref, boolean up) {
+    if (ref.diagram() || !workspace.isOpen()) return false;
+    var state = workspace.state();
+    var element = state.snapshot().elements().get(ref.id());
+    if (!(element instanceof Element.Ordered)) return false;
+    var siblings =
+        state.children(element.ownerId()).stream().filter(e -> e.kind() == element.kind()).toList();
+    int index = siblings.indexOf(element);
+    int other = up ? index - 1 : index + 1;
+    if (other < 0 || other >= siblings.size()) return false;
+    var placement =
+        up ? Placement.before(siblings.get(other).id()) : Placement.after(siblings.get(other).id());
+    return execute(
+        "Cannot reorder", up ? "Move up" : "Move down", List.of(Move.reorder(ref.id(), placement)));
+  }
+
+  /** Elements matching a filter as picker choices, sorted by label then path. */
+  public static List<Dialogs.Choice> choices(
+      ModelState state, java.util.function.Predicate<Element> filter) {
+    var result = new ArrayList<Dialogs.Choice>();
+    for (var e : state.snapshot().elements().values())
+      if (filter.test(e))
+        result.add(
+            new Dialogs.Choice(
+                e.id(),
+                Labels.summary(state, e),
+                Labels.kind(e.kind())
+                    + (e.ownerId() == null
+                        ? ""
+                        : " in " + nonEmpty(Labels.path(state, e.ownerId()), "model")),
+                Labels.icon(e.kind())));
+    result.sort(
+        Comparator.comparing((Dialogs.Choice c) -> c.label().toLowerCase(Locale.ROOT))
+            .thenComparing(Dialogs.Choice::detail)
+            .thenComparing(Dialogs.Choice::id));
+    return result;
+  }
+
+  private static String nonEmpty(String value, String fallback) {
+    return value.isEmpty() ? fallback : value;
+  }
+
+  // Helpers.
+
+  public String modelName() {
+    if (!workspace.isOpen()) return "";
+    var state = workspace.state();
+    return state.snapshot().elements().get(state.snapshot().modelId()).label();
+  }
+
+  static String displayName(ModelState state, UUID id) {
+    var diagram = state.snapshot().diagrams().get(id);
+    if (diagram != null) return diagram.name();
+    var element = state.snapshot().elements().get(id);
+    return element == null ? id.toString() : Labels.summary(state, element);
+  }
+
+  private String defaultName(UUID ownerId, ElementKind kind) {
+    var base = Labels.kind(kind).replace(" ", "");
+    var taken = new HashSet<String>();
+    var state = workspace.state();
+    if (state != null)
+      for (var e : state.children(ownerId)) {
+        var name = Labels.name(state, e.id());
+        if (name != null) taken.add(name);
+      }
+    for (int i = 1; ; i++) if (!taken.contains(base + i)) return base + i;
+  }
+
+  /** A rejection in user terms: the first problem's message (and how many more there are). */
+  static String explain(CommandException e) {
+    var problems = e.problems();
+    if (problems.isEmpty()) return "The change was rejected.";
+    var text = new StringBuilder(problems.getFirst().message());
+    if (problems.size() > 1) text.append(" (and ").append(problems.size() - 1).append(" more)");
+    return text.append(" [").append(e.code()).append("]").toString();
+  }
+
+  private static String message(Exception e) {
+    return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+  }
+
+  private void remember(Path dir) {
+    settings.addRecent(dir);
+    saveSettings();
+  }
+
+  private void saveSettings() {
+    try {
+      settings.save();
+    } catch (IOException e) {
+      status.accept("Could not save preferences: " + message(e));
+    }
+  }
+
+  private void run(Runnable action) {
+    try {
+      action.run();
+    } catch (CommandException e) {
+      dialogs.error("Change rejected", explain(e));
+    } catch (IllegalStateException e) {
+      dialogs.error("Not possible now", message(e));
+    }
+  }
+}

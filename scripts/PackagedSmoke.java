@@ -1,4 +1,5 @@
 import dev.architect.cli.Architect;
+import dev.architect.commands.ModelSession;
 import dev.architect.commands.PrototypeSession;
 import dev.architect.mcp.LocalAttachment;
 import io.modelcontextprotocol.client.McpClient;
@@ -16,7 +17,10 @@ import java.util.concurrent.FutureTask;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
-/** Run with: java -cp architect.jar scripts/PackagedSmoke.java [--ui screenshot.png]. */
+/**
+ * Run with: java -cp architect.jar scripts/PackagedSmoke.java [--ui screenshot.png]. Checks the
+ * prototype MCP HTTP transport, then (with --ui) a keyboard-only editor workflow on a display.
+ */
 class PackagedSmoke {
   static void check(boolean condition, String message) {
     if (!condition) throw new AssertionError(message);
@@ -54,6 +58,26 @@ class PackagedSmoke {
     while (!ready.call()) { if (System.nanoTime() > deadline) throw new AssertionError("UI timed out"); Thread.sleep(50); }
   }
 
+  static Robot robot;
+
+  static void key(int... keys) {
+    for (int k : keys) robot.keyPress(k);
+    for (int i = keys.length - 1; i >= 0; i--) robot.keyRelease(keys[i]);
+    robot.waitForIdle();
+  }
+
+  /** Lowercase ASCII letters only: key codes are layout-independent for them. */
+  static void type(String text) { for (char c : text.toCharArray()) key(KeyEvent.getExtendedKeyCodeForChar(c)); }
+
+  /** Xvfb has no window manager to reactivate the frame after a dialog closes. */
+  static void focusTree(JFrame frame) throws Exception {
+    await(() -> edt(() -> {
+      var manager = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+      if (!(manager.getFocusOwner() instanceof JTree)) { frame.toFront(); find(frame, JTree.class, null).requestFocus(); }
+      return manager.getFocusOwner() instanceof JTree;
+    }));
+  }
+
   public static void main(String[] args) throws Exception {
     // Runs entirely against classes and service providers from the release JAR.
     var session = new PrototypeSession();
@@ -67,32 +91,41 @@ class PackagedSmoke {
       } finally { client.closeGracefully(); }
     }
     if (args.length > 0 && args[0].equals("--ui")) {
+      // Keyboard-only editor workflow on a real display: open, create, rename, save, exit.
+      var temp = Files.createTempDirectory("architect-smoke");
+      var model = temp.resolve("modèle ✓");
+      System.setProperty("architect.config.dir", temp.resolve("config").toString());
+      try (var created = ModelSession.create(model, "Smoke")) {}
       try {
-        Architect.main(new String[0]);
+        Architect.main(new String[] {"open", model.toString()});
         await(() -> edt(() -> Frame.getFrames().length > 0 && Frame.getFrames()[0].isShowing()));
         var frame = edt(() -> (JFrame) Frame.getFrames()[0]);
-        var robot = new Robot(); robot.setAutoDelay(80);
-        edt(() -> { frame.toFront(); frame.requestFocus(); return null; });
-        edt(() -> { find(frame,JTree.class,null).setSelectionRow(1); var field=find(frame,JTextField.class,null); field.requestFocusInWindow(); field.selectAll(); return null; });
-        await(() -> edt(() -> find(frame,JTextField.class,null).isFocusOwner()));
-        robot.waitForIdle();
-        for (int key : new int[]{KeyEvent.VK_S,KeyEvent.VK_M,KeyEvent.VK_O,KeyEvent.VK_K,KeyEvent.VK_E,KeyEvent.VK_ENTER}) { robot.keyPress(key); robot.keyRelease(key); }
-        robot.waitForIdle();
-        await(() -> edt(() -> find(frame,JTree.class,null).getLastSelectedPathComponent().toString().equals("smoke")));
-        edt(() -> { find(frame,JSlider.class,null).setValue(150); find(frame,JButton.class,"Enable read-only MCP attachment").doClick(); return null; });
-        await(() -> edt(() -> find(frame,JTextArea.class,null).getText().startsWith("http://")));
-        var details = edt(() -> find(frame,JTextArea.class,null).getText()).split("\nAuthorization: Bearer ",2);
-        var client = client(details[0],details[1]);
-        try { client.initialize(); check(info(client).contains("smoke"), "Attached client cannot see desktop rename"); }
-        finally { client.closeGracefully(); }
-        if(args.length > 1) {
-          var path=Path.of(args[1]); Files.createDirectories(path.toAbsolutePath().getParent());
-          // Revoke before capturing so credentials never enter screenshots/artifacts.
-          edt(() -> { find(frame,JButton.class,"Disable MCP and revoke credential").doClick(); return null; });
-          await(() -> edt(() -> find(frame,JTextArea.class,null).getText().equals("Attachment disabled")));
-          ImageIO.write(robot.createScreenCapture(edt(frame::getBounds)),"png",path.toFile());
+        await(() -> edt(frame::getTitle).startsWith("Smoke"));
+        robot = new Robot(); robot.setAutoDelay(40);
+        focusTree(frame);
+        key(KeyEvent.VK_SHIFT, KeyEvent.VK_F10);                 // context menu
+        await(() -> edt(() -> MenuSelectionManager.defaultManager().getSelectedPath().length > 0));
+        key(KeyEvent.VK_DOWN); key(KeyEvent.VK_RIGHT); key(KeyEvent.VK_ENTER); // New › Package…
+        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
+        key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("sales"); key(KeyEvent.VK_ENTER);
+        await(() -> edt(frame::getTitle).startsWith("*Smoke"));
+        focusTree(frame);
+        key(KeyEvent.VK_F2);                                      // inline rename
+        await(() -> edt(() -> find(frame, JTree.class, null).isEditing()));
+        key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("smoke"); key(KeyEvent.VK_ENTER);
+        await(() -> edt(() -> !find(frame, JTree.class, null).isEditing()));
+        key(KeyEvent.VK_CONTROL, KeyEvent.VK_S);                  // save
+        await(() -> !edt(frame::getTitle).startsWith("*"));
+        if (args.length > 1) {
+          var path = Path.of(args[1]); Files.createDirectories(path.toAbsolutePath().getParent());
+          ImageIO.write(robot.createScreenCapture(edt(frame::getBounds)), "png", path.toFile());
         }
-      } finally { edt(() -> { for(var frame:Frame.getFrames()) frame.dispose(); return null; }); }
+        key(KeyEvent.VK_CONTROL, KeyEvent.VK_Q);                  // exit releases the model lock
+        await(() -> edt(() -> !frame.isDisplayable()));
+        try (var reopened = ModelSession.open(model)) {
+          check(reopened.state().index().named("smoke").size() == 1, "Renamed package was not saved");
+        }
+      } finally { edt(() -> { for (var frame : Frame.getFrames()) frame.dispose(); return null; }); }
     }
     System.out.println("Packaged smoke passed" + (args.length > 0 ? " (including GUI)" : ""));
   }

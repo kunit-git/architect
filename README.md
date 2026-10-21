@@ -1,11 +1,12 @@
 # Architect
 
 A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1 (native
-storage format, persistence library and merge proof) and Phase 2 (headless domain model,
-command engine and save/reload lifecycle) are implemented. The roadmap is in
-[ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
-[docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md) and
-[docs/phase-2.md](docs/phase-2.md).
+storage format, persistence library and merge proof), Phase 2 (headless domain model,
+command engine and save/reload lifecycle) and Phase 3 (desktop shell, containment tree and
+property editors) are implemented. The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md);
+evidence and remaining gates are in [docs/phase-0.md](docs/phase-0.md),
+[docs/phase-1.md](docs/phase-1.md), [docs/phase-2.md](docs/phase-2.md) and
+[docs/phase-3.md](docs/phase-3.md).
 
 ## Build and run
 
@@ -16,6 +17,7 @@ needs network access to Maven Central; subsequent builds can use the populated c
 ```sh
 ./mvnw verify
 java -jar architect-cli/target/architect.jar
+java -jar architect-cli/target/architect.jar open my-model
 java -Djava.awt.headless=true -jar architect-cli/target/architect.jar --help
 java -jar architect-cli/target/architect.jar --version
 ```
@@ -26,10 +28,19 @@ Maven, a compiler, external libraries, native companion files, and network acces
 not needed at runtime. The JAR may live in a read-only directory. Do not distribute
 `original-architect.jar`, which is the intermediate unshaded artifact.
 
-The shell contains a sample containment tree, property rename form, and zoomable
-Java2D diagram. Its state is disposable: **the desktop UI does not open or save native
-models yet** (Phase 3). Closing the window discards changes. The diagram's members and
-association are illustrative notation, not semantic model records.
+## Desktop editor
+
+The desktop editor creates, opens and saves native models: a containment tree (with
+diagrams under their owners), schema-aware property forms with reference pickers, problems
+and usages views, undo/redo, filter, drag-and-drop moves and full keyboard access (shortcuts
+in [docs/phase-3.md](docs/phase-3.md)). Every edit goes through the same command engine as the
+headless API, so saves write only changed records and never create Git commits. Files changed
+on disk (for example by `git pull`) are reported in a banner and merged on reload; conflicting
+records are never overwritten silently. Graphical diagram editing arrives in Phase 4.
+
+Window size, split positions and recent models are per-user preferences stored outside
+models (`%APPDATA%\Architect`, `~/Library/Application Support/Architect` or
+`~/.config/architect`; override with `-Darchitect.config.dir=<dir>`).
 
 ## Native models (headless)
 
@@ -49,8 +60,8 @@ java -jar architect.jar recover my-model              # finish or undo an interr
 Exit codes: `0` success, `1` diagnostics or operation failure, `2` usage error. These
 commands never load the desktop toolkit and never commit to Git. Use `check` and
 `validate` in CI after merges: a clean Git merge can still produce, for example, a
-containment cycle. Models are edited through the headless Java API (`ModelSession` in
-`architect-commands`, see below) until the desktop editor arrives in Phase 3.
+containment cycle. Models are edited in the desktop editor or through the headless Java API
+(`ModelSession` in `architect-commands`, see below).
 A sample model is in
 [architect-storage/src/test/resources/golden/orders](architect-storage/src/test/resources/golden/orders).
 
@@ -86,14 +97,10 @@ Stdout is reserved for MCP JSON-RPC messages. Example client launch configuratio
 }
 ```
 
-For the desktop sample, click **Enable read-only MCP attachment**. Use the displayed
-Streamable HTTP URL and `Authorization: Bearer …` header in a compatible client.
-The endpoint binds only to `127.0.0.1` on an automatically allocated port and reads the
-same in-memory session, including unsaved sample renames. The credential is random,
-kept in memory, and displayed only in the trusted local UI. Disable the endpoint to
-revoke it; re-enabling creates a new credential. Absent Origin headers are accepted;
-present Origins and Host headers must match the bound address and port exactly.
-Do not share screenshots of enabled connection details.
+The Phase 0 desktop attachment (a Streamable HTTP endpoint serving the disposable sample)
+was removed from the window together with the sample in Phase 3. Its transport code
+(`LocalAttachment`: loopback only, random bearer credential, Host/Origin checks) remains
+tested headlessly; desktop MCP controls on the real model arrive with Phase 2A.
 
 Compatibility baseline: Java MCP SDK 2.1.0 / MCP 2025-11-25. SDK clients and a raw HTTP
 security harness are tested. A real external agent-client acceptance run is pending.
@@ -111,9 +118,17 @@ python3 scripts/reproducible-build.py # two clean builds; compare release JAR by
 
 The smoke harness is development-only and needs JDK 25. Its GUI mode requires a real
 display, keyboard automation access (Accessibility on macOS), and screen-capture access
-for the optional screenshot. Linux CI uses Xvfb. It tests the exact release JAR,
-keyboard rename, zoom, authenticated desktop attachment, revocation, and shutdown.
-The screenshot is taken only after credentials have been revoked and cleared.
+for the optional screenshot. Linux CI uses Xvfb. It tests the exact release JAR: the
+prototype HTTP transport, then a keyboard-only editor workflow (create a package from the
+context menu, F2 rename, save, exit) whose saved files it verifies.
+
+The desktop benchmark is opt-in and writes `architect-desktop/target/desktop-benchmark.md`
+([last results](docs/desktop-benchmark.md)):
+
+```sh
+./mvnw -pl architect-desktop -am test -Djacoco.skip=true -Dtest=DesktopBenchmark \
+  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
+```
 
 The storage benchmark is opt-in and writes `architect-git/target/storage-benchmark.md`:
 

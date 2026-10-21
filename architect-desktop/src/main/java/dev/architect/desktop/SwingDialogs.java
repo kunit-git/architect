@@ -1,0 +1,232 @@
+package dev.architect.desktop;
+
+import java.awt.*;
+import java.awt.event.*;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.event.*;
+
+/** Modal Swing implementations of {@link Dialogs}. */
+public final class SwingDialogs implements Dialogs {
+  static final int MAX_SHOWN = 1000;
+  private final Component parent;
+  private Path lastDirectory;
+
+  public SwingDialogs(Component parent) {
+    this.parent = parent;
+  }
+
+  @Override
+  public Path chooseDirectory(String title, String approveLabel) {
+    var chooser = new JFileChooser(lastDirectory == null ? null : lastDirectory.toFile());
+    chooser.setDialogTitle(title);
+    chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+    chooser.setAcceptAllFileFilterUsed(false);
+    if (chooser.showDialog(parent, approveLabel) != JFileChooser.APPROVE_OPTION) return null;
+    var file = chooser.getSelectedFile();
+    if (file == null) return null;
+    var path = file.toPath().toAbsolutePath();
+    lastDirectory = path.getParent();
+    return path;
+  }
+
+  @Override
+  public String askText(String title, String prompt, String initial) {
+    var value =
+        JOptionPane.showInputDialog(
+            parent, prompt, title, JOptionPane.QUESTION_MESSAGE, null, null, initial);
+    return value == null ? null : value.toString();
+  }
+
+  @Override
+  public boolean confirm(String title, String message) {
+    return JOptionPane.showConfirmDialog(
+            parent, text(message), title, JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE)
+        == JOptionPane.OK_OPTION;
+  }
+
+  @Override
+  public int choose(String title, String message, List<String> options) {
+    var array = options.toArray();
+    int choice =
+        JOptionPane.showOptionDialog(
+            parent,
+            text(message),
+            title,
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.WARNING_MESSAGE,
+            null,
+            array,
+            array[array.length - 1]);
+    return choice == JOptionPane.CLOSED_OPTION ? -1 : choice;
+  }
+
+  @Override
+  public void error(String title, String message) {
+    JOptionPane.showMessageDialog(parent, text(message), title, JOptionPane.ERROR_MESSAGE);
+  }
+
+  @Override
+  public Unsaved unsaved(String modelName) {
+    Object[] options = {"Save", "Don't save", "Cancel"};
+    int choice =
+        JOptionPane.showOptionDialog(
+            parent,
+            "Save changes to '" + modelName + "' before closing?",
+            "Unsaved changes",
+            JOptionPane.YES_NO_CANCEL_OPTION,
+            JOptionPane.WARNING_MESSAGE,
+            null,
+            options,
+            options[0]);
+    return switch (choice) {
+      case 0 -> Unsaved.SAVE;
+      case 1 -> Unsaved.DISCARD;
+      default -> Unsaved.CANCEL;
+    };
+  }
+
+  @Override
+  public UUID pick(String title, List<Choice> choices) {
+    var owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
+    var dialog = new PickerDialog(owner, title, choices);
+    dialog.setVisible(true);
+    return dialog.result;
+  }
+
+  /** Long messages scroll instead of growing past the screen; text stays selectable. */
+  private static Object text(String message) {
+    if (message.length() < 300 && message.lines().count() < 12) return message;
+    var area = new JTextArea(message, 14, 60);
+    area.setEditable(false);
+    area.setLineWrap(true);
+    area.setWrapStyleWord(true);
+    return new JScrollPane(area);
+  }
+
+  /**
+   * A filterable list of elements. Typing filters by label or location; Up/Down move in the list
+   * while the filter keeps focus; Enter chooses and Escape cancels.
+   */
+  static final class PickerDialog extends JDialog {
+    private final List<Choice> all;
+    private final DefaultListModel<Choice> shown = new DefaultListModel<>();
+    private final JList<Choice> list = new JList<>(shown);
+    private final JTextField filter = new JTextField(30);
+    private final JLabel info = new JLabel(" ");
+    UUID result;
+
+    PickerDialog(Window owner, String title, List<Choice> choices) {
+      super(owner, title, ModalityType.APPLICATION_MODAL);
+      all = List.copyOf(choices);
+      var content = new JPanel(new BorderLayout(4, 4));
+      content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+      var label = new JLabel("Filter:");
+      label.setLabelFor(filter);
+      label.setDisplayedMnemonic('F');
+      var top = new JPanel(new BorderLayout(4, 0));
+      top.add(label, BorderLayout.WEST);
+      top.add(filter, BorderLayout.CENTER);
+      content.add(top, BorderLayout.NORTH);
+      list.getAccessibleContext().setAccessibleName("Choices");
+      list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+      list.setCellRenderer(
+          new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                JList<?> l, Object value, int index, boolean selected, boolean focus) {
+              var c = (Choice) value;
+              super.getListCellRendererComponent(
+                  l, c.label() + "   —   " + c.detail(), index, selected, focus);
+              setIcon(c.icon());
+              return this;
+            }
+          });
+      list.addMouseListener(
+          new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+              if (e.getClickCount() == 2) accept();
+            }
+          });
+      var scroll = new JScrollPane(list);
+      scroll.setPreferredSize(new Dimension(560, 360));
+      content.add(scroll, BorderLayout.CENTER);
+      var ok = new JButton("OK");
+      var cancel = new JButton("Cancel");
+      ok.addActionListener(e -> accept());
+      cancel.addActionListener(e -> dispose());
+      var buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+      buttons.add(ok);
+      buttons.add(cancel);
+      var bottom = new JPanel(new BorderLayout());
+      bottom.add(info, BorderLayout.WEST);
+      bottom.add(buttons, BorderLayout.EAST);
+      content.add(bottom, BorderLayout.SOUTH);
+      setContentPane(content);
+      getRootPane().setDefaultButton(ok);
+      getRootPane()
+          .registerKeyboardAction(
+              e -> dispose(),
+              KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+              JComponent.WHEN_IN_FOCUSED_WINDOW);
+      ModelTreePanel.bind(filter, KeyEvent.VK_DOWN, 0, "architect-next", () -> step(1));
+      ModelTreePanel.bind(filter, KeyEvent.VK_UP, 0, "architect-previous", () -> step(-1));
+      filter
+          .getDocument()
+          .addDocumentListener(
+              new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                  refilter();
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                  refilter();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                  refilter();
+                }
+              });
+      refilter();
+      pack();
+      setLocationRelativeTo(owner);
+    }
+
+    private void step(int delta) {
+      if (shown.isEmpty()) return;
+      int index = Math.max(0, Math.min(shown.size() - 1, list.getSelectedIndex() + delta));
+      list.setSelectedIndex(index);
+      list.ensureIndexIsVisible(index);
+    }
+
+    private void refilter() {
+      var needle = filter.getText().strip().toLowerCase(Locale.ROOT);
+      shown.clear();
+      int matches = 0;
+      for (var c : all)
+        if (needle.isEmpty()
+            || c.label().toLowerCase(Locale.ROOT).contains(needle)
+            || c.detail().toLowerCase(Locale.ROOT).contains(needle)) {
+          if (matches++ < MAX_SHOWN) shown.addElement(c);
+        }
+      info.setText(
+          matches > MAX_SHOWN
+              ? "Showing " + MAX_SHOWN + " of " + matches + "; type to filter"
+              : matches + " choice(s)");
+      if (!shown.isEmpty()) list.setSelectedIndex(0);
+    }
+
+    private void accept() {
+      var choice = list.getSelectedValue();
+      if (choice == null) return;
+      result = choice.id();
+      dispose();
+    }
+  }
+}

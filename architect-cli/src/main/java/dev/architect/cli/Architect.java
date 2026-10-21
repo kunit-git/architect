@@ -10,7 +10,8 @@ public final class Architect {
       """
       Usage: java -jar architect.jar [command]
 
-        (no command)                     open the disposable Swing sample (Phase 0 prototype)
+        (no command)                     open the desktop editor
+        open <dir>                       open the desktop editor with a model directory
         init <dir> [--name <name>]       create a new native model in an absent or empty directory
         validate <dir>                   report storage and model diagnostics; exit 1 on errors
         check <dir>                      check layout, schema and canonical bytes; exit 1 on
@@ -32,7 +33,7 @@ public final class Architect {
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
-      out.println("Architect 0.1.0-SNAPSHOT (Phase 1; native format 1; Java 25+)");
+      out.println("Architect 0.1.0-SNAPSHOT (Phase 3; native format 1; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
@@ -43,6 +44,7 @@ public final class Architect {
       dev.architect.mcp.PrototypeMcp.stdio();
       return 0;
     }
+    if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
     if (args.length == 2
         || (args.length == 4 && args[0].equals("init") && args[2].equals("--name")))
       switch (args[0]) {
@@ -67,12 +69,16 @@ public final class Architect {
       err.println("Unsupported command or arguments. Use --help.");
       return USAGE;
     }
+    return gui(null, err);
+  }
+
+  private static int gui(Path model, PrintStream err) {
     if (java.awt.GraphicsEnvironment.isHeadless()) {
       err.println(
           "The GUI requires a desktop-capable Java 25 runtime and a display. Use --help for headless commands.");
       return USAGE;
     }
-    dev.architect.desktop.DesktopApplication.launch();
+    dev.architect.desktop.DesktopApplication.launch(model == null ? null : model.toAbsolutePath());
     return 0;
   }
 }

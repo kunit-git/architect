@@ -1,0 +1,73 @@
+package dev.architect.desktop;
+
+import java.nio.file.Path;
+import java.util.*;
+import java.util.function.Function;
+
+/** Answers dialogs from queued responses and records every question asked. */
+final class ScriptedDialogs implements Dialogs {
+  final Deque<Object> answers = new ArrayDeque<>();
+  final List<String> asked = new ArrayList<>();
+  final List<String> errors = new ArrayList<>();
+
+  /** Queues answers in the order the questions will be asked. */
+  ScriptedDialogs then(Object... values) {
+    answers.addAll(Arrays.asList(values));
+    return this;
+  }
+
+  private Object next(String question) {
+    asked.add(question);
+    if (answers.isEmpty()) throw new AssertionError("Unexpected dialog: " + question);
+    var answer = answers.poll();
+    return answer == NULL ? null : answer;
+  }
+
+  /** Queue marker for a cancelled dialog. */
+  static final Object NULL = new Object();
+
+  @Override
+  public Path chooseDirectory(String title, String approveLabel) {
+    return (Path) next("directory: " + title);
+  }
+
+  @Override
+  public String askText(String title, String prompt, String initial) {
+    var answer = next("text: " + title + " [" + initial + "]");
+    return answer == null ? null : answer.toString();
+  }
+
+  @Override
+  public boolean confirm(String title, String message) {
+    return (Boolean) next("confirm: " + title + ": " + message);
+  }
+
+  @Override
+  public int choose(String title, String message, List<String> options) {
+    return (Integer) next("choose: " + title + ": " + message + " " + options);
+  }
+
+  @Override
+  public void error(String title, String message) {
+    asked.add("error: " + title + ": " + message);
+    errors.add(title + ": " + message);
+  }
+
+  @Override
+  public Unsaved unsaved(String modelName) {
+    return (Unsaved) next("unsaved: " + modelName);
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  public UUID pick(String title, List<Choice> choices) {
+    var answer = next("pick: " + title);
+    if (answer instanceof Function<?, ?> f)
+      return ((Function<List<Choice>, UUID>) f).apply(choices);
+    return (UUID) answer;
+  }
+
+  String last() {
+    return asked.isEmpty() ? "" : asked.getLast();
+  }
+}

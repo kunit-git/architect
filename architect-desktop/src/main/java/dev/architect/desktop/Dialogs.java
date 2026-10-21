@@ -1,0 +1,40 @@
+package dev.architect.desktop;
+
+import java.nio.file.Path;
+import java.util.*;
+import javax.swing.Icon;
+
+/**
+ * The questions the desktop asks the user. {@link SwingDialogs} shows modal Swing dialogs; tests
+ * supply scripted answers, so every flow can be verified without a display.
+ */
+public interface Dialogs {
+  enum Unsaved {
+    SAVE,
+    DISCARD,
+    CANCEL
+  }
+
+  /** One selectable element in a picker. */
+  record Choice(UUID id, String label, String detail, Icon icon) {}
+
+  /** A directory, or null if cancelled. */
+  Path chooseDirectory(String title, String approveLabel);
+
+  /** Text entered by the user, or null if cancelled. */
+  String askText(String title, String prompt, String initial);
+
+  /** True if the user confirmed. */
+  boolean confirm(String title, String message);
+
+  /** The index of the chosen option, or -1 if cancelled. */
+  int choose(String title, String message, List<String> options);
+
+  void error(String title, String message);
+
+  /** What to do with unsaved changes before closing the model. */
+  Unsaved unsaved(String modelName);
+
+  /** The chosen element, or null if cancelled. */
+  UUID pick(String title, List<Choice> choices);
+}
