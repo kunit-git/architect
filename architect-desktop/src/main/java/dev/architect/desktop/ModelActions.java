@@ -8,6 +8,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The desktop's user workflows: model lifecycle (new, open, save, close, reload, recovery) and
@@ -22,6 +23,7 @@ public final class ModelActions {
   private final Consumer<String> status;
   private Consumer<UUID> selector = id -> {};
   private BooleanSupplier commitPendingEdits = () -> true;
+  private Function<Path, String> conflictResolver = dir -> null;
 
   public ModelActions(
       Workspace workspace, UserSettings settings, Dialogs dialogs, Consumer<String> status) {
@@ -39,6 +41,14 @@ public final class ModelActions {
   /** Commits UI drafts before saving or leaving the model; false cancels the action. */
   public void setCommitPendingEdits(BooleanSupplier commitPendingEdits) {
     this.commitPendingEdits = Objects.requireNonNull(commitPendingEdits);
+  }
+
+  /**
+   * Resolves Git conflicts of a model directory that is not open; returns what to tell the user
+   * when the model was resolved and can be opened, else null.
+   */
+  public void setConflictResolver(Function<Path, String> conflictResolver) {
+    this.conflictResolver = Objects.requireNonNull(conflictResolver);
   }
 
   public Workspace workspace() {
@@ -132,6 +142,20 @@ public final class ModelActions {
         return false;
       }
       return openPath(dir);
+    }
+    if (hasConflictMarkers(e.diagnostics())) {
+      int choice =
+          dialogs.choose(
+              "Unresolved Git conflicts",
+              "Model files contain Git conflict markers, so the model cannot be opened for"
+                  + " editing. Resolve the conflicts by element, with the values of base, ours and"
+                  + " theirs?",
+              List.of("Resolve conflicts…", "Cancel"));
+      if (choice != 0) return false;
+      var resolved = conflictResolver.apply(dir);
+      if (resolved == null || !openPath(dir)) return false;
+      status.accept(resolved);
+      return true;
     }
     var errors = e.diagnostics().stream().filter(Diagnostic::isError).limit(10).toList();
     dialogs.error(
@@ -257,6 +281,10 @@ public final class ModelActions {
         return true;
       }
       case BLOCKED -> {
+        if (hasConflictMarkers(result.diagnostics())) {
+          status.accept(
+              "Model files on disk have Git conflict markers; use Model > Resolve Git conflicts…");
+        }
         dialogs.error(
             "Cannot reload",
             "The files on disk cannot be loaded (for example unresolved Git conflict markers):\n"
@@ -297,6 +325,10 @@ public final class ModelActions {
     if (result.outcome() == ReloadResult.Outcome.BLOCKED) return handleReload(result);
     status.accept("Loaded the disk version; undo history cleared");
     return true;
+  }
+
+  static boolean hasConflictMarkers(Collection<Diagnostic> diagnostics) {
+    return diagnostics.stream().anyMatch(d -> d.code().equals("GIT_CONFLICT_MARKERS"));
   }
 
   /** Recovers after a failed save and reconciles in-memory edits. */

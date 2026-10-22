@@ -4,13 +4,14 @@ A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1
 storage format, persistence library and merge proof), Phase 2 (headless domain model,
 command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, read-only and
 read-write), Phase 3 (desktop shell, containment tree, property editors and agent access
-controls), Phase 4 (diagram framework and class diagram editor) and Phase 5 (component
-modeling and the first usable release) are implemented. The roadmap is in
+controls), Phase 4 (diagram framework and class diagram editor), Phase 5 (component
+modeling and the first usable release) and Phase 6 (semantic review, three-way merge and Git
+integration) are implemented. The roadmap is in
 [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
 [docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md),
 [docs/phase-2.md](docs/phase-2.md), [docs/phase-2a.md](docs/phase-2a.md),
-[docs/phase-3.md](docs/phase-3.md), [docs/phase-4.md](docs/phase-4.md) and
-[docs/phase-5.md](docs/phase-5.md).
+[docs/phase-3.md](docs/phase-3.md), [docs/phase-4.md](docs/phase-4.md),
+[docs/phase-5.md](docs/phase-5.md) and [docs/phase-6.md](docs/phase-6.md).
 
 **Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
 modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the
@@ -46,6 +47,16 @@ in [docs/phase-3.md](docs/phase-3.md)). Every edit goes through the same command
 headless API, so saves write only changed records and never create Git commits. Files changed
 on disk (for example by `git pull`) are reported in a banner and merged on reload; conflicting
 records are never overwritten silently.
+
+The **Review** view compares the model, unsaved edits included, with any Git revision by
+element: added, deleted and changed elements with each changed property, moves, renames and
+diagram changes. The **Git** view lists changed files by element and stages and commits model
+files explicitly. When a Git merge or rebase stops with conflicts, the conflict resolver shows
+base, ours and theirs for each conflicting property, validates the result after every decision,
+and writes and stages the resolved model; history operations stay with your Git client. The
+same review and merge run headless (`diff`, `review`, `merge`, `conflicts`, `resolve`), and an
+optional repository-local merge driver merges records field by field
+([ADR 0007](docs/adr/0007-semantic-review-and-git.md)).
 
 Diagrams open in tabs (Enter on a diagram in the tree). The class diagram editor draws
 classes, interfaces, packages and their relationships in UML notation; shapes are created from

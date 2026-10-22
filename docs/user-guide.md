@@ -129,36 +129,65 @@ ball-and-socket in the middle.
 
 ## 6. Working with Git
 
-A model is a directory of small JSON files designed for Git. Use any Git client; Architect
-never commits, pushes or pulls by itself.
+A model is a directory of small JSON files designed for Git. Use any Git client for history:
+Architect never merges, rebases, pulls or pushes by itself. It reviews changes by element,
+resolves conflicts by element, and stages and commits model files when you ask. Git 2.30 or
+later must be on the `PATH` for the Git features (or named by the `ARCHITECT_GIT` variable);
+everything else works without it.
 
 1. **Start**: `java -jar architect.jar init my-model`, then `git init`, `git add -A` and
    commit. `init` writes `.gitattributes` (LF line endings for model files) and `.gitignore`
-   (the local lock and save journal).
-2. **Branch and edit**: create a branch, edit in Architect, **Save**, then commit with your Git
-   client. Typical edits change few files: a rename one file, a new element one file, a moved
-   shape one file.
-3. **Review**: `git diff` shows readable JSON records with one field per line. File names are
-   element IDs; `git grep <id>` finds where an element is used.
-4. **Merge or rebase** with Git as usual. Independent edits merge cleanly, including edits to
-   different properties of the same element when they are not on adjacent lines.
-5. **Conflicts**: if two branches changed the same field, Git reports a conflict. Architect
-   refuses to open a file with conflict markers (`GIT_CONFLICT_MARKERS` in `validate`) rather
-   than guessing. Resolve the file in your Git client (pick a side or edit the JSON), then
-   continue the merge.
-6. **Validate after every merge**: `java -jar architect.jar validate my-model`. A clean text
-   merge can still produce an invalid model (for example a containment cycle, or a part moved
-   out of a component on one branch while a connector to it was added on the other). Such a
-   model opens in Architect for repair; the Problems view lists what to fix.
-7. **While Architect is open**: when files change on disk (for example after `git pull`), a
+   (the local lock, save journal and merge drafts).
+2. **Branch and edit**: create a branch, edit in Architect, **Save**. Typical edits change few
+   files: a rename one file, a new element one file, a moved shape one file.
+3. **Review by element**: the **Review** view (Alt+0, *Model › Review changes*) compares the
+   model as it is now — including unsaved edits — with `HEAD` or any revision you type (a
+   branch, tag or commit). It lists added, deleted and changed elements with each changed
+   property (old → new, references by name), marks moves, renames and reorders, and lists
+   diagram changes separately. Enter shows the element. From the command line:
+   `architect review my-model` (HEAD to the files on disk), `architect review my-model main
+   feature`, or `architect diff old-copy new-copy`; add `--json` for tools.
+4. **Status and commit**: the **Git** view (Alt+9) shows the branch, an operation in progress
+   and every changed file with the element or diagram it stores (Enter shows it). Files outside
+   the model are listed apart. **Stage model changes** stages only model files; **Commit…**
+   shows exactly the files the commit will contain and refuses if that list changed meanwhile.
+   Unsaved edits are not on disk: save first, or commit without them. `architect git-status
+   my-model` prints the same.
+5. **Merge or rebase** with Git as usual. Independent edits merge cleanly.
+   *Optional:* `architect git-setup my-model` installs a field-level merge driver for this
+   repository only (`.git/config` and `.git/info/attributes`; nothing tracked or global;
+   `--remove` undoes it). With it, edits to different properties of one element merge even
+   when they are adjacent lines (for example a rename and a visibility change).
+6. **Conflicts**: when Git stops with conflicts, opening the model (or the banner, if it is
+   open) offers **Resolve conflicts…**. The resolver reads base, ours and theirs from Git's
+   commits and says what they are — in a merge *ours* is your branch; in a rebase *ours* is the
+   upstream branch and *theirs* is your commit being replayed. Each row is one conflicting
+   property (or a whole element or diagram, for delete-versus-edit) with the three values;
+   choose with **O**, **T**, **B** or enter a new value with **V**. After each decision the merged
+   model is validated; findings the merge itself caused are marked `[merge]`.
+   **Apply and stage** writes the model (the previous files are copied to
+   `.architect-local/merge/backup/`) and stages it; then commit (Git view) or run `git rebase
+   --continue`. **Save draft** keeps your decisions for later; **Cancel** changes nothing.
+   Headless: `architect conflicts my-model` lists them; `architect resolve my-model --choices
+   decisions.json` or `--take ours|theirs|base` applies them.
+7. **Validate after every merge**: `architect validate my-model`. A clean text merge can still
+   produce an invalid model (a containment cycle, a reference to an element deleted on the
+   other branch, a broken connector). Such a model opens for repair; the Problems view lists
+   what to fix. `architect merge base ours theirs --output merged` merges three copies of a
+   model directly and fails on conflicts or such problems.
+8. **While Architect is open**: when files change on disk (for example after `git pull`), a
    banner offers **Reload**, which merges the disk changes with your unsaved edits record by
    record. Saving never overwrites files changed on disk.
 
-Recommended CI check for repositories with models:
+### Continuous integration
+
+Check every pull request that touches a model; the review step prints what changed by element
+(a GitHub Actions example is in [ci/architect-review.yml](ci/architect-review.yml)):
 
 ```sh
 java -Djava.awt.headless=true -jar architect.jar check my-model
 java -Djava.awt.headless=true -jar architect.jar validate my-model
+java -Djava.awt.headless=true -jar architect.jar review my-model origin/main HEAD
 ```
 
 ## 7. Recovery

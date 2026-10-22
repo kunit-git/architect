@@ -2,7 +2,7 @@ package dev.architect.cli;
 
 import java.io.PrintStream;
 import java.nio.file.*;
-import java.util.Arrays;
+import java.util.*;
 
 public final class Architect {
   static final int USAGE = 2;
@@ -22,6 +22,27 @@ public final class Architect {
                                          write a diagram as SVG (derived output, the same
                                          bytes as the desktop export); lists the diagrams when
                                          the diagram is not found
+        diff <old-dir> <new-dir> [--json]
+                                         semantic differences between two model directories,
+                                         by element ID: additions, deletions, changed fields
+                                         (moves, renames, reorders) and presentation changes
+        review <dir> [<from-rev> [<to-rev>]] [--json]
+                                         the same for a model in Git: from a revision (default
+                                         HEAD) to another revision or to the files on disk
+        merge <base-dir> <ours-dir> <theirs-dir> --output <dir>
+                                         three-way semantic merge into a new directory; exit 1
+                                         on conflicts (nothing written) or validation errors
+        git-status <dir>                 branch, operation in progress and changed files, with
+                                         the element each model file stores
+        conflicts <dir>                  the conflicts of a stopped merge, rebase, cherry-pick or
+                                         revert by element, with base, ours and theirs values
+        resolve <dir> [--take ours|theirs|base] [--choices <file.json>] [--allow-invalid]
+                                         write and stage the semantically resolved model; every
+                                         conflict needs a choice; finish the operation in Git
+        git-setup <dir> [--remove | --command <launcher>]
+                                         install (or remove) the field-level merge driver for
+                                         this repository only (.git/config, .git/info/attributes)
+        merge-driver %O %A %B %L %P      Git merge driver entry point (see git-setup)
         mcp --model <dir> [--mode read-only|read-write]
                                          serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
@@ -29,7 +50,8 @@ public final class Architect {
         --help | --version
 
       Exit codes: 0 success, 1 diagnostics or operation failure, 2 usage error.
-      Model commands never initialize the desktop UI and never create Git commits.""";
+      Model commands never initialize the desktop UI and never create Git commits or change
+      Git history; 'resolve' stages files like 'git add'.""";
 
   private Architect() {}
 
@@ -40,8 +62,7 @@ public final class Architect {
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
-      out.println(
-          "Architect 0.1.0-SNAPSHOT (MVP, Phase 5; native format 1; MCP 2025-11-25; Java 25+)");
+      out.println("Architect 0.1.0-SNAPSHOT (Phase 6; native format 1; MCP 2025-11-25; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
@@ -50,6 +71,15 @@ public final class Architect {
     }
     if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
     if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
+    if (args.length > 0 && args[0].equals("merge-driver"))
+      return GitCommands.mergeDriver(args, err);
+    if (args.length > 0)
+      switch (args[0]) {
+        case "diff", "review", "merge", "git-status", "conflicts", "resolve", "git-setup" -> {
+          return git(args, out, err);
+        }
+        default -> {}
+      }
     if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
     if (args.length == 2
         || (args.length == 4 && args[0].equals("init") && args[2].equals("--name")))
@@ -136,6 +166,107 @@ public final class Architect {
     }
     if (diagram == null || output == null) return exportUsage(err);
     return ModelCommands.export(Path.of(args[1]), diagram, Path.of(output), out, err);
+  }
+
+  /** The review, merge and repository commands; see {@link #HELP} for their syntax. */
+  private static int git(String[] args, PrintStream out, PrintStream err) {
+    var positional = new ArrayList<String>();
+    var options = new HashMap<String, String>();
+    var flags = new HashSet<String>();
+    for (int i = 1; i < args.length; i++) {
+      var a = args[i];
+      switch (a) {
+        case "--json", "--allow-invalid", "--remove" -> {
+          if (!flags.add(a)) return gitUsage(args[0], err);
+        }
+        case "--output", "--take", "--choices", "--command" -> {
+          if (i + 1 >= args.length || options.put(a, args[++i]) != null)
+            return gitUsage(args[0], err);
+        }
+        default -> {
+          if (a.startsWith("--")) return gitUsage(args[0], err);
+          positional.add(a);
+        }
+      }
+    }
+    var allowed =
+        switch (args[0]) {
+          case "diff", "review" -> Set.of("--json");
+          case "merge" -> Set.of("--output");
+          case "resolve" -> Set.of("--take", "--choices", "--allow-invalid");
+          case "git-setup" -> Set.of("--remove", "--command");
+          default -> Set.<String>of();
+        };
+    for (var given : flags) if (!allowed.contains(given)) return gitUsage(args[0], err);
+    for (var given : options.keySet()) if (!allowed.contains(given)) return gitUsage(args[0], err);
+    boolean json = flags.contains("--json");
+    int n = positional.size();
+    return switch (args[0]) {
+      case "diff" ->
+          n == 2
+              ? GitCommands.diff(
+                  Path.of(positional.get(0)), Path.of(positional.get(1)), json, out, err)
+              : gitUsage(args[0], err);
+      case "review" ->
+          n >= 1 && n <= 3
+              ? GitCommands.review(
+                  Path.of(positional.get(0)),
+                  n > 1 ? positional.get(1) : null,
+                  n > 2 ? positional.get(2) : null,
+                  json,
+                  out,
+                  err)
+              : gitUsage(args[0], err);
+      case "merge" ->
+          n == 3 && options.containsKey("--output")
+              ? GitCommands.merge(
+                  Path.of(positional.get(0)),
+                  Path.of(positional.get(1)),
+                  Path.of(positional.get(2)),
+                  Path.of(options.get("--output")),
+                  out,
+                  err)
+              : gitUsage(args[0], err);
+      case "git-status" ->
+          n == 1
+              ? GitCommands.status(Path.of(positional.get(0)), out, err)
+              : gitUsage(args[0], err);
+      case "conflicts" ->
+          n == 1
+              ? GitCommands.conflicts(Path.of(positional.get(0)), out, err)
+              : gitUsage(args[0], err);
+      case "resolve" ->
+          n == 1
+              ? GitCommands.resolve(
+                  Path.of(positional.get(0)),
+                  options.get("--take"),
+                  options.containsKey("--choices") ? Path.of(options.get("--choices")) : null,
+                  flags.contains("--allow-invalid"),
+                  out,
+                  err)
+              : gitUsage(args[0], err);
+      case "git-setup" ->
+          n == 1 && !(flags.contains("--remove") && options.containsKey("--command"))
+              ? GitCommands.setup(
+                  Path.of(positional.get(0)),
+                  flags.contains("--remove"),
+                  options.get("--command"),
+                  out,
+                  err)
+              : gitUsage(args[0], err);
+      default -> gitUsage(args[0], err);
+    };
+  }
+
+  private static int gitUsage(String command, PrintStream err) {
+    var usage =
+        HELP.lines()
+            .map(String::strip)
+            .filter(l -> l.startsWith(command + " "))
+            .findFirst()
+            .orElse(command);
+    err.println("Usage: java -jar architect.jar " + usage.replaceAll("\\s{2,}.*$", ""));
+    return USAGE;
   }
 
   private static int exportUsage(PrintStream err) {

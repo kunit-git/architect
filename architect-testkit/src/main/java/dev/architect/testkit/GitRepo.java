@@ -38,6 +38,25 @@ public final class GitRepo {
     return repo;
   }
 
+  /**
+   * The variables that isolate Git from the user's configuration, for other code that runs Git in
+   * this repository (for example the application's own Git adapter).
+   */
+  public Map<String, String> environment() {
+    var env = new HashMap<String, String>();
+    env.put("HOME", home.toString());
+    env.put("XDG_CONFIG_HOME", home.toString());
+    env.put("GIT_CONFIG_NOSYSTEM", "1");
+    env.put("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z");
+    env.put("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z");
+    env.put("GIT_EDITOR", "true");
+    // Linux's C locale makes the Java launcher's native paths ASCII, even on Java 25. Git can
+    // launch Java merge drivers, so keep their Unicode paths readable as well as Git's messages
+    // deterministic. macOS and Windows use UTF-8 and native wide paths respectively.
+    env.put("LC_ALL", System.getProperty("os.name").equals("Linux") ? "C.UTF-8" : "C");
+    return env;
+  }
+
   public Path dir() {
     return dir;
   }
@@ -47,14 +66,7 @@ public final class GitRepo {
     command.add("git");
     command.addAll(List.of(args));
     var builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true);
-    var env = builder.environment();
-    env.put("HOME", home.toString());
-    env.put("XDG_CONFIG_HOME", home.toString());
-    env.put("GIT_CONFIG_NOSYSTEM", "1");
-    env.put("GIT_AUTHOR_DATE", "2026-01-01T00:00:00Z");
-    env.put("GIT_COMMITTER_DATE", "2026-01-01T00:00:00Z");
-    env.put("GIT_EDITOR", "true");
-    env.put("LC_ALL", "C");
+    builder.environment().putAll(environment());
     var process = builder.start();
     var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     try {

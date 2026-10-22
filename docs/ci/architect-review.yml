@@ -1,0 +1,43 @@
+# Example GitHub Actions workflow for a repository that contains an Architect model in "model/".
+# It checks the model files, validates the model (also catching clean but invalid merges) and
+# prints a semantic review of the pull request by element. Pin the Architect release you use
+# and verify its published checksum.
+name: Model review
+on:
+  pull_request:
+    paths: ['model/**']
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    env:
+      ARCHITECT_VERSION: 0.1.0 # the release you use
+      ARCHITECT_SHA256: replace-with-the-published-checksum
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the review needs the base branch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download Architect
+        run: |
+          curl -fsSL -o architect.jar \
+            "https://example.invalid/architect/${ARCHITECT_VERSION}/architect.jar"
+          echo "${ARCHITECT_SHA256}  architect.jar" | sha256sum -c -
+      - name: Check canonical files
+        run: java -Djava.awt.headless=true -jar architect.jar check model
+      - name: Validate the model
+        run: java -Djava.awt.headless=true -jar architect.jar validate model
+      - name: Semantic review of this pull request
+        run: |
+          java -Djava.awt.headless=true -jar architect.jar review model \
+            "origin/${GITHUB_BASE_REF}" HEAD | tee review.txt
+          java -Djava.awt.headless=true -jar architect.jar review model \
+            "origin/${GITHUB_BASE_REF}" HEAD --json > review.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-review
+          path: review.*

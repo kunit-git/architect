@@ -123,6 +123,80 @@ class PackagedJarIT {
     }
   }
 
+  /** P6-11: Git itself calls the release JAR as the repository-local field-level merge driver. */
+  @Test
+  void packagedMergeDriverMergesAdjacentFieldsThroughRealGit() throws Exception {
+    // Exercise both the native git-config argument and the shell that Git uses for the driver.
+    // Quotes, spaces and shell substitutions must remain literal parts of the JAR path.
+    var launchDir =
+        Files.createDirectories(
+            temp.resolve(windows() ? "driver's $literal `path`" : "driver's $literal `path` 日本語"));
+    var jar = Files.copy(Path.of("target/architect.jar"), launchDir.resolve("architect.jar"));
+    var repo = dev.architect.testkit.GitRepo.init(temp.resolve("repo"));
+    var model = repo.dir().resolve("model");
+    var line = dev.architect.testkit.SampleModels.LINE_ITEM;
+    try (var store =
+        dev.architect.storage.ModelStore.create(
+            model, dev.architect.testkit.SampleModels.MODEL, "Orders")) {
+      store.save(dev.architect.testkit.SampleModels.orders());
+    }
+    repo.commitAll("base");
+    repo.require("branch", "feature");
+    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Line"), line);
+    repo.commitAll("rename");
+    repo.require("checkout", "-q", "feature");
+    edit(
+        model,
+        e ->
+            dev.architect.model.ElementProperties.with(
+                e, "visibility", dev.architect.model.Visibility.PACKAGE),
+        line);
+    repo.commitAll("visibility");
+    repo.require("checkout", "-q", "main");
+
+    var setup = new ArrayList<>(List.of(javaExecutable(), "-jar", jar.toString(), "git-setup"));
+    setup.add(model.toString());
+    var p = new ProcessBuilder(setup).redirectErrorStream(true);
+    p.environment().putAll(repo.environment());
+    var process = p.start();
+    var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertTrue(process.waitFor(30, TimeUnit.SECONDS));
+    assertEquals(0, process.exitValue(), output);
+    assertTrue(output.contains("merge-driver %O %A %B %L %P"), output);
+    assertEquals("", repo.require("status", "--porcelain"), "nothing tracked was changed");
+
+    var merge = repo.run("merge", "--no-edit", "feature");
+    assertTrue(merge.ok(), merge.output());
+    var merged =
+        (dev.architect.model.UmlClass)
+            dev.architect.storage.ModelReader.load(model).snapshot().elements().get(line);
+    assertEquals("Line", merged.name());
+    assertEquals(dev.architect.model.Visibility.PACKAGE, merged.visibility());
+    assertEquals(List.of(), dev.architect.storage.ModelReader.load(model).diagnostics());
+
+    // A real conflict still stops Git and keeps the model read-only.
+    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Ours"), line);
+    repo.commitAll("ours");
+    repo.require("checkout", "-q", "feature");
+    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Theirs"), line);
+    repo.commitAll("theirs");
+    repo.require("checkout", "-q", "main");
+    assertFalse(repo.run("merge", "--no-edit", "feature").ok());
+    assertFalse(dev.architect.storage.ModelReader.load(model).writable());
+    repo.require("merge", "--abort");
+  }
+
+  private static void edit(
+      Path model,
+      java.util.function.UnaryOperator<dev.architect.model.Element> change,
+      java.util.UUID id)
+      throws Exception {
+    try (var store = dev.architect.storage.ModelStore.open(model)) {
+      var snapshot = store.snapshot();
+      store.save(snapshot.edit().put(change.apply(snapshot.elements().get(id))).build());
+    }
+  }
+
   private io.modelcontextprotocol.client.McpSyncClient stdio(Path jar, Path model, String mode) {
     var params =
         ServerParameters.builder(javaExecutable())

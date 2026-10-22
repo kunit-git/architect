@@ -20,8 +20,10 @@ bytes (`scripts/reproducible-build.py`).
 ## Runtime requirements
 
 - Java **25 or newer**; the desktop editor needs a desktop-capable runtime (`java.desktop`) and a
-  display. Headless commands (`validate`, `check`, `export`, `mcp`, …) run with
+  display. Headless commands (`validate`, `check`, `export`, `diff`, `merge`, `mcp`, …) run with
   `-Djava.awt.headless=true` and never load the desktop toolkit.
+- Optional: Git 2.30 or later for the review, conflict resolution and commit features (Phase 6);
+  modeling, validation and directory `diff`/`merge` work without it.
 - Supported platforms: Windows 11 x64, macOS 15 (arm64 and x64), Ubuntu 24.04 x64. The same JAR
   runs on all of them; no native libraries, installer, launcher script or network access.
 - Verified offline: `scripts/verify-artifact.py` runs the JAR from a read-only directory whose
@@ -61,8 +63,10 @@ Architect does not claim full UML conformance. Supported constructs and their co
   be dragged; storing label positions needs a format change.
 - **Diagram paste** copies shapes, not the relationships between the copies; use *Add to
   diagram* (Ctrl+Shift+A) on the copies to draw their relationships.
-- **Merge conflicts** are resolved in a Git client; semantic merge and an integrated Git view
-  arrive in Phase 6.
+- **Git** (Phase 6): review, conflict resolution, staging and commits need Git 2.30 or later on
+  the `PATH`. Merging, rebasing, checkout, pull and push are done in your Git client. Bend point
+  lists merge as one value; octopus merges are left to Git. Git commands run on the desktop's
+  event thread and may pause it briefly on very large repositories.
 - **Text that does not fit** a shape is clipped; shapes never resize themselves.
 - **Windows** has process-crash recovery for saves but no power-loss durability guarantee
   (directory flushes are not available to Java on Windows; see format-v1.md §7).

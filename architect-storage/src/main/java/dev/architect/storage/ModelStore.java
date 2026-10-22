@@ -72,6 +72,86 @@ public final class ModelStore implements AutoCloseable {
     }
   }
 
+  /**
+   * Writes {@code content} as the complete model in one journaled transaction, replacing every
+   * record file, including files that cannot be read (for example files with Git conflict markers
+   * after a merge). Record files without a record in {@code content} are deleted; files outside the
+   * record layout are left alone. Takes the model lock for the duration and refuses a directory
+   * with an interrupted save or another model's manifest.
+   *
+   * @return the record paths written and deleted
+   */
+  public static SaveResult replace(Path root, ModelSnapshot content) throws IOException {
+    root = SafePaths.root(root);
+    try (var lock = ModelLock.acquire(root)) {
+      if (Journal.pending(root))
+        throw new ModelNotWritableException(
+            List.of(
+                Diagnostic.error(
+                    "RECOVERY_PENDING",
+                    ModelLayout.LOCAL + "/" + Journal.DIRECTORY,
+                    "An interrupted save must be recovered first (architect recover)")));
+      var current = ModelReader.load(root).snapshot();
+      if (current != null && !current.modelId().equals(content.modelId()))
+        throw new IllegalArgumentException("The content belongs to another model");
+      var store = new ModelStore(root, lock, null, Map.of(), List.of());
+      store.checkSavable(content);
+      var target = DirtyRecords.all(content);
+      var operations = new ArrayList<Journal.Operation>();
+      var existing = recordFiles(root);
+      for (var entry : target.entrySet()) {
+        var file = ModelLayout.resolve(root, entry.getKey());
+        SafePaths.check(root, file);
+        var hash = Journal.hashOrNull(file);
+        if (!Hashes.sha256(entry.getValue()).equals(hash))
+          operations.add(new Journal.Operation(entry.getKey(), entry.getValue(), hash));
+      }
+      for (var path : existing)
+        if (!target.containsKey(path))
+          operations.add(
+              new Journal.Operation(
+                  path, null, Journal.hashOrNull(ModelLayout.resolve(root, path))));
+      if (operations.isEmpty()) return new SaveResult(List.of(), List.of());
+      validateRecords(target);
+      Journal.commit(root, operations, Journal.Hook.NONE);
+      var written = new ArrayList<String>();
+      var deleted = new ArrayList<String>();
+      for (var op : operations) (op.content() == null ? deleted : written).add(op.path());
+      return new SaveResult(written, deleted);
+    }
+  }
+
+  /** Model-relative paths of the files that match the record layout, sorted. */
+  private static SortedSet<String> recordFiles(Path root) throws IOException {
+    var paths = new TreeSet<String>();
+    var manifest = root.resolve(ModelLayout.MANIFEST);
+    if (Files.isRegularFile(manifest, LinkOption.NOFOLLOW_LINKS)) paths.add(ModelLayout.MANIFEST);
+    for (var dir : List.of(ModelLayout.ELEMENTS, ModelLayout.DIAGRAMS)) {
+      var start = root.resolve(dir);
+      if (!Files.isDirectory(start, LinkOption.NOFOLLOW_LINKS)) continue;
+      try (var files = Files.walk(start)) {
+        for (var file : (Iterable<Path>) files::iterator) {
+          if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) continue;
+          var path = ModelLayout.relative(root, file);
+          if (RECORD_PATH.matcher(path).matches()) paths.add(path);
+        }
+      }
+    }
+    return paths;
+  }
+
+  private static final String UUID_PATTERN =
+      "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  private static final java.util.regex.Pattern RECORD_PATH =
+      java.util.regex.Pattern.compile(
+          "elements/[0-9a-f]{2}/"
+              + UUID_PATTERN
+              + "\\.json|diagrams/"
+              + UUID_PATTERN
+              + "/(diagram\\.json|(nodes|edges)/"
+              + UUID_PATTERN
+              + "\\.json)");
+
   public Path root() {
     return root;
   }

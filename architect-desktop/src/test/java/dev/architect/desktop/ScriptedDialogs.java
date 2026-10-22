@@ -80,6 +80,19 @@ final class ScriptedDialogs implements Dialogs {
     return (UUID) answer;
   }
 
+  /**
+   * Answers with an Integer, or a {@code Function<JComponent, Integer>} that may operate the panel
+   * (for example make decisions in the conflict resolver) before choosing a button.
+   */
+  @Override
+  @SuppressWarnings("unchecked")
+  public int showPanel(String title, javax.swing.JComponent panel, List<String> buttons) {
+    var answer = next("panel: " + title + " " + buttons);
+    if (answer instanceof Function<?, ?> f)
+      return ((Function<javax.swing.JComponent, Integer>) f).apply(panel);
+    return (Integer) answer;
+  }
+
   String last() {
     return asked.isEmpty() ? "" : asked.getLast();
   }

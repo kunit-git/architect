@@ -47,6 +47,13 @@ public interface Dialogs {
   /** What to do with unsaved changes before closing the model. */
   Unsaved unsaved(String modelName);
 
+  /**
+   * Shows a component (for example the conflict resolver) in a modal dialog with the given buttons.
+   *
+   * @return the index of the button pressed, or -1 if the dialog was closed
+   */
+  int showPanel(String title, javax.swing.JComponent panel, List<String> buttons);
+
   /** The chosen element, or null if cancelled. */
   UUID pick(String title, List<Choice> choices);
 }

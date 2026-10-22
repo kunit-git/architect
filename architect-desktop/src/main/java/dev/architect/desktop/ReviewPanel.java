@@ -1,0 +1,223 @@
+package dev.architect.desktop;
+
+import dev.architect.commands.ModelState;
+import dev.architect.git.*;
+import dev.architect.model.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+import java.util.List;
+import java.util.function.Consumer;
+import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
+
+/**
+ * Semantic review of the open model against a Git revision (HEAD by default): added, deleted and
+ * modified elements with their changed properties, moves, renames and reorders, then presentation
+ * changes. It compares the current in-memory state, so unsaved edits are included, and follows
+ * every edit. Enter or a double click shows the changed element or diagram.
+ */
+public final class ReviewPanel extends JPanel {
+  private final GitActions git;
+  private final Consumer<UUID> navigate;
+  private final JTextField revision = new JTextField("HEAD", 16);
+  private final JButton compare = new JButton("Compare");
+  private final JLabel summary = new JLabel("No model open");
+  private final Rows rows = new Rows();
+  private final JTable table = new JTable(rows);
+  private final JTextArea details = new JTextArea(5, 40);
+  private ModelState state;
+  private String baseRevision;
+  private ModelSnapshot base;
+  private SemanticDiff diff;
+
+  public ReviewPanel(GitActions git, Consumer<UUID> navigate) {
+    super(new BorderLayout(2, 2));
+    this.git = git;
+    this.navigate = navigate;
+    revision.getAccessibleContext().setAccessibleName("Compare with revision");
+    table.getAccessibleContext().setAccessibleName("Changes");
+    details.getAccessibleContext().setAccessibleName("Changed properties");
+    details.setEditable(false);
+    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    table.setFillsViewportHeight(true);
+    table.getColumnModel().getColumn(0).setPreferredWidth(70);
+    table.getColumnModel().getColumn(1).setPreferredWidth(110);
+    table.getColumnModel().getColumn(2).setPreferredWidth(300);
+    table.getColumnModel().getColumn(3).setPreferredWidth(360);
+    table.getSelectionModel().addListSelectionListener(e -> showDetails());
+    table.addMouseListener(
+        new MouseAdapter() {
+          @Override
+          public void mouseClicked(MouseEvent e) {
+            if (e.getClickCount() == 2) openSelected();
+          }
+        });
+    ModelTreePanel.bind(table, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
+    compare.setMnemonic(KeyEvent.VK_C);
+    compare.addActionListener(e -> compare());
+    revision.addActionListener(e -> compare());
+    var top = new JPanel(new BorderLayout(4, 0));
+    top.add(summary, BorderLayout.CENTER);
+    var controls = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
+    var label = new JLabel("Since revision:");
+    label.setDisplayedMnemonic(KeyEvent.VK_V);
+    label.setLabelFor(revision);
+    controls.add(label);
+    controls.add(revision);
+    controls.add(compare);
+    top.add(controls, BorderLayout.EAST);
+    add(top, BorderLayout.NORTH);
+    var split =
+        new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(table), new JScrollPane(details));
+    split.setResizeWeight(0.7);
+    add(split, BorderLayout.CENTER);
+  }
+
+  public JTextField revisionField() {
+    return revision;
+  }
+
+  public JTable table() {
+    return table;
+  }
+
+  public String summary() {
+    return summary.getText();
+  }
+
+  public String detailsText() {
+    return details.getText();
+  }
+
+  /** The review shown, or null. */
+  public SemanticDiff diff() {
+    return diff;
+  }
+
+  /** Follows the current state; the base revision is read again only when it changes. */
+  public void show(ModelState newState) {
+    if (newState == null || state == null || !newState.sessionId().equals(state.sessionId())) {
+      base = null;
+      baseRevision = null;
+    }
+    state = newState;
+    if (base == null && state != null) load();
+    update();
+  }
+
+  /** Reads the revision in the field again and compares. */
+  public void compare() {
+    base = null;
+    if (state != null) load();
+    update();
+  }
+
+  private void load() {
+    var text = revision.getText().strip();
+    var repository = git.repository();
+    baseRevision = text.isEmpty() ? "HEAD" : text;
+    if (repository.isEmpty()) {
+      summary.setText("The model folder is not in a Git repository (or Git is not installed).");
+      return;
+    }
+    try {
+      var load = repository.get().load(baseRevision);
+      if (load.snapshot() == null
+          || !load.snapshot().modelId().equals(state.snapshot().modelId())) {
+        summary.setText("Revision " + baseRevision + " does not contain this model.");
+        return;
+      }
+      base = load.snapshot();
+    } catch (java.io.IOException e) {
+      summary.setText(e.getMessage());
+    }
+  }
+
+  private void update() {
+    if (state == null) {
+      diff = null;
+      summary.setText("No model open");
+    } else if (base != null) {
+      diff = SemanticDiff.between(base, state.snapshot());
+      summary.setText("Since " + baseRevision + ": " + diff.summary());
+    } else {
+      diff = null;
+    }
+    rows.fireTableDataChanged();
+    showDetails();
+  }
+
+  private void showDetails() {
+    int row = table.getSelectedRow();
+    if (diff == null || row < 0) {
+      details.setText("");
+      return;
+    }
+    var c = diff.changes().get(row);
+    var out = new StringBuilder();
+    out.append(kind(c)).append(' ').append(c.recordKind()).append(' ').append(c.label());
+    for (var f : c.fields())
+      out.append('\n')
+          .append(f.field())
+          .append(": ")
+          .append(f.beforeText())
+          .append(" → ")
+          .append(f.afterText());
+    details.setText(out.toString());
+    details.setCaretPosition(0);
+  }
+
+  private static String kind(SemanticDiff.Change c) {
+    return switch (c.kind()) {
+      case ADDED -> "Added";
+      case DELETED -> "Deleted";
+      case MODIFIED -> "Changed";
+    };
+  }
+
+  /** Shows the selected change's element or diagram in the tree, if it still exists. */
+  public void openSelected() {
+    int row = table.getSelectedRow();
+    if (diff == null || row < 0 || state == null) return;
+    var target = diff.changes().get(row).navigationTarget();
+    if (target != null && (target = ProblemsPanel.target(state, target)) != null)
+      navigate.accept(target);
+  }
+
+  private final class Rows extends AbstractTableModel {
+    @Override
+    public int getRowCount() {
+      return diff == null ? 0 : diff.changes().size();
+    }
+
+    @Override
+    public int getColumnCount() {
+      return 4;
+    }
+
+    @Override
+    public String getColumnName(int column) {
+      return List.of("Change", "Kind", "Item", "Details").get(column);
+    }
+
+    @Override
+    public Object getValueAt(int row, int column) {
+      var c = diff.changes().get(row);
+      return switch (column) {
+        case 0 -> kind(c);
+        case 1 -> c.recordKind();
+        case 2 -> c.label();
+        default -> {
+          var notes = new ArrayList<String>();
+          if (c.moved()) notes.add("moved");
+          if (c.renamed()) notes.add("renamed");
+          if (c.reordered()) notes.add("reordered");
+          for (var f : c.fields())
+            if (!List.of("ownerId", "name", "order").contains(f.field())) notes.add(f.field());
+          yield String.join(", ", notes);
+        }
+      };
+    }
+  }
+}

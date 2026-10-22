@@ -86,6 +86,22 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public int showPanel(String title, JComponent panel, List<String> buttons) {
+    var array = buttons.toArray();
+    var pane =
+        new JOptionPane(
+            panel, JOptionPane.PLAIN_MESSAGE, JOptionPane.DEFAULT_OPTION, null, array, array[0]);
+    var dialog = pane.createDialog(parent, title);
+    dialog.setResizable(true);
+    dialog.pack();
+    dialog.setVisible(true);
+    dialog.dispose();
+    var value = pane.getValue();
+    for (int i = 0; i < array.length; i++) if (array[i].equals(value)) return i;
+    return -1;
+  }
+
+  @Override
   public void error(String title, String message) {
     JOptionPane.showMessageDialog(parent, text(message), title, JOptionPane.ERROR_MESSAGE);
   }

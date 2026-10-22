@@ -33,6 +33,9 @@ public final class ArchitectPanel extends JPanel {
   private final ModelClipboard clipboard;
   private final AgentAccess agentAccess;
   private final AgentPanel agents;
+  private final GitActions gitActions;
+  private final GitPanel gitPanel;
+  private final ReviewPanel review;
   private final DiagramActions diagramActions;
   private final DiagramTabs diagrams;
   private final JTabbedPane bottom = new JTabbedPane();
@@ -69,6 +72,10 @@ public final class ArchitectPanel extends JPanel {
     agentAccess = new AgentAccess(workspace, 0);
     agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
     diagramActions = new DiagramActions(actions, this::setStatus);
+    gitActions = new GitActions(actions, this::setStatus);
+    gitPanel = new GitPanel(gitActions, this::navigate);
+    review = new ReviewPanel(gitActions, this::navigate);
+    actions.setConflictResolver(gitActions::resolve);
     diagrams = new DiagramTabs(diagramActions, this::attach);
     actions.setSelector(this::navigate);
     actions.setCommitPendingEdits(
@@ -86,11 +93,15 @@ public final class ArchitectPanel extends JPanel {
     bottom.addTab("Search", search);
     bottom.addTab("Documentation", documentation);
     bottom.addTab("Agents", agents);
+    bottom.addTab("Git", gitPanel);
+    bottom.addTab("Review", review);
     bottom.setMnemonicAt(0, KeyEvent.VK_P);
     bottom.setMnemonicAt(1, KeyEvent.VK_U);
     bottom.setMnemonicAt(2, KeyEvent.VK_E);
     bottom.setMnemonicAt(3, KeyEvent.VK_D);
     bottom.setMnemonicAt(4, KeyEvent.VK_A);
+    bottom.setMnemonicAt(5, KeyEvent.VK_G);
+    bottom.setMnemonicAt(6, KeyEvent.VK_R);
     rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, properties, bottom);
     rightSplit.setResizeWeight(0.65);
     editorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, diagrams, rightSplit);
@@ -198,6 +209,18 @@ public final class ArchitectPanel extends JPanel {
     return agentAccess;
   }
 
+  public GitActions gitActions() {
+    return gitActions;
+  }
+
+  public GitPanel git() {
+    return gitPanel;
+  }
+
+  public ReviewPanel review() {
+    return review;
+  }
+
   DiagramTabs diagrams() {
     return diagrams;
   }
@@ -271,6 +294,8 @@ public final class ArchitectPanel extends JPanel {
       var lead = treePanel.selection().isEmpty() ? null : treePanel.selection().getFirst();
       properties.show(state, lead);
       documentation.show(state, lead);
+      gitPanel.show(state);
+      review.show(state);
     }
     if (workspace.isOpen() && workspace.session().status() == ModelSession.Status.RECOVERY_REQUIRED)
       showBanner(
@@ -294,7 +319,11 @@ public final class ArchitectPanel extends JPanel {
       if (usages.subject() != null) usages.show(state, usages.subject());
       search.show(state);
       diagrams.update(state);
+      review.show(state);
     }
+    if (change.kind() == ModelChange.Kind.SAVED || change.kind() == ModelChange.Kind.RELOAD)
+      gitPanel.show(state);
+    else gitPanel.follow(state);
     if (change.kind() == ModelChange.Kind.RELOAD) hideBanner();
     var lead = treePanel.selection();
     properties.show(state, lead.isEmpty() ? null : lead.getFirst());
@@ -320,6 +349,18 @@ public final class ArchitectPanel extends JPanel {
   }
 
   private void showExternalChange(SortedSet<String> paths) {
+    gitPanel.refresh();
+    var status = gitPanel.status();
+    if (status != null && !status.unmerged().isEmpty() && status.state().inputs() != null) {
+      showBanner(
+          status.state().operation().label()
+              + " stopped with conflicts in "
+              + status.unmerged().size()
+              + " file(s). Resolve them by element; your edits stay in memory until then.",
+          button("Resolve conflicts…", gitActions::resolveOpenModel),
+          button("Dismiss", this::hideBanner));
+      return;
+    }
     showBanner(
         paths.size()
             + " model file(s) changed on disk (for example by Git). Reload to merge them with your"
@@ -888,6 +929,41 @@ public final class ArchitectPanel extends JPanel {
           if (!agentAccess.isEnabled()) agents.toggle();
           agents.clientsTable().requestFocusInWindow();
         });
+    define(
+        "Git",
+        KeyEvent.VK_I,
+        key(KeyEvent.VK_9, InputEvent.ALT_DOWN_MASK),
+        () -> {
+          gitPanel.refresh();
+          bottom.setSelectedComponent(gitPanel);
+          gitPanel.table().requestFocusInWindow();
+        });
+    define(
+        "Review changes",
+        KeyEvent.VK_W,
+        key(KeyEvent.VK_0, InputEvent.ALT_DOWN_MASK),
+        () -> {
+          review.compare();
+          bottom.setSelectedComponent(review);
+          review.table().requestFocusInWindow();
+        });
+    define(
+        "Stage model changes",
+        KeyEvent.VK_S,
+        null,
+        () -> {
+          gitActions.stageModelChanges();
+          gitPanel.refresh();
+        });
+    define(
+        "Commit…",
+        KeyEvent.VK_C,
+        null,
+        () -> {
+          gitActions.commit();
+          gitPanel.refresh();
+        });
+    define("Resolve Git conflicts…", KeyEvent.VK_R, null, this::resolveConflicts);
     define("Open diagram", KeyEvent.VK_O, null, treePanel::openSelected);
     define(
         "Add to diagram",
@@ -982,6 +1058,18 @@ public final class ArchitectPanel extends JPanel {
     getActionMap().put("Redo", registry.get("Redo"));
   }
 
+  /** Resolves the open model's conflicts, or asks for the conflicted model folder. */
+  private void resolveConflicts() {
+    if (workspace.isOpen()) {
+      gitActions.resolveOpenModel();
+      return;
+    }
+    var dir = actions.dialogs().chooseDirectory("Model folder with Git conflicts", "Resolve");
+    if (dir == null) return;
+    var resolved = gitActions.resolve(dir);
+    if (resolved != null && actions.openPath(dir)) setStatus(resolved);
+  }
+
   private void focusProperties() {
     var focus = properties;
     var traversal = focus.getFocusTraversalPolicy();
@@ -1020,7 +1108,11 @@ public final class ArchitectPanel extends JPanel {
             "Validate",
             "Filter tree",
             "Find…",
-            "Agent access…")) registry.get(name).setEnabled(open);
+            "Agent access…",
+            "Git",
+            "Review changes",
+            "Stage model changes",
+            "Commit…")) registry.get(name).setEnabled(open);
     boolean focusedDiagram = focusedCanvas().isPresent();
     boolean canCopy =
         open
@@ -1206,6 +1298,10 @@ public final class ArchitectPanel extends JPanel {
     model.setMnemonic('M');
     model.add(registry.get("Validate"));
     model.addSeparator();
+    for (var name :
+        List.of("Review changes", "Stage model changes", "Commit…", "Resolve Git conflicts…"))
+      model.add(registry.get(name));
+    model.addSeparator();
     model.add(registry.get("Agent access…"));
     bar.add(model);
 
@@ -1221,7 +1317,9 @@ public final class ArchitectPanel extends JPanel {
             "Usages",
             "Agents",
             "Documentation",
-            "Search")) view.add(registry.get(name));
+            "Search",
+            "Git",
+            "Review changes")) view.add(registry.get(name));
     bar.add(view);
     return bar;
   }
