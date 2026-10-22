@@ -1,0 +1,10 @@
+{
+  "id": "ce99fb21-bc56-4b28-97d8-727ad6efc2e0",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "kind": "Component",
+  "name": "PaymentGateway",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

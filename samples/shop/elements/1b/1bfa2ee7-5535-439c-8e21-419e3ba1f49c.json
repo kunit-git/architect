@@ -1,0 +1,9 @@
+{
+  "id": "1bfa2ee7-5535-439c-8e21-419e3ba1f49c",
+  "ownerId": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
+  "kind": "Interface",
+  "name": "IPayments",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

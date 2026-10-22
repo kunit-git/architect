@@ -1,0 +1,11 @@
+{
+  "id": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "kind": "Port",
+  "name": "api",
+  "visibility": "public",
+  "typeId": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
+  "multiplicity": "1",
+  "documentation": "",
+  "extensions": {}
+}

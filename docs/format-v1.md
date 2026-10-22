@@ -150,6 +150,8 @@ All element records begin with `id`, then `ownerId` (absent only on `Model`), th
 | `InterfaceRealization` | `contractId` (uuid) | Class, Component (the implementing classifier) |
 | `Dependency` | `name` (string, `""` = unnamed), `clientId`, `supplierId` (uuid) | Model, Package |
 | `Association` | `name` (string), `ends` (array of exactly two end objects) | Model, Package |
+| `Usage` | `supplierId` (uuid) | Class, Component (the client, which requires the interface) |
+| `Connector` | `name` (string, `""` = unnamed), `sourceId`, `targetId` (uuid) | Component (whose internal structure it belongs to) |
 
 Association end object fields, in order: `id` (uuid), `typeId` (uuid), `name` (string,
 `""` = unnamed), `multiplicity`, `aggregation` (`none`, `shared`, `composite`),
@@ -164,6 +166,16 @@ Reference targets checked by the validator:
 | Generalization `generalId` | same kind as the owner |
 | InterfaceRealization `contractId` | Interface |
 | Dependency `clientId`, `supplierId` | Package, Class, Interface, PrimitiveType, Component, Attribute, Operation, Port |
+| Usage `supplierId` | Interface |
+| Connector `sourceId`, `targetId` | Component, Port; each MUST be a port of the owning component, a component it owns (a *part*) or a port of a part; the ends differ and are not both ports of the owner |
+
+`Usage` and `Connector` were added to the draft in Phase 5 ([ADR 0006](adr/0006-component-modeling.md));
+readers of earlier drafts report them as `UNKNOWN_KIND` and open such models read-only.
+Provided and required interfaces are derived, never stored: a class or component provides the
+contracts of its interface realizations and requires the suppliers of its usages (including
+inherited ones), a port provides its interface type or what its class/component type provides
+and requires, and a component also provides and requires what its ports do. A connector is a
+*delegation* when one end is a port of its owner, otherwise an *assembly*.
 
 ### Diagrams — `diagrams/<id>/diagram.json`
 
@@ -183,8 +195,9 @@ number of views on any number of diagrams.
 Fields: `id`, `elementId` (uuid of a relationship), `sourceId`, `targetId` (node view IDs
 in the same diagram), `points` (ordered bend points, each `{"x": decimal, "y": decimal}`),
 `style`, `extensions`. Source/target follow the relationship direction: specific →
-general, implementer → contract, client → supplier, association end 0 → end 1 (either
-direction is accepted for associations).
+general, implementer → contract, client → supplier (dependencies and usages), association
+end 0 → end 1, connector source → target (either direction is accepted for associations and
+connectors).
 
 ### Style
 
@@ -210,7 +223,7 @@ Every finding has a severity, a stable code, a model-relative path and the affec
 | Source | Errors | Warnings |
 | --- | --- | --- |
 | Reading (`check`, `validate`, opening) | `NOT_A_MODEL`, `MISSING_MANIFEST`, `UNSUPPORTED_FORMAT_VERSION`, `RECOVERY_PENDING`, `INVALID_JSON`, `GIT_CONFLICT_MARKERS`, `MISSING_FIELD`, `UNKNOWN_FIELD`, `INVALID_VALUE`, `UNKNOWN_KIND`, `ID_PATH_MISMATCH`, `UNEXPECTED_FILE`, `SYMLINK_NOT_ALLOWED`, `RECORD_TOO_LARGE`, `DUPLICATE_ID`, `MISSING_DIAGRAM_METADATA`, `ASSET_HASH_MISMATCH`, `IO_ERROR` | `NON_CANONICAL`, `UNEXPECTED_ENTRY` (model root) |
-| Validation (`validate`) | `DUPLICATE_ID`, `MISSING_ROOT`, `MULTIPLE_ROOTS`, `MISSING_OWNER`, `INVALID_OWNER_KIND`, `OWNERSHIP_CYCLE`, `DANGLING_REFERENCE`, `INVALID_REFERENCE_KIND`, `GENERALIZATION_CYCLE`, `DUPLICATE_PARAMETER_NAME`, `VIEW_OF_MISSING_ELEMENT`, `INVALID_VIEW_KIND`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH` | `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME` (same kind and name under one owner) |
+| Validation (`validate`) | `DUPLICATE_ID`, `MISSING_ROOT`, `MULTIPLE_ROOTS`, `MISSING_OWNER`, `INVALID_OWNER_KIND`, `OWNERSHIP_CYCLE`, `DANGLING_REFERENCE`, `INVALID_REFERENCE_KIND`, `GENERALIZATION_CYCLE`, `DUPLICATE_PARAMETER_NAME`, `VIEW_OF_MISSING_ELEMENT`, `INVALID_VIEW_KIND`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `CONNECTOR_END_OUT_OF_SCOPE`, `INVALID_CONNECTOR` | `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME` (same kind and name under one owner), `CONNECTOR_INTERFACE_MISMATCH`, `REDUNDANT_INTERFACE` |
 
 Any reading error makes the model read-only; readable records stay available for
 diagnosis. Validation errors do not block opening, because a merge result must be
@@ -218,7 +231,8 @@ editable in order to be repaired.
 
 Validation codes are also classified for editing (see
 [ADR 0003](adr/0003-domain-model-and-command-engine.md)): `GENERALIZATION_CYCLE`,
-`DUPLICATE_PARAMETER_NAME`, `DUPLICATE_ORDER_KEY` and `DUPLICATE_NAME` are *semantic* and
+`DUPLICATE_PARAMETER_NAME`, `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME`,
+`CONNECTOR_INTERFACE_MISMATCH` and `REDUNDANT_INTERFACE` are *semantic* and
 never block an edit; all other validation codes are *structural*, and an edit that would
 introduce a new structural finding is rejected. The classification does not change
 severities or the CLI exit codes.

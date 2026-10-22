@@ -27,6 +27,8 @@ public final class Labels {
       case INTERFACE_REALIZATION -> "Interface realization";
       case DEPENDENCY -> "Dependency";
       case ASSOCIATION -> "Association";
+      case USAGE -> "Usage (required interface)";
+      case CONNECTOR -> "Connector";
     };
   }
 
@@ -60,6 +62,8 @@ public final class Labels {
       case "supplierId" -> "Supplier";
       case "aggregation" -> "Aggregation";
       case "navigable" -> "Navigable";
+      case "sourceId" -> "Source";
+      case "targetId" -> "Target";
       default -> name;
     };
   }
@@ -113,6 +117,15 @@ public final class Labels {
               + " → "
               + ref(state, d.supplierId())
               + ")";
+      case Usage u -> "Requires → " + ref(state, u.supplierId());
+      case Connector c ->
+          connectorKind(state, c)
+              + (c.name().isEmpty() ? "" : " " + c.name())
+              + " ("
+              + ref(state, c.sourceId())
+              + " — "
+              + ref(state, c.targetId())
+              + ")";
       case Association a ->
           (a.name().isEmpty() ? "Association" : a.name())
               + " ("
@@ -122,6 +135,13 @@ public final class Labels {
               + ")";
       default -> e.label();
     };
+  }
+
+  /** "Assembly", "Delegation" or, for a connector that breaks the scope rules, "Connector". */
+  public static String connectorKind(ModelState state, Connector c) {
+    return ComponentRules.connectorKind(ComponentRules.lookup(state.snapshot(), state.index()), c)
+        .map(k -> k == ComponentRules.ConnectorKind.ASSEMBLY ? "Assembly" : "Delegation")
+        .orElse("Connector");
   }
 
   /** "Ordering › Order": the owner chain below the model root, for search results. */
@@ -164,7 +184,9 @@ public final class Labels {
             ElementKind.GENERALIZATION,
             ElementKind.INTERFACE_REALIZATION,
             ElementKind.DEPENDENCY,
-            ElementKind.ASSOCIATION))
+            ElementKind.ASSOCIATION,
+            ElementKind.USAGE,
+            ElementKind.CONNECTOR))
       ICONS.put(kind, new KindIcon("", new Color(0x475569), Shape.ARROW));
   }
 

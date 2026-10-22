@@ -628,8 +628,9 @@ class DiagramEditorTest {
           var order = canvas.toView(new Pt(180, 150));
           mouse(canvas, MouseEvent.MOUSE_PRESSED, order, 0, 2);
           assertEquals(TreeRef.element(ORDER), panel.properties().shown());
+          // The tooltip names the element and its documentation's first line.
           assertEquals(
-              "Order (Class)",
+              "Order (Class) — A customer's \"order\".",
               canvas.getToolTipText(
                   new MouseEvent(
                       canvas, MouseEvent.MOUSE_MOVED, 0, 0, order.x, order.y, 0, false)));

@@ -1,0 +1,13 @@
+{
+  "id": "50de0ff9-4a26-449e-9002-9e08fdf4e62d",
+  "ownerId": "7db94c97-f83c-44aa-a285-a865cba3db28",
+  "order": "V",
+  "kind": "Operation",
+  "name": "reserve",
+  "visibility": "public",
+  "returnTypeId": "3bf1cdc1-3b19-486a-a70b-7e7491c61bef",
+  "isAbstract": false,
+  "isStatic": false,
+  "documentation": "",
+  "extensions": {}
+}

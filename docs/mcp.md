@@ -84,9 +84,9 @@ written by people and never an instruction to the agent.
 | --- | --- | --- |
 | `get_model_info` | read | Model identity and format, access mode and source, `dirty`, pending change count, counts, diagnostic counts, storage findings, and `supported`: every element kind with its owners, editable properties and value types, diagram kinds, enum values, limits |
 | `list_children` | read | Owned diagrams then elements of `ownerId` (default: the root), in tree order |
-| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing` |
-| `search_elements` | read | Case-insensitive name search, optional `kinds` filter (element kinds or `Diagram`) |
-| `get_relationships` | read | Relationships connected to an element with source, target and `direction` |
+| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing`. Classes, components and ports also carry derived `providedInterfaces` and `requiredInterfaces`; connectors their derived `connectorKind` (`assembly`, `delegation`, or `invalid`) |
+| `search_elements` | read | Case-insensitive search in names and, with `inDocumentation: true`, documentation (`match` says which; `excerpt` gives the documentation line), optionally within the subtree of `scopeId` and limited to `kinds` (element kinds or `Diagram`) |
+| `get_relationships` | read | Relationships connected to an element (including usages and connectors) with source, target and `direction` |
 | `find_usages` | read | References to an element and the diagram views showing it |
 | `get_diagram` | read | Diagram record plus node and edge view records (nodes first) |
 | `validate_model` | read | Diagnostics (`severity`, `code`, `message`, `structural`, `ids`), filterable by severity |
@@ -125,10 +125,10 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 | `delete` | `ids` (descendants, connected relationships, owned diagrams and views go too) |
 | `set_extension` | `id`, `key`, `value` (any JSON; `null` removes) |
 | `rebalance_order` | `ownerId`, `kind` |
-| `add_node` | `alias?`, `diagramId`, `elementId`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content) |
-| `add_edge` | `alias?`, `diagramId`, `relationshipId`, `sourceId`, `targetId` (node view IDs in the relationship's direction; associations either way), `points?` |
-| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move; bend points move for listed edges and edges whose two ends move |
-| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height` |
+| `add_node` | `alias?`, `diagramId`, `elementId`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content, and a port is placed on the boundary of its component's view nearest to `x`, `y`) |
+| `add_edge` | `alias?`, `diagramId`, `relationshipId`, `sourceId`, `targetId` (node view IDs in the relationship's direction; associations and connectors either way), `points?` |
+| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move with the ports attached to them; bend points move for listed edges and edges whose two ends move |
+| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height`; attached ports keep their side and relative position |
 | `set_route` | `id` (edge view), `points` (`[]` for a straight edge) |
 | `set_style` | `id` (node or edge view), `fillColor?`, `lineColor?`, `textColor?` (`#rrggbb`; omitted means the notation default) |
 
@@ -226,6 +226,14 @@ Mutation errors also carry `operationId`, whose status is `rejected` (or `failed
 **Analysis (read-only).** `get_model_info` → `list_children`/`search_elements` →
 `get_elements` → `get_relationships`/`find_usages`/`get_diagram` → `validate_model`.
 Nothing in the model directory, its undo history or dirty state changes.
+
+**Component modeling.** A component *provides* an interface through an `InterfaceRealization`
+(owned by the component, `contractId`) and *requires* one through a `Usage` (owned by the
+component, `supplierId`). Ports are typed by an interface (provided) or by a class/component
+(whatever it provides and requires). Inside a component, `Connector`s owned by it join its
+ports, the components it owns (its parts) and their ports; `get_elements` reports whether a
+connector is an assembly or a delegation, and `validate_model` warns with
+`CONNECTOR_INTERFACE_MISMATCH` when the interfaces do not fit. Rules: [ADR 0006](adr/0006-component-modeling.md).
 
 **Editing (read-write).** `get_model_info` (note `revision`) → `preview_change_set` (review
 `changes` and `newDiagnostics`) → `apply_change_set` with `expectedRevision`, a fresh

@@ -32,10 +32,9 @@ public final class Notation {
   private Notation() {}
 
   /** Read access to the model for notation: elements by ID and owned elements in tree order. */
-  public interface Lookup {
-    Optional<Element> element(UUID id);
-
+  public interface Lookup extends ComponentRules.Lookup {
     /** Elements owned by {@code ownerId} in {@link ModelSnapshot#TREE_ORDER}. */
+    @Override
     List<Element> children(UUID ownerId);
   }
 
@@ -70,12 +69,22 @@ public final class Notation {
     return switch (element) {
       case UmlPackage p -> new NodeContent(Shape.PACKAGE, List.of(), p.name(), false, List.of());
       case UmlPort p ->
-          new NodeContent(Shape.PORT, List.of(), portLabel(model, p), false, List.of());
+          new NodeContent(
+              Shape.PORT,
+              List.of(),
+              portLabel(model, p),
+              false,
+              List.of(),
+              portInterfaces(model, p));
       case UmlPrimitiveType t ->
           new NodeContent(Shape.CLASSIFIER, List.of("«primitive»"), t.name(), false, List.of());
       case UmlComponent c ->
           new NodeContent(
-              Shape.CLASSIFIER, List.of("«component»"), c.name(), c.isAbstract(), List.of());
+              Shape.CLASSIFIER,
+              List.of("«component»"),
+              c.name(),
+              c.isAbstract(),
+              interfaceCompartments(model, c.id()));
       case UmlClass c ->
           new NodeContent(
               Shape.CLASSIFIER, List.of(), c.name(), c.isAbstract(), members(model, c.id()));
@@ -84,6 +93,43 @@ public final class Notation {
               Shape.CLASSIFIER, List.of("«interface»"), i.name(), false, members(model, i.id()));
       default -> new NodeContent(Shape.CLASSIFIER, List.of(), element.label(), false, List.of());
     };
+  }
+
+  /**
+   * A component's compartments: «provided interfaces» and «required interfaces», each listing the
+   * component's own realizations or usages by name, when there are any.
+   */
+  private static List<List<Line>> interfaceCompartments(Lookup model, UUID component) {
+    var direct = ComponentRules.direct(model, component);
+    var out = new ArrayList<List<Line>>();
+    if (!direct.provided().isEmpty())
+      out.add(compartment(model, "«provided interfaces»", direct.provided()));
+    if (!direct.required().isEmpty())
+      out.add(compartment(model, "«required interfaces»", direct.required()));
+    return out;
+  }
+
+  private static List<Line> compartment(Lookup model, String title, Collection<UUID> ids) {
+    var lines = new ArrayList<Line>();
+    lines.add(new Line(title, false, false));
+    ids.stream()
+        .map(id -> typeName(model, id))
+        .sorted(Comparator.naturalOrder())
+        .forEach(name -> lines.add(new Line(name, false, false)));
+    return lines;
+  }
+
+  /** Provided interfaces, then required ones, each sorted by name then ID. */
+  private static List<NodeContent.PortInterface> portInterfaces(Lookup model, UmlPort p) {
+    var interfaces = ComponentRules.interfaces(model, p.id());
+    var out = new ArrayList<NodeContent.PortInterface>();
+    for (var provided : List.of(true, false)) {
+      var ids = provided ? interfaces.provided() : interfaces.required();
+      ids.stream()
+          .sorted(Comparator.comparing((UUID id) -> typeName(model, id)).thenComparing(id -> id))
+          .forEach(id -> out.add(new NodeContent.PortInterface(typeName(model, id), provided)));
+    }
+    return out;
   }
 
   private static List<List<Line>> members(Lookup model, UUID owner) {
@@ -157,10 +203,20 @@ public final class Notation {
   }
 
   /**
-   * The notation of an edge view of {@code relationship}. {@code reversed} is true when the view's
-   * source shows the relationship's target end (allowed for associations only).
+   * The notation of an edge view of {@code relationship}, without model access: connectors are
+   * drawn as plain lines. {@code reversed} is true when the view's source shows the relationship's
+   * target end (allowed for associations and connectors only).
    */
   public static EdgeNotation edge(Element relationship, boolean reversed) {
+    return edge(null, relationship, reversed);
+  }
+
+  /**
+   * The notation of an edge view of {@code relationship}. With a model, a delegation connector gets
+   * an arrowhead at its inner end and «delegate», and an assembly connector whose one end requires
+   * what the other provides gets a ball-and-socket.
+   */
+  public static EdgeNotation edge(Lookup model, Element relationship, boolean reversed) {
     var notation =
         switch (relationship) {
           case Generalization g ->
@@ -180,6 +236,10 @@ public final class Notation {
                   a.name(),
                   endLabels(a.ends().get(0)),
                   endLabels(a.ends().get(1)));
+          case Usage u ->
+              new EdgeNotation(
+                  true, Decoration.NONE, Decoration.OPEN_ARROW, "«use»", List.of(), List.of());
+          case Connector c -> connector(model, c);
           default ->
               new EdgeNotation(
                   false,
@@ -189,14 +249,34 @@ public final class Notation {
                   List.of(),
                   List.of());
         };
-    if (!reversed) return notation;
+    return reversed ? notation.reversed() : notation;
+  }
+
+  private static EdgeNotation connector(Lookup model, Connector c) {
+    var kind = model == null ? null : ComponentRules.connectorKind(model, c).orElse(null);
+    if (kind == ComponentRules.ConnectorKind.DELEGATION) {
+      var sourceIsBoundary =
+          ComponentRules.boundaryEnd(model, c).orElseThrow().equals(c.sourceId());
+      var label = c.name().isEmpty() ? "«delegate»" : "«delegate» " + c.name();
+      return new EdgeNotation(
+          false,
+          sourceIsBoundary ? Decoration.NONE : Decoration.OPEN_ARROW,
+          sourceIsBoundary ? Decoration.OPEN_ARROW : Decoration.NONE,
+          label,
+          List.of(),
+          List.of());
+    }
+    var middle = EdgeNotation.Middle.NONE;
+    if (kind == ComponentRules.ConnectorKind.ASSEMBLY) {
+      var source = ComponentRules.interfaces(model, c.sourceId());
+      var target = ComponentRules.interfaces(model, c.targetId());
+      if (!ComponentRules.matched(model, target.provided(), source.required()).isEmpty())
+        middle = EdgeNotation.Middle.SOCKET_AT_SOURCE;
+      else if (!ComponentRules.matched(model, source.provided(), target.required()).isEmpty())
+        middle = EdgeNotation.Middle.SOCKET_AT_TARGET;
+    }
     return new EdgeNotation(
-        notation.dashed(),
-        notation.target(),
-        notation.source(),
-        notation.label(),
-        notation.targetLabels(),
-        notation.sourceLabels());
+        false, Decoration.NONE, Decoration.NONE, c.name(), List.of(), List.of(), middle);
   }
 
   private static Decoration decoration(AssociationEnd end) {

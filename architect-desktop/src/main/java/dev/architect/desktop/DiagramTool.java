@@ -4,10 +4,11 @@ import dev.architect.model.*;
 import java.util.*;
 
 /**
- * Palette tools. Node tools create an element and its view where the user clicks; relationship
- * tools create a relationship and its edge from the pressed node to the released node. Aggregation
- * and composition are associations whose source end (the whole) has shared or composite
- * aggregation.
+ * Palette tools. Node tools create an element and its view where the user clicks; the port tool
+ * creates a port of the component clicked, on its boundary. Relationship tools create a
+ * relationship and its edge from the pressed node to the released node. Aggregation and composition
+ * are associations whose source end (the whole) has shared or composite aggregation. A usage makes
+ * the source require the target interface; a connector joins ports and parts inside a component.
  */
 enum DiagramTool {
   SELECT("Select", null),
@@ -16,9 +17,12 @@ enum DiagramTool {
   INTERFACE("Interface", ElementKind.INTERFACE),
   PRIMITIVE_TYPE("Primitive type", ElementKind.PRIMITIVE_TYPE),
   COMPONENT("Component", ElementKind.COMPONENT),
+  PORT("Port", ElementKind.PORT),
   GENERALIZATION("Generalization", ElementKind.GENERALIZATION),
   REALIZATION("Interface realization", ElementKind.INTERFACE_REALIZATION),
   DEPENDENCY("Dependency", ElementKind.DEPENDENCY),
+  USAGE("Usage (requires)", ElementKind.USAGE),
+  CONNECTOR("Connector", ElementKind.CONNECTOR),
   ASSOCIATION("Association", ElementKind.ASSOCIATION),
   AGGREGATION("Aggregation", ElementKind.ASSOCIATION),
   COMPOSITION("Composition", ElementKind.ASSOCIATION);
@@ -54,15 +58,19 @@ enum DiagramTool {
               ASSOCIATION,
               AGGREGATION,
               COMPOSITION,
-              DEPENDENCY);
+              DEPENDENCY,
+              USAGE);
       case COMPONENT_DIAGRAM ->
           List.of(
               SELECT,
               PACKAGE,
               COMPONENT,
+              PORT,
               INTERFACE,
               CLASS,
               REALIZATION,
+              USAGE,
+              CONNECTOR,
               DEPENDENCY,
               ASSOCIATION,
               GENERALIZATION);
@@ -75,6 +83,11 @@ enum DiagramTool {
     switch (this) {
       case GENERALIZATION -> properties.put("generalId", target);
       case REALIZATION -> properties.put("contractId", target);
+      case USAGE -> properties.put("supplierId", target);
+      case CONNECTOR -> {
+        properties.put("sourceId", source);
+        properties.put("targetId", target);
+      }
       case DEPENDENCY -> {
         properties.put("clientId", source);
         properties.put("supplierId", target);

@@ -15,7 +15,9 @@ public enum ElementKind {
   GENERALIZATION("Generalization"),
   INTERFACE_REALIZATION("InterfaceRealization"),
   DEPENDENCY("Dependency"),
-  ASSOCIATION("Association");
+  ASSOCIATION("Association"),
+  USAGE("Usage"),
+  CONNECTOR("Connector");
 
   private final String jsonName;
 
@@ -36,6 +38,8 @@ public enum ElementKind {
     return this == GENERALIZATION
         || this == INTERFACE_REALIZATION
         || this == DEPENDENCY
-        || this == ASSOCIATION;
+        || this == ASSOCIATION
+        || this == USAGE
+        || this == CONNECTOR;
   }
 }

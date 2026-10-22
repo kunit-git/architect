@@ -17,7 +17,9 @@ public sealed interface Element
         Generalization,
         InterfaceRealization,
         Dependency,
-        Association {
+        Association,
+        Usage,
+        Connector {
   UUID id();
 
   ElementKind kind();

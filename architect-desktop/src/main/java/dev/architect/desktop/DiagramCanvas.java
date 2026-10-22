@@ -337,6 +337,7 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
       g.scale(zoom, zoom);
       g.translate(-originX, -originY);
       if (shownScene() != null) DiagramPainter.paint(g, shownScene(), selection, getFont());
+      if (shownScene() != null && shownScene().nodes().isEmpty()) emptyHint(graphics);
       g.setStroke(new BasicStroke((float) (1 / zoom)));
       if (gesture instanceof Marquee m) {
         var r = Rect.spanning(m.start(), m.current());
@@ -363,11 +364,50 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
     }
   }
 
+  /** Guidance on an empty diagram, in screen coordinates at the top of the visible area. */
+  private void emptyHint(Graphics graphics) {
+    var g = (Graphics2D) graphics.create();
+    try {
+      var visible = getVisibleRect();
+      g.setColor(Color.GRAY);
+      g.setFont(getFont());
+      var metrics = g.getFontMetrics();
+      int y = visible.y + 40;
+      for (var line :
+          List.of(
+              "This diagram is empty.",
+              "Drag elements here from the tree or press Ctrl+Shift+A to add the tree selection;",
+              "pick a palette tool and click to create an element, or press Shift+F10 for the"
+                  + " context menu.")) {
+        g.drawString(line, visible.x + (visible.width - metrics.stringWidth(line)) / 2, y);
+        y += metrics.getHeight();
+      }
+    } finally {
+      g.dispose();
+    }
+  }
+
   @Override
   public String getToolTipText(MouseEvent event) {
     if (scene == null) return null;
     var hit = scene.hit(toModel(event.getX(), event.getY()), tolerance());
-    return hit.map(this::describe).orElse(null);
+    return hit.map(id -> describe(id) + documentationLine(id)).orElse(null);
+  }
+
+  /** " — first line of the documentation" of a view's element, or empty. */
+  private String documentationLine(UUID viewId) {
+    var state = actions.actions().workspace().state();
+    if (state == null) return "";
+    var elementId =
+        scene
+            .node(viewId)
+            .map(DiagramScene.NodeShape::elementId)
+            .or(() -> scene.edge(viewId).map(DiagramScene.EdgeShape::elementId))
+            .orElse(null);
+    var element = elementId == null ? null : state.snapshot().elements().get(elementId);
+    if (element == null || element.documentation().isBlank()) return "";
+    var line = element.documentation().strip().lines().findFirst().orElse("");
+    return " — " + (line.length() > 120 ? line.substring(0, 120) + "…" : line);
   }
 
   private double tolerance() {
@@ -442,8 +482,9 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
           dx = snapped.x();
           dy = snapped.y();
         }
-        gesture = new Move(m.start(), m.views(), m.lead(), new Pt(dx, dy));
-        preview = scene.translated(m.views(), dx, dy);
+        var slid = slide(m.views(), dx, dy);
+        gesture = new Move(m.start(), m.views(), m.lead(), slid);
+        preview = scene.translated(m.views(), slid.x(), slid.y());
       }
       case Resize r -> {
         var current = resized(r.start(), r.corner(), p, snap && !free);
@@ -623,7 +664,23 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
   public void nudge(int dx, int dy, boolean grid) {
     if (selection.isEmpty()) return;
     double step = grid ? Arrange.GRID : 1;
-    actions.move(selection, dx * step, dy * step);
+    var offset = slide(selection, dx * step, dy * step);
+    if (offset.x() != 0 || offset.y() != 0) actions.move(selection, offset.x(), offset.y());
+  }
+
+  /**
+   * The offset to apply when moving {@code views} by {@code dx, dy}: unchanged, except that a port
+   * moved on its own slides along the boundary of the component shape it is attached to.
+   */
+  private Pt slide(Collection<UUID> views, double dx, double dy) {
+    if (views.size() != 1) return new Pt(dx, dy);
+    var id = views.iterator().next();
+    var port = scene.node(id).orElse(null);
+    var host = scene.host(id).flatMap(scene::node).orElse(null);
+    if (port == null || host == null) return new Pt(dx, dy);
+    var center = port.bounds().center();
+    var target = Ports.nearest(host.bounds(), center.plus(dx, dy));
+    return new Pt(target.x() - center.x(), target.y() - center.y());
   }
 
   /** Selects the next (+1) or previous (−1) view in reading order: shapes, then connectors. */

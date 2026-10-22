@@ -1,0 +1,7 @@
+{
+  "id": "209d72b0-80a4-400b-9179-3a8bb5322cef",
+  "kind": "Model",
+  "name": "Shop",
+  "documentation": "Sample project for Architect: an online shop's components, the interfaces they\nprovide and require, and how the Shop system wires its parts together.",
+  "extensions": {}
+}

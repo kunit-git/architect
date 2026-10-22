@@ -10,8 +10,10 @@ import java.util.function.Consumer;
 import javax.swing.*;
 
 /**
- * Where an element is used: elements that reference it (types, relationship ends, generalizations)
- * and the diagrams that show it. Enter or a double click navigates to the usage.
+ * Where an element is used: elements that reference it (types, relationship ends, generalizations,
+ * connector ends), for an interface the classes, components and ports that provide or require it
+ * (derived, including inherited and port interfaces), and the diagrams that show it. Enter or a
+ * double click navigates to the usage.
  */
 public final class UsagesPanel extends JPanel {
   private final DefaultListModel<Dialogs.Choice> items = new DefaultListModel<>();
@@ -100,6 +102,24 @@ public final class UsagesPanel extends JPanel {
               "refers to it as " + Labels.property(usage.field()).toLowerCase(Locale.ROOT),
               Labels.icon(source.kind())));
     }
+    var roles = new ArrayList<Dialogs.Choice>();
+    if (snapshot.elements().get(id) instanceof UmlInterface) {
+      var lookup = ComponentRules.lookup(snapshot, state.index());
+      for (var e : snapshot.elements().values()) {
+        if (!(e instanceof UmlClass || e instanceof UmlComponent || e instanceof UmlPort)) continue;
+        var interfaces = ComponentRules.interfaces(lookup, e.id());
+        var verbs = new ArrayList<String>();
+        if (interfaces.provided().contains(id)) verbs.add("provides it");
+        if (interfaces.required().contains(id)) verbs.add("requires it");
+        if (!verbs.isEmpty())
+          roles.add(
+              new Dialogs.Choice(
+                  e.id(),
+                  Labels.kind(e.kind()) + " " + Labels.summary(state, e),
+                  String.join(" and ", verbs),
+                  Labels.icon(e.kind())));
+      }
+    }
     var diagrams = new TreeMap<UUID, Integer>();
     for (var viewId : state.index().views(id)) {
       var node = snapshot.nodes().get(viewId);
@@ -124,8 +144,10 @@ public final class UsagesPanel extends JPanel {
             .thenComparing(Dialogs.Choice::detail)
             .thenComparing(Dialogs.Choice::id);
     references.sort(order);
+    roles.sort(order);
     shown.sort(order);
     var all = new ArrayList<>(references);
+    all.addAll(roles);
     all.addAll(shown);
     return all;
   }

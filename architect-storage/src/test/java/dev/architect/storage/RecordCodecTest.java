@@ -53,6 +53,48 @@ class RecordCodecTest {
   }
 
   @Test
+  void usagesAndConnectorsRoundTripAndAreStrict() throws Exception {
+    for (var element : dev.architect.testkit.ShopModel.snapshot().elements().values())
+      assertEquals(
+          element,
+          RecordCodec.decodeElement(
+              StrictJson.parse(StrictJson.write(RecordCodec.encode(element)))));
+    var usage =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Usage",
+          "supplierId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    assertInstanceOf(Usage.class, decode(usage));
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(usage.replace("\"documentation\"", "\"name\": \"\",\n  \"documentation\"")).code());
+    var connector =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Connector",
+          "name": "",
+          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    assertEquals("Connector", decode(connector).label());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(connector.replace("  \"targetId\": \"7b12aa00-0000-4000-8000-000000000003\",\n", ""))
+            .code());
+  }
+
+  @Test
   void validRecordDecodes() throws Exception {
     var element = (UmlClass) decode(CLASS);
     assertEquals("Order", element.name());

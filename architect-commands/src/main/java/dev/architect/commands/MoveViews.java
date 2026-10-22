@@ -8,10 +8,11 @@ import java.util.*;
 
 /**
  * Moves node views (and optionally edge routes) by one offset: the persistent result of one drag
- * gesture or arrow-key move. Moved nodes keep their size. An edge's bend points move with it when
- * the edge is listed or when both of its end nodes move; an edge with only one moving end keeps its
- * manually placed bend points, and its end points follow the node because they are derived from the
- * node bounds, not stored. Nothing else is rewritten.
+ * gesture or arrow-key move. Moved nodes keep their size. Ports attached to a moved component view
+ * move with it (ADR 0006). An edge's bend points move with it when the edge is listed or when both
+ * of its end nodes move; an edge with only one moving end keeps its manually placed bend points,
+ * and its end points follow the node because they are derived from the node bounds, not stored.
+ * Nothing else is rewritten.
  */
 public record MoveViews(Set<UUID> viewIds, BigDecimal dx, BigDecimal dy) implements Command {
   public MoveViews {
@@ -35,6 +36,9 @@ public record MoveViews(Set<UUID> viewIds, BigDecimal dx, BigDecimal dy) impleme
       else if (ctx.edge(id).isPresent()) edges.add(id);
       else throw reject(NOT_FOUND, "No node or edge view has ID " + id, id);
     }
+    for (var nodeId : List.copyOf(nodes))
+      for (var port : ViewSupport.attachedPorts(ctx, ctx.node(nodeId).orElseThrow()))
+        nodes.add(port.id());
     for (var nodeId : nodes)
       for (var edgeId : ctx.edgesAt(nodeId)) {
         var edge = ctx.edge(edgeId).orElseThrow();

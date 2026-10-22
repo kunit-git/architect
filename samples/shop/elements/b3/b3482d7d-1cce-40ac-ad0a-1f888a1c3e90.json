@@ -1,0 +1,9 @@
+{
+  "id": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
+  "kind": "Package",
+  "name": "Domain",
+  "visibility": "public",
+  "documentation": "Business types.",
+  "extensions": {}
+}

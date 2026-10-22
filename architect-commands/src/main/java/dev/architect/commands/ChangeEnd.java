@@ -8,9 +8,10 @@ import java.util.*;
 /**
  * Reconnects one end of a relationship. Source and target follow the relationship's direction:
  * specific → general (generalization), implementer → contract (interface realization), client →
- * supplier (dependency), end 0 → end 1 (association). The source of a generalization or interface
- * realization is its owner, so changing it moves the relationship. Edge views that no longer show
- * the relationship's ends are removed in the same transaction.
+ * supplier (dependency, usage), end 0 → end 1 (association), source → target (connector). The
+ * source of a generalization, interface realization or usage is its owner, so changing it moves the
+ * relationship. Edge views that no longer show the relationship's ends are removed in the same
+ * transaction.
  */
 public record ChangeEnd(UUID relationshipId, End end, UUID targetId) implements Command {
   public enum End {
@@ -33,6 +34,8 @@ public record ChangeEnd(UUID relationshipId, End end, UUID targetId) implements 
       case InterfaceRealization r -> apply(ctx, source ? null : "contractId");
       case Dependency d -> apply(ctx, source ? "clientId" : "supplierId");
       case Association a -> apply(ctx, source ? "ends[0].typeId" : "ends[1].typeId");
+      case Usage u -> apply(ctx, source ? null : "supplierId");
+      case Connector c -> apply(ctx, source ? "sourceId" : "targetId");
       default ->
           throw reject(
               UNSUPPORTED,

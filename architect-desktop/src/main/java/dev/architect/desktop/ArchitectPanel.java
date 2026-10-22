@@ -28,6 +28,9 @@ public final class ArchitectPanel extends JPanel {
   private final PropertyPanel properties;
   private final ProblemsPanel problems;
   private final UsagesPanel usages;
+  private final SearchPanel search;
+  private final DocumentationPanel documentation;
+  private final ModelClipboard clipboard;
   private final AgentAccess agentAccess;
   private final AgentPanel agents;
   private final DiagramActions diagramActions;
@@ -60,13 +63,19 @@ public final class ArchitectPanel extends JPanel {
     properties = new PropertyPanel(actions, this::navigate);
     problems = new ProblemsPanel(this::navigate);
     usages = new UsagesPanel(this::navigate);
+    search = new SearchPanel(this::navigate, this::selectedElement);
+    documentation = new DocumentationPanel(actions);
+    clipboard = new ModelClipboard(actions, this::setStatus);
     agentAccess = new AgentAccess(workspace, 0);
     agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
     diagramActions = new DiagramActions(actions, this::setStatus);
     diagrams = new DiagramTabs(diagramActions, this::attach);
     actions.setSelector(this::navigate);
     actions.setCommitPendingEdits(
-        () -> treePanel.commitPendingEdit() && properties.commitPendingEdits());
+        () ->
+            treePanel.commitPendingEdit()
+                && properties.commitPendingEdits()
+                && documentation.commitPendingEdit());
     properties.setUsagesListener(this::showUsages);
     treePanel.setPopupMenu(this::contextMenu);
     treePanel.setOpenHandler(ref -> openDiagram(ref.id()));
@@ -74,10 +83,14 @@ public final class ArchitectPanel extends JPanel {
 
     bottom.addTab("Problems", problems);
     bottom.addTab("Usages", usages);
+    bottom.addTab("Search", search);
+    bottom.addTab("Documentation", documentation);
     bottom.addTab("Agents", agents);
     bottom.setMnemonicAt(0, KeyEvent.VK_P);
     bottom.setMnemonicAt(1, KeyEvent.VK_U);
-    bottom.setMnemonicAt(2, KeyEvent.VK_A);
+    bottom.setMnemonicAt(2, KeyEvent.VK_E);
+    bottom.setMnemonicAt(3, KeyEvent.VK_D);
+    bottom.setMnemonicAt(4, KeyEvent.VK_A);
     rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, properties, bottom);
     rightSplit.setResizeWeight(0.65);
     editorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, diagrams, rightSplit);
@@ -102,6 +115,13 @@ public final class ArchitectPanel extends JPanel {
     add(statusBar, BorderLayout.SOUTH);
 
     createActions();
+    diagrams.setWelcomeActions(List.of(registry.get("New model…"), registry.get("Open model…")));
+    // The tree's own transfer bindings would copy node text; use the model clipboard instead.
+    for (var name : List.of("Cut", "Copy", "Paste")) {
+      var stroke = (KeyStroke) registry.get(name).getValue(Action.ACCELERATOR_KEY);
+      treePanel.tree().getInputMap(WHEN_FOCUSED).put(stroke, "architect-" + name);
+      treePanel.tree().getActionMap().put("architect-" + name, registry.get(name));
+    }
     treePanel.tree().addTreeSelectionListener(e -> selectionChanged());
     workspace.addListener(
         new Workspace.Listener() {
@@ -156,6 +176,18 @@ public final class ArchitectPanel extends JPanel {
 
   public UsagesPanel usages() {
     return usages;
+  }
+
+  public SearchPanel search() {
+    return search;
+  }
+
+  public DocumentationPanel documentation() {
+    return documentation;
+  }
+
+  ModelClipboard clipboard() {
+    return clipboard;
   }
 
   public AgentPanel agents() {
@@ -234,9 +266,11 @@ public final class ArchitectPanel extends JPanel {
       diagrams.update(state);
       treePanel.reset(state);
       usages.show(null, null);
-      problems.show(state, state == null ? List.of() : state.diagnostics());
-      properties.show(
-          state, treePanel.selection().isEmpty() ? null : treePanel.selection().getFirst());
+      showProblems(state);
+      search.show(state);
+      var lead = treePanel.selection().isEmpty() ? null : treePanel.selection().getFirst();
+      properties.show(state, lead);
+      documentation.show(state, lead);
     }
     if (workspace.isOpen() && workspace.session().status() == ModelSession.Status.RECOVERY_REQUIRED)
       showBanner(
@@ -256,14 +290,33 @@ public final class ArchitectPanel extends JPanel {
       } finally {
         refreshingTree = false;
       }
-      problems.show(state, state.diagnostics());
+      showProblems(state);
       if (usages.subject() != null) usages.show(state, usages.subject());
+      search.show(state);
       diagrams.update(state);
     }
     if (change.kind() == ModelChange.Kind.RELOAD) hideBanner();
     var lead = treePanel.selection();
     properties.show(state, lead.isEmpty() ? null : lead.getFirst());
+    documentation.show(state, lead.isEmpty() ? null : lead.getFirst());
     refresh();
+  }
+
+  /** Validation findings of {@code state} with the open model's storage diagnostics. */
+  private void showProblems(ModelState state) {
+    problems.show(
+        state,
+        state == null || !workspace.isOpen()
+            ? List.of()
+            : workspace.session().storageDiagnostics());
+  }
+
+  /** The single element selected in the tree, or null (a diagram or several items). */
+  private UUID selectedElement() {
+    var selection = treePanel.selection();
+    return selection.size() == 1 && !selection.getFirst().diagram()
+        ? selection.getFirst().id()
+        : null;
   }
 
   private void showExternalChange(SortedSet<String> paths) {
@@ -298,6 +351,7 @@ public final class ArchitectPanel extends JPanel {
     if (refreshingTree) return;
     var selection = treePanel.selection();
     properties.show(workspace.state(), selection.isEmpty() ? null : selection.getFirst());
+    documentation.show(workspace.state(), selection.isEmpty() ? null : selection.getFirst());
     if (!syncingSelection)
       activeCanvas()
           .ifPresent(
@@ -324,6 +378,17 @@ public final class ArchitectPanel extends JPanel {
   }
 
   private void attach(DiagramEditor editor) {
+    var c = editor.canvas();
+    int cmd = shortcut();
+    ModelTreePanel.bind(c, KeyEvent.VK_C, cmd, "architect-copy", () -> copyFromDiagram(c, false));
+    ModelTreePanel.bind(c, KeyEvent.VK_X, cmd, "architect-cut", () -> copyFromDiagram(c, true));
+    ModelTreePanel.bind(c, KeyEvent.VK_V, cmd, "architect-paste", () -> pasteOnDiagram(c));
+    ModelTreePanel.bind(
+        c,
+        KeyEvent.VK_V,
+        cmd | InputEvent.ALT_DOWN_MASK,
+        "architect-paste-views",
+        () -> pasteViews(c));
     editor
         .canvas()
         .addListener(
@@ -378,6 +443,62 @@ public final class ArchitectPanel extends JPanel {
     refresh();
   }
 
+  // Clipboard.
+
+  /** The canvas that has keyboard focus, if any: clipboard commands then act on the diagram. */
+  private Optional<DiagramCanvas> focusedCanvas() {
+    var owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+    return owner instanceof DiagramCanvas c ? Optional.of(c) : Optional.empty();
+  }
+
+  private void copy(boolean cut) {
+    var canvas = focusedCanvas();
+    if (canvas.isPresent()) {
+      copyFromDiagram(canvas.get(), cut);
+      return;
+    }
+    var ids = treePanel.selection().stream().filter(r -> !r.diagram()).map(TreeRef::id).toList();
+    clipboard.copy(ids, Map.of(), cut);
+    refresh();
+  }
+
+  private void copyFromDiagram(DiagramCanvas canvas, boolean cut) {
+    var layout = new HashMap<UUID, Rect>();
+    for (var id : canvas.selection())
+      canvas.scene().node(id).ifPresent(n -> layout.putIfAbsent(n.elementId(), n.bounds()));
+    clipboard.copy(canvas.selectedElements(), layout, cut);
+    refresh();
+  }
+
+  private void paste() {
+    var canvas = focusedCanvas();
+    if (canvas.isPresent()) {
+      pasteOnDiagram(canvas.get());
+      return;
+    }
+    var selection = treePanel.selection();
+    UUID target =
+        selection.size() == 1 && !selection.getFirst().diagram()
+            ? selection.getFirst().id()
+            : workspace.state() == null ? null : workspace.state().snapshot().modelId();
+    clipboard.paste(target);
+    refresh();
+  }
+
+  private void pasteOnDiagram(DiagramCanvas canvas) {
+    var views = clipboard.pasteOnDiagram(canvas.diagramId(), canvas.visibleOrigin());
+    if (!views.isEmpty()) canvas.select(views);
+    canvas.requestFocusInWindow();
+    refresh();
+  }
+
+  private void pasteViews(DiagramCanvas canvas) {
+    var ids = clipboard.contents();
+    if (ids.isEmpty()) return;
+    canvas.dropElements(ids, canvas.visibleOrigin());
+    canvas.requestFocusInWindow();
+  }
+
   private void renameFromDiagram(UUID elementId) {
     var state = workspace.state();
     var current = state == null ? null : Labels.name(state, elementId);
@@ -404,9 +525,33 @@ public final class ArchitectPanel extends JPanel {
     if (single != null && canvas.scene().node(single).isPresent()) {
       var connect = connectMenu(canvas, single);
       if (connect.getItemCount() > 0) menu.add(connect);
+      if (canvas.scene().node(single).get().kind() == ElementKind.COMPONENT) {
+        var port = new JMenuItem("New port…", Labels.icon(ElementKind.PORT));
+        port.setMnemonic('P');
+        port.addActionListener(
+            e -> {
+              var node = diagramActions.createPort(canvas.diagramId(), single, null);
+              if (node != null) canvas.select(List.of(node));
+              canvas.requestFocusInWindow();
+            });
+        menu.add(port);
+      }
     }
     for (var name : List.of("Remove from diagram", "Delete from model…"))
       menu.add(registry.get(name));
+    menu.addSeparator();
+    var copyItem = new JMenuItem("Copy");
+    copyItem.addActionListener(e -> copyFromDiagram(canvas, false));
+    copyItem.setEnabled(!canvas.selectedElements().isEmpty());
+    menu.add(copyItem);
+    var pasteItem = new JMenuItem("Paste");
+    pasteItem.addActionListener(e -> pasteOnDiagram(canvas));
+    pasteItem.setEnabled(!clipboard.isEmpty());
+    menu.add(pasteItem);
+    var viewsItem = new JMenuItem("Paste as views");
+    viewsItem.addActionListener(e -> pasteViews(canvas));
+    viewsItem.setEnabled(!clipboard.isEmpty() && !clipboard.isCut());
+    menu.add(viewsItem);
     menu.addSeparator();
     menu.add(alignMenu());
     menu.add(styleMenu(canvas));
@@ -435,7 +580,8 @@ public final class ArchitectPanel extends JPanel {
     var diagram = canvas.scene().diagram();
     if (diagram == null) return menu;
     for (var tool : DiagramTool.palette(diagram.kind()))
-      if (tool.createsNode()) {
+      // Ports are created on a selected component ("New port…").
+      if (tool.createsNode() && tool != DiagramTool.PORT) {
         var item = new JMenuItem(tool.label + "…", Labels.icon(tool.kind));
         item.addActionListener(
             e -> {
@@ -633,6 +779,22 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_P,
         key(KeyEvent.VK_D, cmd),
         () -> single().ifPresent(actions::duplicate));
+    define("Cut", KeyEvent.VK_T, key(KeyEvent.VK_X, cmd), () -> copy(true));
+    define("Copy", KeyEvent.VK_C, key(KeyEvent.VK_C, cmd), () -> copy(false));
+    define("Paste", KeyEvent.VK_P, key(KeyEvent.VK_V, cmd), this::paste);
+    define(
+        "Paste as views",
+        KeyEvent.VK_W,
+        key(KeyEvent.VK_V, cmd | InputEvent.ALT_DOWN_MASK),
+        () -> activeCanvas().ifPresent(this::pasteViews));
+    define(
+        "Find…",
+        KeyEvent.VK_F,
+        key(KeyEvent.VK_F, cmd | shift),
+        () -> {
+          bottom.setSelectedComponent(search);
+          search.start();
+        });
     define(
         "Move to…",
         KeyEvent.VK_M,
@@ -658,7 +820,8 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_V,
         key(KeyEvent.VK_V, cmd | shift),
         () -> {
-          problems.show(workspace.state(), actions.validate());
+          actions.validate();
+          showProblems(workspace.state());
           bottom.setSelectedComponent(problems);
         });
     define(
@@ -691,6 +854,22 @@ public final class ArchitectPanel extends JPanel {
         () -> {
           bottom.setSelectedComponent(usages);
           usages.usageList().requestFocusInWindow();
+        });
+    define(
+        "Documentation",
+        KeyEvent.VK_O,
+        key(KeyEvent.VK_7, InputEvent.ALT_DOWN_MASK),
+        () -> {
+          bottom.setSelectedComponent(documentation);
+          documentation.area().requestFocusInWindow();
+        });
+    define(
+        "Search",
+        KeyEvent.VK_E,
+        key(KeyEvent.VK_8, InputEvent.ALT_DOWN_MASK),
+        () -> {
+          bottom.setSelectedComponent(search);
+          search.queryField().requestFocusInWindow();
         });
     define(
         "Agents",
@@ -840,7 +1019,17 @@ public final class ArchitectPanel extends JPanel {
             "Close model",
             "Validate",
             "Filter tree",
+            "Find…",
             "Agent access…")) registry.get(name).setEnabled(open);
+    boolean focusedDiagram = focusedCanvas().isPresent();
+    boolean canCopy =
+        open
+            && (focusedDiagram
+                ? !focusedCanvas().get().selectedElements().isEmpty()
+                : selection.stream().anyMatch(r -> !r.diagram()) && anyNonRoot);
+    registry.get("Copy").setEnabled(canCopy);
+    registry.get("Cut").setEnabled(editable && canCopy);
+    registry.get("Paste").setEnabled(editable && !clipboard.isEmpty());
     registry.get("Undo").setEnabled(editable && session.canUndo());
     registry.get("Redo").setEnabled(editable && session.canRedo());
     registry
@@ -888,6 +1077,9 @@ public final class ArchitectPanel extends JPanel {
                 && selection.stream().anyMatch(r -> !r.diagram())
                 && anyNonRoot);
     registry.get("Remove from diagram").setEnabled(editable && !shown.isEmpty());
+    registry
+        .get("Paste as views")
+        .setEnabled(editable && diagramOpen && !clipboard.isEmpty() && !clipboard.isCut());
     registry.get("Delete from model…").setEnabled(editable && !shown.isEmpty());
     registry.get("Select all in diagram").setEnabled(diagramOpen);
     for (var alignment : Arrange.Alignment.values())
@@ -969,8 +1161,12 @@ public final class ArchitectPanel extends JPanel {
     edit.setMnemonic('E');
     for (var name : List.of("Undo", "Redo")) edit.add(registry.get(name));
     edit.addSeparator();
+    for (var name : List.of("Cut", "Copy", "Paste", "Paste as views")) edit.add(registry.get(name));
+    edit.addSeparator();
     for (var name : List.of("Rename", "Duplicate", "Delete…", "Move to…", "Move up", "Move down"))
       edit.add(registry.get(name));
+    edit.addSeparator();
+    for (var name : List.of("Find…", "Find usages")) edit.add(registry.get(name));
     bar.add(edit);
 
     elementMenu.setMnemonic('L');
@@ -1023,7 +1219,9 @@ public final class ArchitectPanel extends JPanel {
             "Properties",
             "Problems",
             "Usages",
-            "Agents")) view.add(registry.get(name));
+            "Agents",
+            "Documentation",
+            "Search")) view.add(registry.get(name));
     bar.add(view);
     return bar;
   }
@@ -1097,6 +1295,8 @@ public final class ArchitectPanel extends JPanel {
       menu.add(item);
       menu.addSeparator();
     }
+    for (var name : List.of("Cut", "Copy", "Paste")) menu.add(registry.get(name));
+    menu.addSeparator();
     for (var name : List.of("Rename", "Duplicate", "Delete…", "Move to…", "Move up", "Move down"))
       menu.add(registry.get(name));
     menu.addSeparator();

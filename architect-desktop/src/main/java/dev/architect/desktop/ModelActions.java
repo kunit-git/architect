@@ -431,13 +431,17 @@ public final class ModelActions {
       kinds.add(ElementKind.INTERFACE_REALIZATION);
     if (UmlRules.DEPENDENCY_ENDS.contains(source.kind())) kinds.add(ElementKind.DEPENDENCY);
     if (UmlRules.STRUCTURED.contains(source.kind())) kinds.add(ElementKind.ASSOCIATION);
+    if (UmlRules.allowedOwners(ElementKind.USAGE).contains(source.kind()))
+      kinds.add(ElementKind.USAGE);
+    if (UmlRules.CONNECTABLE.contains(source.kind())) kinds.add(ElementKind.CONNECTOR);
     return kinds;
   }
 
   /**
-   * Creates a relationship from {@code sourceId} after asking for its target. Generalizations and
-   * interface realizations are owned by their source; dependencies and associations by the nearest
-   * package (or the model) containing the source.
+   * Creates a relationship from {@code sourceId} after asking for its target. Generalizations,
+   * interface realizations and usages are owned by their source; connectors by the component whose
+   * ports and parts they join (only targets reachable that way are offered); dependencies and
+   * associations by the nearest package (or the model) containing the source.
    */
   public boolean createRelationship(UUID sourceId, ElementKind kind) {
     var state = workspace.state();
@@ -446,33 +450,48 @@ public final class ModelActions {
     Set<ElementKind> targets =
         switch (kind) {
           case GENERALIZATION -> EnumSet.of(source.kind());
-          case INTERFACE_REALIZATION -> EnumSet.of(ElementKind.INTERFACE);
+          case INTERFACE_REALIZATION, USAGE -> EnumSet.of(ElementKind.INTERFACE);
           case DEPENDENCY -> UmlRules.DEPENDENCY_ENDS;
+          case CONNECTOR -> UmlRules.CONNECTABLE;
           default -> UmlRules.STRUCTURED;
         };
-    var target =
-        dialogs.pick(
-            Labels.kind(kind) + " from '" + source.label() + "' to…",
-            choices(
-                state,
-                e ->
-                    targets.contains(e.kind())
-                        && (kind == ElementKind.ASSOCIATION || !e.id().equals(sourceId))));
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    var choices =
+        choices(
+            state,
+            e ->
+                targets.contains(e.kind())
+                    && (kind == ElementKind.ASSOCIATION || !e.id().equals(sourceId))
+                    && (kind != ElementKind.CONNECTOR
+                        || ComponentRules.connectorOwner(lookup, sourceId, e.id()).isPresent()));
+    if (choices.isEmpty() && kind == ElementKind.CONNECTOR) {
+      dialogs.error(
+          "Cannot create connector",
+          "Nothing can be connected to '"
+              + source.label()
+              + "': a connector joins the ports of a component, the components it owns and their"
+              + " ports.");
+      return false;
+    }
+    var target = dialogs.pick(Labels.kind(kind) + " from '" + source.label() + "' to…", choices);
     if (target == null) return false;
     Map<String, Object> properties = new LinkedHashMap<>();
-    UUID owner = sourceId;
+    UUID owner = DiagramActions.relationshipOwner(state, kind, sourceId, target).orElse(sourceId);
     switch (kind) {
       case GENERALIZATION -> properties.put("generalId", target);
       case INTERFACE_REALIZATION -> properties.put("contractId", target);
+      case USAGE -> properties.put("supplierId", target);
+      case CONNECTOR -> {
+        properties.put("sourceId", sourceId);
+        properties.put("targetId", target);
+      }
       case DEPENDENCY -> {
         properties.put("clientId", sourceId);
         properties.put("supplierId", target);
-        owner = enclosingContainer(state, sourceId);
       }
       default -> {
         properties.put("ends[0].typeId", sourceId);
         properties.put("ends[1].typeId", target);
-        owner = enclosingContainer(state, sourceId);
       }
     }
     return execute(

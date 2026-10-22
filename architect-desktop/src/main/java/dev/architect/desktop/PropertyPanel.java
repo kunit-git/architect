@@ -132,6 +132,7 @@ public final class PropertyPanel extends JPanel {
   private void rebuild() {
     form.removeAll();
     editors.clear();
+    derived.clear();
     row = 0;
     problem.setText(" ");
     if (shown == null) {
@@ -148,6 +149,21 @@ public final class PropertyPanel extends JPanel {
       var e = state.snapshot().elements().get(shown.id());
       heading.setIcon(Labels.icon(e.kind()));
       for (var p : ElementProperties.of(e.kind())) addEditor(editorFor(e, p));
+      var id = e.id();
+      switch (e.kind()) {
+        case CLASS, COMPONENT, PORT -> {
+          addDerived("Provides", () -> interfaceNames(id, true));
+          addDerived("Requires", () -> interfaceNames(id, false));
+        }
+        case CONNECTOR ->
+            addDerived(
+                "Connector kind",
+                () ->
+                    state.snapshot().elements().get(id) instanceof Connector c
+                        ? Labels.connectorKind(state, c)
+                        : "");
+        default -> {}
+      }
       if (e.ownerId() != null) {
         var usages = new JButton("Find usages");
         usages.setMnemonic('U');
@@ -188,6 +204,7 @@ public final class PropertyPanel extends JPanel {
         crumbs(e.ownerId());
       }
       for (var editor : editors) if (!editor.pending) editor.load();
+      derived.forEach(Runnable::run);
       for (var d : state.diagnostics())
         if (d.ids().contains(shown.id()))
           findings.addElement(d.severity().name().toLowerCase(Locale.ROOT) + ": " + d.message());
@@ -244,6 +261,28 @@ public final class PropertyPanel extends JPanel {
     c.weightx = 1;
     c.fill = GridBagConstraints.HORIZONTAL;
     form.add(editor, c);
+  }
+
+  private final List<Runnable> derived = new ArrayList<>();
+
+  /** A read-only row whose value is recomputed on every refresh (derived model information). */
+  private void addDerived(String label, java.util.function.Supplier<String> value) {
+    var field = new JTextField();
+    field.setEditable(false);
+    field.getAccessibleContext().setAccessibleName(label);
+    field.setToolTipText("Derived from the model; not edited here");
+    derived.add(() -> field.setText(value.get()));
+    row(label, field);
+  }
+
+  /** Names of the interfaces an element provides or requires (derived), or "none". */
+  private String interfaceNames(UUID id, boolean provided) {
+    if (state == null || !state.snapshot().elements().containsKey(id)) return "";
+    var interfaces =
+        ComponentRules.interfaces(ComponentRules.lookup(state.snapshot(), state.index()), id);
+    var ids = provided ? interfaces.provided() : interfaces.required();
+    if (ids.isEmpty()) return "none";
+    return String.join(", ", ids.stream().map(i -> Labels.ref(state, i)).sorted().toList());
   }
 
   private void addInfo(String label, String value) {

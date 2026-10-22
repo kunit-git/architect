@@ -10,11 +10,13 @@ import java.util.*;
  *
  * <p>{@code properties} uses {@link ElementProperties} names and value types. Names and the
  * references a relationship connects ({@code generalId}, {@code contractId}, {@code clientId},
- * {@code supplierId}, {@code ends[0].typeId}, {@code ends[1].typeId}) are required; everything else
- * defaults: visibility {@code public}, flags {@code false}, multiplicity {@code 1}, direction
- * {@code in}, no type, no default value, empty documentation, unnamed relationships and association
- * ends, aggregation {@code none}, non-navigable ends. A generalization or interface realization is
- * owned by its specific or implementing classifier, so {@code ownerId} is its source.
+ * {@code supplierId}, {@code ends[0].typeId}, {@code ends[1].typeId}, {@code sourceId}, {@code
+ * targetId}) are required; everything else defaults: visibility {@code public}, flags {@code
+ * false}, multiplicity {@code 1}, direction {@code in}, no type, no default value, empty
+ * documentation, unnamed relationships and association ends, aggregation {@code none},
+ * non-navigable ends. A generalization, interface realization or usage is owned by its specific,
+ * implementing or using classifier, so {@code ownerId} is its source. A connector is owned by the
+ * component whose internal structure it belongs to.
  *
  * @param id the new element's ID, or null to generate one; it is reported by {@link
  *     CommitResult#created()}
@@ -113,6 +115,8 @@ public record CreateElement(
       case ASSOCIATION ->
           new Association(
               newId, ownerId, "", List.of(end(ctx.newId()), end(ctx.newId())), "", none);
+      case USAGE -> new Usage(newId, ownerId, PLACEHOLDER, "", none);
+      case CONNECTOR -> new Connector(newId, ownerId, "", PLACEHOLDER, PLACEHOLDER, "", none);
     };
   }
 

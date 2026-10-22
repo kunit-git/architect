@@ -432,52 +432,67 @@ public final class ModelTools {
   private Map<String, Object> search(Map<String, Object> arguments) {
     var a =
         new Args(
-            arguments, "search_elements", Set.of("query", "kinds", "cursor", "limit", "revision"));
+            arguments,
+            "search_elements",
+            Set.of("query", "kinds", "scopeId", "inDocumentation", "cursor", "limit", "revision"));
     var text = a.string("query", true, 200);
     if (text.isBlank()) throw ToolError.invalid("search_elements: 'query' must not be blank");
-    var kinds = new HashSet<String>();
+    var kinds = EnumSet.noneOf(ElementKind.class);
+    boolean diagrams = true;
     var given = a.list("kinds", false, 20);
-    if (given != null)
+    if (given != null && !given.isEmpty()) {
+      diagrams = false;
       for (var k : given) {
         if (!(k instanceof String s))
           throw ToolError.invalid("search_elements: 'kinds' must be strings");
-        kinds.add(s);
+        if (s.equals("Diagram")) diagrams = true;
+        else
+          try {
+            kinds.add(ElementKind.fromJson(s));
+          } catch (IllegalArgumentException e) {
+            throw ToolError.invalid("search_elements: unknown kind '" + s + "'");
+          }
       }
+    }
+    var scopeId = a.id("scopeId", false);
+    var inDocumentation = Boolean.TRUE.equals(a.bool("inDocumentation"));
     var page = page(a, query("search_elements", a));
     var state = page.state;
-    var hits = new ArrayList<Object>();
-    for (var id : state.index().search(text)) {
-      var element = state.snapshot().elements().get(id);
-      if (element != null && (kinds.isEmpty() || kinds.contains(element.kind().jsonName())))
-        hits.add(element);
-      var diagram = state.snapshot().diagrams().get(id);
-      if (diagram != null && (kinds.isEmpty() || kinds.contains("Diagram"))) hits.add(diagram);
-    }
-    hits.sort(
-        Comparator.comparing(
-                (Object o) -> o instanceof Diagram d ? d.name() : ((Element) o).label())
-            .thenComparing(o -> o instanceof Diagram d ? d.id() : ((Element) o).id()));
+    if (scopeId != null && state.snapshot().element(scopeId).isEmpty())
+      throw new ToolError("NOT_FOUND", "No element " + scopeId);
+    boolean onlyDiagrams = diagrams && kinds.isEmpty() && given != null && !given.isEmpty();
+    var hits =
+        ModelSearch.search(
+            state.snapshot(),
+            state.index(),
+            new ModelSearch.Query(text, scopeId, kinds, diagrams, inDocumentation));
+    var shown = new ArrayList<ModelSearch.Hit>();
+    for (var hit : hits) if (hit.diagram() || !onlyDiagrams) shown.add(hit);
     return page.result(
-        hits,
-        item -> {
-          var summary =
-              item instanceof Diagram d ? Json.summary(d) : Json.summary((Element) item, state);
-          var ownerId = item instanceof Diagram d ? d.ownerId() : ((Element) item).ownerId();
+        shown,
+        hit -> {
+          Map<String, Object> summary;
+          UUID ownerId;
+          if (hit.diagram()) {
+            var d = state.snapshot().diagrams().get(hit.id());
+            summary = Json.summary(d);
+            ownerId = d.ownerId();
+          } else {
+            var e = state.snapshot().elements().get(hit.id());
+            summary = Json.summary(e, state);
+            ownerId = e.ownerId();
+          }
           summary.put("path", Json.ownerPath(ownerId, state));
+          summary.put("match", hit.field());
+          if (hit.field().equals("documentation")) summary.put("excerpt", hit.excerpt());
           return summary;
         });
   }
 
   /** Source and target of a relationship, in the relationship's direction. */
   static Optional<UUID[]> ends(Element e) {
-    return switch (e) {
-      case Generalization g -> Optional.of(new UUID[] {g.ownerId(), g.generalId()});
-      case InterfaceRealization r -> Optional.of(new UUID[] {r.ownerId(), r.contractId()});
-      case Dependency d -> Optional.of(new UUID[] {d.clientId(), d.supplierId()});
-      case Association a ->
-          Optional.of(new UUID[] {a.ends().get(0).typeId(), a.ends().get(1).typeId()});
-      default -> Optional.empty();
-    };
+    var ends = UmlRules.relationshipEnds(e);
+    return ends.isEmpty() ? Optional.empty() : Optional.of(ends.toArray(UUID[]::new));
   }
 
   private Map<String, Object> relationships(Map<String, Object> arguments) {

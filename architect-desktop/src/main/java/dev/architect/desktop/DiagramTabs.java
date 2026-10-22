@@ -23,6 +23,30 @@ final class DiagramTabs extends JPanel {
   private final CardLayout cards = new CardLayout();
   private boolean snap = true;
   private ModelState state;
+  private final JLabel hint = new JLabel();
+  private final JPanel welcome = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
+
+  /** Buttons shown while no model is open (for example New model and Open model). */
+  void setWelcomeActions(List<Action> actions) {
+    welcome.removeAll();
+    for (var action : actions) welcome.add(new JButton(action));
+    showHint();
+  }
+
+  /** The guidance shown without open diagrams. */
+  String hint() {
+    return hint.getText();
+  }
+
+  private void showHint() {
+    welcome.setVisible(state == null);
+    hint.setText(
+        state == null
+            ? "<html><center><b>No model is open.</b><br>Create a model or open an existing model"
+                + " directory (File menu, or the recent models list).</center></html>"
+            : "<html><center>No diagram is open.<br>Select a diagram in the tree and press Enter,"
+                + " or create one from an element's context menu (New diagram).</center></html>");
+  }
 
   /**
    * @param onCreate called for each new editor, for example to attach canvas listeners
@@ -31,13 +55,17 @@ final class DiagramTabs extends JPanel {
     this.actions = actions;
     this.onCreate = onCreate;
     setLayout(cards);
-    var hint =
-        new JLabel(
-            "<html><center>No diagram is open.<br>Select a diagram in the tree and press Enter, or"
-                + " create one from the context menu (New diagram).</center></html>",
-            SwingConstants.CENTER);
     hint.setForeground(Color.GRAY);
-    add(hint, EMPTY);
+    hint.setHorizontalAlignment(SwingConstants.CENTER);
+    var empty = new JPanel(new GridBagLayout());
+    var c = new GridBagConstraints();
+    c.gridx = 0;
+    c.insets = new Insets(4, 4, 4, 4);
+    empty.add(hint, c);
+    empty.add(welcome, c);
+    welcome.setOpaque(false);
+    add(empty, EMPTY);
+    showHint();
     tabs.getAccessibleContext().setAccessibleName("Open diagrams");
     add(tabs, TABS);
     cards.show(this, EMPTY);
@@ -103,6 +131,7 @@ final class DiagramTabs extends JPanel {
   /** Follows a new model state: deleted diagrams close, the others are redrawn and retitled. */
   void update(ModelState state) {
     this.state = state;
+    showHint();
     if (state == null) {
       closeAll();
       return;

@@ -83,22 +83,22 @@ final class DiagramActions {
       var free = Arrange.freePosition(position, size, occupied);
       var bounds = new Rect(free.x(), free.y(), size.width(), size.height());
       occupied.add(bounds);
-      var nodeId = UUID.randomUUID();
-      commands.add(new AddNode(nodeId, diagramId, id, bounds.toBounds()));
-      newNodes.put(
-          nodeId,
-          new DiagramNode(
-              nodeId,
-              diagramId,
-              id,
-              bounds.toBounds().x(),
-              bounds.toBounds().y(),
-              bounds.toBounds().width(),
-              bounds.toBounds().height(),
-              Style.DEFAULT,
-              Extensions.NONE));
+      var nodeId = addNode(commands, newNodes, diagramId, id, bounds.toBounds());
       select.add(nodeId);
       position = new Pt(bounds.maxX() + Arrange.GAP, bounds.y());
+      if (element instanceof UmlComponent) {
+        int slot = 0;
+        for (var child : state.children(id))
+          if (child instanceof UmlPort port
+              && scene.viewsOf(port.id()).stream().noneMatch(v -> scene.node(v).isPresent())
+              && !elementIds.contains(port.id())) {
+            var slotAt = Ports.slot(bounds, slot++);
+            var portSize = Notation.defaultSize(Notation.node(snapshot, index, port));
+            var portBounds =
+                Ports.attach(bounds, new Rect(0, 0, portSize.width(), portSize.height()), slotAt);
+            addNode(commands, newNodes, diagramId, port.id(), portBounds.toBounds());
+          }
+      }
     }
     if (skipped > 0)
       status.accept(
@@ -125,6 +125,30 @@ final class DiagramActions {
     return run("Cannot add to diagram", label, commands).isPresent() ? select : List.of();
   }
 
+  /** Adds a view to both the transaction and the nodes used to discover existing relationships. */
+  private static UUID addNode(
+      List<Command> commands,
+      Map<UUID, DiagramNode> nodes,
+      UUID diagramId,
+      UUID elementId,
+      Bounds bounds) {
+    var id = UUID.randomUUID();
+    commands.add(new AddNode(id, diagramId, elementId, bounds));
+    nodes.put(
+        id,
+        new DiagramNode(
+            id,
+            diagramId,
+            elementId,
+            bounds.x(),
+            bounds.y(),
+            bounds.width(),
+            bounds.height(),
+            Style.DEFAULT,
+            Extensions.NONE));
+    return id;
+  }
+
   /** The owner of an element created on a diagram: the diagram's owner, or its nearest package. */
   static UUID ownerFor(ModelState state, Diagram diagram, ElementKind kind) {
     var owner = state.snapshot().elements().get(diagram.ownerId());
@@ -134,7 +158,8 @@ final class DiagramActions {
 
   /**
    * Asks for a name and creates an element of {@code kind} with a node view at {@code at}, owned by
-   * the diagram's owner or its nearest package; one undo step.
+   * the diagram's owner or its nearest package; one undo step. A port is created on the component
+   * shape at {@code at}, owned by that component and attached to its boundary.
    *
    * @return the new node's ID, or null if cancelled or rejected
    */
@@ -142,6 +167,22 @@ final class DiagramActions {
     var state = workspace().state();
     var diagram = state == null ? null : state.snapshot().diagrams().get(diagramId);
     if (diagram == null) return null;
+    if (kind == ElementKind.PORT) {
+      var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
+      var host =
+          scene.nodes().reversed().stream()
+              .filter(n -> n.kind() == ElementKind.COMPONENT && n.bounds().grow(4).contains(at))
+              .findFirst();
+      if (host.isEmpty()) {
+        actions
+            .dialogs()
+            .error(
+                "Cannot create port",
+                "A port belongs to a component: click on a component shape to add a port to it.");
+        return null;
+      }
+      return createPort(diagramId, host.get().id(), at);
+    }
     var owner = ownerFor(state, diagram, kind);
     var name =
         actions
@@ -177,9 +218,74 @@ final class DiagramActions {
   }
 
   /**
-   * Creates a relationship between the elements of two node views and its edge; one undo step.
-   * Generalizations and realizations are owned by their source; dependencies and associations by
-   * the nearest package containing the source.
+   * Asks for a name and creates a port of the component shown by {@code componentNode}, with a view
+   * on that shape's boundary nearest to {@code at} (null: the next free slot on its left side); one
+   * undo step.
+   *
+   * @return the new port view's ID, or null if cancelled or rejected
+   */
+  UUID createPort(UUID diagramId, UUID componentNode, Pt at) {
+    var state = workspace().state();
+    var host = state == null ? null : state.snapshot().nodes().get(componentNode);
+    if (host == null) return null;
+    var component = host.elementId();
+    if (at == null) {
+      var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
+      at = Ports.slot(Rect.of(host.bounds()), scene.attachedPorts(componentNode).size());
+    }
+    var name =
+        actions
+            .dialogs()
+            .askText(
+                "New port",
+                "Port name (on '" + Labels.ref(state, component) + "'):",
+                actions.defaultName(component, ElementKind.PORT));
+    if (name == null) return null;
+    var portId = UUID.randomUUID();
+    var nodeId = UUID.randomUUID();
+    var result =
+        run(
+            "Cannot create port",
+            "Create Port '" + name + "'",
+            List.of(
+                new CreateElement(portId, ElementKind.PORT, component, Map.of("name", name), null),
+                AddNode.defaultSize(nodeId, diagramId, portId, at.toPoint())));
+    if (result.isEmpty()) return null;
+    status.accept("Created port '" + name + "' on '" + Labels.ref(state, component) + "'");
+    return nodeId;
+  }
+
+  /**
+   * The owner of a relationship of {@code kind} from {@code source} to {@code target}:
+   * generalizations, realizations and usages are owned by their source; connectors by the component
+   * whose ports or parts they join; dependencies and associations by the nearest package containing
+   * the source. Empty if no element may own it.
+   */
+  static Optional<UUID> relationshipOwner(
+      ModelState state, ElementKind kind, UUID source, UUID target) {
+    return switch (kind) {
+      case GENERALIZATION, INTERFACE_REALIZATION, USAGE -> Optional.of(source);
+      case CONNECTOR ->
+          ComponentRules.connectorOwner(
+              ComponentRules.lookup(state.snapshot(), state.index()), source, target);
+      default -> Optional.of(ModelActions.enclosingContainer(state, source));
+    };
+  }
+
+  /** Why no component can own a connector between two elements. */
+  static String connectorScopeMessage(ModelState state, UUID source, UUID target) {
+    return "A connector joins ports and parts inside one component: the ports of a component, the"
+        + " components it owns (its parts) and their ports. '"
+        + Labels.ref(state, source)
+        + "' and '"
+        + Labels.ref(state, target)
+        + "' are not both inside one component (two ports of the same component cannot be"
+        + " connected either).";
+  }
+
+  /**
+   * Creates a relationship between the elements of two node views and its edge; one undo step. The
+   * owner follows {@link #relationshipOwner}.
    *
    * @return the new edge's ID, or null if rejected
    */
@@ -190,10 +296,15 @@ final class DiagramActions {
     var target = state.snapshot().nodes().get(targetNode);
     if (source == null || target == null) return null;
     var owner =
-        switch (tool.kind) {
-          case GENERALIZATION, INTERFACE_REALIZATION -> source.elementId();
-          default -> ModelActions.enclosingContainer(state, source.elementId());
-        };
+        relationshipOwner(state, tool.kind, source.elementId(), target.elementId()).orElse(null);
+    if (owner == null) {
+      actions
+          .dialogs()
+          .error(
+              "Cannot create connector",
+              connectorScopeMessage(state, source.elementId(), target.elementId()));
+      return null;
+    }
     var relationshipId = UUID.randomUUID();
     var edgeId = UUID.randomUUID();
     var result =

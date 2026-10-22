@@ -34,6 +34,49 @@ class ModelCommandsTest {
   }
 
   @Test
+  void exportWritesADiagramAsSvgWithoutChangingTheModel() throws Exception {
+    var dir = sample();
+    var before = dev.architect.testkit.DirectoryContents.read(dir);
+    var svg = temp.resolve("out dir").resolve("overview.svg");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Order overview", "--output", svg.toString()));
+    assertTrue(output().contains("Exported diagram 'Order overview'"), output());
+    var text = Files.readString(svg);
+    assertTrue(text.startsWith("<?xml") && text.contains("<title>Order overview</title>"));
+    var expected =
+        dev.architect.diagrams.SvgExport.write(
+            dev.architect.diagrams.DiagramScene.of(SampleModels.orders(), SampleModels.OVERVIEW));
+    assertEquals(expected, text, "the same bytes as the desktop export");
+    // By ID, options in either order.
+    assertEquals(
+        0,
+        run(
+            "export",
+            dir.toString(),
+            "--output",
+            svg.toString(),
+            "--diagram",
+            SampleModels.SERVICES.toString()));
+    // Unknown diagrams list the diagrams; usage errors exit 2.
+    assertEquals(1, run("export", dir.toString(), "--diagram", "Nope", "--output", svg.toString()));
+    assertTrue(output().contains("Customer view"), output());
+    assertEquals(2, run("export", dir.toString(), "--diagram", "Nope"));
+    assertEquals(2, run("export", dir.toString(), "--diagram", "a", "--diagram", "b"));
+    assertEquals(
+        java.util.Set.of(),
+        dev.architect.testkit.DirectoryContents.changedPaths(
+            before, dev.architect.testkit.DirectoryContents.read(dir)),
+        "export never writes the model");
+    // A model with storage errors is not exported.
+    Files.writeString(dir.resolve("elements").resolve("junk.txt"), "x");
+    assertEquals(
+        1,
+        run("export", dir.toString(), "--diagram", "Order overview", "--output", svg.toString()));
+    assertTrue(output().contains("storage errors"), output());
+  }
+
+  @Test
   void initCreatesAValidCanonicalModel() {
     var dir = temp.resolve("Neues Modell");
     assertEquals(0, run("init", dir.toString(), "--name", "Shop ✓"));

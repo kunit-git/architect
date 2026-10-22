@@ -36,8 +36,27 @@ final class DiagramPainter {
     var fonts = new Fonts(base.deriveFont(BASE_FONT_SIZE));
     var clip = g.getClip() == null ? null : g.getClip().getBounds2D();
     for (var node : scene.nodes())
-      if (visible(clip, node.bounds().grow(LABEL_REACH))) node(g, node, fonts);
-    for (var edge : scene.edges()) if (visible(clip, extent(edge.path()))) edge(g, edge, fonts);
+      if (visible(clip, node.bounds().grow(LABEL_REACH))) {
+        node(g, node, scene.layout(node), fonts);
+        glyphs(
+            g,
+            scene.glyphs(node.id()),
+            color(Colors.fill(node)),
+            color(Colors.line(node.style())),
+            color(Colors.text(node.style())),
+            fonts);
+      }
+    for (var edge : scene.edges())
+      if (visible(clip, extent(edge.path()))) {
+        edge(g, edge, fonts);
+        glyphs(
+            g,
+            scene.glyphs(edge.id()),
+            color(Colors.CANVAS),
+            color(Colors.line(edge.style())),
+            color(Colors.text(edge.style())),
+            fonts);
+      }
     for (var node : scene.nodes()) if (selection.contains(node.id())) nodeSelection(g, node);
     for (var edge : scene.edges()) if (selection.contains(edge.id())) edgeSelection(g, edge);
   }
@@ -85,8 +104,8 @@ final class DiagramPainter {
     }
   }
 
-  private static void node(Graphics2D g, DiagramScene.NodeShape node, Fonts fonts) {
-    var layout = node.layout();
+  private static void node(
+      Graphics2D g, DiagramScene.NodeShape node, NodeLayout layout, Fonts fonts) {
     var fill = color(Colors.fill(node));
     var line = color(Colors.line(node.style()));
     var text = color(Colors.text(node.style()));
@@ -106,6 +125,40 @@ final class DiagramPainter {
     g.setClip(clip);
   }
 
+  /** Draws derived symbols: polylines and outlined circles and boxes in the line color, texts. */
+  private static void glyphs(
+      Graphics2D g, List<Glyph> glyphs, Color fill, Color line, Color text, Fonts fonts) {
+    g.setStroke(new BasicStroke(1f));
+    for (var glyph : glyphs)
+      switch (glyph) {
+        case Glyph.Polyline p -> {
+          g.setColor(line);
+          g.draw(polyline(p.points(), false));
+        }
+        case Glyph.Circle c -> {
+          var circle =
+              new Ellipse2D.Double(
+                  c.center().x() - c.radius(),
+                  c.center().y() - c.radius(),
+                  2 * c.radius(),
+                  2 * c.radius());
+          g.setColor(color(Colors.CANVAS));
+          g.fill(circle);
+          g.setColor(line);
+          g.draw(circle);
+        }
+        case Glyph.Box b -> box(g, b.bounds(), fill, line, new BasicStroke(1f));
+        case Glyph.Text t -> {
+          g.setColor(text);
+          text(
+              g,
+              new NodeLayout.Text(
+                  t.text(), t.baseline().x(), t.baseline().y(), t.anchor(), false, false, false),
+              fonts);
+        }
+      }
+  }
+
   private static void box(Graphics2D g, Rect r, Color fill, Color line, Stroke stroke) {
     var shape = new Rectangle2D.Double(r.x(), r.y(), r.width(), r.height());
     g.setColor(fill);
@@ -118,8 +171,9 @@ final class DiagramPainter {
   private static void text(Graphics2D g, NodeLayout.Text t, Fonts fonts) {
     g.setFont(fonts.of(t.bold(), t.italic(), t.underline()));
     double x = t.x();
-    if (t.anchor() == NodeLayout.Anchor.MIDDLE)
-      x -= g.getFontMetrics().getStringBounds(t.text(), g).getWidth() / 2;
+    double width = g.getFontMetrics().getStringBounds(t.text(), g).getWidth();
+    if (t.anchor() == NodeLayout.Anchor.MIDDLE) x -= width / 2;
+    if (t.anchor() == NodeLayout.Anchor.END) x -= width;
     g.drawString(t.text(), (float) x, (float) t.baseline());
   }
 
@@ -141,7 +195,7 @@ final class DiagramPainter {
     g.setColor(color(Colors.text(edge.style())));
     g.setFont(fonts.base);
     if (!notation.label().isEmpty())
-      lines(g, List.of(notation.label()), Routing.midpoint(path).plus(0, -6));
+      lines(g, List.of(notation.label()), Routing.labelPoint(path, notation));
     endLabels(g, notation.sourceLabels(), path.get(0), path.get(1));
     endLabels(g, notation.targetLabels(), path.getLast(), path.get(path.size() - 2));
   }

@@ -1,0 +1,87 @@
+# Agent setup guide
+
+Architect lets an AI agent analyze or edit a model through the Model Context Protocol (MCP). The
+server is part of `architect.jar`; it needs no AI provider, API key or network access. This page
+is the quick start; the full tool contract, error codes and rules are in [mcp.md](mcp.md).
+
+## Choose a connection
+
+| You want | Use |
+| --- | --- |
+| An agent that only reads a model on disk (review, questions, documentation) | stdio, read-only |
+| An agent that edits a model nobody has open | stdio, read-write |
+| An agent working alongside you in the desktop editor, seeing your unsaved edits | Desktop HTTP endpoint |
+
+Read-only is the default everywhere. An agent can never raise its own access, run commands,
+access other paths or create Git commits.
+
+## Stdio (the agent starts Architect)
+
+Generic client configuration:
+
+```json
+{
+  "mcpServers": {
+    "architect": {
+      "command": "java",
+      "args": ["-jar", "/absolute/path/architect.jar", "mcp",
+               "--model", "/absolute/path/my-model", "--mode", "read-only"]
+    }
+  }
+}
+```
+
+Claude Code:
+
+```sh
+claude mcp add architect -- java -jar /absolute/path/architect.jar mcp --model /absolute/path/my-model
+```
+
+Use `--mode read-write` to allow edits. A read-write server takes the model's lock, so close the
+model in the desktop first (or use the desktop endpoint below). Edits stay in memory until the
+agent calls `save_model`; unsaved edits are discarded when the server stops.
+
+## Desktop (attach to the open model)
+
+1. Open the model in Architect.
+2. **Model › Agent access…** enables the local endpoint (127.0.0.1 only).
+3. **Add client…**: give a name and choose *Read-only* or *Read/write*. The dialog shows the URL,
+   a one-time credential and ready-made configuration, for example:
+
+   ```sh
+   claude mcp add --transport http architect http://127.0.0.1:<port>/mcp \
+     --header "Authorization: Bearer arch_…"
+   ```
+
+4. The **Agents** view (Alt+5) lists clients and every tool call. Change a client's mode or
+   **Revoke** it at any time; it takes effect on the next request. **Undo agent change** reverts
+   one agent change set when nothing later touched the same records; agent edits also appear in
+   Edit › Undo as "Agent ‹name›: …".
+
+Agent edits appear immediately in the tree, diagrams and form. Saving (by you, or by the agent
+with `save_model`) writes your edits and the agent's together; nothing is committed to Git.
+
+## Suggested prompts and workflows
+
+**Review a model (read-only)**: "Summarize the components in this model, which interfaces each
+provides and requires, and list validation problems." The agent uses `get_model_info`,
+`search_elements` (with `scopeId` and `inDocumentation` to narrow down), `get_elements` (which
+include derived `providedInterfaces`, `requiredInterfaces` and `connectorKind`),
+`get_relationships`, `find_usages`, `get_diagram` and `validate_model`. Nothing changes.
+
+**Edit (read/write)**: "Add a Notifications component under Components that requires
+IOrders, add it to the 'Shop components' diagram and save." The agent previews a change set
+(`preview_change_set`), applies it with the current `expectedRevision` and an idempotency key
+(`apply_change_set`), checks `newDiagnostics`, and saves (`save_model`, with `dryRun` first in a
+shared desktop session). Deletions always need a preview token, so the deleted scope is reviewed
+first.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Read-write stdio server exits with "locked" | The desktop or another server has the model open: attach through the desktop endpoint instead |
+| `STALE_REVISION` | Someone else edited meanwhile: the agent should re-read and rebuild its change set |
+| `ACCESS_DENIED` | The client is read-only or was revoked; change its mode in the Agents view |
+| `EXTERNAL_CHANGE` on save | Files changed on disk (for example `git pull`): reload in the desktop, then save |
+| Unsaved agent edits lost | A stdio read-write server was stopped before `save_model` |

@@ -23,10 +23,25 @@ import java.util.*;
  *       ordered root is placed right after the source when it stays with the same owner, else at
  *       the end. Descendants keep their names and order keys.
  * </ul>
+ *
+ * @param copyId the ID of the copy's root, or null to generate one; it is reported by {@link
+ *     CommitResult#created()}, and lets one transaction refer to the copy (for example to show it
+ *     on a diagram)
  */
-public record Duplicate(UUID sourceId, UUID targetOwnerId) implements Command {
+public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implements Command {
   public Duplicate {
     Objects.requireNonNull(sourceId);
+  }
+
+  public Duplicate(UUID sourceId, UUID targetOwnerId) {
+    this(sourceId, targetOwnerId, null);
+  }
+
+  private UUID rootId(EditContext ctx) {
+    if (copyId == null) return ctx.newId();
+    if (ctx.inUse(copyId))
+      throw reject(DUPLICATE_ID, "ID " + copyId + " is already in use", copyId);
+    return copyId;
   }
 
   @Override
@@ -59,7 +74,8 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId) implements Command {
     for (var e : elements) diagrams.addAll(ctx.diagramsOwnedBy(e.id()));
 
     var ids = new HashMap<UUID, UUID>();
-    for (var e : elements) ids.put(e.id(), ctx.newId());
+    ids.put(source.id(), rootId(ctx));
+    for (var e : elements) if (e != source) ids.put(e.id(), ctx.newId());
     for (var d : diagrams) ids.put(d.id(), ctx.newId());
     var rootId = ids.get(sourceId);
 
@@ -111,9 +127,10 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId) implements Command {
           sourceId);
     var taken = new HashSet<String>();
     for (var sibling : ctx.diagramsOwnedBy(ownerId)) taken.add(sibling.name());
-    var copyId = ctx.newId();
-    copyDiagram(ctx, d, copyId, ownerId, CommandSupport.uniqueCopyName(d.name(), taken), Map.of());
-    ctx.created(copyId);
+    var diagramCopyId = rootId(ctx);
+    copyDiagram(
+        ctx, d, diagramCopyId, ownerId, CommandSupport.uniqueCopyName(d.name(), taken), Map.of());
+    ctx.created(diagramCopyId);
   }
 
   private void copyDiagram(

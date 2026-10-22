@@ -28,6 +28,10 @@ public final class UmlRules {
               PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, COMPONENT, ATTRIBUTE, OPERATION, PORT));
 
   /** Element kinds that a node view may show. Relationships are shown by edge views. */
+  /** Kinds a connector may connect: parts (owned components) and ports. */
+  public static final Set<ElementKind> CONNECTABLE =
+      Collections.unmodifiableSet(EnumSet.of(COMPONENT, PORT));
+
   public static final Set<ElementKind> NODE_ELEMENTS =
       Collections.unmodifiableSet(
           EnumSet.of(PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, COMPONENT, PORT));
@@ -52,6 +56,8 @@ public final class UmlRules {
     OWNERS.put(INTERFACE_REALIZATION, EnumSet.of(CLASS, COMPONENT));
     OWNERS.put(DEPENDENCY, CONTAINERS);
     OWNERS.put(ASSOCIATION, CONTAINERS);
+    OWNERS.put(USAGE, EnumSet.of(CLASS, COMPONENT));
+    OWNERS.put(CONNECTOR, EnumSet.of(COMPONENT));
     OWNERS.replaceAll((k, v) -> Collections.unmodifiableSet(EnumSet.copyOf(v)));
   }
 
@@ -77,7 +83,8 @@ public final class UmlRules {
       case PORT, ASSOCIATION -> STRUCTURED;
       case GENERALIZATION ->
           ownerKind == null ? EnumSet.allOf(ElementKind.class) : EnumSet.of(ownerKind);
-      case INTERFACE_REALIZATION -> EnumSet.of(INTERFACE);
+      case INTERFACE_REALIZATION, USAGE -> EnumSet.of(INTERFACE);
+      case CONNECTOR -> CONNECTABLE;
       case DEPENDENCY -> DEPENDENCY_ENDS;
       case ATTRIBUTE, OPERATION, PARAMETER -> TYPES;
       default -> throw new IllegalArgumentException(kind.jsonName() + " has no reference " + field);
@@ -94,9 +101,9 @@ public final class UmlRules {
     return !kind.isRelationship();
   }
 
-  /** Generalizations and interface realizations have no name at all. */
+  /** Generalizations, interface realizations and usages have no name at all. */
   public static boolean hasName(ElementKind kind) {
-    return kind != GENERALIZATION && kind != INTERFACE_REALIZATION;
+    return kind != GENERALIZATION && kind != INTERFACE_REALIZATION && kind != USAGE;
   }
 
   /** The format's {@code name} type: non-blank, without control characters. */
@@ -130,8 +137,17 @@ public final class UmlRules {
   }
 
   /**
+   * Relationships whose edge views may be drawn in either direction: associations and connectors
+   * have no inherent direction; every other relationship is drawn from source to target.
+   */
+  public static boolean isUndirected(ElementKind kind) {
+    return kind == ASSOCIATION || kind == CONNECTOR;
+  }
+
+  /**
    * The ends a relationship connects, as {source, target}: specific → general, implementer →
-   * contract, client → supplier, association end 0 → end 1. Empty for non-relationships.
+   * contract, client → supplier (dependencies and usages), association end 0 → end 1, connector
+   * source → target. Empty for non-relationships.
    */
   public static List<UUID> relationshipEnds(Element e) {
     return switch (e) {
@@ -139,6 +155,8 @@ public final class UmlRules {
       case InterfaceRealization r -> List.of(r.ownerId(), r.contractId());
       case Dependency d -> List.of(d.clientId(), d.supplierId());
       case Association a -> List.of(a.ends().get(0).typeId(), a.ends().get(1).typeId());
+      case Usage u -> List.of(u.ownerId(), u.supplierId());
+      case Connector c -> List.of(c.sourceId(), c.targetId());
       default -> List.of();
     };
   }

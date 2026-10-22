@@ -141,12 +141,27 @@ final class Json {
     return out;
   }
 
-  /** The element's native record plus its label and owner path. */
+  /**
+   * The element's native record plus its label and owner path, and derived component semantics: the
+   * interfaces a class, component or port provides and requires, and a connector's kind.
+   */
   static Map<String, Object> detail(Element e, ModelState state) {
     var out = new LinkedHashMap<String, Object>();
     out.put("label", e.label());
     out.put("path", ownerPath(e.ownerId(), state));
     out.put("record", java(RecordCodec.encode(e)));
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    if (e instanceof UmlClass || e instanceof UmlComponent || e instanceof UmlPort) {
+      var interfaces = ComponentRules.interfaces(lookup, e.id());
+      out.put("providedInterfaces", interfaces.provided().stream().map(UUID::toString).toList());
+      out.put("requiredInterfaces", interfaces.required().stream().map(UUID::toString).toList());
+    }
+    if (e instanceof Connector c)
+      out.put(
+          "connectorKind",
+          ComponentRules.connectorKind(lookup, c)
+              .map(k -> k.name().toLowerCase(Locale.ROOT))
+              .orElse("invalid"));
     return out;
   }
 

@@ -14,7 +14,8 @@ import java.util.*;
 public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> separators) {
   public enum Anchor {
     START,
-    MIDDLE
+    MIDDLE,
+    END
   }
 
   /** One text line with its baseline position. */
@@ -53,6 +54,14 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
   }
 
   public static NodeLayout of(Rect bounds, NodeContent content) {
+    return of(bounds, content, null);
+  }
+
+  /**
+   * The layout of a node; {@code portSide} is the side of its component that a port is attached to
+   * (null if it is not), so that the port's name is written outside the component.
+   */
+  public static NodeLayout of(Rect bounds, NodeContent content, Ports.Side portSide) {
     var texts = new ArrayList<Text>();
     var separators = new ArrayList<Double>();
     double cx = bounds.x() + bounds.width() / 2;
@@ -76,12 +85,14 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
         return new NodeLayout(body, tab, texts, separators);
       }
       case PORT -> {
+        boolean left = portSide == Ports.Side.LEFT;
+        double baseline = portSide == Ports.Side.TOP ? bounds.y() - 4 : bounds.maxY() + BASELINE;
         texts.add(
             new Text(
                 content.name(),
-                bounds.maxX() + 4,
-                bounds.maxY() + BASELINE,
-                Anchor.START,
+                left ? bounds.x() - 4 : bounds.maxX() + 4,
+                baseline,
+                left ? Anchor.END : Anchor.START,
                 false,
                 false,
                 false));

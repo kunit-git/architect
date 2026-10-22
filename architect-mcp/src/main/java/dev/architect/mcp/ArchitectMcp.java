@@ -219,18 +219,22 @@ public final class ArchitectMcp {
     tool(
         ModelTools.Tool.SEARCH_ELEMENTS,
         "Search elements",
-        "Elements and diagrams whose name contains the query (case-insensitive), optionally"
-            + " limited to kinds (for example Class, Interface, Diagram).",
+        "Elements and diagrams whose name (and, with inDocumentation, documentation) contains the"
+            + " query (case-insensitive), optionally within the subtree of scopeId and limited to"
+            + " kinds (for example Class, Interface, Diagram).",
         object(
             "\"query\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 200}, \"kinds\":"
-                + " {\"type\": \"array\", \"maxItems\": 20, \"items\": {\"type\": \"string\"}}, "
+                + " {\"type\": \"array\", \"maxItems\": 20, \"items\": {\"type\": \"string\"}},"
+                + " \"scopeId\": "
+                + ID
+                + ", \"inDocumentation\": {\"type\": \"boolean\"}, "
                 + PAGE,
             "query"));
     tool(
         ModelTools.Tool.GET_RELATIONSHIPS,
         "Get relationships",
-        "Generalizations, interface realizations, dependencies and associations connected to an"
-            + " element, with source, target and direction.",
+        "Generalizations, interface realizations, usages, dependencies, associations and"
+            + " connectors attached to an element, with source, target and direction.",
         object(
             "\"id\": "
                 + ID

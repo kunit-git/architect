@@ -1,0 +1,13 @@
+{
+  "id": "81b2d72f-3d57-48a0-9c7a-12dfe6cba105",
+  "ownerId": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
+  "order": "V",
+  "kind": "Operation",
+  "name": "place",
+  "visibility": "public",
+  "returnTypeId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
+  "isAbstract": false,
+  "isStatic": false,
+  "documentation": "",
+  "extensions": {}
+}

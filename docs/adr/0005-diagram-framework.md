@@ -72,7 +72,7 @@ toward the domain model.
 | --- | --- |
 | Class | Rectangle; bold name (italic when abstract); attribute and operation compartments; members as `+ name : Type [mult] = default` and `+ op(p : T, out q : U) : R`; static underlined, abstract operations italic |
 | Interface | As class, with «interface» |
-| Primitive type / component | Rectangle with «primitive» / «component» (component compartments arrive in Phase 5) |
+| Primitive type / component | Rectangle with «primitive» / «component» (component compartments, icon and port symbols: ADR 0006) |
 | Package | Folder: tab and body with the name |
 | Port | 20 × 20 square labelled outside (component diagrams, Phase 5) |
 | Generalization | Solid line, hollow triangle at the general end |

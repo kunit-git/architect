@@ -57,11 +57,13 @@ jobs:
           path: release
       - name: Test the same JAR without Maven or an external classpath
         run: python scripts/verify-artifact.py release/architect.jar
-      - name: Golden model is canonical and valid on this platform
+      - name: Golden model and sample project are canonical and valid on this platform
         shell: bash
         run: |
           java -Djava.awt.headless=true -jar release/architect.jar check architect-storage/src/test/resources/golden/orders
           java -Djava.awt.headless=true -jar release/architect.jar validate architect-storage/src/test/resources/golden/orders
+          java -Djava.awt.headless=true -jar release/architect.jar check samples/shop
+          java -Djava.awt.headless=true -jar release/architect.jar validate samples/shop
       - name: HTTP lifecycle from release JAR
         shell: bash
         run: java -Djava.awt.headless=true -cp release/architect.jar scripts/PackagedSmoke.java

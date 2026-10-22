@@ -1,0 +1,14 @@
+{
+  "id": "f8b3ed22-0e46-428c-ac18-bca210016de5",
+  "ownerId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
+  "order": "l",
+  "kind": "Attribute",
+  "name": "total",
+  "visibility": "private",
+  "typeId": "f0f17621-0b0f-4bff-8eb2-c1c31ceb7963",
+  "multiplicity": "1",
+  "isStatic": false,
+  "defaultValue": null,
+  "documentation": "",
+  "extensions": {}
+}

@@ -418,7 +418,8 @@ class ArchitectPanelTest {
           assertTrue(
               panel.problems().summary().startsWith("1 error(s)"), panel.problems().summary());
           var table = panel.problems().table();
-          assertEquals("GENERALIZATION_CYCLE", table.getValueAt(0, 1));
+          assertEquals("Semantic", table.getValueAt(0, 1));
+          assertEquals("GENERALIZATION_CYCLE", table.getValueAt(0, 2));
           table.setRowSelectionInterval(0, 0);
           panel.navigate(MODEL);
           panel.problems().openSelected();

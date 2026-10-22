@@ -149,7 +149,7 @@ final class CommandSupport {
     var ends = UmlRules.relationshipEnds(relationship);
     var actual = List.of(source.elementId(), target.elementId());
     return ends.equals(actual)
-        || (relationship instanceof Association && ends.equals(actual.reversed()));
+        || (UmlRules.isUndirected(relationship.kind()) && ends.equals(actual.reversed()));
   }
 
   /** {@code name}, or "name copy", "name copy 2", … — the first not in {@code taken}. */

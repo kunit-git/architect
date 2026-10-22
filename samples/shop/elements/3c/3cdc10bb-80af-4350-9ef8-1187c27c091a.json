@@ -1,0 +1,10 @@
+{
+  "id": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "ownerId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
+  "kind": "Component",
+  "name": "Shop",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "The shop system. Its api port delegates to the order service.",
+  "extensions": {}
+}

@@ -1,0 +1,9 @@
+{
+  "id": "f0f17621-0b0f-4bff-8eb2-c1c31ceb7963",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "kind": "PrimitiveType",
+  "name": "Decimal",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

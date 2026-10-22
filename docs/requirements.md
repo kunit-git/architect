@@ -29,7 +29,7 @@ named module.
 | --- | --- | --- |
 | P1-01 | Strict JSON: BOM, invalid UTF-8, duplicate keys, unpaired surrogates, comments, trailing commas, NaN and deep nesting are rejected with line/column | storage `StrictJsonTest` |
 | P1-02 | Records are decoded against a strict per-kind schema; unknown, missing and mistyped fields, non-canonical IDs, multiplicities, decimals and names are rejected | storage `RecordCodecTest` |
-| P1-03 | The Orders fixture (nesting, ordered members, all relationship kinds, shared views, extensions, Unicode) writes exactly the committed golden bytes and loads back to an equal snapshot | storage `GoldenFilesTest`; CI `check` of the golden model on Windows/macOS/Linux |
+| P1-03 | The Orders fixture (nesting, ordered members, every Phase 1 relationship kind, shared views, extensions, Unicode; usages and connectors are covered by the sample project, P5-03) writes exactly the committed golden bytes and loads back to an equal snapshot | storage `GoldenFilesTest`; CI `check` of the golden model on Windows/macOS/Linux |
 | P1-04 | Loading or opening never writes; saving an unchanged model writes nothing | storage `ModelStoreTest.loadingAndOpeningNeverWriteModelFiles` |
 | P1-05 | Rename writes one record; package move writes one record; node move writes one presentation record; addition writes only its own file | storage `ModelStoreTest`; git `GitMergeScenariosTest` commit paths |
 | P1-06 | Deletions remove records and empty record directories; deleting a diagram removes its views only | storage `ModelStoreTest.deletingRecordsRemovesFilesAndEmptyDirectories` |
@@ -141,13 +141,37 @@ headless and under a display.
 | P4-16 | MCP change sets add, move, resize, route and style views and remove them via `delete` (with the preview token), producing the same files as equivalent desktop commands; malformed geometry, colors and points are `INVALID_ARGUMENT`, engine rejections `REJECTED`, with no change; read-only clients may preview but not apply | mcp `DiagramToolsTest` |
 | P4-17 | Drag frame and commit timings for a 200-node diagram | desktop `DiagramBenchmark` (opt-in); [results](diagram-benchmark.md) |
 
+## Phase 5 functions
+
+Component modeling and the first usable release ([ADR 0006](adr/0006-component-modeling.md),
+[status](phase-5.md), [release notes](release.md)). Classes are under `src/test/java` of the
+named module.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| P5-01 | Provided and required interfaces are derived for classes, components and ports (realizations, usages, port types, generalizations, component ports); a specialized interface satisfies its generals | model `ComponentRulesTest.portsAndClassifiersDeriveTheirInterfaces`, `interfacesAreInheritedFromGeneralClassifiers`, `aSpecializedInterfaceSatisfiesItsGenerals`, `componentTypedPortsIncludeInterfacesFromTheTypesPorts`, `componentPortTypesAreCycleSafeWithoutDroppingReachableInterfaces`, `specializedComponentsIncludeTheirGeneralsPortInterfaces` |
+| P5-02 | Connector ends are scoped to the owner's ports, parts and parts' ports; the kind (assembly, delegation) and the owner of a new connector are derived; interface mismatches are explained | model `ComponentRulesTest.connectorEndsAreScoped…`, `theConnectorOwnerIs…`, `interfaceMismatchesAreExplained` |
+| P5-03 | `Usage` and `Connector` records encode canonically and decode strictly; the sample project is written byte for byte and loads without diagnostics | storage `RecordCodecTest.usagesAndConnectorsRoundTripAndAreStrict`, `SampleProjectTest` |
+| P5-04 | Validation: out-of-scope and invalid connectors are structural errors (also after a clean merge); interface mismatches and redundant interfaces are semantic warnings; usage and connector owners and targets are checked; connector edges may be drawn either way | validation `ComponentValidationTest` |
+| P5-05 | Commands create usages (owned by the client) and connectors with scope checks; moves and retargeting that break a connector are rejected; deleting a port or part deletes its connectors and edges; duplicating a component remaps its connectors; a connector saves as one file | commands `ComponentCommandsTest` |
+| P5-06 | Attached ports move with their component, keep their side and relative position on resize, and default-sized ports are placed on the component's boundary, for the desktop and agents alike | commands `ComponentCommandsTest.movingAComponent…`, `resizingAComponent…`, `aDefaultSizedPort…`; diagrams `ComponentNotationTest.portsAttachToTheirComponentsBoundary`; mcp `ComponentToolsTest.agentsCreate…LikeTheDesktop` |
+| P5-07 | Component notation: «provided/required interfaces» compartments, port labels with types, balls and sockets outside the port, «use», «delegate» with an arrow to the inner end, ball-and-socket on fitting assemblies, component icon; deterministic SVG with the same glyphs | diagrams `ComponentNotationTest` |
+| P5-08 | Desktop component editing: Port tool on a component (error elsewhere), **New port…** in the next free slot, port sliding by mouse and keys, component moves carry ports, connector and usage tools with derived owners and explained refusals, adding a component shows its ports and their existing connectors in the same undo step | desktop `ComponentDiagramTest` |
+| P5-09 | The property form shows derived Provides/Requires and the connector kind and follows edits; Find usages lists who provides and requires an interface | desktop `ComponentDiagramTest.theFormShowsDerived…`, `findUsagesLists…` |
+| P5-10 | Copy/Cut/Paste in the tree duplicate into the nearest valid owner or move, one undo step each, with explained refusals; diagram paste duplicates with the copied layout; Paste as views shows the same elements; diagram paste after Cut keeps the clipboard and explains that moving requires tree paste | desktop `EditingConveniencesTest.copyAndPasteInTheTree…`, `pastingOnADiagram…`, `cutPasteWithDiagramFocus…`; commands `ComponentCommandsTest.duplicatingAComponent…` (copy IDs) |
+| P5-11 | Scoped search in names and documentation, by kind and subtree, sorted, following edits, with navigation; MCP search takes the same options | model `ModelSearchTest`; desktop `EditingConveniencesTest.scopedSearch…`; mcp `ComponentToolsTest.readOnlyAgents…` |
+| P5-12 | The documentation view applies one command, keeps invalid drafts bound to the original item until applied or reverted, and commits valid drafts before save and selection changes; shapes show documentation tooltips | desktop `EditingConveniencesTest.theDocumentationView…`, `rejectedDocumentationDraftKeepsItsTargetUntilAppliedOrReverted`, `documentationDraftCannotLeakAfterItsTargetIsDeletedOrModelIsClosed`, `DiagramEditorTest.mouseEventsDriveTheSameGestures` |
+| P5-13 | One problems view combines storage, structural and semantic findings with category and severity filters | desktop `EditingConveniencesTest.theProblemsViewCombines…`, `ArchitectPanelTest.problemsAndUsagesNavigateToElements` |
+| P5-14 | Empty states: no model, no diagram, empty diagram | desktop `EditingConveniencesTest.emptyStatesExplainWhatToDo` |
+| P5-15 | `export` writes a diagram's SVG by name or ID headlessly with the desktop's bytes, lists diagrams when not found, refuses unreadable models and never writes the model; the release JAR validates, checks and exports the sample offline | cli `ModelCommandsTest.exportWritesADiagramAsSvg…`, `PackagedJarIT.packagedModelCommandsRunHeadless…`; `scripts/verify-artifact.py` |
+| P5-16 | Pilot workflows with two contributors and real Git: independent component edits merge and reopen; rebase equals merge; conflicts are visible and resolved in a Git client; a clean merge that breaks a connector fails validation and is repaired | git `PilotWorkflowTest` |
+
 ## Proposed MVP support matrix
 
-Nothing in this table claims complete UML conformance. The model, commands and structural
-rules for every construct in rows "Model / Package" through "Component / Port" are
-implemented headlessly (Phase 2, `UmlRules`); editors and notation arrive in the target
-phases. Connectors and component-specific validity rules (provided/required interfaces) are
-still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.md).
+Nothing in this table claims complete UML conformance. Every construct below is implemented
+in the model, commands, storage, validation, desktop and MCP; the release notes list the
+constraints and known limitations ([release.md](release.md)). Native format v1 schemas are
+drafted in [format-v1.md](format-v1.md).
 
 | Construct | Proposed scope and constraints | Target phase |
 | --- | --- | --- |
@@ -159,9 +183,10 @@ still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.
 | Interface realization | Class/component implements interface | 2–5 |
 | Dependency | Directed named-element references | 2–5 |
 | Association | Initially binary; endpoint types and multiplicities; aggregation/composition constraints explicitly specified before implementation | 2–4 |
-| Component / Port | Component ownership; typed boundary ports; provided/required interfaces | 2–5 |
-| Assembly / Delegation connector | Only supported component/port patterns with explicit validity rules | 5 |
-| Class / Component diagram | Owned resources; multiple independent views of semantic elements; geometry separate from semantics. Class diagrams editable (Phase 4, P4-01…P4-16); component notation in Phase 5 | 4–5 |
+| Component / Port | Component ownership (nested components are parts); typed boundary ports; provided/required interfaces derived from realizations, usages and port types (P5-01) | 2–5 |
+| Usage (required interface) | Owned by the requiring class or component; supplier is an interface (P5-03…P5-05) | 5 |
+| Assembly / Delegation connector | Owned by a component; joins its ports, parts and parts' ports; kind derived; interface fit checked (P5-02, P5-04) | 5 |
+| Class / Component diagram | Owned resources; multiple independent views of semantic elements; geometry separate from semantics. Class diagrams (P4-01…P4-16); component notation and ports on boundaries (P5-06…P5-08) | 4–5 |
 | Other UML diagram families, profiles, XMI | Explicitly deferred; no implicit import or conformance claims | 7+ |
 
 ## Representative acceptance workflows
@@ -171,7 +196,7 @@ still planned. Native format v1 schemas are drafted in [format-v1.md](format-v1.
 | MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (headless); P3-01…P3-06 (UI) |
 | MVP-02 | Save/reopen nested Unicode model with unchanged IDs and identical canonical bytes | P1-03/P1-04 (done for storage) |
 | MVP-03 | Show Order on two diagrams; moving/removing a view does not duplicate/delete Order | P4-01…P4-04 (commands, desktop) |
-| MVP-04 | Two contributors add independent elements on branches, merge, validate, reopen | P1-13 (storage level); UI in Phase 3 |
+| MVP-04 | Two contributors add independent elements on branches, merge, validate, reopen | P1-13 (storage level); P5-16 (component model edited through the command engine, merge, rebase, conflict, repair) |
 | MVP-05 | Delete/edit conflict or clean textual merge introducing a cycle is reported without losing inputs | Phase 1 diagnostics; Phase 6 semantic merge |
 | MVP-06 | Read-only agent analysis changes no model state/files; write-enabled edits are atomic and revision checked | Phase 2A protocol and authorization suite |
 | MVP-07 | Interrupt a multi-file save; reopen and recover without silent loss | P1-10 (process crash and I/O failure injection); power-loss testing pending |

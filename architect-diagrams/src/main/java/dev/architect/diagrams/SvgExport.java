@@ -48,14 +48,14 @@ public final class SvgExport {
         .append("\" fill=\"")
         .append(Colors.CANVAS)
         .append("\"/>\n");
-    for (var node : scene.nodes()) node(svg, node);
-    for (var edge : scene.edges()) edge(svg, edge);
+    for (var node : scene.nodes()) node(svg, node, scene.layout(node), scene.glyphs(node.id()));
+    for (var edge : scene.edges()) edge(svg, edge, scene.glyphs(edge.id()));
     svg.append("</svg>\n");
     return svg.toString();
   }
 
-  private static void node(StringBuilder svg, DiagramScene.NodeShape node) {
-    var layout = node.layout();
+  private static void node(
+      StringBuilder svg, DiagramScene.NodeShape node, NodeLayout layout, List<Glyph> glyphs) {
     var fill = Colors.fill(node);
     var line = Colors.line(node.style());
     var text = Colors.text(node.style());
@@ -92,13 +92,50 @@ public final class SvgExport {
       svg.append("    <text x=\"").append(num(t.x())).append("\" y=\"").append(num(t.baseline()));
       svg.append("\" fill=\"").append(text).append('"');
       if (t.anchor() == NodeLayout.Anchor.MIDDLE) svg.append(" text-anchor=\"middle\"");
+      if (t.anchor() == NodeLayout.Anchor.END) svg.append(" text-anchor=\"end\"");
       if (t.bold()) svg.append(" font-weight=\"bold\"");
       if (t.italic()) svg.append(" font-style=\"italic\"");
       if (t.underline()) svg.append(" text-decoration=\"underline\"");
       if (!port) svg.append(" clip-path=\"url(#clip-").append(node.id()).append(")\"");
       svg.append('>').append(escape(t.text())).append("</text>\n");
     }
+    glyphs(svg, glyphs, fill, line, text);
     svg.append("  </g>\n");
+  }
+
+  private static void glyphs(
+      StringBuilder svg, List<Glyph> glyphs, String fill, String line, String text) {
+    for (var glyph : glyphs)
+      switch (glyph) {
+        case Glyph.Polyline p ->
+            svg.append("    <polyline points=\"")
+                .append(points(p.points()))
+                .append("\" fill=\"none\" stroke=\"")
+                .append(line)
+                .append("\"/>\n");
+        case Glyph.Circle c ->
+            svg.append("    <circle cx=\"")
+                .append(num(c.center().x()))
+                .append("\" cy=\"")
+                .append(num(c.center().y()))
+                .append("\" r=\"")
+                .append(num(c.radius()))
+                .append("\" fill=\"")
+                .append(Colors.CANVAS)
+                .append("\" stroke=\"")
+                .append(line)
+                .append("\"/>\n");
+        case Glyph.Box b -> rect(svg, b.bounds(), fill, line, false);
+        case Glyph.Text t -> {
+          var anchor =
+              switch (t.anchor()) {
+                case START -> "start";
+                case MIDDLE -> "middle";
+                case END -> "end";
+              };
+          label(svg, List.of(t.text()), t.baseline(), anchor, text);
+        }
+      }
   }
 
   private static void rect(StringBuilder svg, Rect r, String fill, String line, boolean dashed) {
@@ -119,7 +156,7 @@ public final class SvgExport {
     svg.append("/>\n");
   }
 
-  private static void edge(StringBuilder svg, DiagramScene.EdgeShape edge) {
+  private static void edge(StringBuilder svg, DiagramScene.EdgeShape edge, List<Glyph> glyphs) {
     var path = edge.path();
     var notation = edge.notation();
     var line = Colors.line(edge.style());
@@ -132,11 +169,11 @@ public final class SvgExport {
     decoration(svg, notation.source(), path.get(0), path.get(1), line);
     decoration(svg, notation.target(), path.getLast(), path.get(path.size() - 2), line);
     if (!notation.label().isEmpty()) {
-      var mid = Routing.midpoint(path);
-      label(svg, List.of(notation.label()), mid.plus(0, -6), "middle", text);
+      label(svg, List.of(notation.label()), Routing.labelPoint(path, notation), "middle", text);
     }
     endLabels(svg, notation.sourceLabels(), path.get(0), path.get(1), text);
     endLabels(svg, notation.targetLabels(), path.getLast(), path.get(path.size() - 2), text);
+    glyphs(svg, glyphs, Colors.CANVAS, line, text);
     svg.append("  </g>\n");
   }
 

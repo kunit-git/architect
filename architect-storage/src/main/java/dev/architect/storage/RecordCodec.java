@@ -108,6 +108,12 @@ public final class RecordCodec {
         o.put("name", str(a.name()));
         o.put("ends", new JsonArray(a.ends().stream().map(RecordCodec::encodeEnd).toList()));
       }
+      case Usage u -> o.put("supplierId", id(u.supplierId()));
+      case Connector c -> {
+        o.put("name", str(c.name()));
+        o.put("sourceId", id(c.sourceId()));
+        o.put("targetId", id(c.targetId()));
+      }
     }
     o.put("documentation", str(element.documentation()));
     o.put("extensions", encode(element.extensions()));
@@ -356,6 +362,17 @@ public final class RecordCodec {
             yield new Association(
                 id, owner, name, decoded, f.text("documentation"), f.extensions());
           }
+          case USAGE ->
+              new Usage(id, owner, f.uuid("supplierId"), f.text("documentation"), f.extensions());
+          case CONNECTOR ->
+              new Connector(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuid("sourceId"),
+                  f.uuid("targetId"),
+                  f.text("documentation"),
+                  f.extensions());
         };
     f.end();
     return element;

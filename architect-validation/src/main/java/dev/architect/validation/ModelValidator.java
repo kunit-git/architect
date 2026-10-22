@@ -31,13 +31,39 @@ public final class ModelValidator {
           "VIEW_OF_MISSING_ELEMENT",
           "INVALID_VIEW_KIND",
           "EDGE_ENDPOINT_MISSING",
-          "EDGE_ENDPOINT_MISMATCH");
+          "EDGE_ENDPOINT_MISMATCH",
+          "CONNECTOR_END_OUT_OF_SCOPE",
+          "INVALID_CONNECTOR");
 
   private final ModelSnapshot model;
   private final List<Diagnostic> out = new ArrayList<>();
+  private ComponentRules.Lookup lookup;
 
   private ModelValidator(ModelSnapshot model) {
     this.model = model;
+  }
+
+  /** Element lookup with an owner index, built on first use. */
+  private ComponentRules.Lookup lookup() {
+    if (lookup == null) {
+      var children = new HashMap<UUID, List<Element>>();
+      for (var e : model.elements().values())
+        if (e.ownerId() != null)
+          children.computeIfAbsent(e.ownerId(), k -> new ArrayList<>()).add(e);
+      lookup =
+          new ComponentRules.Lookup() {
+            @Override
+            public Optional<Element> element(UUID id) {
+              return model.element(id);
+            }
+
+            @Override
+            public List<Element> children(UUID ownerId) {
+              return children.getOrDefault(ownerId, List.of());
+            }
+          };
+    }
+    return lookup;
   }
 
   /** All findings, deterministically sorted. */
@@ -69,11 +95,13 @@ public final class ModelValidator {
         validator.checkReferences(element);
       }
       validator.checkOwnershipCycles();
+      validator.checkConnectors();
       validator.checkDiagrams();
     }
     if (semantic) {
       validator.checkGeneralizationCycles();
       validator.checkSiblings();
+      validator.checkInterfaces();
     }
     return validator.out.stream().sorted(Diagnostic.ORDER).toList();
   }
@@ -183,6 +211,102 @@ public final class ModelValidator {
                     + target.kind().jsonName(),
                 e.id(),
                 target.id()));
+    }
+  }
+
+  /**
+   * Connector scope (ADR 0006): each end is a port of the owner, a part (a component the owner
+   * owns) or a port of a part; the ends differ and are not both boundary ports. Only connectors
+   * whose owner and ends exist with the right kinds are checked here; other problems are reported
+   * as owner or reference findings.
+   */
+  private void checkConnectors() {
+    for (var e : model.elements().values()) {
+      if (!(e instanceof Connector c)) continue;
+      if (!(model.elements().get(c.ownerId()) instanceof UmlComponent)) continue;
+      boolean kindsOk = true;
+      for (var end : List.of(c.sourceId(), c.targetId())) {
+        var target = model.elements().get(end);
+        if (target == null || !UmlRules.CONNECTABLE.contains(target.kind())) kindsOk = false;
+      }
+      if (!kindsOk) continue;
+      boolean scoped = true;
+      for (var end : List.of(c.sourceId(), c.targetId()))
+        if (ComponentRules.endRole(lookup(), c.ownerId(), end)
+            == ComponentRules.EndRole.OUT_OF_SCOPE) {
+          scoped = false;
+          out.add(
+              Diagnostic.error(
+                  "CONNECTOR_END_OUT_OF_SCOPE",
+                  path(c),
+                  "Connector '"
+                      + c.label()
+                      + "' end '"
+                      + model.elements().get(end).label()
+                      + "' is not a port or part of '"
+                      + model.elements().get(c.ownerId()).label()
+                      + "' or a port of one of its parts",
+                  c.id(),
+                  end));
+        }
+      if (scoped && ComponentRules.connectorKind(lookup(), c).isEmpty())
+        out.add(
+            Diagnostic.error(
+                "INVALID_CONNECTOR",
+                path(c),
+                c.sourceId().equals(c.targetId())
+                    ? "Connector '" + c.label() + "' connects an element to itself"
+                    : "Connector '"
+                        + c.label()
+                        + "' connects two ports of its own component; one end must be a part or a"
+                        + " part's port",
+                c.id()));
+    }
+  }
+
+  /** Semantic interface checks: connector interface fit and redundant provide/require pairs. */
+  private void checkInterfaces() {
+    for (var e : model.elements().values()) {
+      if (e instanceof Connector c
+          && model.elements().get(c.ownerId()) instanceof UmlComponent
+          && model.elements().containsKey(c.sourceId())
+          && model.elements().containsKey(c.targetId()))
+        ComponentRules.interfaceMismatch(lookup(), c)
+            .ifPresent(
+                why ->
+                    out.add(
+                        Diagnostic.warning(
+                            "CONNECTOR_INTERFACE_MISMATCH",
+                            path(c),
+                            "Connector '"
+                                + c.label()
+                                + "' between '"
+                                + model.elements().get(c.sourceId()).label()
+                                + "' and '"
+                                + model.elements().get(c.targetId()).label()
+                                + "': "
+                                + why,
+                            c.id(),
+                            c.sourceId(),
+                            c.targetId())));
+      if (e instanceof UmlClass || e instanceof UmlComponent) {
+        var direct = ComponentRules.direct(lookup(), e.id());
+        var both = new TreeSet<>(direct.provided());
+        both.retainAll(direct.required());
+        for (var id : both)
+          out.add(
+              Diagnostic.warning(
+                  "REDUNDANT_INTERFACE",
+                  path(e),
+                  e.kind().jsonName()
+                      + " '"
+                      + e.label()
+                      + "' both provides and requires '"
+                      + model.element(id).map(Element::label).orElse(id.toString())
+                      + "'",
+                  e.id(),
+                  id));
+      }
     }
   }
 
@@ -426,7 +550,7 @@ public final class ModelValidator {
         var actual = List.of(source.elementId(), target.elementId());
         boolean matches =
             ends.equals(actual)
-                || (element instanceof Association && ends.equals(actual.reversed()));
+                || (UmlRules.isUndirected(element.kind()) && ends.equals(actual.reversed()));
         if (!matches)
           out.add(
               Diagnostic.error(

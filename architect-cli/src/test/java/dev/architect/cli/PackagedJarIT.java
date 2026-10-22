@@ -77,12 +77,24 @@ class PackagedJarIT {
     var jar = artifact();
     var model = temp.resolve(windows() ? "model" : "modèle ✓");
     var log = temp.resolve("model-commands.txt");
+    // The shipped sample project validates and exports from the release JAR.
+    var sample = java.nio.file.Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("structure.svg");
     for (var command :
         List.of(
             List.of("init", model.toString(), "--name", "Café"),
             List.of("validate", model.toString()),
             List.of("check", model.toString()),
-            List.of("recover", model.toString()))) {
+            List.of("recover", model.toString()),
+            List.of("validate", sample.toString()),
+            List.of("check", sample.toString()),
+            List.of(
+                "export",
+                sample.toString(),
+                "--diagram",
+                "Shop internal structure",
+                "--output",
+                svg.toString()))) {
       var args =
           new ArrayList<>(
               List.of(javaExecutable(), "-Xlog:class+load=info", "-jar", jar.toString()));
@@ -105,6 +117,7 @@ class PackagedJarIT {
       }
     }
     assertTrue(Files.exists(model.resolve("architect-model.json")));
+    assertTrue(Files.readString(svg).contains("«delegate»"));
     try (var files = Files.list(jar.getParent())) {
       assertEquals(List.of(jar), files.toList());
     }

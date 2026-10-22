@@ -2,6 +2,7 @@ package dev.architect.desktop;
 
 import dev.architect.commands.ModelState;
 import dev.architect.model.*;
+import dev.architect.validation.ModelValidator;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -11,15 +12,42 @@ import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * Validation findings of the current model state. Severity is written out, not only colored. Enter
- * or a double click navigates to the first affected element or diagram that still exists.
+ * The consolidated validation view: reading (storage) diagnostics of the model files and the
+ * structural and semantic validation findings of the current state, in one table that follows every
+ * edit. Severity and category are written out, not only colored, and can be filtered. Enter or a
+ * double click navigates to the first affected element or diagram that still exists.
  */
 public final class ProblemsPanel extends JPanel {
+  /** Where a finding comes from. */
+  public enum Category {
+    STORAGE("Storage"),
+    STRUCTURAL("Structural"),
+    SEMANTIC("Semantic");
+
+    final String label;
+
+    Category(String label) {
+      this.label = label;
+    }
+
+    @Override
+    public String toString() {
+      return label;
+    }
+  }
+
+  private record Row(Diagnostic diagnostic, Category category) {}
+
   private final Rows rows = new Rows();
   private final JTable table = new JTable(rows);
   private final JLabel summary = new JLabel("Not validated");
+  private final JComboBox<String> severity =
+      new JComboBox<>(new String[] {"Errors and warnings", "Errors only", "Warnings only"});
+  private final JComboBox<String> category =
+      new JComboBox<>(new String[] {"All categories", "Storage", "Structural", "Semantic"});
   private final Consumer<UUID> navigate;
   private ModelState state;
+  private List<Row> all = List.of();
 
   public ProblemsPanel(Consumer<UUID> navigate) {
     super(new BorderLayout(2, 2));
@@ -28,9 +56,14 @@ public final class ProblemsPanel extends JPanel {
     table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     table.setFillsViewportHeight(true);
     table.getColumnModel().getColumn(0).setPreferredWidth(70);
-    table.getColumnModel().getColumn(1).setPreferredWidth(160);
-    table.getColumnModel().getColumn(2).setPreferredWidth(520);
-    table.getColumnModel().getColumn(3).setPreferredWidth(200);
+    table.getColumnModel().getColumn(1).setPreferredWidth(90);
+    table.getColumnModel().getColumn(2).setPreferredWidth(170);
+    table.getColumnModel().getColumn(3).setPreferredWidth(480);
+    table.getColumnModel().getColumn(4).setPreferredWidth(200);
+    severity.getAccessibleContext().setAccessibleName("Show severity");
+    category.getAccessibleContext().setAccessibleName("Show category");
+    severity.addActionListener(e -> filter());
+    category.addActionListener(e -> filter());
     table.addMouseListener(
         new MouseAdapter() {
           @Override
@@ -51,8 +84,32 @@ public final class ProblemsPanel extends JPanel {
                 openSelected();
               }
             });
-    add(summary, BorderLayout.NORTH);
+    var top = new JPanel(new BorderLayout(4, 0));
+    top.add(summary, BorderLayout.CENTER);
+    var filters = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
+    filters.add(severity);
+    filters.add(category);
+    top.add(filters, BorderLayout.EAST);
+    add(top, BorderLayout.NORTH);
     add(new JScrollPane(table), BorderLayout.CENTER);
+  }
+
+  public JComboBox<String> severityFilter() {
+    return severity;
+  }
+
+  public JComboBox<String> categoryFilter() {
+    return category;
+  }
+
+  /** Number of findings shown with the current filters. */
+  public int shownCount() {
+    return rows.getRowCount();
+  }
+
+  /** The category of a finding shown in row {@code row}. */
+  public Category category(int row) {
+    return rows.get(table.convertRowIndexToModel(row)).category();
   }
 
   public JTable table() {
@@ -63,31 +120,57 @@ public final class ProblemsPanel extends JPanel {
     return summary.getText();
   }
 
-  /** Shows findings for {@code newState}; null clears the view. */
-  public void show(ModelState newState, List<Diagnostic> diagnostics) {
+  /**
+   * Shows the findings of {@code newState} (its validation diagnostics) together with {@code
+   * storage}, the reading diagnostics of the model files; null clears the view.
+   */
+  public void show(ModelState newState, List<Diagnostic> storage) {
     state = newState;
-    rows.set(newState == null ? List.of() : diagnostics);
     if (newState == null) {
+      all = List.of();
+      filter();
       summary.setText("No model open");
       return;
     }
-    long errors = diagnostics.stream().filter(Diagnostic::isError).count();
+    var list = new ArrayList<Row>();
+    for (var d : storage) list.add(new Row(d, Category.STORAGE));
+    for (var d : newState.diagnostics())
+      list.add(
+          new Row(d, ModelValidator.isStructural(d) ? Category.STRUCTURAL : Category.SEMANTIC));
+    all = List.copyOf(list);
+    filter();
+    long errors = all.stream().filter(r -> r.diagnostic().isError()).count();
     summary.setText(
-        diagnostics.isEmpty()
+        all.isEmpty()
             ? "No problems (revision " + newState.revision() + ")"
             : errors
                 + " error(s), "
-                + (diagnostics.size() - errors)
+                + (all.size() - errors)
                 + " warning(s) (revision "
                 + newState.revision()
+                + (rows.getRowCount() == all.size()
+                    ? ""
+                    : "; " + rows.getRowCount() + " shown by the filters")
                 + "). Enter opens the affected element.");
+  }
+
+  private void filter() {
+    var shown = new ArrayList<Row>();
+    for (var r : all) {
+      if (severity.getSelectedIndex() == 1 && !r.diagnostic().isError()) continue;
+      if (severity.getSelectedIndex() == 2 && r.diagnostic().isError()) continue;
+      if (category.getSelectedIndex() > 0
+          && r.category() != Category.values()[category.getSelectedIndex() - 1]) continue;
+      shown.add(r);
+    }
+    rows.set(shown);
   }
 
   /** Navigates to the selected finding's element. */
   public void openSelected() {
     int row = table.getSelectedRow();
     if (row < 0 || state == null) return;
-    for (var id : rows.get(table.convertRowIndexToModel(row)).ids()) {
+    for (var id : rows.get(table.convertRowIndexToModel(row)).diagnostic().ids()) {
       var target = target(state, id);
       if (target != null) {
         navigate.accept(target);
@@ -113,14 +196,14 @@ public final class ProblemsPanel extends JPanel {
   }
 
   private final class Rows extends AbstractTableModel {
-    private List<Diagnostic> list = List.of();
+    private List<Row> list = List.of();
 
-    void set(List<Diagnostic> diagnostics) {
-      list = List.copyOf(diagnostics);
+    void set(List<Row> shown) {
+      list = List.copyOf(shown);
       fireTableDataChanged();
     }
 
-    Diagnostic get(int row) {
+    Row get(int row) {
       return list.get(row);
     }
 
@@ -131,21 +214,22 @@ public final class ProblemsPanel extends JPanel {
 
     @Override
     public int getColumnCount() {
-      return 4;
+      return 5;
     }
 
     @Override
     public String getColumnName(int column) {
-      return List.of("Severity", "Code", "Message", "Element").get(column);
+      return List.of("Severity", "Category", "Code", "Message", "Element").get(column);
     }
 
     @Override
     public Object getValueAt(int row, int column) {
-      var d = list.get(row);
+      var d = list.get(row).diagnostic();
       return switch (column) {
         case 0 -> d.isError() ? "Error" : "Warning";
-        case 1 -> d.code();
-        case 2 -> d.message();
+        case 1 -> list.get(row).category().label;
+        case 2 -> d.code();
+        case 3 -> d.message();
         default -> {
           if (state == null) yield "";
           for (var id : d.ids()) {

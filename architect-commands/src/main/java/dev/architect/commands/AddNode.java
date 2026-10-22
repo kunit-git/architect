@@ -2,7 +2,7 @@ package dev.architect.commands;
 
 import static dev.architect.commands.Problems.*;
 
-import dev.architect.diagrams.Notation;
+import dev.architect.diagrams.*;
 import dev.architect.model.*;
 import java.math.BigDecimal;
 import java.util.*;
@@ -16,7 +16,8 @@ import java.util.*;
  * @param position the top-left corner
  * @param width the width, or null (with {@code height}) for the notation's default size of the
  *     element's current content ({@link Notation#defaultSize}), so desktop and agent edits create
- *     the same geometry
+ *     the same geometry. A default-sized port is placed on the boundary of its component's view
+ *     nearest to {@code position} when the diagram shows the component (ADR 0006).
  */
 public record AddNode(
     UUID id, UUID diagramId, UUID elementId, Point position, BigDecimal width, BigDecimal height)
@@ -68,6 +69,7 @@ public record AddNode(
               position.y(),
               Geometry.round(size.width()),
               Geometry.round(size.height()));
+      if (element instanceof UmlPort port) bounds = attach(ctx, port, bounds);
     }
     ctx.put(
         new DiagramNode(
@@ -81,6 +83,23 @@ public record AddNode(
             Style.DEFAULT,
             Extensions.NONE));
     ctx.created(newId);
+  }
+
+  /** {@code bounds} moved onto the nearest boundary of a view of the port's component, if any. */
+  private Bounds attach(EditContext ctx, UmlPort port, Bounds bounds) {
+    var rect = Rect.of(bounds);
+    var corner = new Pt(rect.x(), rect.y());
+    Rect best = null;
+    double distance = Double.POSITIVE_INFINITY;
+    for (var host : ViewSupport.sameDiagramNodes(ctx, diagramId, port.ownerId())) {
+      var hostRect = Rect.of(host.bounds());
+      double d = Ports.nearest(hostRect, corner).distance(corner);
+      if (d < distance) {
+        distance = d;
+        best = hostRect;
+      }
+    }
+    return best == null ? bounds : Ports.attach(best, rect, corner).toBounds();
   }
 
   @Override

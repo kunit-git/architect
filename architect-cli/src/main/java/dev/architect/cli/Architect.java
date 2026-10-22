@@ -18,6 +18,10 @@ public final class Architect {
                                          errors or non-canonical files
         canonicalize <dir>               rewrite non-canonical files through a journaled save
         recover <dir>                    complete or undo an interrupted save
+        export <dir> --diagram <id|name> --output <file.svg>
+                                         write a diagram as SVG (derived output, the same
+                                         bytes as the desktop export); lists the diagrams when
+                                         the diagram is not found
         mcp --model <dir> [--mode read-only|read-write]
                                          serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
@@ -37,7 +41,7 @@ public final class Architect {
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
       out.println(
-          "Architect 0.1.0-SNAPSHOT (Phase 3 + 2A; native format 1; MCP 2025-11-25; Java 25+)");
+          "Architect 0.1.0-SNAPSHOT (MVP, Phase 5; native format 1; MCP 2025-11-25; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
@@ -45,6 +49,7 @@ public final class Architect {
       return 0;
     }
     if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
+    if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
     if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
     if (args.length == 2
         || (args.length == 4 && args[0].equals("init") && args[2].equals("--name")))
@@ -108,6 +113,35 @@ public final class Architect {
       err.println("Cannot serve " + model + ": " + e.getMessage());
       return 1;
     }
+  }
+
+  /** {@code export <dir> --diagram <id|name> --output <file>}, options in either order. */
+  private static int export(String[] args, PrintStream out, PrintStream err) {
+    if (args.length != 6) return exportUsage(err);
+    String diagram = null, output = null;
+    for (int i = 2; i < args.length; i += 2) {
+      switch (args[i]) {
+        case "--diagram" -> {
+          if (diagram != null) return exportUsage(err);
+          diagram = args[i + 1];
+        }
+        case "--output" -> {
+          if (output != null) return exportUsage(err);
+          output = args[i + 1];
+        }
+        default -> {
+          return exportUsage(err);
+        }
+      }
+    }
+    if (diagram == null || output == null) return exportUsage(err);
+    return ModelCommands.export(Path.of(args[1]), diagram, Path.of(output), out, err);
+  }
+
+  private static int exportUsage(PrintStream err) {
+    err.println(
+        "Usage: java -jar architect.jar export <dir> --diagram <id|name> --output <file.svg>");
+    return USAGE;
   }
 
   private static int mcpUsage(PrintStream err) {

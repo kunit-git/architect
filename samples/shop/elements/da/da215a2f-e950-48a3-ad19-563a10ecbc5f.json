@@ -1,0 +1,9 @@
+{
+  "id": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "kind": "PrimitiveType",
+  "name": "Text",
+  "visibility": "public",
+  "documentation": "",
+  "extensions": {}
+}

@@ -4,11 +4,18 @@ A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1
 storage format, persistence library and merge proof), Phase 2 (headless domain model,
 command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, read-only and
 read-write), Phase 3 (desktop shell, containment tree, property editors and agent access
-controls) and Phase 4 (diagram framework and class diagram editor) are implemented. The
-roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
+controls), Phase 4 (diagram framework and class diagram editor) and Phase 5 (component
+modeling and the first usable release) are implemented. The roadmap is in
+[ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
 [docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md),
 [docs/phase-2.md](docs/phase-2.md), [docs/phase-2a.md](docs/phase-2a.md),
-[docs/phase-3.md](docs/phase-3.md) and [docs/phase-4.md](docs/phase-4.md).
+[docs/phase-3.md](docs/phase-3.md), [docs/phase-4.md](docs/phase-4.md) and
+[docs/phase-5.md](docs/phase-5.md).
+
+**Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
+modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the
+supported UML subset and known limitations](docs/release.md), and the sample project
+[samples/shop](samples/shop).
 
 ## Build and run
 
@@ -50,6 +57,13 @@ Shift+Delete deletes the element. Diagrams export as SVG or PNG. Mouse and keybo
 are in [docs/phase-4.md](docs/phase-4.md); design in
 [ADR 0005](docs/adr/0005-diagram-framework.md).
 
+Component diagrams add ports on component boundaries (they slide along the edge and move with
+the component), provided and required interfaces (interface realizations and usages, derived
+for ports from their type and drawn as balls and sockets), and assembly and delegation
+connectors inside a component, with explicit validity rules ([ADR 0006](docs/adr/0006-component-modeling.md)).
+Cut/copy/paste, scoped search (Ctrl+Shift+F), a documentation view (Alt+7) and one problems
+view for storage, structural and semantic findings complete the editor.
+
 Window size, split positions and recent models are per-user preferences stored outside
 models (`%APPDATA%\Architect`, `~/Library/Application Support/Architect` or
 `~/.config/architect`; override with `-Darchitect.config.dir=<dir>`).
@@ -67,6 +81,7 @@ java -jar architect.jar validate my-model             # storage + structural dia
 java -jar architect.jar check my-model                # layout, schema and canonical bytes
 java -jar architect.jar canonicalize my-model         # rewrite non-canonical files (journaled)
 java -jar architect.jar recover my-model              # finish or undo an interrupted save
+java -jar architect.jar export my-model --diagram "Overview" --output overview.svg
 ```
 
 Exit codes: `0` success, `1` diagnostics or operation failure, `2` usage error. These

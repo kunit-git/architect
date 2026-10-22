@@ -1,0 +1,8 @@
+{
+  "id": "954bd20a-c520-4384-b766-a4eb176a6a6d",
+  "ownerId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
+  "kind": "ComponentDiagram",
+  "name": "Shop components",
+  "documentation": "Who provides and requires which interface.",
+  "extensions": {}
+}

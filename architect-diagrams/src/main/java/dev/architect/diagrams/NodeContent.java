@@ -8,13 +8,15 @@ import java.util.*;
  *
  * @param italicName the name is italic (an abstract classifier)
  * @param compartments member compartments below the name, each a list of lines (possibly empty)
+ * @param interfaces a port's provided and required interfaces, drawn as balls and sockets
  */
 public record NodeContent(
     Shape shape,
     List<String> keywords,
     String name,
     boolean italicName,
-    List<List<Line>> compartments) {
+    List<List<Line>> compartments,
+    List<PortInterface> interfaces) {
   public enum Shape {
     /** A rectangle with a name compartment and optional member compartments. */
     CLASSIFIER,
@@ -33,10 +35,28 @@ public record NodeContent(
     }
   }
 
+  /** An interface a port provides (a ball) or requires (a socket). */
+  public record PortInterface(String name, boolean provided) {
+    public PortInterface {
+      Objects.requireNonNull(name);
+    }
+  }
+
   public NodeContent {
     Objects.requireNonNull(shape);
     keywords = List.copyOf(keywords);
     Objects.requireNonNull(name);
     compartments = compartments.stream().map(List::copyOf).toList();
+    interfaces = List.copyOf(interfaces);
+  }
+
+  /** Content without port interfaces. */
+  public NodeContent(
+      Shape shape,
+      List<String> keywords,
+      String name,
+      boolean italicName,
+      List<List<Line>> compartments) {
+    this(shape, keywords, name, italicName, compartments, List.of());
   }
 }

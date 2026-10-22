@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""JDK-only runtime smoke in a separate, read-only artifact directory."""
+"""JDK-only runtime smoke in a separate, read-only artifact directory.
+
+The JAR runs with an empty home directory, no Maven cache, no CLASSPATH and every HTTP(S) request
+sent to an unreachable proxy, so a hidden download or development-tool dependency fails the run.
+Besides --help/--version it creates, validates and checks a model in a path with spaces and
+Unicode, and validates, checks and exports the shipped sample project.
+"""
 import hashlib
 import os
 from pathlib import Path
@@ -24,12 +30,38 @@ with tempfile.TemporaryDirectory(prefix='architect-smoke-') as directory:
     readonly.chmod(0o555)
     env = os.environ.copy()
     env.pop('CLASSPATH', None)
+    env.pop('JAVA_TOOL_OPTIONS', None)
+    home = work / 'empty home'
+    home.mkdir()
+    env['HOME'] = str(home)
+    env['USERPROFILE'] = str(home)
     env['MAVEN_USER_HOME'] = str(work / 'empty-maven-cache')
+    offline = ['-Djava.awt.headless=true', f'-Duser.home={home}',
+               '-Dhttp.proxyHost=127.0.0.1', '-Dhttp.proxyPort=9',
+               '-Dhttps.proxyHost=127.0.0.1', '-Dhttps.proxyPort=9']
+
+    def architect(*args):
+        result = subprocess.run(['java', *offline, '-jar', str(copy), *args], cwd=work,
+                                env=env, text=True, capture_output=True, timeout=60)
+        assert result.returncode == 0, (args, result.stdout, result.stderr)
+        return result.stdout.strip()
+
     try:
         for option in ('--help', '--version'):
-            result = subprocess.run(['java', '-Djava.awt.headless=true', '-jar', str(copy), option], cwd=work,
-                                    env=env, text=True, capture_output=True, timeout=20, check=True)
-            print(result.stdout.strip())
+            print(architect(option))
+        model = work / ('pilot model' if os.name == 'nt' else 'pilot model ✓')
+        architect('init', str(model), '--name', 'Pilot')
+        architect('validate', str(model))
+        architect('check', str(model))
+        sample = Path(__file__).resolve().parent.parent / 'samples' / 'shop'
+        if sample.is_dir():
+            shop = work / 'shop sample'
+            shutil.copytree(sample, shop)
+            architect('validate', str(shop))
+            architect('check', str(shop))
+            svg = work / 'structure.svg'
+            architect('export', str(shop), '--diagram', 'Shop internal structure', '--output', str(svg))
+            assert '«delegate»' in svg.read_text(encoding='utf-8')
         assert list(readonly.iterdir()) == [copy]
         assert copy.read_bytes() == jar.read_bytes()
     finally:

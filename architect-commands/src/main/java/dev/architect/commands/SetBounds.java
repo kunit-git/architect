@@ -1,11 +1,13 @@
 package dev.architect.commands;
 
+import dev.architect.diagrams.*;
 import dev.architect.model.*;
 import java.util.*;
 
 /**
  * Sets a node view's position and size (a resize gesture). Connected edges keep their bend points;
- * their end points are derived from the node bounds.
+ * their end points are derived from the node bounds. Ports attached to the view keep their side and
+ * their relative position along it (ADR 0006).
  */
 public record SetBounds(UUID nodeId, Bounds bounds) implements Command {
   public SetBounds {
@@ -15,7 +17,13 @@ public record SetBounds(UUID nodeId, Bounds bounds) implements Command {
 
   @Override
   public void execute(EditContext ctx) {
-    ctx.put(ViewSupport.requireNode(ctx, nodeId).withBounds(bounds));
+    var node = ViewSupport.requireNode(ctx, nodeId);
+    var ports = ViewSupport.attachedPorts(ctx, node);
+    ctx.put(node.withBounds(bounds));
+    for (var port : ports) {
+      var moved = Ports.reattach(Rect.of(node.bounds()), Rect.of(bounds), Rect.of(port.bounds()));
+      ctx.put(port.withBounds(moved.toBounds()));
+    }
   }
 
   @Override

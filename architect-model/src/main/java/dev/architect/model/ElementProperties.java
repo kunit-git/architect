@@ -121,6 +121,10 @@ public final class ElementProperties {
     }
     association.add(doc);
     PROPERTIES.put(ASSOCIATION, List.copyOf(association));
+    PROPERTIES.put(USAGE, List.of(p("supplierId", Type.REFERENCE), doc));
+    PROPERTIES.put(
+        CONNECTOR,
+        List.of(optionalName, p("sourceId", Type.REFERENCE), p("targetId", Type.REFERENCE), doc));
   }
 
   private static Property p(String name, Type type) {

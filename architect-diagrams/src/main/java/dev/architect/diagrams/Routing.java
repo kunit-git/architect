@@ -76,6 +76,14 @@ public final class Routing {
         new Pt(node.maxX() + size, node.y() + inset));
   }
 
+  /**
+   * Where an edge's middle label goes: above the middle of its route, higher when a symbol (an
+   * assembly's ball-and-socket) is drawn there.
+   */
+  public static Pt labelPoint(List<Pt> path, EdgeNotation notation) {
+    return midpoint(path).plus(0, notation.middle() == EdgeNotation.Middle.NONE ? -6 : -16);
+  }
+
   /** The point at the middle of a polyline's length, for the relationship label. */
   public static Pt midpoint(List<Pt> path) {
     double total = 0;

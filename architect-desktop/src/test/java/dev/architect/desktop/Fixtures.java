@@ -14,4 +14,12 @@ final class Fixtures {
     }
     return dir;
   }
+
+  /** Writes the sample component model "Shop" (the shipped sample project) to {@code dir}. */
+  static Path shop(Path dir) throws Exception {
+    try (var store = ModelStore.create(dir, dev.architect.testkit.ShopModel.MODEL, "Shop")) {
+      store.save(dev.architect.testkit.ShopModel.snapshot());
+    }
+    return dir;
+  }
 }

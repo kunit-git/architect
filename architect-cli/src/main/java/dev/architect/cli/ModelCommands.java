@@ -1,5 +1,6 @@
 package dev.architect.cli;
 
+import dev.architect.diagrams.*;
 import dev.architect.model.*;
 import dev.architect.storage.*;
 import dev.architect.validation.ModelValidator;
@@ -71,6 +72,46 @@ final class ModelCommands {
       err.println(e.getMessage());
       return FAILED;
     }
+  }
+
+  /**
+   * Writes a diagram, found by ID or exact name, as SVG. The model is read without a lock and never
+   * changed; a model with reading errors is not exported.
+   */
+  static int export(Path dir, String diagram, Path output, PrintStream out, PrintStream err) {
+    var load = ModelReader.load(dir);
+    var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
+    if (load.snapshot() == null || !errors.isEmpty()) {
+      errors.forEach(err::println);
+      err.println("Cannot export: the model has storage errors; run 'validate' for details.");
+      return FAILED;
+    }
+    var snapshot = load.snapshot();
+    var matches = new ArrayList<Diagram>();
+    for (var d : snapshot.diagrams().values())
+      if (d.id().toString().equals(diagram) || d.name().equals(diagram)) matches.add(d);
+    matches.sort(Comparator.comparing(Diagram::id));
+    if (matches.size() != 1) {
+      err.println(
+          matches.isEmpty()
+              ? "No diagram has the ID or name '" + diagram + "'. Diagrams:"
+              : "Several diagrams are named '" + diagram + "'; use an ID:");
+      var listed = matches.isEmpty() ? new ArrayList<>(snapshot.diagrams().values()) : matches;
+      listed.sort(Comparator.comparing(Diagram::name).thenComparing(Diagram::id));
+      for (var d : listed) err.println("  " + d.id() + "  " + d.name());
+      return FAILED;
+    }
+    var scene = DiagramScene.of(snapshot, matches.getFirst().id());
+    try {
+      var parent = output.toAbsolutePath().getParent();
+      if (parent != null) Files.createDirectories(parent);
+      Files.writeString(output, SvgExport.write(scene), java.nio.charset.StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      err.println("Cannot write " + output + ": " + e.getMessage());
+      return FAILED;
+    }
+    out.println("Exported diagram '" + matches.getFirst().name() + "' to " + output);
+    return OK;
   }
 
   private static int report(
