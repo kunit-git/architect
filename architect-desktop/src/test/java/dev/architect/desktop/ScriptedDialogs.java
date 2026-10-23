@@ -37,6 +37,11 @@ final class ScriptedDialogs implements Dialogs {
   }
 
   @Override
+  public Path chooseOpenFile(String title, String extension) {
+    return (Path) next("open file: " + title + " [" + extension + "]");
+  }
+
+  @Override
   public String askText(String title, String prompt, String initial) {
     var answer = next("text: " + title + " [" + initial + "]");
     return answer == null ? null : answer.toString();

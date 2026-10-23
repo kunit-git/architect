@@ -9,8 +9,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Named, typed access to the editable properties of the immutable element records. Property names
  * equal the persisted field names; association ends are addressed as {@code ends[0].name} and so
- * on. Identity ({@code id}, {@code kind}), ownership ({@code ownerId}), order keys and extensions
- * are not properties: they change only through dedicated operations.
+ * on. A stereotype application's tagged values are addressed as {@code values[<tagId>]}, one
+ * optional text property per tag definition (null removes the value). Identity ({@code id}, {@code
+ * kind}), ownership ({@code ownerId}), order keys and extensions are not properties: they change
+ * only through dedicated operations.
  *
  * <p>{@link #with} validates the value's Java type and the format's value rules (names, text) so
  * that an accepted edit always encodes; it does not check references, which need the model.
@@ -36,10 +38,18 @@ public final class ElementProperties {
     DIRECTION(ParameterDirection.class, false),
     /** {@link Aggregation}. */
     AGGREGATION(Aggregation.class, false),
+    /** {@link PseudostateKind}. */
+    PSEUDOSTATE_KIND(PseudostateKind.class, false),
+    /** {@link MessageSort}. */
+    MESSAGE_SORT(MessageSort.class, false),
+    /** {@link InteractionOperator}. */
+    INTERACTION_OPERATOR(InteractionOperator.class, false),
     /** UUID of another element. */
     REFERENCE(UUID.class, false),
     /** UUID of another element, or null (for example an untyped attribute). */
-    REFERENCE_OR_NULL(UUID.class, true);
+    REFERENCE_OR_NULL(UUID.class, true),
+    /** Set of {@link ElementKind}: a stereotype's metaclasses, each stereotypable. */
+    METACLASSES(Set.class, false);
 
     private final Class<?> javaType;
     private final boolean nullable;
@@ -125,6 +135,99 @@ public final class ElementProperties {
     PROPERTIES.put(
         CONNECTOR,
         List.of(optionalName, p("sourceId", Type.REFERENCE), p("targetId", Type.REFERENCE), doc));
+    PROPERTIES.put(ACTOR, List.of(name, visibility, isAbstract, doc));
+    PROPERTIES.put(USE_CASE, List.of(name, visibility, isAbstract, doc));
+    PROPERTIES.put(EXTENSION_POINT, List.of(name, doc));
+    PROPERTIES.put(INCLUDE, List.of(p("additionId", Type.REFERENCE), doc));
+    PROPERTIES.put(
+        EXTEND,
+        List.of(
+            p("extendedCaseId", Type.REFERENCE),
+            p("extensionPointId", Type.REFERENCE_OR_NULL),
+            p("condition", Type.TEXT),
+            doc));
+    PROPERTIES.put(PROFILE, List.of(name, visibility, doc));
+    PROPERTIES.put(STEREOTYPE, List.of(name, p("metaclasses", Type.METACLASSES), doc));
+    PROPERTIES.put(STEREOTYPE_APPLICATION, List.of(p("stereotypeId", Type.REFERENCE), doc));
+    PROPERTIES.put(
+        PACKAGE_IMPORT, List.of(p("importedPackageId", Type.REFERENCE), visibility, doc));
+    PROPERTIES.put(PACKAGE_MERGE, List.of(p("mergedPackageId", Type.REFERENCE), doc));
+    PROPERTIES.put(NODE, List.of(name, visibility, isAbstract, doc));
+    PROPERTIES.put(DEVICE, List.of(name, visibility, isAbstract, doc));
+    PROPERTIES.put(EXECUTION_ENVIRONMENT, List.of(name, visibility, isAbstract, doc));
+    PROPERTIES.put(ARTIFACT, List.of(name, visibility, p("fileName", Type.OPTIONAL_NAME), doc));
+    PROPERTIES.put(DEPLOYMENT, List.of(p("deployedArtifactId", Type.REFERENCE), doc));
+    PROPERTIES.put(MANIFESTATION, List.of(p("utilizedElementId", Type.REFERENCE), doc));
+    PROPERTIES.put(
+        COMMUNICATION_PATH,
+        List.of(optionalName, p("sourceId", Type.REFERENCE), p("targetId", Type.REFERENCE), doc));
+    var partitionId = p("partitionId", Type.REFERENCE_OR_NULL);
+    PROPERTIES.put(ACTIVITY, List.of(name, visibility, doc));
+    PROPERTIES.put(ACTIVITY_PARTITION, List.of(name, doc));
+    PROPERTIES.put(OPAQUE_ACTION, List.of(name, partitionId, doc));
+    PROPERTIES.put(
+        CALL_BEHAVIOR_ACTION,
+        List.of(name, p("behaviorId", Type.REFERENCE_OR_NULL), partitionId, doc));
+    for (var kind : UmlRules.CONTROL_NODES)
+      PROPERTIES.put(kind, List.of(optionalName, partitionId, doc));
+    for (var kind : UmlRules.OBJECT_NODES)
+      PROPERTIES.put(kind, List.of(name, typeId, partitionId, doc));
+    for (var kind : List.of(CONTROL_FLOW, OBJECT_FLOW))
+      PROPERTIES.put(
+          kind,
+          List.of(
+              optionalName,
+              p("sourceId", Type.REFERENCE),
+              p("targetId", Type.REFERENCE),
+              p("guard", Type.TEXT),
+              doc));
+    PROPERTIES.put(STATE_MACHINE, List.of(name, visibility, doc));
+    PROPERTIES.put(REGION, List.of(optionalName, doc));
+    PROPERTIES.put(
+        STATE,
+        List.of(
+            name, p("entry", Type.TEXT), p("doActivity", Type.TEXT), p("exit", Type.TEXT), doc));
+    PROPERTIES.put(FINAL_STATE, List.of(optionalName, doc));
+    PROPERTIES.put(
+        PSEUDOSTATE, List.of(optionalName, p("pseudostateKind", Type.PSEUDOSTATE_KIND), doc));
+    PROPERTIES.put(
+        TRANSITION,
+        List.of(
+            optionalName,
+            p("sourceId", Type.REFERENCE),
+            p("targetId", Type.REFERENCE),
+            p("trigger", Type.TEXT),
+            p("guard", Type.TEXT),
+            p("effect", Type.TEXT),
+            doc));
+    PROPERTIES.put(INTERACTION, List.of(name, visibility, doc));
+    PROPERTIES.put(LIFELINE, List.of(optionalName, typeId, doc));
+    PROPERTIES.put(
+        MESSAGE,
+        List.of(
+            optionalName,
+            p("messageSort", Type.MESSAGE_SORT),
+            p("sourceId", Type.REFERENCE),
+            p("targetId", Type.REFERENCE),
+            doc));
+    PROPERTIES.put(
+        COMBINED_FRAGMENT, List.of(p("interactionOperator", Type.INTERACTION_OPERATOR), doc));
+    PROPERTIES.put(INTERACTION_OPERAND, List.of(p("guard", Type.TEXT), doc));
+  }
+
+  private static final java.util.regex.Pattern TAG_VALUE =
+      java.util.regex.Pattern.compile(
+          "values\\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})]");
+
+  /** The property of a stereotype application's value for tag definition {@code tagId}. */
+  public static String tagValueProperty(UUID tagId) {
+    return "values[" + tagId + "]";
+  }
+
+  /** The tag definition a {@code values[<tagId>]} property names, if it is one. */
+  public static Optional<UUID> tagDefinition(String property) {
+    var m = TAG_VALUE.matcher(property);
+    return m.matches() ? Optional.of(UUID.fromString(m.group(1))) : Optional.empty();
   }
 
   private static Property p(String name, Type type) {
@@ -133,12 +236,17 @@ public final class ElementProperties {
 
   private ElementProperties() {}
 
-  /** Editable properties of a kind, in schema order. */
+  /**
+   * Editable properties of a kind, in schema order. A stereotype application's {@code
+   * values[<tagId>]} properties are not listed; {@link #find} accepts them.
+   */
   public static List<Property> of(ElementKind kind) {
     return PROPERTIES.get(kind);
   }
 
   public static Optional<Property> find(ElementKind kind, String name) {
+    if (kind == STEREOTYPE_APPLICATION && tagDefinition(name).isPresent())
+      return Optional.of(p(name, Type.TEXT_OR_NULL));
     return PROPERTIES.get(kind).stream().filter(p -> p.name().equals(name)).findFirst();
   }
 
@@ -153,6 +261,8 @@ public final class ElementProperties {
   /** The current value of a property. */
   public static Object get(Element e, String property) {
     require(e.kind(), property);
+    var tag = tagDefinition(property);
+    if (tag.isPresent()) return ((StereotypeApplication) e).values().get(tag.get());
     if (property.startsWith("ends[")) {
       var end = ((Association) e).ends().get(endIndex(property));
       return component(end, property.substring(property.indexOf('.') + 1));
@@ -164,6 +274,13 @@ public final class ElementProperties {
   public static Element with(Element e, String property, Object value) {
     var descriptor = require(e.kind(), property);
     check(descriptor, value);
+    var tag = tagDefinition(property);
+    if (tag.isPresent()) {
+      var values = new HashMap<>(((StereotypeApplication) e).values());
+      if (value == null) values.remove(tag.get());
+      else values.put(tag.get(), (String) value);
+      return copy(e, "values", values);
+    }
     if (property.startsWith("ends[")) {
       var a = (Association) e;
       int index = endIndex(property);
@@ -182,7 +299,9 @@ public final class ElementProperties {
         throw new IllegalArgumentException("Property '" + property.name() + "' requires a value");
       return;
     }
-    if (!type.javaType().isInstance(value))
+    if (!type.javaType().isInstance(value)
+        || (type == Type.METACLASSES
+            && !((Set<?>) value).stream().allMatch(ElementKind.class::isInstance)))
       throw new IllegalArgumentException(
           "Property '"
               + property.name()
@@ -195,6 +314,11 @@ public final class ElementProperties {
         case NAME -> UmlRules.checkName((String) value);
         case OPTIONAL_NAME -> UmlRules.checkOptionalName((String) value);
         case TEXT, TEXT_OR_NULL -> UmlRules.checkText((String) value);
+        case METACLASSES -> {
+          @SuppressWarnings("unchecked")
+          var kinds = (Set<ElementKind>) value;
+          UmlRules.checkMetaclasses(kinds);
+        }
         default -> {}
       }
     } catch (IllegalArgumentException ex) {
@@ -222,6 +346,19 @@ public final class ElementProperties {
 
   public static Element withExtensions(Element e, Extensions extensions) {
     return copy(e, "extensions", Objects.requireNonNull(extensions));
+  }
+
+  /**
+   * A copy whose reference {@code field} (as listed by {@link Element#references()}) names {@code
+   * targetId} instead: a tagged value moves to the new tag definition's key; any other field is
+   * set. Used to remap copies; it does not check validity.
+   */
+  public static Element withReference(Element e, String field, UUID targetId) {
+    var tag = tagDefinition(field);
+    if (tag.isEmpty()) return with(e, field, targetId);
+    var values = new HashMap<>(((StereotypeApplication) e).values());
+    values.put(targetId, values.remove(tag.get()));
+    return copy(e, "values", values);
   }
 
   /** A copy whose association ends have the given IDs (in end order). */

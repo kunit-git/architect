@@ -17,7 +17,50 @@ public enum ElementKind {
   DEPENDENCY("Dependency"),
   ASSOCIATION("Association"),
   USAGE("Usage"),
-  CONNECTOR("Connector");
+  CONNECTOR("Connector"),
+  ACTOR("Actor"),
+  USE_CASE("UseCase"),
+  EXTENSION_POINT("ExtensionPoint"),
+  INCLUDE("Include"),
+  EXTEND("Extend"),
+  PROFILE("Profile"),
+  STEREOTYPE("Stereotype"),
+  STEREOTYPE_APPLICATION("StereotypeApplication"),
+  PACKAGE_IMPORT("PackageImport"),
+  PACKAGE_MERGE("PackageMerge"),
+  NODE("Node"),
+  DEVICE("Device"),
+  EXECUTION_ENVIRONMENT("ExecutionEnvironment"),
+  ARTIFACT("Artifact"),
+  DEPLOYMENT("Deployment"),
+  MANIFESTATION("Manifestation"),
+  COMMUNICATION_PATH("CommunicationPath"),
+  ACTIVITY("Activity"),
+  ACTIVITY_PARTITION("ActivityPartition"),
+  OPAQUE_ACTION("OpaqueAction"),
+  CALL_BEHAVIOR_ACTION("CallBehaviorAction"),
+  INITIAL_NODE("InitialNode"),
+  ACTIVITY_FINAL_NODE("ActivityFinalNode"),
+  FLOW_FINAL_NODE("FlowFinalNode"),
+  DECISION_NODE("DecisionNode"),
+  MERGE_NODE("MergeNode"),
+  FORK_NODE("ForkNode"),
+  JOIN_NODE("JoinNode"),
+  CENTRAL_BUFFER_NODE("CentralBufferNode"),
+  DATA_STORE_NODE("DataStoreNode"),
+  CONTROL_FLOW("ControlFlow"),
+  OBJECT_FLOW("ObjectFlow"),
+  STATE_MACHINE("StateMachine"),
+  REGION("Region"),
+  STATE("State"),
+  FINAL_STATE("FinalState"),
+  PSEUDOSTATE("Pseudostate"),
+  TRANSITION("Transition"),
+  INTERACTION("Interaction"),
+  LIFELINE("Lifeline"),
+  MESSAGE("Message"),
+  COMBINED_FRAGMENT("CombinedFragment"),
+  INTERACTION_OPERAND("InteractionOperand");
 
   private final String jsonName;
 
@@ -40,6 +83,17 @@ public enum ElementKind {
         || this == DEPENDENCY
         || this == ASSOCIATION
         || this == USAGE
-        || this == CONNECTOR;
+        || this == CONNECTOR
+        || this == INCLUDE
+        || this == EXTEND
+        || this == PACKAGE_IMPORT
+        || this == PACKAGE_MERGE
+        || this == DEPLOYMENT
+        || this == MANIFESTATION
+        || this == COMMUNICATION_PATH
+        || this == CONTROL_FLOW
+        || this == OBJECT_FLOW
+        || this == TRANSITION
+        || this == MESSAGE;
   }
 }

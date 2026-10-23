@@ -6,12 +6,15 @@ command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, r
 read-write), Phase 3 (desktop shell, containment tree, property editors and agent access
 controls), Phase 4 (diagram framework and class diagram editor), Phase 5 (component
 modeling and the first usable release) and Phase 6 (semantic review, three-way merge and Git
-integration) are implemented. The roadmap is in
-[ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
+integration) are implemented; Phase 7 (broader UML and interchange) is under way, with use case
+modeling, profiles (stereotypes with tagged values), package, deployment, activity, state
+machine and sequence diagrams and XMI 2.5.1 import and export as its slices.
+The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
 [docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md),
 [docs/phase-2.md](docs/phase-2.md), [docs/phase-2a.md](docs/phase-2a.md),
 [docs/phase-3.md](docs/phase-3.md), [docs/phase-4.md](docs/phase-4.md),
-[docs/phase-5.md](docs/phase-5.md) and [docs/phase-6.md](docs/phase-6.md).
+[docs/phase-5.md](docs/phase-5.md), [docs/phase-6.md](docs/phase-6.md) and
+[docs/phase-7.md](docs/phase-7.md).
 
 **Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
 modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the
@@ -72,8 +75,22 @@ Component diagrams add ports on component boundaries (they slide along the edge 
 the component), provided and required interfaces (interface realizations and usages, derived
 for ports from their type and drawn as balls and sockets), and assembly and delegation
 connectors inside a component, with explicit validity rules ([ADR 0006](docs/adr/0006-component-modeling.md)).
+Use case diagrams draw actors as stick figures and use cases as ellipses (with their extension
+points) inside the component or class that is their subject, with «include» and «extend»
+relationships ([ADR 0008](docs/adr/0008-broader-uml-and-interchange.md)). Profiles define
+stereotypes with tagged values; applied stereotypes are shown as «keywords» and `{tag=value}`
+compartments, and stored beside the element so that stereotyping never rewrites it. Package
+diagrams show nested packages and their «import», «access» and «merge» relationships; deployment
+diagrams show nodes, devices and execution environments as boxes, artifacts deployed to them and
+the communication paths between them; activity diagrams show actions, decisions, forks and object
+nodes connected by guarded flows in swimlanes; state machine diagrams show states with their entry,
+do and exit behaviors, composite states, pseudostates and `trigger [guard] / effect` transitions;
+sequence diagrams show lifelines exchanging calls, replies, create and delete messages, with
+activation bars and alt, opt and loop fragments laid out from the order of the messages.
 Cut/copy/paste, scoped search (Ctrl+Shift+F), a documentation view (Alt+7) and one problems
-view for storage, structural and semantic findings complete the editor.
+view for storage, structural and semantic findings complete the editor. Models exchange with other
+UML tools as OMG XMI 2.5.1: imports are reviewed with a report of everything not imported as is,
+re-imports update the same elements, and exports are deterministic.
 
 Window size, split positions and recent models are per-user preferences stored outside
 models (`%APPDATA%\Architect`, `~/Library/Application Support/Architect` or

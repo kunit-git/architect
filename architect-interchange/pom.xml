@@ -15,5 +15,18 @@
       <groupId>dev.architect</groupId>
       <artifactId>architect-storage</artifactId>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-commands</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

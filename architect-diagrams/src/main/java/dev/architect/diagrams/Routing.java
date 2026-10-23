@@ -18,7 +18,9 @@ import java.util.*;
  *       the smaller view ID to the other, so the order does not depend on edge direction.
  *   <li>A straight edge from a node to itself is drawn as a loop over the node's top-right corner,
  *       the k-th loop {@value #LOOP_SPACING} units further out than the previous one.
- *   <li>Overlapping nodes or a bend point inside a node clip to the node center rather than
+ *   <li>For nested nodes, the line runs from the enclosing node's boundary to the inner node's
+ *       boundary. Concentric nodes use the right side. Manual bends remain unchanged.
+ *   <li>Other overlapping nodes or a bend point inside a node clip to the node center rather than
  *       failing.
  * </ul>
  */
@@ -38,14 +40,24 @@ public final class Routing {
    */
   public static List<Pt> route(
       Rect source, Rect target, List<Pt> bends, boolean selfLoop, double offset, int loopIndex) {
+    boolean sourceContains = !source.equals(target) && source.contains(target);
+    boolean targetContains = !source.equals(target) && target.contains(source);
     if (bends.isEmpty() && selfLoop) bends = loop(source, loopIndex);
     if (!bends.isEmpty()) {
       var path = new ArrayList<Pt>(bends.size() + 2);
-      path.add(source.boundaryToward(bends.getFirst()));
+      path.add(
+          sourceContains
+              ? boundaryAlong(source, source.center(), bends.getFirst())
+              : source.boundaryToward(bends.getFirst()));
       path.addAll(bends);
-      path.add(target.boundaryToward(bends.getLast()));
+      path.add(
+          targetContains
+              ? boundaryAlong(target, target.center(), bends.getLast())
+              : target.boundaryToward(bends.getLast()));
       return path;
     }
+    if (sourceContains) return nested(source, target, offset);
+    if (targetContains) return nested(target, source, -offset).reversed();
     var from = source.center();
     var to = target.center();
     if (offset != 0) {
@@ -59,6 +71,112 @@ public final class Routing {
     }
     if (source.intersects(target)) return List.of(from, to);
     return List.of(source.boundaryFrom(from, to), target.boundaryFrom(to, from));
+  }
+
+  /** Extends the center line to the outer boundary, then clips the inner end toward it. */
+  private static List<Pt> nested(Rect outer, Rect inner, double offset) {
+    var from = outer.center();
+    var to = inner.center();
+    double dx = to.x() - from.x(), dy = to.y() - from.y();
+    double length = Math.hypot(dx, dy);
+    if (length == 0) {
+      dx = 1;
+      length = 1;
+    }
+    double nx = -dy / length * offset, ny = dx / length * offset;
+    from = clampInside(outer, from.plus(nx, ny));
+    to = clampInside(inner, to.plus(nx, ny));
+    var outside = boundaryAlong(outer, from, to);
+    return List.of(outside, inner.boundaryFrom(to, outside));
+  }
+
+  /** The ray from an interior point through another point, extended to the rectangle's edge. */
+  private static Pt boundaryAlong(Rect bounds, Pt inside, Pt toward) {
+    double dx = toward.x() - inside.x(), dy = toward.y() - inside.y();
+    if (dx == 0 && dy == 0) dx = 1;
+    double t = Double.POSITIVE_INFINITY;
+    if (dx > 0) t = Math.min(t, (bounds.maxX() - inside.x()) / dx);
+    if (dx < 0) t = Math.min(t, (bounds.x() - inside.x()) / dx);
+    if (dy > 0) t = Math.min(t, (bounds.maxY() - inside.y()) / dy);
+    if (dy < 0) t = Math.min(t, (bounds.y() - inside.y()) / dy);
+    return clampInside(bounds, inside.plus(t * dx, t * dy));
+  }
+
+  /** Clips to the actual terminate strokes; a fanned ray missing both aims at their crossing. */
+  public static Pt ontoCross(Rect bounds, Pt from, Pt end) {
+    double dx = end.x() - from.x(), dy = end.y() - from.y();
+    double length2 = dx * dx + dy * dy;
+    if (length2 == 0) return bounds.center();
+    double best = Double.POSITIVE_INFINITY;
+    for (var stroke : Symbols.cross(bounds)) {
+      var a = stroke.points().getFirst();
+      var b = stroke.points().getLast();
+      double ex = b.x() - a.x(), ey = b.y() - a.y();
+      double ax = a.x() - from.x(), ay = a.y() - from.y();
+      double denominator = dx * ey - dy * ex;
+      if (Math.abs(denominator) < 1e-9) {
+        if (Math.abs(ax * dy - ay * dx) >= 1e-9) continue;
+        // Collinear: the ray first touches the nearer end, or already lies on the stroke.
+        double ta = (ax * dx + ay * dy) / length2;
+        double tb = ((b.x() - from.x()) * dx + (b.y() - from.y()) * dy) / length2;
+        if (Math.max(ta, tb) >= 0) best = Math.min(best, Math.max(0, Math.min(ta, tb)));
+      } else {
+        double t = (ax * ey - ay * ex) / denominator;
+        double u = (ax * dy - ay * dx) / denominator;
+        if (t >= 0 && u >= 0 && u <= 1) best = Math.min(best, t);
+      }
+    }
+    return Double.isFinite(best) ? from.plus(best * dx, best * dy) : bounds.center();
+  }
+
+  /**
+   * Moves an end point derived for a node's bounding rectangle onto the ellipse inscribed in it (a
+   * use case): the point where the line from {@code from} (the adjacent route point) through {@code
+   * end} enters the ellipse. Returns {@code end} when {@code from} lies inside the ellipse or the
+   * line misses it.
+   */
+  public static Pt ontoEllipse(Rect r, Pt from, Pt end) {
+    double a = r.width() / 2, b = r.height() / 2;
+    if (a <= 0 || b <= 0) return end;
+    double cx = r.x() + a, cy = r.y() + b;
+    double px = (from.x() - cx) / a, py = (from.y() - cy) / b;
+    double dx = (end.x() - from.x()) / a, dy = (end.y() - from.y()) / b;
+    double qa = dx * dx + dy * dy, qb = 2 * (px * dx + py * dy), qc = px * px + py * py - 1;
+    if (qc <= 0 || qa == 0) return end;
+    double disc = qb * qb - 4 * qa * qc;
+    if (disc < 0) return end;
+    double t = (-qb - Math.sqrt(disc)) / (2 * qa);
+    if (t < 0) return end;
+    return new Pt(from.x() + t * (end.x() - from.x()), from.y() + t * (end.y() - from.y()));
+  }
+
+  /**
+   * Moves an end point onto a convex polygon inside the node's bounds (a decision diamond, a fork
+   * bar): where the line from {@code from} through {@code end} first meets the polygon. Returns
+   * {@code end} when {@code from} lies inside the polygon or the line misses it.
+   */
+  public static Pt ontoPolygon(List<Pt> polygon, Pt from, Pt end) {
+    double dx = end.x() - from.x(), dy = end.y() - from.y();
+    double best = Double.POSITIVE_INFINITY;
+    double sign = 0;
+    boolean inside = true;
+    int n = polygon.size();
+    for (int i = 0; i < n; i++) {
+      var a = polygon.get(i);
+      var b = polygon.get((i + 1) % n);
+      double ex = b.x() - a.x(), ey = b.y() - a.y();
+      // A point is inside a convex polygon when it is on the same side of every edge.
+      double side = Math.signum(ex * (from.y() - a.y()) - ey * (from.x() - a.x()));
+      if (side != 0 && sign == 0) sign = side;
+      else if (side != 0 && side != sign) inside = false;
+      double denominator = dx * ey - dy * ex;
+      if (denominator == 0) continue;
+      double t = ((a.x() - from.x()) * ey - (a.y() - from.y()) * ex) / denominator;
+      double u = ((a.x() - from.x()) * dy - (a.y() - from.y()) * dx) / denominator;
+      if (t >= 0 && u >= 0 && u <= 1) best = Math.min(best, t);
+    }
+    if (inside || !Double.isFinite(best)) return end;
+    return new Pt(from.x() + best * dx, from.y() + best * dy);
   }
 
   private static Pt clampInside(Rect r, Pt p) {
@@ -145,8 +263,9 @@ public final class Routing {
     double ux = dx / length, uy = dy / length;
     double px = -uy, py = ux;
     return switch (decoration) {
-      case OPEN_ARROW, HOLLOW_TRIANGLE -> {
-        double back = 12, half = decoration == EdgeNotation.Decoration.OPEN_ARROW ? 5 : 7;
+      case OPEN_ARROW, HOLLOW_TRIANGLE, FILLED_ARROW -> {
+        double back = decoration == EdgeNotation.Decoration.FILLED_ARROW ? 10 : 12;
+        double half = decoration == EdgeNotation.Decoration.HOLLOW_TRIANGLE ? 7 : 5;
         yield List.of(
             new Pt(tip.x() - ux * back + px * half, tip.y() - uy * back + py * half),
             tip,

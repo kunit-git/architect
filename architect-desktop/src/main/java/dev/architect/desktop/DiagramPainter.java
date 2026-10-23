@@ -109,23 +109,30 @@ final class DiagramPainter {
     var fill = color(Colors.fill(node));
     var line = color(Colors.line(node.style()));
     var text = color(Colors.text(node.style()));
-    boolean missing = node.content().shape() == NodeContent.Shape.MISSING;
-    var stroke = missing ? dashed() : new BasicStroke(1f);
+    var shape = node.content().shape();
+    var stroke = shape.isDashed() ? dashed() : new BasicStroke(1f);
     if (layout.isPackage()) box(g, layout.tab(), fill, line, stroke);
-    box(g, layout.body(), fill, line, stroke);
+    if (shape == NodeContent.Shape.USE_CASE) ellipse(g, layout.body(), fill, line);
+    else if (shape.isRounded())
+      roundBox(g, layout.body(), NodeLayout.cornerRadius(layout.body(), shape), fill, line);
+    else if (shape.hasOutline()) box(g, layout.body(), fill, line, stroke);
     var b = node.bounds();
     g.setColor(line);
     g.setStroke(new BasicStroke(1f));
-    for (var y : layout.separators()) g.draw(new Line2D.Double(b.x(), y, b.maxX(), y));
+    for (var y : layout.separators()) {
+      var span = NodeLayout.separatorSpan(b, shape, y);
+      g.draw(new Line2D.Double(span[0], y, span[1], y));
+    }
     var clip = g.getClip();
-    boolean port = node.content().shape() == NodeContent.Shape.PORT;
+    // Port and actor names are written outside their shapes.
+    boolean port = shape.labelledOutside();
     if (!port) g.clip(new Rectangle2D.Double(b.x(), b.y(), b.width(), b.height()));
     g.setColor(text);
     for (var t : layout.texts()) text(g, t, fonts);
     g.setClip(clip);
   }
 
-  /** Draws derived symbols: polylines and outlined circles and boxes in the line color, texts. */
+  /** Draws derived symbols: polylines and outlined circles, boxes and polygons; texts. */
   private static void glyphs(
       Graphics2D g, List<Glyph> glyphs, Color fill, Color line, Color text, Fonts fonts) {
     g.setStroke(new BasicStroke(1f));
@@ -134,6 +141,12 @@ final class DiagramPainter {
         case Glyph.Polyline p -> {
           g.setColor(line);
           g.draw(polyline(p.points(), false));
+        }
+        case Glyph.Dashed d -> {
+          g.setColor(line);
+          g.setStroke(dashed());
+          g.draw(polyline(d.points(), false));
+          g.setStroke(new BasicStroke(1f));
         }
         case Glyph.Circle c -> {
           var circle =
@@ -148,6 +161,28 @@ final class DiagramPainter {
           g.draw(circle);
         }
         case Glyph.Box b -> box(g, b.bounds(), fill, line, new BasicStroke(1f));
+        case Glyph.Disc d -> {
+          g.setColor(line);
+          g.fill(
+              new Ellipse2D.Double(
+                  d.center().x() - d.radius(),
+                  d.center().y() - d.radius(),
+                  2 * d.radius(),
+                  2 * d.radius()));
+        }
+        case Glyph.Bar b -> {
+          g.setColor(line);
+          g.fill(
+              new Rectangle2D.Double(
+                  b.bounds().x(), b.bounds().y(), b.bounds().width(), b.bounds().height()));
+        }
+        case Glyph.Polygon p -> {
+          var polygon = polyline(p.points(), true);
+          g.setColor(fill);
+          g.fill(polygon);
+          g.setColor(line);
+          g.draw(polygon);
+        }
         case Glyph.Text t -> {
           g.setColor(text);
           text(
@@ -157,6 +192,25 @@ final class DiagramPainter {
               fonts);
         }
       }
+  }
+
+  private static void roundBox(Graphics2D g, Rect r, double radius, Color fill, Color line) {
+    var shape =
+        new RoundRectangle2D.Double(r.x(), r.y(), r.width(), r.height(), 2 * radius, 2 * radius);
+    g.setColor(fill);
+    g.fill(shape);
+    g.setColor(line);
+    g.setStroke(new BasicStroke(1f));
+    g.draw(shape);
+  }
+
+  private static void ellipse(Graphics2D g, Rect r, Color fill, Color line) {
+    var shape = new Ellipse2D.Double(r.x(), r.y(), r.width(), r.height());
+    g.setColor(fill);
+    g.fill(shape);
+    g.setColor(line);
+    g.setStroke(new BasicStroke(1f));
+    g.draw(shape);
   }
 
   private static void box(Graphics2D g, Rect r, Color fill, Color line, Stroke stroke) {
@@ -228,7 +282,10 @@ final class DiagramPainter {
       return;
     }
     var shape = polyline(outline, true);
-    g.setColor(decoration == Decoration.FILLED_DIAMOND ? line : Color.WHITE);
+    g.setColor(
+        decoration == Decoration.FILLED_DIAMOND || decoration == Decoration.FILLED_ARROW
+            ? line
+            : Color.WHITE);
     g.fill(shape);
     g.setColor(line);
     g.draw(shape);

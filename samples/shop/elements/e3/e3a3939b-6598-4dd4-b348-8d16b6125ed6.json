@@ -1,0 +1,11 @@
+{
+  "id": "e3a3939b-6598-4dd4-b348-8d16b6125ed6",
+  "ownerId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
+  "kind": "StereotypeApplication",
+  "stereotypeId": "13fc9454-e544-46aa-bb2e-70395accb895",
+  "values": {
+    "f80df788-fe7f-48d9-b3f6-edfbc7cbb975": "orders"
+  },
+  "documentation": "",
+  "extensions": {}
+}

@@ -9,7 +9,8 @@ import java.util.*;
  * Sets one property of an element ({@link ElementProperties} names and types) or of a diagram
  * ({@code name}, {@code documentation}). Setting a relationship's end reference (for example {@code
  * generalId} or {@code ends[1].typeId}) is a relationship change: edge views that no longer show
- * the relationship's ends are removed in the same transaction.
+ * the relationship's ends are removed in the same transaction. A tagged value ({@code
+ * values[<tagId>]}) must name an existing tag definition; null removes it.
  */
 public record SetProperty(UUID id, String property, Object value) implements Command {
   public SetProperty {
@@ -39,7 +40,9 @@ public record SetProperty(UUID id, String property, Object value) implements Com
     } catch (IllegalArgumentException e) {
       throw reject(INVALID_VALUE, e.getMessage(), id);
     }
-    if (descriptor.type().isReference()) CommandSupport.checkReference(ctx, updated, property);
+    if (descriptor.type().isReference()
+        || (value != null && ElementProperties.tagDefinition(property).isPresent()))
+      CommandSupport.checkReference(ctx, updated, property);
     ctx.put(updated);
     if (descriptor.type().isReference() && element.kind().isRelationship()) ctx.endsChanged(id);
   }

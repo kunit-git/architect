@@ -55,6 +55,22 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public Path chooseOpenFile(String title, String extension) {
+    var chooser = new JFileChooser(lastDirectory == null ? null : lastDirectory.toFile());
+    chooser.setDialogTitle(title);
+    chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+    chooser.setFileFilter(
+        new javax.swing.filechooser.FileNameExtensionFilter(
+            extension.substring(1).toUpperCase(Locale.ROOT) + " files", extension.substring(1)));
+    if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION) return null;
+    var file = chooser.getSelectedFile();
+    if (file == null) return null;
+    var path = file.toPath().toAbsolutePath();
+    lastDirectory = path.getParent();
+    return path;
+  }
+
+  @Override
   public String askText(String title, String prompt, String initial) {
     var value =
         JOptionPane.showInputDialog(

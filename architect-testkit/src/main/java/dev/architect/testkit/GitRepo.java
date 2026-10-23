@@ -35,6 +35,9 @@ public final class GitRepo {
     repo.require("config", "commit.gpgsign", "false");
     repo.require("config", "core.autocrlf", "false");
     repo.require("config", "merge.conflictstyle", "merge");
+    // A detached automatic gc can still be writing objects/pack when the test deletes the repo.
+    repo.require("config", "gc.auto", "0");
+    repo.require("config", "maintenance.auto", "false");
     return repo;
   }
 

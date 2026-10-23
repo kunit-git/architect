@@ -2,6 +2,7 @@ package dev.architect.desktop;
 
 import dev.architect.commands.ModelState;
 import dev.architect.diagrams.*;
+import dev.architect.model.ElementKind;
 import java.awt.*;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.*;
@@ -74,7 +75,8 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
 
   private record Marquee(Pt start, Pt current, Set<UUID> base) implements Gesture {}
 
-  private record Connect(UUID source, Pt current) implements Gesture {}
+  /** Drawing a relationship; {@code start} places a message among the others (ADR 0008 §11). */
+  private record Connect(UUID source, Pt start, Pt current) implements Gesture {}
 
   private record Place(Pt at) implements Gesture {}
 
@@ -349,7 +351,11 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
       if (gesture instanceof Connect c) {
         var source = scene.node(c.source());
         if (source.isPresent()) {
-          var from = source.get().bounds().center();
+          // A message is drawn at the height where it starts.
+          var from =
+              scene.sequence().isPresent()
+                  ? new Pt(source.get().bounds().center().x(), c.start().y())
+                  : source.get().bounds().center();
           g.setColor(DiagramPainter.SELECTION);
           g.draw(new Line2D.Double(from.x(), from.y(), c.current().x(), c.current().y()));
         }
@@ -426,8 +432,7 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
       return;
     }
     if (tool.createsEdge()) {
-      var hit = scene.hit(p, tolerance()).filter(id -> scene.node(id).isPresent());
-      gesture = hit.<Gesture>map(id -> new Connect(id, p)).orElse(null);
+      gesture = connectionEnd(p).<Gesture>map(id -> new Connect(id, p, p)).orElse(null);
       return;
     }
     var handle = handleAt(p);
@@ -460,7 +465,8 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
       fireSelection();
       repaint();
     }
-    var views = List.copyOf(selection);
+    // Derived shapes (sequence diagram fragments and frames) stay where the layout puts them.
+    var views = selection.stream().filter(scene::movable).toList();
     // The shape under the pointer snaps to the grid; the others keep their relative positions.
     var lead =
         scene
@@ -498,7 +504,7 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
         preview = scene.withBends(b.edge(), bends);
       }
       case Marquee m -> gesture = new Marquee(m.start(), p, m.base());
-      case Connect c -> gesture = new Connect(c.source(), p);
+      case Connect c -> gesture = new Connect(c.source(), c.start(), p);
       case Place place -> {}
       case null -> {}
     }
@@ -538,14 +544,32 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
         }
       }
       case Connect c -> {
-        var target = scene.hit(p, tolerance()).filter(id -> scene.node(id).isPresent());
-        var created = target.map(t -> actions.connect(diagramId, tool, c.source(), t)).orElse(null);
+        var target = connectionEnd(p);
+        var created =
+            target
+                .map(t -> actions.connect(diagramId, tool, c.source(), t, c.start()))
+                .orElse(null);
         finishCreation(created);
       }
-      case Place place -> finishCreation(actions.createElement(diagramId, tool.kind, place.at()));
+      case Place place ->
+          finishCreation(
+              actions.createElement(diagramId, tool.kind, tool.nodeProperties(), place.at()));
       case null -> {}
     }
     repaint();
+  }
+
+  /**
+   * The node view a relationship being drawn starts or ends at: the topmost node at {@code p}; for
+   * a message, the topmost lifeline there, even under a combined fragment's frame.
+   */
+  private Optional<UUID> connectionEnd(Pt p) {
+    if (tool.kind == ElementKind.MESSAGE)
+      return scene.nodes().reversed().stream()
+          .filter(n -> n.kind() == ElementKind.LIFELINE && n.bounds().contains(p))
+          .map(DiagramScene.NodeShape::id)
+          .findFirst();
+    return scene.hit(p, tolerance()).filter(id -> scene.node(id).isPresent());
   }
 
   private void finishCreation(UUID created) {
@@ -573,6 +597,12 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
     var hit = scene.hit(p, tolerance());
     if (hit.isEmpty()) return;
     var edge = scene.edge(hit.get());
+    if (edge.isPresent() && !scene.reshapable(edge.get().id())) {
+      // A message's route follows its row: show its properties instead.
+      var elementId = edge.get().elementId();
+      listeners.forEach(l -> l.activated(this, elementId));
+      return;
+    }
     if (edge.isPresent()) {
       var bends = new ArrayList<>(edge.get().bends());
       // Generated loops have route corners but no stored bends. Keep those corners when
@@ -592,6 +622,7 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
   private Gesture handleAt(Pt p) {
     if (selection.size() != 1) return null;
     var id = selection.iterator().next();
+    if (!scene.reshapable(id)) return null;
     double reach = DiagramPainter.HANDLE / zoom;
     var node = scene.node(id);
     if (node.isPresent()) {

@@ -175,16 +175,19 @@ final class CommandSupport {
       else if (ctx.node(id).isPresent() || ctx.edge(id).isPresent()) views.add(id);
       else throw reject(NOT_FOUND, "Nothing to delete has ID " + id, id);
     }
-    // Owned descendants and incident relationships, to a fixed point.
+    // Owned descendants, incident relationships (those with the element as an end) and
+    // applications of deleted stereotypes, to a fixed point.
     while (!queue.isEmpty()) {
       var id = queue.poll();
       if (!elements.add(id)) continue;
       for (var child : ctx.children(id)) queue.add(child.id());
-      for (var usage : ctx.incoming(id))
-        if (ctx.element(usage.sourceId()).orElseThrow().kind().isRelationship())
-          queue.add(usage.sourceId());
+      for (var usage : ctx.incoming(id)) {
+        var source = ctx.element(usage.sourceId()).orElseThrow();
+        if (UmlRules.deletedWith(source, id)) queue.add(usage.sourceId());
+      }
     }
-    // References from surviving elements are optional (types); they are cleared.
+    // References from surviving elements are optional (types, an extend's extension point, tagged
+    // values of deleted tag definitions); they are cleared.
     var cleared = new TreeSet<ModelIndex.Usage>();
     for (var id : elements)
       for (var usage : ctx.incoming(id))

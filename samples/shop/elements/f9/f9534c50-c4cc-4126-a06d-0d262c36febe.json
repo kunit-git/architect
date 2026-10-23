@@ -1,0 +1,10 @@
+{
+  "id": "f9534c50-c4cc-4126-a06d-0d262c36febe",
+  "ownerId": "cf32fdc3-7880-469c-ad8a-2eaab48696e4",
+  "kind": "Node",
+  "name": "Database server",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

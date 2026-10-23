@@ -1,0 +1,12 @@
+{
+  "id": "205bc53c-d7aa-4d84-8ade-7a38a4e2fee5",
+  "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+  "order": "Q",
+  "kind": "Message",
+  "name": "authorize(total)",
+  "messageSort": "synchCall",
+  "sourceId": "ad09fcef-f8e2-4549-b542-478ec351c1fa",
+  "targetId": "2f8a5a3b-8882-4e0c-89ba-619c2818d016",
+  "documentation": "",
+  "extensions": {}
+}

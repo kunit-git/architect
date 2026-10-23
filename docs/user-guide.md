@@ -46,13 +46,16 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 | `canonicalize <dir>` | Rewrite non-canonical files (journaled) |
 | `recover <dir>` | Finish or undo an interrupted save |
 | `export <dir> --diagram <id or name> --output <file.svg>` | Write a diagram as SVG |
+| `export-xmi <dir> --output <file.xmi>` | Write the model as OMG XMI 2.5.1 (§5h) |
+| `import-xmi <dir> <file.xmi> [--into <package>] [--dry-run] [--json]` | Import XMI and save; `--dry-run` only reports (§5h) |
 | `mcp --model <dir> [--mode read-only\|read-write]` | Serve the model to an AI agent ([agent guide](agent-guide.md)) |
 
 ## 2. The sample project
 
 `samples/shop` is a complete component model: interfaces, components that provide and require
-them, a `Shop` component whose parts are wired by assembly and delegation connectors, and three
-diagrams. Copy it somewhere and open it with **File › Open model…** (or
+them, a `Shop` component whose parts are wired by assembly and delegation connectors, the shop's
+use cases with the `Shop` component as their subject, the *Place order* activity, the *Order
+lifecycle* state machine, and eight diagrams. Copy it somewhere and open it with **File › Open model…** (or
 `java -jar architect.jar open shop`). It is a good place to try every feature below.
 
 ## 3. The window
@@ -126,6 +129,236 @@ Ports stay on their component's boundary: dragging a port slides it along the ed
 component moves its ports, and resizing keeps each port on its side. Balls (provided) and
 sockets (required) are drawn outside the port; an assembly whose ends fit shows a
 ball-and-socket in the middle.
+
+## 5a. Use case modeling
+
+Create a **Use case diagram** from **New diagram** on a package (or the model). Its palette has
+*Actor*, *Use case*, *Component* (as the subject), *Package*, and the *Association*, *Include*,
+*Extend*, *Generalization* and *Dependency* tools.
+
+| To model | Do |
+| --- | --- |
+| The system boundary (subject) | Show a component or class on the diagram; use cases drawn inside its shape belong to it (their **subject**). In the tree, move a use case under a component or class to change its subject |
+| Who uses it | *Actor* (actors live in packages), then *Association* from the actor to the use case |
+| Shared steps | *Include* from the including use case to the included one |
+| Optional behavior | *Extend* from the extending use case to the extended one; then pick the **Extension point** and type a **Condition** in the property form |
+| Extension points | **New › Extension point…** on a use case in the tree; they are listed in the use case's ellipse |
+
+Only the extended use case's own extension points can be chosen; retargeting an extend to
+another use case clears its extension point. Deleting an extension point keeps the extends that
+named it (their extension point becomes empty). The problems view reports include cycles and
+self-extension as errors (`INCLUDE_CYCLE`, `SELF_EXTEND`) and actors associated with anything but
+use cases, classes and components as warnings (`INVALID_ACTOR_ASSOCIATION`); none of them blocks
+editing. Design and limitations: [ADR 0008](adr/0008-broader-uml-and-interchange.md).
+
+## 5b. Profiles and stereotypes
+
+A **profile** is a package of **stereotypes**; a stereotype extends element kinds (its
+**metaclasses**) and has **tag definitions**, the extra properties it adds.
+
+| To | Do |
+| --- | --- |
+| Create a profile | **New › Profile…** on a package or the model |
+| Define a stereotype | **New › Stereotype…** on the profile; in the property form type its **Metaclasses**, for example `Class, Component` |
+| Add a tag | **New › Attribute…** on the stereotype; give it a primitive **Type** (`Boolean`, `Integer`, `Real` and `UnlimitedNatural` values are checked; other types take any text) |
+| Stereotype an element | **Apply stereotype…** in the element's context menu (only stereotypes that extend its kind and are not applied yet are offered) |
+| Set tagged values | Select the application (`«Entity»` under the element in the tree); tick **Tag ‹name›** and type the value; untick to remove it |
+
+Tagged values preserve line breaks. Press **Ctrl+Enter** or leave the field to commit, and
+**Escape** to restore the current value. Tag fields follow changes to the application's
+stereotype and its tag definitions; drafts in surviving fields are retained.
+
+Diagrams show «Entity» above the element's name and set values as `{table=orders}` in a last
+compartment; relationship labels get the keyword too. Applying and tagging never change the
+stereotyped element's own file, so they merge cleanly with other edits. Deleting a stereotype
+deletes its applications (the delete preview lists them); deleting a tag removes its values. The
+problems view reports a stereotype applied to the wrong kind (`STEREOTYPE_NOT_APPLICABLE`),
+applied twice (`DUPLICATE_STEREOTYPE_APPLICATION`) or a mistyped value (`INVALID_TAG_VALUE`);
+none of them blocks editing. The sample's *Persistence* profile applies «Entity» to `Order`.
+Design and limitations: [ADR 0008 §5](adr/0008-broader-uml-and-interchange.md).
+
+## 5c. Package diagrams
+
+A **package diagram** (**New › Package diagram…** on a package or the model) shows how packages
+depend on each other.
+
+| To | Do |
+| --- | --- |
+| Nest an element | Draw a package, class, interface or component inside a package's shape: it is created in that package |
+| Import a package | **Package import** from the importing package to the imported one, drawn «import»: its public names become visible to the importer and to whoever imports the importer |
+| Access a package | **Package access**, drawn «access»: a private import, visible to the importer only; switch between the two with **Visibility** (public or private) |
+| Merge a package | **Package merge** from the receiving package to the merged one, drawn «merge» |
+
+In the tree, **New relationship › Package import / Package merge** on a package or the model does
+the same. An import or merge is owned by its source package, so it moves and is deleted with it,
+and deleting the target deletes it too. The problems view warns about an import of the package
+itself, of an enclosing package or of the same package twice (`REDUNDANT_PACKAGE_IMPORT`) and
+reports merge cycles (`PACKAGE_MERGE_CYCLE`) and merges between a package and one it contains or is
+contained in (`INVALID_PACKAGE_MERGE`); none of them blocks editing. The sample's *Shop packages*
+diagram shows Components importing Interfaces and accessing Domain. Merges are recorded and drawn;
+their result is not computed. Design and limitations:
+[ADR 0008 §7](adr/0008-broader-uml-and-interchange.md).
+
+## 5d. Deployment diagrams
+
+A **deployment diagram** (**New › Deployment diagram…** on a package or the model) shows where
+the system runs.
+
+| To | Do |
+| --- | --- |
+| Add hardware or a runtime | **Node**, **Device** («device») or **Execution environment** («executionEnvironment»), drawn as boxes; one drawn inside another node is nested in it |
+| Add a deployable file | **Artifact**, with an optional **File name** in the properties; artifacts belong to the diagram's package |
+| Deploy an artifact | Draw the artifact inside a node, or use **Deployment** from the artifact to the node, drawn «deploy» |
+| Say what an artifact implements | **Manifestation** from the artifact to a component, class, interface, primitive type or package, drawn «manifest» |
+| Connect nodes | **Communication path** between two nodes, devices or execution environments, optionally named (for example *JDBC*) |
+
+In the tree, **New relationship › Deployment / Manifestation** on an artifact and **Communication
+path** on a node do the same. A deployment is owned by its target node, so it moves and is
+deleted with it; deleting the artifact deletes its deployments too. The problems view warns about
+an artifact deployed to the same node, or manifesting the same element, more than once
+(`REDUNDANT_DEPLOYMENT`, `REDUNDANT_MANIFESTATION`). The sample's *Shop deployment* diagram deploys
+`shop.jar`, which manifests the Shop component, to a JVM on the app server, which talks JDBC to
+the database server. Deployment is at the type level: there are no instance specifications or
+deployment specifications. Design and limitations:
+[ADR 0008 §8](adr/0008-broader-uml-and-interchange.md).
+
+## 5e. Activity diagrams
+
+An **activity** describes a behavior as a flow of actions. Create one with **New › Activity…** on
+a package, class, component or use case (whose behavior it then is), and an **activity diagram**
+with **New diagram › Activity diagram…** on the activity: everything drawn on that diagram
+belongs to the activity. On an activity diagram owned by a package, draw an **Activity** shape
+first and draw its content inside it.
+
+| To | Do |
+| --- | --- |
+| Show who does what | **Partition** (a swimlane); a partition drawn inside a partition is its subpartition |
+| Add a step | **Action**, or **Call behavior action** to invoke another activity (choose it as **Behavior** in the properties; drawn with a rake) |
+| Start and end | **Initial node** (filled circle), **Activity final node** (bullseye) or **Flow final node** (circle with a cross, ends one flow only) |
+| Branch and join again | **Decision node** and **Merge node** (diamonds); put conditions on the outgoing flows' **Guard**, drawn `[guard]` |
+| Run in parallel | **Fork node** and **Join node** (bars) |
+| Show data | **Object node** or **Data store**, typed in the properties, connected by **Object flows** |
+| Connect | **Control flow** or **Object flow** between two nodes of the activity |
+
+A node drawn inside a partition's shape is in that partition; change it later with **Partition**
+in the properties, which offers the activity's partitions only. Control nodes are created without
+a name. In the tree, **New relationship › Control flow / Object flow** on a node offers the
+activity's other nodes. A flow between two activities, or a node in another activity's partition,
+is refused (`ACTIVITY_EDGE_OUT_OF_SCOPE`, `PARTITION_OUT_OF_SCOPE`); the problems view reports an
+initial node with incoming or a final node with outgoing flows, a second flow into a decision or
+fork or out of a merge or join, a control flow to an object node, an object flow with no object
+node at either end and a call behavior action that calls nothing. The sample's *Place order flow*
+diagram shows the *Place order* use case's activity in a Customer and a Shop lane. There are no
+pins, parameter nodes or regions. Design and limitations:
+[ADR 0008 §9](adr/0008-broader-uml-and-interchange.md).
+
+## 5f. State machine diagrams
+
+A **state machine** describes the states something goes through and the events that move it
+between them. Create one with **New › State machine…** on a package, class, component or use case
+(whose behavior it then is), and a **state machine diagram** with **New diagram › State machine
+diagram…** on the state machine: everything drawn on that diagram belongs to it. On a state
+machine diagram owned by a package, draw a **State machine** shape first and draw its states
+inside it.
+
+| To | Do |
+| --- | --- |
+| Add a state | **State**; its **Entry**, **Do activity** and **Exit** behaviors are listed in the shape as `entry / …`, `do / …` and `exit / …` |
+| Nest states | Draw a **State** (or any vertex) inside a state: the state gets a region and becomes composite |
+| Run in parallel | **Region** inside a state or state machine (a dashed area); each region has its own states |
+| Start and end | **Initial pseudostate** (filled circle), **Final state** (bullseye) or **Terminate** (a cross) |
+| Branch | **Choice** (diamond) or **Junction** (small dot), with a **Guard** on each outgoing transition |
+| Split and synchronize | **Fork** and **Join** (bars) between regions |
+| Resume where it left off | **Shallow history** (H) or **Deep history** (H*) |
+| Connect | **Transition** between two vertices; set its **Trigger**, **Guard** and **Effect**, drawn `trigger [guard] / effect` |
+
+A vertex drawn inside a region's shape belongs to that region; inside a state or state machine
+shape it belongs to its first region, which is created in the same step if there is none.
+Regions, final states and pseudostates are created without a name; each pseudostate tool sets the
+pseudostate's kind, which can be changed in the properties. A transition belongs to the innermost
+region containing both of its vertices, so it may enter or leave a composite state. In the tree,
+**New › …** on a region offers states and one item per pseudostate kind, and **New relationship ›
+Transition** on a vertex offers the state machine's vertices. A transition between two state
+machines is refused (`TRANSITION_OUT_OF_SCOPE`); the problems view reports a second initial
+pseudostate in a region, an initial pseudostate with incoming, several or guarded outgoing
+transitions, a final state with outgoing transitions, a second transition into a fork or out of a
+join or history pseudostate, a trigger on a transition leaving a pseudostate, a trigger or guard
+on a transition entering a join, and a state machine without a region. The sample's *Order
+lifecycle* diagram shows the life of an `Order`, with a composite *Shipping* state. There are no
+entry or exit points, submachine states or internal
+transitions. Design and limitations: [ADR 0008 §10](adr/0008-broader-uml-and-interchange.md).
+
+## 5g. Sequence diagrams
+
+An **interaction** describes the messages its participants exchange, in order. Create one with
+**New › Interaction…** on a package, class, component or use case (whose behavior it then is), and
+a **sequence diagram** with **New diagram › Sequence diagram…** on the interaction: everything
+drawn on that diagram belongs to it. On a sequence diagram owned by a package, draw an
+**Interaction** frame first and draw its lifelines inside it.
+
+| To | Do |
+| --- | --- |
+| Add a participant | **Lifeline**; give it a name, or leave the name empty for an anonymous one, and set its **Type** (a class, interface, component, actor, node or artifact): it shows `name : Type` or `:Type` |
+| Call and wait | **Synchronous message** (filled arrowhead) from one lifeline to another; the receiver shows an activation bar until it replies |
+| Answer | **Reply message** (dashed) back to the caller; it closes the activation |
+| Send and go on | **Asynchronous message** (open arrowhead); change its **Sort** to an asynchronous signal in the properties |
+| Create or delete a participant | **Create message** to a lifeline (its head moves down to the message) or **Delete message** (a cross marks deletion; a conditional deletion lets surviving paths continue) |
+| Show alternatives, options or loops | **Alt**, **Opt**, **Loop**, **Par** or **Break fragment** where it belongs; add operands in the tree (**New › Interaction operand**) and set each operand's **Guard** |
+
+Only the left-to-right position and the width of lifeline heads are yours to arrange. Everything
+vertical follows from the order of the messages: a message is drawn where you press, after the
+messages above it, and inside the innermost fragment operand at that height; a fragment tool works
+the same way and creates the fragment's first operand with it. To change the order, use **Move
+up** and **Move down** in the tree (they move messages and fragments alike) or **Move to…** to put
+a message into an operand; the diagram follows, and no shape needs to be moved. Fragments and the
+interaction's frame are sized to their messages and cannot be dragged or resized; a fragment
+spans the lifelines its messages connect. Hiding a fragment frame keeps its messages and their
+operand placement: drawing among them still inserts into the corresponding operand. In the tree,
+**New relationship › Message** on a
+lifeline offers the interaction's lifelines, the lifeline itself included. A message to a
+lifeline of another interaction is refused (`MESSAGE_OUT_OF_SCOPE`); the problems view reports a
+fragment without operands, a second operand of an opt, loop, break, neg or assert fragment, a
+message to or from a lifeline before the message that creates it or after the one that deletes it
+on every path, a second create message, and a reply that answers no possible unanswered synchronous
+call. Alternatives are checked independently; parallel operands are not assumed to execute in their
+display order. Two people
+inserting messages at the same place on different branches keep both, with a duplicate order key
+warning until one of them is moved up or down (or an agent rebalances the order). The sample's *Checkout* diagram shows the
+order service creating an order and confirming or deleting it in an alt fragment. There are no
+interaction uses (`ref`), lost or found messages, gates, state invariants or time constraints.
+Design and limitations: [ADR 0008 §11](adr/0008-broader-uml-and-interchange.md).
+
+## 5h. XMI import and export
+
+Architect reads and writes **OMG XMI 2.5.1** of UML 2.5.1 for everything in its UML subset.
+Diagrams are not part of the exchange, and no specific tool's dialect is promised: files from
+other tools are read as far as they follow the standard, and everything else is reported.
+
+**Export.** **File › Export model as XMI…** (or `architect export-xmi <dir> --output
+shop.xmi`) writes the whole model; the file is derived output, like an SVG export, and the same
+model always gives the same file. The desktop displays the full export report, including
+omitted values and renamed identities.
+
+**Import.** Select the package to import into (or nothing, for the model root) and choose **File
+› Import XMI…**. Nothing changes yet: Architect shows how many elements it would create and update,
+and a table of everything it would not import as it is, with a code, the XMI ID and what happens
+instead — for example `UNSUPPORTED_METACLASS` for a signal, `MULTIPLE_SUBJECTS` for a use case
+with two subjects, `RELOCATED` for a class nested in a class (it goes to the package), or
+`DIAGRAM_NOT_IMPORTED`. **Import** applies it as one step you can undo; **Cancel** leaves the model
+as it was. The content of the file's root model goes into the chosen package; a profile defined in
+the file comes with it, and its stereotype applications are applied.
+
+**Importing again.** Imported elements remember their source file URI and XMI ID. Importing a
+newer version at the same path updates them in place; importing the same file again changes
+nothing. Unrelated files may reuse IDs without overwriting each other. Moving or renaming a
+third-party file makes it a new source. Architect exports preserve original source identities,
+so re-importing an Architect export from another path still finds the originals. An import never deletes: elements you added, or that the file no longer contains, stay.
+On the command line, `architect import-xmi <dir> <file.xmi> --dry-run` prints the same report
+without changing anything (add `--json` for a machine-readable plan, `--into <package>` for a
+target other than the model root). Import a shared file on one branch only: importing it on two
+branches gives two copies after the merge, which later imports and exports report
+(`AMBIGUOUS_EXTERNAL_ID`, `DUPLICATE_EXTERNAL_ID`). Design and limitations:
+[ADR 0008 §6](adr/0008-broader-uml-and-interchange.md).
 
 ## 6. Working with Git
 

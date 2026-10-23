@@ -4,8 +4,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Where an ordered member (attribute, operation, parameter) goes among its siblings of the same
- * kind. Unordered elements accept only {@link #END}, which is also the default.
+ * Where an ordered member (attribute, operation, parameter, message, combined fragment, interaction
+ * operand) goes among its siblings of the same kind; messages and combined fragments are siblings
+ * of each other. Unordered elements accept only {@link #END}, which is also the default.
  */
 public record Placement(Anchor anchor, UUID siblingId) {
   public enum Anchor {

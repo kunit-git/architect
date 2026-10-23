@@ -22,6 +22,14 @@ public final class Architect {
                                          write a diagram as SVG (derived output, the same
                                          bytes as the desktop export); lists the diagrams when
                                          the diagram is not found
+        export-xmi <dir> --output <file.xmi>
+                                         write the model as OMG XMI 2.5.1 (derived output,
+                                         deterministic; diagrams are not written)
+        import-xmi <dir> <file.xmi> [--into <package>] [--dry-run] [--json]
+                                         import XMI into the model root or a package (ID or
+                                         unique name) as one transaction, then save; re-imports
+                                         update the same elements; prints what was not imported
+                                         as is; --dry-run only reports and changes nothing
         diff <old-dir> <new-dir> [--json]
                                          semantic differences between two model directories,
                                          by element ID: additions, deletions, changed fields
@@ -62,7 +70,7 @@ public final class Architect {
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
-      out.println("Architect 0.1.0-SNAPSHOT (Phase 6; native format 1; MCP 2025-11-25; Java 25+)");
+      out.println("Architect 0.1.0-SNAPSHOT (Phase 7; native format 1; MCP 2025-11-25; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
@@ -71,6 +79,8 @@ public final class Architect {
     }
     if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
     if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
+    if (args.length > 0 && args[0].equals("export-xmi")) return exportXmi(args, out, err);
+    if (args.length > 0 && args[0].equals("import-xmi")) return importXmi(args, out, err);
     if (args.length > 0 && args[0].equals("merge-driver"))
       return GitCommands.mergeDriver(args, err);
     if (args.length > 0)
@@ -166,6 +176,44 @@ public final class Architect {
     }
     if (diagram == null || output == null) return exportUsage(err);
     return ModelCommands.export(Path.of(args[1]), diagram, Path.of(output), out, err);
+  }
+
+  /** {@code export-xmi <dir> --output <file>}. */
+  private static int exportXmi(String[] args, PrintStream out, PrintStream err) {
+    if (args.length != 4 || !args[2].equals("--output")) return gitUsage(args[0], err);
+    return InterchangeCommands.exportXmi(Path.of(args[1]), Path.of(args[3]), out, err);
+  }
+
+  /**
+   * {@code import-xmi <dir> <file> [--into <package>] [--dry-run] [--json]}, options in any order.
+   */
+  private static int importXmi(String[] args, PrintStream out, PrintStream err) {
+    var positional = new ArrayList<String>();
+    String into = null;
+    boolean dryRun = false, json = false;
+    for (int i = 1; i < args.length; i++) {
+      switch (args[i]) {
+        case "--into" -> {
+          if (into != null || i + 1 >= args.length) return gitUsage(args[0], err);
+          into = args[++i];
+        }
+        case "--dry-run" -> {
+          if (dryRun) return gitUsage(args[0], err);
+          dryRun = true;
+        }
+        case "--json" -> {
+          if (json) return gitUsage(args[0], err);
+          json = true;
+        }
+        default -> {
+          if (args[i].startsWith("--")) return gitUsage(args[0], err);
+          positional.add(args[i]);
+        }
+      }
+    }
+    if (positional.size() != 2) return gitUsage(args[0], err);
+    return InterchangeCommands.importXmi(
+        Path.of(positional.get(0)), Path.of(positional.get(1)), into, dryRun, json, out, err);
   }
 
   /** The review, merge and repository commands; see {@link #HELP} for their syntax. */

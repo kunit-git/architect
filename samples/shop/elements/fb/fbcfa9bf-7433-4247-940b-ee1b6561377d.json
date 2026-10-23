@@ -1,0 +1,10 @@
+{
+  "id": "fbcfa9bf-7433-4247-940b-ee1b6561377d",
+  "ownerId": "c4e088f5-ce88-4441-9908-29fa50202308",
+  "kind": "ExecutionEnvironment",
+  "name": "JVM",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "Java 25.",
+  "extensions": {}
+}

@@ -1,0 +1,9 @@
+{
+  "id": "01d72315-1e56-4a24-9045-453c3f6e85d3",
+  "ownerId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
+  "kind": "PackageImport",
+  "importedPackageId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "visibility": "private",
+  "documentation": "",
+  "extensions": {}
+}

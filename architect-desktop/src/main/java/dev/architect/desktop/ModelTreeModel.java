@@ -134,12 +134,15 @@ public final class ModelTreeModel implements TreeModel {
           var result = new ArrayList<TreeRef>();
           for (var d : state.diagrams(id)) result.add(TreeRef.diagramRef(d.id()));
           var elements = new ArrayList<>(state.children(id));
-          // Stable: ordered members grouped by kind (attributes, operations, parameters), each
-          // group in its persisted order; other children keep tree order (by label).
+          // Stable: ordered members grouped by kind (attributes, operations, parameters, operands;
+          // messages and combined fragments together), each group in its persisted order; other
+          // children keep tree order (by label).
           elements.sort(
               Comparator.comparingInt(
                   (Element e) ->
-                      e instanceof Element.Ordered ? e.kind().ordinal() : Integer.MAX_VALUE));
+                      e instanceof Element.Ordered
+                          ? UmlRules.orderGroup(e.kind()).iterator().next().ordinal()
+                          : Integer.MAX_VALUE));
           for (var e : elements) result.add(TreeRef.element(e.id()));
           return List.copyOf(result);
         });

@@ -2,7 +2,13 @@ package dev.architect.model;
 
 public enum DiagramKind {
   CLASS_DIAGRAM("ClassDiagram"),
-  COMPONENT_DIAGRAM("ComponentDiagram");
+  COMPONENT_DIAGRAM("ComponentDiagram"),
+  USE_CASE_DIAGRAM("UseCaseDiagram"),
+  PACKAGE_DIAGRAM("PackageDiagram"),
+  DEPLOYMENT_DIAGRAM("DeploymentDiagram"),
+  ACTIVITY_DIAGRAM("ActivityDiagram"),
+  STATE_MACHINE_DIAGRAM("StateMachineDiagram"),
+  SEQUENCE_DIAGRAM("SequenceDiagram");
 
   private final String jsonName;
 

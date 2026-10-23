@@ -1,0 +1,9 @@
+{
+  "id": "ab72b99f-a02e-4f01-9169-9339f8a6ee48",
+  "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
+  "kind": "OpaqueAction",
+  "name": "Check out",
+  "partitionId": "db944655-62fa-4138-a6ea-498a33d88486",
+  "documentation": "",
+  "extensions": {}
+}

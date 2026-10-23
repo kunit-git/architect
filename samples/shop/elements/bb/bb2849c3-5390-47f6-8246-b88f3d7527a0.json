@@ -1,0 +1,9 @@
+{
+  "id": "bb2849c3-5390-47f6-8246-b88f3d7527a0",
+  "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+  "kind": "Lifeline",
+  "name": "order",
+  "typeId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
+  "documentation": "",
+  "extensions": {}
+}

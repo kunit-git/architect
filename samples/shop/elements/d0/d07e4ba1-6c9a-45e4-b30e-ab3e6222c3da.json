@@ -1,0 +1,10 @@
+{
+  "id": "d07e4ba1-6c9a-45e4-b30e-ab3e6222c3da",
+  "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
+  "kind": "CallBehaviorAction",
+  "name": "Pay",
+  "behaviorId": "4d0c7dc8-ddad-4e86-975f-7f838b678e1f",
+  "partitionId": "9bf6be78-0048-4e84-a8e4-859ccfbf99a3",
+  "documentation": "",
+  "extensions": {}
+}

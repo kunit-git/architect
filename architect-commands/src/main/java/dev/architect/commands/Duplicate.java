@@ -13,7 +13,9 @@ import java.util.*;
  *       diagrams' views. Every copied record and association end gets a new ID.
  *   <li>References to elements inside the copy set are remapped to the copies; references to
  *       elements outside it are kept. A copied class therefore keeps its generalizations to the
- *       same general classes, and a copied package's internal associations connect the copies.
+ *       same general classes, and a copied package's internal associations connect the copies. A
+ *       copied stereotype application keeps its stereotype unless that was copied too, and its
+ *       tagged values follow copied tag definitions.
  *   <li>Relationships owned outside the copy set are not copied, even when they connect a copied
  *       element (for example a package-owned association to a copied class).
  *   <li>Copied views show the copied element when it was copied, otherwise the same element. A
@@ -29,6 +31,9 @@ import java.util.*;
  *     on a diagram)
  */
 public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implements Command {
+  /** The extension holding an imported element's external identity (architect-interchange). */
+  static final String INTERCHANGE_KEY = "architect:interchange";
+
   public Duplicate {
     Objects.requireNonNull(sourceId);
   }
@@ -87,9 +92,15 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
               : ElementProperties.withOwner(copy, ids.get(e.ownerId()));
       for (var ref : e.references())
         if (ids.containsKey(ref.targetId()))
-          copy = ElementProperties.with(copy, ref.field(), ids.get(ref.targetId()));
+          copy = ElementProperties.withReference(copy, ref.field(), ids.get(ref.targetId()));
       if (copy instanceof Association a)
         copy = ElementProperties.withEndIds(a, ctx.newId(), ctx.newId());
+      // A copy is a new element, not the one an XMI file names (ADR 0008 §6).
+      if (copy.extensions().values().containsKey(INTERCHANGE_KEY)) {
+        var values = new TreeMap<>(copy.extensions().values());
+        values.remove(INTERCHANGE_KEY);
+        copy = ElementProperties.withExtensions(copy, Extensions.of(values));
+      }
       if (e == source) copy = placeRoot(ctx, source, copy, ownerId);
       ctx.put(copy);
     }
@@ -99,12 +110,14 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
   }
 
   private Element placeRoot(EditContext ctx, Element source, Element copy, UUID ownerId) {
-    if (UmlRules.hasName(source.kind())) {
+    // A message is not a namespace member: a copy keeps its name (pay() is sent again).
+    if (UmlRules.hasName(source.kind()) && source.kind() != ElementKind.MESSAGE) {
       var name = (String) ElementProperties.get(source, "name");
       if (!name.isEmpty()) {
         var taken = new HashSet<String>();
         for (var sibling : ctx.siblings(ownerId, source.kind()))
-          taken.add((String) ElementProperties.get(sibling, "name"));
+          if (sibling.kind() == source.kind())
+            taken.add((String) ElementProperties.get(sibling, "name"));
         copy = ElementProperties.with(copy, "name", CommandSupport.uniqueCopyName(name, taken));
       }
     }

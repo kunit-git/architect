@@ -8,10 +8,11 @@ import java.util.*;
  * confirmation and then applied as one undoable transaction.
  *
  * @param requested the IDs the user asked to delete
- * @param elements requested elements, their owned descendants and every relationship connected to
- *     any of them
+ * @param elements requested elements, their owned descendants, every relationship connected to any
+ *     of them and every application of a deleted stereotype
  * @param clearedReferences optional references (attribute, parameter and port types, operation
- *     results) from surviving elements to deleted ones; they are set to null
+ *     results, an extend's extension point, tagged values) from surviving elements to deleted ones;
+ *     they are set to null (a tagged value is removed)
  * @param diagrams requested diagrams and diagrams owned by deleted elements (with all their views)
  * @param views node and edge views removed: views of deleted elements and relationships, views on
  *     deleted diagrams, requested views and edges attached to removed nodes. Deleting a diagram or

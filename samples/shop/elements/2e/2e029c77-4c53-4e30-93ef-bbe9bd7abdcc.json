@@ -1,0 +1,9 @@
+{
+  "id": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
+  "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
+  "kind": "OpaqueAction",
+  "name": "Reserve stock",
+  "partitionId": "9bf6be78-0048-4e84-a8e4-859ccfbf99a3",
+  "documentation": "",
+  "extensions": {}
+}

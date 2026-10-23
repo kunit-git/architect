@@ -178,10 +178,15 @@ public final class EditContext {
         id -> element(id).filter(e -> ownerId.equals(e.ownerId())));
   }
 
-  /** Children of one kind in sibling order: by order key (if any), then by ID. */
+  /**
+   * Children ordered together with {@code kind} ({@link UmlRules#orderGroup}: its own kind, or the
+   * messages and combined fragments of an owner) in sibling order: by order key (if any), then by
+   * ID.
+   */
   public List<Element> siblings(UUID ownerId, ElementKind kind) {
+    var group = UmlRules.orderGroup(kind);
     return children(ownerId).stream()
-        .filter(e -> e.kind() == kind)
+        .filter(e -> group.contains(e.kind()))
         .sorted(ModelSnapshot.TREE_ORDER)
         .toList();
   }

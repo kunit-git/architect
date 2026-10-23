@@ -23,6 +23,8 @@ public record EdgeNotation(
     NONE,
     /** Two strokes: navigability or a dependency's supplier end. */
     OPEN_ARROW,
+    /** A filled triangle: the receiving end of a synchronous call message. */
+    FILLED_ARROW,
     /** Generalization and realization: the general or contract end. */
     HOLLOW_TRIANGLE,
     /** Shared aggregation at the whole. */

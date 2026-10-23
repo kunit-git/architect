@@ -95,6 +95,650 @@ class RecordCodecTest {
   }
 
   @Test
+  void useCaseRecordsRoundTripAndAreStrict() throws Exception {
+    var extend =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Extend",
+          "extendedCaseId": "7b12aa00-0000-4000-8000-000000000002",
+          "extensionPointId": null,
+          "condition": "",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decoded = (Extend) decode(extend);
+    assertNull(decoded.extensionPointId());
+    assertEquals(
+        extend, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    // The absent extension point is spelled null, never omitted; the condition is never null.
+    assertEquals(
+        "MISSING_FIELD", reject(extend.replace("  \"extensionPointId\": null,\n", "")).code());
+    assertEquals(
+        "INVALID_VALUE",
+        reject(extend.replace("\"condition\": \"\"", "\"condition\": null")).code());
+    // Include and extend have no name.
+    var include =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Include",
+          "additionId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    assertInstanceOf(Include.class, decode(include));
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(include.replace("\"documentation\"", "\"name\": \"\",\n  \"documentation\""))
+            .code());
+    var actor =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Actor",
+          "name": "Customer",
+          "visibility": "public",
+          "isAbstract": false,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    assertEquals("Customer", decode(actor).label());
+    assertEquals("MISSING_FIELD", reject(actor.replace("  \"isAbstract\": false,\n", "")).code());
+    assertEquals(
+        "INVALID_VALUE",
+        reject(actor.replace("\"Customer\"", "\" \"")).code(),
+        "names are non-blank");
+  }
+
+  @Test
+  void packageImportAndMergeRecordsRoundTripAndAreStrict() throws Exception {
+    var packageImport =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "PackageImport",
+          "importedPackageId": "7b12aa00-0000-4000-8000-000000000002",
+          "visibility": "private",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decoded = (PackageImport) decode(packageImport);
+    assertEquals(Visibility.PRIVATE, decoded.visibility());
+    assertEquals(
+        packageImport,
+        new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    // An import is public or private only; its visibility is required.
+    assertEquals(
+        "INVALID_VALUE", reject(packageImport.replace("\"private\"", "\"protected\"")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(packageImport.replace("  \"visibility\": \"private\",\n", "")).code());
+    var merge =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "PackageMerge",
+          "mergedPackageId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decodedMerge = decode(merge);
+    assertInstanceOf(PackageMerge.class, decodedMerge);
+    assertEquals(
+        merge,
+        new String(StrictJson.write(RecordCodec.encode(decodedMerge)), StandardCharsets.UTF_8));
+    // Imports and merges have no name.
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(merge.replace("\"documentation\"", "\"name\": \"\",\n  \"documentation\"")).code());
+  }
+
+  @Test
+  void deploymentRecordsRoundTripAndAreStrict() throws Exception {
+    var device =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Device",
+          "name": "App server",
+          "visibility": "public",
+          "isAbstract": false,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    for (var kind : List.of("Node", "Device", "ExecutionEnvironment")) {
+      var json = device.replace("\"Device\"", "\"" + kind + "\"");
+      var decoded = decode(json);
+      assertEquals(kind, decoded.kind().jsonName());
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    var artifact =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Artifact",
+          "name": "shop.jar",
+          "visibility": "public",
+          "fileName": "shop-1.0.jar",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decodedArtifact = (UmlArtifact) decode(artifact);
+    assertEquals("shop-1.0.jar", decodedArtifact.fileName());
+    assertEquals(
+        artifact,
+        new String(StrictJson.write(RecordCodec.encode(decodedArtifact)), StandardCharsets.UTF_8));
+    // An artifact's file name is empty or a name: no line breaks.
+    assertEquals("", ((UmlArtifact) decode(artifact.replace("shop-1.0.jar", ""))).fileName());
+    assertEquals("INVALID_VALUE", reject(artifact.replace("shop-1.0.jar", "a\\nb")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(artifact.replace("  \"fileName\": \"shop-1.0.jar\",\n", "")).code());
+    var deployment =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Deployment",
+          "deployedArtifactId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var manifestation =
+        deployment
+            .replace("\"Deployment\"", "\"Manifestation\"")
+            .replace("deployedArtifactId", "utilizedElementId");
+    for (var json : List.of(deployment, manifestation)) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+      // Deployments and manifestations have no name.
+      assertEquals(
+          "UNKNOWN_FIELD",
+          reject(json.replace("\"documentation\"", "\"name\": \"\",\n  \"documentation\"")).code());
+    }
+    var path =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "CommunicationPath",
+          "name": "",
+          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decodedPath = (CommunicationPath) decode(path);
+    assertEquals("Communication path", decodedPath.label());
+    assertEquals(
+        path,
+        new String(StrictJson.write(RecordCodec.encode(decodedPath)), StandardCharsets.UTF_8));
+    assertEquals(
+        "MISSING_FIELD",
+        reject(path.replace("  \"targetId\": \"7b12aa00-0000-4000-8000-000000000003\",\n", ""))
+            .code());
+  }
+
+  @Test
+  void activityRecordsRoundTripAndAreStrict() throws Exception {
+    var activity =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Activity",
+          "name": "Place order",
+          "visibility": "public",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var partition =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "ActivityPartition",
+          "name": "Customer",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var action =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "OpaqueAction",
+          "name": "Check out",
+          "partitionId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var call =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "CallBehaviorAction",
+          "name": "Pay",
+          "behaviorId": null,
+          "partitionId": null,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var objectNode =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "CentralBufferNode",
+          "name": "order",
+          "typeId": "7b12aa00-0000-4000-8000-000000000003",
+          "partitionId": null,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var flow =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "ControlFlow",
+          "name": "",
+          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "guard": "else",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var records = new ArrayList<>(List.of(activity, partition, action, call, objectNode, flow));
+    records.add(objectNode.replace("CentralBufferNode", "DataStoreNode"));
+    records.add(flow.replace("ControlFlow", "ObjectFlow"));
+    var control =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "InitialNode",
+          "name": "",
+          "partitionId": null,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    for (var kind :
+        List.of(
+            "InitialNode",
+            "ActivityFinalNode",
+            "FlowFinalNode",
+            "DecisionNode",
+            "MergeNode",
+            "ForkNode",
+            "JoinNode")) records.add(control.replace("InitialNode", kind));
+    for (var json : records) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    // Control nodes may be unnamed and label themselves by kind; actions need a name.
+    assertEquals("Decision node", decode(control.replace("InitialNode", "DecisionNode")).label());
+    assertEquals("INVALID_VALUE", reject(action.replace("Check out", "")).code());
+    assertEquals("Else", ((ActivityEdge) decode(flow.replace("else", "Else"))).guard());
+    assertEquals("INVALID_VALUE", reject(flow.replace("\"else\"", "\"a\\r\"")).code());
+    assertEquals("MISSING_FIELD", reject(flow.replace("  \"guard\": \"else\",\n", "")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(action.replace("  \"partitionId\": \"7b12aa00-0000-4000-8000-000000000002\",\n", ""))
+            .code());
+    // Activities have no isAbstract; partitions no visibility.
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(activity.replace("\"documentation\"", "\"isAbstract\": false,\n  \"documentation\""))
+            .code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(
+                partition.replace(
+                    "\"documentation\"", "\"visibility\": \"public\",\n  \"documentation\""))
+            .code());
+  }
+
+  @Test
+  void interactionRecordsRoundTripAndAreStrict() throws Exception {
+    var interaction =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Interaction",
+          "name": "Checkout",
+          "visibility": "public",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var lifeline =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Lifeline",
+          "name": "",
+          "typeId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var message =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "order": "V",
+          "kind": "Message",
+          "name": "pay(total)",
+          "messageSort": "synchCall",
+          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var fragment =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "order": "k",
+          "kind": "CombinedFragment",
+          "interactionOperator": "alt",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var operand =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "order": "1",
+          "kind": "InteractionOperand",
+          "guard": "result = ok",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var records =
+        new ArrayList<>(
+            List.of(
+                interaction,
+                lifeline,
+                lifeline.replace("\"7b12aa00-0000-4000-8000-000000000002\"", "null"),
+                operand));
+    for (var sort : MessageSort.values())
+      records.add(message.replace("\"synchCall\"", "\"" + sort.jsonName() + "\""));
+    for (var operator : InteractionOperator.values())
+      records.add(fragment.replace("\"alt\"", "\"" + operator.jsonName() + "\""));
+    for (var json : records) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    assertEquals("Lifeline", decode(lifeline).label());
+    assertEquals("loop", decode(fragment.replace("alt", "loop")).label());
+    assertEquals("[result = ok]", decode(operand).label());
+    assertEquals("INVALID_VALUE", reject(interaction.replace("Checkout", "")).code());
+    // ignore and consider need message lists and are not supported.
+    assertEquals("INVALID_VALUE", reject(fragment.replace("alt", "ignore")).code());
+    assertEquals("INVALID_VALUE", reject(message.replace("synchCall", "lostMessage")).code());
+    // Messages, fragments and operands are ordered; lifelines are not.
+    assertEquals("MISSING_FIELD", reject(message.replace("  \"order\": \"V\",\n", "")).code());
+    assertEquals("MISSING_FIELD", reject(operand.replace("  \"order\": \"1\",\n", "")).code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(lifeline.replace("\"kind\"", "\"order\": \"V\",\n  \"kind\"")).code());
+    // Combined fragments have no name.
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(fragment.replace("\"documentation\"", "\"name\": \"x\",\n  \"documentation\""))
+            .code());
+  }
+
+  @Test
+  void stateMachineRecordsRoundTripAndAreStrict() throws Exception {
+    var machine =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "StateMachine",
+          "name": "Order lifecycle",
+          "visibility": "public",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var region =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Region",
+          "name": "",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var state =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "State",
+          "name": "Created",
+          "entry": "assign number",
+          "doActivity": "",
+          "exit": "",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var finalState =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "FinalState",
+          "name": "",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var pseudostate =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Pseudostate",
+          "name": "",
+          "pseudostateKind": "initial",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var transition =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Transition",
+          "name": "",
+          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "trigger": "pay",
+          "guard": "total > 0",
+          "effect": "send receipt",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var records = new ArrayList<>(List.of(machine, region, state, finalState, transition));
+    for (var kind : PseudostateKind.values())
+      records.add(pseudostate.replace("\"initial\"", "\"" + kind.jsonName() + "\""));
+    for (var json : records) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    // Regions, final states and pseudostates may be unnamed and label themselves by kind; states
+    // need a name.
+    assertEquals("Region", decode(region).label());
+    assertEquals("Final state", decode(finalState).label());
+    assertEquals("Deep history", decode(pseudostate.replace("initial", "deepHistory")).label());
+    assertEquals("INVALID_VALUE", reject(state.replace("Created", "")).code());
+    // Entry and exit points are not supported pseudostate kinds.
+    assertEquals("INVALID_VALUE", reject(pseudostate.replace("initial", "entryPoint")).code());
+    assertEquals("INVALID_VALUE", reject(transition.replace("\"pay\"", "\"a\\r\"")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(transition.replace("  \"effect\": \"send receipt\",\n", "")).code());
+    assertEquals("MISSING_FIELD", reject(state.replace("  \"doActivity\": \"\",\n", "")).code());
+    // Regions have no visibility; state machines no isAbstract.
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(
+                region.replace(
+                    "\"documentation\"", "\"visibility\": \"public\",\n  \"documentation\""))
+            .code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(machine.replace("\"documentation\"", "\"isAbstract\": false,\n  \"documentation\""))
+            .code());
+  }
+
+  @Test
+  void profileRecordsRoundTripAndAreStrict() throws Exception {
+    var stereotype =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Stereotype",
+          "name": "Entity",
+          "metaclasses": [
+            "Class",
+            "Component"
+          ],
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var decoded = (UmlStereotype) decode(stereotype);
+    assertEquals(Set.of(ElementKind.CLASS, ElementKind.COMPONENT), decoded.metaclasses());
+    assertEquals(
+        stereotype,
+        new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    // Metaclasses are an unordered set written sorted by name: other orders parse but are not
+    // canonical; duplicates, unknown kinds and profile content are invalid.
+    var reordered =
+        stereotype.replace("\"Class\",\n    \"Component\"", "\"Component\",\n    \"Class\"");
+    assertEquals(decoded, decode(reordered));
+    assertNotEquals(
+        reordered,
+        new String(
+            StrictJson.write(RecordCodec.encode(decode(reordered))), StandardCharsets.UTF_8));
+    assertEquals("INVALID_VALUE", reject(stereotype.replace("\"Component\"", "\"Class\"")).code());
+    assertEquals("INVALID_VALUE", reject(stereotype.replace("\"Component\"", "\"Widget\"")).code());
+    assertEquals(
+        "INVALID_VALUE", reject(stereotype.replace("\"Component\"", "\"Stereotype\"")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(
+                stereotype.replace(
+                    "  \"metaclasses\": [\n    \"Class\",\n    \"Component\"\n  ],\n", ""))
+            .code());
+
+    var application =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "StereotypeApplication",
+          "stereotypeId": "7b12aa00-0000-4000-8000-000000000002",
+          "values": {
+            "7b12aa00-0000-4000-8000-000000000003": "orders",
+            "f0000000-0000-4000-8000-000000000004": "line 1\\nline 2"
+          },
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var applied = (StereotypeApplication) decode(application);
+    assertEquals(
+        "line 1\nline 2",
+        applied.values().get(UUID.fromString("f0000000-0000-4000-8000-000000000004")));
+    assertEquals(
+        application,
+        new String(StrictJson.write(RecordCodec.encode(applied)), StandardCharsets.UTF_8),
+        "values are keyed in code point order of the IDs");
+    assertEquals(
+        List.of(
+            "stereotypeId",
+            "values[7b12aa00-0000-4000-8000-000000000003]",
+            "values[f0000000-0000-4000-8000-000000000004]"),
+        applied.references().stream().map(Element.Reference::field).toList());
+    assertEquals("INVALID_VALUE", reject(application.replace("\"orders\"", "null")).code());
+    assertEquals(
+        "INVALID_VALUE",
+        reject(application.replace("7b12aa00-0000-4000-8000-000000000003", "Table")).code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(application.replace("\"documentation\"", "\"name\": \"\",\n  \"documentation\""))
+            .code(),
+        "applications have no name");
+    var profile =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Profile",
+          "name": "Persistence",
+          "visibility": "public",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    assertEquals("Persistence", decode(profile).label());
+    assertEquals(
+        profile,
+        new String(StrictJson.write(RecordCodec.encode(decode(profile))), StandardCharsets.UTF_8));
+  }
+
+  @Test
   void validRecordDecodes() throws Exception {
     var element = (UmlClass) decode(CLASS);
     assertEquals("Order", element.name());

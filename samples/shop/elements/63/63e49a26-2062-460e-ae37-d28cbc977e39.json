@@ -1,0 +1,13 @@
+{
+  "id": "63e49a26-2062-460e-ae37-d28cbc977e39",
+  "ownerId": "f2eeeabb-2a3a-418b-b7c6-60e01fceadd6",
+  "kind": "Transition",
+  "name": "",
+  "sourceId": "c4d6428d-3854-4eb3-bbec-0f7f61a3ce99",
+  "targetId": "e2e63d15-c7af-4827-b2d0-1345edd1d226",
+  "trigger": "packed",
+  "guard": "",
+  "effect": "",
+  "documentation": "",
+  "extensions": {}
+}

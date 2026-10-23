@@ -1,0 +1,9 @@
+{
+  "id": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+  "ownerId": "ba6f372b-499c-41bd-bb66-cbf6725d1987",
+  "kind": "Interaction",
+  "name": "Checkout",
+  "visibility": "public",
+  "documentation": "Messages of a checkout.",
+  "extensions": {}
+}

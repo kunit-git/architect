@@ -10,8 +10,14 @@ import java.util.*;
  * The sample component model shipped as the sample project ({@code samples/shop}): interfaces
  * provided and required by components, a system component whose parts are wired by assembly and
  * delegation connectors through ports, a class diagram of the domain types and two component
- * diagrams. It is written byte for byte by a golden-file test, so the committed sample always
- * matches the current format.
+ * diagrams; the shop's use cases with the Shop component as their subject, on a use case diagram; a
+ * profile whose «Entity» stereotype, with tagged values, is applied to Order; and a package diagram
+ * of how the top-level packages import each other; and a deployment diagram of the shop's artifact
+ * deployed to a JVM on an application server that talks to a database server; and an activity
+ * diagram of the Place order use case's activity, in two partitions; and a state machine diagram of
+ * an order's lifecycle, with a composite Shipping state; and a sequence diagram of the Checkout
+ * interaction, which creates an order and confirms or deletes it in an alt fragment. It is written
+ * byte for byte by a golden-file test, so the committed sample always matches the current format.
  */
 public final class ShopModel {
   public static final UUID MODEL = of("shop:model");
@@ -37,6 +43,74 @@ public final class ShopModel {
   public static final UUID COMPONENTS_DIAGRAM = of("shop:diagram:components");
   public static final UUID STRUCTURE_DIAGRAM = of("shop:diagram:structure");
   public static final UUID DOMAIN_DIAGRAM = of("shop:diagram:domain");
+  public static final UUID REQUIREMENTS = of("shop:package:Requirements");
+  public static final UUID CUSTOMER = of("shop:actor:Customer");
+  public static final UUID PAYMENT_PROVIDER = of("shop:actor:PaymentProvider");
+  public static final UUID BROWSE = of("shop:usecase:BrowseCatalog");
+  public static final UUID PLACE_ORDER = of("shop:usecase:PlaceOrder");
+  public static final UUID PAY = of("shop:usecase:Pay");
+  public static final UUID APPLY_VOUCHER = of("shop:usecase:ApplyVoucher");
+  public static final UUID PAYMENT_POINT = of("shop:extensionpoint:PlaceOrder.payment");
+  public static final UUID PAY_INCLUDE = of("shop:include:PlaceOrder-Pay");
+  public static final UUID VOUCHER_EXTEND = of("shop:extend:ApplyVoucher-PlaceOrder");
+  public static final UUID USE_CASE_DIAGRAM = of("shop:diagram:usecases");
+  public static final UUID PROFILE = of("shop:profile:Persistence");
+  public static final UUID ENTITY = of("shop:stereotype:Entity");
+  public static final UUID TABLE_TAG = of("shop:tag:Entity.table");
+  public static final UUID AUDITED_TAG = of("shop:tag:Entity.audited");
+  public static final UUID ORDER_ENTITY = of("shop:application:Order-Entity");
+  public static final UUID COMPONENTS_IMPORT_INTERFACES = of("shop:import:Components-Interfaces");
+  public static final UUID INTERFACES_IMPORT_DOMAIN = of("shop:import:Interfaces-Domain");
+  public static final UUID COMPONENTS_ACCESS_DOMAIN = of("shop:import:Components-Domain");
+  public static final UUID PACKAGE_DIAGRAM = of("shop:diagram:packages");
+  public static final UUID DEPLOYMENT = of("shop:package:Deployment");
+  public static final UUID APP_SERVER = of("shop:device:AppServer");
+  public static final UUID JVM = of("shop:environment:JVM");
+  public static final UUID DATABASE_SERVER = of("shop:node:DatabaseServer");
+  public static final UUID SHOP_JAR = of("shop:artifact:shop.jar");
+  public static final UUID SHOP_JAR_MANIFESTS_SHOP = of("shop:manifestation:shop.jar-Shop");
+  public static final UUID SHOP_JAR_ON_JVM = of("shop:deployment:shop.jar-JVM");
+  public static final UUID JDBC = of("shop:communicationpath:JDBC");
+  public static final UUID DEPLOYMENT_DIAGRAM = of("shop:diagram:deployment");
+  public static final UUID PLACE_ORDER_ACTIVITY = of("shop:activity:PlaceOrder");
+  public static final UUID PAY_ACTIVITY = of("shop:activity:Pay");
+  public static final UUID CUSTOMER_LANE = of("shop:partition:PlaceOrder.Customer");
+  public static final UUID SHOP_LANE = of("shop:partition:PlaceOrder.Shop");
+  public static final UUID START = of("shop:initial:PlaceOrder");
+  public static final UUID FILL_CART = of("shop:action:FillCart");
+  public static final UUID CHECK_OUT = of("shop:action:CheckOut");
+  public static final UUID VOUCHER_DECISION = of("shop:decision:Voucher");
+  public static final UUID APPLY_VOUCHER_ACTION = of("shop:action:ApplyVoucher");
+  public static final UUID VOUCHER_MERGE = of("shop:merge:Voucher");
+  public static final UUID FULFIL_FORK = of("shop:fork:Fulfil");
+  public static final UUID PAY_CALL = of("shop:action:Pay");
+  public static final UUID RESERVE_STOCK = of("shop:action:ReserveStock");
+  public static final UUID FULFIL_JOIN = of("shop:join:Fulfil");
+  public static final UUID CONFIRM_ORDER = of("shop:action:ConfirmOrder");
+  public static final UUID ORDER_OBJECT = of("shop:objectnode:order");
+  public static final UUID DONE = of("shop:final:PlaceOrder");
+  public static final UUID ACTIVITY_DIAGRAM = of("shop:diagram:placeorder");
+  public static final UUID ORDER_LIFECYCLE = of("shop:statemachine:OrderLifecycle");
+  public static final UUID LIFECYCLE_REGION = of("shop:region:OrderLifecycle");
+  public static final UUID ORDER_INITIAL = of("shop:pseudostate:OrderLifecycle.initial");
+  public static final UUID CREATED = of("shop:state:Created");
+  public static final UUID PAID = of("shop:state:Paid");
+  public static final UUID SHIPPING = of("shop:state:Shipping");
+  public static final UUID ORDER_CLOSED = of("shop:finalstate:OrderLifecycle");
+  public static final UUID SHIPPING_REGION = of("shop:region:Shipping");
+  public static final UUID SHIPPING_INITIAL = of("shop:pseudostate:Shipping.initial");
+  public static final UUID PACKING = of("shop:state:Packing");
+  public static final UUID IN_TRANSIT = of("shop:state:InTransit");
+  public static final UUID STATE_MACHINE_DIAGRAM = of("shop:diagram:orderlifecycle");
+  public static final UUID CHECKOUT = of("shop:interaction:Checkout");
+  public static final UUID CUSTOMER_LIFELINE = of("shop:lifeline:Checkout.customer");
+  public static final UUID SERVICE_LIFELINE = of("shop:lifeline:Checkout.OrderService");
+  public static final UUID ORDER_LIFELINE = of("shop:lifeline:Checkout.order");
+  public static final UUID GATEWAY_LIFELINE = of("shop:lifeline:Checkout.PaymentGateway");
+  public static final UUID PAYMENT_ALT = of("shop:fragment:Checkout.payment");
+  public static final UUID PAID_OPERAND = of("shop:operand:Checkout.payment.ok");
+  public static final UUID DECLINED_OPERAND = of("shop:operand:Checkout.payment.else");
+  public static final UUID SEQUENCE_DIAGRAM = of("shop:diagram:checkout");
 
   private ShopModel() {}
 
@@ -174,6 +248,481 @@ public final class ShopModel {
             none));
     b.put(new Diagram(DOMAIN_DIAGRAM, DOMAIN, DiagramKind.CLASS_DIAGRAM, "Domain", "", none));
 
+    // Use cases: the Shop component is their subject; actors live in the Requirements package.
+    b.put(new UmlPackage(REQUIREMENTS, MODEL, "Requirements", pub, "Who uses the shop.", none));
+    b.put(new UmlActor(CUSTOMER, REQUIREMENTS, "Customer", pub, false, "", none));
+    b.put(
+        new UmlActor(
+            PAYMENT_PROVIDER, REQUIREMENTS, "Payment provider", pub, false, "Card network.", none));
+    b.put(new UmlUseCase(BROWSE, SHOP, "Browse catalog", pub, false, "", none));
+    b.put(
+        new UmlUseCase(
+            PLACE_ORDER, SHOP, "Place order", pub, false, "Check out the basket.", none));
+    b.put(new UmlUseCase(PAY, SHOP, "Pay", pub, false, "", none));
+    b.put(new UmlUseCase(APPLY_VOUCHER, SHOP, "Apply voucher", pub, false, "", none));
+    b.put(new ExtensionPoint(PAYMENT_POINT, PLACE_ORDER, "payment", "", none));
+    b.put(new Include(PAY_INCLUDE, PLACE_ORDER, PAY, "", none));
+    b.put(
+        new Extend(
+            VOUCHER_EXTEND,
+            APPLY_VOUCHER,
+            PLACE_ORDER,
+            PAYMENT_POINT,
+            "voucher code entered",
+            "",
+            none));
+    var browses = of("shop:association:Customer-BrowseCatalog");
+    var orders = of("shop:association:Customer-PlaceOrder");
+    var pays = of("shop:association:PaymentProvider-Pay");
+    b.put(actorAssociation(browses, CUSTOMER, BROWSE));
+    b.put(actorAssociation(orders, CUSTOMER, PLACE_ORDER));
+    b.put(actorAssociation(pays, PAYMENT_PROVIDER, PAY));
+    b.put(
+        new Diagram(
+            USE_CASE_DIAGRAM,
+            REQUIREMENTS,
+            DiagramKind.USE_CASE_DIAGRAM,
+            "Shop use cases",
+            "What customers do with the shop.",
+            none));
+
+    // A persistence profile: Order is an «Entity» stored in table "orders".
+    b.put(
+        new UmlProfile(
+            PROFILE, MODEL, "Persistence", pub, "Stereotypes for persisted types.", none));
+    b.put(
+        new UmlStereotype(
+            ENTITY, PROFILE, "Entity", Set.of(ElementKind.CLASS), "A persisted class.", none));
+    b.put(
+        new UmlAttribute(
+            TABLE_TAG,
+            ENTITY,
+            first,
+            "table",
+            pub,
+            TEXT,
+            Multiplicity.ONE,
+            false,
+            null,
+            "Database table name.",
+            none));
+    b.put(
+        new UmlAttribute(
+            AUDITED_TAG,
+            ENTITY,
+            second,
+            "audited",
+            pub,
+            BOOLEAN,
+            Multiplicity.ONE,
+            false,
+            "false",
+            "",
+            none));
+    b.put(
+        new StereotypeApplication(
+            ORDER_ENTITY, ORDER, ENTITY, Map.of(TABLE_TAG, "orders"), "", none));
+
+    // Package dependencies: components see interfaces by name and use domain types privately.
+    b.put(new PackageImport(COMPONENTS_IMPORT_INTERFACES, COMPONENTS, INTERFACES, pub, "", none));
+    b.put(
+        new PackageImport(
+            INTERFACES_IMPORT_DOMAIN,
+            INTERFACES,
+            DOMAIN,
+            pub,
+            "Operations use domain types.",
+            none));
+    b.put(
+        new PackageImport(
+            COMPONENTS_ACCESS_DOMAIN, COMPONENTS, DOMAIN, Visibility.PRIVATE, "", none));
+    b.put(
+        new Diagram(
+            PACKAGE_DIAGRAM,
+            MODEL,
+            DiagramKind.PACKAGE_DIAGRAM,
+            "Shop packages",
+            "Which package imports which.",
+            none));
+
+    // Deployment: the shop's JAR runs in a JVM on the application server, next to the database.
+    b.put(new UmlPackage(DEPLOYMENT, MODEL, "Deployment", pub, "", none));
+    b.put(new UmlDevice(APP_SERVER, DEPLOYMENT, "App server", pub, false, "", none));
+    b.put(new UmlExecutionEnvironment(JVM, APP_SERVER, "JVM", pub, false, "Java 25.", none));
+    b.put(new UmlNode(DATABASE_SERVER, DEPLOYMENT, "Database server", pub, false, "", none));
+    b.put(new UmlArtifact(SHOP_JAR, DEPLOYMENT, "shop.jar", pub, "shop-1.0.jar", "", none));
+    b.put(new Manifestation(SHOP_JAR_MANIFESTS_SHOP, SHOP_JAR, SHOP, "", none));
+    b.put(new Deployment(SHOP_JAR_ON_JVM, JVM, SHOP_JAR, "", none));
+    b.put(new CommunicationPath(JDBC, DEPLOYMENT, "JDBC", APP_SERVER, DATABASE_SERVER, "", none));
+    b.put(
+        new Diagram(
+            DEPLOYMENT_DIAGRAM,
+            DEPLOYMENT,
+            DiagramKind.DEPLOYMENT_DIAGRAM,
+            "Shop deployment",
+            "Where the shop runs.",
+            none));
+
+    // The Place order use case's behavior: the customer checks out, the shop pays and reserves
+    // stock in parallel and confirms the order. Paying calls the Pay use case's activity.
+    b.put(
+        new UmlActivity(
+            PLACE_ORDER_ACTIVITY, PLACE_ORDER, "Place order", pub, "Main success scenario.", none));
+    b.put(new UmlActivity(PAY_ACTIVITY, PAY, "Pay", pub, "", none));
+    b.put(new ActivityPartition(CUSTOMER_LANE, PLACE_ORDER_ACTIVITY, "Customer", "", none));
+    b.put(new ActivityPartition(SHOP_LANE, PLACE_ORDER_ACTIVITY, "Shop", "", none));
+    var activity = PLACE_ORDER_ACTIVITY;
+    b.put(new ControlNode(START, ElementKind.INITIAL_NODE, activity, "", CUSTOMER_LANE, "", none));
+    b.put(new OpaqueAction(FILL_CART, activity, "Fill cart", CUSTOMER_LANE, "", none));
+    b.put(new OpaqueAction(CHECK_OUT, activity, "Check out", CUSTOMER_LANE, "", none));
+    b.put(
+        new ControlNode(
+            VOUCHER_DECISION, ElementKind.DECISION_NODE, activity, "", CUSTOMER_LANE, "", none));
+    b.put(
+        new OpaqueAction(APPLY_VOUCHER_ACTION, activity, "Apply voucher", CUSTOMER_LANE, "", none));
+    b.put(
+        new ControlNode(
+            VOUCHER_MERGE, ElementKind.MERGE_NODE, activity, "", CUSTOMER_LANE, "", none));
+    b.put(new ControlNode(FULFIL_FORK, ElementKind.FORK_NODE, activity, "", SHOP_LANE, "", none));
+    b.put(new CallBehaviorAction(PAY_CALL, activity, "Pay", PAY_ACTIVITY, SHOP_LANE, "", none));
+    b.put(new OpaqueAction(RESERVE_STOCK, activity, "Reserve stock", SHOP_LANE, "", none));
+    b.put(new ControlNode(FULFIL_JOIN, ElementKind.JOIN_NODE, activity, "", SHOP_LANE, "", none));
+    b.put(new OpaqueAction(CONFIRM_ORDER, activity, "Confirm order", SHOP_LANE, "", none));
+    b.put(
+        new ObjectNode(
+            ORDER_OBJECT,
+            ElementKind.CENTRAL_BUFFER_NODE,
+            activity,
+            "order",
+            ORDER,
+            SHOP_LANE,
+            "",
+            none));
+    b.put(
+        new ControlNode(DONE, ElementKind.ACTIVITY_FINAL_NODE, activity, "", SHOP_LANE, "", none));
+    var flows = new ArrayList<ActivityEdge>();
+    flows.add(flow(b, "start-fill", ElementKind.CONTROL_FLOW, START, FILL_CART, ""));
+    flows.add(flow(b, "fill-checkout", ElementKind.CONTROL_FLOW, FILL_CART, CHECK_OUT, ""));
+    flows.add(
+        flow(b, "checkout-decision", ElementKind.CONTROL_FLOW, CHECK_OUT, VOUCHER_DECISION, ""));
+    flows.add(
+        flow(
+            b,
+            "decision-voucher",
+            ElementKind.CONTROL_FLOW,
+            VOUCHER_DECISION,
+            APPLY_VOUCHER_ACTION,
+            "voucher entered"));
+    flows.add(
+        flow(
+            b,
+            "decision-merge",
+            ElementKind.CONTROL_FLOW,
+            VOUCHER_DECISION,
+            VOUCHER_MERGE,
+            "else"));
+    flows.add(
+        flow(
+            b, "voucher-merge", ElementKind.CONTROL_FLOW, APPLY_VOUCHER_ACTION, VOUCHER_MERGE, ""));
+    flows.add(flow(b, "merge-fork", ElementKind.CONTROL_FLOW, VOUCHER_MERGE, FULFIL_FORK, ""));
+    flows.add(flow(b, "fork-pay", ElementKind.CONTROL_FLOW, FULFIL_FORK, PAY_CALL, ""));
+    flows.add(flow(b, "fork-reserve", ElementKind.CONTROL_FLOW, FULFIL_FORK, RESERVE_STOCK, ""));
+    flows.add(flow(b, "pay-join", ElementKind.CONTROL_FLOW, PAY_CALL, FULFIL_JOIN, ""));
+    flows.add(flow(b, "reserve-join", ElementKind.CONTROL_FLOW, RESERVE_STOCK, FULFIL_JOIN, ""));
+    flows.add(flow(b, "join-confirm", ElementKind.CONTROL_FLOW, FULFIL_JOIN, CONFIRM_ORDER, ""));
+    flows.add(flow(b, "confirm-order", ElementKind.OBJECT_FLOW, CONFIRM_ORDER, ORDER_OBJECT, ""));
+    flows.add(flow(b, "order-done", ElementKind.OBJECT_FLOW, ORDER_OBJECT, DONE, ""));
+    b.put(
+        new Diagram(
+            ACTIVITY_DIAGRAM,
+            PLACE_ORDER_ACTIVITY,
+            DiagramKind.ACTIVITY_DIAGRAM,
+            "Place order flow",
+            "Who does what when an order is placed.",
+            none));
+    var activityViews = new LinkedHashMap<UUID, DiagramNode>();
+    double[][] places = {
+      {20, 20, 300, 750}, {320, 20, 300, 750}, {110, 70, 20, 20}, {70, 120, 100, 40},
+      {70, 190, 100, 40}, {105, 260, 30, 30}, {200, 330, 100, 40}, {105, 400, 30, 30},
+      {390, 420, 160, 10}, {360, 460, 100, 40}, {480, 460, 120, 40}, {390, 530, 160, 10},
+      {420, 570, 100, 40}, {410, 640, 120, 50}, {458, 720, 24, 24}
+    };
+    var shown =
+        List.of(
+            CUSTOMER_LANE,
+            SHOP_LANE,
+            START,
+            FILL_CART,
+            CHECK_OUT,
+            VOUCHER_DECISION,
+            APPLY_VOUCHER_ACTION,
+            VOUCHER_MERGE,
+            FULFIL_FORK,
+            PAY_CALL,
+            RESERVE_STOCK,
+            FULFIL_JOIN,
+            CONFIRM_ORDER,
+            ORDER_OBJECT,
+            DONE);
+    for (int i = 0; i < shown.size(); i++) {
+      var place = places[i];
+      activityViews.put(
+          shown.get(i),
+          node(
+              of("shop:node:a/" + shown.get(i)),
+              ACTIVITY_DIAGRAM,
+              shown.get(i),
+              place[0],
+              place[1],
+              place[2],
+              place[3],
+              Style.DEFAULT));
+    }
+    activityViews.values().forEach(b::put);
+    for (var f : flows)
+      b.put(
+          new DiagramEdge(
+              of("shop:edge:a/" + f.id()),
+              ACTIVITY_DIAGRAM,
+              f.id(),
+              activityViews.get(f.sourceId()).id(),
+              activityViews.get(f.targetId()).id(),
+              List.of(),
+              Style.DEFAULT,
+              none));
+
+    // The life of an order: created, paid and shipped in a composite state, or cancelled.
+    b.put(
+        new UmlStateMachine(
+            ORDER_LIFECYCLE, ORDER, "Order lifecycle", pub, "From checkout to delivery.", none));
+    b.put(new Region(LIFECYCLE_REGION, ORDER_LIFECYCLE, "", "", none));
+    b.put(new Pseudostate(ORDER_INITIAL, LIFECYCLE_REGION, "", PseudostateKind.INITIAL, "", none));
+    b.put(
+        new UmlState(
+            CREATED, LIFECYCLE_REGION, "Created", "assign order number", "", "", "", none));
+    b.put(new UmlState(PAID, LIFECYCLE_REGION, "Paid", "", "", "", "", none));
+    b.put(new UmlState(SHIPPING, LIFECYCLE_REGION, "Shipping", "", "", "", "", none));
+    b.put(new FinalState(ORDER_CLOSED, LIFECYCLE_REGION, "", "", none));
+    b.put(new Region(SHIPPING_REGION, SHIPPING, "", "", none));
+    b.put(
+        new Pseudostate(SHIPPING_INITIAL, SHIPPING_REGION, "", PseudostateKind.INITIAL, "", none));
+    b.put(new UmlState(PACKING, SHIPPING_REGION, "Packing", "", "", "", "", none));
+    b.put(
+        new UmlState(IN_TRANSIT, SHIPPING_REGION, "In transit", "", "track parcel", "", "", none));
+    var transitions = new ArrayList<Transition>();
+    transitions.add(
+        transition(b, "initial-created", LIFECYCLE_REGION, ORDER_INITIAL, CREATED, "", "", ""));
+    transitions.add(
+        transition(
+            b,
+            "created-paid",
+            LIFECYCLE_REGION,
+            CREATED,
+            PAID,
+            "pay",
+            "total > 0",
+            "send receipt"));
+    transitions.add(
+        transition(b, "created-closed", LIFECYCLE_REGION, CREATED, ORDER_CLOSED, "cancel", "", ""));
+    transitions.add(
+        transition(b, "paid-shipping", LIFECYCLE_REGION, PAID, SHIPPING, "ship", "", ""));
+    transitions.add(
+        transition(
+            b, "shipping-closed", LIFECYCLE_REGION, SHIPPING, ORDER_CLOSED, "delivered", "", ""));
+    transitions.add(
+        transition(b, "initial-packing", SHIPPING_REGION, SHIPPING_INITIAL, PACKING, "", "", ""));
+    transitions.add(
+        transition(b, "packing-transit", SHIPPING_REGION, PACKING, IN_TRANSIT, "packed", "", ""));
+    b.put(
+        new Diagram(
+            STATE_MACHINE_DIAGRAM,
+            ORDER_LIFECYCLE,
+            DiagramKind.STATE_MACHINE_DIAGRAM,
+            "Order lifecycle",
+            "The states an order goes through.",
+            none));
+    var stateViews = new LinkedHashMap<UUID, DiagramNode>();
+    double[][] statePlaces = {
+      {20, 20, 680, 480}, {40, 80, 20, 20}, {90, 60, 210, 60}, {530, 70, 120, 40},
+      {300, 200, 380, 260}, {78, 420, 24, 24}, {330, 270, 20, 20}, {390, 260, 120, 40},
+      {390, 360, 180, 60}
+    };
+    var states =
+        List.of(
+            ORDER_LIFECYCLE,
+            ORDER_INITIAL,
+            CREATED,
+            PAID,
+            SHIPPING,
+            ORDER_CLOSED,
+            SHIPPING_INITIAL,
+            PACKING,
+            IN_TRANSIT);
+    for (int i = 0; i < states.size(); i++) {
+      var place = statePlaces[i];
+      stateViews.put(
+          states.get(i),
+          node(
+              of("shop:node:s/" + states.get(i)),
+              STATE_MACHINE_DIAGRAM,
+              states.get(i),
+              place[0],
+              place[1],
+              place[2],
+              place[3],
+              Style.DEFAULT));
+    }
+    stateViews.values().forEach(b::put);
+    for (var t : transitions)
+      b.put(
+          new DiagramEdge(
+              of("shop:edge:s/" + t.id()),
+              STATE_MACHINE_DIAGRAM,
+              t.id(),
+              stateViews.get(t.sourceId()).id(),
+              stateViews.get(t.targetId()).id(),
+              List.of(),
+              Style.DEFAULT,
+              none));
+
+    // Checkout: the order service creates the order, has the payment authorized, then confirms
+    // the order or deletes it.
+    b.put(
+        new UmlInteraction(
+            CHECKOUT, PLACE_ORDER, "Checkout", pub, "Messages of a checkout.", none));
+    b.put(new Lifeline(CUSTOMER_LIFELINE, CHECKOUT, "customer", CUSTOMER, "", none));
+    b.put(new Lifeline(SERVICE_LIFELINE, CHECKOUT, "", ORDER_SERVICE, "", none));
+    b.put(new Lifeline(ORDER_LIFELINE, CHECKOUT, "order", ORDER, "", none));
+    b.put(new Lifeline(GATEWAY_LIFELINE, CHECKOUT, "", PAYMENT_GATEWAY, "", none));
+    var keys = OrderKey.sequence(6);
+    var messages = new ArrayList<Message>();
+    messages.add(
+        message(
+            b,
+            "placeOrder",
+            CHECKOUT,
+            keys.get(0),
+            "placeOrder(basket)",
+            MessageSort.SYNCH_CALL,
+            CUSTOMER_LIFELINE,
+            SERVICE_LIFELINE));
+    messages.add(
+        message(
+            b,
+            "create",
+            CHECKOUT,
+            keys.get(1),
+            "",
+            MessageSort.CREATE_MESSAGE,
+            SERVICE_LIFELINE,
+            ORDER_LIFELINE));
+    messages.add(
+        message(
+            b,
+            "authorize",
+            CHECKOUT,
+            keys.get(2),
+            "authorize(total)",
+            MessageSort.SYNCH_CALL,
+            SERVICE_LIFELINE,
+            GATEWAY_LIFELINE));
+    messages.add(
+        message(
+            b,
+            "authorized",
+            CHECKOUT,
+            keys.get(3),
+            "result",
+            MessageSort.REPLY,
+            GATEWAY_LIFELINE,
+            SERVICE_LIFELINE));
+    b.put(
+        new CombinedFragment(
+            PAYMENT_ALT, CHECKOUT, keys.get(4), InteractionOperator.ALT, "", none));
+    b.put(new InteractionOperand(PAID_OPERAND, PAYMENT_ALT, first, "result = ok", "", none));
+    b.put(new InteractionOperand(DECLINED_OPERAND, PAYMENT_ALT, second, "else", "", none));
+    messages.add(
+        message(
+            b,
+            "confirm",
+            PAID_OPERAND,
+            first,
+            "confirm()",
+            MessageSort.ASYNCH_CALL,
+            SERVICE_LIFELINE,
+            ORDER_LIFELINE));
+    messages.add(
+        message(
+            b,
+            "delete",
+            DECLINED_OPERAND,
+            first,
+            "",
+            MessageSort.DELETE_MESSAGE,
+            SERVICE_LIFELINE,
+            ORDER_LIFELINE));
+    messages.add(
+        message(
+            b,
+            "status",
+            CHECKOUT,
+            keys.get(5),
+            "order status",
+            MessageSort.REPLY,
+            SERVICE_LIFELINE,
+            CUSTOMER_LIFELINE));
+    b.put(
+        new Diagram(
+            SEQUENCE_DIAGRAM,
+            CHECKOUT,
+            DiagramKind.SEQUENCE_DIAGRAM,
+            "Checkout",
+            "Who sends what during a checkout.",
+            none));
+    var lifelineViews = new LinkedHashMap<UUID, DiagramNode>();
+    double[][] sequencePlaces = {
+      {20, 20, 660, 420},
+      {40, 60, 130, 40},
+      {210, 60, 140, 40},
+      {390, 60, 120, 40},
+      {530, 60, 140, 40},
+      {190, 260, 360, 120}
+    };
+    var sequenceShown =
+        List.of(
+            CHECKOUT,
+            CUSTOMER_LIFELINE,
+            SERVICE_LIFELINE,
+            ORDER_LIFELINE,
+            GATEWAY_LIFELINE,
+            PAYMENT_ALT);
+    for (int i = 0; i < sequenceShown.size(); i++) {
+      var place = sequencePlaces[i];
+      lifelineViews.put(
+          sequenceShown.get(i),
+          node(
+              of("shop:node:q/" + sequenceShown.get(i)),
+              SEQUENCE_DIAGRAM,
+              sequenceShown.get(i),
+              place[0],
+              place[1],
+              place[2],
+              place[3],
+              Style.DEFAULT));
+    }
+    lifelineViews.values().forEach(b::put);
+    for (var m : messages)
+      b.put(
+          new DiagramEdge(
+              of("shop:edge:q/" + m.id()),
+              SEQUENCE_DIAGRAM,
+              m.id(),
+              lifelineViews.get(m.sourceId()).id(),
+              lifelineViews.get(m.targetId()).id(),
+              List.of(),
+              Style.DEFAULT,
+              none));
+
     // Shop components: components on the left, interfaces on the right.
     var cOrders =
         node(
@@ -289,9 +838,118 @@ public final class ShopModel {
             100,
             new Style("#dcfce7", null, null));
     var dOrder =
-        node(of("shop:node:d/Order"), DOMAIN_DIAGRAM, ORDER, 40, 40, 200, 90, Style.DEFAULT);
+        node(of("shop:node:d/Order"), DOMAIN_DIAGRAM, ORDER, 40, 40, 200, 130, Style.DEFAULT);
+    var uCustomer =
+        node(
+            of("shop:node:u/Customer"), USE_CASE_DIAGRAM, CUSTOMER, 40, 160, 80, 90, Style.DEFAULT);
+    var uProvider =
+        node(
+            of("shop:node:u/PaymentProvider"),
+            USE_CASE_DIAGRAM,
+            PAYMENT_PROVIDER,
+            700,
+            260,
+            140,
+            90,
+            Style.DEFAULT);
+    var uShop =
+        node(of("shop:node:u/Shop"), USE_CASE_DIAGRAM, SHOP, 180, 40, 460, 360, Style.DEFAULT);
+    var uBrowse =
+        node(of("shop:node:u/Browse"), USE_CASE_DIAGRAM, BROWSE, 220, 90, 170, 50, Style.DEFAULT);
+    var uPlace =
+        node(
+            of("shop:node:u/PlaceOrder"),
+            USE_CASE_DIAGRAM,
+            PLACE_ORDER,
+            220,
+            220,
+            180,
+            90,
+            Style.DEFAULT);
+    var uVoucher =
+        node(
+            of("shop:node:u/ApplyVoucher"),
+            USE_CASE_DIAGRAM,
+            APPLY_VOUCHER,
+            450,
+            100,
+            160,
+            50,
+            Style.DEFAULT);
+    var uPay = node(of("shop:node:u/Pay"), USE_CASE_DIAGRAM, PAY, 460, 290, 120, 50, Style.DEFAULT);
+    var pComponents =
+        node(
+            of("shop:node:p/Components"),
+            PACKAGE_DIAGRAM,
+            COMPONENTS,
+            40,
+            40,
+            180,
+            90,
+            Style.DEFAULT);
+    var pInterfaces =
+        node(
+            of("shop:node:p/Interfaces"),
+            PACKAGE_DIAGRAM,
+            INTERFACES,
+            360,
+            40,
+            180,
+            90,
+            Style.DEFAULT);
+    var pDomain =
+        node(of("shop:node:p/Domain"), PACKAGE_DIAGRAM, DOMAIN, 360, 240, 180, 90, Style.DEFAULT);
+    var dAppServer =
+        node(
+            of("shop:node:d/AppServer"),
+            DEPLOYMENT_DIAGRAM,
+            APP_SERVER,
+            40,
+            40,
+            300,
+            190,
+            Style.DEFAULT);
+    var dJvm =
+        node(of("shop:node:d/JVM"), DEPLOYMENT_DIAGRAM, JVM, 60, 110, 240, 100, Style.DEFAULT);
+    var dDatabase =
+        node(
+            of("shop:node:d/DatabaseServer"),
+            DEPLOYMENT_DIAGRAM,
+            DATABASE_SERVER,
+            480,
+            40,
+            180,
+            80,
+            Style.DEFAULT);
+    var dJar =
+        node(
+            of("shop:node:d/shop.jar"),
+            DEPLOYMENT_DIAGRAM,
+            SHOP_JAR,
+            110,
+            300,
+            120,
+            60,
+            Style.DEFAULT);
+    var dShop =
+        node(of("shop:node:d/Shop"), DEPLOYMENT_DIAGRAM, SHOP, 430, 300, 200, 60, Style.DEFAULT);
     for (var n :
         List.of(
+            dAppServer,
+            dJvm,
+            dDatabase,
+            dJar,
+            dShop,
+            pComponents,
+            pInterfaces,
+            pDomain,
+            uCustomer,
+            uProvider,
+            uShop,
+            uBrowse,
+            uPlace,
+            uVoucher,
+            uPay,
             cOrders,
             cPayments,
             cInventory,
@@ -319,7 +977,109 @@ public final class ShopModel {
     edge(b, "s/delegation", STRUCTURE_DIAGRAM, DELEGATION, sApi, sOrdersPort);
     edge(b, "s/payments", STRUCTURE_DIAGRAM, PAYMENT_ASSEMBLY, sOrders, sPayments);
     edge(b, "s/stock", STRUCTURE_DIAGRAM, STOCK_ASSEMBLY, sOrders, sInventory);
+    edge(b, "u/browses", USE_CASE_DIAGRAM, browses, uCustomer, uBrowse);
+    edge(b, "u/orders", USE_CASE_DIAGRAM, orders, uCustomer, uPlace);
+    edge(b, "u/pays", USE_CASE_DIAGRAM, pays, uProvider, uPay);
+    edge(b, "u/include", USE_CASE_DIAGRAM, PAY_INCLUDE, uPlace, uPay);
+    edge(b, "u/extend", USE_CASE_DIAGRAM, VOUCHER_EXTEND, uVoucher, uPlace);
+    edge(
+        b,
+        "p/components-interfaces",
+        PACKAGE_DIAGRAM,
+        COMPONENTS_IMPORT_INTERFACES,
+        pComponents,
+        pInterfaces);
+    edge(b, "p/interfaces-domain", PACKAGE_DIAGRAM, INTERFACES_IMPORT_DOMAIN, pInterfaces, pDomain);
+    edge(b, "p/components-domain", PACKAGE_DIAGRAM, COMPONENTS_ACCESS_DOMAIN, pComponents, pDomain);
+    edge(b, "d/deploy", DEPLOYMENT_DIAGRAM, SHOP_JAR_ON_JVM, dJar, dJvm);
+    edge(b, "d/manifest", DEPLOYMENT_DIAGRAM, SHOP_JAR_MANIFESTS_SHOP, dJar, dShop);
+    edge(b, "d/jdbc", DEPLOYMENT_DIAGRAM, JDBC, dAppServer, dDatabase);
     return b.build();
+  }
+
+  /** A message of the Checkout interaction. */
+  private static Message message(
+      ModelSnapshot.Builder b,
+      String key,
+      UUID owner,
+      OrderKey order,
+      String name,
+      MessageSort sort,
+      UUID source,
+      UUID target) {
+    var m =
+        new Message(
+            of("shop:message:Checkout." + key),
+            owner,
+            order,
+            name,
+            sort,
+            source,
+            target,
+            "",
+            Extensions.NONE);
+    b.put(m);
+    return m;
+  }
+
+  /** A transition of the Order lifecycle state machine. */
+  private static Transition transition(
+      ModelSnapshot.Builder b,
+      String name,
+      UUID region,
+      UUID source,
+      UUID target,
+      String trigger,
+      String guard,
+      String effect) {
+    var t =
+        new Transition(
+            of("shop:transition:" + name),
+            region,
+            "",
+            source,
+            target,
+            trigger,
+            guard,
+            effect,
+            "",
+            Extensions.NONE);
+    b.put(t);
+    return t;
+  }
+
+  /** A flow of the Place order activity. */
+  private static ActivityEdge flow(
+      ModelSnapshot.Builder b,
+      String name,
+      ElementKind kind,
+      UUID source,
+      UUID target,
+      String guard) {
+    var f =
+        new ActivityEdge(
+            of("shop:flow:" + name),
+            kind,
+            PLACE_ORDER_ACTIVITY,
+            "",
+            source,
+            target,
+            guard,
+            "",
+            Extensions.NONE);
+    b.put(f);
+    return f;
+  }
+
+  /** An unnamed association between an actor (end 0) and a use case, owned by Requirements. */
+  private static Association actorAssociation(UUID id, UUID actor, UUID useCase) {
+    var ends =
+        List.of(
+            new AssociationEnd(
+                of(id + ":actor"), actor, "", Multiplicity.ONE, Aggregation.NONE, false),
+            new AssociationEnd(
+                of(id + ":usecase"), useCase, "", Multiplicity.ONE, Aggregation.NONE, false));
+    return new Association(id, REQUIREMENTS, "", ends, "", Extensions.NONE);
   }
 
   private static void edge(

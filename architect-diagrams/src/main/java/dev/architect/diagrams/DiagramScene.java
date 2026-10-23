@@ -13,6 +13,11 @@ import java.util.*;
  * <p>Paint order: packages first (they act as backgrounds), then larger nodes before smaller ones,
  * ties broken by view ID; edges are painted after all nodes, ordered by view ID. Hit testing uses
  * the reverse order, so the topmost item wins.
+ *
+ * <p>On a sequence diagram the vertical geometry is derived ({@link SequenceLayout}): lifelines
+ * extend over the messages' rows, messages are drawn at their rows, and combined fragments and
+ * interaction frames get derived bounds; they cannot be moved or reshaped ({@link #movable}, {@link
+ * #reshapable}).
  */
 public final class DiagramScene {
   /** A node view as drawn. {@code kind} is null when the element is missing. */
@@ -69,21 +74,30 @@ public final class DiagramScene {
   private final Map<UUID, List<UUID>> attached = new HashMap<>();
   private final Map<UUID, List<Glyph>> glyphs = new HashMap<>();
 
+  /** The derived layout of a sequence diagram; null for other diagram kinds. */
+  private final SequenceLayout sequence;
+
   private DiagramScene(
       Diagram diagram,
       Collection<NodeShape> nodes,
       List<EdgeBase> edgeBases,
-      Map<UUID, UUID> portOwners) {
+      Map<UUID, UUID> portOwners,
+      SequenceLayout sequence) {
     this.diagram = diagram;
+    this.sequence = sequence;
     this.nodes = nodes.stream().sorted(PAINT_ORDER).toList();
     for (var n : this.nodes) nodesById.put(n.id(), n);
     this.edgeBases = edgeBases.stream().sorted(Comparator.comparing(EdgeBase::id)).toList();
     this.portOwners = portOwners;
     attachPorts();
     route();
-    for (var n : this.nodes)
-      glyphs.put(
-          n.id(), Symbols.node(n, host(n.id()).map(nodesById::get), !connectedOutward(n.id())));
+    for (var n : this.nodes) {
+      var list =
+          new ArrayList<>(
+              Symbols.node(n, host(n.id()).map(nodesById::get), !connectedOutward(n.id())));
+      if (sequence != null) list.addAll(sequence.glyphs(n));
+      glyphs.put(n.id(), List.copyOf(list));
+    }
     for (var e : edges) glyphs.put(e.id(), Symbols.edge(e));
   }
 
@@ -146,7 +160,28 @@ public final class DiagramScene {
                   : Notation.edge(lookup, relationship, reversed),
               edge.style()));
     }
-    return new DiagramScene(diagram, nodes, edges, Map.copyOf(portOwners));
+    SequenceLayout sequence = null;
+    if (diagram != null && diagram.kind() == DiagramKind.SEQUENCE_DIAGRAM) {
+      sequence =
+          SequenceLayout.of(
+              lookup,
+              nodes.stream()
+                  .map(n -> new SequenceLayout.NodeView(n.id(), n.elementId(), n.bounds()))
+                  .toList(),
+              edges.stream()
+                  .map(
+                      e ->
+                          new SequenceLayout.EdgeView(
+                              e.id(), e.elementId(), e.sourceId(), e.targetId()))
+                  .toList());
+      var placed = new ArrayList<NodeShape>();
+      for (var n : nodes) {
+        var bounds = sequence.bounds(n.id()).orElse(n.bounds());
+        placed.add(new NodeShape(n.id(), n.elementId(), n.kind(), bounds, n.style(), n.content()));
+      }
+      nodes = placed;
+    }
+    return new DiagramScene(diagram, nodes, edges, Map.copyOf(portOwners), sequence);
   }
 
   /** Builds the index first; for exports and tests. */
@@ -244,7 +279,7 @@ public final class DiagramScene {
     var groups = new HashMap<List<UUID>, List<EdgeBase>>();
     for (var e : edgeBases) {
       if (!nodesById.containsKey(e.sourceId()) || !nodesById.containsKey(e.targetId())) continue;
-      if (!e.bends().isEmpty()) continue;
+      if (!e.bends().isEmpty() || sequenceRow(e).isPresent()) continue;
       var pair =
           e.sourceId().compareTo(e.targetId()) <= 0
               ? List.of(e.sourceId(), e.targetId())
@@ -256,6 +291,24 @@ public final class DiagramScene {
       var target = nodesById.get(e.targetId());
       if (source == null || target == null) continue;
       boolean self = e.sourceId().equals(e.targetId());
+      var row = sequenceRow(e);
+      if (row.isPresent()) {
+        var messagePath = sequence.messagePath(row.get(), source.bounds(), target.bounds(), self);
+        var shape =
+            new EdgeShape(
+                e.id(),
+                e.elementId(),
+                e.kind(),
+                e.sourceId(),
+                e.targetId(),
+                e.bends(),
+                messagePath,
+                e.notation(),
+                e.style());
+        edges.add(shape);
+        edgesById.put(e.id(), shape);
+        continue;
+      }
       double offset = 0;
       int loopIndex = 0;
       if (e.bends().isEmpty()) {
@@ -273,7 +326,10 @@ public final class DiagramScene {
         }
       }
       var path =
-          Routing.route(source.bounds(), target.bounds(), e.bends(), self, offset, loopIndex);
+          outlineEnds(
+              source,
+              target,
+              Routing.route(source.bounds(), target.bounds(), e.bends(), self, offset, loopIndex));
       var shape =
           new EdgeShape(
               e.id(),
@@ -288,6 +344,99 @@ public final class DiagramScene {
       edges.add(shape);
       edgesById.put(e.id(), shape);
     }
+  }
+
+  /** The row of a message edge on a sequence diagram; empty for other edges and diagrams. */
+  private Optional<SequenceLayout.Row> sequenceRow(EdgeBase e) {
+    return sequence == null || e.kind() != ElementKind.MESSAGE
+        ? Optional.empty()
+        : sequence.row(e.elementId());
+  }
+
+  /**
+   * The derived layout of a sequence diagram, for placing new messages and combined fragments;
+   * empty for other diagram kinds.
+   */
+  public Optional<SequenceLayout> sequence() {
+    return Optional.ofNullable(sequence);
+  }
+
+  /**
+   * Whether a view may be dragged: every view except the combined fragments and interaction frames
+   * of a sequence diagram, whose bounds are derived.
+   */
+  public boolean movable(UUID viewId) {
+    return sequence == null || !sequence.laidOut(viewId);
+  }
+
+  /**
+   * Whether a node may be resized or an edge's bend points edited: not the lifelines, combined
+   * fragments and frames of a sequence diagram, nor the messages drawn at their rows.
+   */
+  public boolean reshapable(UUID viewId) {
+    if (sequence == null) return true;
+    var node = nodesById.get(viewId);
+    if (node != null) return node.kind() != ElementKind.LIFELINE && !sequence.laidOut(viewId);
+    var edge = edgesById.get(viewId);
+    return edge == null
+        || edge.kind() != ElementKind.MESSAGE
+        || sequence.row(edge.elementId()).isEmpty();
+  }
+
+  /**
+   * A route whose ends lie on the drawn outline rather than the bounds: the ellipse of a use case,
+   * the circle of an initial or final node, final state or round pseudostate, the diamond of a
+   * decision or merge node or choice, the bar of a fork or join.
+   */
+  private static List<Pt> outlineEnds(NodeShape source, NodeShape target, List<Pt> path) {
+    boolean sourceInset = isInset(source);
+    boolean targetInset = isInset(target);
+    // Partially overlapping or identical bounds use centers. Containment routes instead reach
+    // both boundaries, so their inner endpoint still needs clipping to its glyph.
+    boolean nested =
+        !source.bounds().equals(target.bounds())
+            && (source.bounds().contains(target.bounds())
+                || target.bounds().contains(source.bounds()));
+    if ((!sourceInset && !targetInset)
+        || (path.size() == 2 && source.bounds().intersects(target.bounds()) && !nested))
+      return path;
+    var out = new ArrayList<>(path);
+    if (sourceInset) out.set(0, onto(source, path.get(1), path.get(0)));
+    if (targetInset)
+      out.set(out.size() - 1, onto(target, path.get(path.size() - 2), path.get(path.size() - 1)));
+    return List.copyOf(out);
+  }
+
+  private static boolean isInset(NodeShape node) {
+    var shape = node.content().shape();
+    return shape == NodeContent.Shape.USE_CASE || shape.isControl();
+  }
+
+  private static Pt onto(NodeShape node, Pt from, Pt end) {
+    var b = node.bounds();
+    return switch (node.content().shape()) {
+      case USE_CASE -> Routing.ontoEllipse(b, from, end);
+      case INITIAL, ACTIVITY_FINAL, FLOW_FINAL, JUNCTION, SHALLOW_HISTORY, DEEP_HISTORY ->
+          Routing.ontoEllipse(Symbols.circle(b), from, end);
+      case TERMINATE -> Routing.ontoCross(b, from, end);
+      case DIAMOND -> Routing.ontoPolygon(Symbols.diamond(b), from, end);
+      case BAR -> {
+        var bar = Symbols.bar(b);
+        var projected =
+            Routing.ontoPolygon(
+                List.of(
+                    new Pt(bar.x(), bar.y()),
+                    new Pt(bar.maxX(), bar.y()),
+                    new Pt(bar.maxX(), bar.maxY()),
+                    new Pt(bar.x(), bar.maxY())),
+                from,
+                end);
+        // Fanning uses the full node bounds, so a parallel route can miss the thinner bar.
+        // In that case aim at its center to attach to the outline, keeping stored bends intact.
+        yield bar.grow(0.0000001).contains(projected) ? projected : bar.boundaryToward(from);
+      }
+      default -> end;
+    };
   }
 
   /** The diagram record, or null if it does not exist (any more). */
@@ -364,7 +513,7 @@ public final class DiagramScene {
     Rect extent = null;
     for (var n : nodes) {
       var r = n.bounds();
-      if (n.content().shape() == NodeContent.Shape.PORT)
+      if (n.content().shape().labelledOutside())
         for (var t : layout(n).texts())
           r =
               r.union(
@@ -425,7 +574,7 @@ public final class DiagramScene {
           ids.contains(e.id()) || (ids.contains(e.sourceId()) && ids.contains(e.targetId()));
       bases.add(carry ? withBends(e, e.bends().stream().map(p -> p.plus(dx, dy)).toList()) : e);
     }
-    return new DiagramScene(diagram, moved, bases, portOwners);
+    return new DiagramScene(diagram, moved, bases, portOwners, sequence);
   }
 
   /**
@@ -455,14 +604,14 @@ public final class DiagramScene {
               ? n
               : new NodeShape(n.id(), n.elementId(), n.kind(), r, n.style(), n.content()));
     }
-    return new DiagramScene(diagram, changed, edgeBases, portOwners);
+    return new DiagramScene(diagram, changed, edgeBases, portOwners, sequence);
   }
 
   /** A preview with one edge's bend points replaced (route editing). */
   public DiagramScene withBends(UUID edgeId, List<Pt> bends) {
     var bases = new ArrayList<EdgeBase>();
     for (var e : edgeBases) bases.add(e.id().equals(edgeId) ? withBends(e, bends) : e);
-    return new DiagramScene(diagram, nodes, bases, portOwners);
+    return new DiagramScene(diagram, nodes, bases, portOwners, sequence);
   }
 
   private static EdgeBase withBends(EdgeBase e, List<Pt> bends) {

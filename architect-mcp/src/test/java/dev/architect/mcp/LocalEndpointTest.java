@@ -61,8 +61,8 @@ class LocalEndpointTest {
         var readTools = toolNames(readClient);
         var writeTools = toolNames(writeClient);
         assertFalse(readTools.contains("apply_change_set"));
-        assertEquals(9, readTools.size());
-        assertEquals(13, writeTools.size());
+        assertEquals(11, readTools.size());
+        assertEquals(15, writeTools.size());
 
         // Unsaved desktop edits are visible.
         session.execute(new Rename(ORDER, "Visible from desktop"));

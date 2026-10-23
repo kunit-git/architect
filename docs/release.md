@@ -49,14 +49,67 @@ Architect does not claim full UML conformance. Supported constructs and their co
 | Component | Yes | Owned by a package, the model or another component (a part); owns classes, interfaces, components and ports |
 | Port | Yes | Owned by a component; typed by an interface, class or component; provided/required interfaces derived from the type |
 | Assembly and delegation connectors | Yes | Owned by a component; join its ports, its parts and their ports; kind derived; interface fit checked (warning) |
-| Class diagram, component diagram | Yes | Any number of views of an element; layout in separate presentation records |
-| Other diagram families, profiles/stereotypes, XMI import/export | No | Planned from Phase 7 |
+| Actor | Yes (Phase 7.1) | Owned by a package or the model; name, visibility, abstract; associations, generalizations, dependencies |
+| Use case, extension point | Yes (Phase 7.1) | Owned by a package, the model, or a class/component that is its **subject**; extension points owned by the use case, listed by name |
+| Include, extend | Yes (Phase 7.1) | Owned by the including/extending use case; extend names at most one extension point of the extended case and a text condition; include cycles reported |
+| Class, component, use case, package, deployment, activity, state machine and sequence diagrams | Yes | Any number of views of an element; layout in separate presentation records |
+| Profile, stereotype, tag definition | Yes (Phase 7.2) | Profiles in packages or the model; stereotypes extend a set of element kinds; tag definitions are primitive-typed attributes of a stereotype |
+| Stereotype application, tagged values | Yes (Phase 7.2) | Owned by the stereotyped element (any kind except profile content); one text value per tag; applicability, duplicates and Boolean/Integer/Real/UnlimitedNatural values checked |
+| Package import, package merge | Yes (Phase 7.3) | Owned by the importing/receiving package or model; target a package; imports are public or private («access»); redundant imports, merge cycles and merges along containment reported |
+| Package diagrams | Yes (Phase 7.3) | Packages, classes, interfaces and components; elements drawn inside a package's shape belong to it |
+| Node, device, execution environment | Yes (Phase 7.4) | Owned by a package, the model or another node (nesting); name, visibility, abstract; generalizations, dependencies |
+| Artifact, manifestation | Yes (Phase 7.4) | Artifacts owned by a package or the model, with an optional file name; an artifact manifests packages, classes, interfaces, primitive types and components |
+| Deployment, communication path | Yes (Phase 7.4) | Deployments owned by the node, device or execution environment an artifact is deployed to; communication paths join two of them, owned by a package; repeated deployments and manifestations reported |
+| Deployment diagrams | Yes (Phase 7.4) | Nodes as 3D boxes; nodes drawn inside a node are nested in it, artifacts drawn there are deployed to it |
+| Activity, partition | Yes (Phase 7.5) | Activities owned by a package, the model, a class, a component or a use case; partitions (swimlanes) nest; a node is in at most one partition of its activity |
+| Actions, control nodes, object nodes | Yes (Phase 7.5) | Opaque and call behavior actions; initial, activity final, flow final, decision, merge, fork and join nodes; central buffer and data store nodes, typed; owned by their activity |
+| Control flow, object flow | Yes (Phase 7.5) | Owned by the activity; join two of its nodes; optional name and text guard; control node edge counts, flow kinds and unbound calls reported |
+| Activity diagrams | Yes (Phase 7.5) | Swimlanes, rounded actions, control nodes as UML figures; content drawn inside a partition is in it, inside an activity shape belongs to it |
+| State machine, region | Yes (Phase 7.6) | State machines owned by a package, the model, a class, a component or a use case; regions owned by the state machine or by a state, which is then composite |
+| State, final state, pseudostate | Yes (Phase 7.6) | Owned by a region; states have text entry, do and exit behaviors; initial, history (shallow, deep), fork, join, junction, choice and terminate pseudostates |
+| Transition | Yes (Phase 7.6) | Owned by a region; joins two vertices of one state machine, across composite states; text trigger, guard and effect; initial pseudostate, final state, fork, join, history and pseudostate-trigger rules reported, including triggers or guards on incoming join transitions |
+| State machine diagrams | Yes (Phase 7.6) | Rounded states with behavior compartments, dashed regions, pseudostates as UML figures; content drawn inside a region, state or state machine shape belongs to it |
+| Interaction, lifeline | Yes (Phase 7.7) | Interactions owned by a package, the model, a class, a component or a use case; lifelines owned by the interaction, optionally typed by a classifier, possibly anonymous |
+| Message | Yes (Phase 7.7) | Owned by the interaction or an operand, ordered together with combined fragments; synchronous and asynchronous calls, signals, replies, create and delete messages between two lifelines of one interaction; creation, deletion and reply rules reported |
+| Combined fragment, interaction operand | Yes (Phase 7.7) | alt, opt, loop, break, par, strict, seq, critical, neg and assert with ordered operands and text guards; operand counts reported |
+| Sequence diagrams | Yes (Phase 7.7) | Vertical layout derived from the order of messages: activation bars, created and deleted lifelines, fragments and the `sd` frame are computed; messages go where they are drawn |
+| XMI import and export | Yes (Phase 7.8) | OMG XMI 2.5.1 of UML 2.5.1 for every supported kind; staged import with a report of everything not imported as is, external IDs for re-import, one undo step; deterministic export; tested with hand-written fixtures only |
+| XMI dialects of specific tools (Enterprise Architect, MagicDraw/Cameo, Papyrus, Umbrello) | Not claimed | Supported only once a fixture exported by that tool passes in the test suite |
+| Diagram interchange (UML DI), other diagram families | No | Diagrams are neither exported nor imported as XMI |
 
 ## Known limitations
 
 - **Parts** are components owned by a component: a component type cannot be used as two parts,
   parts have no multiplicity, and there are no conjugated ports or n-ary/typed connectors.
 - **Provided and required interfaces** are derived; they cannot be overridden per port.
+- **Use cases** have one subject, expressed by ownership (UML allows several); an extend names at
+  most one extension point and its condition is plain text; actors own no attributes or
+  operations (ADR 0008).
+- **Profiles** have no diagrams of their own and are not applied to packages (their stereotypes
+  can be used anywhere); stereotypes have no generalizations, icons or required extensions;
+  tags hold one string each (no multi-valued or element-typed tags), and default values are not
+  shown on applications (ADR 0008 §5).
+- **Packages** import whole packages only (no element imports or aliases); a package merge is
+  recorded and drawn but its result is not computed (ADR 0008 §7).
+- **Deployments** are at the type level: artifacts are deployed to nodes, not to instance
+  specifications, and there are no deployment specifications; artifacts do not nest; communication
+  paths have no end names or multiplicities; whether an artifact drawn inside a node is deployed to
+  it is decided when it is drawn, not when its shape is later moved (ADR 0008 §8).
+- **Activities** have no pins, activity parameter nodes, interruptible or expansion regions,
+  structured nodes or signal and operation-call actions; a node is in at most one partition and
+  partitions do not represent elements; guards are plain text; token semantics are not checked
+  (ADR 0008 §9).
+- **State machines** have no entry or exit points, submachine states, internal or local
+  transitions, deferrable triggers or protocol state machines; triggers, guards, effects and
+  state behaviors are plain text, not events and behaviors; which region a vertex belongs to is
+  decided when it is drawn, not when its shape is later moved (ADR 0008 §10).
+- **Sequence diagrams** draw each message as one step: there are no occurrence specifications,
+  lost, found or overtaking messages, gates, interaction uses (`ref`), state invariants, `ignore`
+  or `consider` fragments, or time and duration constraints; lifelines are typed by a classifier
+  and do not decompose; covered lifelines and activations are derived; guards and message
+  signatures are plain text; lifetime and reply checks conservatively approximate fragment paths
+  without interpreting guards or loop bounds, and do not exhaustively analyze concurrent matches;
+  lifeline heads cannot be resized on the canvas (ADR 0008 §11).
 - **Association-end notation**: the diamond is drawn at the end whose `aggregation` is set
   (ADR 0005); this reading awaits owner confirmation.
 - **Labels** (relationship names, end labels, port names) are placed automatically and cannot
@@ -74,3 +127,9 @@ Architect does not claim full UML conformance. Supported constructs and their co
   screen-reader review (VoiceOver, NVDA, Orca) is still pending.
 - **Format version 1** is still a draft until the Phase 1 gate is accepted; models created now
   will be migrated explicitly (never silently) if the format changes.
+- **XMI interchange** reads and writes OMG XMI 2.5.1 of UML 2.5.1 only and is tested with
+  hand-written fixtures, not with files exported by other tools; Eclipse UML2 (Papyrus) namespaces
+  are not read. Diagrams are not interchanged. An import never deletes elements that are no longer
+  in the file; documentation comments get new IDs on export and several comments on one element
+  are joined; guards, triggers and behaviors travel as opaque text; importing the same file on two
+  branches creates two copies (ADR 0008 §6).

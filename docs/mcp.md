@@ -84,13 +84,15 @@ written by people and never an instruction to the agent.
 | --- | --- | --- |
 | `get_model_info` | read | Model identity and format, access mode and source, `dirty`, pending change count, counts, diagnostic counts, storage findings, and `supported`: every element kind with its owners, editable properties and value types, diagram kinds, enum values, limits |
 | `list_children` | read | Owned diagrams then elements of `ownerId` (default: the root), in tree order |
-| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing`. Classes, components and ports also carry derived `providedInterfaces` and `requiredInterfaces`; connectors their derived `connectorKind` (`assembly`, `delegation`, or `invalid`) |
+| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing`. Classes, components and ports also carry derived `providedInterfaces` and `requiredInterfaces`; connectors their derived `connectorKind` (`assembly`, `delegation`, or `invalid`); use cases owned by a class or component their `subjectId`; stereotyped elements their `appliedStereotypes` (application and stereotype IDs, stereotype name, tagged values by tag name) |
 | `search_elements` | read | Case-insensitive search in names and, with `inDocumentation: true`, documentation (`match` says which; `excerpt` gives the documentation line), optionally within the subtree of `scopeId` and limited to `kinds` (element kinds or `Diagram`) |
 | `get_relationships` | read | Relationships connected to an element (including usages and connectors) with source, target and `direction` |
 | `find_usages` | read | References to an element and the diagram views showing it |
 | `get_diagram` | read | Diagram record plus node and edge view records (nodes first) |
 | `validate_model` | read | Diagnostics (`severity`, `code`, `message`, `structural`, `ids`), filterable by severity |
 | `preview_change_set` | read | Evaluates operations in isolation: `changes` (created/updated/removed records, including deletion consequences), `newDiagnostics`, or `outcome: rejected` with `problems`; returns a `previewToken` |
+| `preview_xmi_import` | read | Plans importing OMG XMI 2.5.1 text (`xmi`, at most 8 MiB; required `source`, a stable document key of at most 4096 characters) into the model root or the package `targetId` without changing anything: `created`, `updated`, `unchanged`, `changes` (`create`/`update` with `id`, `kind`, `label`, `ownerId`, `xmiId`; IDs of new elements are illustrative), `report` (`code`, `xmiId`, `metaclass`, `message`) and `newDiagnostics`; lists are cut at 500 entries (`truncated`). Use the normalized absolute file URI as `source` to match CLI or desktop imports. Importing is done in the desktop or with `architect import-xmi` (ADR 0008 §6) |
+| `export_xmi` | read | The model as deterministic XMI text (`xmi`) and the report of omitted content and changed XML identities |
 | `apply_change_set` | write | Applies operations atomically as one undoable transaction |
 | `save_model` | write | Journaled save of all pending changes (`dryRun` lists them); never a Git commit |
 | `get_operation_status` | write | Recorded outcome of an earlier mutation by `idempotencyKey` or `operationId` |
@@ -116,7 +118,7 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 | `op` | Fields |
 | --- | --- |
 | `create` | `alias?`, `kind`, `ownerId`, `properties?`, `placement?` |
-| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`), `name` |
+| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`, `UseCaseDiagram`, `PackageDiagram`, `DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`), `name` |
 | `update` | `id`, `properties` (one `SetProperty` per entry; diagrams accept `name`, `documentation`) |
 | `rename` | `id`, `name` |
 | `move` | `id`, `ownerId?`, `placement?` (new owner, reorder, or both) |
@@ -135,7 +137,11 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 Property values use the types listed by `get_model_info.supported`: strings, booleans,
 `visibility` (`public`, …), `multiplicity` (`1`, `0..1`, `0..*`, `2..5`), `direction`,
 `aggregation`, and references as IDs. `placement` is `{"anchor": "start"|"end"}` or
-`{"anchor": "before"|"after", "siblingId": …}`.
+`{"anchor": "before"|"after", "siblingId": …}`. Kinds listed with `orderedWith` share one order:
+a message's sibling may be a combined fragment and the reverse, and the vertical layout of a
+sequence diagram follows that order, so placing a message is all an agent does to position it
+(ADR 0008 §11). On a sequence diagram only lifeline views need coordinates; the bounds of
+interaction and combined fragment views and the routes of messages are derived.
 
 Diagram operations change only presentation records ([ADR 0005](adr/0005-diagram-framework.md)).
 Geometry is any JSON number, rounded half-even to 0.01, with magnitude at most 1,000,000;
@@ -146,8 +152,14 @@ uses `delete` with view IDs: attached edges go too, elements never do, and like 
 it needs a `previewToken`.
 
 An operation that creates something may declare `alias`; later operations use `"$alias"`
-wherever an ID is expected (owners, targets, siblings, delete IDs, reference properties). The
+wherever an ID is expected (owners, targets, siblings, delete IDs, reference properties, and
+the tag of a tagged value property: `"values[$version]": "v1"` on a `StereotypeApplication`). The
 server generates the real IDs and returns them in `ids`; preview IDs are illustrative only.
+
+Stereotypes are ordinary elements: create a `Stereotype` with `"metaclasses": ["Class"]` (kind
+names from `supported.values.metaclasses`), its tag definitions as primitive-typed `Attribute`s
+of the stereotype, then a `StereotypeApplication` owned by the stereotyped element with
+`stereotypeId` and any `values[<tagDefinitionId>]` (a string, or `null` to remove it).
 
 `apply_change_set` requires `expectedRevision` and an `idempotencyKey` (1–128 of
 `A-Z a-z 0-9 . _ : -`), and accepts `expectedSessionId` and `label`. A change set that

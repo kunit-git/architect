@@ -135,4 +135,48 @@ class ElementPropertiesTest {
       if (n > 0) assertTrue(keys.getLast().value().length() <= 3, keys.getLast().value());
     }
   }
+
+  @Test
+  void taggedValuesAreAddressedByTagDefinitionAndMetaclassesAreChecked() {
+    var application = new StereotypeApplication(ID, OWNER, TYPE, Map.of(), "", Extensions.NONE);
+    var tag = UUID.fromString("00000000-0000-4000-8000-000000000004");
+    var property = ElementProperties.tagValueProperty(tag);
+    assertEquals("values[" + tag + "]", property);
+    assertEquals(Optional.of(tag), ElementProperties.tagDefinition(property));
+    assertEquals(
+        Optional.empty(),
+        ElementProperties.tagDefinition("values[ABCDEF00-0000-4000-8000-000000000004]"));
+    assertEquals(
+        ElementProperties.Type.TEXT_OR_NULL,
+        ElementProperties.find(ElementKind.STEREOTYPE_APPLICATION, property).orElseThrow().type());
+    assertTrue(ElementProperties.find(ElementKind.STEREOTYPE, property).isEmpty());
+    var set = ElementProperties.with(application, property, "x");
+    assertEquals("x", ElementProperties.get(set, property));
+    assertEquals(
+        List.of(new Element.Reference("stereotypeId", TYPE), new Element.Reference(property, tag)),
+        set.references());
+    var moved = (StereotypeApplication) ElementProperties.withReference(set, property, OWNER);
+    assertEquals(Map.of(OWNER, "x"), moved.values(), "a remapped tag keeps its value");
+    assertEquals(application, ElementProperties.with(set, property, null));
+    assertThrows(
+        IllegalArgumentException.class, () -> ElementProperties.with(set, property, "a\rb"));
+
+    var stereotype = new UmlStereotype(ID, OWNER, "Entity", Set.of(), "", Extensions.NONE);
+    var extended =
+        ElementProperties.with(
+            stereotype, "metaclasses", Set.of(ElementKind.CLASS, ElementKind.MODEL));
+    assertEquals(
+        Set.of(ElementKind.CLASS, ElementKind.MODEL),
+        ElementProperties.get(extended, "metaclasses"));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> ElementProperties.with(stereotype, "metaclasses", Set.of(ElementKind.PROFILE)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> ElementProperties.with(stereotype, "metaclasses", Set.of("Class")));
+    assertThrows(
+        UnsupportedOperationException.class,
+        () -> ((UmlStereotype) extended).metaclasses().add(ElementKind.PORT),
+        "records are immutable");
+  }
 }

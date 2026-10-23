@@ -12,8 +12,9 @@ import java.util.regex.Pattern;
  *
  * <p>An operation that creates something may declare an {@code alias}; later operations of the same
  * batch refer to it as {@code "$alias"} wherever an ID is expected (owners, targets, siblings and
- * reference properties). Aliases are resolved to fresh server-generated IDs each time the batch is
- * built, so a preview's IDs are illustrative and the applied IDs are returned in {@code ids}.
+ * reference properties, and the tag of a tagged value property, {@code values[$alias]}). Aliases
+ * are resolved to fresh server-generated IDs each time the batch is built, so a preview's IDs are
+ * illustrative and the applied IDs are returned in {@code ids}.
  */
 final class ChangeSet {
   static final int MAX_OPERATIONS = 200;
@@ -69,7 +70,11 @@ final class ChangeSet {
         var properties = new LinkedHashMap<String, Object>();
         var given = a.object("properties", false);
         if (given != null)
-          given.forEach((name, value) -> properties.put(name, value(kind, name, value)));
+          given.forEach(
+              (name, value) -> {
+                var resolved = propertyName(name);
+                properties.put(resolved, value(kind, resolved, value));
+              });
         commands.add(new CreateElement(id, kind, owner, properties, placement(a)));
       }
       case "create_diagram" -> {
@@ -80,7 +85,13 @@ final class ChangeSet {
           kind = DiagramKind.fromJson(a.string("diagramKind", true, 64));
         } catch (IllegalArgumentException e) {
           throw ToolError.invalid(
-              where + ": " + e.getMessage() + "; use ClassDiagram or ComponentDiagram");
+              where
+                  + ": "
+                  + e.getMessage()
+                  + "; use "
+                  + String.join(
+                      ", ",
+                      Arrays.stream(DiagramKind.values()).map(DiagramKind::jsonName).toList()));
         }
         var id = declare(a);
         createdDiagrams.add(id);
@@ -94,9 +105,12 @@ final class ChangeSet {
           throw ToolError.invalid(where + ": 'properties' must not be empty");
         var kind = kindOf(id);
         properties.forEach(
-            (name, value) ->
-                commands.add(
-                    new SetProperty(id, name, kind == null ? value : value(kind, name, value))));
+            (name, value) -> {
+              var resolved = propertyName(name);
+              commands.add(
+                  new SetProperty(
+                      id, resolved, kind == null ? value : value(kind, resolved, value)));
+            });
       }
       case "rename" -> {
         var a = args(operation, "id", "name");
@@ -281,6 +295,13 @@ final class ChangeSet {
   }
 
   /** A UUID, or {@code $alias} of an earlier operation. */
+  /** A property name with an alias in a tagged value's key, {@code values[$t]}, resolved. */
+  private String propertyName(String name) {
+    if (!name.startsWith("values[$") || !name.endsWith("]")) return name;
+    return ElementProperties.tagValueProperty(
+        resolve(name.substring(7, name.length() - 1), "property '" + name + "'"));
+  }
+
   private UUID resolve(String text, String what) {
     if (text.startsWith("$")) {
       var id = aliases.get(text.substring(1));
@@ -356,8 +377,18 @@ final class ChangeSet {
         case MULTIPLICITY -> Multiplicity.parse(string(value, what));
         case DIRECTION -> ParameterDirection.fromJson(string(value, what));
         case AGGREGATION -> Aggregation.fromJson(string(value, what));
+        case PSEUDOSTATE_KIND -> PseudostateKind.fromJson(string(value, what));
+        case MESSAGE_SORT -> MessageSort.fromJson(string(value, what));
+        case INTERACTION_OPERATOR -> InteractionOperator.fromJson(string(value, what));
         case REFERENCE, REFERENCE_OR_NULL ->
             resolve(string(value, what), "property '" + name + "'");
+        case METACLASSES -> {
+          if (!(value instanceof List<?> list))
+            throw ToolError.invalid(what + " must be an array of element kind names");
+          var kinds = new LinkedHashSet<ElementKind>();
+          for (var item : list) kinds.add(ElementKind.fromJson(string(item, what + " item")));
+          yield kinds;
+        }
       };
     } catch (IllegalArgumentException e) {
       throw ToolError.invalid(what + ": " + e.getMessage());

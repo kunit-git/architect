@@ -114,6 +114,128 @@ public final class RecordCodec {
         o.put("sourceId", id(c.sourceId()));
         o.put("targetId", id(c.targetId()));
       }
+      case UmlActor x -> {
+        named(o, x.name(), x.visibility());
+        o.put("isAbstract", bool(x.isAbstract()));
+      }
+      case UmlUseCase u -> {
+        named(o, u.name(), u.visibility());
+        o.put("isAbstract", bool(u.isAbstract()));
+      }
+      case ExtensionPoint p -> o.put("name", str(p.name()));
+      case Include i -> o.put("additionId", id(i.additionId()));
+      case Extend x -> {
+        o.put("extendedCaseId", id(x.extendedCaseId()));
+        o.put("extensionPointId", idOrNull(x.extensionPointId()));
+        o.put("condition", str(x.condition()));
+      }
+      case UmlProfile p -> named(o, p.name(), p.visibility());
+      case UmlStereotype st -> {
+        o.put("name", str(st.name()));
+        o.put(
+            "metaclasses",
+            new JsonArray(
+                st.metaclasses().stream()
+                    .map(ElementKind::jsonName)
+                    .sorted(JsonValue.CODE_POINT_ORDER)
+                    .map(RecordCodec::str)
+                    .toList()));
+      }
+      case StereotypeApplication a -> {
+        o.put("stereotypeId", id(a.stereotypeId()));
+        var values = new LinkedHashMap<String, JsonValue>();
+        a.values().forEach((tag, value) -> values.put(tag.toString(), str(value)));
+        o.put("values", new JsonObject(values));
+      }
+      case PackageImport i -> {
+        o.put("importedPackageId", id(i.importedPackageId()));
+        o.put("visibility", str(i.visibility().jsonName()));
+      }
+      case PackageMerge m -> o.put("mergedPackageId", id(m.mergedPackageId()));
+      case UmlNode n -> {
+        named(o, n.name(), n.visibility());
+        o.put("isAbstract", bool(n.isAbstract()));
+      }
+      case UmlDevice d -> {
+        named(o, d.name(), d.visibility());
+        o.put("isAbstract", bool(d.isAbstract()));
+      }
+      case UmlExecutionEnvironment x -> {
+        named(o, x.name(), x.visibility());
+        o.put("isAbstract", bool(x.isAbstract()));
+      }
+      case UmlArtifact a -> {
+        named(o, a.name(), a.visibility());
+        o.put("fileName", str(a.fileName()));
+      }
+      case Deployment d -> o.put("deployedArtifactId", id(d.deployedArtifactId()));
+      case Manifestation m -> o.put("utilizedElementId", id(m.utilizedElementId()));
+      case CommunicationPath c -> {
+        o.put("name", str(c.name()));
+        o.put("sourceId", id(c.sourceId()));
+        o.put("targetId", id(c.targetId()));
+      }
+      case UmlActivity a -> named(o, a.name(), a.visibility());
+      case ActivityPartition p -> o.put("name", str(p.name()));
+      case OpaqueAction a -> {
+        o.put("name", str(a.name()));
+        o.put("partitionId", idOrNull(a.partitionId()));
+      }
+      case CallBehaviorAction a -> {
+        o.put("name", str(a.name()));
+        o.put("behaviorId", idOrNull(a.behaviorId()));
+        o.put("partitionId", idOrNull(a.partitionId()));
+      }
+      case ControlNode c -> {
+        o.put("name", str(c.name()));
+        o.put("partitionId", idOrNull(c.partitionId()));
+      }
+      case ObjectNode n -> {
+        o.put("name", str(n.name()));
+        o.put("typeId", idOrNull(n.typeId()));
+        o.put("partitionId", idOrNull(n.partitionId()));
+      }
+      case ActivityEdge f -> {
+        o.put("name", str(f.name()));
+        o.put("sourceId", id(f.sourceId()));
+        o.put("targetId", id(f.targetId()));
+        o.put("guard", str(f.guard()));
+      }
+      case UmlStateMachine m -> named(o, m.name(), m.visibility());
+      case Region r -> o.put("name", str(r.name()));
+      case UmlState st -> {
+        o.put("name", str(st.name()));
+        o.put("entry", str(st.entry()));
+        o.put("doActivity", str(st.doActivity()));
+        o.put("exit", str(st.exit()));
+      }
+      case FinalState fs -> o.put("name", str(fs.name()));
+      case Pseudostate ps -> {
+        o.put("name", str(ps.name()));
+        o.put("pseudostateKind", str(ps.pseudostateKind().jsonName()));
+      }
+      case Transition t -> {
+        o.put("name", str(t.name()));
+        o.put("sourceId", id(t.sourceId()));
+        o.put("targetId", id(t.targetId()));
+        o.put("trigger", str(t.trigger()));
+        o.put("guard", str(t.guard()));
+        o.put("effect", str(t.effect()));
+      }
+      case UmlInteraction i -> named(o, i.name(), i.visibility());
+      case Lifeline l -> {
+        o.put("name", str(l.name()));
+        o.put("typeId", idOrNull(l.typeId()));
+      }
+      case Message m -> {
+        o.put("name", str(m.name()));
+        o.put("messageSort", str(m.messageSort().jsonName()));
+        o.put("sourceId", id(m.sourceId()));
+        o.put("targetId", id(m.targetId()));
+      }
+      case CombinedFragment c ->
+          o.put("interactionOperator", str(c.interactionOperator().jsonName()));
+      case InteractionOperand op -> o.put("guard", str(op.guard()));
     }
     o.put("documentation", str(element.documentation()));
     o.put("extensions", encode(element.extensions()));
@@ -243,7 +365,8 @@ public final class RecordCodec {
     UUID owner = kind == ElementKind.MODEL ? null : f.uuid("ownerId");
     OrderKey order =
         switch (kind) {
-          case ATTRIBUTE, OPERATION, PARAMETER -> f.order("order");
+          case ATTRIBUTE, OPERATION, PARAMETER, MESSAGE, COMBINED_FRAGMENT, INTERACTION_OPERAND ->
+              f.order("order");
           default -> null;
         };
     Element element =
@@ -373,6 +496,271 @@ public final class RecordCodec {
                   f.uuid("targetId"),
                   f.text("documentation"),
                   f.extensions());
+          case ACTOR ->
+              new UmlActor(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.bool("isAbstract"),
+                  f.text("documentation"),
+                  f.extensions());
+          case USE_CASE ->
+              new UmlUseCase(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.bool("isAbstract"),
+                  f.text("documentation"),
+                  f.extensions());
+          case EXTENSION_POINT ->
+              new ExtensionPoint(
+                  id, owner, f.name("name"), f.text("documentation"), f.extensions());
+          case INCLUDE ->
+              new Include(id, owner, f.uuid("additionId"), f.text("documentation"), f.extensions());
+          case EXTEND ->
+              new Extend(
+                  id,
+                  owner,
+                  f.uuid("extendedCaseId"),
+                  f.uuidOrNull("extensionPointId"),
+                  f.text("condition"),
+                  f.text("documentation"),
+                  f.extensions());
+          case PROFILE ->
+              new UmlProfile(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.text("documentation"),
+                  f.extensions());
+          case STEREOTYPE ->
+              new UmlStereotype(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.metaclasses("metaclasses"),
+                  f.text("documentation"),
+                  f.extensions());
+          case STEREOTYPE_APPLICATION ->
+              new StereotypeApplication(
+                  id,
+                  owner,
+                  f.uuid("stereotypeId"),
+                  f.tagValues("values"),
+                  f.text("documentation"),
+                  f.extensions());
+          case PACKAGE_IMPORT ->
+              new PackageImport(
+                  id,
+                  owner,
+                  f.uuid("importedPackageId"),
+                  f.enumValue(
+                      "visibility", v -> PackageImport.checkVisibility(Visibility.fromJson(v))),
+                  f.text("documentation"),
+                  f.extensions());
+          case PACKAGE_MERGE ->
+              new PackageMerge(
+                  id, owner, f.uuid("mergedPackageId"), f.text("documentation"), f.extensions());
+          case NODE ->
+              new UmlNode(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.bool("isAbstract"),
+                  f.text("documentation"),
+                  f.extensions());
+          case DEVICE ->
+              new UmlDevice(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.bool("isAbstract"),
+                  f.text("documentation"),
+                  f.extensions());
+          case EXECUTION_ENVIRONMENT ->
+              new UmlExecutionEnvironment(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.bool("isAbstract"),
+                  f.text("documentation"),
+                  f.extensions());
+          case ARTIFACT ->
+              new UmlArtifact(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.optionalName("fileName"),
+                  f.text("documentation"),
+                  f.extensions());
+          case DEPLOYMENT ->
+              new Deployment(
+                  id, owner, f.uuid("deployedArtifactId"), f.text("documentation"), f.extensions());
+          case MANIFESTATION ->
+              new Manifestation(
+                  id, owner, f.uuid("utilizedElementId"), f.text("documentation"), f.extensions());
+          case COMMUNICATION_PATH ->
+              new CommunicationPath(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuid("sourceId"),
+                  f.uuid("targetId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case ACTIVITY ->
+              new UmlActivity(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.text("documentation"),
+                  f.extensions());
+          case ACTIVITY_PARTITION ->
+              new ActivityPartition(
+                  id, owner, f.name("name"), f.text("documentation"), f.extensions());
+          case OPAQUE_ACTION ->
+              new OpaqueAction(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.uuidOrNull("partitionId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case CALL_BEHAVIOR_ACTION ->
+              new CallBehaviorAction(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.uuidOrNull("behaviorId"),
+                  f.uuidOrNull("partitionId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case INITIAL_NODE,
+              ACTIVITY_FINAL_NODE,
+              FLOW_FINAL_NODE,
+              DECISION_NODE,
+              MERGE_NODE,
+              FORK_NODE,
+              JOIN_NODE ->
+              new ControlNode(
+                  id,
+                  kind,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuidOrNull("partitionId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case CENTRAL_BUFFER_NODE, DATA_STORE_NODE ->
+              new ObjectNode(
+                  id,
+                  kind,
+                  owner,
+                  f.name("name"),
+                  f.uuidOrNull("typeId"),
+                  f.uuidOrNull("partitionId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case CONTROL_FLOW, OBJECT_FLOW ->
+              new ActivityEdge(
+                  id,
+                  kind,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuid("sourceId"),
+                  f.uuid("targetId"),
+                  f.text("guard"),
+                  f.text("documentation"),
+                  f.extensions());
+          case STATE_MACHINE ->
+              new UmlStateMachine(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.text("documentation"),
+                  f.extensions());
+          case REGION ->
+              new Region(
+                  id, owner, f.optionalName("name"), f.text("documentation"), f.extensions());
+          case STATE ->
+              new UmlState(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.text("entry"),
+                  f.text("doActivity"),
+                  f.text("exit"),
+                  f.text("documentation"),
+                  f.extensions());
+          case FINAL_STATE ->
+              new FinalState(
+                  id, owner, f.optionalName("name"), f.text("documentation"), f.extensions());
+          case PSEUDOSTATE ->
+              new Pseudostate(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.enumValue("pseudostateKind", PseudostateKind::fromJson),
+                  f.text("documentation"),
+                  f.extensions());
+          case TRANSITION ->
+              new Transition(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuid("sourceId"),
+                  f.uuid("targetId"),
+                  f.text("trigger"),
+                  f.text("guard"),
+                  f.text("effect"),
+                  f.text("documentation"),
+                  f.extensions());
+          case INTERACTION ->
+              new UmlInteraction(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.text("documentation"),
+                  f.extensions());
+          case LIFELINE ->
+              new Lifeline(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuidOrNull("typeId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case MESSAGE ->
+              new Message(
+                  id,
+                  owner,
+                  order,
+                  f.optionalName("name"),
+                  f.enumValue("messageSort", MessageSort::fromJson),
+                  f.uuid("sourceId"),
+                  f.uuid("targetId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case COMBINED_FRAGMENT ->
+              new CombinedFragment(
+                  id,
+                  owner,
+                  order,
+                  f.enumValue("interactionOperator", InteractionOperator::fromJson),
+                  f.text("documentation"),
+                  f.extensions());
+          case INTERACTION_OPERAND ->
+              new InteractionOperand(
+                  id, owner, order, f.text("guard"), f.text("documentation"), f.extensions());
         };
     f.end();
     return element;

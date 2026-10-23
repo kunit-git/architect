@@ -76,6 +76,9 @@ final class RecordFields {
     for (var member : encode(value).members().entrySet()) {
       if (member.getKey().equals("id")) continue;
       var path = new Path(List.of(member.getKey()));
+      // Top-level objects are required record fields. Retain their empty container even when
+      // merging independent removals deletes every leaf (for example all tagged values).
+      if (member.getValue() instanceof JsonObject) out.put(path, new JsonObject(Map.of()));
       if (member.getKey().equals("ends") && member.getValue() instanceof JsonArray ends) {
         for (int i = 0; i < ends.elements().size(); i++)
           flatten(path.child("[" + i + "]"), ends.elements().get(i), out);

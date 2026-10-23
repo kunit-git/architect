@@ -27,6 +27,9 @@ public interface Dialogs {
    */
   Path chooseSaveFile(String title, String suggestedName, String extension);
 
+  /** An existing file to read with {@code extension} (for example ".xmi"), or null if cancelled. */
+  Path chooseOpenFile(String title, String extension);
+
   /** Text entered by the user, or null if cancelled. */
   String askText(String title, String prompt, String initial);
 

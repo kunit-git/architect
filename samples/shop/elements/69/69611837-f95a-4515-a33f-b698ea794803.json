@@ -1,0 +1,12 @@
+{
+  "id": "69611837-f95a-4515-a33f-b698ea794803",
+  "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+  "order": "Z",
+  "kind": "Message",
+  "name": "result",
+  "messageSort": "reply",
+  "sourceId": "2f8a5a3b-8882-4e0c-89ba-619c2818d016",
+  "targetId": "ad09fcef-f8e2-4549-b542-478ec351c1fa",
+  "documentation": "",
+  "extensions": {}
+}

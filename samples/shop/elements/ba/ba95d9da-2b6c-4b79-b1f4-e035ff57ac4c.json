@@ -1,0 +1,10 @@
+{
+  "id": "ba95d9da-2b6c-4b79-b1f4-e035ff57ac4c",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "kind": "UseCase",
+  "name": "Apply voucher",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

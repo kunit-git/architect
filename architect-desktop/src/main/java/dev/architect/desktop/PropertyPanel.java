@@ -14,12 +14,16 @@ import javax.swing.text.JTextComponent;
 /**
  * Properties of the selected element or diagram, generated from the {@link ElementProperties}
  * schema: text fields for names and multiplicities, check boxes for flags, lists for enumerations,
- * reference pickers filtered to the kinds the reference may target, and a documentation area. Each
- * committed value is one {@link SetProperty} command in the shared undo history. A rejected value
- * is explained beside the form and is not applied; Escape restores the current value.
+ * reference pickers filtered to the kinds the reference may target, a stereotype's metaclasses as a
+ * comma-separated list, one optional multiline field per tag definition of a stereotype
+ * application, and a documentation area. Each committed value is one command in the shared undo
+ * history: {@link SetProperty}, or {@link ChangeEnd} when retargeting an extend so its stale
+ * extension point is cleared too. A rejected value is explained beside the form and is not applied;
+ * Escape restores the current value.
  *
  * <p>Text fields commit on Enter or when focus leaves them; the documentation area commits when
- * focus leaves it or on Ctrl+Enter. A breadcrumb bar shows the owner chain for navigation.
+ * focus leaves it or on Ctrl+Enter, as do tagged value areas. A breadcrumb bar shows the owner
+ * chain for navigation.
  */
 public final class PropertyPanel extends JPanel {
   private final ModelActions actions;
@@ -33,7 +37,8 @@ public final class PropertyPanel extends JPanel {
   private final List<Editor> editors = new ArrayList<>();
   private ModelState state;
   private TreeRef shown;
-  private Object shownKind;
+  private Object shownSchema;
+  private Map<String, Editor> reusableEditors = Map.of();
   private boolean loading;
 
   public PropertyPanel(ModelActions actions, Consumer<UUID> navigate) {
@@ -107,11 +112,12 @@ public final class PropertyPanel extends JPanel {
   public void show(ModelState newState, TreeRef ref) {
     state = newState;
     if (ref != null && (newState == null || !exists(newState, ref))) ref = null;
-    var kind = ref == null ? null : kindOf(newState, ref);
-    if (!Objects.equals(ref, shown) || !Objects.equals(kind, shownKind)) {
+    var schema = ref == null ? null : schemaOf(newState, ref);
+    boolean sameSelection = Objects.equals(ref, shown);
+    if (!sameSelection || !Objects.equals(schema, shownSchema)) {
       shown = ref;
-      shownKind = kind;
-      rebuild();
+      shownSchema = schema;
+      rebuild(sameSelection);
     } else {
       refresh();
     }
@@ -123,13 +129,27 @@ public final class PropertyPanel extends JPanel {
         : state.snapshot().elements().containsKey(ref.id());
   }
 
-  private static Object kindOf(ModelState state, TreeRef ref) {
-    return ref.diagram()
-        ? state.snapshot().diagrams().get(ref.id()).kind()
-        : state.snapshot().elements().get(ref.id()).kind();
+  private record TagField(UUID id, String name) {}
+
+  private record ApplicationSchema(UUID stereotypeId, List<TagField> tags) {}
+
+  private static Object schemaOf(ModelState state, TreeRef ref) {
+    if (ref.diagram()) return state.snapshot().diagrams().get(ref.id()).kind();
+    var element = state.snapshot().elements().get(ref.id());
+    if (element instanceof StereotypeApplication a)
+      return new ApplicationSchema(
+          a.stereotypeId(),
+          state.children(a.stereotypeId()).stream()
+              .filter(UmlAttribute.class::isInstance)
+              .map(e -> new TagField(e.id(), e.label()))
+              .toList());
+    return element.kind();
   }
 
-  private void rebuild() {
+  private void rebuild(boolean sameSelection) {
+    // Keep editors (including pending drafts) for properties that survive a schema change.
+    reusableEditors = new HashMap<>();
+    if (sameSelection) for (var editor : editors) reusableEditors.put(editor.property(), editor);
     form.removeAll();
     editors.clear();
     derived.clear();
@@ -150,6 +170,15 @@ public final class PropertyPanel extends JPanel {
       heading.setIcon(Labels.icon(e.kind()));
       for (var p : ElementProperties.of(e.kind())) addEditor(editorFor(e, p));
       var id = e.id();
+      if (e instanceof StereotypeApplication a)
+        for (var child : state.children(a.stereotypeId()))
+          if (child instanceof UmlAttribute tag)
+            addEditor(
+                new OptionalMultilineEditor(
+                    ElementProperties.tagValueProperty(tag.id()), "Tag " + tag.name()),
+                "Tag " + tag.name());
+      if (UmlRules.STEREOTYPABLE.contains(e.kind()))
+        addDerived("Stereotypes", () -> Labels.stereotypes(state, id));
       switch (e.kind()) {
         case CLASS, COMPONENT, PORT -> {
           addDerived("Provides", () -> interfaceNames(id, true));
@@ -172,6 +201,7 @@ public final class PropertyPanel extends JPanel {
       }
     }
     addInfo("ID", shown == null ? "" : shown.id().toString());
+    reusableEditors = Map.of();
     refresh();
     form.revalidate();
     form.repaint();
@@ -293,26 +323,39 @@ public final class PropertyPanel extends JPanel {
   }
 
   private void addEditor(Editor editor) {
+    addEditor(editor, Labels.property(editor.property()));
+  }
+
+  private void addEditor(Editor editor, String label) {
+    var previous = reusableEditors.get(editor.property());
+    if (previous != null && previous.getClass() == editor.getClass()) editor = previous;
     editors.add(editor);
-    editor
-        .focusTarget()
-        .getAccessibleContext()
-        .setAccessibleName(Labels.property(editor.property()));
-    row(Labels.property(editor.property()), editor.component());
+    editor.label(label);
+    row(label, editor.component());
   }
 
   private Editor editorFor(Element e, ElementProperties.Property p) {
     return switch (p.type()) {
       case NAME -> new TextEditor(p.name(), false);
       case OPTIONAL_NAME -> new TextEditor(p.name(), true);
-      case TEXT -> new DocumentationEditor();
+      case TEXT ->
+          p.name().equals("documentation")
+              ? new DocumentationEditor()
+              : new DocumentationEditor(p.name(), 2);
       case TEXT_OR_NULL -> new OptionalTextEditor(p.name());
       case BOOLEAN -> new FlagEditor(p.name());
-      case VISIBILITY -> new ChoiceEditor(p.name(), Visibility.values());
+      case VISIBILITY ->
+          new ChoiceEditor(
+              p.name(),
+              e instanceof PackageImport ? PackageImport.VISIBILITIES : Visibility.values());
       case DIRECTION -> new ChoiceEditor(p.name(), ParameterDirection.values());
       case AGGREGATION -> new ChoiceEditor(p.name(), Aggregation.values());
+      case PSEUDOSTATE_KIND -> new ChoiceEditor(p.name(), PseudostateKind.values());
+      case MESSAGE_SORT -> new ChoiceEditor(p.name(), MessageSort.values());
+      case INTERACTION_OPERATOR -> new ChoiceEditor(p.name(), InteractionOperator.values());
       case MULTIPLICITY -> new MultiplicityEditor(p.name());
       case REFERENCE, REFERENCE_OR_NULL -> new ReferenceEditor(e, p);
+      case METACLASSES -> new MetaclassesEditor(p.name());
     };
   }
 
@@ -334,10 +377,15 @@ public final class PropertyPanel extends JPanel {
       if (target.equals(shown)) problem.setText(" ");
       return true;
     }
+    Command command =
+        !target.diagram()
+                && state.snapshot().elements().get(target.id()) instanceof Extend
+                && property.equals("extendedCaseId")
+            ? new ChangeEnd(target.id(), ChangeEnd.End.TARGET, (UUID) value)
+            : new SetProperty(target.id(), property, value);
     var error =
         actions.tryExecute(
-            "Set " + Labels.property(property).toLowerCase(Locale.ROOT),
-            List.of(new SetProperty(target.id(), property, value)));
+            "Set " + Labels.property(property).toLowerCase(Locale.ROOT), List.of(command));
     problem.setText(error.map(m -> "⚠ " + m).orElse(" "));
     return error.isEmpty();
   }
@@ -367,6 +415,10 @@ public final class PropertyPanel extends JPanel {
       return component();
     }
 
+    void label(String label) {
+      focusTarget().getAccessibleContext().setAccessibleName(label);
+    }
+
     abstract void load();
 
     Object inputValue() {
@@ -374,6 +426,8 @@ public final class PropertyPanel extends JPanel {
     }
 
     boolean commitInput() {
+      // A removed tag's old component may emit focus loss after the schema has changed.
+      if (target.equals(shown) && !editors.contains(this)) return true;
       Object value;
       try {
         value = inputValue();
@@ -473,6 +527,54 @@ public final class PropertyPanel extends JPanel {
     }
   }
 
+  /** A stereotype's metaclasses as comma-separated kind names, for example "Class, Component". */
+  private final class MetaclassesEditor extends Editor {
+    final JTextField field = new JTextField(20);
+
+    MetaclassesEditor(String property) {
+      super(property);
+      field.setToolTipText(
+          "Element kinds this stereotype extends, comma-separated: "
+              + Labels.metaclasses(UmlRules.STEREOTYPABLE));
+      track(field);
+      textBehaviour(field, this::commitInput, this::revert);
+    }
+
+    @Override
+    JComponent component() {
+      return field;
+    }
+
+    @Override
+    void load() {
+      @SuppressWarnings("unchecked")
+      var kinds = (Set<ElementKind>) current(target, property);
+      field.setText(kinds == null || kinds.isEmpty() ? "" : Labels.metaclasses(kinds));
+    }
+
+    @Override
+    Object inputValue() {
+      var kinds = EnumSet.noneOf(ElementKind.class);
+      for (var part : field.getText().split(",")) {
+        var name = part.strip();
+        if (name.isEmpty()) continue;
+        var kind =
+            UmlRules.STEREOTYPABLE.stream()
+                .filter(k -> k.jsonName().equalsIgnoreCase(name))
+                .findFirst()
+                .orElseThrow(
+                    () ->
+                        new IllegalArgumentException(
+                            "'"
+                                + name
+                                + "' is not a kind a stereotype can extend; use "
+                                + Labels.metaclasses(UmlRules.STEREOTYPABLE)));
+        kinds.add(kind);
+      }
+      return kinds;
+    }
+  }
+
   private final class MultiplicityEditor extends Editor {
     final JTextField field = new JTextField(8);
 
@@ -504,12 +606,18 @@ public final class PropertyPanel extends JPanel {
     }
   }
 
-  private final class DocumentationEditor extends Editor {
+  private class DocumentationEditor extends Editor {
     final JTextArea area = new JTextArea(5, 20);
     final JScrollPane scroll = new JScrollPane(area);
 
     DocumentationEditor() {
-      super("documentation");
+      this("documentation", 5);
+    }
+
+    /** A multi-line text property: documentation, or an extend's condition. */
+    DocumentationEditor(String property, int rows) {
+      super(property);
+      area.setRows(rows);
       track(area);
       area.setLineWrap(true);
       area.setWrapStyleWord(true);
@@ -571,17 +679,64 @@ public final class PropertyPanel extends JPanel {
     }
   }
 
+  /** Optional tagged text, with the same multiline editing gestures as documentation. */
+  private final class OptionalMultilineEditor extends DocumentationEditor {
+    final JCheckBox present = new JCheckBox("Set");
+    final JPanel panel = new JPanel(new BorderLayout(4, 0));
+
+    OptionalMultilineEditor(String property, String label) {
+      super(property, 2);
+      panel.add(present, BorderLayout.WEST);
+      panel.add(scroll, BorderLayout.CENTER);
+      label(label);
+      present.addActionListener(
+          e -> {
+            area.setEnabled(present.isSelected());
+            commitInput();
+          });
+    }
+
+    @Override
+    void label(String label) {
+      super.label(label);
+      present.getAccessibleContext().setAccessibleName(label + " is set");
+    }
+
+    @Override
+    JComponent component() {
+      return panel;
+    }
+
+    @Override
+    void load() {
+      var value = (String) current(target, property);
+      present.setSelected(value != null);
+      area.setEnabled(value != null);
+      var text = value == null ? "" : value;
+      if (!area.getText().equals(text)) area.setText(text);
+    }
+
+    @Override
+    Object inputValue() {
+      return present.isSelected() ? area.getText() : null;
+    }
+  }
+
   private final class OptionalTextEditor extends Editor {
     final JCheckBox present = new JCheckBox("Set");
     final JTextField field = new JTextField(16);
     final JPanel panel = new JPanel(new BorderLayout(4, 0));
 
     OptionalTextEditor(String property) {
+      this(property, Labels.property(property));
+    }
+
+    OptionalTextEditor(String property, String label) {
       super(property);
       track(field);
       panel.add(present, BorderLayout.WEST);
       panel.add(field, BorderLayout.CENTER);
-      present.getAccessibleContext().setAccessibleName(Labels.property(property) + " is set");
+      present.getAccessibleContext().setAccessibleName(label + " is set");
       present.addActionListener(
           e -> {
             field.setEnabled(present.isSelected());
@@ -710,8 +865,41 @@ public final class PropertyPanel extends JPanel {
               .dialogs()
               .pick(
                   "Choose " + Labels.property(property).toLowerCase(Locale.ROOT),
-                  ModelActions.choices(state, c -> allowed.contains(c.kind())));
+                  ModelActions.choices(
+                      state, c -> allowed.contains(c.kind()) && inScope(element, c)));
       if (choice != null) commit(target, property, choice);
+    }
+
+    /**
+     * An extend's extension point must belong to its extended use case (ADR 0008); a node's
+     * partition and a flow's ends must belong to the same activity (§9); a transition's ends to its
+     * state machine (§10); a message's ends to its interaction (§11).
+     */
+    private boolean inScope(Element element, Element choice) {
+      if (element instanceof Extend x && property.equals("extensionPointId"))
+        return choice.ownerId().equals(x.extendedCaseId());
+      if (property.equals("partitionId"))
+        return Activities.activityOf(
+                ComponentRules.lookup(state.snapshot(), state.index()), choice.id())
+            .map(element.ownerId()::equals)
+            .orElse(false);
+      if (element instanceof ActivityEdge
+          && (property.equals("sourceId") || property.equals("targetId")))
+        return choice.ownerId().equals(element.ownerId());
+      if (element instanceof Transition
+          && (property.equals("sourceId") || property.equals("targetId"))) {
+        var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+        var machine = StateMachines.machineOf(lookup, element.id());
+        return machine.isPresent() && machine.equals(StateMachines.machineOf(lookup, choice.id()));
+      }
+      if (element instanceof Message
+          && (property.equals("sourceId") || property.equals("targetId"))) {
+        var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+        return Interactions.interactionOf(lookup, element.id())
+            .map(choice.ownerId()::equals)
+            .orElse(false);
+      }
+      return true;
     }
 
     @Override

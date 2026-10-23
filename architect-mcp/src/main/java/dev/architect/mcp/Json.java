@@ -142,8 +142,10 @@ final class Json {
   }
 
   /**
-   * The element's native record plus its label and owner path, and derived component semantics: the
-   * interfaces a class, component or port provides and requires, and a connector's kind.
+   * The element's native record plus its label and owner path, and derived semantics: the
+   * interfaces a class, component or port provides and requires, a connector's kind, a use case's
+   * subject (its owning class or component, ADR 0008), and the stereotypes applied to the element
+   * with their tagged values by tag name.
    */
   static Map<String, Object> detail(Element e, ModelState state) {
     var out = new LinkedHashMap<String, Object>();
@@ -162,6 +164,30 @@ final class Json {
           ComponentRules.connectorKind(lookup, c)
               .map(k -> k.name().toLowerCase(Locale.ROOT))
               .orElse("invalid"));
+    if (e instanceof UmlUseCase u)
+      state
+          .snapshot()
+          .element(u.ownerId())
+          .filter(owner -> UmlRules.SUBJECTS.contains(owner.kind()))
+          .ifPresent(owner -> out.put("subjectId", owner.id().toString()));
+    var applications = Stereotypes.applications(lookup, e.id());
+    if (!applications.isEmpty()) {
+      var stereotypes = new ArrayList<Map<String, Object>>();
+      for (var a : applications) {
+        var entry = new LinkedHashMap<String, Object>();
+        entry.put("applicationId", a.id().toString());
+        entry.put("stereotypeId", a.stereotypeId().toString());
+        entry.put("name", state.snapshot().elements().get(a.stereotypeId()).label());
+        var values = new TreeMap<String, Object>();
+        a.values()
+            .forEach(
+                (tag, value) ->
+                    state.snapshot().element(tag).ifPresent(t -> values.put(t.label(), value)));
+        entry.put("values", values);
+        stereotypes.add(entry);
+      }
+      out.put("appliedStereotypes", stereotypes);
+    }
     return out;
   }
 

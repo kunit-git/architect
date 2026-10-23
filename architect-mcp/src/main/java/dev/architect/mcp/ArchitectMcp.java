@@ -267,6 +267,29 @@ public final class ArchitectMcp {
             + " deletions.",
         object(OPERATIONS + ", " + expected, "operations"));
     tool(
+        ModelTools.Tool.PREVIEW_XMI_IMPORT,
+        "Preview XMI import",
+        "Plans importing OMG XMI 2.5.1 text into the model root or the package targetId without"
+            + " changing anything: the elements it would create or update (elements imported"
+            + " before are found again by source and XMI ID), the report of content that would not be"
+            + " imported as is (code, xmiId, metaclass, message) and new diagnostics. The import"
+            + " itself is done in the desktop or with 'architect import-xmi'. source is a stable"
+            + " document key; use the absolute file URI to match CLI or desktop imports.",
+        object(
+            "\"xmi\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 8388608},"
+                + " \"source\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4096},"
+                + " \"targetId\": "
+                + ID
+                + ", \"revision\": {\"type\": \"integer\", \"minimum\": 0}",
+            "xmi",
+            "source"));
+    tool(
+        ModelTools.Tool.EXPORT_XMI,
+        "Export XMI",
+        "The model as deterministic OMG XMI 2.5.1 text (derived output; diagrams are not"
+            + " included), with the report of what the XMI does not carry.",
+        object("\"revision\": {\"type\": \"integer\", \"minimum\": 0}"));
+    tool(
         ModelTools.Tool.APPLY_CHANGE_SET,
         "Apply change set",
         "Applies operations atomically as one undoable transaction in the shared session; all or"

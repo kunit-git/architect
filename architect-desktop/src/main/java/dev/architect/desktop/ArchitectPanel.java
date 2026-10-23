@@ -631,7 +631,9 @@ public final class ArchitectPanel extends JPanel {
               var size = new Rect(0, 0, 120, 70);
               var at = Arrange.freePosition(canvas.visibleOrigin(), size, occupied);
               if (state != null) {
-                var node = diagramActions.createElement(canvas.diagramId(), tool.kind, at);
+                var node =
+                    diagramActions.createElement(
+                        canvas.diagramId(), tool.kind, tool.nodeProperties(), at);
                 if (node != null) canvas.select(List.of(node));
                 canvas.requestFocusInWindow();
               }
@@ -798,6 +800,8 @@ public final class ArchitectPanel extends JPanel {
     define("Open model…", KeyEvent.VK_O, key(KeyEvent.VK_O, cmd), actions::openModel);
     define("Save", KeyEvent.VK_S, key(KeyEvent.VK_S, cmd), actions::save);
     define("Save a copy…", KeyEvent.VK_A, null, actions::saveCopy);
+    define("Import XMI…", KeyEvent.VK_I, null, () -> actions.importXmi(importTarget()));
+    define("Export model as XMI…", KeyEvent.VK_M, null, actions::exportXmi);
     define("Reload from disk", KeyEvent.VK_R, key(KeyEvent.VK_R, cmd | shift), actions::reload);
     define("Close model", KeyEvent.VK_C, key(KeyEvent.VK_W, cmd), actions::closeModel);
     define(
@@ -1103,6 +1107,7 @@ public final class ArchitectPanel extends JPanel {
         List.of(
             "Save",
             "Save a copy…",
+            "Export model as XMI…",
             "Reload from disk",
             "Close model",
             "Validate",
@@ -1122,6 +1127,7 @@ public final class ArchitectPanel extends JPanel {
     registry.get("Copy").setEnabled(canCopy);
     registry.get("Cut").setEnabled(editable && canCopy);
     registry.get("Paste").setEnabled(editable && !clipboard.isEmpty());
+    registry.get("Import XMI…").setEnabled(editable);
     registry.get("Undo").setEnabled(editable && session.canUndo());
     registry.get("Redo").setEnabled(editable && session.canRedo());
     registry
@@ -1217,6 +1223,21 @@ public final class ArchitectPanel extends JPanel {
             + " — Architect");
   }
 
+  /**
+   * Where an XMI import goes: the package selected in the tree (or the model root when that is
+   * selected), else the model root.
+   */
+  private UUID importTarget() {
+    var state = workspace.state();
+    var selection = treePanel.selection();
+    if (selection.size() == 1 && !selection.getFirst().diagram()) {
+      var selected = state.snapshot().element(selection.getFirst().id());
+      if (selected.isPresent() && UmlRules.CONTAINERS.contains(selected.get().kind()))
+        return selected.get().id();
+    }
+    return state.snapshot().modelId();
+  }
+
   /** The window menu bar; menus are populated from the shared actions. */
   public JMenuBar menuBar() {
     var bar = new JMenuBar();
@@ -1244,6 +1265,9 @@ public final class ArchitectPanel extends JPanel {
     file.add(registry.get("Save"));
     file.add(registry.get("Save a copy…"));
     file.add(registry.get("Reload from disk"));
+    file.addSeparator();
+    file.add(registry.get("Import XMI…"));
+    file.add(registry.get("Export model as XMI…"));
     file.addSeparator();
     file.add(registry.get("Close model"));
     file.add(registry.get("Exit"));
@@ -1352,8 +1376,18 @@ public final class ArchitectPanel extends JPanel {
       create.setMnemonic('N');
       for (var kind : ElementKind.values())
         if (kind != ElementKind.MODEL
+            && kind != ElementKind.STEREOTYPE_APPLICATION
             && !kind.isRelationship()
             && UmlRules.canOwn(owner.kind(), kind)) {
+          if (kind == ElementKind.PSEUDOSTATE) {
+            // One item per pseudostate kind; pseudostates are created unnamed.
+            for (var pseudostate : PseudostateKind.values()) {
+              var item = new JMenuItem(pseudostate.label(), Labels.icon(kind));
+              item.addActionListener(e -> actions.createPseudostate(owner.id(), pseudostate));
+              create.add(item);
+            }
+            continue;
+          }
           var item = new JMenuItem(Labels.kind(kind) + "…", Labels.icon(kind));
           item.addActionListener(e -> actions.createElement(owner.id(), kind));
           create.add(item);
@@ -1369,6 +1403,13 @@ public final class ArchitectPanel extends JPanel {
           relate.add(item);
         }
         menu.add(relate);
+      }
+      if (UmlRules.STEREOTYPABLE.contains(owner.kind())) {
+        var apply = new JMenuItem("Apply stereotype…", Labels.icon(ElementKind.STEREOTYPE));
+        apply.setMnemonic('S');
+        apply.setEnabled(!Stereotypes.applicable(state.snapshot(), owner).isEmpty());
+        apply.addActionListener(e -> actions.applyStereotype(owner.id()));
+        menu.add(apply);
       }
       if (UmlRules.DIAGRAM_OWNERS.contains(owner.kind())) {
         var diagrams = new JMenu("New diagram");

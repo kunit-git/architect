@@ -19,7 +19,42 @@ public sealed interface Element
         Dependency,
         Association,
         Usage,
-        Connector {
+        Connector,
+        UmlActor,
+        UmlUseCase,
+        ExtensionPoint,
+        Include,
+        Extend,
+        UmlProfile,
+        UmlStereotype,
+        StereotypeApplication,
+        PackageImport,
+        PackageMerge,
+        UmlNode,
+        UmlDevice,
+        UmlExecutionEnvironment,
+        UmlArtifact,
+        Deployment,
+        Manifestation,
+        CommunicationPath,
+        UmlActivity,
+        ActivityPartition,
+        OpaqueAction,
+        CallBehaviorAction,
+        ControlNode,
+        ObjectNode,
+        ActivityEdge,
+        UmlStateMachine,
+        Region,
+        UmlState,
+        FinalState,
+        Pseudostate,
+        Transition,
+        UmlInteraction,
+        Lifeline,
+        Message,
+        CombinedFragment,
+        InteractionOperand {
   UUID id();
 
   ElementKind kind();
@@ -43,7 +78,13 @@ public sealed interface Element
   record Reference(String field, UUID targetId) {}
 
   /** Elements that hold an owner-local order key. */
-  sealed interface Ordered permits UmlAttribute, UmlOperation, UmlParameter {
+  sealed interface Ordered
+      permits UmlAttribute,
+          UmlOperation,
+          UmlParameter,
+          Message,
+          CombinedFragment,
+          InteractionOperand {
     OrderKey order();
   }
 

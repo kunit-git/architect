@@ -1,0 +1,10 @@
+{
+  "id": "c4e088f5-ce88-4441-9908-29fa50202308",
+  "ownerId": "cf32fdc3-7880-469c-ad8a-2eaab48696e4",
+  "kind": "Device",
+  "name": "App server",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

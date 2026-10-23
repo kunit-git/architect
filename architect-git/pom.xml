@@ -25,5 +25,10 @@
       <artifactId>architect-testkit</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-interchange</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

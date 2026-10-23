@@ -77,6 +77,92 @@ class ModelCommandsTest {
   }
 
   @Test
+  void theSampleProjectsUseCaseDiagramValidatesAndExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    assertEquals(0, run("validate", dir.toString()), output());
+    var svg = temp.resolve("use cases.svg");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Shop use cases", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertEquals(4, text.split("<ellipse ", -1).length - 1, "one ellipse per use case");
+    assertTrue(text.contains("«include»") && text.contains("«extend» (payment)"));
+  }
+
+  @Test
+  void theSampleProjectsPackageDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("packages.svg");
+    assertEquals(
+        0, run("export", dir.toString(), "--diagram", "Shop packages", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">«import»</text>"), text);
+    assertTrue(text.contains(">«access»</text>"), text);
+  }
+
+  @Test
+  void theSampleProjectsDeploymentDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("deployment.svg");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Shop deployment", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">«device»</text>"), text);
+    assertTrue(text.contains(">«deploy»</text>"), text);
+    assertTrue(text.contains("<polygon"), text);
+  }
+
+  @Test
+  void theSampleProjectsActivityDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("activity.svg");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Place order flow", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">Customer</text>"), text);
+    assertTrue(text.contains(">[voucher entered]</text>"), text);
+    assertTrue(text.contains(" rx=\"10\""), text);
+  }
+
+  @Test
+  void theSampleProjectsStateMachineDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("state-machine.svg");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Order lifecycle", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">Order lifecycle</text>"), text);
+    assertTrue(text.contains(">pay [total &gt; 0] / send receipt</text>"), text);
+    assertTrue(text.contains(">entry / assign order number</text>"), text);
+  }
+
+  @Test
+  void theSampleProjectsSequenceDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("sequence.svg");
+    assertEquals(
+        0, run("export", dir.toString(), "--diagram", "Checkout", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">sd Checkout</text>"), text);
+    assertTrue(text.contains(">placeOrder(basket)</text>"), text);
+    assertTrue(text.contains(">[result = ok]</text>"), text);
+  }
+
+  @Test
+  void theSampleProjectsStereotypedDomainDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("domain.svg");
+    assertEquals(
+        0, run("export", dir.toString(), "--diagram", "Domain", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">«Entity»</text>"), text);
+    assertTrue(text.contains(">{table=orders}</text>"), text);
+  }
+
+  @Test
   void initCreatesAValidCanonicalModel() {
     var dir = temp.resolve("Neues Modell");
     assertEquals(0, run("init", dir.toString(), "--name", "Shop ✓"));

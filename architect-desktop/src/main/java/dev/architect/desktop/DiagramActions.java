@@ -164,6 +164,14 @@ final class DiagramActions {
    * @return the new node's ID, or null if cancelled or rejected
    */
   UUID createElement(UUID diagramId, ElementKind kind, Pt at) {
+    return createElement(diagramId, kind, Map.of(), at);
+  }
+
+  /**
+   * As {@link #createElement(UUID, ElementKind, Pt)}, with properties the palette tool presets (a
+   * pseudostate's kind).
+   */
+  UUID createElement(UUID diagramId, ElementKind kind, Map<String, Object> preset, Pt at) {
     var state = workspace().state();
     var diagram = state == null ? null : state.snapshot().diagrams().get(diagramId);
     if (diagram == null) return null;
@@ -183,7 +191,27 @@ final class DiagramActions {
       }
       return createPort(diagramId, host.get().id(), at);
     }
+    if (diagram.kind() == DiagramKind.ACTIVITY_DIAGRAM
+        && (UmlRules.ACTIVITY_NODES.contains(kind) || kind == ElementKind.ACTIVITY_PARTITION))
+      return createActivityContent(diagram, kind, at);
+    if (diagram.kind() == DiagramKind.STATE_MACHINE_DIAGRAM
+        && (UmlRules.VERTICES.contains(kind) || kind == ElementKind.REGION))
+      return createStateMachineContent(diagram, kind, preset, at);
+    if (kind == ElementKind.LIFELINE || kind == ElementKind.COMBINED_FRAGMENT)
+      return createInteractionContent(diagram, kind, preset, at);
     var owner = ownerFor(state, diagram, kind);
+    if (kind == ElementKind.USE_CASE) owner = subjectAt(state, diagramId, at).orElse(owner);
+    if (diagram.kind() == DiagramKind.PACKAGE_DIAGRAM)
+      owner = packageAt(state, diagramId, at, kind).orElse(owner);
+    // On a deployment diagram a node drawn inside a node is nested in it, an artifact deployed to
+    // it.
+    var target =
+        diagram.kind() == DiagramKind.DEPLOYMENT_DIAGRAM
+            ? deploymentTargetAt(state, diagramId, at)
+            : Optional.<UUID>empty();
+    UUID deployTo = null;
+    if (target.isPresent() && UmlRules.DEPLOYMENT_TARGETS.contains(kind)) owner = target.get();
+    else if (target.isPresent() && kind == ElementKind.ARTIFACT) deployTo = target.get();
     var name =
         actions
             .dialogs()
@@ -194,17 +222,24 @@ final class DiagramActions {
     if (name == null) return null;
     var elementId = UUID.randomUUID();
     var nodeId = UUID.randomUUID();
+    var commands = new ArrayList<Command>();
+    commands.add(new CreateElement(elementId, kind, owner, Map.of("name", name), null));
+    if (deployTo != null)
+      commands.add(
+          new CreateElement(
+              null,
+              ElementKind.DEPLOYMENT,
+              deployTo,
+              Map.of("deployedArtifactId", elementId),
+              null));
+    commands.add(
+        AddNode.defaultSize(
+            nodeId, diagramId, elementId, Point.of(Arrange.snap(at.x()), Arrange.snap(at.y()))));
     var result =
         run(
             "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
             "Create " + Labels.kind(kind) + " '" + name + "'",
-            List.of(
-                new CreateElement(elementId, kind, owner, Map.of("name", name), null),
-                AddNode.defaultSize(
-                    nodeId,
-                    diagramId,
-                    elementId,
-                    Point.of(Arrange.snap(at.x()), Arrange.snap(at.y())))));
+            commands);
     if (result.isEmpty()) return null;
     status.accept(
         "Created "
@@ -213,8 +248,369 @@ final class DiagramActions {
             + name
             + "' in '"
             + Labels.ref(result.get().state(), owner)
+            + "'"
+            + (deployTo == null
+                ? ""
+                : ", deployed to '" + Labels.ref(result.get().state(), deployTo) + "'"));
+    return nodeId;
+  }
+
+  /**
+   * Creates an activity node or partition on an activity diagram with a node view at {@code at};
+   * one undo step. It belongs to the activity whose shape contains that point, or to the diagram's
+   * activity; a node drawn inside a partition's shape is in that partition, a partition drawn there
+   * is its subpartition (ADR 0008 §9). Control nodes are created unnamed, without asking.
+   *
+   * @return the new node's ID, or null if cancelled or rejected
+   */
+  private UUID createActivityContent(Diagram diagram, ElementKind kind, Pt at) {
+    var state = workspace().state();
+    var placement = activityPlacement(state, diagram, at);
+    var what = Labels.kind(kind).toLowerCase(Locale.ROOT);
+    if (placement.isEmpty()) {
+      actions
+          .dialogs()
+          .error(
+              "Cannot create " + what,
+              "A "
+                  + what
+                  + " belongs to an activity: draw it inside an activity's shape, or on a diagram"
+                  + " owned by an activity.");
+      return null;
+    }
+    var activity = placement.get().activity();
+    var partition = placement.get().partition();
+    var owner = kind == ElementKind.ACTIVITY_PARTITION && partition != null ? partition : activity;
+    var properties = new LinkedHashMap<String, Object>();
+    String name = null;
+    if (!UmlRules.CONTROL_NODES.contains(kind)) {
+      name =
+          actions
+              .dialogs()
+              .askText(
+                  "New " + what,
+                  Labels.kind(kind) + " name (in '" + Labels.ref(state, owner) + "'):",
+                  actions.defaultName(owner, kind));
+      if (name == null) return null;
+      properties.put("name", name);
+    }
+    if (kind != ElementKind.ACTIVITY_PARTITION && partition != null)
+      properties.put("partitionId", partition);
+    var elementId = UUID.randomUUID();
+    var nodeId = UUID.randomUUID();
+    var label = "Create " + Labels.kind(kind) + (name == null ? "" : " '" + name + "'");
+    var result =
+        run(
+            "Cannot create " + what,
+            label,
+            List.of(
+                new CreateElement(elementId, kind, owner, properties, null),
+                AddNode.defaultSize(
+                    nodeId,
+                    diagram.id(),
+                    elementId,
+                    Point.of(Arrange.snap(at.x()), Arrange.snap(at.y())))));
+    if (result.isEmpty()) return null;
+    status.accept(
+        "Created "
+            + what
+            + (name == null ? "" : " '" + name + "'")
+            + " in '"
+            + Labels.ref(result.get().state(), owner)
+            + "'"
+            + (kind == ElementKind.ACTIVITY_PARTITION || partition == null
+                ? ""
+                : ", partition '" + Labels.ref(result.get().state(), partition) + "'"));
+    return nodeId;
+  }
+
+  /**
+   * Creates a region or vertex on a state machine diagram with a node view at {@code at}; one undo
+   * step. {@code preset} holds properties the tool sets (a pseudostate's kind). A region belongs to
+   * the state or state machine whose shape contains that point, or to the diagram's state machine;
+   * a vertex belongs to the region whose shape contains the point, else to the first region of the
+   * state or state machine there (or of the diagram's state machine), which is created, without a
+   * view, when there is none yet (ADR 0008 §10). Regions, final states and pseudostates are created
+   * unnamed, without asking.
+   *
+   * @return the new node's ID, or null if cancelled or rejected
+   */
+  UUID createStateMachineContent(
+      Diagram diagram, ElementKind kind, Map<String, Object> preset, Pt at) {
+    var state = workspace().state();
+    var what = Labels.kind(kind).toLowerCase(Locale.ROOT);
+    var placement = stateMachinePlacement(state, diagram, kind, at);
+    if (placement.isEmpty()) {
+      actions
+          .dialogs()
+          .error(
+              "Cannot create " + what,
+              "A "
+                  + what
+                  + " belongs to a state machine: draw it inside a state machine's, state's or"
+                  + " region's shape, or on a diagram owned by a state machine.");
+      return null;
+    }
+    var commands = new ArrayList<Command>();
+    var owner = placement.get().region();
+    if (kind == ElementKind.REGION) owner = placement.get().container();
+    else if (owner == null) {
+      // The vertex's state or state machine has no region yet: create its first one.
+      owner = UUID.randomUUID();
+      commands.add(
+          new CreateElement(
+              owner, ElementKind.REGION, placement.get().container(), Map.of(), null));
+    }
+    var properties = new LinkedHashMap<String, Object>(preset);
+    String name = null;
+    if (UmlRules.requiresName(kind)) {
+      name =
+          actions
+              .dialogs()
+              .askText(
+                  "New " + what,
+                  Labels.kind(kind)
+                      + " name (in '"
+                      + Labels.ref(state, placement.get().container())
+                      + "'):",
+                  actions.defaultName(owner, kind));
+      if (name == null) return null;
+      properties.put("name", name);
+    }
+    var elementId = UUID.randomUUID();
+    var nodeId = UUID.randomUUID();
+    commands.add(new CreateElement(elementId, kind, owner, properties, null));
+    commands.add(
+        AddNode.defaultSize(
+            nodeId, diagram.id(), elementId, Point.of(Arrange.snap(at.x()), Arrange.snap(at.y()))));
+    var label = "Create " + Labels.kind(kind) + (name == null ? "" : " '" + name + "'");
+    var result = run("Cannot create " + what, label, commands);
+    if (result.isEmpty()) return null;
+    status.accept(
+        "Created "
+            + what
+            + (name == null ? "" : " '" + name + "'")
+            + " in '"
+            + Labels.ref(result.get().state(), placement.get().container())
             + "'");
     return nodeId;
+  }
+
+  /**
+   * Where state machine content created at a point goes: the state machine or state that contains
+   * it, and the region of that container a vertex is created in (null when a first region must be
+   * created; ignored for regions).
+   */
+  record StateMachinePlacement(UUID container, UUID region) {}
+
+  /**
+   * The placement of a region or vertex created at {@code at} on a state machine diagram: for a
+   * vertex the topmost region shape containing the point, else the topmost state or state machine
+   * shape and its first region; for a region the topmost state or state machine shape; else the
+   * diagram's owner when it is a state machine. Empty if there is no state machine.
+   */
+  static Optional<StateMachinePlacement> stateMachinePlacement(
+      ModelState state, Diagram diagram, ElementKind kind, Pt at) {
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagram.id());
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    for (var n : scene.nodes().reversed()) {
+      if (!n.bounds().contains(at)) continue;
+      if (n.kind() == ElementKind.REGION && kind != ElementKind.REGION) {
+        var region = state.snapshot().elements().get(n.elementId());
+        if (StateMachines.machineOf(lookup, region.id()).isPresent())
+          return Optional.of(new StateMachinePlacement(region.ownerId(), region.id()));
+      }
+      if (n.kind() == ElementKind.STATE || n.kind() == ElementKind.STATE_MACHINE) {
+        if (StateMachines.machineOf(lookup, n.elementId()).isEmpty()) continue;
+        return Optional.of(placementIn(lookup, n.elementId()));
+      }
+    }
+    return state.snapshot().elements().get(diagram.ownerId()) instanceof UmlStateMachine m
+        ? Optional.of(placementIn(lookup, m.id()))
+        : Optional.empty();
+  }
+
+  private static StateMachinePlacement placementIn(ComponentRules.Lookup lookup, UUID container) {
+    var regions = StateMachines.regions(lookup, container);
+    return new StateMachinePlacement(container, regions.isEmpty() ? null : regions.getFirst().id());
+  }
+
+  /**
+   * Creates a lifeline or combined fragment with a node view at {@code at}; one undo step (ADR 0008
+   * §11). Both belong to the interaction whose frame contains the point, else to the diagram's
+   * interaction, else to the only interaction shown. A lifeline asks for its name (empty for an
+   * anonymous one) and is placed with its head level with the other lifelines' heads; a combined
+   * fragment ({@code preset} holds its operator) is created with its first operand, among the
+   * fragments of the innermost operand at that height, after the ones above it.
+   *
+   * @return the new node's ID, or null if cancelled or rejected
+   */
+  UUID createInteractionContent(
+      Diagram diagram, ElementKind kind, Map<String, Object> preset, Pt at) {
+    var state = workspace().state();
+    var what = Labels.kind(kind).toLowerCase(Locale.ROOT);
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagram.id());
+    var interaction = interactionAt(state, scene, at);
+    if (interaction.isEmpty()) {
+      actions
+          .dialogs()
+          .error(
+              "Cannot create " + what,
+              "A "
+                  + what
+                  + " belongs to an interaction: draw it inside an interaction's frame, or on a"
+                  + " diagram owned by an interaction.");
+      return null;
+    }
+    var commands = new ArrayList<Command>();
+    var elementId = UUID.randomUUID();
+    var nodeId = UUID.randomUUID();
+    var properties = new LinkedHashMap<String, Object>(preset);
+    var position = Point.of(Arrange.snap(at.x()), Arrange.snap(at.y()));
+    UUID container = interaction.get();
+    String name = null;
+    if (kind == ElementKind.LIFELINE) {
+      name =
+          actions
+              .dialogs()
+              .askText(
+                  "New lifeline",
+                  "Lifeline name (in '"
+                      + Labels.ref(state, container)
+                      + "'; leave empty for an anonymous one):",
+                  "");
+      if (name == null) return null;
+      name = name.strip();
+      properties.put("name", name);
+      commands.add(new CreateElement(elementId, kind, container, properties, null));
+      // Heads line up with the interaction's other lifelines.
+      double top = Double.POSITIVE_INFINITY;
+      for (var n : scene.nodes())
+        if (n.kind() == ElementKind.LIFELINE
+            && state.snapshot().elements().get(n.elementId()) instanceof Lifeline l
+            && l.ownerId().equals(container))
+          top = Math.min(top, state.snapshot().nodes().get(n.id()).bounds().y().doubleValue());
+      if (top != Double.POSITIVE_INFINITY) position = Point.of(Arrange.snap(at.x()), top);
+    } else {
+      var insertion = scene.sequence().orElseThrow().insertionAt(container, at.y());
+      container = insertion.ownerId();
+      commands.add(new CreateElement(elementId, kind, container, properties, placement(insertion)));
+      commands.add(
+          new CreateElement(null, ElementKind.INTERACTION_OPERAND, elementId, Map.of(), null));
+    }
+    commands.add(AddNode.defaultSize(nodeId, diagram.id(), elementId, position));
+    var label =
+        "Create "
+            + (kind == ElementKind.LIFELINE
+                ? "Lifeline" + (name.isEmpty() ? "" : " '" + name + "'")
+                : ((InteractionOperator)
+                            properties.getOrDefault("interactionOperator", InteractionOperator.ALT))
+                        .label()
+                    + " fragment");
+    var result = run("Cannot create " + what, label, commands);
+    if (result.isEmpty()) return null;
+    status.accept(
+        "Created "
+            + (kind == ElementKind.LIFELINE
+                ? "lifeline" + (name.isEmpty() ? "" : " '" + name + "'")
+                : Labels.summary(
+                    result.get().state(),
+                    result.get().state().snapshot().elements().get(elementId)))
+            + " in '"
+            + Labels.ref(result.get().state(), container)
+            + "'");
+    return nodeId;
+  }
+
+  /**
+   * The interaction content drawn at {@code at} belongs to: the topmost interaction frame
+   * containing the point, else the diagram's owner when it is an interaction, else the only
+   * interaction whose lifelines the diagram shows.
+   */
+  static Optional<UUID> interactionAt(ModelState state, DiagramScene scene, Pt at) {
+    for (var n : scene.nodes().reversed())
+      if (n.kind() == ElementKind.INTERACTION && n.bounds().contains(at))
+        return Optional.of(n.elementId());
+    if (scene.diagram() != null
+        && state.snapshot().elements().get(scene.diagram().ownerId()) instanceof UmlInteraction i)
+      return Optional.of(i.id());
+    var shown = new TreeSet<UUID>();
+    for (var n : scene.nodes())
+      if (state.snapshot().elements().get(n.elementId()) instanceof Lifeline l)
+        shown.add(l.ownerId());
+    return shown.size() == 1 ? Optional.of(shown.first()) : Optional.empty();
+  }
+
+  /** A command placement for a sequence diagram insertion point. */
+  static Placement placement(SequenceLayout.Insertion insertion) {
+    if (insertion.afterId() != null) return Placement.after(insertion.afterId());
+    if (insertion.beforeId() != null) return Placement.before(insertion.beforeId());
+    return Placement.END;
+  }
+
+  /** Where activity content created at a point goes: an activity and, optionally, a partition. */
+  record ActivityPlacement(UUID activity, UUID partition) {}
+
+  /**
+   * The activity and partition of content created at {@code at} on an activity diagram: the topmost
+   * partition shape containing the point (and its activity), else the topmost activity shape, else
+   * the diagram's owner when it is an activity. Empty if there is no activity.
+   */
+  static Optional<ActivityPlacement> activityPlacement(ModelState state, Diagram diagram, Pt at) {
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagram.id());
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    for (var n : scene.nodes().reversed()) {
+      if (!n.bounds().contains(at)) continue;
+      if (n.kind() == ElementKind.ACTIVITY_PARTITION) {
+        var activity = Activities.activityOf(lookup, n.elementId());
+        if (activity.isPresent())
+          return Optional.of(new ActivityPlacement(activity.get(), n.elementId()));
+      }
+      if (n.kind() == ElementKind.ACTIVITY)
+        return Optional.of(new ActivityPlacement(n.elementId(), null));
+    }
+    return state.snapshot().elements().get(diagram.ownerId()) instanceof UmlActivity a
+        ? Optional.of(new ActivityPlacement(a.id(), null))
+        : Optional.empty();
+  }
+
+  /**
+   * The subject a use case created at {@code at} belongs to: the topmost class or component shape
+   * containing that point (ADR 0008).
+   */
+  static Optional<UUID> subjectAt(ModelState state, UUID diagramId, Pt at) {
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
+    return scene.nodes().reversed().stream()
+        .filter(n -> n.kind() != null && UmlRules.SUBJECTS.contains(n.kind()))
+        .filter(n -> n.bounds().contains(at))
+        .map(DiagramScene.NodeShape::elementId)
+        .findFirst();
+  }
+
+  /**
+   * The package an element of {@code kind} created at {@code at} on a package diagram belongs to:
+   * the topmost package shape containing that point (ADR 0008 §7).
+   */
+  static Optional<UUID> packageAt(ModelState state, UUID diagramId, Pt at, ElementKind kind) {
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
+    return scene.nodes().reversed().stream()
+        .filter(n -> n.kind() == ElementKind.PACKAGE && UmlRules.canOwn(n.kind(), kind))
+        .filter(n -> n.bounds().contains(at))
+        .map(DiagramScene.NodeShape::elementId)
+        .findFirst();
+  }
+
+  /**
+   * The node, device or execution environment an element created at {@code at} on a deployment
+   * diagram is placed in: the topmost such shape containing that point (ADR 0008 §8).
+   */
+  static Optional<UUID> deploymentTargetAt(ModelState state, UUID diagramId, Pt at) {
+    var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
+    return scene.nodes().reversed().stream()
+        .filter(n -> n.kind() != null && UmlRules.DEPLOYMENT_TARGETS.contains(n.kind()))
+        .filter(n -> n.bounds().contains(at))
+        .map(DiagramScene.NodeShape::elementId)
+        .findFirst();
   }
 
   /**
@@ -257,14 +653,40 @@ final class DiagramActions {
 
   /**
    * The owner of a relationship of {@code kind} from {@code source} to {@code target}:
-   * generalizations, realizations and usages are owned by their source; connectors by the component
-   * whose ports or parts they join; dependencies and associations by the nearest package containing
-   * the source. Empty if no element may own it.
+   * generalizations, realizations, usages, includes, extends, package imports, package merges and
+   * manifestations are owned by their source; deployments by their target (the node the artifact is
+   * deployed to); control and object flows by the activity of their source node; transitions by the
+   * innermost region containing both vertices ({@link StateMachines#transitionOwner}); messages by
+   * the interaction of their lifelines (placed in an operand by {@link #connect}); connectors by
+   * the component whose ports or parts they join; dependencies, associations and communication
+   * paths by the nearest package containing the source. Empty if no element may own it.
    */
   static Optional<UUID> relationshipOwner(
       ModelState state, ElementKind kind, UUID source, UUID target) {
     return switch (kind) {
-      case GENERALIZATION, INTERFACE_REALIZATION, USAGE -> Optional.of(source);
+      case GENERALIZATION,
+          INTERFACE_REALIZATION,
+          USAGE,
+          INCLUDE,
+          EXTEND,
+          PACKAGE_IMPORT,
+          PACKAGE_MERGE,
+          MANIFESTATION ->
+          Optional.of(source);
+      case DEPLOYMENT -> Optional.of(target);
+      case CONTROL_FLOW, OBJECT_FLOW ->
+          Optional.ofNullable(state.snapshot().elements().get(source))
+              .filter(e -> UmlRules.ACTIVITY_NODES.contains(e.kind()))
+              .map(Element::ownerId);
+      case TRANSITION ->
+          StateMachines.transitionOwner(
+              ComponentRules.lookup(state.snapshot(), state.index()), source, target);
+      case MESSAGE ->
+          state.snapshot().elements().get(source) instanceof Lifeline s
+                  && state.snapshot().elements().get(target) instanceof Lifeline t
+                  && s.ownerId().equals(t.ownerId())
+              ? Optional.of(s.ownerId())
+              : Optional.empty();
       case CONNECTOR ->
           ComponentRules.connectorOwner(
               ComponentRules.lookup(state.snapshot(), state.index()), source, target);
@@ -290,6 +712,15 @@ final class DiagramActions {
    * @return the new edge's ID, or null if rejected
    */
   UUID connect(UUID diagramId, DiagramTool tool, UUID sourceNode, UUID targetNode) {
+    return connect(diagramId, tool, sourceNode, targetNode, null);
+  }
+
+  /**
+   * As {@link #connect(UUID, DiagramTool, UUID, UUID)}; a message goes where it is drawn ({@code
+   * at}, the press point): among the fragments of the innermost operand band at that height, after
+   * the ones above it (at the end of its interaction when {@code at} is null).
+   */
+  UUID connect(UUID diagramId, DiagramTool tool, UUID sourceNode, UUID targetNode, Pt at) {
     var state = workspace().state();
     if (state == null || !tool.createsEdge()) return null;
     var source = state.snapshot().nodes().get(sourceNode);
@@ -298,12 +729,37 @@ final class DiagramActions {
     var owner =
         relationshipOwner(state, tool.kind, source.elementId(), target.elementId()).orElse(null);
     if (owner == null) {
-      actions
-          .dialogs()
-          .error(
-              "Cannot create connector",
-              connectorScopeMessage(state, source.elementId(), target.elementId()));
+      if (tool.kind == ElementKind.CONNECTOR)
+        actions
+            .dialogs()
+            .error(
+                "Cannot create connector",
+                connectorScopeMessage(state, source.elementId(), target.elementId()));
+      else
+        actions
+            .dialogs()
+            .error(
+                "Cannot create " + tool.label.toLowerCase(Locale.ROOT),
+                switch (tool.kind) {
+                  case TRANSITION ->
+                      "A transition joins two vertices of one state machine: states, final states"
+                          + " and pseudostates.";
+                  case MESSAGE -> "A message joins two lifelines of one interaction.";
+                  default ->
+                      "A flow joins two nodes of one activity: actions, control nodes and object"
+                          + " nodes.";
+                });
       return null;
+    }
+    Placement placement = null;
+    if (tool.kind == ElementKind.MESSAGE && at != null) {
+      var sequence =
+          DiagramScene.of(state.snapshot(), state.index(), diagramId).sequence().orElse(null);
+      if (sequence != null) {
+        var insertion = sequence.insertionAt(owner, at.y());
+        owner = insertion.ownerId();
+        placement = placement(insertion);
+      }
     }
     var relationshipId = UUID.randomUUID();
     var edgeId = UUID.randomUUID();
@@ -317,7 +773,7 @@ final class DiagramActions {
                     tool.kind,
                     owner,
                     tool.relationshipProperties(source.elementId(), target.elementId()),
-                    null),
+                    placement),
                 new AddEdge(edgeId, diagramId, relationshipId, sourceNode, targetNode, List.of())));
     if (result.isEmpty()) return null;
     status.accept(

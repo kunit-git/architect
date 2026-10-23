@@ -447,7 +447,15 @@ class ArchitectPanelTest {
               Arrays.stream(create.getMenuComponents())
                   .map(c -> ((JMenuItem) c).getText())
                   .toList();
-          assertEquals(List.of("Attribute…", "Operation…"), kinds);
+          assertEquals(
+              List.of(
+                  "Attribute…",
+                  "Operation…",
+                  "Use case…",
+                  "Activity…",
+                  "State machine…",
+                  "Interaction…"),
+              kinds);
           dialogs.then("price");
           ((JMenuItem) create.getMenuComponent(0)).doClick();
           var attribute = panel.treePanel().selection().getFirst();
@@ -470,7 +478,22 @@ class ArchitectPanelTest {
                   .map(c -> ((JMenuItem) c).getText())
                   .toList();
           assertEquals(
-              List.of("Package…", "Class…", "Interface…", "Primitive type…", "Component…"),
+              List.of(
+                  "Package…",
+                  "Class…",
+                  "Interface…",
+                  "Primitive type…",
+                  "Component…",
+                  "Actor…",
+                  "Use case…",
+                  "Profile…",
+                  "Node…",
+                  "Device…",
+                  "Execution environment…",
+                  "Artifact…",
+                  "Activity…",
+                  "State machine…",
+                  "Interaction…"),
               rootKinds);
 
           var bar = panel.menuBar();

@@ -1,0 +1,13 @@
+{
+  "id": "55f4519a-ede2-4c2b-8f7f-0d9ac72cb5fc",
+  "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
+  "kind": "Transition",
+  "name": "",
+  "sourceId": "0ed5cd70-ffbc-416b-a47b-86398b825b79",
+  "targetId": "6a311d42-eeef-4a30-81ff-c89c317dce07",
+  "trigger": "cancel",
+  "guard": "",
+  "effect": "",
+  "documentation": "",
+  "extensions": {}
+}

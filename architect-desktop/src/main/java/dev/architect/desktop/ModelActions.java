@@ -1,6 +1,7 @@
 package dev.architect.desktop;
 
 import dev.architect.commands.*;
+import dev.architect.interchange.*;
 import dev.architect.model.*;
 import dev.architect.storage.*;
 import java.io.IOException;
@@ -369,6 +370,112 @@ public final class ModelActions {
     }
   }
 
+  // Interchange (ADR 0008 §6).
+
+  /** Larger XMI files are refused before parsing. */
+  static final long MAX_XMI_BYTES = 256L * 1024 * 1024;
+
+  /** Writes the current in-memory model as OMG XMI; the model and its files are not changed. */
+  public boolean exportXmi() {
+    if (!workspace.isOpen()) return false;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    var file =
+        dialogs.chooseSaveFile(
+            "Export model as XMI",
+            modelName().replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_"),
+            ".xmi");
+    if (file == null) return false;
+    var result = XmiExport.write(workspace.state().snapshot());
+    try {
+      Files.write(file, result.bytes());
+    } catch (IOException e) {
+      dialogs.error("Export failed", e.getMessage());
+      return false;
+    }
+    if (!result.report().isEmpty())
+      dialogs.showText(
+          "XMI export report",
+          "Exported to " + file + ". Review the following limitations:",
+          String.join("\n", result.report().stream().map(Loss::toString).toList()));
+    status.accept(
+        "Exported the model to "
+            + file
+            + (result.report().stream().anyMatch(l -> l.code().equals("DIAGRAMS_NOT_EXPORTED"))
+                ? " (diagrams are not included)"
+                : ""));
+    return true;
+  }
+
+  /**
+   * Asks for an XMI file and plans importing it into {@code targetId} (a package or the model root)
+   * without changing anything; the user reviews what would be created, updated and not imported,
+   * and only then is the plan applied as one undoable transaction. Elements imported before are
+   * found again by their XMI ID and updated.
+   */
+  public boolean importXmi(UUID targetId) {
+    if (!workspace.isOpen()) return false;
+    if (!commitPendingEdits.getAsBoolean()) return false;
+    var file = dialogs.chooseOpenFile("Import XMI", ".xmi");
+    if (file == null) return false;
+    byte[] bytes;
+    try {
+      if (Files.size(file) > MAX_XMI_BYTES) {
+        dialogs.error("Cannot import", file + " is larger than " + MAX_XMI_BYTES + " bytes.");
+        return false;
+      }
+      bytes = Files.readAllBytes(file);
+    } catch (IOException e) {
+      dialogs.error("Cannot import", message(e));
+      return false;
+    }
+    var state = workspace.state();
+    XmiImport.Plan plan;
+    try {
+      plan =
+          XmiImport.plan(
+              state.snapshot(),
+              targetId,
+              bytes,
+              file.toAbsolutePath().normalize().toUri().toString(),
+              UUID::randomUUID);
+    } catch (XmiException | IllegalArgumentException e) {
+      dialogs.error("Cannot import", e.getMessage());
+      return false;
+    }
+    var target = state.snapshot().element(targetId).map(Element::label).orElse("the model");
+    var review = new ImportReviewPanel(file.getFileName().toString(), target, plan);
+    if (!plan.changesModel()) {
+      dialogs.showPanel("Import XMI: nothing to change", review, List.of("Close"));
+      status.accept("The model already matches " + file.getFileName());
+      return false;
+    }
+    if (dialogs.showPanel("Import XMI", review, List.of("Import", "Cancel")) != 0) return false;
+    try {
+      workspace
+          .session()
+          .execute(
+              "Import " + file.getFileName(),
+              state.revision(),
+              List.of(plan.command("Import " + file.getFileName())));
+    } catch (StaleRevisionException e) {
+      dialogs.error("Cannot import", "The model changed during the review; import the file again.");
+      return false;
+    } catch (CommandException e) {
+      dialogs.error("Cannot import", explain(e));
+      return false;
+    }
+    status.accept(
+        "Imported "
+            + file.getFileName()
+            + ": "
+            + plan.created()
+            + " created, "
+            + plan.updated()
+            + " updated"
+            + (plan.report().isEmpty() ? "" : ", " + plan.report().size() + " not imported as is"));
+    return true;
+  }
+
   /** Validates the current state; returns all findings (also shown in the problems view). */
   public List<Diagnostic> validate() {
     if (!workspace.isOpen()) return List.of();
@@ -429,8 +536,27 @@ public final class ModelActions {
     return execute("Cannot rename", "Rename to '" + name + "'", List.of(new Rename(id, name)));
   }
 
-  /** Asks for a name and creates a child element of {@code kind}. */
+  /**
+   * Asks for a name and creates a child element of {@code kind}; control nodes, regions, final
+   * states, pseudostates, lifelines and interaction operands, which are often unnamed or have no
+   * name, are created without asking. A combined fragment is created with its first operand.
+   */
   public boolean createElement(UUID ownerId, ElementKind kind) {
+    if (kind == ElementKind.PSEUDOSTATE) return createPseudostate(ownerId, PseudostateKind.INITIAL);
+    if (kind == ElementKind.COMBINED_FRAGMENT) {
+      var fragment = UUID.randomUUID();
+      return execute(
+          "Cannot create combined fragment",
+          "Create Combined fragment",
+          List.of(
+              new CreateElement(fragment, kind, ownerId, Map.of(), null),
+              new CreateElement(null, ElementKind.INTERACTION_OPERAND, fragment, Map.of(), null)));
+    }
+    if (!UmlRules.requiresName(kind) && !kind.isRelationship())
+      return execute(
+          "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
+          "Create " + Labels.kind(kind),
+          List.of(new CreateElement(null, kind, ownerId, Map.of(), null)));
     var name =
         dialogs.askText(
             "New " + Labels.kind(kind).toLowerCase(Locale.ROOT),
@@ -441,6 +567,52 @@ public final class ModelActions {
         "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
         "Create " + Labels.kind(kind) + " '" + name + "'",
         List.of(CreateElement.named(kind, ownerId, name)));
+  }
+
+  /** Creates an unnamed pseudostate of {@code kind} in region {@code regionId}. */
+  public boolean createPseudostate(UUID regionId, PseudostateKind kind) {
+    return execute(
+        "Cannot create pseudostate",
+        "Create " + kind.label(),
+        List.of(
+            new CreateElement(
+                null, ElementKind.PSEUDOSTATE, regionId, Map.of("pseudostateKind", kind), null)));
+  }
+
+  /**
+   * Asks which stereotype to apply to {@code elementId}, offering those that extend its kind and
+   * are not applied yet, and creates the application (ADR 0008).
+   */
+  public boolean applyStereotype(UUID elementId) {
+    var state = workspace.state();
+    var element = state.snapshot().elements().get(elementId);
+    if (element == null) return false;
+    var applicable = new HashSet<UUID>();
+    for (var s : Stereotypes.applicable(state.snapshot(), element)) applicable.add(s.id());
+    if (applicable.isEmpty()) {
+      dialogs.error(
+          "Cannot apply stereotype",
+          "No stereotype extends "
+              + element.kind().jsonName()
+              + " elements or every such stereotype is applied already. Add the kind to a"
+              + " stereotype's metaclasses first.");
+      return false;
+    }
+    var stereotype =
+        dialogs.pick(
+            "Apply stereotype to '" + element.label() + "'",
+            choices(state, e -> applicable.contains(e.id())));
+    if (stereotype == null) return false;
+    return execute(
+        "Cannot apply stereotype",
+        "Apply «" + Labels.ref(state, stereotype) + "»",
+        List.of(
+            new CreateElement(
+                null,
+                ElementKind.STEREOTYPE_APPLICATION,
+                elementId,
+                Map.of("stereotypeId", stereotype),
+                null)));
   }
 
   /** Asks for a name and creates a diagram owned by {@code ownerId}. */
@@ -458,22 +630,45 @@ public final class ModelActions {
   /** The relationship kinds that can start at {@code source}. */
   public static List<ElementKind> relationshipKinds(Element source) {
     var kinds = new ArrayList<ElementKind>();
-    if (UmlRules.STRUCTURED.contains(source.kind())) kinds.add(ElementKind.GENERALIZATION);
+    if (UmlRules.CLASSIFIERS.contains(source.kind())) kinds.add(ElementKind.GENERALIZATION);
     if (UmlRules.allowedOwners(ElementKind.INTERFACE_REALIZATION).contains(source.kind()))
       kinds.add(ElementKind.INTERFACE_REALIZATION);
     if (UmlRules.DEPENDENCY_ENDS.contains(source.kind())) kinds.add(ElementKind.DEPENDENCY);
-    if (UmlRules.STRUCTURED.contains(source.kind())) kinds.add(ElementKind.ASSOCIATION);
+    if (UmlRules.CLASSIFIERS.contains(source.kind())) kinds.add(ElementKind.ASSOCIATION);
     if (UmlRules.allowedOwners(ElementKind.USAGE).contains(source.kind()))
       kinds.add(ElementKind.USAGE);
     if (UmlRules.CONNECTABLE.contains(source.kind())) kinds.add(ElementKind.CONNECTOR);
+    if (source.kind() == ElementKind.USE_CASE) {
+      kinds.add(ElementKind.INCLUDE);
+      kinds.add(ElementKind.EXTEND);
+    }
+    if (UmlRules.CONTAINERS.contains(source.kind())) {
+      kinds.add(ElementKind.PACKAGE_IMPORT);
+      kinds.add(ElementKind.PACKAGE_MERGE);
+    }
+    if (source.kind() == ElementKind.ARTIFACT) {
+      kinds.add(ElementKind.DEPLOYMENT);
+      kinds.add(ElementKind.MANIFESTATION);
+    }
+    if (UmlRules.DEPLOYMENT_TARGETS.contains(source.kind()))
+      kinds.add(ElementKind.COMMUNICATION_PATH);
+    if (UmlRules.ACTIVITY_NODES.contains(source.kind())) {
+      kinds.add(ElementKind.CONTROL_FLOW);
+      kinds.add(ElementKind.OBJECT_FLOW);
+    }
+    if (UmlRules.VERTICES.contains(source.kind())) kinds.add(ElementKind.TRANSITION);
+    if (source.kind() == ElementKind.LIFELINE) kinds.add(ElementKind.MESSAGE);
     return kinds;
   }
 
   /**
    * Creates a relationship from {@code sourceId} after asking for its target. Generalizations,
    * interface realizations and usages are owned by their source; connectors by the component whose
-   * ports and parts they join (only targets reachable that way are offered); dependencies and
-   * associations by the nearest package (or the model) containing the source.
+   * ports and parts they join (only targets reachable that way are offered); control and object
+   * flows by the source's activity (only its nodes are offered); transitions by the innermost
+   * region containing both vertices (only vertices of the source's state machine are offered);
+   * messages by the source's interaction, at its end (only its lifelines are offered); dependencies
+   * and associations by the nearest package (or the model) containing the source.
    */
   public boolean createRelationship(UUID sourceId, ElementKind kind) {
     var state = workspace.state();
@@ -485,7 +680,14 @@ public final class ModelActions {
           case INTERFACE_REALIZATION, USAGE -> EnumSet.of(ElementKind.INTERFACE);
           case DEPENDENCY -> UmlRules.DEPENDENCY_ENDS;
           case CONNECTOR -> UmlRules.CONNECTABLE;
-          default -> UmlRules.STRUCTURED;
+          case INCLUDE, EXTEND -> EnumSet.of(ElementKind.USE_CASE);
+          case PACKAGE_IMPORT, PACKAGE_MERGE -> EnumSet.of(ElementKind.PACKAGE);
+          case DEPLOYMENT, COMMUNICATION_PATH -> UmlRules.DEPLOYMENT_TARGETS;
+          case MANIFESTATION -> UmlRules.MANIFESTABLE;
+          case CONTROL_FLOW, OBJECT_FLOW -> UmlRules.ACTIVITY_NODES;
+          case TRANSITION -> UmlRules.VERTICES;
+          case MESSAGE -> EnumSet.of(ElementKind.LIFELINE);
+          default -> UmlRules.CLASSIFIERS;
         };
     var lookup = ComponentRules.lookup(state.snapshot(), state.index());
     var choices =
@@ -493,7 +695,18 @@ public final class ModelActions {
             state,
             e ->
                 targets.contains(e.kind())
-                    && (kind == ElementKind.ASSOCIATION || !e.id().equals(sourceId))
+                    // Associations, transitions and messages may loop back to their source.
+                    && (kind == ElementKind.ASSOCIATION
+                        || kind == ElementKind.TRANSITION
+                        || kind == ElementKind.MESSAGE
+                        || !e.id().equals(sourceId))
+                    // Messages join lifelines of one interaction.
+                    && (kind != ElementKind.MESSAGE || e.ownerId().equals(source.ownerId()))
+                    // Flows join nodes of one activity, transitions vertices of one state machine.
+                    && (kind != ElementKind.CONTROL_FLOW && kind != ElementKind.OBJECT_FLOW
+                        || e.ownerId().equals(source.ownerId()))
+                    && (kind != ElementKind.TRANSITION
+                        || StateMachines.transitionOwner(lookup, sourceId, e.id()).isPresent())
                     && (kind != ElementKind.CONNECTOR
                         || ComponentRules.connectorOwner(lookup, sourceId, e.id()).isPresent()));
     if (choices.isEmpty() && kind == ElementKind.CONNECTOR) {
@@ -513,7 +726,13 @@ public final class ModelActions {
       case GENERALIZATION -> properties.put("generalId", target);
       case INTERFACE_REALIZATION -> properties.put("contractId", target);
       case USAGE -> properties.put("supplierId", target);
-      case CONNECTOR -> {
+      case INCLUDE -> properties.put("additionId", target);
+      case EXTEND -> properties.put("extendedCaseId", target);
+      case PACKAGE_IMPORT -> properties.put("importedPackageId", target);
+      case PACKAGE_MERGE -> properties.put("mergedPackageId", target);
+      case DEPLOYMENT -> properties.put("deployedArtifactId", sourceId);
+      case MANIFESTATION -> properties.put("utilizedElementId", target);
+      case CONNECTOR, COMMUNICATION_PATH, CONTROL_FLOW, OBJECT_FLOW, TRANSITION, MESSAGE -> {
         properties.put("sourceId", sourceId);
         properties.put("targetId", target);
       }
@@ -605,14 +824,19 @@ public final class ModelActions {
     return target != null && move(refs, target);
   }
 
-  /** Moves an ordered member (attribute, operation, parameter) one place up or down. */
+  /**
+   * Moves an ordered member (attribute, operation, parameter, message, combined fragment, operand)
+   * one place up or down among the siblings it is ordered with.
+   */
   public boolean reorder(TreeRef ref, boolean up) {
     if (ref.diagram() || !workspace.isOpen()) return false;
     var state = workspace.state();
     var element = state.snapshot().elements().get(ref.id());
     if (!(element instanceof Element.Ordered)) return false;
     var siblings =
-        state.children(element.ownerId()).stream().filter(e -> e.kind() == element.kind()).toList();
+        state.children(element.ownerId()).stream()
+            .filter(e -> UmlRules.orderGroup(element.kind()).contains(e.kind()))
+            .toList();
     int index = siblings.indexOf(element);
     int other = up ? index - 1 : index + 1;
     if (other < 0 || other >= siblings.size()) return false;

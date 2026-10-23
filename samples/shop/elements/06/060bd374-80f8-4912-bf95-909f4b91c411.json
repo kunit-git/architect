@@ -1,0 +1,12 @@
+{
+  "id": "060bd374-80f8-4912-bf95-909f4b91c411",
+  "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+  "order": "8",
+  "kind": "Message",
+  "name": "placeOrder(basket)",
+  "messageSort": "synchCall",
+  "sourceId": "e3c7b153-c3b4-472b-b70a-3a5ec1d7f13e",
+  "targetId": "ad09fcef-f8e2-4549-b542-478ec351c1fa",
+  "documentation": "",
+  "extensions": {}
+}

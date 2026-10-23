@@ -17,6 +17,7 @@ public sealed interface Command
         Delete,
         SetExtension,
         RebalanceOrder,
+        ImportElements,
         AddNode,
         AddEdge,
         MoveViews,

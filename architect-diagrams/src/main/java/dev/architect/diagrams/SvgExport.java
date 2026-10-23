@@ -59,10 +59,14 @@ public final class SvgExport {
     var fill = Colors.fill(node);
     var line = Colors.line(node.style());
     var text = Colors.text(node.style());
-    var dashed = node.content().shape() == NodeContent.Shape.MISSING;
+    var dashed = node.content().shape().isDashed();
     svg.append("  <g id=\"").append(node.id()).append("\">\n");
+    var shape = node.content().shape();
     if (layout.isPackage()) rect(svg, layout.tab(), fill, line, false);
-    rect(svg, layout.body(), fill, line, dashed);
+    if (shape == NodeContent.Shape.USE_CASE) ellipse(svg, layout.body(), fill, line);
+    else if (shape.isRounded())
+      roundRect(svg, layout.body(), NodeLayout.cornerRadius(layout.body(), shape), fill, line);
+    else if (shape.hasOutline()) rect(svg, layout.body(), fill, line, dashed);
     var b = node.bounds();
     svg.append("    <clipPath id=\"clip-")
         .append(node.id())
@@ -75,19 +79,22 @@ public final class SvgExport {
         .append("\" height=\"")
         .append(num(b.height()))
         .append("\"/></clipPath>\n");
-    for (var y : layout.separators())
+    for (var y : layout.separators()) {
+      var span = NodeLayout.separatorSpan(b, shape, y);
       svg.append("    <line x1=\"")
-          .append(num(b.x()))
+          .append(num(span[0]))
           .append("\" y1=\"")
           .append(num(y))
           .append("\" x2=\"")
-          .append(num(b.maxX()))
+          .append(num(span[1]))
           .append("\" y2=\"")
           .append(num(y))
           .append("\" stroke=\"")
           .append(line)
           .append("\"/>\n");
-    boolean port = node.content().shape() == NodeContent.Shape.PORT;
+    }
+    // Port and actor names are written outside their shapes.
+    boolean port = shape.labelledOutside();
     for (var t : layout.texts()) {
       svg.append("    <text x=\"").append(num(t.x())).append("\" y=\"").append(num(t.baseline()));
       svg.append("\" fill=\"").append(text).append('"');
@@ -113,6 +120,12 @@ public final class SvgExport {
                 .append("\" fill=\"none\" stroke=\"")
                 .append(line)
                 .append("\"/>\n");
+        case Glyph.Dashed d ->
+            svg.append("    <polyline points=\"")
+                .append(points(d.points()))
+                .append("\" fill=\"none\" stroke=\"")
+                .append(line)
+                .append("\" stroke-dasharray=\"6 4\"/>\n");
         case Glyph.Circle c ->
             svg.append("    <circle cx=\"")
                 .append(num(c.center().x()))
@@ -126,6 +139,36 @@ public final class SvgExport {
                 .append(line)
                 .append("\"/>\n");
         case Glyph.Box b -> rect(svg, b.bounds(), fill, line, false);
+        case Glyph.Disc d ->
+            svg.append("    <circle cx=\"")
+                .append(num(d.center().x()))
+                .append("\" cy=\"")
+                .append(num(d.center().y()))
+                .append("\" r=\"")
+                .append(num(d.radius()))
+                .append("\" fill=\"")
+                .append(line)
+                .append("\"/>\n");
+        case Glyph.Bar b ->
+            svg.append("    <rect x=\"")
+                .append(num(b.bounds().x()))
+                .append("\" y=\"")
+                .append(num(b.bounds().y()))
+                .append("\" width=\"")
+                .append(num(b.bounds().width()))
+                .append("\" height=\"")
+                .append(num(b.bounds().height()))
+                .append("\" fill=\"")
+                .append(line)
+                .append("\"/>\n");
+        case Glyph.Polygon p ->
+            svg.append("    <polygon points=\"")
+                .append(points(p.points()))
+                .append("\" fill=\"")
+                .append(fill)
+                .append("\" stroke=\"")
+                .append(line)
+                .append("\"/>\n");
         case Glyph.Text t -> {
           var anchor =
               switch (t.anchor()) {
@@ -154,6 +197,41 @@ public final class SvgExport {
         .append('"');
     if (dashed) svg.append(" stroke-dasharray=\"6 4\"");
     svg.append("/>\n");
+  }
+
+  private static void roundRect(
+      StringBuilder svg, Rect r, double radius, String fill, String line) {
+    svg.append("    <rect x=\"")
+        .append(num(r.x()))
+        .append("\" y=\"")
+        .append(num(r.y()))
+        .append("\" width=\"")
+        .append(num(r.width()))
+        .append("\" height=\"")
+        .append(num(r.height()))
+        .append("\" rx=\"")
+        .append(num(radius))
+        .append("\" fill=\"")
+        .append(fill)
+        .append("\" stroke=\"")
+        .append(line)
+        .append("\"/>\n");
+  }
+
+  private static void ellipse(StringBuilder svg, Rect r, String fill, String line) {
+    svg.append("    <ellipse cx=\"")
+        .append(num(r.x() + r.width() / 2))
+        .append("\" cy=\"")
+        .append(num(r.y() + r.height() / 2))
+        .append("\" rx=\"")
+        .append(num(r.width() / 2))
+        .append("\" ry=\"")
+        .append(num(r.height() / 2))
+        .append("\" fill=\"")
+        .append(fill)
+        .append("\" stroke=\"")
+        .append(line)
+        .append("\"/>\n");
   }
 
   private static void edge(StringBuilder svg, DiagramScene.EdgeShape edge, List<Glyph> glyphs) {
@@ -214,7 +292,10 @@ public final class SvgExport {
           .append("\"/>\n");
       return;
     }
-    var fill = decoration == Decoration.FILLED_DIAMOND ? line : Colors.CANVAS;
+    var fill =
+        decoration == Decoration.FILLED_DIAMOND || decoration == Decoration.FILLED_ARROW
+            ? line
+            : Colors.CANVAS;
     svg.append("    <polygon points=\"")
         .append(points(outline))
         .append("\" fill=\"")

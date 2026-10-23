@@ -1,0 +1,10 @@
+{
+  "id": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
+  "ownerId": "fb2a3f44-e81c-4da3-a4fc-9197b419da50",
+  "kind": "Actor",
+  "name": "Customer",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

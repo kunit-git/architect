@@ -1,6 +1,7 @@
 package dev.architect.mcp;
 
 import dev.architect.commands.*;
+import dev.architect.interchange.*;
 import dev.architect.model.*;
 import dev.architect.storage.ExternalChangeException;
 import java.io.IOException;
@@ -43,6 +44,8 @@ public final class ModelTools {
     GET_DIAGRAM("get_diagram", AccessMode.READ_ONLY),
     VALIDATE_MODEL("validate_model", AccessMode.READ_ONLY),
     PREVIEW_CHANGE_SET("preview_change_set", AccessMode.READ_ONLY),
+    PREVIEW_XMI_IMPORT("preview_xmi_import", AccessMode.READ_ONLY),
+    EXPORT_XMI("export_xmi", AccessMode.READ_ONLY),
     APPLY_CHANGE_SET("apply_change_set", AccessMode.READ_WRITE),
     SAVE_MODEL("save_model", AccessMode.READ_WRITE),
     GET_OPERATION_STATUS("get_operation_status", AccessMode.READ_WRITE),
@@ -140,6 +143,8 @@ public final class ModelTools {
             case GET_DIAGRAM -> diagram(arguments);
             case VALIDATE_MODEL -> validate(arguments);
             case PREVIEW_CHANGE_SET -> preview(arguments);
+            case PREVIEW_XMI_IMPORT -> previewXmiImport(arguments);
+            case EXPORT_XMI -> exportXmi(arguments);
             case APPLY_CHANGE_SET -> apply(client, arguments);
             case SAVE_MODEL -> save(client, arguments);
             case GET_OPERATION_STATUS -> status(client, arguments);
@@ -352,16 +357,23 @@ public final class ModelTools {
       entry.put("kind", kind.jsonName());
       entry.put("relationship", kind.isRelationship());
       entry.put("ordered", UmlRules.isOrdered(kind));
+      // Messages and combined fragments share one order: placements name either kind.
+      if (UmlRules.orderGroup(kind).size() > 1)
+        entry.put(
+            "orderedWith",
+            UmlRules.orderGroup(kind).stream().map(ElementKind::jsonName).sorted().toList());
       entry.put(
           "owners",
           kind == ElementKind.MODEL
               ? List.of()
               : UmlRules.allowedOwners(kind).stream().map(ElementKind::jsonName).sorted().toList());
-      entry.put(
-          "properties",
-          ElementProperties.of(kind).stream()
-              .map(p -> Map.of("name", p.name(), "type", p.type().name().toLowerCase(Locale.ROOT)))
-              .toList());
+      var properties = new ArrayList<Map<String, Object>>();
+      for (var p : ElementProperties.of(kind))
+        properties.add(Map.of("name", p.name(), "type", p.type().name().toLowerCase(Locale.ROOT)));
+      // Tagged values are one optional text property per tag definition of the stereotype.
+      if (kind == ElementKind.STEREOTYPE_APPLICATION)
+        properties.add(Map.of("name", "values[<tagDefinitionId>]", "type", "text_or_null"));
+      entry.put("properties", properties);
       kinds.add(entry);
     }
     var out = new LinkedHashMap<String, Object>();
@@ -382,6 +394,15 @@ public final class ModelTools {
                     .map(ParameterDirection::jsonName)
                     .toList(),
             "aggregation", Arrays.stream(Aggregation.values()).map(Aggregation::jsonName).toList(),
+            "pseudostateKind",
+                Arrays.stream(PseudostateKind.values()).map(PseudostateKind::jsonName).toList(),
+            "messageSort", Arrays.stream(MessageSort.values()).map(MessageSort::jsonName).toList(),
+            "interactionOperator",
+                Arrays.stream(InteractionOperator.values())
+                    .map(InteractionOperator::jsonName)
+                    .toList(),
+            "metaclasses",
+                UmlRules.STEREOTYPABLE.stream().map(ElementKind::jsonName).sorted().toList(),
             "multiplicity",
                 "lower or lower..upper with upper * for unbounded, e.g. 1, 0..1, 0..*"));
     return out;
@@ -630,6 +651,79 @@ public final class ModelTools {
     result.put("warnings", state.diagnostics().stream().filter(d -> !d.isError()).count());
     result.put("structuralErrors", state.structuralDiagnostics().size());
     return result;
+  }
+
+  // Interchange (ADR 0008 §6): read-only; importing is done in the desktop or with the CLI.
+
+  /** The largest XMI text an agent may pass for a preview, in characters. */
+  static final int MAX_XMI_CHARS = 8 * 1024 * 1024;
+
+  static final int MAX_REPORT = 500;
+
+  private Map<String, Object> previewXmiImport(Map<String, Object> arguments) {
+    var a =
+        new Args(arguments, "preview_xmi_import", Set.of("xmi", "source", "targetId", "revision"));
+    var xmi = a.string("xmi", true, MAX_XMI_CHARS);
+    var source = a.string("source", true, 4096);
+    var state = page(a, "preview_xmi_import").state;
+    var target = a.id("targetId", false);
+    XmiImport.Plan plan;
+    try {
+      plan =
+          XmiImport.plan(
+              state.snapshot(),
+              target == null ? state.snapshot().modelId() : target,
+              xmi.getBytes(StandardCharsets.UTF_8),
+              source,
+              UUID::randomUUID);
+    } catch (XmiException e) {
+      throw ToolError.invalid("preview_xmi_import: " + e.getMessage());
+    } catch (IllegalArgumentException e) {
+      throw ToolError.invalid("preview_xmi_import: " + e.getMessage());
+    }
+    var out = envelope(state);
+    out.put("targetId", plan.targetId().toString());
+    out.put("created", plan.created());
+    out.put("updated", plan.updated());
+    out.put("unchanged", plan.unchanged());
+    var changes = new ArrayList<Map<String, Object>>();
+    for (var e : plan.records()) {
+      var change = new LinkedHashMap<String, Object>();
+      change.put("change", state.snapshot().elements().containsKey(e.id()) ? "update" : "create");
+      change.put("id", e.id().toString());
+      change.put("kind", e.kind().jsonName());
+      change.put("label", e.label());
+      change.put("ownerId", e.ownerId().toString());
+      ExternalIds.of(e).map(ExternalIds.Identity::id).ifPresent(id -> change.put("xmiId", id));
+      changes.add(change);
+    }
+    out.put("changes", changes.size() > MAX_REPORT ? changes.subList(0, MAX_REPORT) : changes);
+    out.put("idsAreIllustrative", true);
+    var report = new ArrayList<Map<String, Object>>();
+    for (var loss : plan.report().subList(0, Math.min(MAX_REPORT, plan.report().size()))) {
+      var entry = new LinkedHashMap<String, Object>();
+      entry.put("code", loss.code());
+      entry.put("xmiId", loss.externalId());
+      entry.put("metaclass", loss.metaclass());
+      entry.put("message", loss.message());
+      report.add(entry);
+    }
+    out.put("report", report);
+    out.put("reportEntries", plan.report().size());
+    out.put("truncated", changes.size() > MAX_REPORT || plan.report().size() > MAX_REPORT);
+    out.put(
+        "newDiagnostics", plan.diagnostics().stream().map(d -> Json.diagnostic(d, false)).toList());
+    return out;
+  }
+
+  private Map<String, Object> exportXmi(Map<String, Object> arguments) {
+    var a = new Args(arguments, "export_xmi", Set.of("revision"));
+    var state = page(a, "export_xmi").state;
+    var result = XmiExport.write(state.snapshot());
+    var out = envelope(state);
+    out.put("xmi", result.xmi());
+    out.put("report", result.report().stream().map(Loss::toString).toList());
+    return out;
   }
 
   // Change sets.

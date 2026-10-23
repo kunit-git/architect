@@ -12,9 +12,13 @@ import java.util.*;
  * Git merge (for example a containment cycle); it opens so that it can be repaired.
  *
  * <p><b>Semantic</b> findings are modeling issues that may remain temporarily unresolved while
- * editing: inheritance cycles, duplicate names and parameter names, and colliding order keys. They
- * are reported but never block an edit. Severity is independent of the category: {@code architect
- * validate} fails on any error.
+ * editing: inheritance and include cycles, duplicate names and parameter names, colliding order
+ * keys, connector interface fit, use case rules, stereotype applicability and tag value types,
+ * package import and merge rules, redundant deployments and manifestations, and activity rules
+ * (control node edges, flow ends, call behavior actions without a behavior), state machine rules
+ * (initial pseudostates, final states, pseudostate transitions, regions) and interaction rules
+ * (operand counts, lifeline creation and destruction, replies). They are reported but never block
+ * an edit. Severity is independent of the category: {@code architect validate} fails on any error.
  */
 public final class ModelValidator {
   /** Codes of structural findings; every other validation code is semantic. */
@@ -33,7 +37,13 @@ public final class ModelValidator {
           "EDGE_ENDPOINT_MISSING",
           "EDGE_ENDPOINT_MISMATCH",
           "CONNECTOR_END_OUT_OF_SCOPE",
-          "INVALID_CONNECTOR");
+          "INVALID_CONNECTOR",
+          "EXTENSION_POINT_OUT_OF_SCOPE",
+          "TAG_DEFINITION_OUT_OF_SCOPE",
+          "ACTIVITY_EDGE_OUT_OF_SCOPE",
+          "PARTITION_OUT_OF_SCOPE",
+          "TRANSITION_OUT_OF_SCOPE",
+          "MESSAGE_OUT_OF_SCOPE");
 
   private final ModelSnapshot model;
   private final List<Diagnostic> out = new ArrayList<>();
@@ -96,12 +106,24 @@ public final class ModelValidator {
       }
       validator.checkOwnershipCycles();
       validator.checkConnectors();
+      validator.checkExtends();
+      validator.checkTagValueScope();
+      validator.checkActivityScope();
+      validator.checkTransitionScope();
+      validator.checkMessageScope();
       validator.checkDiagrams();
     }
     if (semantic) {
       validator.checkGeneralizationCycles();
       validator.checkSiblings();
       validator.checkInterfaces();
+      validator.checkUseCases();
+      validator.checkStereotypes();
+      validator.checkPackages();
+      validator.checkDeployments();
+      validator.checkActivities();
+      validator.checkStateMachines();
+      validator.checkInteractions();
     }
     return validator.out.stream().sorted(Diagnostic.ORDER).toList();
   }
@@ -264,6 +286,980 @@ public final class ModelValidator {
     }
   }
 
+  /**
+   * Extend scope (ADR 0008): the extension point an extend names belongs to its extended case. Only
+   * extends whose references resolve with the right kinds are checked here.
+   */
+  private void checkExtends() {
+    for (var e : model.elements().values()) {
+      if (!(e instanceof Extend x) || x.extensionPointId() == null) continue;
+      if (!(model.elements().get(x.extensionPointId()) instanceof ExtensionPoint point)) continue;
+      if (!(model.elements().get(x.extendedCaseId()) instanceof UmlUseCase extended)) continue;
+      if (!point.ownerId().equals(extended.id()))
+        out.add(
+            Diagnostic.error(
+                "EXTENSION_POINT_OUT_OF_SCOPE",
+                path(x),
+                "Extend from '"
+                    + model.element(x.ownerId()).map(Element::label).orElse("?")
+                    + "' names extension point '"
+                    + point.name()
+                    + "', which is not an extension point of the extended use case '"
+                    + extended.name()
+                    + "'",
+                x.id(),
+                point.id()));
+    }
+  }
+
+  /**
+   * Tagged value scope (ADR 0008): each value of a stereotype application is keyed by a tag
+   * definition of the applied stereotype. Only applications whose references resolve with the right
+   * kinds are checked here.
+   */
+  private void checkTagValueScope() {
+    for (var e : model.elements().values()) {
+      if (!(e instanceof StereotypeApplication a)) continue;
+      if (!(model.elements().get(a.stereotypeId()) instanceof UmlStereotype stereotype)) continue;
+      for (var tag : a.values().keySet())
+        if (model.elements().get(tag) instanceof UmlAttribute definition
+            && !definition.ownerId().equals(stereotype.id()))
+          out.add(
+              Diagnostic.error(
+                  "TAG_DEFINITION_OUT_OF_SCOPE",
+                  path(a),
+                  "Application of «"
+                      + stereotype.name()
+                      + "» to '"
+                      + model.element(a.ownerId()).map(Element::label).orElse("?")
+                      + "' has a value for '"
+                      + definition.name()
+                      + "', which is not a tag definition of that stereotype",
+                  a.id(),
+                  definition.id()));
+    }
+  }
+
+  /**
+   * Semantic stereotype checks (ADR 0008): a stereotype applies only to elements of its
+   * metaclasses, at most once per element, and tagged values match the primitive type of their tag
+   * definition ({@link #tagValueProblem}).
+   */
+  private void checkStereotypes() {
+    var applied = new HashMap<List<UUID>, List<StereotypeApplication>>();
+    for (var e : model.elements().values()) {
+      if (!(e instanceof StereotypeApplication a)) continue;
+      if (!(model.elements().get(a.stereotypeId()) instanceof UmlStereotype stereotype)) continue;
+      var owner = model.elements().get(a.ownerId());
+      if (owner == null) continue;
+      applied.computeIfAbsent(List.of(owner.id(), stereotype.id()), k -> new ArrayList<>()).add(a);
+      if (!stereotype.metaclasses().contains(owner.kind()))
+        out.add(
+            Diagnostic.error(
+                "STEREOTYPE_NOT_APPLICABLE",
+                path(a),
+                "«"
+                    + stereotype.name()
+                    + "» extends "
+                    + (stereotype.metaclasses().isEmpty()
+                        ? "no element kinds"
+                        : String.join(
+                            ", ",
+                            stereotype.metaclasses().stream()
+                                .map(ElementKind::jsonName)
+                                .sorted()
+                                .toList()))
+                    + " and cannot be applied to "
+                    + owner.kind().jsonName()
+                    + " '"
+                    + owner.label()
+                    + "'",
+                a.id(),
+                stereotype.id(),
+                owner.id()));
+      for (var value : a.values().entrySet()) {
+        if (!(model.elements().get(value.getKey()) instanceof UmlAttribute definition)) continue;
+        var type = definition.typeId() == null ? null : model.elements().get(definition.typeId());
+        var problem = tagValueProblem(type, value.getValue());
+        if (problem != null)
+          out.add(
+              Diagnostic.error(
+                  "INVALID_TAG_VALUE",
+                  path(a),
+                  "Tagged value "
+                      + definition.name()
+                      + " of «"
+                      + stereotype.name()
+                      + "» on '"
+                      + owner.label()
+                      + "' is \""
+                      + value.getValue()
+                      + "\": "
+                      + problem,
+                  a.id(),
+                  definition.id()));
+      }
+    }
+    for (var list : applied.values())
+      if (list.size() > 1) {
+        var a = list.stream().min(Comparator.comparing(Element::id)).orElseThrow();
+        out.add(
+            Diagnostic.error(
+                "DUPLICATE_STEREOTYPE_APPLICATION",
+                path(a),
+                "«"
+                    + model.elements().get(a.stereotypeId()).label()
+                    + "» is applied "
+                    + list.size()
+                    + " times to '"
+                    + model.element(a.ownerId()).map(Element::label).orElse("?")
+                    + "'",
+                list.stream().map(Element::id).sorted().toArray(UUID[]::new)));
+      }
+  }
+
+  /**
+   * Why {@code value} is not a value of a tag definition typed by {@code type}, or null if it is.
+   * The UML primitive types are checked by name: Boolean ({@code true}, {@code false}), Integer,
+   * UnlimitedNatural (a non-negative integer or {@code *}) and Real (a decimal number); any other
+   * or no type accepts any text.
+   */
+  static String tagValueProblem(Element type, String value) {
+    if (!(type instanceof UmlPrimitiveType primitive)) return null;
+    return switch (primitive.name()) {
+      case "Boolean" ->
+          value.equals("true") || value.equals("false") ? null : "a Boolean is true or false";
+      case "Integer" -> value.matches("-?[0-9]+") ? null : "an Integer is a whole number";
+      case "UnlimitedNatural" ->
+          value.matches("[0-9]+|\\*")
+              ? null
+              : "an UnlimitedNatural is a non-negative whole number or *";
+      case "Real" ->
+          value.matches("-?[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?")
+              ? null
+              : "a Real is a decimal number such as 2.5";
+      default -> null;
+    };
+  }
+
+  /**
+   * Semantic use case checks (ADR 0008): include cycles (a use case cannot include itself directly
+   * or indirectly), self-extension, and actor associations to anything but use cases, classes and
+   * components.
+   */
+  private void checkUseCases() {
+    var includes = new HashMap<UUID, List<UUID>>();
+    for (var e : model.elements().values()) {
+      switch (e) {
+        case Include i ->
+            includes.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i.additionId());
+        case Extend x when x.ownerId().equals(x.extendedCaseId()) ->
+            out.add(
+                Diagnostic.error(
+                    "SELF_EXTEND",
+                    path(x),
+                    "Use case '"
+                        + model.element(x.ownerId()).map(Element::label).orElse("?")
+                        + "' extends itself",
+                    x.id(),
+                    x.ownerId()));
+        case Association a -> {
+          for (int i = 0; i < 2; i++) {
+            var actor = model.elements().get(a.ends().get(i).typeId());
+            var other = model.elements().get(a.ends().get(1 - i).typeId());
+            if (actor instanceof UmlActor
+                && other != null
+                && !ACTOR_PARTNERS.contains(other.kind())) {
+              out.add(
+                  Diagnostic.warning(
+                      "INVALID_ACTOR_ASSOCIATION",
+                      path(a),
+                      "Actor '"
+                          + actor.label()
+                          + "' is associated with "
+                          + other.kind().jsonName()
+                          + " '"
+                          + other.label()
+                          + "'; an actor may only be associated with use cases, classes and"
+                          + " components",
+                      a.id(),
+                      actor.id(),
+                      other.id()));
+              break;
+            }
+          }
+        }
+        default -> {}
+      }
+    }
+    cycles(includes, "INCLUDE_CYCLE", "Include cycle: ");
+  }
+
+  /**
+   * Semantic package checks (ADR 0008 §7): redundant imports (of the importer itself, of a package
+   * enclosing it, whose names it already sees, or of a package it already imports), merge cycles,
+   * and merges between a package and a package that contains it or that it contains (UML {@code
+   * PackageMerge} rules). Only imports and merges between packages (or the model) are checked;
+   * other ends are structural findings.
+   */
+  private void checkPackages() {
+    var merges = new HashMap<UUID, List<UUID>>();
+    var imported = new HashSet<List<UUID>>();
+    var imports =
+        model.elements().values().stream()
+            .filter(PackageImport.class::isInstance)
+            .map(PackageImport.class::cast)
+            .filter(i -> betweenPackages(i.ownerId(), i.importedPackageId()))
+            .sorted(Comparator.comparing(PackageImport::id))
+            .toList();
+    for (var i : imports) {
+      var importer = model.element(i.ownerId()).map(Element::label).orElse("?");
+      var target = model.element(i.importedPackageId()).map(Element::label).orElse("?");
+      String reason = null;
+      if (i.importedPackageId().equals(i.ownerId())) reason = "imports itself";
+      else if (encloses(i.importedPackageId(), i.ownerId()))
+        reason = "imports '" + target + "', which encloses it, so its names are already visible";
+      else if (!imported.add(List.of(i.ownerId(), i.importedPackageId())))
+        reason = "imports '" + target + "' more than once";
+      if (reason != null)
+        out.add(
+            Diagnostic.warning(
+                "REDUNDANT_PACKAGE_IMPORT",
+                path(i),
+                "'" + importer + "' " + reason,
+                i.id(),
+                i.ownerId(),
+                i.importedPackageId()));
+    }
+    for (var e : model.elements().values()) {
+      if (!(e instanceof PackageMerge m) || !betweenPackages(m.ownerId(), m.mergedPackageId()))
+        continue;
+      merges.computeIfAbsent(m.ownerId(), k -> new ArrayList<>()).add(m.mergedPackageId());
+      if (m.ownerId().equals(m.mergedPackageId())) continue; // a cycle, reported below
+      var receiving = model.element(m.ownerId()).map(Element::label).orElse("?");
+      var merged = model.element(m.mergedPackageId()).map(Element::label).orElse("?");
+      String relation = null;
+      if (encloses(m.mergedPackageId(), m.ownerId())) relation = "which contains it";
+      else if (encloses(m.ownerId(), m.mergedPackageId())) relation = "which it contains";
+      if (relation != null)
+        out.add(
+            Diagnostic.error(
+                "INVALID_PACKAGE_MERGE",
+                path(m),
+                "'"
+                    + receiving
+                    + "' merges '"
+                    + merged
+                    + "', "
+                    + relation
+                    + "; a package cannot merge a package it contains or is contained in",
+                m.id(),
+                m.ownerId(),
+                m.mergedPackageId()));
+    }
+    cycles(merges, "PACKAGE_MERGE_CYCLE", "Package merge cycle: ");
+  }
+
+  /**
+   * Activity scope (ADR 0008 §9): a flow connects two nodes of its own activity, and a node's
+   * partition belongs to the node's activity (directly or through enclosing partitions). Only
+   * elements whose owner and references resolve with the right kinds are checked here.
+   */
+  private void checkActivityScope() {
+    for (var e : model.elements().values()) {
+      if (e.ownerId() == null
+          || !(model.elements().get(e.ownerId()) instanceof UmlActivity activity)) continue;
+      if (e instanceof ActivityEdge f) {
+        for (var end : List.of(f.sourceId(), f.targetId())) {
+          var node = model.elements().get(end);
+          if (node != null
+              && UmlRules.ACTIVITY_NODES.contains(node.kind())
+              && !node.ownerId().equals(activity.id()))
+            out.add(
+                Diagnostic.error(
+                    "ACTIVITY_EDGE_OUT_OF_SCOPE",
+                    path(f),
+                    f.label()
+                        + " of activity '"
+                        + activity.name()
+                        + "' ends at '"
+                        + node.label()
+                        + "', which is not a node of that activity",
+                    f.id(),
+                    node.id()));
+        }
+        continue;
+      }
+      var partition = Activities.partition(e);
+      if (partition == null || !(model.elements().get(partition) instanceof ActivityPartition p))
+        continue;
+      var owning = Activities.activityOf(lookup(), p.id());
+      if (owning.isPresent() && !owning.get().equals(activity.id()))
+        out.add(
+            Diagnostic.error(
+                "PARTITION_OUT_OF_SCOPE",
+                path(e),
+                "'"
+                    + e.label()
+                    + "' of activity '"
+                    + activity.name()
+                    + "' is in partition '"
+                    + p.name()
+                    + "', which is not a partition of that activity",
+                e.id(),
+                p.id()));
+    }
+  }
+
+  /**
+   * Semantic activity checks (ADR 0008 §9): initial nodes have no incoming and final nodes no
+   * outgoing flows; decision and fork nodes have at most one incoming, merge and join nodes at most
+   * one outgoing flow; control flows do not touch object nodes; an object flow has an object node
+   * at one end (warning, as pins are not supported); a call behavior action calls an activity
+   * (warning).
+   */
+  private void checkActivities() {
+    var incoming = new HashMap<UUID, List<ActivityEdge>>();
+    var outgoing = new HashMap<UUID, List<ActivityEdge>>();
+    var elements = model.elements().values().stream().sorted(Comparator.comparing(Element::id));
+    for (var e : (Iterable<Element>) elements::iterator) {
+      if (e instanceof ActivityEdge f) {
+        incoming.computeIfAbsent(f.targetId(), k -> new ArrayList<>()).add(f);
+        outgoing.computeIfAbsent(f.sourceId(), k -> new ArrayList<>()).add(f);
+        var source = model.elements().get(f.sourceId());
+        var target = model.elements().get(f.targetId());
+        if (source == null || target == null) continue;
+        boolean sourceObject = UmlRules.OBJECT_NODES.contains(source.kind());
+        boolean targetObject = UmlRules.OBJECT_NODES.contains(target.kind());
+        if (f.kind() == ElementKind.CONTROL_FLOW && (sourceObject || targetObject))
+          out.add(
+              Diagnostic.error(
+                  "INVALID_CONTROL_FLOW",
+                  path(f),
+                  "Control flow from '"
+                      + source.label()
+                      + "' to '"
+                      + target.label()
+                      + "' ends at an object node; use an object flow",
+                  f.id(),
+                  (sourceObject ? source : target).id()));
+        if (f.kind() == ElementKind.OBJECT_FLOW
+            && !sourceObject
+            && !targetObject
+            && UmlRules.ACTIVITY_NODES.contains(source.kind())
+            && UmlRules.ACTIVITY_NODES.contains(target.kind()))
+          out.add(
+              Diagnostic.warning(
+                  "OBJECT_FLOW_WITHOUT_OBJECT_NODE",
+                  path(f),
+                  "Object flow from '"
+                      + source.label()
+                      + "' to '"
+                      + target.label()
+                      + "' has no object node at either end; show the object as an object node"
+                      + " between them",
+                  f.id()));
+      }
+      if (e instanceof CallBehaviorAction a && a.behaviorId() == null)
+        out.add(
+            Diagnostic.warning(
+                "UNBOUND_CALL_BEHAVIOR_ACTION",
+                path(a),
+                "Call behavior action '" + a.name() + "' does not call an activity",
+                a.id()));
+    }
+    for (var e : model.elements().values()) {
+      if (!(e instanceof ControlNode c)) continue;
+      var in = incoming.getOrDefault(c.id(), List.of());
+      var outs = outgoing.getOrDefault(c.id(), List.of());
+      String problem =
+          switch (c.kind()) {
+            case INITIAL_NODE -> in.isEmpty() ? null : "has incoming flows";
+            case ACTIVITY_FINAL_NODE, FLOW_FINAL_NODE ->
+                outs.isEmpty() ? null : "has outgoing flows";
+            case DECISION_NODE, FORK_NODE ->
+                in.size() <= 1 ? null : "has " + in.size() + " incoming flows; at most one";
+            case MERGE_NODE, JOIN_NODE ->
+                outs.size() <= 1 ? null : "has " + outs.size() + " outgoing flows; at most one";
+            default -> null;
+          };
+      if (problem == null) continue;
+      var flows = new ArrayList<UUID>();
+      flows.add(c.id());
+      for (var f :
+          c.kind() == ElementKind.INITIAL_NODE
+                  || c.kind() == ElementKind.DECISION_NODE
+                  || c.kind() == ElementKind.FORK_NODE
+              ? in
+              : outs) flows.add(f.id());
+      out.add(
+          Diagnostic.error(
+              c.kind() == ElementKind.INITIAL_NODE
+                  ? "INITIAL_NODE_INCOMING"
+                  : c.kind() == ElementKind.ACTIVITY_FINAL_NODE
+                          || c.kind() == ElementKind.FLOW_FINAL_NODE
+                      ? "FINAL_NODE_OUTGOING"
+                      : "INVALID_CONTROL_NODE_EDGES",
+              path(c),
+              ControlNode.defaultLabel(c.kind())
+                  + (c.name().isEmpty() ? "" : " '" + c.name() + "'")
+                  + " "
+                  + problem,
+              flows.toArray(UUID[]::new)));
+    }
+  }
+
+  /**
+   * Transition scope (ADR 0008 §10): a transition's ends are vertices of the state machine its
+   * region belongs to. Only transitions whose owner and ends resolve with the right kinds are
+   * checked here.
+   */
+  private void checkTransitionScope() {
+    for (var e : model.elements().values()) {
+      if (!(e instanceof Transition t)
+          || !(model.elements().get(t.ownerId()) instanceof Region region)) continue;
+      var machine = StateMachines.machineOf(lookup(), region.id());
+      if (machine.isEmpty()) continue;
+      for (var end : List.of(t.sourceId(), t.targetId())) {
+        var vertex = model.elements().get(end);
+        if (vertex == null || !UmlRules.VERTICES.contains(vertex.kind())) continue;
+        var owning = StateMachines.machineOf(lookup(), vertex.id());
+        if (owning.isPresent() && !owning.equals(machine))
+          out.add(
+              Diagnostic.error(
+                  "TRANSITION_OUT_OF_SCOPE",
+                  path(t),
+                  "Transition of state machine '"
+                      + model.elements().get(machine.get()).label()
+                      + "' ends at '"
+                      + vertex.label()
+                      + "', which is not a vertex of that state machine",
+                  t.id(),
+                  vertex.id()));
+      }
+    }
+  }
+
+  /**
+   * Semantic state machine checks (ADR 0008 §10): a state machine has a region; a region has at
+   * most one initial pseudostate; an initial pseudostate has no incoming and at most one outgoing
+   * transition, without a guard; a final state has no outgoing transitions; a fork has at most one
+   * incoming, a join and a history pseudostate at most one outgoing transition; transitions leaving
+   * pseudostates have no trigger; transitions entering a join have neither trigger nor guard.
+   */
+  private void checkStateMachines() {
+    var incoming = new HashMap<UUID, List<Transition>>();
+    var outgoing = new HashMap<UUID, List<Transition>>();
+    var initials = new HashMap<UUID, List<Pseudostate>>();
+    var elements = model.elements().values().stream().sorted(Comparator.comparing(Element::id));
+    for (var e : (Iterable<Element>) elements::iterator) {
+      switch (e) {
+        case Transition t -> {
+          incoming.computeIfAbsent(t.targetId(), k -> new ArrayList<>()).add(t);
+          outgoing.computeIfAbsent(t.sourceId(), k -> new ArrayList<>()).add(t);
+          if (!t.trigger().isEmpty()
+              && model.elements().get(t.sourceId()) instanceof Pseudostate source)
+            out.add(
+                Diagnostic.error(
+                    "TRIGGER_ON_PSEUDOSTATE_TRANSITION",
+                    path(t),
+                    "Transition from "
+                        + vertexLabel(source)
+                        + " has trigger '"
+                        + firstLine(t.trigger())
+                        + "'; transitions leaving pseudostates are taken without an event",
+                    t.id(),
+                    source.id()));
+          if ((!t.trigger().isEmpty() || !t.guard().isEmpty())
+              && model.elements().get(t.targetId()) instanceof Pseudostate target
+              && target.pseudostateKind() == PseudostateKind.JOIN)
+            out.add(
+                Diagnostic.error(
+                    "INVALID_JOIN_TRANSITION",
+                    path(t),
+                    "Transition into "
+                        + vertexLabel(target)
+                        + " must have neither trigger nor guard",
+                    t.id(),
+                    target.id()));
+        }
+        case Pseudostate p when p.pseudostateKind() == PseudostateKind.INITIAL ->
+            initials.computeIfAbsent(p.ownerId(), k -> new ArrayList<>()).add(p);
+        case UmlStateMachine m when StateMachines.regions(lookup(), m.id()).isEmpty() ->
+            out.add(
+                Diagnostic.warning(
+                    "STATE_MACHINE_WITHOUT_REGION",
+                    path(m),
+                    "State machine '" + m.name() + "' has no region; its states belong to one",
+                    m.id()));
+        default -> {}
+      }
+    }
+    for (var list : initials.values())
+      if (list.size() > 1
+          && model.elements().get(list.getFirst().ownerId()) instanceof Region region)
+        out.add(
+            Diagnostic.error(
+                "MULTIPLE_INITIAL_PSEUDOSTATES",
+                path(list.getFirst()),
+                "Region '"
+                    + region.label()
+                    + "' has "
+                    + list.size()
+                    + " initial pseudostates; at most one",
+                list.stream().map(Element::id).toArray(UUID[]::new)));
+    var vertices = model.elements().values().stream().sorted(Comparator.comparing(Element::id));
+    for (var e : (Iterable<Element>) vertices::iterator) {
+      var in = incoming.getOrDefault(e.id(), List.of());
+      var outs = outgoing.getOrDefault(e.id(), List.of());
+      String code = null;
+      String problem = null;
+      List<Transition> involved = List.of();
+      if (e instanceof FinalState && !outs.isEmpty()) {
+        code = "FINAL_STATE_OUTGOING";
+        problem = "has outgoing transitions";
+        involved = outs;
+      } else if (e instanceof Pseudostate p) {
+        switch (p.pseudostateKind()) {
+          case INITIAL -> {
+            code = "INVALID_INITIAL_PSEUDOSTATE";
+            if (!in.isEmpty()) {
+              problem = "has incoming transitions";
+              involved = in;
+            } else if (outs.size() > 1) {
+              problem = "has " + outs.size() + " outgoing transitions; at most one";
+              involved = outs;
+            } else if (outs.size() == 1 && !outs.getFirst().guard().isEmpty()) {
+              problem = "has a guarded outgoing transition";
+              involved = outs;
+            }
+          }
+          case FORK -> {
+            code = "INVALID_PSEUDOSTATE_TRANSITIONS";
+            if (in.size() > 1) {
+              problem = "has " + in.size() + " incoming transitions; at most one";
+              involved = in;
+            }
+          }
+          case JOIN, DEEP_HISTORY, SHALLOW_HISTORY -> {
+            code = "INVALID_PSEUDOSTATE_TRANSITIONS";
+            if (outs.size() > 1) {
+              problem = "has " + outs.size() + " outgoing transitions; at most one";
+              involved = outs;
+            }
+          }
+          default -> {}
+        }
+      }
+      if (problem == null) continue;
+      var ids = new ArrayList<UUID>();
+      ids.add(e.id());
+      for (var t : involved) ids.add(t.id());
+      out.add(
+          Diagnostic.error(
+              code,
+              path(e),
+              Character.toUpperCase(vertexLabel(e).charAt(0))
+                  + vertexLabel(e).substring(1)
+                  + " "
+                  + problem,
+              ids.toArray(UUID[]::new)));
+    }
+  }
+
+  /**
+   * Message scope (ADR 0008 §11): a message's ends are lifelines of the interaction it belongs to.
+   * Only messages whose interaction and ends resolve with the right kinds are checked here.
+   */
+  private void checkMessageScope() {
+    for (var e : model.elements().values()) {
+      if (!(e instanceof Message m)) continue;
+      var interaction = Interactions.interactionOf(lookup(), m.id());
+      if (interaction.isEmpty()) continue;
+      for (var end : new LinkedHashSet<>(List.of(m.sourceId(), m.targetId()))) {
+        if (!(model.elements().get(end) instanceof Lifeline lifeline)) continue;
+        if (!lifeline.ownerId().equals(interaction.get()))
+          out.add(
+              Diagnostic.error(
+                  "MESSAGE_OUT_OF_SCOPE",
+                  path(m),
+                  "Message of interaction '"
+                      + model.elements().get(interaction.get()).label()
+                      + "' connects lifeline '"
+                      + lifelineLabel(lifeline)
+                      + "', which is not a lifeline of that interaction",
+                  m.id(),
+                  lifeline.id()));
+      }
+    }
+  }
+
+  /**
+   * Semantic interaction checks (ADR 0008 §11): a combined fragment has an operand, and exactly one
+   * for opt, loop, break, neg and assert; a lifeline created by a create message takes part in no
+   * message before it and is created once; a deleted lifeline takes part in no later message; a
+   * reply answers an unanswered synchronous call. Creation and deletion follow every path through
+   * the fragments: alternatives (alt, opt, loop, break, neg) may each be taken or skipped, so only
+   * what holds on every path is reported. Parallel operands are checked independently, with
+   * possible creations from their siblings; their definite effects unite at the join.
+   */
+  private void checkInteractions() {
+    var elements = model.elements().values().stream().sorted(Comparator.comparing(Element::id));
+    for (var e : (Iterable<Element>) elements::iterator) {
+      switch (e) {
+        case CombinedFragment f -> {
+          var operands = Interactions.operands(lookup(), f.id());
+          if (operands.isEmpty())
+            out.add(
+                Diagnostic.warning(
+                    "COMBINED_FRAGMENT_WITHOUT_OPERAND",
+                    path(f),
+                    "Combined fragment '"
+                        + f.label()
+                        + "' has no operand; its messages belong to one",
+                    f.id()));
+          else if (f.interactionOperator().singleOperand() && operands.size() > 1) {
+            var ids = new ArrayList<UUID>();
+            ids.add(f.id());
+            for (var operand : operands) ids.add(operand.id());
+            out.add(
+                Diagnostic.error(
+                    "INVALID_OPERAND_COUNT",
+                    path(f),
+                    "Combined fragment '"
+                        + f.label()
+                        + "' has "
+                        + operands.size()
+                        + " operands; with operator "
+                        + f.label()
+                        + " it has exactly one",
+                    ids.toArray(UUID[]::new)));
+          }
+        }
+        case UmlInteraction i -> {
+          new Lifetimes(i.id()).check();
+          checkReplies(i);
+        }
+        default -> {}
+      }
+    }
+  }
+
+  /** What is known about lifelines at a point of an interaction, over every path reaching it. */
+  private record LifetimeState(Set<UUID> maybeCreated, Set<UUID> created, Set<UUID> destroyed) {
+    static LifetimeState initial() {
+      return new LifetimeState(Set.of(), Set.of(), Set.of());
+    }
+
+    LifetimeState with(Set<UUID> maybeCreated, Set<UUID> created, Set<UUID> destroyed) {
+      return new LifetimeState(
+          Set.copyOf(maybeCreated), Set.copyOf(created), Set.copyOf(destroyed));
+    }
+
+    /** The state after one of several paths: possible facts unite, certain ones intersect. */
+    static LifetimeState merge(List<LifetimeState> paths) {
+      var maybe = new HashSet<UUID>();
+      Set<UUID> created = null, destroyed = null;
+      for (var p : paths) {
+        maybe.addAll(p.maybeCreated());
+        if (created == null) {
+          created = new HashSet<>(p.created());
+          destroyed = new HashSet<>(p.destroyed());
+        } else {
+          created.retainAll(p.created());
+          destroyed.retainAll(p.destroyed());
+        }
+      }
+      return new LifetimeState(Set.copyOf(maybe), Set.copyOf(created), Set.copyOf(destroyed));
+    }
+  }
+
+  /** Creation and destruction of the lifelines of one interaction, in order. */
+  private final class Lifetimes {
+    private final UUID interaction;
+    private final Set<UUID> createdByMessage = new HashSet<>();
+    private final Set<String> reported = new HashSet<>();
+
+    Lifetimes(UUID interaction) {
+      this.interaction = interaction;
+      for (var m : Interactions.messages(lookup(), interaction))
+        if (m.messageSort() == MessageSort.CREATE_MESSAGE) createdByMessage.add(m.targetId());
+    }
+
+    void check() {
+      walk(interaction, LifetimeState.initial(), new HashSet<>());
+    }
+
+    private LifetimeState walk(UUID ownerId, LifetimeState state, Set<UUID> seen) {
+      if (!seen.add(ownerId)) return state;
+      for (var fragment : Interactions.fragments(lookup(), ownerId)) {
+        if (fragment instanceof Message m) state = message(m, state);
+        else if (fragment instanceof CombinedFragment f) {
+          var operands = Interactions.operands(lookup(), f.id());
+          if (f.interactionOperator().optional()) {
+            var paths = new ArrayList<LifetimeState>();
+            paths.add(state);
+            for (var operand : operands) paths.add(walk(operand.id(), state, seen));
+            state = LifetimeState.merge(paths);
+          } else if (f.interactionOperator() == InteractionOperator.PAR) {
+            // Every operand runs, but display order says nothing about their interleaving.
+            // Other operands may create a participant before this operand uses it.
+            var paths = new ArrayList<LifetimeState>();
+            for (var operand : operands) {
+              var possible = new HashSet<>(state.maybeCreated());
+              for (var other : operands)
+                if (!other.id().equals(operand.id()))
+                  for (var m : Interactions.messages(lookup(), other.id()))
+                    if (m.messageSort() == MessageSort.CREATE_MESSAGE
+                        && !m.sourceId().equals(m.targetId())) possible.add(m.targetId());
+              paths.add(
+                  walk(
+                      operand.id(),
+                      state.with(possible, state.created(), state.destroyed()),
+                      seen));
+            }
+            var maybe = new HashSet<>(state.maybeCreated());
+            var created = new HashSet<>(state.created());
+            var destroyed = new HashSet<>(state.destroyed());
+            for (var path : paths) {
+              maybe.addAll(path.maybeCreated());
+              created.addAll(path.created());
+              destroyed.addAll(path.destroyed());
+            }
+            state = state.with(maybe, created, destroyed);
+          } else for (var operand : operands) state = walk(operand.id(), state, seen);
+        }
+      }
+      return state;
+    }
+
+    private LifetimeState message(Message m, LifetimeState state) {
+      boolean create = m.messageSort() == MessageSort.CREATE_MESSAGE;
+      for (var end : new LinkedHashSet<>(List.of(m.sourceId(), m.targetId()))) {
+        if (!(model.elements().get(end) instanceof Lifeline lifeline)) continue;
+        // A create message is the first message its target receives (but not one it sends).
+        boolean creating = create && end.equals(m.targetId()) && !end.equals(m.sourceId());
+        if (create && m.sourceId().equals(m.targetId())
+            || createdByMessage.contains(end) && !state.maybeCreated().contains(end) && !creating)
+          report(
+              "MESSAGE_BEFORE_CREATION",
+              m,
+              lifeline,
+              "Lifeline '"
+                  + lifelineLabel(lifeline)
+                  + "' takes part in message '"
+                  + m.label()
+                  + "' before the create message that creates it");
+        if (state.destroyed().contains(end))
+          report(
+              "MESSAGE_AFTER_DESTRUCTION",
+              m,
+              lifeline,
+              "Lifeline '"
+                  + lifelineLabel(lifeline)
+                  + "' takes part in message '"
+                  + m.label()
+                  + "' after it has been deleted");
+      }
+      var maybe = new HashSet<>(state.maybeCreated());
+      var created = new HashSet<>(state.created());
+      var destroyed = new HashSet<>(state.destroyed());
+      if (create) {
+        if (created.contains(m.targetId())
+            && model.elements().get(m.targetId()) instanceof Lifeline lifeline)
+          report(
+              "MULTIPLE_CREATE_MESSAGES",
+              m,
+              lifeline,
+              "Lifeline '"
+                  + lifelineLabel(lifeline)
+                  + "' is created again by message '"
+                  + m.label()
+                  + "'; a lifeline is created once");
+        // A lifeline cannot create itself: such a message is reported above and creates nothing.
+        if (!m.sourceId().equals(m.targetId())) {
+          maybe.add(m.targetId());
+          created.add(m.targetId());
+        }
+      }
+      if (m.messageSort() == MessageSort.DELETE_MESSAGE) destroyed.add(m.targetId());
+      return state.with(maybe, created, destroyed);
+    }
+
+    private void report(String code, Message m, Lifeline lifeline, String message) {
+      if (reported.add(code + "/" + m.id() + "/" + lifeline.id()))
+        out.add(Diagnostic.error(code, path(m), message, m.id(), lifeline.id()));
+    }
+  }
+
+  /** A synchronous call's participants; replies reverse the two ends. */
+  private record Call(UUID caller, UUID receiver) {}
+
+  /**
+   * Possible outstanding call counts, independently for each pair of lifelines. Alternatives start
+   * with the same incoming counts and join by maximum, so a warning means no incoming path can
+   * supply a call. This avoids enumerating exponentially many combinations of independent branches.
+   */
+  private void checkReplies(UmlInteraction interaction) {
+    replies(interaction.id(), new HashMap<>(), new HashSet<>());
+  }
+
+  private Map<Call, Integer> replies(UUID owner, Map<Call, Integer> calls, Set<UUID> seen) {
+    if (!seen.add(owner)) return calls;
+    for (var fragment : Interactions.fragments(lookup(), owner)) {
+      if (fragment instanceof Message m) {
+        if (m.messageSort() == MessageSort.SYNCH_CALL)
+          calls.merge(new Call(m.sourceId(), m.targetId()), 1, Integer::sum);
+        else if (m.messageSort() == MessageSort.REPLY) {
+          var call = new Call(m.targetId(), m.sourceId());
+          int count = calls.getOrDefault(call, 0);
+          if (count > 0) calls.put(call, count - 1);
+          else
+            out.add(
+                Diagnostic.warning(
+                    "REPLY_WITHOUT_CALL",
+                    path(m),
+                    "Reply '"
+                        + m.label()
+                        + "' answers no unanswered synchronous call from '"
+                        + model.element(m.targetId()).map(this::endLabel).orElse("?")
+                        + "' to '"
+                        + model.element(m.sourceId()).map(this::endLabel).orElse("?")
+                        + "'",
+                    m.id()));
+        }
+      } else if (fragment instanceof CombinedFragment f) {
+        var operands = Interactions.operands(lookup(), f.id());
+        if (f.interactionOperator().optional()) {
+          var merged = new HashMap<>(calls); // A fragment may be skipped.
+          for (var operand : operands)
+            replies(operand.id(), new HashMap<>(calls), seen)
+                .forEach((call, count) -> merged.merge(call, count, Math::max));
+          calls = merged;
+        } else if (f.interactionOperator() == InteractionOperator.PAR) {
+          // A reply may be preceded by calls from any other operand. Seed those possibilities
+          // without imposing an operand order; retain a conservative upper bound at the join.
+          var additions = new HashMap<UUID, Map<Call, Integer>>();
+          for (var operand : operands) {
+            var added = new HashMap<Call, Integer>();
+            for (var m : Interactions.messages(lookup(), operand.id()))
+              if (m.messageSort() == MessageSort.SYNCH_CALL)
+                added.merge(new Call(m.sourceId(), m.targetId()), 1, Integer::sum);
+            additions.put(operand.id(), added);
+          }
+          var upper = new HashMap<>(calls);
+          for (var added : additions.values())
+            added.forEach((call, count) -> upper.merge(call, count, Integer::sum));
+          var remaining = new HashMap<Call, Integer>();
+          for (var operand : operands) {
+            var incoming = new HashMap<>(upper);
+            additions
+                .get(operand.id())
+                .forEach((call, count) -> incoming.merge(call, -count, Integer::sum));
+            replies(operand.id(), incoming, seen)
+                .forEach(
+                    (call, count) ->
+                        remaining.merge(
+                            call,
+                            count,
+                            (a, b) -> (int) Math.min((long) a + b, upper.getOrDefault(call, 0))));
+          }
+          calls = operands.isEmpty() ? calls : remaining;
+        } else {
+          for (var operand : operands) calls = replies(operand.id(), calls, seen);
+        }
+      }
+    }
+    return calls;
+  }
+
+  private String endLabel(Element e) {
+    return e instanceof Lifeline l ? lifelineLabel(l) : e.label();
+  }
+
+  /** "shop", ":Shop" or "shop : Shop": a lifeline for messages. */
+  private String lifelineLabel(Lifeline lifeline) {
+    var type = lifeline.typeId() == null ? null : model.elements().get(lifeline.typeId());
+    if (type == null) return lifeline.label();
+    return lifeline.name().isEmpty() ? ":" + type.label() : lifeline.name() + " : " + type.label();
+  }
+
+  private static String firstLine(String text) {
+    return text.lines().findFirst().orElse("");
+  }
+
+  /** "initial pseudostate 'Start'", "final state", "state 'Paid'": a vertex for messages. */
+  private static String vertexLabel(Element vertex) {
+    return switch (vertex) {
+      case Pseudostate p ->
+          p.pseudostateKind().label().toLowerCase(Locale.ROOT)
+              + (p.name().isEmpty() ? "" : " '" + p.name() + "'");
+      case FinalState f -> "final state" + (f.name().isEmpty() ? "" : " '" + f.name() + "'");
+      default -> "state '" + vertex.label() + "'";
+    };
+  }
+
+  /**
+   * Semantic deployment checks (ADR 0008 §8): an artifact deployed to the same target, or
+   * manifesting the same element, more than once. Both are warnings: the duplicate adds nothing,
+   * and two branches that each add the same deployment merge into this state.
+   */
+  private void checkDeployments() {
+    var deployed = new HashSet<List<UUID>>();
+    var manifested = new HashSet<List<UUID>>();
+    var relationships =
+        model.elements().values().stream()
+            .filter(e -> e instanceof Deployment || e instanceof Manifestation)
+            .sorted(Comparator.comparing(Element::id))
+            .toList();
+    for (var e : relationships) {
+      // Both run from the artifact: to the deployment target or to the manifested element.
+      var ends = UmlRules.relationshipEnds(e);
+      var artifact = ends.get(0);
+      var other = ends.get(1);
+      var seen = e instanceof Deployment ? deployed : manifested;
+      if (seen.add(List.of(artifact, other))) continue;
+      var artifactName = model.element(artifact).map(Element::label).orElse("?");
+      var otherName = model.element(other).map(Element::label).orElse("?");
+      out.add(
+          e instanceof Deployment
+              ? Diagnostic.warning(
+                  "REDUNDANT_DEPLOYMENT",
+                  path(e),
+                  "'" + artifactName + "' is deployed to '" + otherName + "' more than once",
+                  e.id(),
+                  artifact,
+                  other)
+              : Diagnostic.warning(
+                  "REDUNDANT_MANIFESTATION",
+                  path(e),
+                  "'" + artifactName + "' manifests '" + otherName + "' more than once",
+                  e.id(),
+                  artifact,
+                  other));
+    }
+  }
+
+  private boolean betweenPackages(UUID source, UUID target) {
+    var owner = model.elements().get(source);
+    return (owner instanceof UmlPackage || owner instanceof UmlModel)
+        && model.elements().get(target) instanceof UmlPackage;
+  }
+
+  /** True when {@code outer} is a strict owner of {@code inner}; safe on ownership cycles. */
+  private boolean encloses(UUID outer, UUID inner) {
+    var seen = new HashSet<UUID>();
+    var current = model.elements().get(inner);
+    while (current != null && current.ownerId() != null && seen.add(current.id())) {
+      if (current.ownerId().equals(outer)) return true;
+      current = model.elements().get(current.ownerId());
+    }
+    return false;
+  }
+
+  private static final Set<ElementKind> ACTOR_PARTNERS =
+      EnumSet.of(ElementKind.USE_CASE, ElementKind.CLASS, ElementKind.COMPONENT);
+
   /** Semantic interface checks: connector interface fit and redundant provide/require pairs. */
   private void checkInterfaces() {
     for (var e : model.elements().values()) {
@@ -354,10 +1350,15 @@ public final class ModelValidator {
     for (var e : model.elements().values())
       if (e instanceof Generalization g)
         parents.computeIfAbsent(g.ownerId(), k -> new ArrayList<>()).add(g.generalId());
+    cycles(parents, "GENERALIZATION_CYCLE", "Inheritance cycle: ");
+  }
+
+  /** Reports each cycle of the directed graph {@code edges} once, as an error with {@code code}. */
+  private void cycles(Map<UUID, List<UUID>> edges, String code, String message) {
     var state = new HashMap<UUID, Integer>(); // 1 visiting, 2 done
     var reported = new HashSet<UUID>();
-    for (var start : parents.keySet().stream().sorted().toList())
-      visit(start, parents, state, new ArrayDeque<>(), reported);
+    for (var start : edges.keySet().stream().sorted().toList())
+      visit(start, edges, state, new ArrayDeque<>(), reported, code, message);
   }
 
   private void visit(
@@ -365,7 +1366,9 @@ public final class ModelValidator {
       Map<UUID, List<UUID>> parents,
       Map<UUID, Integer> state,
       Deque<UUID> stack,
-      Set<UUID> reported) {
+      Set<UUID> reported,
+      String code,
+      String message) {
     var s = state.get(node);
     if (s != null && s == 2) return;
     if (s != null && s == 1) {
@@ -382,9 +1385,9 @@ public final class ModelValidator {
         var first = model.elements().get(cycle.stream().sorted().findFirst().orElseThrow());
         out.add(
             Diagnostic.error(
-                "GENERALIZATION_CYCLE",
+                code,
                 first == null ? null : path(first),
-                "Inheritance cycle: "
+                message
                     + cycle.stream()
                         .map(id -> model.element(id).map(Element::label).orElse(id.toString()))
                         .toList(),
@@ -395,7 +1398,7 @@ public final class ModelValidator {
     state.put(node, 1);
     stack.push(node);
     for (var parent : parents.getOrDefault(node, List.of()))
-      visit(parent, parents, state, stack, reported);
+      visit(parent, parents, state, stack, reported, code, message);
     stack.pop();
     state.put(node, 2);
   }
@@ -408,9 +1411,16 @@ public final class ModelValidator {
       var orderKeys = new HashMap<String, List<Element>>();
       var names = new HashMap<String, List<Element>>();
       for (var e : siblings) {
+        // Messages and combined fragments share one order.
         if (e instanceof Element.Ordered o)
-          orderKeys.computeIfAbsent(e.kind() + "/" + o.order(), k -> new ArrayList<>()).add(e);
-        if (!e.kind().isRelationship())
+          orderKeys
+              .computeIfAbsent(
+                  UmlRules.orderGroup(e.kind()).iterator().next() + "/" + o.order(),
+                  k -> new ArrayList<>())
+              .add(e);
+        // Activity nodes are not namespace members: two actions may share a name. Elements that
+        // may be unnamed (relationships, regions, pseudostates, final states) are not compared.
+        if (UmlRules.requiresName(e.kind()) && !UmlRules.ACTIVITY_NODES.contains(e.kind()))
           names.computeIfAbsent(e.kind() + "/" + e.label(), k -> new ArrayList<>()).add(e);
       }
       orderKeys.values().stream()

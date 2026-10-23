@@ -1,0 +1,9 @@
+{
+  "id": "29835868-3445-4ced-9c8b-0a0b85830b3f",
+  "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
+  "kind": "OpaqueAction",
+  "name": "Confirm order",
+  "partitionId": "9bf6be78-0048-4e84-a8e4-859ccfbf99a3",
+  "documentation": "",
+  "extensions": {}
+}

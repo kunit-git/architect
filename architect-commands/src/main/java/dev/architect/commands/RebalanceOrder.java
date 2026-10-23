@@ -6,7 +6,8 @@ import dev.architect.model.*;
 import java.util.*;
 
 /**
- * Explicitly reassigns evenly spaced order keys to one owner's ordered members of one kind, keeping
+ * Explicitly reassigns evenly spaced order keys to one owner's ordered members of one kind (with
+ * the kinds ordered together with it: the messages and combined fragments of an owner), keeping
  * their current order (key, then ID). This resolves keys shared after a merge but may rewrite every
  * member's record, which is why it is never done implicitly.
  */

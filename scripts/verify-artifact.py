@@ -4,7 +4,8 @@
 The JAR runs with an empty home directory, no Maven cache, no CLASSPATH and every HTTP(S) request
 sent to an unreachable proxy, so a hidden download or development-tool dependency fails the run.
 Besides --help/--version it creates, validates and checks a model in a path with spaces and
-Unicode, and validates, checks and exports the shipped sample project.
+Unicode, and validates, checks and exports the shipped sample project (also as XMI, imported into
+the new model).
 """
 import hashlib
 import os
@@ -62,6 +63,13 @@ with tempfile.TemporaryDirectory(prefix='architect-smoke-') as directory:
             svg = work / 'structure.svg'
             architect('export', str(shop), '--diagram', 'Shop internal structure', '--output', str(svg))
             assert '«delegate»' in svg.read_text(encoding='utf-8')
+            xmi = work / 'shop.xmi'
+            architect('export-xmi', str(shop), '--output', str(xmi))
+            assert 'xmlns:uml="http://www.omg.org/spec/UML/20161101"' in xmi.read_text(encoding='utf-8')
+            assert 'Dry run' in architect('import-xmi', str(model), str(xmi), '--dry-run')
+            assert 'Created ' in architect('import-xmi', str(model), str(xmi))
+            architect('validate', str(model))
+            assert 'Created 0, updated 0' in architect('import-xmi', str(model), str(xmi))
         assert list(readonly.iterdir()) == [copy]
         assert copy.read_bytes() == jar.read_bytes()
     finally:

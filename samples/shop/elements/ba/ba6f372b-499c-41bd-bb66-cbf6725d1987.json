@@ -1,0 +1,10 @@
+{
+  "id": "ba6f372b-499c-41bd-bb66-cbf6725d1987",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "kind": "UseCase",
+  "name": "Place order",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "Check out the basket.",
+  "extensions": {}
+}

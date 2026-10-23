@@ -69,6 +69,11 @@ provides and requires, and list validation problems." The agent uses `get_model_
 include derived `providedInterfaces`, `requiredInterfaces` and `connectorKind`),
 `get_relationships`, `find_usages`, `get_diagram` and `validate_model`. Nothing changes.
 
+**Check an XMI file (read-only)**: "What would importing `library.xmi` into the Imports package
+change, and what would be lost?" The agent passes the file's text to `preview_xmi_import` and
+reads the counts, the planned creations and updates and the report; `export_xmi` returns the model
+as XMI. Nothing changes; the import itself is done in the desktop or with `architect import-xmi`.
+
 **Edit (read/write)**: "Add a Notifications component under Components that requires
 IOrders, add it to the 'Shop components' diagram and save." The agent previews a change set
 (`preview_change_set`), applies it with the current `expectedRevision` and an idempotency key

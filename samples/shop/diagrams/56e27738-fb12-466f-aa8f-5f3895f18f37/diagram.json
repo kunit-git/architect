@@ -1,0 +1,8 @@
+{
+  "id": "56e27738-fb12-466f-aa8f-5f3895f18f37",
+  "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
+  "kind": "PackageDiagram",
+  "name": "Shop packages",
+  "documentation": "Which package imports which.",
+  "extensions": {}
+}
