@@ -1,8 +1,8 @@
 {
   "id": "b7cb1cdc-ed12-4fdb-9332-0dd21574a6d5",
-  "ownerId": "fbcfa9bf-7433-4247-940b-ee1b6561377d",
+  "ownerId": "bba540ad-a8b3-4439-847d-067df1af1072",
   "kind": "Deployment",
-  "deployedArtifactId": "bba540ad-a8b3-4439-847d-067df1af1072",
+  "locationId": "fbcfa9bf-7433-4247-940b-ee1b6561377d",
   "documentation": "",
   "extensions": {}
 }

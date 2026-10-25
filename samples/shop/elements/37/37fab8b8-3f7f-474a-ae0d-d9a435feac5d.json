@@ -1,0 +1,14 @@
+{
+  "id": "37fab8b8-3f7f-474a-ae0d-d9a435feac5d",
+  "ownerId": "be9b54b0-2367-4c49-bff9-e41f2ffcbd22",
+  "order": "l",
+  "kind": "Attribute",
+  "name": "city",
+  "visibility": "public",
+  "typeId": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
+  "multiplicity": "1",
+  "isStatic": false,
+  "defaultValue": null,
+  "documentation": "",
+  "extensions": {}
+}

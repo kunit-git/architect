@@ -1,0 +1,9 @@
+{
+  "id": "65ae5a5b-bb22-4376-babc-7b0dc4d0a1ee",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "kind": "InstanceSpecification",
+  "name": "order42",
+  "classifierId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
+  "documentation": "An example order.",
+  "extensions": {}
+}

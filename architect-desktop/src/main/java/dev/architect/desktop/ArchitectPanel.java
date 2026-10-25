@@ -12,8 +12,10 @@ import javax.swing.*;
 import javax.swing.event.*;
 
 /**
- * The main window content: containment tree, diagram tabs, property form, problems and usages
- * views, a banner for external changes and recovery, and a status bar. Tree, diagrams and
+ * The main window content: the containment tree (primary panel, left), diagram tabs (main area),
+ * the property form (secondary panel, right), problems, usages and the other views as tabs in a
+ * bottom panel below the diagrams, a banner for external changes and recovery, and a status bar.
+ * The three panels are resizable and can be shown or hidden from the View menu. Tree, diagrams and
  * properties show one selection: selecting a shape selects its element in the tree and form, and
  * selecting an element in the tree highlights its views in the active diagram. {@link #menuBar()}
  * provides the menus; every command has a keyboard accelerator or mnemonic. The panel holds no
@@ -39,9 +41,16 @@ public final class ArchitectPanel extends JPanel {
   private final DiagramActions diagramActions;
   private final DiagramTabs diagrams;
   private final JTabbedPane bottom = new JTabbedPane();
+
+  /** The smallest the diagram area gets when the panels around it are dragged larger. */
+  private static final Dimension MIN_DIAGRAMS = new Dimension(160, 120);
+
   private final JSplitPane mainSplit;
   private final JSplitPane editorSplit;
-  private final JSplitPane rightSplit;
+  private final JSplitPane centerSplit;
+  private final DockedPanel primaryDock;
+  private final DockedPanel secondaryDock;
+  private final DockedPanel bottomDock;
   private final JLabel status = new JLabel("Open or create a model to begin");
   private final JLabel dirty = new JLabel(" ");
   private final JPanel banner = new JPanel(new BorderLayout(6, 0));
@@ -102,12 +111,39 @@ public final class ArchitectPanel extends JPanel {
     bottom.setMnemonicAt(4, KeyEvent.VK_A);
     bottom.setMnemonicAt(5, KeyEvent.VK_G);
     bottom.setMnemonicAt(6, KeyEvent.VK_R);
-    rightSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, properties, bottom);
-    rightSplit.setResizeWeight(0.65);
-    editorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, diagrams, rightSplit);
-    editorSplit.setResizeWeight(0.7);
+    // The diagrams take up window resizes; the panels around them keep their size. Only the
+    // diagrams have a minimum size, so the primary, secondary and bottom panels can each grow
+    // until the diagrams reach it, whatever the minimum size of the views inside the panels.
+    diagrams.setMinimumSize(MIN_DIAGRAMS);
+    for (var panel : List.of(treePanel, properties, bottom)) panel.setMinimumSize(new Dimension());
+    centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, diagrams, bottom);
+    centerSplit.setResizeWeight(1);
+    editorSplit =
+        new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, centerSplit, properties) {
+          // The secondary panel keeps its width when the primary panel grows, as it does when
+          // the window shrinks: the primary panel stops where the diagrams reach their minimum.
+          @Override
+          public Dimension getMinimumSize() {
+            var min = getLeftComponent().getMinimumSize();
+            var right = getRightComponent();
+            return right.isVisible()
+                ? new Dimension(min.width + getDividerSize() + right.getWidth(), min.height)
+                : min;
+          }
+        };
+    editorSplit.setResizeWeight(1);
     mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treePanel, editorSplit);
-    mainSplit.setResizeWeight(0.2);
+    mainSplit.setResizeWeight(0);
+    // The look and feel frames each split pane, and nested frames would draw two lines between
+    // the tree and the diagrams but none beside the property form, so the dividers looked
+    // unalike. The panels inside draw their own frames instead.
+    for (var split : List.of(mainSplit, editorSplit, centerSplit)) {
+      split.setBorder(BorderFactory.createEmptyBorder());
+    }
+    primaryDock = new DockedPanel(mainSplit, true, "Primary panel", "primary", 0.22, settings);
+    secondaryDock =
+        new DockedPanel(editorSplit, false, "Secondary panel", "secondary", 0.3, settings);
+    bottomDock = new DockedPanel(centerSplit, false, "Bottom panel", "bottom", 0.3, settings);
 
     banner.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
     banner.setBackground(new Color(0xFEF3C7));
@@ -155,18 +191,26 @@ public final class ArchitectPanel extends JPanel {
   }
 
   /**
-   * Restores the saved split positions, or proportional defaults; call once the window is shown.
+   * Restores the saved panel sizes and visibility, or proportional defaults; call once the window
+   * is shown. Outer splits are laid out first so the inner ones know their size.
    */
   public void restoreLayout() {
-    var main = settings.integer("divider.main");
-    var editor = settings.integer("divider.editor");
-    var right = settings.integer("divider.right");
-    if (main.isPresent()) mainSplit.setDividerLocation(main.getAsInt());
-    else mainSplit.setDividerLocation(0.22);
-    if (editor.isPresent()) editorSplit.setDividerLocation(editor.getAsInt());
-    else editorSplit.setDividerLocation(0.68);
-    if (right.isPresent()) rightSplit.setDividerLocation(right.getAsInt());
-    else rightSplit.setDividerLocation(0.62);
+    // A maximized frame gets its size after this panel was laid out; lay out the whole window
+    // first so the splits have their final size.
+    var window = SwingUtilities.getWindowAncestor(this);
+    if (window != null) {
+      window.invalidate();
+      window.validate();
+    }
+    for (var dock : List.of(primaryDock, secondaryDock, bottomDock)) {
+      dock.restore();
+      validate();
+    }
+  }
+
+  /** The panel docks, for tests: primary (tree), secondary (properties) and bottom (views). */
+  List<DockedPanel> docks() {
+    return List.of(primaryDock, secondaryDock, bottomDock);
   }
 
   public ModelActions actions() {
@@ -256,9 +300,7 @@ public final class ArchitectPanel extends JPanel {
   /** Closes the model (asking about unsaved changes) and stores layout preferences. */
   public boolean prepareExit() {
     if (!actions.closeModel()) return false;
-    settings.setInteger("divider.main", mainSplit.getDividerLocation());
-    settings.setInteger("divider.editor", editorSplit.getDividerLocation());
-    settings.setInteger("divider.right", rightSplit.getDividerLocation());
+    for (var dock : docks()) dock.save();
     return true;
   }
 
@@ -272,9 +314,15 @@ public final class ArchitectPanel extends JPanel {
     if (treePanel.select(id)) treePanel.tree().requestFocusInWindow();
   }
 
+  /** Shows the bottom panel with {@code view}'s tab selected. */
+  private void showBottom(Component view) {
+    bottomDock.show();
+    bottom.setSelectedComponent(view);
+  }
+
   public void showUsages(UUID id) {
     usages.show(workspace.state(), id);
-    bottom.setSelectedComponent(usages);
+    showBottom(usages);
   }
 
   // Workspace events.
@@ -413,6 +461,29 @@ public final class ArchitectPanel extends JPanel {
     return editor;
   }
 
+  /**
+   * Opens the workflow of an activity, or of the activity a call behavior action calls: its first
+   * activity diagram (by name), unless that is {@code fromDiagram}. False when {@code elementId} is
+   * neither, it calls nothing, or the activity has no other activity diagram.
+   */
+  boolean openWorkflow(UUID elementId, UUID fromDiagram) {
+    var snapshot = workspace.state().snapshot();
+    var activity =
+        switch (snapshot.elements().get(elementId)) {
+          case CallBehaviorAction call -> call.behaviorId();
+          case UmlActivity a -> a.id();
+          case null, default -> null;
+        };
+    if (activity == null) return false;
+    var diagram =
+        snapshot.diagrams().values().stream()
+            .filter(d -> d.kind() == DiagramKind.ACTIVITY_DIAGRAM && activity.equals(d.ownerId()))
+            .min(Comparator.comparing(Diagram::name).thenComparing(Diagram::id))
+            .filter(d -> !d.id().equals(fromDiagram));
+    diagram.ifPresent(d -> openDiagram(d.id()));
+    return diagram.isPresent();
+  }
+
   /** The canvas of the selected diagram tab. */
   public Optional<DiagramCanvas> activeCanvas() {
     return diagrams.active().map(DiagramEditor::canvas);
@@ -441,6 +512,7 @@ public final class ArchitectPanel extends JPanel {
 
               @Override
               public void activated(DiagramCanvas canvas, UUID elementId) {
+                if (openWorkflow(elementId, canvas.diagramId())) return;
                 treePanel.clearFilter();
                 treePanel.select(elementId);
                 focusProperties();
@@ -577,6 +649,19 @@ public final class ArchitectPanel extends JPanel {
             });
         menu.add(port);
       }
+      var contents = contentsMenu(canvas, single);
+      if (contents.getItemCount() > 0) menu.add(contents);
+      var nested = canvas.scene().nested(single);
+      if (!nested.isEmpty()) {
+        var hide = new JMenuItem("Hide contents");
+        hide.setMnemonic('H');
+        hide.addActionListener(
+            e -> {
+              diagramActions.removeFromDiagram(nested);
+              canvas.requestFocusInWindow();
+            });
+        menu.add(hide);
+      }
     }
     for (var name : List.of("Remove from diagram", "Delete from model…"))
       menu.add(registry.get(name));
@@ -641,6 +726,38 @@ public final class ArchitectPanel extends JPanel {
         menu.add(item);
       }
     return menu;
+  }
+
+  /**
+   * "Show contents ›": the elements the selected shape's element contains that the diagram does not
+   * show yet, all at once or one by one; each is drawn inside the shape.
+   */
+  private JMenu contentsMenu(DiagramCanvas canvas, UUID node) {
+    var menu = new JMenu("Show contents");
+    menu.setMnemonic('S');
+    var hidden = diagramActions.hiddenContents(canvas.scene(), node);
+    if (hidden.isEmpty()) return menu;
+    if (hidden.size() > 1) {
+      var all = new JMenuItem("All (" + hidden.size() + ")");
+      all.addActionListener(e -> showContents(canvas, node, hidden));
+      menu.add(all);
+      menu.addSeparator();
+    }
+    for (var element : hidden) {
+      var item =
+          new JMenuItem(Labels.summary(workspace.state(), element), Labels.icon(element.kind()));
+      item.addActionListener(e -> showContents(canvas, node, List.of(element)));
+      menu.add(item);
+    }
+    return menu;
+  }
+
+  private void showContents(DiagramCanvas canvas, UUID node, List<Element> elements) {
+    var views =
+        diagramActions.showContents(
+            canvas.diagramId(), node, elements.stream().map(Element::id).toList());
+    if (!views.isEmpty()) canvas.select(views);
+    canvas.requestFocusInWindow();
   }
 
   /** "Connect to ›": relationship kinds from the selected shape to another shape on the diagram. */
@@ -789,6 +906,13 @@ public final class ArchitectPanel extends JPanel {
     return action;
   }
 
+  private void dock(DockedPanel dock, int mnemonic, KeyStroke key) {
+    var action = dock.toggleAction();
+    action.putValue(Action.MNEMONIC_KEY, mnemonic);
+    action.putValue(Action.ACCELERATOR_KEY, key);
+    registry.put((String) action.getValue(Action.NAME), action);
+  }
+
   private static KeyStroke key(int code, int modifiers) {
     return KeyStroke.getKeyStroke(code, modifiers);
   }
@@ -837,7 +961,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_F,
         key(KeyEvent.VK_F, cmd | shift),
         () -> {
-          bottom.setSelectedComponent(search);
+          showBottom(search);
           search.start();
         });
     define(
@@ -867,18 +991,24 @@ public final class ArchitectPanel extends JPanel {
         () -> {
           actions.validate();
           showProblems(workspace.state());
-          bottom.setSelectedComponent(problems);
+          showBottom(problems);
         });
     define(
         "Filter tree",
         KeyEvent.VK_F,
         key(KeyEvent.VK_F, cmd),
-        () -> treePanel.filterField().requestFocusInWindow());
+        () -> {
+          primaryDock.show();
+          treePanel.filterField().requestFocusInWindow();
+        });
     define(
         "Containment tree",
         KeyEvent.VK_T,
         key(KeyEvent.VK_1, InputEvent.ALT_DOWN_MASK),
-        () -> treePanel.tree().requestFocusInWindow());
+        () -> {
+          primaryDock.show();
+          treePanel.tree().requestFocusInWindow();
+        });
     define(
         "Properties",
         KeyEvent.VK_P,
@@ -889,7 +1019,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_R,
         key(KeyEvent.VK_3, InputEvent.ALT_DOWN_MASK),
         () -> {
-          bottom.setSelectedComponent(problems);
+          showBottom(problems);
           problems.table().requestFocusInWindow();
         });
     define(
@@ -897,7 +1027,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_S,
         key(KeyEvent.VK_4, InputEvent.ALT_DOWN_MASK),
         () -> {
-          bottom.setSelectedComponent(usages);
+          showBottom(usages);
           usages.usageList().requestFocusInWindow();
         });
     define(
@@ -905,7 +1035,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_O,
         key(KeyEvent.VK_7, InputEvent.ALT_DOWN_MASK),
         () -> {
-          bottom.setSelectedComponent(documentation);
+          showBottom(documentation);
           documentation.area().requestFocusInWindow();
         });
     define(
@@ -913,7 +1043,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_E,
         key(KeyEvent.VK_8, InputEvent.ALT_DOWN_MASK),
         () -> {
-          bottom.setSelectedComponent(search);
+          showBottom(search);
           search.queryField().requestFocusInWindow();
         });
     define(
@@ -921,7 +1051,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_G,
         key(KeyEvent.VK_5, InputEvent.ALT_DOWN_MASK),
         () -> {
-          bottom.setSelectedComponent(agents);
+          showBottom(agents);
           agents.clientsTable().requestFocusInWindow();
         });
     define(
@@ -929,7 +1059,7 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_A,
         null,
         () -> {
-          bottom.setSelectedComponent(agents);
+          showBottom(agents);
           if (!agentAccess.isEnabled()) agents.toggle();
           agents.clientsTable().requestFocusInWindow();
         });
@@ -939,7 +1069,7 @@ public final class ArchitectPanel extends JPanel {
         key(KeyEvent.VK_9, InputEvent.ALT_DOWN_MASK),
         () -> {
           gitPanel.refresh();
-          bottom.setSelectedComponent(gitPanel);
+          showBottom(gitPanel);
           gitPanel.table().requestFocusInWindow();
         });
     define(
@@ -948,7 +1078,7 @@ public final class ArchitectPanel extends JPanel {
         key(KeyEvent.VK_0, InputEvent.ALT_DOWN_MASK),
         () -> {
           review.compare();
-          bottom.setSelectedComponent(review);
+          showBottom(review);
           review.table().requestFocusInWindow();
         });
     define(
@@ -1050,6 +1180,9 @@ public final class ArchitectPanel extends JPanel {
         KeyEvent.VK_D,
         key(KeyEvent.VK_6, InputEvent.ALT_DOWN_MASK),
         () -> activeCanvas().ifPresent(DiagramCanvas::requestFocusInWindow));
+    dock(primaryDock, KeyEvent.VK_A, key(KeyEvent.VK_B, cmd));
+    dock(secondaryDock, KeyEvent.VK_C, key(KeyEvent.VK_B, cmd | InputEvent.ALT_DOWN_MASK));
+    dock(bottomDock, KeyEvent.VK_B, key(KeyEvent.VK_J, cmd));
     snapItem.setMnemonic(KeyEvent.VK_G);
     snapItem.addActionListener(e -> diagrams.setSnapToGrid(snapItem.isSelected()));
     // Ctrl+Plus on keyboards with a separate plus key, and the keypad.
@@ -1075,6 +1208,7 @@ public final class ArchitectPanel extends JPanel {
   }
 
   private void focusProperties() {
+    secondaryDock.show();
     var focus = properties;
     var traversal = focus.getFocusTraversalPolicy();
     Component first = traversal == null ? null : traversal.getFirstComponent(focus);
@@ -1166,7 +1300,10 @@ public final class ArchitectPanel extends JPanel {
     var canvas = activeCanvas().orElse(null);
     boolean diagramOpen = open && canvas != null;
     var shown = canvas == null ? List.<UUID>of() : canvas.selection();
-    registry.get("Open diagram").setEnabled(open && one && selection.getFirst().diagram());
+    registry
+        .get("Open diagram")
+        .setEnabled(
+            open && one && treePanel.model().diagramToOpen(selection.getFirst()).isPresent());
     registry
         .get("Add to diagram")
         .setEnabled(
@@ -1344,6 +1481,9 @@ public final class ArchitectPanel extends JPanel {
             "Search",
             "Git",
             "Review changes")) view.add(registry.get(name));
+    view.addSeparator();
+    for (var name : List.of("Primary panel", "Secondary panel", "Bottom panel"))
+      view.add(new JCheckBoxMenuItem(registry.get(name)));
     bar.add(view);
     return bar;
   }
@@ -1374,11 +1514,20 @@ public final class ArchitectPanel extends JPanel {
       var owner = state.snapshot().elements().get(selection.getFirst().id());
       var create = new JMenu("New");
       create.setMnemonic('N');
+      // Outside activities, activity nodes (top-level activity diagram content) are grouped.
+      var activityNodes = new JMenu("Activity node");
       for (var kind : ElementKind.values())
         if (kind != ElementKind.MODEL
             && kind != ElementKind.STEREOTYPE_APPLICATION
+            && kind != ElementKind.ACTIVITY_PARTITION
             && !kind.isRelationship()
             && UmlRules.canOwn(owner.kind(), kind)) {
+          if (owner.kind() != ElementKind.ACTIVITY && UmlRules.ACTIVITY_NODES.contains(kind)) {
+            var item = new JMenuItem(Labels.kind(kind) + "…", Labels.icon(kind));
+            item.addActionListener(e -> actions.createElement(owner.id(), kind));
+            activityNodes.add(item);
+            continue;
+          }
           if (kind == ElementKind.PSEUDOSTATE) {
             // One item per pseudostate kind; pseudostates are created unnamed.
             for (var pseudostate : PseudostateKind.values()) {
@@ -1392,6 +1541,7 @@ public final class ArchitectPanel extends JPanel {
           item.addActionListener(e -> actions.createElement(owner.id(), kind));
           create.add(item);
         }
+      if (activityNodes.getItemCount() > 0) create.add(activityNodes);
       if (create.getItemCount() > 0) menu.add(create);
       var relationships = ModelActions.relationshipKinds(owner);
       if (!relationships.isEmpty()) {
@@ -1403,6 +1553,14 @@ public final class ArchitectPanel extends JPanel {
           relate.add(item);
         }
         menu.add(relate);
+      }
+      if (UmlRules.INSTANCE_CLASSIFIERS.contains(owner.kind())) {
+        var instantiate =
+            new JMenuItem(
+                "New object of '" + owner.label() + "'…",
+                Labels.icon(ElementKind.INSTANCE_SPECIFICATION));
+        instantiate.addActionListener(e -> actions.instantiate(owner.id()));
+        menu.add(instantiate);
       }
       if (UmlRules.STEREOTYPABLE.contains(owner.kind())) {
         var apply = new JMenuItem("Apply stereotype…", Labels.icon(ElementKind.STEREOTYPE));
@@ -1423,7 +1581,8 @@ public final class ArchitectPanel extends JPanel {
       }
       menu.addSeparator();
     }
-    if (selection.size() == 1 && selection.getFirst().diagram()) {
+    if (selection.size() == 1
+        && treePanel.model().diagramToOpen(selection.getFirst()).isPresent()) {
       menu.add(registry.get("Open diagram"));
       menu.addSeparator();
     }

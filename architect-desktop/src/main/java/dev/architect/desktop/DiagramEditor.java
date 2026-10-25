@@ -33,9 +33,18 @@ public final class DiagramEditor extends JPanel {
       button.setToolTipText(
           tool == DiagramTool.SELECT
               ? "Select and move (Escape)"
-              : tool.createsNode()
-                  ? "New " + tool.label.toLowerCase(Locale.ROOT) + ": click on the diagram"
-                  : "New " + tool.label.toLowerCase(Locale.ROOT) + ": drag from source to target");
+              : kind == DiagramKind.ACTIVITY_DIAGRAM
+                      && tool.kind != null
+                      && UmlRules.LANE_KINDS.contains(tool.kind)
+                  ? "New "
+                      + tool.label.toLowerCase(Locale.ROOT)
+                      + " as a swimlane: click on the diagram (or drag an existing one from the"
+                      + " tree)"
+                  : tool.createsNode()
+                      ? "New " + tool.label.toLowerCase(Locale.ROOT) + ": click on the diagram"
+                      : "New "
+                          + tool.label.toLowerCase(Locale.ROOT)
+                          + ": drag from source to target");
       button.getAccessibleContext().setAccessibleName(tool.label + " tool");
       button.addActionListener(
           e -> {
@@ -45,7 +54,7 @@ public final class DiagramEditor extends JPanel {
       group.add(button);
       palette.add(button);
       toolButtons.put(tool, button);
-      if (tool == DiagramTool.SELECT || tool == DiagramTool.PRIMITIVE_TYPE) palette.addSeparator();
+      if (tool == DiagramTool.SELECT || tool == DiagramTool.DATA_TYPE) palette.addSeparator();
     }
     toolButtons.get(DiagramTool.SELECT).setSelected(true);
     palette.addSeparator();

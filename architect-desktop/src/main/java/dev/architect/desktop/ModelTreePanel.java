@@ -43,6 +43,8 @@ public final class ModelTreePanel extends JPanel {
     super(new BorderLayout(2, 2));
     this.actions = actions;
     this.status = status;
+    // The same margin as the property form, so the primary and secondary panels match.
+    setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
     model = new ModelTreeModel((id, name) -> renameAccepted = actions.rename(id, name));
     tree = new ContainmentTree(model);
     tree.setRootVisible(true);
@@ -172,8 +174,10 @@ public final class ModelTreePanel extends JPanel {
   /** Opens the selected diagram, if exactly one diagram is selected. */
   public boolean openSelected() {
     var selected = selection();
-    if (selected.size() != 1 || !selected.getFirst().diagram()) return false;
-    openHandler.accept(selected.getFirst());
+    if (selected.size() != 1) return false;
+    var diagram = model.diagramToOpen(selected.getFirst());
+    if (diagram.isEmpty()) return false;
+    openHandler.accept(diagram.get());
     return true;
   }
 
@@ -272,7 +276,11 @@ public final class ModelTreePanel extends JPanel {
     }
     var matches = state.index().search(text);
     var choices = new ArrayList<Dialogs.Choice>();
-    for (var id : matches) {
+    var seen = new HashSet<UUID>();
+    for (var match : matches) {
+      var ref = model.refOf(match);
+      if (ref == null || !seen.add(ref.id())) continue;
+      var id = ref.id();
       var e = state.snapshot().elements().get(id);
       if (e != null) {
         choices.add(
@@ -339,8 +347,8 @@ public final class ModelTreePanel extends JPanel {
           public void mouseClicked(MouseEvent e) {
             if (e.getClickCount() != 2 || !SwingUtilities.isLeftMouseButton(e)) return;
             var path = tree.getPathForLocation(e.getX(), e.getY());
-            if (path != null && ((TreeRef) path.getLastPathComponent()).diagram())
-              openHandler.accept((TreeRef) path.getLastPathComponent());
+            if (path != null)
+              model.diagramToOpen((TreeRef) path.getLastPathComponent()).ifPresent(openHandler);
           }
 
           private void maybeShow(MouseEvent e) {

@@ -36,8 +36,8 @@ class DeploymentToolsTest {
                     HashMap<Object, Map<String, Object>>::new,
                     (m, k) -> m.put(k.get("kind"), k),
                     Map::putAll);
-    assertEquals(
-        List.of("Device", "ExecutionEnvironment", "Node"), kinds.get("Deployment").get("owners"));
+    // Relationships are owned by their source (ADR 0009): a deployment by its artifact.
+    assertEquals(List.of("Artifact"), kinds.get("Deployment").get("owners"));
     assertEquals(
         List.of("Device", "ExecutionEnvironment", "Model", "Node", "Package"),
         kinds.get("ExecutionEnvironment").get("owners"));
@@ -84,12 +84,9 @@ class DeploymentToolsTest {
                           "Artifact",
                           DEPLOYMENT.toString(),
                           args("name", "cache.conf", "fileName", "redis.conf")),
-                      create("d", "Deployment", "$e", args("deployedArtifactId", "$a")),
+                      create("d", "Deployment", "$a", args("locationId", "$e")),
                       create(
-                          "p",
-                          "CommunicationPath",
-                          DEPLOYMENT.toString(),
-                          args("sourceId", APP_SERVER.toString(), "targetId", "$n"))),
+                          "p", "CommunicationPath", APP_SERVER.toString(), args("targetId", "$n"))),
                   "expectedRevision",
                   session.state().revision(),
                   "idempotencyKey",
@@ -122,14 +119,14 @@ class DeploymentToolsTest {
               new CreateElement(
                   id(ids, "d"),
                   ElementKind.DEPLOYMENT,
-                  environment,
-                  Map.of("deployedArtifactId", artifact),
+                  artifact,
+                  Map.of("locationId", environment),
                   null),
               new CreateElement(
                   id(ids, "p"),
                   ElementKind.COMMUNICATION_PATH,
-                  DEPLOYMENT,
-                  Map.of("sourceId", APP_SERVER, "targetId", node),
+                  APP_SERVER,
+                  Map.of("targetId", node),
                   null)));
       desktop.save();
     }

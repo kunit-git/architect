@@ -16,9 +16,10 @@ import java.util.*;
  * keys, connector interface fit, use case rules, stereotype applicability and tag value types,
  * package import and merge rules, redundant deployments and manifestations, and activity rules
  * (control node edges, flow ends, call behavior actions without a behavior), state machine rules
- * (initial pseudostates, final states, pseudostate transitions, regions) and interaction rules
- * (operand counts, lifeline creation and destruction, replies). They are reported but never block
- * an edit. Severity is independent of the category: {@code architect validate} fails on any error.
+ * (initial pseudostates, final states, pseudostate transitions, regions), interaction rules
+ * (operand counts, lifeline creation and destruction, replies) and object rules (slot features,
+ * duplicate slots, link conformance, lifeline types). They are reported but never block an edit.
+ * Severity is independent of the category: {@code architect validate} fails on any error.
  */
 public final class ModelValidator {
   /** Codes of structural findings; every other validation code is semantic. */
@@ -34,6 +35,8 @@ public final class ModelValidator {
           "INVALID_REFERENCE_KIND",
           "VIEW_OF_MISSING_ELEMENT",
           "INVALID_VIEW_KIND",
+          "VIEW_PARENT_MISSING",
+          "VIEW_NESTING_CYCLE",
           "EDGE_ENDPOINT_MISSING",
           "EDGE_ENDPOINT_MISMATCH",
           "CONNECTOR_END_OUT_OF_SCOPE",
@@ -43,7 +46,8 @@ public final class ModelValidator {
           "ACTIVITY_EDGE_OUT_OF_SCOPE",
           "PARTITION_OUT_OF_SCOPE",
           "TRANSITION_OUT_OF_SCOPE",
-          "MESSAGE_OUT_OF_SCOPE");
+          "MESSAGE_OUT_OF_SCOPE",
+          "SEQUENCE_INTERACTION_MISMATCH");
 
   private final ModelSnapshot model;
   private final List<Diagnostic> out = new ArrayList<>();
@@ -53,13 +57,19 @@ public final class ModelValidator {
     this.model = model;
   }
 
-  /** Element lookup with an owner index, built on first use. */
+  /** Element lookup with owner and reference indexes, built on first use. */
   private ComponentRules.Lookup lookup() {
     if (lookup == null) {
       var children = new HashMap<UUID, List<Element>>();
-      for (var e : model.elements().values())
+      var referrers = new HashMap<List<Object>, List<Element>>();
+      for (var e : model.elements().values()) {
         if (e.ownerId() != null)
           children.computeIfAbsent(e.ownerId(), k -> new ArrayList<>()).add(e);
+        for (var ref : e.references())
+          referrers
+              .computeIfAbsent(List.of(ref.targetId(), ref.field()), k -> new ArrayList<>())
+              .add(e);
+      }
       lookup =
           new ComponentRules.Lookup() {
             @Override
@@ -70,6 +80,11 @@ public final class ModelValidator {
             @Override
             public List<Element> children(UUID ownerId) {
               return children.getOrDefault(ownerId, List.of());
+            }
+
+            @Override
+            public List<Element> referrers(UUID targetId, String field) {
+              return referrers.getOrDefault(List.of(targetId, field), List.of());
             }
           };
     }
@@ -124,6 +139,8 @@ public final class ModelValidator {
       validator.checkActivities();
       validator.checkStateMachines();
       validator.checkInteractions();
+      validator.checkInstances();
+      validator.checkViewContainment();
     }
     return validator.out.stream().sorted(Diagnostic.ORDER).toList();
   }
@@ -199,6 +216,19 @@ public final class ModelValidator {
               "A " + e.kind().jsonName() + " cannot be owned by a " + owner.kind().jsonName(),
               e.id(),
               owner.id()));
+    // A relationship is owned by its source (ADR 0009): an association by the type of its end 0.
+    if (e instanceof Association a && !a.ends().get(0).typeId().equals(a.ownerId()))
+      out.add(
+          Diagnostic.error(
+              "ASSOCIATION_END_NOT_OWNER",
+              path(e),
+              "Association '"
+                  + a.label()
+                  + "' is owned by '"
+                  + owner.label()
+                  + "' but its end 0 is typed by another element; end 0 is played by the owner",
+              a.id(),
+              a.ends().get(0).typeId()));
   }
 
   private void checkReferences(Element e) {
@@ -237,52 +267,56 @@ public final class ModelValidator {
   }
 
   /**
-   * Connector scope (ADR 0006): each end is a port of the owner, a part (a component the owner
-   * owns) or a port of a part; the ends differ and are not both boundary ports. Only connectors
-   * whose owner and ends exist with the right kinds are checked here; other problems are reported
-   * as owner or reference findings.
+   * Connector scope (ADR 0006, ADR 0009): a connector is owned by its source end, and both ends lie
+   * in the internal structure of one component ({@link ComponentRules#connectorOwner}): each is a
+   * port of it, a part (a component it owns) or a port of a part; the ends differ and are not both
+   * its boundary ports. Only connectors whose ends exist with the right kinds are checked here;
+   * other problems are reported as owner or reference findings.
    */
   private void checkConnectors() {
     for (var e : model.elements().values()) {
       if (!(e instanceof Connector c)) continue;
-      if (!(model.elements().get(c.ownerId()) instanceof UmlComponent)) continue;
-      boolean kindsOk = true;
-      for (var end : List.of(c.sourceId(), c.targetId())) {
-        var target = model.elements().get(end);
-        if (target == null || !UmlRules.CONNECTABLE.contains(target.kind())) kindsOk = false;
-      }
-      if (!kindsOk) continue;
-      boolean scoped = true;
-      for (var end : List.of(c.sourceId(), c.targetId()))
-        if (ComponentRules.endRole(lookup(), c.ownerId(), end)
-            == ComponentRules.EndRole.OUT_OF_SCOPE) {
-          scoped = false;
-          out.add(
-              Diagnostic.error(
-                  "CONNECTOR_END_OUT_OF_SCOPE",
-                  path(c),
-                  "Connector '"
-                      + c.label()
-                      + "' end '"
-                      + model.elements().get(end).label()
-                      + "' is not a port or part of '"
-                      + model.elements().get(c.ownerId()).label()
-                      + "' or a port of one of its parts",
-                  c.id(),
-                  end));
-        }
-      if (scoped && ComponentRules.connectorKind(lookup(), c).isEmpty())
+      var source = model.elements().get(c.ownerId());
+      var target = model.elements().get(c.targetId());
+      if (source == null
+          || target == null
+          || !UmlRules.CONNECTABLE.contains(source.kind())
+          || !UmlRules.CONNECTABLE.contains(target.kind())) continue;
+      if (ComponentRules.connectorOwner(lookup(), source.id(), target.id()).isPresent()) continue;
+      if (source.id().equals(target.id()))
         out.add(
             Diagnostic.error(
                 "INVALID_CONNECTOR",
                 path(c),
-                c.sourceId().equals(c.targetId())
-                    ? "Connector '" + c.label() + "' connects an element to itself"
-                    : "Connector '"
-                        + c.label()
-                        + "' connects two ports of its own component; one end must be a part or a"
-                        + " part's port",
+                "Connector '" + c.label() + "' connects an element to itself",
                 c.id()));
+      else if (source instanceof UmlPort
+          && target instanceof UmlPort
+          && source.ownerId().equals(target.ownerId()))
+        out.add(
+            Diagnostic.error(
+                "INVALID_CONNECTOR",
+                path(c),
+                "Connector '"
+                    + c.label()
+                    + "' connects two ports of one component; one end must be a part or a"
+                    + " part's port",
+                c.id()));
+      else
+        out.add(
+            Diagnostic.error(
+                "CONNECTOR_END_OUT_OF_SCOPE",
+                path(c),
+                "Connector '"
+                    + c.label()
+                    + "' from '"
+                    + source.label()
+                    + "' ends at '"
+                    + target.label()
+                    + "', which is not inside the same component: the ends must be ports or parts"
+                    + " of one component or ports of its parts",
+                c.id(),
+                target.id()));
     }
   }
 
@@ -561,38 +595,67 @@ public final class ModelValidator {
   }
 
   /**
-   * Activity scope (ADR 0008 §9): a flow connects two nodes of its own activity, and a node's
-   * partition belongs to the node's activity (directly or through enclosing partitions). Only
-   * elements whose owner and references resolve with the right kinds are checked here.
+   * Activity scope (ADR 0008 §9, §14, ADR 0009, ADR 0010): a flow is owned by its source node or
+   * activity, and its two ends are owned by one activity, or both outside activities; a node's
+   * partition belongs to the node's activity (directly or through enclosing partitions), so a node
+   * outside an activity has none. Only elements whose owner and references resolve with the right
+   * kinds are checked here.
    */
   private void checkActivityScope() {
     for (var e : model.elements().values()) {
-      if (e.ownerId() == null
-          || !(model.elements().get(e.ownerId()) instanceof UmlActivity activity)) continue;
+      if (e.ownerId() == null) continue;
+      var activity =
+          model.elements().get(e.ownerId()) instanceof UmlActivity a ? a : (UmlActivity) null;
       if (e instanceof ActivityEdge f) {
-        for (var end : List.of(f.sourceId(), f.targetId())) {
-          var node = model.elements().get(end);
-          if (node != null
-              && UmlRules.ACTIVITY_NODES.contains(node.kind())
-              && !node.ownerId().equals(activity.id()))
-            out.add(
-                Diagnostic.error(
-                    "ACTIVITY_EDGE_OUT_OF_SCOPE",
-                    path(f),
-                    f.label()
-                        + " of activity '"
-                        + activity.name()
-                        + "' ends at '"
-                        + node.label()
-                        + "', which is not a node of that activity",
-                    f.id(),
-                    node.id()));
-        }
+        var source = model.elements().get(f.ownerId());
+        var node = model.elements().get(f.targetId());
+        if (source == null
+            || node == null
+            || !UmlRules.FLOW_ENDS.contains(source.kind())
+            || !UmlRules.FLOW_ENDS.contains(node.kind())
+            || source.ownerId() == null
+            || node.ownerId() == null) continue;
+        var flowActivity = Activities.activityOfNode(model.elements().get(source.ownerId()));
+        var nodeActivity = Activities.activityOfNode(model.elements().get(node.ownerId()));
+        if (Objects.equals(nodeActivity, flowActivity)) continue;
+        out.add(
+            Diagnostic.error(
+                "ACTIVITY_EDGE_OUT_OF_SCOPE",
+                path(f),
+                f.label()
+                    + " from '"
+                    + source.label()
+                    + (flowActivity == null
+                        ? "', which is outside activities,"
+                        : "' of activity '" + model.elements().get(flowActivity).label() + "'")
+                    + " ends at '"
+                    + node.label()
+                    + (nodeActivity == null
+                        ? "', which is not in that activity"
+                        : "', which is a node of activity '"
+                            + model.elements().get(nodeActivity).label()
+                            + "'"),
+                f.id(),
+                node.id()));
         continue;
       }
       var partition = Activities.partition(e);
       if (partition == null || !(model.elements().get(partition) instanceof ActivityPartition p))
         continue;
+      if (activity == null) {
+        out.add(
+            Diagnostic.error(
+                "PARTITION_OUT_OF_SCOPE",
+                path(e),
+                "'"
+                    + e.label()
+                    + "' is not in an activity but is in partition '"
+                    + p.name()
+                    + "'; show it in the lane of what executes it instead",
+                e.id(),
+                p.id()));
+        continue;
+      }
       var owning = Activities.activityOf(lookup(), p.id());
       if (owning.isPresent() && !owning.get().equals(activity.id()))
         out.add(
@@ -618,6 +681,40 @@ public final class ModelValidator {
    * at one end (warning, as pins are not supported); a call behavior action calls an activity
    * (warning).
    */
+  /**
+   * An action in the lane of an object, class or component calls one of its functions (ADR 0008
+   * §14, warning): an operation it owns, inherits or provides, or an activity it owns. Actors have
+   * no functions; control and object nodes and unbound calls (reported already) are not checked.
+   */
+  private void checkResponsible(Element e) {
+    if (!UmlRules.ACTIONS.contains(e.kind())) return;
+    if (e instanceof CallBehaviorAction a && a.behaviorId() == null) return;
+    if (e instanceof CallOperationAction a && a.operationId() == null) return;
+    var responsible = model.elements().get(Activities.responsible(e));
+    if (responsible == null
+        || responsible instanceof UmlActor
+        || !UmlRules.LANE_KINDS.contains(responsible.kind())) return;
+    var performers = Activities.performers(lookup(), responsible.id());
+    if (Activities.callsFunctionOf(lookup(), e, performers)) return;
+    out.add(
+        Diagnostic.warning(
+            "ACTION_NOT_A_FUNCTION",
+            path(e),
+            "'"
+                + e.label()
+                + "' is executed by '"
+                + responsible.label()
+                + "' but "
+                + (performers.isEmpty()
+                    ? "that object has no class, so it has no operations to call"
+                    : "does not call one of its operations or activities")
+                + "; make it a call operation or call behavior action of '"
+                + responsible.label()
+                + "'",
+            e.id(),
+            responsible.id()));
+  }
+
   private void checkActivities() {
     var incoming = new HashMap<UUID, List<ActivityEdge>>();
     var outgoing = new HashMap<UUID, List<ActivityEdge>>();
@@ -625,8 +722,8 @@ public final class ModelValidator {
     for (var e : (Iterable<Element>) elements::iterator) {
       if (e instanceof ActivityEdge f) {
         incoming.computeIfAbsent(f.targetId(), k -> new ArrayList<>()).add(f);
-        outgoing.computeIfAbsent(f.sourceId(), k -> new ArrayList<>()).add(f);
-        var source = model.elements().get(f.sourceId());
+        outgoing.computeIfAbsent(f.ownerId(), k -> new ArrayList<>()).add(f);
+        var source = model.elements().get(f.ownerId());
         var target = model.elements().get(f.targetId());
         if (source == null || target == null) continue;
         boolean sourceObject = UmlRules.OBJECT_NODES.contains(source.kind());
@@ -646,8 +743,8 @@ public final class ModelValidator {
         if (f.kind() == ElementKind.OBJECT_FLOW
             && !sourceObject
             && !targetObject
-            && UmlRules.ACTIVITY_NODES.contains(source.kind())
-            && UmlRules.ACTIVITY_NODES.contains(target.kind()))
+            && UmlRules.FLOW_ENDS.contains(source.kind())
+            && UmlRules.FLOW_ENDS.contains(target.kind()))
           out.add(
               Diagnostic.warning(
                   "OBJECT_FLOW_WITHOUT_OBJECT_NODE",
@@ -667,6 +764,14 @@ public final class ModelValidator {
                 path(a),
                 "Call behavior action '" + a.name() + "' does not call an activity",
                 a.id()));
+      if (e instanceof CallOperationAction a && a.operationId() == null)
+        out.add(
+            Diagnostic.warning(
+                "UNBOUND_CALL_OPERATION_ACTION",
+                path(a),
+                "Call operation action '" + a.name() + "' does not call an operation",
+                a.id()));
+      checkResponsible(e);
     }
     for (var e : model.elements().values()) {
       if (!(e instanceof ControlNode c)) continue;
@@ -710,33 +815,32 @@ public final class ModelValidator {
   }
 
   /**
-   * Transition scope (ADR 0008 §10): a transition's ends are vertices of the state machine its
-   * region belongs to. Only transitions whose owner and ends resolve with the right kinds are
-   * checked here.
+   * Transition scope (ADR 0008 §10, ADR 0009): a transition is owned by its source vertex, and its
+   * target is a vertex of the same state machine. Only transitions whose ends resolve with the
+   * right kinds are checked here.
    */
   private void checkTransitionScope() {
     for (var e : model.elements().values()) {
       if (!(e instanceof Transition t)
-          || !(model.elements().get(t.ownerId()) instanceof Region region)) continue;
-      var machine = StateMachines.machineOf(lookup(), region.id());
-      if (machine.isEmpty()) continue;
-      for (var end : List.of(t.sourceId(), t.targetId())) {
-        var vertex = model.elements().get(end);
-        if (vertex == null || !UmlRules.VERTICES.contains(vertex.kind())) continue;
-        var owning = StateMachines.machineOf(lookup(), vertex.id());
-        if (owning.isPresent() && !owning.equals(machine))
-          out.add(
-              Diagnostic.error(
-                  "TRANSITION_OUT_OF_SCOPE",
-                  path(t),
-                  "Transition of state machine '"
-                      + model.elements().get(machine.get()).label()
-                      + "' ends at '"
-                      + vertex.label()
-                      + "', which is not a vertex of that state machine",
-                  t.id(),
-                  vertex.id()));
-      }
+          || !(model.elements().get(t.ownerId()) instanceof Element source)
+          || !UmlRules.VERTICES.contains(source.kind())) continue;
+      var machine = StateMachines.machineOf(lookup(), source.id());
+      var vertex = model.elements().get(t.targetId());
+      if (machine.isEmpty() || vertex == null || !UmlRules.VERTICES.contains(vertex.kind()))
+        continue;
+      var owning = StateMachines.machineOf(lookup(), vertex.id());
+      if (owning.isPresent() && !owning.equals(machine))
+        out.add(
+            Diagnostic.error(
+                "TRANSITION_OUT_OF_SCOPE",
+                path(t),
+                "Transition of state machine '"
+                    + model.elements().get(machine.get()).label()
+                    + "' ends at '"
+                    + vertex.label()
+                    + "', which is not a vertex of that state machine",
+                t.id(),
+                vertex.id()));
     }
   }
 
@@ -756,9 +860,9 @@ public final class ModelValidator {
       switch (e) {
         case Transition t -> {
           incoming.computeIfAbsent(t.targetId(), k -> new ArrayList<>()).add(t);
-          outgoing.computeIfAbsent(t.sourceId(), k -> new ArrayList<>()).add(t);
+          outgoing.computeIfAbsent(t.ownerId(), k -> new ArrayList<>()).add(t);
           if (!t.trigger().isEmpty()
-              && model.elements().get(t.sourceId()) instanceof Pseudostate source)
+              && model.elements().get(t.ownerId()) instanceof Pseudostate source)
             out.add(
                 Diagnostic.error(
                     "TRIGGER_ON_PSEUDOSTATE_TRANSITION",
@@ -868,15 +972,16 @@ public final class ModelValidator {
   }
 
   /**
-   * Message scope (ADR 0008 §11): a message's ends are lifelines of the interaction it belongs to.
-   * Only messages whose interaction and ends resolve with the right kinds are checked here.
+   * Message scope (ADR 0008 §11, ADR 0009): a message's ends (its owner and its target) are
+   * lifelines of the interaction of its {@code enclosingId}. Only messages whose interaction and
+   * ends resolve with the right kinds are checked here.
    */
   private void checkMessageScope() {
     for (var e : model.elements().values()) {
       if (!(e instanceof Message m)) continue;
-      var interaction = Interactions.interactionOf(lookup(), m.id());
+      var interaction = Interactions.interactionOf(lookup(), m.enclosingId());
       if (interaction.isEmpty()) continue;
-      for (var end : new LinkedHashSet<>(List.of(m.sourceId(), m.targetId()))) {
+      for (var end : new LinkedHashSet<>(List.of(m.ownerId(), m.targetId()))) {
         if (!(model.elements().get(end) instanceof Lifeline lifeline)) continue;
         if (!lifeline.ownerId().equals(interaction.get()))
           out.add(
@@ -945,6 +1050,140 @@ public final class ModelValidator {
     }
   }
 
+  /**
+   * Semantic object checks (ADR 0008 §13): a slot gives a value to an attribute of its object's
+   * classifier (or of a classifier it specializes), at most one slot per attribute; a link's
+   * objects conform to the end types of its association; a lifeline representing a classified
+   * object is typed by that classifier or not at all. Only references that resolve with the right
+   * kinds are checked here; others are structural findings.
+   */
+  private void checkInstances() {
+    var elements = model.elements().values().stream().sorted(Comparator.comparing(Element::id));
+    for (var e : (Iterable<Element>) elements::iterator) {
+      switch (e) {
+        case InstanceSpecification i when classified(i) -> {
+          var features = new HashSet<UUID>();
+          for (var feature : Instances.features(lookup(), i.classifierId()))
+            features.add(feature.id());
+          var byFeature = new LinkedHashMap<UUID, List<Slot>>();
+          for (var slot : Instances.slots(lookup(), i.id())) {
+            if (!(model.elements().get(slot.definingFeatureId()) instanceof UmlAttribute feature))
+              continue;
+            byFeature.computeIfAbsent(feature.id(), k -> new ArrayList<>()).add(slot);
+            if (!features.contains(feature.id()))
+              out.add(
+                  Diagnostic.warning(
+                      "SLOT_FEATURE_NOT_IN_CLASSIFIER",
+                      path(slot),
+                      "Object '"
+                          + instanceLabel(i)
+                          + "' has a slot for '"
+                          + model.element(feature.ownerId()).map(Element::label).orElse("?")
+                          + "::"
+                          + feature.name()
+                          + "', which is not an attribute of "
+                          + (i.classifierId() == null
+                              ? "its classifier (it has none)"
+                              : "'" + typeLabel(i.classifierId()) + "' or its generals"),
+                      slot.id(),
+                      feature.id()));
+          }
+          for (var entry : byFeature.entrySet()) {
+            if (entry.getValue().size() < 2) continue;
+            var ids = new ArrayList<UUID>();
+            for (var slot : entry.getValue()) ids.add(slot.id());
+            ids.sort(Comparator.naturalOrder());
+            out.add(
+                Diagnostic.error(
+                    "DUPLICATE_SLOT",
+                    path(entry.getValue().getFirst()),
+                    "Object '"
+                        + instanceLabel(i)
+                        + "' has "
+                        + entry.getValue().size()
+                        + " slots for '"
+                        + model.elements().get(entry.getKey()).label()
+                        + "'; an attribute has at most one slot",
+                    ids.toArray(UUID[]::new)));
+          }
+        }
+        case Link l -> {
+          if (l.associationId() == null
+              || !(model.elements().get(l.associationId()) instanceof Association a)) continue;
+          if (!(model.elements().get(l.ownerId()) instanceof InstanceSpecification source)
+              || !(model.elements().get(l.targetId()) instanceof InstanceSpecification target)
+              || !classified(source)
+              || !classified(target)) continue;
+          boolean straight =
+              Instances.fits(lookup(), source.id(), a, 0)
+                  && Instances.fits(lookup(), target.id(), a, 1);
+          boolean reversed =
+              Instances.fits(lookup(), source.id(), a, 1)
+                  && Instances.fits(lookup(), target.id(), a, 0);
+          if (!straight && !reversed)
+            out.add(
+                Diagnostic.warning(
+                    "LINK_NOT_CONFORMING",
+                    path(l),
+                    "Link between '"
+                        + instanceLabel(source)
+                        + "' and '"
+                        + instanceLabel(target)
+                        + "' is an instance of association '"
+                        + a.label()
+                        + "', which connects '"
+                        + typeLabel(a.ends().get(0).typeId())
+                        + "' and '"
+                        + typeLabel(a.ends().get(1).typeId())
+                        + "'; the objects' classifiers do not conform to its ends",
+                    l.id(),
+                    a.id()));
+        }
+        case Lifeline l -> {
+          var instance = Instances.instanceOf(lookup(), l).orElse(null);
+          if (instance == null || instance.classifierId() == null || l.typeId() == null) continue;
+          if (!l.typeId().equals(instance.classifierId()))
+            out.add(
+                Diagnostic.warning(
+                    "LIFELINE_TYPE_MISMATCH",
+                    path(l),
+                    "Lifeline '"
+                        + lifelineLabel(l)
+                        + "' is typed by '"
+                        + typeLabel(l.typeId())
+                        + "' but represents object '"
+                        + instanceLabel(instance)
+                        + "' of '"
+                        + typeLabel(instance.classifierId())
+                        + "'; clear its type to use the object's",
+                    l.id(),
+                    instance.id()));
+        }
+        default -> {}
+      }
+    }
+  }
+
+  /** True when an object is unclassified or classified by a kind that may classify it. */
+  private boolean classified(InstanceSpecification i) {
+    return i.classifierId() == null
+        || model
+            .element(i.classifierId())
+            .map(c -> UmlRules.INSTANCE_CLASSIFIERS.contains(c.kind()))
+            .orElse(false);
+  }
+
+  /** "order", ":Order" or "order : Order": an object for messages. */
+  private String instanceLabel(InstanceSpecification instance) {
+    if (instance.classifierId() == null) return instance.label();
+    var type = typeLabel(instance.classifierId());
+    return instance.name().isEmpty() ? ":" + type : instance.name() + " : " + type;
+  }
+
+  private String typeLabel(UUID id) {
+    return model.element(id).map(Element::label).orElse("?");
+  }
+
   /** What is known about lifelines at a point of an interaction, over every path reaching it. */
   private record LifetimeState(Set<UUID> maybeCreated, Set<UUID> created, Set<UUID> destroyed) {
     static LifetimeState initial() {
@@ -1011,7 +1250,7 @@ public final class ModelValidator {
                 if (!other.id().equals(operand.id()))
                   for (var m : Interactions.messages(lookup(), other.id()))
                     if (m.messageSort() == MessageSort.CREATE_MESSAGE
-                        && !m.sourceId().equals(m.targetId())) possible.add(m.targetId());
+                        && !m.ownerId().equals(m.targetId())) possible.add(m.targetId());
               paths.add(
                   walk(
                       operand.id(),
@@ -1035,11 +1274,11 @@ public final class ModelValidator {
 
     private LifetimeState message(Message m, LifetimeState state) {
       boolean create = m.messageSort() == MessageSort.CREATE_MESSAGE;
-      for (var end : new LinkedHashSet<>(List.of(m.sourceId(), m.targetId()))) {
+      for (var end : new LinkedHashSet<>(List.of(m.ownerId(), m.targetId()))) {
         if (!(model.elements().get(end) instanceof Lifeline lifeline)) continue;
         // A create message is the first message its target receives (but not one it sends).
-        boolean creating = create && end.equals(m.targetId()) && !end.equals(m.sourceId());
-        if (create && m.sourceId().equals(m.targetId())
+        boolean creating = create && end.equals(m.targetId()) && !end.equals(m.ownerId());
+        if (create && m.ownerId().equals(m.targetId())
             || createdByMessage.contains(end) && !state.maybeCreated().contains(end) && !creating)
           report(
               "MESSAGE_BEFORE_CREATION",
@@ -1077,7 +1316,7 @@ public final class ModelValidator {
                   + m.label()
                   + "'; a lifeline is created once");
         // A lifeline cannot create itself: such a message is reported above and creates nothing.
-        if (!m.sourceId().equals(m.targetId())) {
+        if (!m.ownerId().equals(m.targetId())) {
           maybe.add(m.targetId());
           created.add(m.targetId());
         }
@@ -1109,9 +1348,9 @@ public final class ModelValidator {
     for (var fragment : Interactions.fragments(lookup(), owner)) {
       if (fragment instanceof Message m) {
         if (m.messageSort() == MessageSort.SYNCH_CALL)
-          calls.merge(new Call(m.sourceId(), m.targetId()), 1, Integer::sum);
+          calls.merge(new Call(m.ownerId(), m.targetId()), 1, Integer::sum);
         else if (m.messageSort() == MessageSort.REPLY) {
-          var call = new Call(m.targetId(), m.sourceId());
+          var call = new Call(m.targetId(), m.ownerId());
           int count = calls.getOrDefault(call, 0);
           if (count > 0) calls.put(call, count - 1);
           else
@@ -1124,7 +1363,7 @@ public final class ModelValidator {
                         + "' answers no unanswered synchronous call from '"
                         + model.element(m.targetId()).map(this::endLabel).orElse("?")
                         + "' to '"
-                        + model.element(m.sourceId()).map(this::endLabel).orElse("?")
+                        + model.element(m.ownerId()).map(this::endLabel).orElse("?")
                         + "'",
                     m.id()));
         }
@@ -1144,7 +1383,7 @@ public final class ModelValidator {
             var added = new HashMap<Call, Integer>();
             for (var m : Interactions.messages(lookup(), operand.id()))
               if (m.messageSort() == MessageSort.SYNCH_CALL)
-                added.merge(new Call(m.sourceId(), m.targetId()), 1, Integer::sum);
+                added.merge(new Call(m.ownerId(), m.targetId()), 1, Integer::sum);
             additions.put(operand.id(), added);
           }
           var upper = new HashMap<>(calls);
@@ -1177,11 +1416,16 @@ public final class ModelValidator {
     return e instanceof Lifeline l ? lifelineLabel(l) : e.label();
   }
 
-  /** "shop", ":Shop" or "shop : Shop": a lifeline for messages. */
+  /**
+   * "shop", ":Shop" or "shop : Shop": a lifeline for messages, with the name and classifier of the
+   * object it represents unless it has its own.
+   */
   private String lifelineLabel(Lifeline lifeline) {
-    var type = lifeline.typeId() == null ? null : model.elements().get(lifeline.typeId());
-    if (type == null) return lifeline.label();
-    return lifeline.name().isEmpty() ? ":" + type.label() : lifeline.name() + " : " + type.label();
+    var typeId = Instances.lifelineType(lookup(), lifeline);
+    var name = Instances.lifelineName(lookup(), lifeline);
+    var type = typeId == null ? null : model.elements().get(typeId);
+    if (type == null) return name.isEmpty() ? lifeline.label() : name;
+    return name.isEmpty() ? ":" + type.label() : name + " : " + type.label();
   }
 
   private static String firstLine(String text) {
@@ -1264,8 +1508,7 @@ public final class ModelValidator {
   private void checkInterfaces() {
     for (var e : model.elements().values()) {
       if (e instanceof Connector c
-          && model.elements().get(c.ownerId()) instanceof UmlComponent
-          && model.elements().containsKey(c.sourceId())
+          && model.elements().containsKey(c.ownerId())
           && model.elements().containsKey(c.targetId()))
         ComponentRules.interfaceMismatch(lookup(), c)
             .ifPresent(
@@ -1277,13 +1520,13 @@ public final class ModelValidator {
                             "Connector '"
                                 + c.label()
                                 + "' between '"
-                                + model.elements().get(c.sourceId()).label()
+                                + model.elements().get(c.ownerId()).label()
                                 + "' and '"
                                 + model.elements().get(c.targetId()).label()
                                 + "': "
                                 + why,
                             c.id(),
-                            c.sourceId(),
+                            c.ownerId(),
                             c.targetId())));
       if (e instanceof UmlClass || e instanceof UmlComponent) {
         var direct = ComponentRules.direct(lookup(), e.id());
@@ -1405,24 +1648,24 @@ public final class ModelValidator {
 
   private void checkSiblings() {
     var byOwner = new HashMap<UUID, List<Element>>();
-    for (var e : model.elements().values())
+    var byScope = new HashMap<UUID, List<Element>>();
+    for (var e : model.elements().values()) {
       if (e.ownerId() != null) byOwner.computeIfAbsent(e.ownerId(), k -> new ArrayList<>()).add(e);
-    for (var siblings : byOwner.values()) {
+      // A message is ordered among the fragments of its enclosing interaction or operand.
+      if (e instanceof Element.Ordered o && o.orderScope() != null)
+        byScope.computeIfAbsent(o.orderScope(), k -> new ArrayList<>()).add(e);
+    }
+    for (var members : byScope.values()) {
       var orderKeys = new HashMap<String, List<Element>>();
-      var names = new HashMap<String, List<Element>>();
-      for (var e : siblings) {
-        // Messages and combined fragments share one order.
-        if (e instanceof Element.Ordered o)
-          orderKeys
-              .computeIfAbsent(
-                  UmlRules.orderGroup(e.kind()).iterator().next() + "/" + o.order(),
-                  k -> new ArrayList<>())
-              .add(e);
-        // Activity nodes are not namespace members: two actions may share a name. Elements that
-        // may be unnamed (relationships, regions, pseudostates, final states) are not compared.
-        if (UmlRules.requiresName(e.kind()) && !UmlRules.ACTIVITY_NODES.contains(e.kind()))
-          names.computeIfAbsent(e.kind() + "/" + e.label(), k -> new ArrayList<>()).add(e);
-      }
+      // Messages and combined fragments share one order.
+      for (var e : members)
+        orderKeys
+            .computeIfAbsent(
+                UmlRules.orderGroup(e.kind()).iterator().next()
+                    + "/"
+                    + ((Element.Ordered) e).order(),
+                k -> new ArrayList<>())
+            .add(e);
       orderKeys.values().stream()
           .filter(list -> list.size() > 1)
           .forEach(
@@ -1438,6 +1681,14 @@ public final class ModelValidator {
                               + ((Element.Ordered) first(list)).order()
                               + "; they are ordered by ID until the keys are rebalanced",
                           ids(list))));
+    }
+    for (var siblings : byOwner.values()) {
+      var names = new HashMap<String, List<Element>>();
+      // Activity nodes are not namespace members: two actions may share a name. Elements that may
+      // be unnamed (relationships, regions, pseudostates, final states) are not compared.
+      for (var e : siblings)
+        if (UmlRules.requiresName(e.kind()) && !UmlRules.ACTIVITY_NODES.contains(e.kind()))
+          names.computeIfAbsent(e.kind() + "/" + e.label(), k -> new ArrayList<>()).add(e);
       names.values().stream()
           .filter(list -> list.size() > 1 && !(first(list) instanceof UmlParameter))
           .forEach(
@@ -1477,9 +1728,29 @@ public final class ModelValidator {
   }
 
   private void checkDiagrams() {
+    var interactions = new HashMap<UUID, Set<UUID>>();
+    for (var node : model.nodes().values())
+      Interactions.interactionOf(lookup(), node.elementId())
+          .ifPresent(
+              id -> interactions.computeIfAbsent(node.diagramId(), key -> new TreeSet<>()).add(id));
+    for (var edge : model.edges().values())
+      Interactions.interactionOf(lookup(), edge.elementId())
+          .ifPresent(
+              id -> interactions.computeIfAbsent(edge.diagramId(), key -> new TreeSet<>()).add(id));
     for (var d : model.diagrams().values()) {
       var path = "diagrams/" + d.id() + "/diagram.json";
       var owner = model.elements().get(d.ownerId());
+      if (d.kind() == DiagramKind.SEQUENCE_DIAGRAM) {
+        var shown = interactions.computeIfAbsent(d.id(), key -> new TreeSet<>());
+        if (owner instanceof UmlInteraction) shown.add(owner.id());
+        if (shown.size() > 1)
+          out.add(
+              Diagnostic.error(
+                  "SEQUENCE_INTERACTION_MISMATCH",
+                  path,
+                  "A sequence diagram must show a single interaction",
+                  d.id()));
+      }
       if (owner == null)
         out.add(
             Diagnostic.error(
@@ -1517,6 +1788,7 @@ public final class ModelValidator {
                 n.id(),
                 element.id()));
     }
+    checkViewNesting();
     for (var e : model.edges().values()) {
       var path = "diagrams/" + e.diagramId() + "/edges/" + e.id() + ".json";
       var element = model.elements().get(e.elementId());
@@ -1571,5 +1843,97 @@ public final class ModelValidator {
                   element.id()));
       }
     }
+  }
+
+  private static String nodePath(DiagramNode n) {
+    return "diagrams/" + n.diagramId() + "/nodes/" + n.id() + ".json";
+  }
+
+  /** A nested view's parent is a node of the same diagram, and nesting has no cycle. */
+  private void checkViewNesting() {
+    var cyclic = new HashSet<UUID>();
+    for (var n : model.nodes().values()) {
+      if (n.parentId() == null) continue;
+      var parent = model.nodes().get(n.parentId());
+      if (parent == null || !parent.diagramId().equals(n.diagramId())) {
+        out.add(
+            Diagnostic.error(
+                "VIEW_PARENT_MISSING",
+                nodePath(n),
+                "Node view's parent " + n.parentId() + " is not a node of this diagram",
+                n.id(),
+                n.parentId()));
+        continue;
+      }
+      var seen = new HashSet<UUID>();
+      var current = n;
+      while (current != null && current.parentId() != null && seen.add(current.id()))
+        current = model.nodes().get(current.parentId());
+      if (current != null && current.parentId() != null && current.id().equals(n.id()))
+        cyclic.add(n.id());
+    }
+    for (var id : cyclic) {
+      var n = model.nodes().get(id);
+      out.add(
+          Diagnostic.error(
+              "VIEW_NESTING_CYCLE",
+              nodePath(n),
+              "Node view is nested in itself through its parents",
+              n.id()));
+    }
+  }
+
+  /**
+   * A nested view's parent shows an element that contains the view's element ({@link ViewNesting});
+   * the semantic counterpart of {@link #checkViewNesting}, since moving an element in the tree can
+   * leave a view nested in a view of its former owner.
+   */
+  private void checkViewContainment() {
+    for (var n : model.nodes().values()) {
+      if (n.parentId() == null) continue;
+      var parent = model.nodes().get(n.parentId());
+      var diagram = model.diagrams().get(n.diagramId());
+      var element = model.elements().get(n.elementId());
+      // A parent that is not a node of this diagram is a structural finding already.
+      if (parent == null || element == null || !parent.diagramId().equals(n.diagramId())) continue;
+      var container = model.elements().get(parent.elementId());
+      if (container == null) continue;
+      // A port sits in the frame of a view of its component: it shares that view's parent.
+      if (element instanceof UmlPort port && sharesFrame(n, port)) continue;
+      if (diagram != null && !ViewNesting.allowed(diagram.kind()))
+        out.add(
+            Diagnostic.warning(
+                "VIEW_NOT_CONTAINED",
+                nodePath(n),
+                "Views on a sequence diagram are not nested; '"
+                    + element.label()
+                    + "' is drawn inside '"
+                    + container.label()
+                    + "'",
+                n.id(),
+                parent.id()));
+      else if (!ViewNesting.canNest(lookup(), element, container))
+        out.add(
+            Diagnostic.warning(
+                "VIEW_NOT_CONTAINED",
+                nodePath(n),
+                "'"
+                    + element.label()
+                    + "' is drawn inside '"
+                    + container.label()
+                    + "', which does not contain it",
+                n.id(),
+                parent.id()));
+    }
+  }
+
+  /** Whether a view of the port's component on the port view's diagram has the same parent. */
+  private boolean sharesFrame(DiagramNode portView, UmlPort port) {
+    return model.nodes().values().stream()
+        .anyMatch(
+            host ->
+                host.elementId().equals(port.ownerId())
+                    && host.diagramId().equals(portView.diagramId())
+                    && Objects.equals(host.parentId(), portView.parentId()));
   }
 }

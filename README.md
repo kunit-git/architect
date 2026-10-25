@@ -1,5 +1,10 @@
 # Architect
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="architect-desktop/src/main/resources/dev/architect/desktop/brand/architect-logo-light.svg">
+  <img alt="Architect logo" src="architect-desktop/src/main/resources/dev/architect/desktop/brand/architect-logo.svg" width="400">
+</picture>
+
 A portable Java UML modeling application. Phase 0 (technical prototype), Phase 1 (native
 storage format, persistence library and merge proof), Phase 2 (headless domain model,
 command engine and save/reload lifecycle), Phase 2A (MCP server for AI agents, read-only and
@@ -8,7 +13,7 @@ controls), Phase 4 (diagram framework and class diagram editor), Phase 5 (compon
 modeling and the first usable release) and Phase 6 (semantic review, three-way merge and Git
 integration) are implemented; Phase 7 (broader UML and interchange) is under way, with use case
 modeling, profiles (stereotypes with tagged values), package, deployment, activity, state
-machine and sequence diagrams and XMI 2.5.1 import and export as its slices.
+machine, sequence and object diagrams and XMI 2.5.1 import and export as its slices.
 The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining gates are in
 [docs/phase-0.md](docs/phase-0.md), [docs/phase-1.md](docs/phase-1.md),
 [docs/phase-2.md](docs/phase-2.md), [docs/phase-2a.md](docs/phase-2a.md),
@@ -83,10 +88,13 @@ compartments, and stored beside the element so that stereotyping never rewrites 
 diagrams show nested packages and their «import», «access» and «merge» relationships; deployment
 diagrams show nodes, devices and execution environments as boxes, artifacts deployed to them and
 the communication paths between them; activity diagrams show actions, decisions, forks and object
-nodes connected by guarded flows in swimlanes; state machine diagrams show states with their entry,
+nodes connected by guarded flows in the swimlanes of the objects, classes, components and actors
+that execute them; state machine diagrams show states with their entry,
 do and exit behaviors, composite states, pseudostates and `trigger [guard] / effect` transitions;
 sequence diagrams show lifelines exchanging calls, replies, create and delete messages, with
-activation bars and alt, opt and loop fragments laid out from the order of the messages.
+activation bars and alt, opt and loop fragments laid out from the order of the messages; object
+diagrams show instances of classes with their slot values and the links between them, and
+objects dropped on a sequence diagram become its lifelines.
 Cut/copy/paste, scoped search (Ctrl+Shift+F), a documentation view (Alt+7) and one problems
 view for storage, structural and semantic findings complete the editor. Models exchange with other
 UML tools as OMG XMI 2.5.1: imports are reviewed with a report of everything not imported as is,

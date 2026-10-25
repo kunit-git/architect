@@ -3,15 +3,15 @@ package dev.architect.model;
 import java.util.*;
 
 /**
- * A transition of a state machine from vertex {@code sourceId} to vertex {@code targetId}, owned by
- * a region of the same state machine. {@code trigger}, {@code guard} and {@code effect} are plain
- * text, {@code ""} when absent; {@code name} is empty when unnamed.
+ * A transition of a state machine from the owning vertex (its source) to vertex {@code targetId} of
+ * the same state machine; its region is derived ({@link StateMachines#transitionOwner}). {@code
+ * trigger}, {@code guard} and {@code effect} are plain text, {@code ""} when absent; {@code name}
+ * is empty when unnamed.
  */
 public record Transition(
     UUID id,
     UUID ownerId,
     String name,
-    UUID sourceId,
     UUID targetId,
     String trigger,
     String guard,
@@ -21,7 +21,7 @@ public record Transition(
     implements Element {
   public Transition {
     Element.requireValues(
-        id, ownerId, name, sourceId, targetId, trigger, guard, effect, documentation, extensions);
+        id, ownerId, name, targetId, trigger, guard, effect, documentation, extensions);
   }
 
   @Override
@@ -36,6 +36,6 @@ public record Transition(
 
   @Override
   public List<Reference> references() {
-    return List.of(new Reference("sourceId", sourceId), new Reference("targetId", targetId));
+    return List.of(new Reference("targetId", targetId));
   }
 }

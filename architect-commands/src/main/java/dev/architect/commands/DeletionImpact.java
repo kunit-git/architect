@@ -15,8 +15,9 @@ import java.util.*;
  *     they are set to null (a tagged value is removed)
  * @param diagrams requested diagrams and diagrams owned by deleted elements (with all their views)
  * @param views node and edge views removed: views of deleted elements and relationships, views on
- *     deleted diagrams, requested views and edges attached to removed nodes. Deleting a diagram or
- *     a view never deletes the elements it shows.
+ *     deleted diagrams, requested views, port views attached to removed component views (or left
+ *     without any view of their component on the diagram) and edges attached to removed nodes.
+ *     Deleting a diagram or a view never deletes the elements it shows.
  */
 public record DeletionImpact(
     SortedSet<UUID> requested,

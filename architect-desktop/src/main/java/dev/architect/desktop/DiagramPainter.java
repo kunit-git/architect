@@ -35,6 +35,20 @@ final class DiagramPainter {
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     var fonts = new Fonts(base.deriveFont(BASE_FONT_SIZE));
     var clip = g.getClip() == null ? null : g.getClip().getBounds2D();
+    scene
+        .frame()
+        .ifPresent(
+            frame -> {
+              node(g, frame, scene.layout(frame), fonts);
+              glyphs(
+                  g,
+                  scene.glyphs(frame.id()),
+                  color(Colors.CANVAS),
+                  color(Colors.line(frame.style())),
+                  color(Colors.text(frame.style())),
+                  fonts);
+              if (selection.contains(frame.id())) nodeSelection(g, frame);
+            });
     for (var node : scene.nodes())
       if (visible(clip, node.bounds().grow(LABEL_REACH))) {
         node(g, node, scene.layout(node), fonts);
@@ -341,12 +355,11 @@ final class DiagramPainter {
   }
 
   /**
-   * Renders a scene as an image: the drawing area plus a margin, at {@code scale} pixels per
-   * diagram unit, on the canvas color. Derived output, like the SVG export.
+   * Renders exactly the diagram frame at {@code scale} pixels per diagram unit, on the canvas
+   * color. Derived output, like the SVG export.
    */
   static BufferedImage image(DiagramScene scene, double scale, Font base) {
-    var extent = scene.extent();
-    var area = extent == null ? new Rect(0, 0, 200, 100) : extent.grow(SvgExport.MARGIN);
+    var area = scene.exportBounds();
     int width = Math.max(1, (int) Math.ceil(area.width() * scale));
     int height = Math.max(1, (int) Math.ceil(area.height() * scale));
     var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);

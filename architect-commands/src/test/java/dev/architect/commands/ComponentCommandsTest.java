@@ -72,8 +72,8 @@ class ComponentCommandsTest {
             new CreateElement(
                 null,
                 ElementKind.CONNECTOR,
-                SHOP,
-                Map.of("sourceId", API_PORT, "targetId", INVENTORY, "name", "audit"),
+                API_PORT,
+                Map.of("targetId", INVENTORY, "name", "audit"),
                 null));
     var connector = (Connector) snapshot().elements().get(created.created().getFirst());
     assertEquals("audit", connector.name());
@@ -87,20 +87,12 @@ class ComponentCommandsTest {
         "CONNECTOR_END_OUT_OF_SCOPE",
         rejection(
             new CreateElement(
-                null,
-                ElementKind.CONNECTOR,
-                SHOP,
-                Map.of("sourceId", ORDER_SERVICE, "targetId", outside),
-                null)));
+                null, ElementKind.CONNECTOR, ORDER_SERVICE, Map.of("targetId", outside), null)));
     assertEquals(
         "INVALID_CONNECTOR",
         rejection(
             new CreateElement(
-                null,
-                ElementKind.CONNECTOR,
-                SHOP,
-                Map.of("sourceId", INVENTORY, "targetId", INVENTORY),
-                null)));
+                null, ElementKind.CONNECTOR, INVENTORY, Map.of("targetId", INVENTORY), null)));
     // Moving a connected part out of the component is refused while the connector exists.
     assertEquals("CONNECTOR_END_OUT_OF_SCOPE", rejection(new Move(INVENTORY, COMPONENTS, null)));
     // Retargeting checks the scope too.
@@ -134,12 +126,12 @@ class ComponentCommandsTest {
     assertEquals("Shop copy", copy.label());
     var copiedConnectors =
         snapshot().elements().values().stream()
-            .filter(e -> e instanceof Connector && e.ownerId().equals(copyId))
+            .filter(e -> e instanceof Connector && ModelSearch.isWithin(snapshot(), e.id(), copyId))
             .map(Connector.class::cast)
             .toList();
     assertEquals(3, copiedConnectors.size());
     for (var c : copiedConnectors)
-      for (var end : List.of(c.sourceId(), c.targetId()))
+      for (var end : List.of(c.ownerId(), c.targetId()))
         assertTrue(
             ModelSearch.isWithin(snapshot(), end, copyId), "copied connectors join the copies");
     assertEquals(List.of(), editor.state().structuralDiagnostics());
@@ -165,6 +157,28 @@ class ComponentCommandsTest {
     editor.undo();
     editor.undo();
     assertEquals(api, snapshot().nodes().get(STRUCTURE_API).bounds());
+  }
+
+  @Test
+  void removingAComponentViewRemovesItsPortViewsAndTheirEdges() {
+    var portEdges =
+        snapshot().edges().values().stream()
+            .filter(e -> List.of(e.sourceId(), e.targetId()).contains(STRUCTURE_API))
+            .map(DiagramEdge::id)
+            .toList();
+    assertFalse(portEdges.isEmpty());
+    var impact = editor.previewDelete(List.of(STRUCTURE_SHOP));
+    assertTrue(impact.views().contains(STRUCTURE_API));
+    assertTrue(impact.views().containsAll(portEdges));
+    assertEquals(Set.of(), impact.elements(), "removing a view keeps the model elements");
+    editor.execute(new Delete(Set.of(STRUCTURE_SHOP)));
+    assertFalse(snapshot().nodes().containsKey(STRUCTURE_API));
+    portEdges.forEach(id -> assertFalse(snapshot().edges().containsKey(id)));
+    assertTrue(snapshot().elements().containsKey(API_PORT));
+    assertTrue(
+        snapshot().nodes().containsKey(STRUCTURE_ORDERS_PORT), "other components keep their ports");
+    editor.undo();
+    assertTrue(snapshot().nodes().containsKey(STRUCTURE_API));
   }
 
   @Test
@@ -210,11 +224,7 @@ class ComponentCommandsTest {
       var before = DirectoryContents.read(dir);
       session.execute(
           new CreateElement(
-              null,
-              ElementKind.CONNECTOR,
-              SHOP,
-              Map.of("sourceId", API_PORT, "targetId", INVENTORY),
-              null));
+              null, ElementKind.CONNECTOR, API_PORT, Map.of("targetId", INVENTORY), null));
       session.save();
       var changed = DirectoryContents.changedPaths(before, DirectoryContents.read(dir));
       assertEquals(1, changed.size(), changed.toString());

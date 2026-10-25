@@ -113,7 +113,7 @@ class DiagramSceneTest {
             .put(
                 new Association(
                     Ids.of("association:self"),
-                    ORDERING,
+                    ORDER,
                     "",
                     List.of(
                         new AssociationEnd(

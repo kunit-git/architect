@@ -89,7 +89,8 @@ class SequenceNotationTest {
     assertEquals(new Rect(530, 60, 140, 480), bounds(scene, GATEWAY_LIFELINE));
     // The alt fragment spans the lifelines its messages connect; the frame encloses everything.
     assertEquals(new Rect(200, 306, 320, 156), bounds(scene, PAYMENT_ALT));
-    assertEquals(new Rect(20, 30, 670, 530), bounds(scene, CHECKOUT));
+    assertTrue(scene.frame().orElseThrow().bounds().contains(scene.contentExtent()));
+    assertTrue(scene.nodes().stream().noneMatch(n -> n.kind() == ElementKind.INTERACTION));
   }
 
   @Test
@@ -113,7 +114,7 @@ class SequenceNotationTest {
     assertTrue(
         alt.stream().anyMatch(g -> g instanceof Glyph.Text t && t.text().equals("[result = ok]")));
     assertTrue(alt.stream().anyMatch(g -> g instanceof Glyph.Text t && t.text().equals("[else]")));
-    var layout = scene.layout(scene.node(view(CHECKOUT)).orElseThrow());
+    var layout = scene.layout(scene.frame().orElseThrow());
     assertEquals("sd Checkout", layout.texts().getFirst().text());
   }
 
@@ -141,7 +142,8 @@ class SequenceNotationTest {
     assertTrue(scene.movable(view(CUSTOMER_LIFELINE)));
     assertFalse(scene.reshapable(view(CUSTOMER_LIFELINE)));
     assertFalse(scene.movable(view(PAYMENT_ALT)));
-    assertFalse(scene.movable(view(CHECKOUT)));
+    assertFalse(scene.movable(SEQUENCE_DIAGRAM));
+    assertTrue(scene.reshapable(SEQUENCE_DIAGRAM));
     assertFalse(scene.reshapable(edge(PLACE)));
     // Moving a lifeline moves its messages' ends with it.
     var moved = scene.translated(List.of(view(GATEWAY_LIFELINE)), 40, 0);
@@ -180,11 +182,11 @@ class SequenceNotationTest {
     var later =
         new Message(
             Ids.of("review:later"),
+            SERVICE_LIFELINE,
             CHECKOUT,
             new OrderKey("z"),
             "later()",
             MessageSort.SYNCH_CALL,
-            SERVICE_LIFELINE,
             ORDER_LIFELINE,
             "",
             Extensions.NONE);
@@ -227,7 +229,7 @@ class SequenceNotationTest {
             .edit()
             .put(
                 ElementProperties.withOrder(
-                    ElementProperties.withOwner(delete, CHECKOUT), new OrderKey("y")))
+                    ElementProperties.with(delete, "enclosingId", CHECKOUT), new OrderKey("y")))
             .build();
     assertFalse(SvgExport.write(DiagramScene.of(invalid, SEQUENCE_DIAGRAM)).contains("height=\"-"));
   }
@@ -253,22 +255,22 @@ class SequenceNotationTest {
     var first =
         new Message(
             CONFIRM,
+            SERVICE_LIFELINE,
             PAID_OPERAND,
             ((Message) snapshot.elements().get(CONFIRM)).order(),
             "ok",
             MessageSort.REPLY,
-            SERVICE_LIFELINE,
             CUSTOMER_LIFELINE,
             "",
             Extensions.NONE);
     var second =
         new Message(
             DELETE,
+            SERVICE_LIFELINE,
             DECLINED_OPERAND,
             ((Message) snapshot.elements().get(DELETE)).order(),
             "failed",
             MessageSort.REPLY,
-            SERVICE_LIFELINE,
             CUSTOMER_LIFELINE,
             "",
             Extensions.NONE);

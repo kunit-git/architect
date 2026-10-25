@@ -1,9 +1,8 @@
 {
   "id": "469cdec9-c456-4e70-9654-12b7a987d44f",
-  "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
+  "ownerId": "30337772-0f72-4836-a232-ff3e475f23c8",
   "kind": "Transition",
   "name": "",
-  "sourceId": "30337772-0f72-4836-a232-ff3e475f23c8",
   "targetId": "041e593b-a9cd-4ca0-9f5c-4eff5ef92099",
   "trigger": "ship",
   "guard": "",

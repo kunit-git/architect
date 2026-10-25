@@ -40,14 +40,15 @@ class InteractionToolsTest {
                     (m, k) -> m.put(k.get("kind"), k),
                     Map::putAll);
     assertEquals(List.of("Interaction"), kinds.get("Lifeline").get("owners"));
-    assertEquals(List.of("Interaction", "InteractionOperand"), kinds.get("Message").get("owners"));
+    // A message is owned by its source lifeline (ADR 0009), among an enclosing one's fragments.
+    assertEquals(List.of("Lifeline"), kinds.get("Message").get("owners"));
     assertEquals(true, kinds.get("Message").get("relationship"));
     assertEquals(true, kinds.get("Message").get("ordered"));
     assertEquals(
         List.of("CombinedFragment", "Message"), kinds.get("CombinedFragment").get("orderedWith"));
     assertNull(kinds.get("Attribute").get("orderedWith"));
     assertEquals(
-        List.of("name", "messageSort", "sourceId", "targetId", "documentation"),
+        List.of("name", "messageSort", "enclosingId", "targetId", "documentation"),
         ((List<Map<String, Object>>) kinds.get("Message").get("properties"))
             .stream().map(p -> p.get("name")).toList());
     assertTrue(((List<?>) supported.get("diagramKinds")).contains("SequenceDiagram"));
@@ -97,10 +98,10 @@ class InteractionToolsTest {
                       create(
                           "wrap",
                           "Message",
-                          "$op",
+                          SERVICE_LIFELINE.toString(),
                           args(
-                              "sourceId",
-                              SERVICE_LIFELINE.toString(),
+                              "enclosingId",
+                              "$op",
                               "targetId",
                               ORDER_LIFELINE.toString(),
                               "name",
@@ -146,10 +147,10 @@ class InteractionToolsTest {
               new CreateElement(
                   id(ids, "wrap"),
                   ElementKind.MESSAGE,
-                  operand,
+                  SERVICE_LIFELINE,
                   Map.of(
-                      "sourceId",
-                      SERVICE_LIFELINE,
+                      "enclosingId",
+                      operand,
                       "targetId",
                       ORDER_LIFELINE,
                       "name",

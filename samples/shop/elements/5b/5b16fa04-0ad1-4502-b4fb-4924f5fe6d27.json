@@ -1,0 +1,10 @@
+{
+  "id": "5b16fa04-0ad1-4502-b4fb-4924f5fe6d27",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "kind": "Class",
+  "name": "OrderLine",
+  "visibility": "public",
+  "isAbstract": false,
+  "documentation": "",
+  "extensions": {}
+}

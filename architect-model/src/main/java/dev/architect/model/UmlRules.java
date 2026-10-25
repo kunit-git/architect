@@ -16,7 +16,12 @@ public final class UmlRules {
 
   /** Kinds that may type attributes, operation results and parameters. */
   public static final Set<ElementKind> TYPES =
-      Collections.unmodifiableSet(EnumSet.of(CLASS, INTERFACE, COMPONENT, PRIMITIVE_TYPE));
+      Collections.unmodifiableSet(
+          EnumSet.of(CLASS, INTERFACE, COMPONENT, PRIMITIVE_TYPE, DATA_TYPE));
+
+  /** Owners of operations, whose operations call operation actions may call (ADR 0008 §12). */
+  public static final Set<ElementKind> OPERATION_OWNERS =
+      Collections.unmodifiableSet(EnumSet.of(CLASS, INTERFACE, DATA_TYPE));
 
   /** Classifiers with structure: types of ports; owners of members. */
   public static final Set<ElementKind> STRUCTURED =
@@ -48,11 +53,13 @@ public final class UmlRules {
 
   /** Elements an artifact may manifest: packageable elements of the supported subset. */
   public static final Set<ElementKind> MANIFESTABLE =
-      Collections.unmodifiableSet(EnumSet.of(PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, COMPONENT));
+      Collections.unmodifiableSet(
+          EnumSet.of(PACKAGE, CLASS, INTERFACE, PRIMITIVE_TYPE, DATA_TYPE, COMPONENT));
 
   /** Actions of an activity (ADR 0008 §9). */
   public static final Set<ElementKind> ACTIONS =
-      Collections.unmodifiableSet(EnumSet.of(OPAQUE_ACTION, CALL_BEHAVIOR_ACTION));
+      Collections.unmodifiableSet(
+          EnumSet.of(OPAQUE_ACTION, CALL_BEHAVIOR_ACTION, CALL_OPERATION_ACTION));
 
   /** Control nodes of an activity: initial, final, decision, merge, fork and join nodes. */
   public static final Set<ElementKind> CONTROL_NODES =
@@ -71,8 +78,9 @@ public final class UmlRules {
       Collections.unmodifiableSet(EnumSet.of(CENTRAL_BUFFER_NODE, DATA_STORE_NODE));
 
   /**
-   * Activity nodes: actions, control nodes and object nodes. They are owned by an activity, may be
-   * in one of its partitions, and are the ends of control and object flows.
+   * Activity nodes: actions, control nodes and object nodes. They are owned by an activity or by
+   * any element that may own an activity ({@link #ACTIVITY_CONTENT_OWNERS}), may name the element
+   * responsible for them ({@link #LANE_KINDS}), and are the ends of control and object flows.
    */
   public static final Set<ElementKind> ACTIVITY_NODES;
 
@@ -82,6 +90,33 @@ public final class UmlRules {
     nodes.addAll(OBJECT_NODES);
     ACTIVITY_NODES = Collections.unmodifiableSet(nodes);
   }
+
+  /**
+   * The ends of control and object flows: activity nodes and activities. UML joins activity nodes
+   * only; here a flow may also start or end at an activity, a step that runs that activity's
+   * workflow, as a call behavior action does (ADR 0010).
+   */
+  public static final Set<ElementKind> FLOW_ENDS;
+
+  static {
+    var ends = EnumSet.copyOf(ACTIVITY_NODES);
+    ends.add(ACTIVITY);
+    FLOW_ENDS = Collections.unmodifiableSet(ends);
+  }
+
+  /**
+   * Kinds whose views are drawn as swimlanes on activity diagrams: the object, class, component or
+   * actor responsible for executing the activity nodes drawn in the lane ({@code responsibleId}).
+   */
+  public static final Set<ElementKind> LANE_KINDS =
+      Collections.unmodifiableSet(EnumSet.of(CLASS, COMPONENT, INSTANCE_SPECIFICATION, ACTOR));
+
+  /**
+   * Owners of activity nodes and flows: an activity, or anywhere in the containment tree an
+   * activity may be owned, so a top-level activity diagram's content can live in a package.
+   */
+  public static final Set<ElementKind> ACTIVITY_CONTENT_OWNERS =
+      Collections.unmodifiableSet(EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT, USE_CASE, ACTIVITY));
 
   /**
    * Vertices of a state machine: states, final states and pseudostates. They are owned by a region
@@ -103,6 +138,12 @@ public final class UmlRules {
           EnumSet.of(
               CLASS, INTERFACE, COMPONENT, ACTOR, NODE, DEVICE, EXECUTION_ENVIRONMENT, ARTIFACT));
 
+  /**
+   * Kinds that may classify an object (an instance specification): the classifiers whose instances
+   * have identity, which are also the types of lifelines (ADR 0008 §13).
+   */
+  public static final Set<ElementKind> INSTANCE_CLASSIFIERS = LIFELINE_TYPES;
+
   /** Classifiers that may be the subject of the use cases they own. */
   public static final Set<ElementKind> SUBJECTS =
       Collections.unmodifiableSet(EnumSet.of(CLASS, COMPONENT));
@@ -114,6 +155,7 @@ public final class UmlRules {
               CLASS,
               INTERFACE,
               PRIMITIVE_TYPE,
+              DATA_TYPE,
               COMPONENT,
               ATTRIBUTE,
               OPERATION,
@@ -126,7 +168,8 @@ public final class UmlRules {
               ARTIFACT,
               ACTIVITY,
               STATE_MACHINE,
-              INTERACTION));
+              INTERACTION,
+              INSTANCE_SPECIFICATION));
 
   /** Kinds a connector may connect: parts (owned components) and ports. */
   public static final Set<ElementKind> CONNECTABLE =
@@ -142,6 +185,7 @@ public final class UmlRules {
             CLASS,
             INTERFACE,
             PRIMITIVE_TYPE,
+            DATA_TYPE,
             COMPONENT,
             PORT,
             ACTOR,
@@ -156,7 +200,8 @@ public final class UmlRules {
             REGION,
             INTERACTION,
             LIFELINE,
-            COMBINED_FRAGMENT);
+            COMBINED_FRAGMENT,
+            INSTANCE_SPECIFICATION);
     kinds.addAll(ACTIVITY_NODES);
     kinds.addAll(VERTICES);
     NODE_ELEMENTS = Collections.unmodifiableSet(kinds);
@@ -182,17 +227,18 @@ public final class UmlRules {
     OWNERS.put(CLASS, EnumSet.of(MODEL, PACKAGE, COMPONENT));
     OWNERS.put(INTERFACE, EnumSet.of(MODEL, PACKAGE, COMPONENT));
     OWNERS.put(PRIMITIVE_TYPE, CONTAINERS);
+    OWNERS.put(DATA_TYPE, CONTAINERS);
     OWNERS.put(COMPONENT, EnumSet.of(MODEL, PACKAGE, COMPONENT));
-    OWNERS.put(ATTRIBUTE, EnumSet.of(CLASS, INTERFACE, STEREOTYPE));
-    OWNERS.put(OPERATION, EnumSet.of(CLASS, INTERFACE));
+    OWNERS.put(ATTRIBUTE, EnumSet.of(CLASS, INTERFACE, DATA_TYPE, STEREOTYPE));
+    OWNERS.put(OPERATION, OPERATION_OWNERS);
     OWNERS.put(PARAMETER, EnumSet.of(OPERATION));
     OWNERS.put(PORT, EnumSet.of(COMPONENT));
     OWNERS.put(GENERALIZATION, CLASSIFIERS);
     OWNERS.put(INTERFACE_REALIZATION, EnumSet.of(CLASS, COMPONENT));
-    OWNERS.put(DEPENDENCY, CONTAINERS);
-    OWNERS.put(ASSOCIATION, CONTAINERS);
+    OWNERS.put(DEPENDENCY, DEPENDENCY_ENDS);
+    OWNERS.put(ASSOCIATION, CLASSIFIERS);
     OWNERS.put(USAGE, EnumSet.of(CLASS, COMPONENT));
-    OWNERS.put(CONNECTOR, EnumSet.of(COMPONENT));
+    OWNERS.put(CONNECTOR, CONNECTABLE);
     OWNERS.put(ACTOR, CONTAINERS);
     OWNERS.put(USE_CASE, EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT));
     OWNERS.put(EXTENSION_POINT, EnumSet.of(USE_CASE));
@@ -208,22 +254,26 @@ public final class UmlRules {
     OWNERS.put(DEVICE, nodeOwners);
     OWNERS.put(EXECUTION_ENVIRONMENT, nodeOwners);
     OWNERS.put(ARTIFACT, CONTAINERS);
-    OWNERS.put(DEPLOYMENT, DEPLOYMENT_TARGETS);
+    OWNERS.put(DEPLOYMENT, EnumSet.of(ARTIFACT));
     OWNERS.put(MANIFESTATION, EnumSet.of(ARTIFACT));
-    OWNERS.put(COMMUNICATION_PATH, CONTAINERS);
-    OWNERS.put(ACTIVITY, EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT, USE_CASE));
+    OWNERS.put(COMMUNICATION_PATH, DEPLOYMENT_TARGETS);
+    OWNERS.put(ACTIVITY, EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT, USE_CASE, ACTIVITY));
     OWNERS.put(ACTIVITY_PARTITION, EnumSet.of(ACTIVITY, ACTIVITY_PARTITION));
-    for (var kind : ACTIVITY_NODES) OWNERS.put(kind, EnumSet.of(ACTIVITY));
-    OWNERS.put(CONTROL_FLOW, EnumSet.of(ACTIVITY));
-    OWNERS.put(OBJECT_FLOW, EnumSet.of(ACTIVITY));
+    for (var kind : ACTIVITY_NODES) OWNERS.put(kind, ACTIVITY_CONTENT_OWNERS);
+    OWNERS.put(CONTROL_FLOW, FLOW_ENDS);
+    OWNERS.put(OBJECT_FLOW, FLOW_ENDS);
     OWNERS.put(STATE_MACHINE, EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT, USE_CASE));
     OWNERS.put(REGION, EnumSet.of(STATE_MACHINE, STATE));
     for (var kind : VERTICES) OWNERS.put(kind, EnumSet.of(REGION));
-    OWNERS.put(TRANSITION, EnumSet.of(REGION));
+    OWNERS.put(TRANSITION, VERTICES);
     OWNERS.put(INTERACTION, EnumSet.of(MODEL, PACKAGE, CLASS, COMPONENT, USE_CASE));
     OWNERS.put(LIFELINE, EnumSet.of(INTERACTION));
-    for (var kind : FRAGMENTS) OWNERS.put(kind, EnumSet.of(INTERACTION, INTERACTION_OPERAND));
+    OWNERS.put(COMBINED_FRAGMENT, EnumSet.of(INTERACTION, INTERACTION_OPERAND));
+    OWNERS.put(MESSAGE, EnumSet.of(LIFELINE));
     OWNERS.put(INTERACTION_OPERAND, EnumSet.of(COMBINED_FRAGMENT));
+    OWNERS.put(INSTANCE_SPECIFICATION, CONTAINERS);
+    OWNERS.put(SLOT, EnumSet.of(INSTANCE_SPECIFICATION));
+    OWNERS.put(LINK, EnumSet.of(INSTANCE_SPECIFICATION));
     OWNERS.replaceAll((k, v) -> Collections.unmodifiableSet(EnumSet.copyOf(v)));
   }
 
@@ -255,17 +305,41 @@ public final class UmlRules {
       case CONNECTOR -> CONNECTABLE;
       case INCLUDE -> EnumSet.of(USE_CASE);
       case PACKAGE_IMPORT, PACKAGE_MERGE -> EnumSet.of(PACKAGE);
-      case DEPLOYMENT -> EnumSet.of(ARTIFACT);
+      case DEPLOYMENT -> DEPLOYMENT_TARGETS;
       case MANIFESTATION -> MANIFESTABLE;
       case COMMUNICATION_PATH -> DEPLOYMENT_TARGETS;
-      case CONTROL_FLOW, OBJECT_FLOW -> ACTIVITY_NODES;
+      case CONTROL_FLOW, OBJECT_FLOW -> FLOW_ENDS;
       case TRANSITION -> VERTICES;
-      case MESSAGE -> EnumSet.of(LIFELINE);
-      case LIFELINE -> LIFELINE_TYPES;
+      case MESSAGE ->
+          field.equals("enclosingId")
+              ? EnumSet.of(INTERACTION, INTERACTION_OPERAND)
+              : EnumSet.of(LIFELINE);
+      case LIFELINE ->
+          field.equals("instanceId") ? EnumSet.of(INSTANCE_SPECIFICATION) : LIFELINE_TYPES;
+      case INSTANCE_SPECIFICATION -> INSTANCE_CLASSIFIERS;
+      case SLOT -> EnumSet.of(ATTRIBUTE);
+      case LINK ->
+          field.equals("associationId")
+              ? EnumSet.of(ASSOCIATION)
+              : EnumSet.of(INSTANCE_SPECIFICATION);
       case CALL_BEHAVIOR_ACTION ->
-          field.equals("behaviorId") ? EnumSet.of(ACTIVITY) : EnumSet.of(ACTIVITY_PARTITION);
+          switch (field) {
+            case "behaviorId" -> EnumSet.of(ACTIVITY);
+            case "responsibleId" -> LANE_KINDS;
+            default -> EnumSet.of(ACTIVITY_PARTITION);
+          };
+      case CALL_OPERATION_ACTION ->
+          switch (field) {
+            case "operationId" -> EnumSet.of(OPERATION);
+            case "responsibleId" -> LANE_KINDS;
+            default -> EnumSet.of(ACTIVITY_PARTITION);
+          };
       case CENTRAL_BUFFER_NODE, DATA_STORE_NODE ->
-          field.equals("typeId") ? TYPES : EnumSet.of(ACTIVITY_PARTITION);
+          switch (field) {
+            case "typeId" -> TYPES;
+            case "responsibleId" -> LANE_KINDS;
+            default -> EnumSet.of(ACTIVITY_PARTITION);
+          };
       case OPAQUE_ACTION,
           INITIAL_NODE,
           ACTIVITY_FINAL_NODE,
@@ -274,7 +348,7 @@ public final class UmlRules {
           MERGE_NODE,
           FORK_NODE,
           JOIN_NODE ->
-          EnumSet.of(ACTIVITY_PARTITION);
+          field.equals("responsibleId") ? LANE_KINDS : EnumSet.of(ACTIVITY_PARTITION);
       case EXTEND ->
           field.equals("extensionPointId") ? EnumSet.of(EXTENSION_POINT) : EnumSet.of(USE_CASE);
       case DEPENDENCY -> DEPENDENCY_ENDS;
@@ -308,7 +382,7 @@ public final class UmlRules {
 
   /**
    * Kinds whose {@code name} must be a non-blank name (relationships, control nodes, regions, final
-   * states, pseudostates and lifelines may be unnamed).
+   * states, pseudostates, lifelines and objects may be unnamed).
    */
   public static boolean requiresName(ElementKind kind) {
     return hasName(kind)
@@ -317,13 +391,14 @@ public final class UmlRules {
         && kind != REGION
         && kind != FINAL_STATE
         && kind != PSEUDOSTATE
-        && kind != LIFELINE;
+        && kind != LIFELINE
+        && kind != INSTANCE_SPECIFICATION;
   }
 
   /**
    * Generalizations, interface realizations, usages, includes, extends, package imports and merges,
-   * deployments, manifestations, stereotype applications, combined fragments and interaction
-   * operands have no name at all.
+   * deployments, manifestations, stereotype applications, combined fragments, interaction operands
+   * and slots have no name at all.
    */
   public static boolean hasName(ElementKind kind) {
     return kind != GENERALIZATION
@@ -337,7 +412,8 @@ public final class UmlRules {
         && kind != DEPLOYMENT
         && kind != MANIFESTATION
         && kind != COMBINED_FRAGMENT
-        && kind != INTERACTION_OPERAND;
+        && kind != INTERACTION_OPERAND
+        && kind != SLOT;
   }
 
   /**
@@ -388,49 +464,53 @@ public final class UmlRules {
 
   /**
    * True when deleting {@code targetId} also deletes {@code source}: a relationship is deleted with
-   * either of its ends, a stereotype application with its stereotype. Every other reference to a
-   * deleted element is optional and is cleared instead.
+   * either of its ends, a message also with its enclosing interaction or operand, a stereotype
+   * application with its stereotype, a slot with its attribute. Every other reference to a deleted
+   * element is optional and is cleared instead.
    */
   public static boolean deletedWith(Element source, UUID targetId) {
+    if (source instanceof Message m && m.enclosingId().equals(targetId)) return true;
     if (source instanceof StereotypeApplication a) return a.stereotypeId().equals(targetId);
+    if (source instanceof Slot s) return s.definingFeatureId().equals(targetId);
     return source.kind().isRelationship() && relationshipEnds(source).contains(targetId);
   }
 
   /**
-   * Relationships whose edge views may be drawn in either direction: associations, connectors and
-   * communication paths have no inherent direction; every other relationship is drawn from source
-   * to target.
+   * Relationships whose edge views may be drawn in either direction: associations, connectors,
+   * communication paths and links have no inherent direction; every other relationship is drawn
+   * from source to target.
    */
   public static boolean isUndirected(ElementKind kind) {
-    return kind == ASSOCIATION || kind == CONNECTOR || kind == COMMUNICATION_PATH;
+    return kind == ASSOCIATION || kind == CONNECTOR || kind == COMMUNICATION_PATH || kind == LINK;
   }
 
   /**
-   * The ends a relationship connects, as {source, target}: specific → general, implementer →
-   * contract, client → supplier (dependencies and usages), association end 0 → end 1, connector
-   * source → target, including → addition case, extension → extended case, importing → imported
-   * package, receiving → merged package, deployed artifact → deployment target (the owner),
-   * manifesting artifact → utilized element, communication path, activity edge, transition and
-   * message source → target. Empty for non-relationships.
+   * The ends a relationship connects, as {source, target}. The source is always the owner (ADR
+   * 0009): specific → general, implementer → contract, client → supplier (dependencies and usages),
+   * association end 0 → end 1, including → addition case, extension → extended case, importing →
+   * imported package, receiving → merged package, deployed artifact → location, manifesting
+   * artifact → utilized element, and source → target for connectors, communication paths, activity
+   * edges, transitions, messages and links. Empty for non-relationships.
    */
   public static List<UUID> relationshipEnds(Element e) {
     return switch (e) {
       case Generalization g -> List.of(g.ownerId(), g.generalId());
       case InterfaceRealization r -> List.of(r.ownerId(), r.contractId());
-      case Dependency d -> List.of(d.clientId(), d.supplierId());
-      case Association a -> List.of(a.ends().get(0).typeId(), a.ends().get(1).typeId());
+      case Dependency d -> List.of(d.ownerId(), d.supplierId());
+      case Association a -> List.of(a.ownerId(), a.ends().get(1).typeId());
       case Usage u -> List.of(u.ownerId(), u.supplierId());
-      case Connector c -> List.of(c.sourceId(), c.targetId());
+      case Connector c -> List.of(c.ownerId(), c.targetId());
       case Include i -> List.of(i.ownerId(), i.additionId());
       case Extend x -> List.of(x.ownerId(), x.extendedCaseId());
       case PackageImport i -> List.of(i.ownerId(), i.importedPackageId());
       case PackageMerge m -> List.of(m.ownerId(), m.mergedPackageId());
-      case Deployment d -> List.of(d.deployedArtifactId(), d.ownerId());
+      case Deployment d -> List.of(d.ownerId(), d.locationId());
       case Manifestation m -> List.of(m.ownerId(), m.utilizedElementId());
-      case CommunicationPath c -> List.of(c.sourceId(), c.targetId());
-      case ActivityEdge f -> List.of(f.sourceId(), f.targetId());
-      case Transition t -> List.of(t.sourceId(), t.targetId());
-      case Message m -> List.of(m.sourceId(), m.targetId());
+      case CommunicationPath c -> List.of(c.ownerId(), c.targetId());
+      case ActivityEdge f -> List.of(f.ownerId(), f.targetId());
+      case Transition t -> List.of(t.ownerId(), t.targetId());
+      case Message m -> List.of(m.ownerId(), m.targetId());
+      case Link l -> List.of(l.ownerId(), l.targetId());
       default -> List.of();
     };
   }

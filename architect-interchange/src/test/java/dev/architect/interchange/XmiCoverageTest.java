@@ -79,7 +79,7 @@ class XmiCoverageTest {
             Multiplicity.OPTIONAL,
             "",
             x));
-    b.put(new Dependency(id("dep"), id("pkg"), "uses", id("circle"), id("drawable"), "", x));
+    b.put(new Dependency(id("dep"), id("circle"), "uses", id("drawable"), "", x));
     b.put(new UmlComponent(id("comp"), id("pkg"), "Renderer", p, true, "", x));
     b.put(
         new UmlPort(
@@ -99,19 +99,37 @@ class XmiCoverageTest {
     b.put(new UmlNode(id("node"), id("pkg"), "Server", p, false, "", x));
     b.put(new UmlExecutionEnvironment(id("env"), id("node"), "JVM", p, false, "", x));
     b.put(new UmlArtifact(id("jar"), id("pkg"), "app.jar", p, "app-1.0.jar", "", x));
-    b.put(new Deployment(id("deploy"), id("env"), id("jar"), "", x));
+    b.put(new Deployment(id("deploy"), id("jar"), id("env"), "", x));
     b.put(new UmlActivity(id("act"), id("pkg"), "Draw", p, "", x));
-    b.put(new ControlNode(id("start"), INITIAL_NODE, id("act"), "", null, "", x));
+    // Nodes executed by an actor, a component and an object (ADR 0008 §14): lanes.
+    b.put(new ControlNode(id("start"), INITIAL_NODE, id("act"), "", null, id("actor"), "", x));
     b.put(
         new ObjectNode(
-            id("store"), DATA_STORE_NODE, id("act"), "Canvas", id("shape"), null, "", x));
-    b.put(new ControlNode(id("stop"), FLOW_FINAL_NODE, id("act"), "done", null, "", x));
+            id("store"), DATA_STORE_NODE, id("act"), "Canvas", id("shape"), null, null, "", x));
+    b.put(new ControlNode(id("stop"), FLOW_FINAL_NODE, id("act"), "done", null, id("obj"), "", x));
+    b.put(new UmlDataType(id("point"), id("base"), "Point", Visibility.PACKAGE, "", x));
     b.put(
-        new ActivityEdge(
-            id("f1"), OBJECT_FLOW, id("act"), "", id("start"), id("store"), "ready", "", x));
+        new UmlAttribute(
+            id("px"),
+            id("point"),
+            new OrderKey("V"),
+            "x",
+            p,
+            id("int"),
+            Multiplicity.ONE,
+            false,
+            null,
+            "",
+            x));
     b.put(
-        new ActivityEdge(
-            id("f2"), CONTROL_FLOW, id("act"), "next", id("store"), id("stop"), "", "", x));
+        new UmlOperation(
+            id("norm"), id("point"), new OrderKey("V"), "norm", p, id("int"), false, false, "", x));
+    b.put(
+        new CallOperationAction(
+            id("call"), id("act"), "Render", id("draw"), null, id("comp"), "", x));
+    b.put(new CallOperationAction(id("unbound"), id("act"), "Later", null, null, null, "", x));
+    b.put(new ActivityEdge(id("f1"), OBJECT_FLOW, id("start"), "", id("store"), "ready", "", x));
+    b.put(new ActivityEdge(id("f2"), CONTROL_FLOW, id("store"), "next", id("stop"), "", "", x));
     b.put(new UmlProfile(id("profile"), id("pkg"), "Paint & Co", p, "", x));
     b.put(
         new UmlStereotype(
@@ -132,6 +150,15 @@ class XmiCoverageTest {
     b.put(
         new StereotypeApplication(
             id("app"), id("size"), id("st"), Map.of(id("hue"), "12\nthirteen"), "", x));
+    // Objects (ADR 0008 §13): anonymous and unclassified ones, a multi-line slot value, and
+    // lifelines representing objects, with and without their own name and type.
+    b.put(new InstanceSpecification(id("obj"), id("pkg"), "", id("drawable"), "", x));
+    b.put(new Slot(id("slot"), id("obj"), id("size"), "2\nor 3", "Measured.", x));
+    b.put(new Slot(id("empty-slot"), id("obj"), id("size"), "", "", x));
+    b.put(new InstanceSpecification(id("blank"), id("pkg"), "nobody", null, "", x));
+    b.put(new UmlInteraction(id("ia"), id("pkg"), "Paint it", p, "", x));
+    b.put(new Lifeline(id("ll"), id("ia"), "", null, id("obj"), "", x));
+    b.put(new Lifeline(id("ll2"), id("ia"), "who", id("drawable"), id("blank"), "", x));
     return b.build();
   }
 
@@ -172,6 +199,114 @@ class XmiCoverageTest {
     assertEquals(
         export.xmi().replace(ExternalIds.nativeId(MODEL), ExternalIds.nativeId(OTHER)),
         XmiExport.write(imported).xmi());
+  }
+
+  @Test
+  void topLevelActivityContentIsWrittenInAGeneratedActivityWithItsLanes() throws Exception {
+    var x = Extensions.NONE;
+    var model =
+        model()
+            .edit()
+            .put(new OpaqueAction(id("top"), id("pkg"), "Sketch", null, id("actor"), "", x))
+            .put(new ControlNode(id("go"), INITIAL_NODE, id("pkg"), "", null, null, "", x))
+            .put(new ActivityEdge(id("go-top"), CONTROL_FLOW, id("go"), "", id("top"), "", "", x))
+            .build();
+    var export = XmiExport.write(model);
+    assertTrue(
+        export.report().stream()
+            .anyMatch(
+                l -> l.code().equals("ACTIVITY_GENERATED") && l.message().contains("3 activity")),
+        export.report().toString());
+    var generated = ExternalIds.nativeId(id("pkg")) + "-activity";
+    assertTrue(export.xmi().contains("xmi:id=\"" + generated + "\""), export.xmi());
+    assertTrue(export.xmi().contains("represents=\"" + ExternalIds.nativeId(id("actor")) + "\""));
+    // Imported again, the content is an activity's, still executed by the actor.
+    var empty = ModelSnapshot.create(OTHER, "Coverage");
+    var plan = XmiImport.plan(empty, OTHER, export.bytes(), "test:library", Ids.seeded(3));
+    var editor = new ModelEditor(empty, Ids.seeded(4), 10);
+    editor.execute("Import", List.of(plan.command("Import")));
+    var imported = editor.state().snapshot();
+    var sketch =
+        (OpaqueAction)
+            imported.elements().values().stream()
+                .filter(e -> e instanceof OpaqueAction && e.label().equals("Sketch"))
+                .findFirst()
+                .orElseThrow();
+    assertEquals(ACTIVITY, imported.elements().get(sketch.ownerId()).kind());
+    assertEquals("Painter", imported.elements().get(sketch.responsibleId()).label());
+    assertTrue(
+        imported.elements().values().stream().noneMatch(ActivityPartition.class::isInstance),
+        "lanes are not imported as partitions");
+  }
+
+  @Test
+  void aLinkOfNoAssociationIsReportedInsteadOfWritten() throws Exception {
+    var x = Extensions.NONE;
+    var model =
+        model().edit().put(new Link(id("link"), id("obj"), "", null, id("blank"), "", x)).build();
+    var export = XmiExport.write(model);
+    assertTrue(
+        export.report().stream()
+            .anyMatch(l -> l.code().equals("LINK_NOT_EXPORTED") && l.metaclass().equals("Link")),
+        export.report().toString());
+    assertFalse(export.xmi().contains(ExternalIds.nativeId(id("link"))));
+  }
+
+  @Test
+  void instanceSpecificationsOfAssociationsImportAsLinks() throws Exception {
+    var xmi =
+        """
+        <xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">
+          <uml:Model xmi:id="m" name="M">
+            <packagedElement xmi:type="uml:Class" xmi:id="a" name="A">
+              <ownedAttribute xmi:id="n" name="n"/>
+            </packagedElement>
+            <packagedElement xmi:type="uml:Class" xmi:id="b" name="B"/>
+            <packagedElement xmi:type="uml:Association" xmi:id="ab" memberEnd="ea eb">
+              <ownedEnd xmi:id="ea" type="a" association="ab"/>
+              <ownedEnd xmi:id="eb" type="b" association="ab"/>
+            </packagedElement>
+            <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="a1" name="a1" classifier="a">
+              <slot xmi:id="s1" definingFeature="n">
+                <value xmi:type="uml:LiteralInteger" xmi:id="v1" value="4"/>
+                <value xmi:type="uml:LiteralInteger" xmi:id="v2" value="5"/>
+              </slot>
+            </packagedElement>
+            <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="b1" classifier="b"/>
+            <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="l" classifier="ab">
+              <slot xmi:id="ls1" definingFeature="eb">
+                <value xmi:type="uml:InstanceValue" xmi:id="lv1" instance="b1"/>
+              </slot>
+              <slot xmi:id="ls2" definingFeature="ea">
+                <value xmi:type="uml:InstanceValue" xmi:id="lv2" instance="a1"/>
+              </slot>
+            </packagedElement>
+            <packagedElement xmi:type="uml:InstanceSpecification" xmi:id="half" classifier="ab">
+              <slot xmi:id="hs" definingFeature="ea">
+                <value xmi:type="uml:InstanceValue" xmi:id="hv" instance="a1"/>
+              </slot>
+            </packagedElement>
+          </uml:Model>
+        </xmi:XMI>
+        """;
+    var empty = ModelSnapshot.create(OTHER, "Target");
+    var plan =
+        XmiImport.plan(
+            empty, OTHER, xmi.getBytes(StandardCharsets.UTF_8), "test:library", Ids.seeded(7));
+    assertEquals(
+        List.of("ELEMENT_NOT_IMPORTED half", "MULTIPLE_VALUES s1", "UNSUPPORTED_LINK half"),
+        plan.report().stream().map(l -> l.code() + " " + l.externalId()).sorted().toList(),
+        plan.report()::toString);
+    var editor = new ModelEditor(empty, Ids.seeded(8), 10);
+    editor.execute("Import", List.of(plan.command("Import")));
+    var elements = editor.state().snapshot().elements().values();
+    var link = elements.stream().filter(Link.class::isInstance).map(Link.class::cast).toList();
+    assertEquals(1, link.size());
+    var a1 = elements.stream().filter(e -> e.label().equals("a1")).findFirst().orElseThrow();
+    assertEquals(a1.id(), link.getFirst().targetId(), "the first slot's object is the source");
+    assertEquals(
+        List.of("4"),
+        elements.stream().filter(Slot.class::isInstance).map(e -> ((Slot) e).value()).toList());
   }
 
   @Test

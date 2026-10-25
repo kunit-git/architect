@@ -70,10 +70,8 @@ class StateMachineCommandsTest {
     var transition =
         create(
             ElementKind.TRANSITION,
-            region,
+            browsing,
             Map.of(
-                "sourceId",
-                browsing,
                 "targetId",
                 closed,
                 "trigger",
@@ -85,9 +83,8 @@ class StateMachineCommandsTest {
     assertEquals(
         new Transition(
             transition,
-            region,
-            "",
             browsing,
+            "",
             closed,
             "close",
             "balance == 0",
@@ -97,7 +94,8 @@ class StateMachineCommandsTest {
         snapshot().elements().get(transition));
 
     // States belong to regions, not to state machines or packages; regions to state machines and
-    // states; states need a name; transitions join vertices.
+    // states; states need a name; transitions are owned by their source vertex (ADR 0009) and join
+    // vertices.
     assertEquals(
         "INVALID_OWNER_KIND",
         rejection(creation(ElementKind.STATE, machine, Map.of("name", "Loose"))));
@@ -105,15 +103,11 @@ class StateMachineCommandsTest {
         "INVALID_OWNER_KIND", rejection(creation(ElementKind.REGION, REQUIREMENTS, Map.of())));
     assertEquals(
         "INVALID_OWNER_KIND",
-        rejection(
-            creation(
-                ElementKind.TRANSITION, machine, Map.of("sourceId", active, "targetId", closed))));
+        rejection(creation(ElementKind.TRANSITION, region, Map.of("targetId", closed))));
     assertEquals("MISSING_PROPERTY", rejection(creation(ElementKind.STATE, region, Map.of())));
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(
-            creation(
-                ElementKind.TRANSITION, region, Map.of("sourceId", active, "targetId", region))));
+        rejection(creation(ElementKind.TRANSITION, active, Map.of("targetId", region))));
     assertEquals(
         "INVALID_VALUE", rejection(new SetProperty(choice, "pseudostateKind", "entryPoint")));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
@@ -127,11 +121,7 @@ class StateMachineCommandsTest {
     // A transition between two state machines' vertices is a structural error the engine refuses.
     assertEquals(
         "TRANSITION_OUT_OF_SCOPE",
-        rejection(
-            creation(
-                ElementKind.TRANSITION,
-                LIFECYCLE_REGION,
-                Map.of("sourceId", PAID, "targetId", active))));
+        rejection(creation(ElementKind.TRANSITION, PAID, Map.of("targetId", active))));
     // Moving a connected state, or the composite state's region, to another state machine is
     // refused.
     assertEquals("TRANSITION_OUT_OF_SCOPE", rejection(Move.to(PAID, region)));
@@ -148,16 +138,16 @@ class StateMachineCommandsTest {
     editor.execute(new ChangeEnd(id, ChangeEnd.End.TARGET, ORDER_CLOSED));
     var transition = (Transition) snapshot().elements().get(id);
     assertEquals(ORDER_CLOSED, transition.targetId());
-    assertEquals(LIFECYCLE_REGION, transition.ownerId(), "the region still owns the transition");
+    assertEquals(PAID, transition.ownerId(), "the source still owns the transition");
     assertTrue(
         snapshot().edges().values().stream().noneMatch(e -> e.elementId().equals(id)),
         "the edge to Shipping no longer shows the transition");
     // Retargeting to a substate crosses the composite state's boundary, which UML allows.
     editor.execute(new ChangeEnd(id, ChangeEnd.End.TARGET, IN_TRANSIT));
     assertEquals(IN_TRANSIT, ((Transition) snapshot().elements().get(id)).targetId());
+    // The source owns the transition (ADR 0009): a region cannot be one.
     assertEquals(
-        "INVALID_REFERENCE_KIND",
-        rejection(new ChangeEnd(id, ChangeEnd.End.SOURCE, SHIPPING_REGION)));
+        "INVALID_OWNER_KIND", rejection(new ChangeEnd(id, ChangeEnd.End.SOURCE, SHIPPING_REGION)));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -171,8 +161,8 @@ class StateMachineCommandsTest {
     var transition =
         create(
             ElementKind.TRANSITION,
-            LIFECYCLE_REGION,
-            Map.of("sourceId", PAID, "targetId", join, "trigger", "done", "guard", "ready"));
+            PAID,
+            Map.of("targetId", join, "trigger", "done", "guard", "ready"));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
     assertEquals(
         List.of("INVALID_JOIN_TRANSITION"),
@@ -241,7 +231,7 @@ class StateMachineCommandsTest {
         copied.size());
     for (var e : copied)
       if (e instanceof Transition t) {
-        assertEquals(Optional.of(copyId), StateMachines.machineOf(lookup, t.sourceId()));
+        assertEquals(Optional.of(copyId), StateMachines.machineOf(lookup, t.ownerId()));
         assertEquals(Optional.of(copyId), StateMachines.machineOf(lookup, t.targetId()));
       }
     assertEquals(List.of(), editor.state().structuralDiagnostics());
@@ -262,8 +252,8 @@ class StateMachineCommandsTest {
                   new CreateElement(
                       null,
                       ElementKind.TRANSITION,
-                      LIFECYCLE_REGION,
-                      Map.of("sourceId", PAID, "targetId", PAID, "trigger", "remind"),
+                      PAID,
+                      Map.of("targetId", PAID, "trigger", "remind"),
                       null))
               .created()
               .getFirst();
@@ -274,8 +264,7 @@ class StateMachineCommandsTest {
     var reloaded = ModelReader.load(dir);
     assertEquals(List.of(), reloaded.diagnostics());
     assertEquals(
-        new Transition(
-            created, LIFECYCLE_REGION, "", PAID, PAID, "remind", "", "", "", Extensions.NONE),
+        new Transition(created, PAID, "", PAID, "remind", "", "", "", Extensions.NONE),
         reloaded.snapshot().elements().get(created));
   }
 

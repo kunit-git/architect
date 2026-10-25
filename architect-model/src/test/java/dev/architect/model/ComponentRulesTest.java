@@ -58,8 +58,8 @@ class ComponentRulesTest {
     lookup = ComponentRules.lookup(snapshot, ModelIndex.of(snapshot));
   }
 
-  private Connector connector(UUID owner, UUID source, UUID target) {
-    return new Connector(id(), owner, "", source, target, "", Extensions.NONE);
+  private Connector connector(UUID source, UUID target) {
+    return new Connector(id(), source, "", target, "", Extensions.NONE);
   }
 
   @Test
@@ -180,18 +180,15 @@ class ComponentRulesTest {
         ComponentRules.EndRole.OUT_OF_SCOPE, ComponentRules.endRole(lookup, system, system));
     assertEquals(
         Optional.of(ComponentRules.ConnectorKind.DELEGATION),
-        ComponentRules.connectorKind(lookup, connector(system, boundary, partB)));
+        ComponentRules.connectorKind(lookup, connector(boundary, partB)));
     assertEquals(
         Optional.of(ComponentRules.ConnectorKind.ASSEMBLY),
-        ComponentRules.connectorKind(lookup, connector(system, portA, partB)));
+        ComponentRules.connectorKind(lookup, connector(portA, partB)));
+    assertEquals(Optional.empty(), ComponentRules.connectorKind(lookup, connector(partA, partA)));
     assertEquals(
-        Optional.empty(), ComponentRules.connectorKind(lookup, connector(system, partA, partA)));
+        Optional.empty(), ComponentRules.connectorKind(lookup, connector(partA, outsidePort)));
     assertEquals(
-        Optional.empty(),
-        ComponentRules.connectorKind(lookup, connector(system, partA, outsidePort)));
-    assertEquals(
-        Optional.of(boundary),
-        ComponentRules.boundaryEnd(lookup, connector(system, partB, boundary)));
+        Optional.of(boundary), ComponentRules.boundaryEnd(lookup, connector(partB, boundary)));
   }
 
   @Test
@@ -209,18 +206,15 @@ class ComponentRulesTest {
   void interfaceMismatchesAreExplained() {
     // Assembly A–B: A requires IBase, B provides ISpecial (a specialization): fits.
     assertEquals(
-        Optional.empty(),
-        ComponentRules.interfaceMismatch(lookup, connector(system, portA, partB)));
+        Optional.empty(), ComponentRules.interfaceMismatch(lookup, connector(portA, partB)));
     // Delegation api (provides ISpecial) → B (provides ISpecial): fits.
     assertEquals(
-        Optional.empty(),
-        ComponentRules.interfaceMismatch(lookup, connector(system, boundary, partB)));
+        Optional.empty(), ComponentRules.interfaceMismatch(lookup, connector(boundary, partB)));
     // Delegation api → A: A does not provide ISpecial.
-    var why = ComponentRules.interfaceMismatch(lookup, connector(system, boundary, partA));
+    var why = ComponentRules.interfaceMismatch(lookup, connector(boundary, partA));
     assertTrue(why.orElseThrow().contains("'ISpecial'"), why.toString());
     // Ends without interfaces are not checked.
     assertEquals(
-        Optional.empty(),
-        ComponentRules.interfaceMismatch(lookup, connector(system, boundary, portB)));
+        Optional.empty(), ComponentRules.interfaceMismatch(lookup, connector(boundary, portB)));
   }
 }

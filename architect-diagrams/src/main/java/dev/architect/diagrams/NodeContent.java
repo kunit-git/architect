@@ -69,7 +69,7 @@ public record NodeContent(
     TERMINATE,
     /**
      * An interaction: a frame with {@code sd} and its name in a pentagon at the top left, drawn by
-     * glyphs without a fill; its bounds are derived from its lifelines (ADR 0008 §11).
+     * glyphs without a fill. Sequence diagrams use their diagram frame for the interaction.
      */
     INTERACTION,
     /**
@@ -82,6 +82,11 @@ public record NodeContent(
      * drawn by glyphs without a fill; its bounds are derived from its messages.
      */
     COMBINED_FRAGMENT,
+    /**
+     * An object: a rectangle with its underlined {@code name : Classifier}, not bold, and a
+     * compartment of {@code attribute = value} slot lines when it has slots (ADR 0008 §13).
+     */
+    OBJECT,
     /** A view whose element no longer exists (for example after a merge). */
     MISSING;
 

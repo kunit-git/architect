@@ -22,7 +22,7 @@ class StateMachineValidationTest {
   }
 
   private static Transition transition(UUID region, UUID source, UUID target, String trigger) {
-    return new Transition(UUID.randomUUID(), region, "", source, target, trigger, "", "", "", NONE);
+    return new Transition(UUID.randomUUID(), source, "", target, trigger, "", "", "", NONE);
   }
 
   private static Pseudostate pseudostate(PseudostateKind kind) {
@@ -121,9 +121,8 @@ class StateMachineValidationTest {
                 b.put(
                     new Transition(
                         of("shop:transition:initial-created"),
-                        LIFECYCLE_REGION,
-                        "",
                         ORDER_INITIAL,
+                        "",
                         CREATED,
                         "",
                         "first",
@@ -200,16 +199,7 @@ class StateMachineValidationTest {
       for (var guard : List.of("", "ready")) {
         var t =
             new Transition(
-                UUID.randomUUID(),
-                LIFECYCLE_REGION,
-                "",
-                PAID,
-                join.id(),
-                trigger,
-                guard,
-                "notify",
-                "",
-                NONE);
+                UUID.randomUUID(), PAID, "", join.id(), trigger, guard, "notify", "", NONE);
         var findings = validate(b -> b.put(join).put(t));
         if (trigger.isEmpty() && guard.isEmpty()) assertEquals(List.of(), findings);
         else {

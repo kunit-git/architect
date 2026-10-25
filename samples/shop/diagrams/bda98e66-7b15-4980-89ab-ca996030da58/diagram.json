@@ -1,0 +1,8 @@
+{
+  "id": "bda98e66-7b15-4980-89ab-ca996030da58",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "kind": "ObjectDiagram",
+  "name": "Order example",
+  "documentation": "An order with one line.",
+  "extensions": {}
+}

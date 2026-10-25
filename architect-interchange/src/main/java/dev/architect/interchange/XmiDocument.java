@@ -46,7 +46,8 @@ final class XmiDocument {
           Map.entry("metaclassReference", "ElementImport"),
           Map.entry("ownedRule", "Constraint"),
           Map.entry("condition", "Constraint"),
-          Map.entry("subpartition", "ActivityPartition"));
+          Map.entry("subpartition", "ActivityPartition"),
+          Map.entry("slot", "Slot"));
 
   /** One XML element of the document. */
   static final class X {

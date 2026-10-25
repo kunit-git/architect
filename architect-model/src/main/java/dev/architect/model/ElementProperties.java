@@ -91,6 +91,7 @@ public final class ElementProperties {
     PROPERTIES.put(CLASS, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(INTERFACE, List.of(name, visibility, doc));
     PROPERTIES.put(PRIMITIVE_TYPE, List.of(name, visibility, doc));
+    PROPERTIES.put(DATA_TYPE, List.of(name, visibility, doc));
     PROPERTIES.put(COMPONENT, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(
         ATTRIBUTE,
@@ -116,9 +117,7 @@ public final class ElementProperties {
     PROPERTIES.put(PORT, List.of(name, visibility, typeId, multiplicity, doc));
     PROPERTIES.put(GENERALIZATION, List.of(p("generalId", Type.REFERENCE), doc));
     PROPERTIES.put(INTERFACE_REALIZATION, List.of(p("contractId", Type.REFERENCE), doc));
-    PROPERTIES.put(
-        DEPENDENCY,
-        List.of(optionalName, p("clientId", Type.REFERENCE), p("supplierId", Type.REFERENCE), doc));
+    PROPERTIES.put(DEPENDENCY, List.of(optionalName, p("supplierId", Type.REFERENCE), doc));
     var association = new ArrayList<Property>();
     association.add(optionalName);
     for (int i = 0; i < 2; i++) {
@@ -132,9 +131,7 @@ public final class ElementProperties {
     association.add(doc);
     PROPERTIES.put(ASSOCIATION, List.copyOf(association));
     PROPERTIES.put(USAGE, List.of(p("supplierId", Type.REFERENCE), doc));
-    PROPERTIES.put(
-        CONNECTOR,
-        List.of(optionalName, p("sourceId", Type.REFERENCE), p("targetId", Type.REFERENCE), doc));
+    PROPERTIES.put(CONNECTOR, List.of(optionalName, p("targetId", Type.REFERENCE), doc));
     PROPERTIES.put(ACTOR, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(USE_CASE, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(EXTENSION_POINT, List.of(name, doc));
@@ -156,31 +153,27 @@ public final class ElementProperties {
     PROPERTIES.put(DEVICE, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(EXECUTION_ENVIRONMENT, List.of(name, visibility, isAbstract, doc));
     PROPERTIES.put(ARTIFACT, List.of(name, visibility, p("fileName", Type.OPTIONAL_NAME), doc));
-    PROPERTIES.put(DEPLOYMENT, List.of(p("deployedArtifactId", Type.REFERENCE), doc));
+    PROPERTIES.put(DEPLOYMENT, List.of(p("locationId", Type.REFERENCE), doc));
     PROPERTIES.put(MANIFESTATION, List.of(p("utilizedElementId", Type.REFERENCE), doc));
-    PROPERTIES.put(
-        COMMUNICATION_PATH,
-        List.of(optionalName, p("sourceId", Type.REFERENCE), p("targetId", Type.REFERENCE), doc));
+    PROPERTIES.put(COMMUNICATION_PATH, List.of(optionalName, p("targetId", Type.REFERENCE), doc));
     var partitionId = p("partitionId", Type.REFERENCE_OR_NULL);
     PROPERTIES.put(ACTIVITY, List.of(name, visibility, doc));
     PROPERTIES.put(ACTIVITY_PARTITION, List.of(name, doc));
-    PROPERTIES.put(OPAQUE_ACTION, List.of(name, partitionId, doc));
+    var responsibleId = p("responsibleId", Type.REFERENCE_OR_NULL);
+    PROPERTIES.put(OPAQUE_ACTION, List.of(name, partitionId, responsibleId, doc));
     PROPERTIES.put(
         CALL_BEHAVIOR_ACTION,
-        List.of(name, p("behaviorId", Type.REFERENCE_OR_NULL), partitionId, doc));
+        List.of(name, p("behaviorId", Type.REFERENCE_OR_NULL), partitionId, responsibleId, doc));
+    PROPERTIES.put(
+        CALL_OPERATION_ACTION,
+        List.of(name, p("operationId", Type.REFERENCE_OR_NULL), partitionId, responsibleId, doc));
     for (var kind : UmlRules.CONTROL_NODES)
-      PROPERTIES.put(kind, List.of(optionalName, partitionId, doc));
+      PROPERTIES.put(kind, List.of(optionalName, partitionId, responsibleId, doc));
     for (var kind : UmlRules.OBJECT_NODES)
-      PROPERTIES.put(kind, List.of(name, typeId, partitionId, doc));
+      PROPERTIES.put(kind, List.of(name, typeId, partitionId, responsibleId, doc));
     for (var kind : List.of(CONTROL_FLOW, OBJECT_FLOW))
       PROPERTIES.put(
-          kind,
-          List.of(
-              optionalName,
-              p("sourceId", Type.REFERENCE),
-              p("targetId", Type.REFERENCE),
-              p("guard", Type.TEXT),
-              doc));
+          kind, List.of(optionalName, p("targetId", Type.REFERENCE), p("guard", Type.TEXT), doc));
     PROPERTIES.put(STATE_MACHINE, List.of(name, visibility, doc));
     PROPERTIES.put(REGION, List.of(optionalName, doc));
     PROPERTIES.put(
@@ -194,25 +187,37 @@ public final class ElementProperties {
         TRANSITION,
         List.of(
             optionalName,
-            p("sourceId", Type.REFERENCE),
             p("targetId", Type.REFERENCE),
             p("trigger", Type.TEXT),
             p("guard", Type.TEXT),
             p("effect", Type.TEXT),
             doc));
     PROPERTIES.put(INTERACTION, List.of(name, visibility, doc));
-    PROPERTIES.put(LIFELINE, List.of(optionalName, typeId, doc));
+    PROPERTIES.put(
+        LIFELINE, List.of(optionalName, typeId, p("instanceId", Type.REFERENCE_OR_NULL), doc));
     PROPERTIES.put(
         MESSAGE,
         List.of(
             optionalName,
             p("messageSort", Type.MESSAGE_SORT),
-            p("sourceId", Type.REFERENCE),
+            p("enclosingId", Type.REFERENCE),
             p("targetId", Type.REFERENCE),
             doc));
     PROPERTIES.put(
         COMBINED_FRAGMENT, List.of(p("interactionOperator", Type.INTERACTION_OPERATOR), doc));
     PROPERTIES.put(INTERACTION_OPERAND, List.of(p("guard", Type.TEXT), doc));
+    PROPERTIES.put(
+        INSTANCE_SPECIFICATION,
+        List.of(optionalName, p("classifierId", Type.REFERENCE_OR_NULL), doc));
+    PROPERTIES.put(
+        SLOT, List.of(p("definingFeatureId", Type.REFERENCE), p("value", Type.TEXT), doc));
+    PROPERTIES.put(
+        LINK,
+        List.of(
+            optionalName,
+            p("associationId", Type.REFERENCE_OR_NULL),
+            p("targetId", Type.REFERENCE),
+            doc));
   }
 
   private static final java.util.regex.Pattern TAG_VALUE =
@@ -333,9 +338,11 @@ public final class ElementProperties {
     return copy(e, "id", Objects.requireNonNull(id));
   }
 
+  /** Also retypes an association's end 0, which is played by its owner (its source). */
   public static Element withOwner(Element e, UUID ownerId) {
     if (e instanceof UmlModel) throw new IllegalArgumentException("The model root has no owner");
-    return copy(e, "ownerId", Objects.requireNonNull(ownerId));
+    var moved = copy(e, "ownerId", Objects.requireNonNull(ownerId));
+    return moved instanceof Association ? with(moved, "ends[0].typeId", ownerId) : moved;
   }
 
   public static Element withOrder(Element e, OrderKey order) {

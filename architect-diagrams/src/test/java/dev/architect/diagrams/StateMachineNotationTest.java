@@ -97,17 +97,7 @@ class StateMachineNotationTest {
             lookup, snapshot.elements().get(Ids.of("shop:transition:initial-created")), false);
     assertEquals("", completion.label());
     var named =
-        new Transition(
-            UUID.randomUUID(),
-            LIFECYCLE_REGION,
-            "retry",
-            PAID,
-            PAID,
-            "",
-            "",
-            "",
-            "",
-            Extensions.NONE);
+        new Transition(UUID.randomUUID(), PAID, "retry", PAID, "", "", "", "", Extensions.NONE);
     assertEquals("retry", Notation.edge(lookup, named, false).label());
   }
 
@@ -239,8 +229,7 @@ class StateMachineNotationTest {
   private static void addTransition(
       ModelSnapshot.Builder b, String key, UUID source, UUID target, List<Point> bends) {
     var id = Ids.of("review:transition:" + key);
-    b.put(
-        new Transition(id, LIFECYCLE_REGION, "", source, target, "", "", "", "", Extensions.NONE));
+    b.put(new Transition(id, source, "", target, "", "", "", "", Extensions.NONE));
     b.put(
         new DiagramEdge(
             Ids.of("review:edge:" + key),

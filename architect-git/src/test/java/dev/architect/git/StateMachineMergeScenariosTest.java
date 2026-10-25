@@ -61,8 +61,7 @@ class StateMachineMergeScenariosTest {
   }
 
   static CreateElement transition(UUID id, UUID region, UUID source, UUID target) {
-    return new CreateElement(
-        id, ElementKind.TRANSITION, region, Map.of("sourceId", source, "targetId", target), null);
+    return new CreateElement(id, ElementKind.TRANSITION, source, Map.of("targetId", target), null);
   }
 
   @Test

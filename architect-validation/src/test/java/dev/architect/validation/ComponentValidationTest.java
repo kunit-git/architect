@@ -47,7 +47,7 @@ class ComponentValidationTest {
                             Multiplicity.ONE,
                             "",
                             NONE))
-                    .put(new Connector(bad, SHOP, "", ORDER_SERVICE, outsidePort, "", NONE)));
+                    .put(new Connector(bad, ORDER_SERVICE, "", outsidePort, "", NONE)));
     assertEquals(
         List.of("CONNECTOR_END_OUT_OF_SCOPE"), findings.stream().map(Diagnostic::code).toList());
     assertTrue(ModelValidator.isStructural(findings.getFirst()));
@@ -59,7 +59,8 @@ class ComponentValidationTest {
                 b.put(
                     ElementEdits.moved(
                         ShopModel.snapshot().elements().get(INVENTORY), COMPONENTS)));
-    assertEquals(List.of("CONNECTOR_END_OUT_OF_SCOPE"), moved);
+    // The Shop then no longer provides IInventory, which its lane's Reserve stock calls.
+    assertEquals(List.of("CONNECTOR_END_OUT_OF_SCOPE", "ACTION_NOT_A_FUNCTION"), moved);
   }
 
   @Test
@@ -79,16 +80,13 @@ class ComponentValidationTest {
                             Multiplicity.ONE,
                             "",
                             NONE))
-                    .put(
-                        new Connector(
-                            UUID.randomUUID(), SHOP, "", API_PORT, secondPort, "", NONE))));
+                    .put(new Connector(UUID.randomUUID(), API_PORT, "", secondPort, "", NONE))));
     assertEquals(
         List.of("INVALID_CONNECTOR"),
         codes(
             b ->
                 b.put(
-                    new Connector(
-                        UUID.randomUUID(), SHOP, "", ORDER_SERVICE, ORDER_SERVICE, "", NONE))));
+                    new Connector(UUID.randomUUID(), ORDER_SERVICE, "", ORDER_SERVICE, "", NONE))));
   }
 
   @Test
@@ -99,30 +97,20 @@ class ComponentValidationTest {
     assertEquals(
         List.of("INVALID_OWNER_KIND"),
         codes(b -> b.put(new Usage(UUID.randomUUID(), INTERFACES, I_ORDERS, "", NONE))));
+    // A connector is owned by its source end, a port or a part (ADR 0009).
     assertEquals(
         List.of("INVALID_OWNER_KIND"),
-        codes(
-            b ->
-                b.put(
-                    new Connector(
-                        UUID.randomUUID(), COMPONENTS, "", ORDER_SERVICE, INVENTORY, "", NONE))));
+        codes(b -> b.put(new Connector(UUID.randomUUID(), ORDER, "", INVENTORY, "", NONE))));
     assertEquals(
         List.of("INVALID_REFERENCE_KIND"),
-        codes(
-            b ->
-                b.put(
-                    new Connector(
-                        UUID.randomUUID(), SHOP, "", ORDER_SERVICE, I_ORDERS, "", NONE))));
+        codes(b -> b.put(new Connector(UUID.randomUUID(), ORDER_SERVICE, "", I_ORDERS, "", NONE))));
   }
 
   @Test
   void interfaceMismatchesAndRedundantInterfacesAreSemanticWarnings() {
     var mismatch =
         validate(
-            b ->
-                b.put(
-                    new Connector(
-                        UUID.randomUUID(), SHOP, "", PAYMENT_GATEWAY, INVENTORY, "", NONE)));
+            b -> b.put(new Connector(UUID.randomUUID(), PAYMENT_GATEWAY, "", INVENTORY, "", NONE)));
     assertEquals(
         List.of("CONNECTOR_INTERFACE_MISMATCH"), mismatch.stream().map(Diagnostic::code).toList());
     assertFalse(mismatch.getFirst().isError());

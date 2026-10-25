@@ -101,10 +101,14 @@ branches; Phase 6 semantic merge resolves such disjoint property edits.
   IDs are unique across all elements, diagrams, views and association ends.
 - Each element except the root stores exactly one `ownerId`. Children lists are derived,
   never stored. The containment tree is a projection of `ownerId`, not of directories.
-- Relationships use the ownership policy in section 4 and refer to endpoints by ID.
+- Every relationship is owned by its source and refers to its target by ID
+  ([ADR 0009](adr/0009-relationships-owned-by-their-source.md)), so the containment tree shows
+  each relationship under the element it starts from. Where UML needs another owner (a package,
+  an activity, a region, a component, an interaction), that owner is derived, not stored.
 - Ordered members (`Attribute`, `Operation`, `Parameter`, `Message`, `CombinedFragment`,
   `InteractionOperand`) store an `order` key that is local to their owner and to their kind;
-  messages and combined fragments are ordered together, as the fragments of their owner. Keys are non-empty strings over `0-9A-Za-z` (compared by ASCII
+  messages and combined fragments are ordered together, as the fragments of an interaction or
+  operand: a combined fragment's owner, a message's `enclosingId`. Keys are non-empty strings over `0-9A-Za-z` (compared by ASCII
   value) that do not end in `0`, so a key can always be generated between two others
   without touching siblings. Equal keys are legal (for example after two branches
   insert at the same position) and are broken by ID; the validator reports them as
@@ -143,17 +147,18 @@ All element records begin with `id`, then `ownerId` (absent only on `Model`), th
 | `Class` | `name`, `visibility`, `isAbstract` (bool) | Model, Package, Component |
 | `Interface` | `name`, `visibility` | Model, Package, Component |
 | `PrimitiveType` | `name`, `visibility` | Model, Package |
+| `DataType` | `name`, `visibility` | Model, Package |
 | `Component` | `name`, `visibility`, `isAbstract` (bool) | Model, Package, Component |
-| `Attribute` *(ordered)* | `name`, `visibility`, `typeId` (uuid?), `multiplicity`, `isStatic` (bool), `defaultValue` (text or `null`) | Class, Interface, Stereotype (a tag definition) |
-| `Operation` *(ordered)* | `name`, `visibility`, `returnTypeId` (uuid?), `isAbstract`, `isStatic` (bool) | Class, Interface |
+| `Attribute` *(ordered)* | `name`, `visibility`, `typeId` (uuid?), `multiplicity`, `isStatic` (bool), `defaultValue` (text or `null`) | Class, Interface, DataType, Stereotype (a tag definition) |
+| `Operation` *(ordered)* | `name`, `visibility`, `returnTypeId` (uuid?), `isAbstract`, `isStatic` (bool) | Class, Interface, DataType |
 | `Parameter` *(ordered)* | `name`, `direction` (`in`, `out`, `inout`), `typeId` (uuid?), `multiplicity` | Operation |
 | `Port` | `name`, `visibility`, `typeId` (uuid?), `multiplicity` | Component |
 | `Generalization` | `generalId` (uuid) | Class, Interface, Component (the specific classifier) |
 | `InterfaceRealization` | `contractId` (uuid) | Class, Component (the implementing classifier) |
-| `Dependency` | `name` (string, `""` = unnamed), `clientId`, `supplierId` (uuid) | Model, Package |
-| `Association` | `name` (string), `ends` (array of exactly two end objects) | Model, Package |
+| `Dependency` | `name` (string, `""` = unnamed), `supplierId` (uuid) | the client: any kind a dependency may join (see `supplierId` below) |
+| `Association` | `name` (string), `ends` (array of exactly two end objects; end 0 MUST be typed by the owner, `ASSOCIATION_END_NOT_OWNER`) | the type of end 0: Class, Interface, Component, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact |
 | `Usage` | `supplierId` (uuid) | Class, Component (the client, which requires the interface) |
-| `Connector` | `name` (string, `""` = unnamed), `sourceId`, `targetId` (uuid) | Component (whose internal structure it belongs to) |
+| `Connector` | `name` (string, `""` = unnamed), `targetId` (uuid) | Component, Port (the source end) |
 | `Actor` | `name`, `visibility`, `isAbstract` (bool) | Model, Package |
 | `UseCase` | `name`, `visibility`, `isAbstract` (bool) | Model, Package, Class, Component (the use case's subject) |
 | `ExtensionPoint` | `name` | UseCase |
@@ -166,27 +171,31 @@ All element records begin with `id`, then `ownerId` (absent only on `Model`), th
 | `PackageMerge` | `mergedPackageId` (uuid) | Model, Package (the receiving package) |
 | `Node`, `Device`, `ExecutionEnvironment` | `name`, `visibility`, `isAbstract` | Model, Package, Node, Device, ExecutionEnvironment (nested nodes) |
 | `Artifact` | `name`, `visibility`, `fileName` (string, `""` = none) | Model, Package |
-| `Deployment` | `deployedArtifactId` (uuid) | Node, Device, ExecutionEnvironment (the deployment target) |
+| `Deployment` | `locationId` (uuid) | Artifact (the deployed artifact) |
 | `Manifestation` | `utilizedElementId` (uuid) | Artifact (the manifesting artifact) |
-| `CommunicationPath` | `name` (string, `""` = unnamed), `sourceId` (uuid), `targetId` (uuid) | Model, Package |
-| `Activity` | `name`, `visibility` | Model, Package, Class, Component, UseCase (whose behavior it is) |
-| `ActivityPartition` | `name` | Activity, ActivityPartition (a subpartition) |
-| `OpaqueAction` | `name`, `partitionId` (uuid?) | Activity |
-| `CallBehaviorAction` | `name`, `behaviorId` (uuid?), `partitionId` (uuid?) | Activity |
-| `InitialNode`, `ActivityFinalNode`, `FlowFinalNode`, `DecisionNode`, `MergeNode`, `ForkNode`, `JoinNode` | `name` (string, `""` = unnamed), `partitionId` (uuid?) | Activity |
-| `CentralBufferNode`, `DataStoreNode` | `name`, `typeId` (uuid?), `partitionId` (uuid?) | Activity |
-| `ControlFlow`, `ObjectFlow` | `name` (string, `""` = unnamed), `sourceId` (uuid), `targetId` (uuid), `guard` (text, `""` = none) | Activity |
+| `CommunicationPath` | `name` (string, `""` = unnamed), `targetId` (uuid) | Node, Device, ExecutionEnvironment (the source end) |
+| `Activity` | `name`, `visibility` | Model, Package, Class, Component, UseCase (whose behavior it is), Activity (a nested activity) |
+| `ActivityPartition` (legacy) | `name` | Activity, ActivityPartition (a subpartition) |
+| `OpaqueAction` | `name`, `partitionId` (uuid?), `responsibleId` (optional uuid, written only when set) | Activity, Model, Package, Class, Component, UseCase |
+| `CallBehaviorAction` | `name`, `behaviorId` (uuid?), `partitionId` (uuid?), `responsibleId` (as above) | Activity, Model, Package, Class, Component, UseCase |
+| `CallOperationAction` | `name`, `operationId` (uuid?), `partitionId` (uuid?), `responsibleId` (as above) | Activity, Model, Package, Class, Component, UseCase |
+| `InitialNode`, `ActivityFinalNode`, `FlowFinalNode`, `DecisionNode`, `MergeNode`, `ForkNode`, `JoinNode` | `name` (string, `""` = unnamed), `partitionId` (uuid?), `responsibleId` (as above) | Activity, Model, Package, Class, Component, UseCase |
+| `CentralBufferNode`, `DataStoreNode` | `name`, `typeId` (uuid?), `partitionId` (uuid?), `responsibleId` (as above) | Activity, Model, Package, Class, Component, UseCase |
+| `ControlFlow`, `ObjectFlow` | `name` (string, `""` = unnamed), `targetId` (uuid), `guard` (text, `""` = none) | any action, control node, object node or activity (the source) |
 | `StateMachine` | `name`, `visibility` | Model, Package, Class, Component, UseCase (whose behavior it is) |
 | `Region` | `name` (string, `""` = unnamed) | StateMachine, State (which is then composite) |
 | `State` | `name`, `entry`, `doActivity`, `exit` (text each, `""` = none) | Region |
 | `FinalState` | `name` (string, `""` = unnamed) | Region |
 | `Pseudostate` | `name` (string, `""` = unnamed), `pseudostateKind` (`initial`, `deepHistory`, `shallowHistory`, `join`, `fork`, `junction`, `choice`, `terminate`) | Region |
-| `Transition` | `name` (string, `""` = unnamed), `sourceId` (uuid), `targetId` (uuid), `trigger`, `guard`, `effect` (text each, `""` = none) | Region |
+| `Transition` | `name` (string, `""` = unnamed), `targetId` (uuid), `trigger`, `guard`, `effect` (text each, `""` = none) | State, FinalState, Pseudostate (the source vertex) |
 | `Interaction` | `name`, `visibility` | Model, Package, Class, Component, UseCase (whose behavior it is) |
-| `Lifeline` | `name` (string, `""` = unnamed), `typeId` (uuid?) | Interaction |
-| `Message` *(ordered)* | `name` (string, `""` = unnamed), `messageSort` (`synchCall`, `asynchCall`, `asynchSignal`, `reply`, `createMessage`, `deleteMessage`), `sourceId` (uuid), `targetId` (uuid) | Interaction, InteractionOperand |
+| `Lifeline` | `name` (string, `""` = unnamed), `typeId` (uuid?), `instanceId` (optional uuid, written only when set) | Interaction |
+| `Message` *(ordered)* | `name` (string, `""` = unnamed), `messageSort` (`synchCall`, `asynchCall`, `asynchSignal`, `reply`, `createMessage`, `deleteMessage`), `enclosingId` (uuid), `targetId` (uuid) | Lifeline (the sending lifeline) |
 | `CombinedFragment` *(ordered)* | `interactionOperator` (`alt`, `opt`, `loop`, `break`, `par`, `strict`, `seq`, `critical`, `neg`, `assert`) | Interaction, InteractionOperand |
 | `InteractionOperand` *(ordered)* | `guard` (text, `""` = none) | CombinedFragment |
+| `InstanceSpecification` | `name` (string, `""` = anonymous), `classifierId` (uuid?) | Model, Package |
+| `Slot` | `definingFeatureId` (uuid), `value` (text, `""` = none) | InstanceSpecification |
+| `Link` | `name` (string, `""` = unnamed), `associationId` (uuid?), `targetId` (uuid) | InstanceSpecification (the source object) |
 
 Association end object fields, in order: `id` (uuid), `typeId` (uuid), `name` (string,
 `""` = unnamed), `multiplicity`, `aggregation` (`none`, `shared`, `composite`),
@@ -196,30 +205,36 @@ Reference targets checked by the validator:
 
 | Reference | Allowed target kinds |
 | --- | --- |
-| `typeId`, `returnTypeId` (Attribute, Operation, Parameter) | Class, Interface, Component, PrimitiveType |
+| `typeId`, `returnTypeId` (Attribute, Operation, Parameter) | Class, Interface, Component, PrimitiveType, DataType |
 | Port `typeId` | Class, Interface, Component |
 | Association end `typeId` | Class, Interface, Component, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact |
 | Generalization `generalId` | same kind as the owner (owners: Class, Interface, Component, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact) |
 | InterfaceRealization `contractId` | Interface |
-| Dependency `clientId`, `supplierId` | Package, Class, Interface, PrimitiveType, Component, Attribute, Operation, Port, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact, Activity, StateMachine |
+| Dependency `supplierId` (and its owner, the client) | Package, Class, Interface, PrimitiveType, DataType, Component, Attribute, Operation, Port, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact, Activity, StateMachine, Interaction, InstanceSpecification |
 | Usage `supplierId` | Interface |
-| Connector `sourceId`, `targetId` | Component, Port; each MUST be a port of the owning component, a component it owns (a *part*) or a port of a part; the ends differ and are not both ports of the owner |
+| Connector `targetId` | Component, Port; the owner (source) and the target MUST lie in one component's internal structure: each a port of it, a component it owns (a *part*) or a port of a part; the ends differ and are not both ports of that component (`CONNECTOR_END_OUT_OF_SCOPE`, `INVALID_CONNECTOR`) |
 | Include `additionId`, Extend `extendedCaseId` | UseCase |
 | Extend `extensionPointId` | ExtensionPoint, which MUST be owned by the extend's `extendedCaseId` (`EXTENSION_POINT_OUT_OF_SCOPE`) |
 | Attribute `typeId` of a tag definition (owned by a Stereotype) | PrimitiveType |
 | StereotypeApplication `stereotypeId` | Stereotype |
 | StereotypeApplication `values` keys | Attribute, which MUST be owned by the applied stereotype (`TAG_DEFINITION_OUT_OF_SCOPE`) |
 | PackageImport `importedPackageId`, PackageMerge `mergedPackageId` | Package |
-| Deployment `deployedArtifactId` | Artifact |
-| Manifestation `utilizedElementId` | Package, Class, Interface, PrimitiveType, Component |
-| CommunicationPath `sourceId`, `targetId` | Node, Device, ExecutionEnvironment |
-| `partitionId` (actions, control and object nodes) | ActivityPartition, which MUST belong to the node's activity, directly or through enclosing partitions (`PARTITION_OUT_OF_SCOPE`) |
+| Deployment `locationId` | Node, Device, ExecutionEnvironment |
+| Manifestation `utilizedElementId` | Package, Class, Interface, PrimitiveType, DataType, Component |
+| CommunicationPath `targetId` | Node, Device, ExecutionEnvironment |
+| `partitionId` (actions, control and object nodes) | ActivityPartition, which MUST belong to the node's activity, directly or through enclosing partitions; a node outside activities has none (`PARTITION_OUT_OF_SCOPE`) |
+| `responsibleId` (actions, control and object nodes) | Class, Component, InstanceSpecification, Actor |
 | CallBehaviorAction `behaviorId` | Activity |
-| CentralBufferNode, DataStoreNode `typeId` | Class, Interface, Component, PrimitiveType |
-| ControlFlow, ObjectFlow `sourceId`, `targetId` | any action, control node or object node, which MUST be owned by the flow's activity (`ACTIVITY_EDGE_OUT_OF_SCOPE`) |
-| Transition `sourceId`, `targetId` | State, FinalState, Pseudostate, which MUST belong to the state machine of the transition's region, directly or through composite states (`TRANSITION_OUT_OF_SCOPE`) |
-| Lifeline `typeId` | Class, Interface, Component, Actor, Node, Device, ExecutionEnvironment, Artifact |
-| Message `sourceId`, `targetId` | Lifeline, which MUST be owned by the message's interaction (its owner, or the interaction of its operand's combined fragment, through enclosing fragments) (`MESSAGE_OUT_OF_SCOPE`) |
+| CallOperationAction `operationId` | Operation |
+| CentralBufferNode, DataStoreNode `typeId` | Class, Interface, Component, PrimitiveType, DataType |
+| ControlFlow, ObjectFlow `targetId` | any action, control node, object node or activity, which MUST be owned by the activity of the flow's source, or, when the source is outside activities, outside activities too (`ACTIVITY_EDGE_OUT_OF_SCOPE`) |
+| Transition `targetId` | State, FinalState, Pseudostate, which MUST belong to the state machine of the transition's source vertex, directly or through composite states (`TRANSITION_OUT_OF_SCOPE`) |
+| Lifeline `typeId`, InstanceSpecification `classifierId` | Class, Interface, Component, Actor, Node, Device, ExecutionEnvironment, Artifact |
+| Lifeline `instanceId`, Link `targetId` | InstanceSpecification |
+| Slot `definingFeatureId` | Attribute |
+| Link `associationId` | Association |
+| Message `enclosingId` | Interaction, InteractionOperand |
+| Message `targetId` (and its owner, the source) | Lifeline, which MUST be owned by the message's interaction (its `enclosingId`, or the interaction of that operand's combined fragment, through enclosing fragments) (`MESSAGE_OUT_OF_SCOPE`) |
 
 `metaclasses` is an unordered set: its kind names are distinct, written sorted by code point
 (another order is `NON_CANONICAL`), and each is a kind other than `Profile`, `Stereotype` and
@@ -233,7 +248,8 @@ Provided and required interfaces are derived, never stored: a class or component
 contracts of its interface realizations and requires the suppliers of its usages (including
 inherited ones), a port provides its interface type or what its class/component type provides
 and requires, and a component also provides and requires what its ports do. A connector is a
-*delegation* when one end is a port of its owner, otherwise an *assembly*.
+*delegation* when one end is a port of the component whose structure it joins, otherwise an
+*assembly*.
 
 `Actor`, `UseCase`, `ExtensionPoint`, `Include` and `Extend` were added to the draft in Phase 7
 ([ADR 0008](adr/0008-broader-uml-and-interchange.md)), with the same compatibility rule. A use
@@ -256,51 +272,107 @@ deletes the relationship.
 `Node`, `Device`, `ExecutionEnvironment`, `Artifact`, `Deployment`, `Manifestation` and
 `CommunicationPath` were added in slice 7.4 (ADR 0008 §8), with the same compatibility rule. An
 artifact's `fileName` is a name or empty (no line breaks). Deployments and manifestations have no
-`name`. Deleting either end of a deployment, manifestation or communication path deletes it.
+`name`. A deployment is owned by its artifact and names its target by `locationId`; a
+communication path is owned by one of its nodes. Deleting either end of a deployment,
+manifestation or communication path deletes it.
 
 `Activity`, `ActivityPartition`, `OpaqueAction`, `CallBehaviorAction`, the seven control node
 kinds, `CentralBufferNode`, `DataStoreNode`, `ControlFlow` and `ObjectFlow` were added in slice
-7.5 (ADR 0008 §9), with the same compatibility rule. An activity owns its nodes, flows and
-top-level partitions; a node names the partition it is in by `partitionId` (at most one), the
+7.5 (ADR 0008 §9), with the same compatibility rule. An activity owns its nodes and top-level
+partitions, and each flow is owned by its source node (ADR 0009); a node names the partition it is in by `partitionId` (at most one), the
 partition does not own it. Control nodes may be unnamed; actions, object nodes and partitions
 need a name. Deleting either end of a flow deletes it; deleting a partition or a called activity
 sets the references to it to `null`.
 
+Since slice 7.11 (ADR 0008 §14) a node's `responsibleId` names the object, class, component or
+actor that executes it, shown as a swimlane (a node view of that element) on activity diagrams;
+`null` deletes the field, and deleting the element removes it. Nodes without `responsibleId` keep
+their bytes; readers of earlier drafts report `UNKNOWN_FIELD` for it and open the model read-only.
+Actions, control and object nodes may also be owned by the model, a package, a class, a
+component or a use case (top-level activity content); a flow's two nodes are then both outside
+activities. `ActivityPartition` is kept for existing models and XMI; writers no longer
+create it.
+
+Since ADR 0010 an activity may also be either end of a control or object flow, as a step that
+runs its workflow: a flow joins two ends owned by one activity, or both outside activities, so an
+activity is joined to the steps next to it, never to the nodes inside it. Models without such
+flows are unchanged.
+
 `StateMachine`, `Region`, `State`, `FinalState`, `Pseudostate` and `Transition` were added in
 slice 7.6 (ADR 0008 §10), with the same compatibility rule. A state machine owns its regions; a
-region owns states, final states, pseudostates and transitions; a state that owns regions is
-composite. A transition may connect vertices of different regions of one state machine (into or
-out of a composite state); its region is normally the innermost one containing both. Regions,
+region owns states, final states and pseudostates; a state that owns regions is composite. A
+transition is owned by its source vertex (ADR 0009) and may connect vertices of different regions
+of one state machine (into or out of a composite state); its region, the innermost one containing
+both, is derived. Regions,
 final states, pseudostates and transitions may be unnamed; states and state machines need a name.
 Entry and exit point pseudostates are not supported (`INVALID_VALUE`). Deleting either end of a
 transition deletes it.
 
 `Interaction`, `Lifeline`, `Message`, `CombinedFragment` and `InteractionOperand` were added in
 slice 7.7 (ADR 0008 §11), with the same compatibility rule. An interaction owns its lifelines and,
-in order, its messages and combined fragments; a combined fragment owns its operands, in order;
-an operand owns, in order, the messages and combined fragments inside it. Messages and combined
-fragments of one owner share one order: their keys are compared together, and equal keys among
-them are `DUPLICATE_ORDER_KEY`. A message connects two lifelines (possibly the same one) of its
+in order, its combined fragments; a combined fragment owns its operands, in order; an operand
+owns, in order, the combined fragments inside it. A message is owned by its sending lifeline (ADR
+0009) and is a fragment of its `enclosingId`, the interaction or operand it appears in. The
+messages and combined fragments of one interaction or operand share one order: their keys are
+compared together, and equal keys among them are `DUPLICATE_ORDER_KEY`. A message connects two lifelines (possibly the same one) of its
 interaction. Lifelines and messages may be unnamed; combined fragments and operands have no name.
 The `ignore` and `consider` operators are not supported (`INVALID_VALUE`). Deleting either
-lifeline of a message deletes it. Which lifelines a fragment covers and where activations start
+lifeline of a message, or its enclosing interaction or operand, deletes it. Which lifelines a fragment covers and where activations start
 and end are derived from the messages, not stored.
+
+`DataType` and `CallOperationAction` were added in slice 7.9 (ADR 0008 §12), with the same
+compatibility rule. A data type owns attributes and operations, in order, like a class, and
+types attributes, operation results, parameters and object nodes; it does not generalize, end
+associations or type ports and lifelines, and tag definitions stay typed by primitive types. A
+call operation action names the operation it calls by `operationId`, which may be an operation of
+any class, interface or data type; the action does not own it. Deleting the operation (or its
+owner) sets `operationId` to `null`.
+
+`InstanceSpecification`, `Slot` and `Link` were added in slice 7.10 (ADR 0008 §13), with the same
+compatibility rule; the desktop calls an instance specification an *object*. An object is an
+instance of at most one classifier (`classifierId`, `null` when unclassified) and may be
+anonymous. It owns its slots; a slot gives the text `value` of one attribute (`definingFeatureId`),
+which should be an attribute of the object's classifier or of a classifier it specializes
+(`SLOT_FEATURE_NOT_IN_CLASSIFIER`, a warning), with at most one slot per attribute
+(`DUPLICATE_SLOT`, an error); slots have no `name` and no order (they are shown in the order of
+their attributes). A link is owned by its source object, joins it to `targetId` and may name the
+association it is an instance of;
+its source plays the end its classifier conforms to, end 0 unless only the reversed assignment
+fits (`LINK_NOT_CONFORMING`, a warning, when neither does). Deleting an attribute deletes its
+slots; deleting either object of a link deletes the link; deleting the classifier or the
+association sets `classifierId` or `associationId` to `null`. A lifeline's `instanceId` names the
+object it represents (`null` deletes the field); the lifeline then shows the object's name and
+classifier unless it has its own (`LIFELINE_TYPE_MISMATCH`, a warning, when its `typeId` names
+another classifier). Deleting the object removes `instanceId`. Lifelines without `instanceId`
+keep their bytes; readers of earlier drafts report `UNKNOWN_FIELD` for it and open the model
+read-only.
 
 ### Diagrams — `diagrams/<id>/diagram.json`
 
 Fields: `id`, `ownerId` (Model, Package, Class, Component, Activity, StateMachine or
 Interaction), `kind` (`ClassDiagram`, `ComponentDiagram`, `UseCaseDiagram`, `PackageDiagram`,
-`DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`), `name`, `documentation`, `extensions`. A diagram is shown in the tree
+`DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`, `ObjectDiagram`), `name`, `documentation`, `extensions`. A diagram is shown in the tree
 under its owner. Deleting a diagram deletes its directory and never deletes elements.
 
 ### Node views — `diagrams/<diagramId>/nodes/<id>.json`
 
-Fields: `id`, `elementId` (uuid of a Package, Class, Interface, PrimitiveType, Component,
+Fields: `id`, `elementId` (uuid of a Package, Class, Interface, PrimitiveType, DataType, Component,
 Port, Actor, UseCase, Node, Device, ExecutionEnvironment, Artifact, Activity, ActivityPartition,
 any action, control node or object node, StateMachine, Region, State, FinalState, Pseudostate,
-Interaction, Lifeline or CombinedFragment), `x`, `y`, `width`, `height` (decimals; width and
-height > 0), `style`, `extensions`. The owning diagram is the containing directory. An element
-may have any number of views on any number of diagrams. On a `SequenceDiagram` the vertical
+Interaction, Lifeline, CombinedFragment or InstanceSpecification), `parentId` (optional uuid), `x`, `y`, `width`,
+`height` (decimals; width and height > 0), `style`, `extensions`. The owning diagram is the
+containing directory. An element may have any number of views on any number of diagrams.
+
+`parentId`, written only when set, names the node view of the same diagram this view is drawn
+inside; its `x` and `y` are then relative to the parent view's top-left corner, so moving a parent
+rewrites only the parent's record. The parent must exist on the same diagram and nesting must not
+form a cycle (`VIEW_PARENT_MISSING`, `VIEW_NESTING_CYCLE`, structural errors). The parent's element
+should contain the view's element: an owner, directly or through enclosing owners, or for an
+activity node the element responsible for it (its lane), its partition or an enclosing partition
+(`VIEW_NOT_CONTAINED`, a warning). Ports are
+never nested; a port view shares its component view's `parentId`. Sequence diagram views have no
+parent. Views without `parentId` use diagram coordinates; readers of earlier drafts report
+`UNKNOWN_FIELD` for `parentId` and open the model read-only. On a `SequenceDiagram` the vertical
 layout is derived from the order of messages and fragments (ADR 0008 §11): a lifeline view's `x`
 and `width` place its column and its `y` its head (the stored `height` is not used), and the
 bounds of interaction and combined fragment views are recomputed, not read.
@@ -353,7 +425,7 @@ Every finding has a severity, a stable code, a model-relative path and the affec
 | Source | Errors | Warnings |
 | --- | --- | --- |
 | Reading (`check`, `validate`, opening) | `NOT_A_MODEL`, `MISSING_MANIFEST`, `UNSUPPORTED_FORMAT_VERSION`, `RECOVERY_PENDING`, `INVALID_JSON`, `GIT_CONFLICT_MARKERS`, `MISSING_FIELD`, `UNKNOWN_FIELD`, `INVALID_VALUE`, `UNKNOWN_KIND`, `ID_PATH_MISMATCH`, `UNEXPECTED_FILE`, `SYMLINK_NOT_ALLOWED`, `RECORD_TOO_LARGE`, `DUPLICATE_ID`, `MISSING_DIAGRAM_METADATA`, `ASSET_HASH_MISMATCH`, `IO_ERROR` | `NON_CANONICAL`, `UNEXPECTED_ENTRY` (model root) |
-| Validation (`validate`) | `DUPLICATE_ID`, `MISSING_ROOT`, `MULTIPLE_ROOTS`, `MISSING_OWNER`, `INVALID_OWNER_KIND`, `OWNERSHIP_CYCLE`, `DANGLING_REFERENCE`, `INVALID_REFERENCE_KIND`, `GENERALIZATION_CYCLE`, `DUPLICATE_PARAMETER_NAME`, `VIEW_OF_MISSING_ELEMENT`, `INVALID_VIEW_KIND`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `CONNECTOR_END_OUT_OF_SCOPE`, `INVALID_CONNECTOR`, `EXTENSION_POINT_OUT_OF_SCOPE`, `INCLUDE_CYCLE`, `SELF_EXTEND`, `TAG_DEFINITION_OUT_OF_SCOPE`, `STEREOTYPE_NOT_APPLICABLE`, `DUPLICATE_STEREOTYPE_APPLICATION`, `INVALID_TAG_VALUE` | `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME` (same kind and name under one owner), `CONNECTOR_INTERFACE_MISMATCH`, `REDUNDANT_INTERFACE`, `INVALID_ACTOR_ASSOCIATION` |
+| Validation (`validate`) | `DUPLICATE_ID`, `MISSING_ROOT`, `MULTIPLE_ROOTS`, `MISSING_OWNER`, `INVALID_OWNER_KIND`, `OWNERSHIP_CYCLE`, `DANGLING_REFERENCE`, `INVALID_REFERENCE_KIND`, `ASSOCIATION_END_NOT_OWNER`, `GENERALIZATION_CYCLE`, `DUPLICATE_PARAMETER_NAME`, `VIEW_OF_MISSING_ELEMENT`, `INVALID_VIEW_KIND`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `CONNECTOR_END_OUT_OF_SCOPE`, `INVALID_CONNECTOR`, `EXTENSION_POINT_OUT_OF_SCOPE`, `INCLUDE_CYCLE`, `SELF_EXTEND`, `TAG_DEFINITION_OUT_OF_SCOPE`, `STEREOTYPE_NOT_APPLICABLE`, `DUPLICATE_STEREOTYPE_APPLICATION`, `INVALID_TAG_VALUE`, `DUPLICATE_SLOT` | `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME` (same kind and name under one owner), `CONNECTOR_INTERFACE_MISMATCH`, `REDUNDANT_INTERFACE`, `INVALID_ACTOR_ASSOCIATION`, `SLOT_FEATURE_NOT_IN_CLASSIFIER`, `LINK_NOT_CONFORMING`, `LIFELINE_TYPE_MISMATCH` |
 
 Any reading error makes the model read-only; readable records stay available for
 diagnosis. Validation errors do not block opening, because a merge result must be
@@ -363,8 +435,9 @@ Validation codes are also classified for editing (see
 [ADR 0003](adr/0003-domain-model-and-command-engine.md)): `GENERALIZATION_CYCLE`,
 `DUPLICATE_PARAMETER_NAME`, `DUPLICATE_ORDER_KEY`, `DUPLICATE_NAME`,
 `CONNECTOR_INTERFACE_MISMATCH`, `REDUNDANT_INTERFACE`, `INCLUDE_CYCLE`, `SELF_EXTEND`,
-`INVALID_ACTOR_ASSOCIATION`, `STEREOTYPE_NOT_APPLICABLE`, `DUPLICATE_STEREOTYPE_APPLICATION` and
-`INVALID_TAG_VALUE` are *semantic* and never block an edit; all other validation codes are *structural*, and an edit that would
+`INVALID_ACTOR_ASSOCIATION`, `STEREOTYPE_NOT_APPLICABLE`, `DUPLICATE_STEREOTYPE_APPLICATION`,
+`INVALID_TAG_VALUE`, `SLOT_FEATURE_NOT_IN_CLASSIFIER`, `DUPLICATE_SLOT`, `LINK_NOT_CONFORMING`
+and `LIFELINE_TYPE_MISMATCH` are *semantic* and never block an edit; all other validation codes are *structural*, and an edit that would
 introduce a new structural finding is rejected. The classification does not change
 severities or the CLI exit codes.
 

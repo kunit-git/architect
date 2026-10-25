@@ -4,10 +4,18 @@ import java.util.*;
 
 /**
  * A participant of an interaction, optionally typed by the classifier it is an instance of ({@code
- * typeId}, null when untyped). {@code name} is empty when unnamed (an anonymous {@code :Type}).
+ * typeId}, null when untyped) and optionally representing an object ({@code instanceId}, ADR 0008
+ * §13), whose name and classifier it then shows unless it has its own. {@code name} is empty when
+ * unnamed (an anonymous {@code :Type}).
  */
 public record Lifeline(
-    UUID id, UUID ownerId, String name, UUID typeId, String documentation, Extensions extensions)
+    UUID id,
+    UUID ownerId,
+    String name,
+    UUID typeId,
+    UUID instanceId,
+    String documentation,
+    Extensions extensions)
     implements Element {
   public Lifeline {
     Element.requireValues(id, ownerId, name, documentation, extensions);
@@ -25,6 +33,9 @@ public record Lifeline(
 
   @Override
   public List<Reference> references() {
-    return typeId == null ? List.of() : List.of(new Reference("typeId", typeId));
+    var out = new ArrayList<Reference>();
+    if (typeId != null) out.add(new Reference("typeId", typeId));
+    if (instanceId != null) out.add(new Reference("instanceId", instanceId));
+    return List.copyOf(out);
   }
 }

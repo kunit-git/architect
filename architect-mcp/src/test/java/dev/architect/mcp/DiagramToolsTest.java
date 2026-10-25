@@ -356,4 +356,131 @@ class DiagramToolsTest {
       assertTrue(info.toString().contains("nodeKinds"));
     }
   }
+
+  @Test
+  void agentsNestViewsInTheViewsOfContainingElements() throws Exception {
+    var dir = orders(temp.resolve("n"));
+    try (var session = ModelSession.open(dir)) {
+      var tools =
+          new ModelTools(ModelSource.live(session, "s"), AccessMode.READ_WRITE, new ActivityLog());
+      var agent = new AgentClient("a", "Agent", AccessMode.READ_WRITE);
+      var result =
+          tools.call(
+              agent,
+              "apply_change_set",
+              args(
+                  "operations",
+                  List.of(
+                      args(
+                          "op",
+                          "create",
+                          "alias",
+                          "p",
+                          "kind",
+                          "Package",
+                          "ownerId",
+                          ORDERING.toString(),
+                          "properties",
+                          args("name", "Billing")),
+                      args(
+                          "op",
+                          "create",
+                          "alias",
+                          "c",
+                          "kind",
+                          "Class",
+                          "ownerId",
+                          "$p",
+                          "properties",
+                          args("name", "Invoice")),
+                      args(
+                          "op",
+                          "add_node",
+                          "alias",
+                          "pv",
+                          "diagramId",
+                          OVERVIEW.toString(),
+                          "elementId",
+                          "$p",
+                          "x",
+                          700,
+                          "y",
+                          100,
+                          "width",
+                          300,
+                          "height",
+                          200),
+                      args(
+                          "op",
+                          "add_node",
+                          "alias",
+                          "cv",
+                          "diagramId",
+                          OVERVIEW.toString(),
+                          "elementId",
+                          "$c",
+                          "parentId",
+                          "$pv",
+                          "x",
+                          20,
+                          "y",
+                          40),
+                      args("op", "move_views", "ids", List.of("$pv"), "dx", 10, "dy", 0)),
+                  "expectedRevision",
+                  session.state().revision(),
+                  "idempotencyKey",
+                  "nest"));
+      assertEquals("applied", result.get("outcome"), result.toString());
+      var ids = (Map<?, ?>) result.get("ids");
+      var packageView = UUID.fromString((String) ids.get("pv"));
+      var classView = UUID.fromString((String) ids.get("cv"));
+      var nested = session.state().snapshot().nodes().get(classView);
+      assertEquals(packageView, nested.parentId());
+      assertEquals(Point.of(20, 40), new Point(nested.x(), nested.y()), "relative, not moved");
+      var diagram = tools.call(agent, "get_diagram", args("id", OVERVIEW.toString()));
+      assertTrue(diagram.toString().contains("parentId=" + packageView), diagram.toString());
+
+      // Order is not in the package: refused.
+      var before = session.state();
+      fails(
+          "REJECTED",
+          () ->
+              tools.call(
+                  agent,
+                  "apply_change_set",
+                  args(
+                      "operations",
+                      List.of(
+                          args(
+                              "op",
+                              "set_parent",
+                              "id",
+                              ORDER_NODE.toString(),
+                              "parentId",
+                              packageView.toString())),
+                      "expectedRevision",
+                      before.revision(),
+                      "idempotencyKey",
+                      "wrong")));
+      assertSame(before, session.state());
+      // Out of the package again, where it is drawn.
+      var parentNull = new LinkedHashMap<String, Object>();
+      parentNull.put("op", "set_parent");
+      parentNull.put("id", classView.toString());
+      parentNull.put("parentId", null);
+      tools.call(
+          agent,
+          "apply_change_set",
+          args(
+              "operations",
+              List.of(parentNull),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "out"));
+      var top = session.state().snapshot().nodes().get(classView);
+      assertNull(top.parentId());
+      assertEquals(Point.of(730, 140), new Point(top.x(), top.y()));
+    }
+  }
 }

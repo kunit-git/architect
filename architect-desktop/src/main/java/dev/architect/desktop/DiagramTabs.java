@@ -24,6 +24,7 @@ final class DiagramTabs extends JPanel {
   private boolean snap = true;
   private ModelState state;
   private final JLabel hint = new JLabel();
+  private final JLabel identity = new JLabel(ApplicationBrand.logo());
   private final JPanel welcome = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 0));
 
   /** Buttons shown while no model is open (for example New model and Open model). */
@@ -39,6 +40,7 @@ final class DiagramTabs extends JPanel {
   }
 
   private void showHint() {
+    identity.setVisible(state == null);
     welcome.setVisible(state == null);
     hint.setText(
         state == null
@@ -60,6 +62,9 @@ final class DiagramTabs extends JPanel {
     var empty = new JPanel(new GridBagLayout());
     var c = new GridBagConstraints();
     c.gridx = 0;
+    identity.getAccessibleContext().setAccessibleName("Architect");
+    c.insets = new Insets(4, 4, 20, 4);
+    empty.add(identity, c);
     c.insets = new Insets(4, 4, 4, 4);
     empty.add(hint, c);
     empty.add(welcome, c);

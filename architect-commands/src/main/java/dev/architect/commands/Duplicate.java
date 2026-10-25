@@ -9,15 +9,17 @@ import java.util.*;
  * Copies an element (or diagram) with everything it owns. Copy rules:
  *
  * <ul>
- *   <li>The copy set is the source, its owned descendants, the diagrams any of them owns and those
- *       diagrams' views. Every copied record and association end gets a new ID.
+ *   <li>The copy set is the source, its owned descendants (with the messages among the fragments of
+ *       a copied interaction or operand), the diagrams any of them owns and those diagrams' views.
+ *       Every copied record and association end gets a new ID.
  *   <li>References to elements inside the copy set are remapped to the copies; references to
- *       elements outside it are kept. A copied class therefore keeps its generalizations to the
- *       same general classes, and a copied package's internal associations connect the copies. A
- *       copied stereotype application keeps its stereotype unless that was copied too, and its
- *       tagged values follow copied tag definitions.
- *   <li>Relationships owned outside the copy set are not copied, even when they connect a copied
- *       element (for example a package-owned association to a copied class).
+ *       elements outside it are kept. Relationships are owned by their source (ADR 0009), so a
+ *       copied class keeps its outgoing generalizations, dependencies and associations to the same
+ *       targets, and a copied package's internal relationships connect the copies. A copied
+ *       stereotype application keeps its stereotype unless that was copied too, and its tagged
+ *       values follow copied tag definitions.
+ *   <li>Relationships into the copy set from outside it are not copied (for example an association
+ *       from another class to a copied class).
  *   <li>Copied views show the copied element when it was copied, otherwise the same element. A
  *       copied edge view whose endpoints no longer show its relationship's ends is left out.
  *   <li>The copy's root goes to {@code targetOwnerId} (null: the source's owner). If a sibling of
@@ -65,16 +67,14 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
     // Collect from the current state before adding anything, so copying into the source's own
     // subtree terminates and copies only the original content.
     var elements = new ArrayList<Element>();
-    var queue = new ArrayDeque<Element>(List.of(source));
     var visited = new HashSet<UUID>();
-    while (!queue.isEmpty()) {
-      var e = queue.poll();
-      if (!visited.add(e.id()))
-        throw reject(
-            OWNERSHIP_CYCLE, "Cannot duplicate a subtree containing an ownership cycle", e.id());
-      elements.add(e);
-      queue.addAll(ctx.children(e.id()));
-    }
+    collect(ctx, source, elements, visited);
+    // Messages are owned by their source lifeline (ADR 0009): a copied interaction or operand also
+    // copies the messages among its fragments.
+    for (int i = 0; i < elements.size(); i++)
+      for (var fragment : ctx.siblings(elements.get(i).id(), ElementKind.MESSAGE))
+        if (fragment instanceof Message && !visited.contains(fragment.id()))
+          collect(ctx, fragment, elements, visited);
     var diagrams = new ArrayList<Diagram>();
     for (var e : elements) diagrams.addAll(ctx.diagramsOwnedBy(e.id()));
 
@@ -89,7 +89,7 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
       copy =
           e == source
               ? ElementProperties.withOwner(copy, ownerId)
-              : ElementProperties.withOwner(copy, ids.get(e.ownerId()));
+              : ElementProperties.withOwner(copy, ids.getOrDefault(e.ownerId(), e.ownerId()));
       for (var ref : e.references())
         if (ids.containsKey(ref.targetId()))
           copy = ElementProperties.withReference(copy, ref.field(), ids.get(ref.targetId()));
@@ -121,13 +121,31 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
         copy = ElementProperties.with(copy, "name", CommandSupport.uniqueCopyName(name, taken));
       }
     }
-    if (copy instanceof Element.Ordered) {
-      var placement = ownerId.equals(source.ownerId()) ? Placement.after(sourceId) : Placement.END;
+    if (copy instanceof Element.Ordered ordered) {
+      var scope = ordered.orderScope();
+      var placement =
+          scope.equals(((Element.Ordered) source).orderScope())
+              ? Placement.after(sourceId)
+              : Placement.END;
       copy =
           ElementProperties.withOrder(
-              copy, CommandSupport.orderKey(ctx, ownerId, source.kind(), placement, copy.id()));
+              copy, CommandSupport.orderKey(ctx, scope, source.kind(), placement, copy.id()));
     }
     return copy;
+  }
+
+  /** Adds {@code root} and its owned descendants, rejecting an ownership cycle. */
+  private static void collect(
+      EditContext ctx, Element root, List<Element> elements, Set<UUID> visited) {
+    var queue = new ArrayDeque<Element>(List.of(root));
+    while (!queue.isEmpty()) {
+      var e = queue.poll();
+      if (!visited.add(e.id()))
+        throw reject(
+            OWNERSHIP_CYCLE, "Cannot duplicate a subtree containing an ownership cycle", e.id());
+      elements.add(e);
+      queue.addAll(ctx.children(e.id()));
+    }
   }
 
   private void duplicateDiagram(EditContext ctx, Diagram d) {
@@ -161,6 +179,7 @@ public record Duplicate(UUID sourceId, UUID targetOwnerId, UUID copyId) implemen
                           viewIds.get(n.id()),
                           copyId,
                           ids.getOrDefault(n.elementId(), n.elementId()),
+                          n.parentId() == null ? null : viewIds.get(n.parentId()),
                           n.x(),
                           n.y(),
                           n.width(),

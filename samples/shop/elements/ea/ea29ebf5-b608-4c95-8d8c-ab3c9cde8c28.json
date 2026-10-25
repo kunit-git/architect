@@ -1,9 +1,8 @@
 {
   "id": "ea29ebf5-b608-4c95-8d8c-ab3c9cde8c28",
-  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "ownerId": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
   "kind": "Connector",
   "name": "",
-  "sourceId": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
   "targetId": "e12c50f2-8178-4eb5-bc5c-2fa1517b72d8",
   "documentation": "",
   "extensions": {}

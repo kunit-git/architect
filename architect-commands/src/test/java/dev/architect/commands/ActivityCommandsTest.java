@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.architect.model.*;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
@@ -54,7 +55,7 @@ class ActivityCommandsTest {
             refund,
             Map.of("name", "Check receipt", "partitionId", sublane));
     assertEquals(
-        new OpaqueAction(action, refund, "Check receipt", sublane, "", Extensions.NONE),
+        new OpaqueAction(action, refund, "Check receipt", sublane, null, "", Extensions.NONE),
         snapshot().elements().get(action));
     // Control nodes need no name and label themselves by kind.
     var decision = create(ElementKind.DECISION_NODE, refund, Map.of());
@@ -69,39 +70,31 @@ class ActivityCommandsTest {
             "receipts",
             ORDER,
             null,
+            null,
             "",
             Extensions.NONE),
         snapshot().elements().get(store));
     var flow =
-        create(
-            ElementKind.CONTROL_FLOW,
-            refund,
-            Map.of("sourceId", action, "targetId", decision, "guard", "valid"));
+        create(ElementKind.CONTROL_FLOW, action, Map.of("targetId", decision, "guard", "valid"));
     assertEquals(
         new ActivityEdge(
-            flow,
-            ElementKind.CONTROL_FLOW,
-            refund,
-            "",
-            action,
-            decision,
-            "valid",
-            "",
-            Extensions.NONE),
+            flow, ElementKind.CONTROL_FLOW, action, "", decision, "valid", "", Extensions.NONE),
         snapshot().elements().get(flow));
 
-    // Nodes and flows belong to activities, not packages; actions need a name; behaviors and
-    // partitions have the right kinds; object nodes are typed by types.
+    // Nodes belong to activities or anywhere an activity may be, not to interfaces, and flows to
+    // their source node (ADR 0009); actions need a name; behaviors and partitions have the right
+    // kinds; object nodes are typed
+    // by types.
     assertEquals(
         "INVALID_OWNER_KIND",
-        rejection(creation(ElementKind.OPAQUE_ACTION, REQUIREMENTS, Map.of("name", "A"))));
+        rejection(creation(ElementKind.OPAQUE_ACTION, I_ORDERS, Map.of("name", "A"))));
+    // An activity is a flow end (ADR 0010), but not joined to the nodes inside it.
+    assertEquals(
+        "ACTIVITY_EDGE_OUT_OF_SCOPE",
+        rejection(creation(ElementKind.CONTROL_FLOW, refund, Map.of("targetId", decision))));
     assertEquals(
         "INVALID_OWNER_KIND",
-        rejection(
-            creation(
-                ElementKind.CONTROL_FLOW,
-                REQUIREMENTS,
-                Map.of("sourceId", action, "targetId", decision))));
+        rejection(creation(ElementKind.CONTROL_FLOW, I_ORDERS, Map.of("targetId", decision))));
     assertEquals(
         "MISSING_PROPERTY", rejection(creation(ElementKind.OPAQUE_ACTION, refund, Map.of())));
     assertEquals(
@@ -114,9 +107,10 @@ class ActivityCommandsTest {
     assertEquals("INVALID_REFERENCE_KIND", rejection(new SetProperty(store, "typeId", CUSTOMER)));
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(
-            creation(
-                ElementKind.OBJECT_FLOW, refund, Map.of("sourceId", action, "targetId", refund))));
+        rejection(creation(ElementKind.OBJECT_FLOW, action, Map.of("targetId", lane))));
+    assertEquals(
+        "ACTIVITY_EDGE_OUT_OF_SCOPE",
+        rejection(creation(ElementKind.OBJECT_FLOW, action, Map.of("targetId", refund))));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -129,19 +123,25 @@ class ActivityCommandsTest {
     // structural errors the engine refuses.
     assertEquals(
         "ACTIVITY_EDGE_OUT_OF_SCOPE",
-        rejection(
-            creation(
-                ElementKind.CONTROL_FLOW,
-                PLACE_ORDER_ACTIVITY,
-                Map.of("sourceId", CHECK_OUT, "targetId", elsewhere))));
+        rejection(creation(ElementKind.CONTROL_FLOW, CHECK_OUT, Map.of("targetId", elsewhere))));
     assertEquals(
         "PARTITION_OUT_OF_SCOPE", rejection(new SetProperty(CHECK_OUT, "partitionId", lane)));
     // Moving a connected node, or a partition that nodes are in, to another activity is refused.
     assertEquals("ACTIVITY_EDGE_OUT_OF_SCOPE", rejection(Move.to(CHECK_OUT, refund)));
-    assertEquals("PARTITION_OUT_OF_SCOPE", rejection(Move.to(SHOP_LANE, refund)));
+    var desk = create(ElementKind.ACTIVITY_PARTITION, PLACE_ORDER_ACTIVITY, Map.of("name", "Desk"));
+    var counter =
+        create(ElementKind.ACTIVITY_PARTITION, PLACE_ORDER_ACTIVITY, Map.of("name", "Counter"));
+    editor.execute(new SetProperty(CONFIRM_ORDER, "partitionId", desk));
+    assertEquals("PARTITION_OUT_OF_SCOPE", rejection(Move.to(desk, refund)));
     // Nesting a partition in another partition of the same activity keeps its nodes in scope.
-    editor.execute(Move.to(SHOP_LANE, CUSTOMER_LANE));
-    assertEquals(CUSTOMER_LANE, snapshot().elements().get(SHOP_LANE).ownerId());
+    editor.execute(Move.to(desk, counter));
+    assertEquals(counter, snapshot().elements().get(desk).ownerId());
+    // A node outside activities is in no partition; nor is a flow joining it to an activity's.
+    var top = create(ElementKind.OPAQUE_ACTION, REQUIREMENTS, Map.of("name", "Top"));
+    assertEquals("PARTITION_OUT_OF_SCOPE", rejection(new SetProperty(top, "partitionId", counter)));
+    assertEquals(
+        "ACTIVITY_EDGE_OUT_OF_SCOPE",
+        rejection(creation(ElementKind.CONTROL_FLOW, top, Map.of("targetId", CHECK_OUT))));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -150,15 +150,15 @@ class ActivityCommandsTest {
     editor.execute(new ChangeEnd(of("shop:flow:fork-pay"), ChangeEnd.End.TARGET, CONFIRM_ORDER));
     var flow = (ActivityEdge) snapshot().elements().get(of("shop:flow:fork-pay"));
     assertEquals(CONFIRM_ORDER, flow.targetId());
-    assertEquals(PLACE_ORDER_ACTIVITY, flow.ownerId(), "the activity still owns the flow");
+    assertEquals(FULFIL_FORK, flow.ownerId(), "the source still owns the flow");
     assertTrue(
         snapshot().edges().values().stream().noneMatch(e -> e.elementId().equals(flow.id())),
         "the edge to Pay no longer shows the flow");
     editor.execute(new ChangeEnd(flow.id(), ChangeEnd.End.SOURCE, START));
-    assertEquals(START, ((ActivityEdge) snapshot().elements().get(flow.id())).sourceId());
+    assertEquals(START, ((ActivityEdge) snapshot().elements().get(flow.id())).ownerId());
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(new ChangeEnd(flow.id(), ChangeEnd.End.TARGET, CUSTOMER_LANE)));
+        rejection(new ChangeEnd(flow.id(), ChangeEnd.End.TARGET, CUSTOMER)));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -178,13 +178,20 @@ class ActivityCommandsTest {
     assertEquals(List.of(), editor.state().structuralDiagnostics());
     editor.undo();
 
-    // A partition and a called activity are referenced, not owned: deleting them clears the
-    // references and keeps the nodes.
-    editor.execute(Delete.of(SHOP_LANE));
-    assertNull(((OpaqueAction) snapshot().elements().get(CONFIRM_ORDER)).partitionId());
+    // A partition, the element executing a node and a called activity are referenced, not owned:
+    // deleting them clears the references and keeps the nodes.
+    var desk = create(ElementKind.ACTIVITY_PARTITION, PLACE_ORDER_ACTIVITY, Map.of("name", "Desk"));
+    editor.execute(new SetProperty(CONFIRM_ORDER, "partitionId", desk));
+    editor.execute(Delete.of(desk));
+    assertNull(((CallOperationAction) snapshot().elements().get(CONFIRM_ORDER)).partitionId());
+    editor.execute(Delete.of(CUSTOMER));
+    assertNull(((OpaqueAction) snapshot().elements().get(CHECK_OUT)).responsibleId());
     editor.execute(Delete.of(PAY_ACTIVITY));
     assertNull(((CallBehaviorAction) snapshot().elements().get(PAY_CALL)).behaviorId());
     assertEquals(List.of(), editor.state().structuralDiagnostics());
+    editor.undo();
+    editor.undo();
+    editor.undo();
     editor.undo();
     editor.undo();
 
@@ -198,6 +205,9 @@ class ActivityCommandsTest {
 
   @Test
   void duplicatingAnActivityCopiesItsGraphAndRemapsPartitionsAndFlows() {
+    var desk = create(ElementKind.ACTIVITY_PARTITION, PLACE_ORDER_ACTIVITY, Map.of("name", "Desk"));
+    create(ElementKind.ACTIVITY_PARTITION, desk, Map.of("name", "Counter"));
+    editor.execute(new SetProperty(CONFIRM_ORDER, "partitionId", desk));
     var copyId = UUID.randomUUID();
     editor.execute(new Duplicate(PLACE_ORDER_ACTIVITY, REQUIREMENTS, copyId));
     var copied =
@@ -207,12 +217,15 @@ class ActivityCommandsTest {
             .filter(ActivityPartition.class::isInstance)
             .map(Element::id)
             .collect(java.util.stream.Collectors.toSet());
-    assertEquals(2, copiedLanes.size());
+    assertEquals(1, copiedLanes.size(), "the subpartition is copied with its partition");
     for (var e : copied) {
       var partition = Activities.partition(e);
       if (partition != null) assertTrue(copiedLanes.contains(partition), e.label());
+      // The copy is executed by the same elements: they are outside it.
+      if (e instanceof OpaqueAction a && a.name().equals("Check out"))
+        assertEquals(CUSTOMER, a.responsibleId());
       if (e instanceof ActivityEdge f) {
-        assertEquals(copyId, snapshot().elements().get(f.sourceId()).ownerId());
+        assertEquals(copyId, snapshot().elements().get(f.ownerId()).ownerId());
         assertEquals(copyId, snapshot().elements().get(f.targetId()).ownerId());
       }
     }
@@ -241,8 +254,8 @@ class ActivityCommandsTest {
                   new CreateElement(
                       null,
                       ElementKind.CONTROL_FLOW,
-                      PLACE_ORDER_ACTIVITY,
-                      Map.of("sourceId", CHECK_OUT, "targetId", DONE, "guard", "cancelled"),
+                      CHECK_OUT,
+                      Map.of("targetId", DONE, "guard", "cancelled"),
                       null))
               .created()
               .getFirst();
@@ -256,14 +269,61 @@ class ActivityCommandsTest {
         new ActivityEdge(
             created,
             ElementKind.CONTROL_FLOW,
-            PLACE_ORDER_ACTIVITY,
-            "",
             CHECK_OUT,
+            "",
             DONE,
             "cancelled",
             "",
             Extensions.NONE),
         reloaded.snapshot().elements().get(created));
+  }
+
+  @Test
+  void nodesMayBeExecutedByAnObjectClassComponentOrActor() {
+    // Top-level content: nodes owned by a package (flows by their source node), executed by what
+    // their lane shows.
+    var receive =
+        create(
+            ElementKind.OPAQUE_ACTION,
+            REQUIREMENTS,
+            Map.of("name", "Receive", "responsibleId", CUSTOMER));
+    var check =
+        create(
+            ElementKind.CALL_OPERATION_ACTION,
+            REQUIREMENTS,
+            Map.of("name", "Check", "operationId", RESERVE_OPERATION, "responsibleId", ORDER_42));
+    var flow = create(ElementKind.CONTROL_FLOW, receive, Map.of("targetId", check));
+    assertEquals(receive, snapshot().elements().get(flow).ownerId());
+    assertEquals(
+        new OpaqueAction(receive, REQUIREMENTS, "Receive", null, CUSTOMER, "", Extensions.NONE),
+        snapshot().elements().get(receive));
+    for (var performer : List.of(ORDER, SHOP, ORDER_42, CUSTOMER))
+      editor.execute(new SetProperty(receive, "responsibleId", performer));
+    assertEquals(
+        "INVALID_REFERENCE_KIND", rejection(new SetProperty(receive, "responsibleId", I_ORDERS)));
+    assertEquals(
+        "INVALID_REFERENCE_KIND", rejection(new SetProperty(receive, "responsibleId", DOMAIN)));
+    editor.execute(new SetProperty(receive, "responsibleId", null));
+    assertNull(((OpaqueAction) snapshot().elements().get(receive)).responsibleId());
+    assertEquals(List.of(), editor.state().structuralDiagnostics());
+  }
+
+  @Test
+  void aResponsibleElementIsWrittenOnlyWhenSet() throws Exception {
+    var dir = temp.resolve("lanes");
+    try (var store = ModelStore.create(dir, MODEL, "Shop")) {
+      store.save(ShopModel.snapshot());
+    }
+    try (var session = ModelSession.open(dir, Ids.seeded(5), 100)) {
+      var before = DirectoryContents.read(dir);
+      session.execute("Free", List.of(new SetProperty(CHECK_OUT, "responsibleId", null)));
+      session.save();
+      var changed = DirectoryContents.changedPaths(before, DirectoryContents.read(dir));
+      assertEquals(1, changed.size(), changed.toString());
+      var text =
+          new String(DirectoryContents.read(dir).get(changed.first()), StandardCharsets.UTF_8);
+      assertFalse(text.contains("responsibleId"), text);
+    }
   }
 
   private static UUID of(String name) {

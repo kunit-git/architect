@@ -3,7 +3,8 @@
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
   "kind": "MergeNode",
   "name": "",
-  "partitionId": "db944655-62fa-4138-a6ea-498a33d88486",
+  "partitionId": null,
+  "responsibleId": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
   "documentation": "",
   "extensions": {}
 }

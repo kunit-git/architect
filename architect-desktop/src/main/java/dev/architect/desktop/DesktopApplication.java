@@ -25,6 +25,7 @@ public final class DesktopApplication {
   static JFrame open(Path model) {
     var settings = UserSettings.load(UserSettings.defaultDirectory());
     var frame = new JFrame("Architect");
+    ApplicationBrand.applyTo(frame);
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     var workspace = new Workspace(WATCH_SETTLE_MILLIS);
     var panel = new ArchitectPanel(workspace, settings, new SwingDialogs(frame));
@@ -55,6 +56,17 @@ public final class DesktopApplication {
             if (panel.prepareExit()) exit.run();
           }
         });
+    // macOS's application-menu Quit (Cmd+Q) otherwise exits without closing the window.
+    if (Desktop.isDesktopSupported()
+        && Desktop.getDesktop().isSupported(Desktop.Action.APP_QUIT_HANDLER))
+      Desktop.getDesktop()
+          .setQuitHandler(
+              (event, response) -> {
+                if (panel.prepareExit()) {
+                  exit.run();
+                  response.performQuit();
+                } else response.cancelQuit();
+              });
     var bounds = settings.windowBounds().filter(DesktopApplication::onScreen);
     if (bounds.isPresent()) frame.setBounds(bounds.get());
     else {

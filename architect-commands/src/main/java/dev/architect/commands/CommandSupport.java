@@ -197,6 +197,23 @@ final class CommandSupport {
       views.addAll(ctx.views(id));
     }
     for (var diagram : diagrams) views.addAll(ctx.diagramViews(diagram));
+    // A port is drawn on its component (ADR 0006): removing a component view removes the ports
+    // attached to it, and every port view of that component once none of its views remain there.
+    for (var view : List.copyOf(views)) {
+      var node = ctx.node(view).orElse(null);
+      if (node == null || !(ctx.element(node.elementId()).orElse(null) instanceof UmlComponent))
+        continue;
+      ViewSupport.attachedPorts(ctx, node).forEach(p -> views.add(p.id()));
+      var hosts = ViewSupport.sameDiagramNodes(ctx, node.diagramId(), node.elementId());
+      if (!hosts.stream().allMatch(h -> views.contains(h.id()))) continue;
+      for (var child : ctx.children(node.elementId()))
+        if (child instanceof UmlPort)
+          ViewSupport.sameDiagramNodes(ctx, node.diagramId(), child.id())
+              .forEach(p -> views.add(p.id()));
+    }
+    // Views nested in a removed view are drawn inside it and are removed with it.
+    for (var view : List.copyOf(views))
+      ctx.node(view).ifPresent(node -> views.addAll(ViewSupport.descendants(ctx, node)));
     for (var view : List.copyOf(views)) views.addAll(ctx.edgesAt(view));
     return new DeletionImpact(new TreeSet<>(ids), elements, List.copyOf(cleared), diagrams, views);
   }

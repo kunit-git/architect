@@ -6,6 +6,7 @@ import dev.architect.model.*;
 import dev.architect.storage.StrictJson;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Writes a model as OMG XMI 2.5.1 (ADR 0008 §6). The output is derived, like an SVG export: it
@@ -17,8 +18,21 @@ import java.util.*;
  * <p>Where UML needs elements the native format derives, they are generated with IDs derived from
  * their element's XMI ID: a {@code -comment} for documentation, multiplicity bounds, a {@code
  * -return} parameter, {@code -part} properties for parts joined by connectors, {@code -represents}
- * properties of typed lifelines, {@code -send} and {@code -receive} occurrences of messages, and
- * the extensions of stereotypes.
+ * properties of typed lifelines (with an {@code InstanceValue} default naming the object a lifeline
+ * represents), {@code -send} and {@code -receive} occurrences of messages, the {@code -value} of a
+ * slot, the {@code -source} and {@code -target} slots of links (ADR 0008 §13), and the extensions
+ * of stereotypes, an {@code -activity} holding activity nodes and flows outside activities and
+ * {@code -lane-} partitions representing the elements responsible for activity nodes (ADR 0008
+ * §14). A link is an instance specification classified by its association whose two slots, defined
+ * by the association's member ends, hold the linked objects, source first; a link of no association
+ * has no UML form and is reported instead.
+ *
+ * <p>Relationships are owned by their source in the native format (ADR 0009); each is written where
+ * UML owns it ({@link #umlOwner}): dependencies, associations, communication paths, links and the
+ * usages of classes in the nearest package (or component), connectors in the component whose
+ * structure they join, flows in their nodes' activity, transitions in the innermost region holding
+ * both vertices, deployments in their target, and messages in their enclosing interaction or
+ * operand.
  */
 public final class XmiExport {
   /** The XMI document and the report of model content it does not carry. */
@@ -39,7 +53,9 @@ public final class XmiExport {
   private final Map<UUID, List<String>> memberEndIds = new HashMap<>();
   private final List<Loss> report = new ArrayList<>();
   private final List<StereotypeApplication> applications = new ArrayList<>();
-  private final Map<UUID, List<Usage>> hoisted = new HashMap<>();
+  private final Map<UUID, List<Element>> relocated = new HashMap<>();
+  private final Set<UUID> moved = new HashSet<>();
+  private ComponentRules.Lookup lookup;
   private final Set<UUID> parts = new HashSet<>();
   private final Map<UUID, String> prefixes = new LinkedHashMap<>();
   private final Map<UUID, String> uris = new HashMap<>();
@@ -55,6 +71,7 @@ public final class XmiExport {
   private Result run() {
     var root = model.element(model.modelId()).orElseThrow();
     assignIds(root);
+    relocate();
     for (var e : model.elements().values())
       if (!ids.containsKey(e.id()))
         report.add(
@@ -151,26 +168,69 @@ public final class XmiExport {
               p.id(),
               ExternalIds.of(p).map(ExternalIds.Identity::uri).orElse(Xmi.PROFILE_NS_PREFIX + id));
         }
-        case Usage u when model.element(u.ownerId()).map(Element::kind).orElse(null) == CLASS -> {
-          var container = model.element(u.ownerId()).orElseThrow();
-          while (container.kind() != MODEL
-              && container.kind() != PACKAGE
-              && container.kind() != COMPONENT)
-            container = model.element(container.ownerId()).orElseThrow();
-          hoisted.computeIfAbsent(container.id(), k -> new ArrayList<>()).add(u);
-        }
-        case Connector c -> {
-          for (var end : List.of(c.sourceId(), c.targetId())) {
-            var target = model.element(end).orElse(null);
-            if (target instanceof UmlComponent) parts.add(end);
-            else if (target instanceof UmlPort port && !port.ownerId().equals(c.ownerId()))
-              parts.add(port.ownerId());
-          }
-        }
         default -> {}
       }
       queue.addAll(children(e.id()));
     }
+  }
+
+  /**
+   * Records every exported element UML owns elsewhere than its native owner, and the parts that
+   * connectors join.
+   */
+  private void relocate() {
+    for (var e : model.elements().values()) {
+      if (!ids.containsKey(e.id())) continue;
+      var at = umlOwner(e);
+      if (at != null && !at.equals(e.ownerId()) && ids.containsKey(at)) {
+        moved.add(e.id());
+        relocated.computeIfAbsent(at, k -> new ArrayList<>()).add(e);
+      }
+      if (e instanceof Connector c && at != null)
+        for (var end : List.of(c.ownerId(), c.targetId())) {
+          var target = model.element(end).orElse(null);
+          if (target instanceof UmlComponent) parts.add(end);
+          else if (target instanceof UmlPort port && !port.ownerId().equals(at))
+            parts.add(port.ownerId());
+        }
+    }
+  }
+
+  /**
+   * Where UML owns {@code e}, when that differs from its native owner (its source, for a
+   * relationship); null to keep the native owner.
+   */
+  private UUID umlOwner(Element e) {
+    return switch (e) {
+      case Usage u when model.element(u.ownerId()).map(Element::kind).orElse(null) == CLASS ->
+          container(u.ownerId());
+      case Dependency d -> container(d.ownerId());
+      case Association a -> container(a.ownerId());
+      case CommunicationPath c -> container(c.ownerId());
+      case Link l -> container(l.ownerId());
+      case Connector c ->
+          ComponentRules.connectorOwner(lookup(), c.ownerId(), c.targetId())
+              .orElseGet(() -> container(c.ownerId()));
+      case ActivityEdge f -> model.element(f.ownerId()).map(Element::ownerId).orElse(null);
+      case Transition t ->
+          StateMachines.transitionOwner(lookup(), t.ownerId(), t.targetId())
+              .orElseGet(() -> model.element(t.ownerId()).map(Element::ownerId).orElse(null));
+      case Deployment d -> d.locationId();
+      case Message m -> m.enclosingId();
+      default -> null;
+    };
+  }
+
+  /** The nearest model, package or component owning {@code id} (or {@code id} itself). */
+  private UUID container(UUID id) {
+    var seen = new HashSet<UUID>();
+    var current = model.element(id).orElse(null);
+    while (current != null
+        && current.kind() != MODEL
+        && current.kind() != PACKAGE
+        && current.kind() != COMPONENT
+        && seen.add(current.id())) current = model.element(current.ownerId()).orElse(null);
+    return current == null ? null : current.id();
   }
 
   private String reserve(String preferred) {
@@ -189,7 +249,21 @@ public final class XmiExport {
    * again identically.
    */
   private List<Element> children(UUID ownerId) {
-    var list = new ArrayList<>(model.children(ownerId));
+    return sorted(new ArrayList<>(model.children(ownerId)));
+  }
+
+  /**
+   * What UML owns under {@code ownerId}, in the order of {@link #children}: its native children
+   * except those written elsewhere, and the elements {@link #umlOwner} places under it.
+   */
+  private List<Element> members(UUID ownerId) {
+    var list = new ArrayList<Element>();
+    for (var child : model.children(ownerId)) if (!moved.contains(child.id())) list.add(child);
+    list.addAll(relocated.getOrDefault(ownerId, List.of()));
+    return sorted(list);
+  }
+
+  private List<Element> sorted(List<Element> list) {
     list.sort(
         Comparator.<Element>comparingInt(e -> e instanceof Element.Ordered ? 0 : 1)
             .thenComparingInt(e -> UmlRules.orderGroup(e.kind()).iterator().next().ordinal())
@@ -240,22 +314,99 @@ public final class XmiExport {
     return n;
   }
 
-  /** Owned elements in tree order, except those written elsewhere. */
+  /**
+   * Owned elements in tree order, except those written elsewhere. Activity nodes and flows outside
+   * an activity are written in an activity generated for their owner, as UML needs one (ADR 0008
+   * §14); every activity gets a partition representing each element responsible for its nodes.
+   */
   private void contents(XmlNode n, Element owner) {
-    for (var child : children(owner.id())) {
+    var outside = new ArrayList<Element>();
+    for (var child : members(owner.id())) {
+      if (!(owner instanceof UmlActivity) && isActivityContent(child)) {
+        outside.add(child);
+        continue;
+      }
       if (child instanceof StereotypeApplication a) {
         applications.add(a);
         continue;
       }
       if (child instanceof Message) continue;
-      if (child instanceof Usage && owner.kind() == CLASS) continue;
+      if (child instanceof Link l && linkAssociation(l) == null) {
+        report.add(
+            new Loss(
+                "LINK_NOT_EXPORTED",
+                id(l.id()),
+                LINK.jsonName(),
+                "Link '"
+                    + l.label()
+                    + "' is not an instance of an association, which UML requires to write it"));
+        continue;
+      }
       if (owner instanceof UmlInteraction || owner instanceof InteractionOperand) {
         if (child instanceof Lifeline || child instanceof CombinedFragment) continue;
       }
       element(n, child, role(owner.kind(), child.kind()));
     }
-    for (var usage : hoisted.getOrDefault(owner.id(), List.of()))
-      element(n, usage, "packagedElement");
+    if (owner instanceof UmlActivity) lanes(n, owner.id(), members(owner.id()));
+    if (outside.isEmpty()) return;
+    var activity =
+        n.add(role(owner.kind(), ACTIVITY))
+            .attr("xmi:type", "uml:Activity")
+            .attr("xmi:id", helper(id(owner.id()), "-activity"))
+            .attr("name", owner.label());
+    for (var child : outside) element(activity, child, role(ACTIVITY, child.kind()));
+    lanes(activity, owner.id(), outside);
+    report.add(
+        new Loss(
+            "ACTIVITY_GENERATED",
+            id(owner.id()),
+            owner.kind().jsonName(),
+            outside.size()
+                + " activity node(s) and flow(s) of '"
+                + owner.label()
+                + "' are outside an activity, which UML requires; they were written in a generated"
+                + " activity '"
+                + owner.label()
+                + "'"));
+  }
+
+  private static boolean isActivityContent(Element e) {
+    return UmlRules.ACTIVITY_NODES.contains(e.kind()) || e instanceof ActivityEdge;
+  }
+
+  /**
+   * The swimlanes of an activity (real or generated for {@code ownerId}): one partition per element
+   * responsible for any of {@code content}, representing it, in order of first use.
+   */
+  private void lanes(XmlNode activity, UUID ownerId, List<Element> content) {
+    var responsible = new LinkedHashSet<UUID>();
+    for (var e : content) {
+      var r = Activities.responsible(e);
+      if (r != null && ids.containsKey(r)) responsible.add(r);
+    }
+    for (var r : responsible)
+      activity
+          .add("group")
+          .attr("xmi:type", "uml:ActivityPartition")
+          .attr("xmi:id", laneId(ownerId, r))
+          .attr("name", model.element(r).map(Element::label).orElse(null))
+          .attr("represents", id(r));
+  }
+
+  private String laneId(UUID ownerId, UUID responsible) {
+    return helper(id(ownerId), "-lane-" + id(responsible));
+  }
+
+  /**
+   * The partitions a node is in: its (legacy) partition and the lane of its responsible element.
+   */
+  private String inPartition(Element e) {
+    var out = new ArrayList<String>();
+    var partition = ref(e, "partitionId", Activities.partition(e));
+    if (partition != null) out.add(partition);
+    var responsible = Activities.responsible(e);
+    if (ref(e, "responsibleId", responsible) != null) out.add(laneId(e.ownerId(), responsible));
+    return out.isEmpty() ? null : String.join(" ", out);
   }
 
   private static String role(ElementKind owner, ElementKind kind) {
@@ -275,6 +426,7 @@ public final class XmiExport {
       case MANIFESTATION -> "manifestation";
       case ACTIVITY_PARTITION -> owner == ACTIVITY ? "group" : "subpartition";
       case CONTROL_FLOW, OBJECT_FLOW -> "edge";
+      case SLOT -> "slot";
       case REGION -> "region";
       case TRANSITION -> "transition";
       case LIFELINE -> "lifeline";
@@ -305,6 +457,7 @@ public final class XmiExport {
       }
       case UmlInterface i -> visibility(n, i.visibility());
       case UmlPrimitiveType t -> visibility(n, t.visibility());
+      case UmlDataType t -> visibility(n, t.visibility());
       case UmlComponent c -> {
         visibility(n, c.visibility());
         flag(n, "isAbstract", c.isAbstract());
@@ -334,8 +487,7 @@ public final class XmiExport {
         n.attr("client", id(r.ownerId())).attr("supplier", contract).attr("contract", contract);
       }
       case Dependency d ->
-          n.attr("client", ref(d, "clientId", d.clientId()))
-              .attr("supplier", ref(d, "supplierId", d.supplierId()));
+          n.attr("client", id(d.ownerId())).attr("supplier", ref(d, "supplierId", d.supplierId()));
       case Association a -> {}
       case Usage u ->
           n.attr("client", id(u.ownerId())).attr("supplier", ref(u, "supplierId", u.supplierId()));
@@ -382,12 +534,10 @@ public final class XmiExport {
         visibility(n, a.visibility());
         if (!a.fileName().isEmpty()) n.attr("fileName", a.fileName());
       }
-      case Deployment d -> {
-        var artifact = ref(d, "deployedArtifactId", d.deployedArtifactId());
-        n.attr("client", id(d.ownerId()))
-            .attr("supplier", artifact)
-            .attr("deployedArtifact", artifact);
-      }
+      case Deployment d ->
+          n.attr("client", ref(d, "locationId", d.locationId()))
+              .attr("supplier", id(d.ownerId()))
+              .attr("deployedArtifact", id(d.ownerId()));
       case Manifestation m -> {
         var utilized = ref(m, "utilizedElementId", m.utilizedElementId());
         n.attr("client", id(m.ownerId()))
@@ -397,33 +547,56 @@ public final class XmiExport {
       case CommunicationPath c -> {}
       case UmlActivity a -> visibility(n, a.visibility());
       case ActivityPartition p -> {}
-      case OpaqueAction a -> n.attr("inPartition", ref(a, "partitionId", a.partitionId()));
+      case OpaqueAction a -> n.attr("inPartition", inPartition(a));
       case CallBehaviorAction a ->
           n.attr("behavior", ref(a, "behaviorId", a.behaviorId()))
-              .attr("inPartition", ref(a, "partitionId", a.partitionId()));
-      case ControlNode c -> n.attr("inPartition", ref(c, "partitionId", c.partitionId()));
+              .attr("inPartition", inPartition(a));
+      case CallOperationAction a ->
+          n.attr("operation", ref(a, "operationId", a.operationId()))
+              .attr("inPartition", inPartition(a));
+      case ControlNode c -> n.attr("inPartition", inPartition(c));
       case ObjectNode o ->
-          n.attr("type", ref(o, "typeId", o.typeId()))
-              .attr("inPartition", ref(o, "partitionId", o.partitionId()));
-      case ActivityEdge f ->
-          n.attr("source", ref(f, "sourceId", f.sourceId()))
-              .attr("target", ref(f, "targetId", f.targetId()));
+          n.attr("type", ref(o, "typeId", o.typeId())).attr("inPartition", inPartition(o));
+      case ActivityEdge f -> {
+        n.attr("source", id(f.ownerId())).attr("target", ref(f, "targetId", f.targetId()));
+        var activityEnds =
+            Stream.of(f.ownerId(), f.targetId())
+                .flatMap(end -> model.element(end).stream())
+                .filter(end -> end instanceof UmlActivity)
+                .map(end -> "'" + end.label() + "'")
+                .toList();
+        if (!activityEnds.isEmpty())
+          report.add(
+              new Loss(
+                  "FLOW_END_NOT_A_NODE",
+                  id(f.id()),
+                  f.kind().jsonName(),
+                  f.label()
+                      + " starts or ends at activity "
+                      + String.join(" and ", activityEnds)
+                      + "; UML flows join activity nodes, so other tools may expect a call"
+                      + " behavior action there (written as is)"));
+      }
       case UmlStateMachine s -> visibility(n, s.visibility());
       case Region r -> {}
       case UmlState s -> {}
       case FinalState f -> {}
       case Pseudostate p -> n.attr("kind", p.pseudostateKind().jsonName());
       case Transition t -> {
-        n.attr("source", ref(t, "sourceId", t.sourceId()))
-            .attr("target", ref(t, "targetId", t.targetId()));
+        n.attr("source", id(t.ownerId())).attr("target", ref(t, "targetId", t.targetId()));
         if (!t.guard().isEmpty()) n.attr("guard", helper(id(t.id()), "-guard"));
       }
       case UmlInteraction i -> visibility(n, i.visibility());
       case Lifeline l -> {
-        if (l.typeId() != null && ids.containsKey(l.typeId()))
-          n.attr("represents", helper(id(l.id()), "-represents"));
-        else ref(l, "typeId", l.typeId());
+        if (represents(l)) n.attr("represents", helper(id(l.id()), "-represents"));
+        if (l.typeId() == null || !ids.containsKey(l.typeId())) ref(l, "typeId", l.typeId());
+        if (l.instanceId() == null || !ids.containsKey(l.instanceId()))
+          ref(l, "instanceId", l.instanceId());
       }
+      case InstanceSpecification i ->
+          n.attr("classifier", ref(i, "classifierId", i.classifierId()));
+      case Slot s -> n.attr("definingFeature", ref(s, "definingFeatureId", s.definingFeatureId()));
+      case Link l -> n.attr("classifier", id(l.associationId()));
       case Message m -> {
         n.attr("messageSort", m.messageSort().jsonName());
         n.attr("sendEvent", helper(id(m.id()), "-send"))
@@ -494,17 +667,18 @@ public final class XmiExport {
       case CommunicationPath c -> {
         var endIds = endIds(c, null, null);
         n.attr("memberEnd", endIds.get(0) + " " + endIds.get(1));
-        var types = List.of(c.sourceId(), c.targetId());
+        var types = List.of(c.ownerId(), c.targetId());
         for (int i = 0; i < 2; i++)
           n.add("ownedEnd")
               .attr("xmi:type", "uml:Property")
               .attr("xmi:id", endIds.get(i))
-              .attr("type", ref(c, i == 0 ? "sourceId" : "targetId", types.get(i)))
+              .attr("type", i == 0 ? id(c.ownerId()) : ref(c, "targetId", types.get(i)))
               .attr("association", id(c.id()));
         contents(n, e);
       }
       case Connector c -> {
-        var ends = List.of(c.sourceId(), c.targetId());
+        var ends = List.of(c.ownerId(), c.targetId());
+        var component = umlOwner(c);
         for (int i = 0; i < 2; i++) {
           var end =
               n.add("end")
@@ -514,7 +688,7 @@ public final class XmiExport {
           if (target instanceof UmlComponent) end.attr("role", helper(id(target.id()), "-part"));
           else if (target instanceof UmlPort port) {
             end.attr("role", id(port.id()));
-            if (!port.ownerId().equals(c.ownerId()))
+            if (!port.ownerId().equals(component))
               end.attr("partWithPort", helper(id(port.ownerId()), "-part"));
           } else ref(c, i == 0 ? "sourceId" : "targetId", ends.get(i));
         }
@@ -540,6 +714,14 @@ public final class XmiExport {
         for (var child : children(p.id())) if (child instanceof UmlStereotype s) extensions(n, s);
       }
       case UmlStereotype s -> {
+        if (s.metaclasses().contains(LINK))
+          report.add(
+              new Loss(
+                  "METACLASS_GENERALIZED",
+                  id(s.id()),
+                  STEREOTYPE.jsonName(),
+                  "Links are instance specifications in UML: the extension of Link is written as"
+                      + " one of InstanceSpecification, which imports as extending objects"));
         for (var metaclass : metaclassNames(s))
           n.add("ownedAttribute")
               .attr("xmi:type", "uml:Property")
@@ -575,17 +757,38 @@ public final class XmiExport {
         for (var child : children(i.id()))
           if (child instanceof Lifeline l) element(n, l, "lifeline");
         for (var child : children(i.id()))
-          if (child instanceof Lifeline l && l.typeId() != null && ids.containsKey(l.typeId()))
-            n.add("ownedAttribute")
-                .attr("xmi:type", "uml:Property")
-                .attr("xmi:id", helper(id(l.id()), "-represents"))
-                .attr("name", l.name().isEmpty() ? null : l.name())
-                .attr("type", id(l.typeId()));
+          if (child instanceof Lifeline l && represents(l)) {
+            var property =
+                n.add("ownedAttribute")
+                    .attr("xmi:type", "uml:Property")
+                    .attr("xmi:id", helper(id(l.id()), "-represents"))
+                    .attr("name", l.name().isEmpty() ? null : l.name())
+                    .attr("type", l.typeId() == null ? null : id(l.typeId()));
+            if (l.instanceId() != null && ids.containsKey(l.instanceId()))
+              property
+                  .add("defaultValue")
+                  .attr("xmi:type", "uml:InstanceValue")
+                  .attr("xmi:id", helper(id(l.id()), "-instance"))
+                  .attr("instance", id(l.instanceId()));
+          }
         fragments(n, i.id());
         contents(n, e);
         messages(n, i.id());
       }
       case CombinedFragment f -> contents(n, e);
+      case Slot s -> {
+        if (!s.value().isEmpty()) expression(n, "value", helper(id(s.id()), "-value"), s.value());
+        contents(n, e);
+      }
+      case Link l -> {
+        var association = linkAssociation(l);
+        var ends =
+            endIds(association, association.ends().get(0).id(), association.ends().get(1).id());
+        int sourceEnd = Instances.sourceEnd(lookup(), l);
+        linkSlot(n, l, "-source", ends.get(sourceEnd), id(l.ownerId()));
+        linkSlot(n, l, "-target", ends.get(1 - sourceEnd), ref(l, "targetId", l.targetId()));
+        contents(n, e);
+      }
       case InteractionOperand o -> {
         if (!o.guard().isEmpty()) {
           var guard =
@@ -600,6 +803,58 @@ public final class XmiExport {
       default -> contents(n, e);
     }
     extensions(n, e);
+  }
+
+  /**
+   * A lifeline is written with a represented property when it is typed or represents an object that
+   * is exported; the property carries the type and, as its default value, the object.
+   */
+  private boolean represents(Lifeline l) {
+    return (l.typeId() != null && ids.containsKey(l.typeId()))
+        || (l.instanceId() != null && ids.containsKey(l.instanceId()));
+  }
+
+  /** The exported association a link is an instance of; null when it has none. */
+  private Association linkAssociation(Link l) {
+    if (l.associationId() == null || !ids.containsKey(l.associationId())) return null;
+    return model.element(l.associationId()).orElse(null) instanceof Association a ? a : null;
+  }
+
+  /** One end of a link: a slot defined by the association's member end, naming the object. */
+  private void linkSlot(XmlNode n, Link l, String suffix, String memberEnd, String object) {
+    var slot =
+        n.add("slot")
+            .attr("xmi:type", "uml:Slot")
+            .attr("xmi:id", helper(id(l.id()), suffix))
+            .attr("definingFeature", memberEnd);
+    slot.add("value")
+        .attr("xmi:type", "uml:InstanceValue")
+        .attr("xmi:id", helper(id(l.id()), suffix + "-value"))
+        .attr("instance", object);
+  }
+
+  private ComponentRules.Lookup lookup() {
+    if (lookup == null) {
+      var indexed = ComponentRules.lookup(model, ModelIndex.of(model));
+      lookup =
+          new ComponentRules.Lookup() {
+            @Override
+            public Optional<Element> element(UUID id) {
+              return model.element(id);
+            }
+
+            @Override
+            public List<Element> children(UUID ownerId) {
+              return model.children(ownerId);
+            }
+
+            @Override
+            public List<Element> referrers(UUID targetId, String field) {
+              return indexed.referrers(targetId, field);
+            }
+          };
+    }
+    return lookup;
   }
 
   private List<String> endIds(Element relationship, UUID end0, UUID end1) {
@@ -655,10 +910,10 @@ public final class XmiExport {
 
   /** The messages and combined fragments of an owner, in order, as UML fragments. */
   private void fragments(XmlNode n, UUID ownerId) {
-    for (var fragment : children(ownerId)) {
+    for (var fragment : members(ownerId)) {
       switch (fragment) {
         case Message m -> {
-          occurrence(n, m, "-send", m.sourceId(), "uml:MessageOccurrenceSpecification");
+          occurrence(n, m, "-send", m.ownerId(), "uml:MessageOccurrenceSpecification");
           occurrence(
               n,
               m,
@@ -678,13 +933,13 @@ public final class XmiExport {
     n.add("fragment")
         .attr("xmi:type", type)
         .attr("xmi:id", helper(id(m.id()), suffix))
-        .attr("covered", ref(m, suffix.equals("-send") ? "sourceId" : "targetId", lifeline))
+        .attr("covered", suffix.equals("-send") ? id(lifeline) : ref(m, "targetId", lifeline))
         .attr("message", id(m.id()));
   }
 
   /** Every message of an interaction, including those in operands, in tree order. */
   private void messages(XmlNode n, UUID ownerId) {
-    for (var child : children(ownerId)) {
+    for (var child : members(ownerId)) {
       if (child instanceof Message m) element(n, m, "message");
       if (child instanceof CombinedFragment || child instanceof InteractionOperand)
         messages(n, child.id());

@@ -14,9 +14,7 @@ class IndexAndDeltaTest {
 
   @Test
   void containmentNamesReferencesAndDiagramUsageAreIndexed() {
-    assertEquals(
-        Set.of(ORDER, LINE_ITEM, PRIORITY_ORDER, Ids.of("association:Order-LineItem")),
-        index.children(ORDERING));
+    assertEquals(Set.of(ORDER, LINE_ITEM, PRIORITY_ORDER), index.children(ORDERING));
     assertEquals(Set.of(OVERVIEW), index.diagrams(ORDERING));
     assertEquals(Set.of(ORDER), index.named("Order"));
     assertEquals(Set.of(), index.named("order"));
@@ -27,8 +25,7 @@ class IndexAndDeltaTest {
     assertEquals(
         Set.of(
             new ModelIndex.Usage(Ids.of("generalization:PriorityOrder->Order"), "generalId"),
-            new ModelIndex.Usage(Ids.of("association:Order-LineItem"), "ends[0].typeId"),
-            new ModelIndex.Usage(Ids.of("dependency:Order->Customer"), "clientId")),
+            new ModelIndex.Usage(Ids.of("association:Order-LineItem"), "ends[0].typeId")),
         index.incoming(ORDER));
     assertEquals(Set.of(ORDER_NODE, Ids.of("node:customer/Order")), index.views(ORDER));
     assertEquals(4 + 3, index.diagramViews(OVERVIEW).size());

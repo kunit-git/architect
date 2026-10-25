@@ -107,7 +107,7 @@ class ModelActionsTest {
           dialogs.then(named("LineItem"));
           assertTrue(actions.createRelationship(order, ElementKind.ASSOCIATION));
           var association = (Association) element(lastSelected());
-          assertEquals(ordering, association.ownerId(), "owned by the nearest package");
+          assertEquals(order, association.ownerId(), "owned by its source, end 0");
           assertEquals(lineItem, association.ends().get(1).typeId());
           dialogs.then("Overview");
           assertTrue(actions.createDiagram(ordering, DiagramKind.CLASS_DIAGRAM));
@@ -130,8 +130,13 @@ class ModelActionsTest {
           assertEquals("PurchaseOrder", Labels.name(state(), order));
           assertEquals(ordering, element(order).ownerId());
           assertEquals(string, ((UmlAttribute) element(number)).typeId());
+          // The association to LineItem is owned by Order too (its source), after its attributes.
           assertEquals(
-              List.of(total, number), state().children(order).stream().map(Element::id).toList());
+              List.of(total, number),
+              state().children(order).stream()
+                  .filter(UmlAttribute.class::isInstance)
+                  .map(Element::id)
+                  .toList());
           assertEquals(model, state().snapshot().modelId());
         });
     assertTrue(dialogs.errors.isEmpty(), dialogs.errors.toString());

@@ -122,7 +122,7 @@ class UseCaseDiagramTest {
               actions.connect(USE_CASE_DIAGRAM, DiagramTool.ASSOCIATION, U_CUSTOMER, U_PAY);
           var association =
               snapshot().elements().get(snapshot().edges().get(associationEdge).elementId());
-          assertEquals(REQUIREMENTS, association.ownerId());
+          assertEquals(CUSTOMER, association.ownerId());
 
           // An include from an actor is refused and explained; nothing changes.
           var before = workspace.state();

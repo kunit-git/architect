@@ -165,9 +165,9 @@ class ComponentToolsTest {
                           "kind",
                           "Connector",
                           "ownerId",
-                          SHOP.toString(),
+                          API_PORT.toString(),
                           "properties",
-                          args("sourceId", API_PORT.toString(), "targetId", "$p")),
+                          args("targetId", "$p")),
                       args(
                           "op",
                           "move_views",
@@ -203,13 +203,9 @@ class ComponentToolsTest {
                                   "kind",
                                   "Connector",
                                   "ownerId",
-                                  SHOP.toString(),
+                                  API_PORT.toString(),
                                   "properties",
-                                  args(
-                                      "sourceId",
-                                      API_PORT.toString(),
-                                      "targetId",
-                                      SHOP.toString()))),
+                                  args("targetId", SHOP.toString()))),
                           "idempotencyKey",
                           "k2",
                           "expectedRevision",
@@ -237,8 +233,8 @@ class ComponentToolsTest {
               new CreateElement(
                   UUID.fromString((String) ids.get("c")),
                   ElementKind.CONNECTOR,
-                  SHOP,
-                  Map.of("sourceId", API_PORT, "targetId", port),
+                  API_PORT,
+                  Map.of("targetId", port),
                   null),
               MoveViews.of(Set.of(Ids.of("shop:node:s/Inventory")), 0, 10)));
       desktop.save();

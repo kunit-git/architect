@@ -86,6 +86,40 @@ class SequenceDiagramTest {
   }
 
   @Test
+  void theSingleSequenceTreeEntryOpensTheDiagramAndSearchDoesNotDuplicateIt() throws Exception {
+    Edt.run(
+        () -> {
+          var id = UUID.randomUUID();
+          workspace.execute(
+              "New sequence",
+              List.of(
+                  new CreateDiagram(id, DOMAIN, DiagramKind.SEQUENCE_DIAGRAM, "Unified calls")));
+          var owner = snapshot().diagrams().get(id).ownerId();
+          var tree = panel.treePanel();
+          assertTrue(tree.select(id));
+          assertEquals(List.of(TreeRef.element(owner)), tree.selection());
+          assertTrue(tree.model().children(TreeRef.element(owner)).isEmpty());
+          assertTrue(tree.openSelected());
+          assertEquals(id, panel.activeCanvas().orElseThrow().diagramId());
+          tree.filterField().setText("Unified calls");
+          assertEquals(1, tree.resultList().getModel().getSize());
+          tree.clearFilter();
+          assertTrue(panel.actions().rename(owner, "Unified renamed"));
+          assertEquals(
+              "Unified renamed", panel.activeCanvas().orElseThrow().scene().diagram().name());
+          assertTrue(tree.select(id));
+          assertEquals(List.of(TreeRef.element(owner)), tree.selection());
+          workspace.undo();
+          assertEquals("Unified calls", snapshot().diagrams().get(id).name());
+          workspace.undo();
+          assertFalse(snapshot().elements().containsKey(owner));
+          workspace.redo();
+          assertTrue(tree.select(id));
+          assertTrue(tree.model().children(TreeRef.element(owner)).isEmpty());
+        });
+  }
+
+  @Test
   void messagesGoWhereTheyAreDrawn() throws Exception {
     Edt.run(
         () -> {
@@ -111,7 +145,7 @@ class SequenceDiagramTest {
           assertEquals(nodes, snapshot().nodes());
           var message = (Message) snapshot().elements().get(check);
           assertEquals(MessageSort.ASYNCH_CALL, message.messageSort());
-          assertEquals(CUSTOMER_LIFELINE, message.sourceId());
+          assertEquals(CUSTOMER_LIFELINE, message.ownerId());
           assertEquals(GATEWAY_LIFELINE, message.targetId());
           assertEquals(
               List.of(PLACE, CREATE, check, AUTHORIZE, AUTHORIZED, PAYMENT_ALT, STATUS),
@@ -126,9 +160,9 @@ class SequenceDiagramTest {
                   .path()
                   .getFirst()
                   .y());
-          // Inside the first operand of the alt fragment, under the frame: owned by the operand.
+          // Inside the first operand of the alt fragment, under the frame: among its fragments.
           var gift = draw(canvas, DiagramTool.SYNCH_MESSAGE, new Pt(280, 426), new Pt(450, 426));
-          assertEquals(PAID_OPERAND, snapshot().elements().get(gift).ownerId());
+          assertEquals(PAID_OPERAND, ((Message) snapshot().elements().get(gift)).enclosingId());
           assertEquals(List.of(CONFIRM, gift), fragments(PAID_OPERAND));
           // A message to itself; a message between lifelines of different interactions is
           // refused and explained.
@@ -149,14 +183,14 @@ class SequenceDiagramTest {
           var depth = undoDepth();
           var message =
               draw(canvas, DiagramTool.ASYNCH_MESSAGE, new Pt(280, 335), new Pt(450, 335));
-          assertEquals(PAID_OPERAND, snapshot().elements().get(message).ownerId());
+          assertEquals(PAID_OPERAND, ((Message) snapshot().elements().get(message)).enclosingId());
           assertEquals(List.of(CONFIRM, message), fragments(PAID_OPERAND));
           assertEquals(depth + 1, undoDepth());
           assertEquals(List.of(), workspace.state().diagnostics());
           workspace.undo();
           assertEquals(before.elements(), snapshot().elements());
           workspace.redo();
-          assertEquals(PAID_OPERAND, snapshot().elements().get(message).ownerId());
+          assertEquals(PAID_OPERAND, ((Message) snapshot().elements().get(message)).enclosingId());
         });
   }
 
@@ -203,7 +237,7 @@ class SequenceDiagramTest {
   }
 
   @Test
-  void onAPackagesSequenceDiagramLifelinesNeedAnInteraction() throws Exception {
+  void aNewSequenceDiagramOwnsItsInteractionAndAcceptsLifelinesImmediately() throws Exception {
     var diagram = UUID.randomUUID();
     Edt.run(
         () -> {
@@ -211,17 +245,12 @@ class SequenceDiagramTest {
               "Create diagram",
               List.of(new CreateDiagram(diagram, DOMAIN, DiagramKind.SEQUENCE_DIAGRAM, "Calls")));
           var canvas = panel.openDiagram(diagram).canvas();
-          var before = workspace.state();
-          canvas.setTool(DiagramTool.LIFELINE);
-          canvas.press(new Pt(100, 100), false);
-          canvas.release(new Pt(100, 100));
-          assertSame(before, workspace.state());
-          assertTrue(
-              dialogs.errors.getLast().contains("belongs to an interaction"),
-              dialogs.errors.toString());
-          // An interaction drawn here belongs to the package; lifelines drawn in its frame to it.
-          var refund = click(canvas, DiagramTool.INTERACTION, new Pt(20, 20), "Refund");
+          var refund = snapshot().diagrams().get(diagram).ownerId();
+          assertInstanceOf(UmlInteraction.class, snapshot().elements().get(refund));
           assertEquals(DOMAIN, snapshot().elements().get(refund).ownerId());
+          assertFalse(
+              DiagramTool.palette(DiagramKind.SEQUENCE_DIAGRAM).contains(DiagramTool.INTERACTION));
+          assertTrue(canvas.scene().frame().isPresent());
           var clerk = click(canvas, DiagramTool.LIFELINE, new Pt(60, 80), "clerk");
           assertEquals(refund, snapshot().elements().get(clerk).ownerId());
           var bank = click(canvas, DiagramTool.LIFELINE, new Pt(240, 80), "bank");
@@ -234,10 +263,92 @@ class SequenceDiagramTest {
                       canvas.scene().viewsOf(clerk).getFirst(),
                       canvas.scene().viewsOf(bank).getFirst());
           var message = snapshot().elements().get(snapshot().edges().get(call).elementId());
-          assertEquals(refund, message.ownerId());
+          assertEquals(refund, ((Message) message).enclosingId());
           assertEquals(
               "Synchronous call (clerk → bank)", Labels.summary(workspace.state(), message));
           assertEquals(List.of(), workspace.state().structuralDiagnostics());
+        });
+  }
+
+  @Test
+  void everyDiagramHasAResizableFrameThatDefinesBothExports() throws Exception {
+    Edt.run(
+        () -> {
+          for (var kind : DiagramKind.values()) {
+            var id = UUID.randomUUID();
+            workspace.execute(
+                "Create", List.of(new CreateDiagram(id, DOMAIN, kind, "Framed " + kind)));
+            var canvas = panel.openDiagram(id).canvas();
+            assertEquals(DiagramFrame.DEFAULT, canvas.scene().exportBounds());
+            canvas.setTool(DiagramTool.SELECT);
+            canvas.press(new Pt(10, 10), false);
+            canvas.release(new Pt(10, 10));
+            assertEquals(List.of(id), canvas.selection());
+            canvas.press(new Pt(960, 640), false);
+            canvas.drag(new Pt(1120, 720), false);
+            assertEquals(new Rect(0, 0, 1120, 720), canvas.shownScene().exportBounds());
+            canvas.release(new Pt(1120, 720));
+            assertEquals(new Rect(0, 0, 1120, 720), canvas.scene().exportBounds());
+            var image = DiagramPainter.image(canvas.scene(), 1, canvas.getFont());
+            assertEquals(1120, image.getWidth());
+            assertEquals(720, image.getHeight());
+            if (kind == DiagramKind.SEQUENCE_DIAGRAM) {
+              var file = temp.resolve("framed.png");
+              dialogs.then(file);
+              assertTrue(panel.diagramActions().exportPng(canvas.scene(), canvas.getFont()));
+              var exported = javax.imageio.ImageIO.read(file.toFile());
+              assertEquals(1120, exported.getWidth());
+              assertEquals(720, exported.getHeight());
+            }
+            assertTrue(SvgExport.write(canvas.scene()).contains("viewBox=\"0 0 1120 720\""));
+            workspace.undo();
+            assertEquals(DiagramFrame.DEFAULT, canvas.scene().exportBounds());
+            workspace.redo();
+            assertEquals(new Rect(0, 0, 1120, 720), canvas.scene().exportBounds());
+            canvas.removeSelection();
+            assertTrue(
+                snapshot().diagrams().containsKey(id), "the frame cannot be deleted as a view");
+          }
+        });
+  }
+
+  @Test
+  void shrinkingTheFrameKeepsAllContentAndExportsInside() throws Exception {
+    Edt.run(
+        () -> {
+          var canvas = panel.openDiagram(SEQUENCE_DIAGRAM).canvas();
+          assertTrue(panel.diagramActions().resize(SEQUENCE_DIAGRAM, new Rect(50, 50, 80, 80)));
+          var bounds = canvas.scene().exportBounds();
+          assertTrue(bounds.contains(canvas.scene().contentExtent()));
+          assertEquals(bounds, DiagramFrame.bounds(snapshot().diagrams().get(SEQUENCE_DIAGRAM)));
+          var image = DiagramPainter.image(canvas.scene(), 1, canvas.getFont());
+          assertEquals((int) Math.ceil(bounds.width()), image.getWidth());
+          assertEquals((int) Math.ceil(bounds.height()), image.getHeight());
+          assertTrue(panel.actions().save());
+          assertTrue(panel.actions().closeModel());
+          assertTrue(panel.actions().openPath(temp.resolve("shop")));
+          assertEquals(bounds, panel.openDiagram(SEQUENCE_DIAGRAM).canvas().scene().exportBounds());
+        });
+  }
+
+  @Test
+  void legacyEmptySequenceDiagramsAcquireAnInteractionOnFirstEdit() throws Exception {
+    Edt.run(
+        () -> {
+          var diagramId = UUID.randomUUID();
+          workspace.execute(
+              "Legacy diagram",
+              List.of(
+                  new CreateDiagram(diagramId, CHECKOUT, DiagramKind.SEQUENCE_DIAGRAM, "Legacy"),
+                  Move.to(diagramId, DOMAIN)));
+          var canvas = panel.openDiagram(diagramId).canvas();
+          var lifeline = click(canvas, DiagramTool.LIFELINE, new Pt(80, 80), "caller");
+          var interaction = snapshot().elements().get(lifeline).ownerId();
+          assertInstanceOf(UmlInteraction.class, snapshot().elements().get(interaction));
+          assertEquals(interaction, snapshot().diagrams().get(diagramId).ownerId());
+          workspace.undo();
+          assertEquals(DOMAIN, snapshot().diagrams().get(diagramId).ownerId());
+          assertFalse(snapshot().elements().containsKey(interaction));
         });
   }
 

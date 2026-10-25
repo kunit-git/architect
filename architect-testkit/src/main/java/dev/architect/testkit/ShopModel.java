@@ -14,10 +14,11 @@ import java.util.*;
  * profile whose «Entity» stereotype, with tagged values, is applied to Order; and a package diagram
  * of how the top-level packages import each other; and a deployment diagram of the shop's artifact
  * deployed to a JVM on an application server that talks to a database server; and an activity
- * diagram of the Place order use case's activity, in two partitions; and a state machine diagram of
- * an order's lifecycle, with a composite Shipping state; and a sequence diagram of the Checkout
- * interaction, which creates an order and confirms or deletes it in an alt fragment. It is written
- * byte for byte by a golden-file test, so the committed sample always matches the current format.
+ * diagram of the Place order use case's activity, in the swimlanes of the Customer actor and the
+ * Shop component; and a state machine diagram of an order's lifecycle, with a composite Shipping
+ * state; and a sequence diagram of the Checkout interaction, which creates an order and confirms or
+ * deletes it in an alt fragment. It is written byte for byte by a golden-file test, so the
+ * committed sample always matches the current format.
  */
 public final class ShopModel {
   public static final UUID MODEL = of("shop:model");
@@ -28,6 +29,9 @@ public final class ShopModel {
   public static final UUID TEXT = of("shop:type:Text");
   public static final UUID BOOLEAN = of("shop:type:Boolean");
   public static final UUID ORDER = of("shop:class:Order");
+  public static final UUID ADDRESS = of("shop:datatype:Address");
+  public static final UUID RESERVE_OPERATION = of("shop:operation:IInventory.reserve");
+  public static final UUID PLACE_OPERATION = of("shop:operation:IOrders.place");
   public static final UUID I_ORDERS = of("shop:interface:IOrders");
   public static final UUID I_PAYMENTS = of("shop:interface:IPayments");
   public static final UUID I_INVENTORY = of("shop:interface:IInventory");
@@ -74,8 +78,6 @@ public final class ShopModel {
   public static final UUID DEPLOYMENT_DIAGRAM = of("shop:diagram:deployment");
   public static final UUID PLACE_ORDER_ACTIVITY = of("shop:activity:PlaceOrder");
   public static final UUID PAY_ACTIVITY = of("shop:activity:Pay");
-  public static final UUID CUSTOMER_LANE = of("shop:partition:PlaceOrder.Customer");
-  public static final UUID SHOP_LANE = of("shop:partition:PlaceOrder.Shop");
   public static final UUID START = of("shop:initial:PlaceOrder");
   public static final UUID FILL_CART = of("shop:action:FillCart");
   public static final UUID CHECK_OUT = of("shop:action:CheckOut");
@@ -111,6 +113,13 @@ public final class ShopModel {
   public static final UUID PAID_OPERAND = of("shop:operand:Checkout.payment.ok");
   public static final UUID DECLINED_OPERAND = of("shop:operand:Checkout.payment.else");
   public static final UUID SEQUENCE_DIAGRAM = of("shop:diagram:checkout");
+  public static final UUID ORDER_LINE = of("shop:class:OrderLine");
+  public static final UUID ORDER_LINES = of("shop:association:Order-lines");
+  public static final UUID ORDER_42 = of("shop:object:order42");
+  public static final UUID LINE_1 = of("shop:object:line1");
+  public static final UUID ORDER_42_NUMBER = of("shop:slot:order42.number");
+  public static final UUID ORDER_42_LINE_1 = of("shop:link:order42-line1");
+  public static final UUID OBJECT_DIAGRAM = of("shop:diagram:orderexample");
 
   private ShopModel() {}
 
@@ -134,6 +143,33 @@ public final class ShopModel {
     b.put(new UmlClass(ORDER, DOMAIN, "Order", pub, false, "A placed order.", none));
     var first = OrderKey.between(null, null);
     var second = OrderKey.between(first, null);
+    b.put(new UmlDataType(ADDRESS, DOMAIN, "Address", pub, "A postal address.", none));
+    for (var line : List.of("street", "city"))
+      b.put(
+          new UmlAttribute(
+              of("shop:attribute:Address." + line),
+              ADDRESS,
+              line.equals("street") ? first : second,
+              line,
+              pub,
+              TEXT,
+              Multiplicity.ONE,
+              false,
+              null,
+              "",
+              none));
+    b.put(
+        new UmlOperation(
+            of("shop:operation:Address.format"),
+            ADDRESS,
+            first,
+            "format",
+            pub,
+            TEXT,
+            false,
+            false,
+            "",
+            none));
     b.put(
         new UmlAttribute(
             of("shop:attribute:Order.number"),
@@ -161,10 +197,62 @@ public final class ShopModel {
             "",
             none));
 
+    // Objects (ADR 0008 §13): an example order with one line, linked by the composition.
+    b.put(new UmlClass(ORDER_LINE, DOMAIN, "OrderLine", pub, false, "", none));
+    var quantity = of("shop:attribute:OrderLine.quantity");
+    b.put(
+        new UmlAttribute(
+            quantity,
+            ORDER_LINE,
+            first,
+            "quantity",
+            Visibility.PRIVATE,
+            DECIMAL,
+            Multiplicity.ONE,
+            false,
+            null,
+            "",
+            none));
+    b.put(
+        new Association(
+            ORDER_LINES,
+            ORDER,
+            "",
+            List.of(
+                new AssociationEnd(
+                    of("shop:end:Order-lines.order"),
+                    ORDER,
+                    "order",
+                    Multiplicity.ONE,
+                    Aggregation.COMPOSITE,
+                    false),
+                new AssociationEnd(
+                    of("shop:end:Order-lines.lines"),
+                    ORDER_LINE,
+                    "lines",
+                    new Multiplicity(1, Multiplicity.UNBOUNDED),
+                    Aggregation.NONE,
+                    true)),
+            "",
+            none));
+    b.put(new InstanceSpecification(ORDER_42, DOMAIN, "order42", ORDER, "An example order.", none));
+    b.put(new Slot(ORDER_42_NUMBER, ORDER_42, of("shop:attribute:Order.number"), "42", "", none));
+    b.put(
+        new Slot(
+            of("shop:slot:order42.total"),
+            ORDER_42,
+            of("shop:attribute:Order.total"),
+            "99.90",
+            "",
+            none));
+    b.put(new InstanceSpecification(LINE_1, DOMAIN, "line1", ORDER_LINE, "", none));
+    b.put(new Slot(of("shop:slot:line1.quantity"), LINE_1, quantity, "2", "", none));
+    b.put(new Link(ORDER_42_LINE_1, ORDER_42, "", ORDER_LINES, LINE_1, "", none));
+
     b.put(new UmlInterface(I_ORDERS, INTERFACES, "IOrders", pub, "Place and track orders.", none));
     b.put(new UmlInterface(I_PAYMENTS, INTERFACES, "IPayments", pub, "", none));
     b.put(new UmlInterface(I_INVENTORY, INTERFACES, "IInventory", pub, "Stock levels.", none));
-    var placeOrder = of("shop:operation:IOrders.place");
+    var placeOrder = PLACE_OPERATION;
     b.put(
         new UmlOperation(placeOrder, I_ORDERS, first, "place", pub, ORDER, false, false, "", none));
     var authorize = of("shop:operation:IPayments.authorize");
@@ -182,7 +270,7 @@ public final class ShopModel {
             Multiplicity.ONE,
             "",
             none));
-    var reserve = of("shop:operation:IInventory.reserve");
+    var reserve = RESERVE_OPERATION;
     b.put(
         new UmlOperation(
             reserve, I_INVENTORY, first, "reserve", pub, BOOLEAN, false, false, "", none));
@@ -224,11 +312,9 @@ public final class ShopModel {
     b.put(new InterfaceRealization(inventoryRealization, INVENTORY, I_INVENTORY, "", none));
     b.put(new Usage(paymentsUsage, ORDER_SERVICE, I_PAYMENTS, "Card payments.", none));
     b.put(new Usage(inventoryUsage, ORDER_SERVICE, I_INVENTORY, "", none));
-    b.put(new Connector(DELEGATION, SHOP, "", API_PORT, ORDERS_PORT, "", none));
-    b.put(
-        new Connector(
-            PAYMENT_ASSEMBLY, SHOP, "payments", ORDER_SERVICE, PAYMENT_GATEWAY, "", none));
-    b.put(new Connector(STOCK_ASSEMBLY, SHOP, "stock", ORDER_SERVICE, INVENTORY, "", none));
+    b.put(new Connector(DELEGATION, API_PORT, "", ORDERS_PORT, "", none));
+    b.put(new Connector(PAYMENT_ASSEMBLY, ORDER_SERVICE, "payments", PAYMENT_GATEWAY, "", none));
+    b.put(new Connector(STOCK_ASSEMBLY, ORDER_SERVICE, "stock", INVENTORY, "", none));
 
     b.put(
         new Diagram(
@@ -247,6 +333,14 @@ public final class ShopModel {
             "",
             none));
     b.put(new Diagram(DOMAIN_DIAGRAM, DOMAIN, DiagramKind.CLASS_DIAGRAM, "Domain", "", none));
+    b.put(
+        new Diagram(
+            OBJECT_DIAGRAM,
+            DOMAIN,
+            DiagramKind.OBJECT_DIAGRAM,
+            "Order example",
+            "An order with one line.",
+            none));
 
     // Use cases: the Shop component is their subject; actors live in the Requirements package.
     b.put(new UmlPackage(REQUIREMENTS, MODEL, "Requirements", pub, "Who uses the shop.", none));
@@ -352,8 +446,8 @@ public final class ShopModel {
     b.put(new UmlNode(DATABASE_SERVER, DEPLOYMENT, "Database server", pub, false, "", none));
     b.put(new UmlArtifact(SHOP_JAR, DEPLOYMENT, "shop.jar", pub, "shop-1.0.jar", "", none));
     b.put(new Manifestation(SHOP_JAR_MANIFESTS_SHOP, SHOP_JAR, SHOP, "", none));
-    b.put(new Deployment(SHOP_JAR_ON_JVM, JVM, SHOP_JAR, "", none));
-    b.put(new CommunicationPath(JDBC, DEPLOYMENT, "JDBC", APP_SERVER, DATABASE_SERVER, "", none));
+    b.put(new Deployment(SHOP_JAR_ON_JVM, SHOP_JAR, JVM, "", none));
+    b.put(new CommunicationPath(JDBC, APP_SERVER, "JDBC", DATABASE_SERVER, "", none));
     b.put(
         new Diagram(
             DEPLOYMENT_DIAGRAM,
@@ -369,25 +463,29 @@ public final class ShopModel {
         new UmlActivity(
             PLACE_ORDER_ACTIVITY, PLACE_ORDER, "Place order", pub, "Main success scenario.", none));
     b.put(new UmlActivity(PAY_ACTIVITY, PAY, "Pay", pub, "", none));
-    b.put(new ActivityPartition(CUSTOMER_LANE, PLACE_ORDER_ACTIVITY, "Customer", "", none));
-    b.put(new ActivityPartition(SHOP_LANE, PLACE_ORDER_ACTIVITY, "Shop", "", none));
+    // Swimlanes: the Customer actor and the Shop component execute the nodes drawn in their lanes.
     var activity = PLACE_ORDER_ACTIVITY;
-    b.put(new ControlNode(START, ElementKind.INITIAL_NODE, activity, "", CUSTOMER_LANE, "", none));
-    b.put(new OpaqueAction(FILL_CART, activity, "Fill cart", CUSTOMER_LANE, "", none));
-    b.put(new OpaqueAction(CHECK_OUT, activity, "Check out", CUSTOMER_LANE, "", none));
+    b.put(new ControlNode(START, ElementKind.INITIAL_NODE, activity, "", null, CUSTOMER, "", none));
+    b.put(new OpaqueAction(FILL_CART, activity, "Fill cart", null, CUSTOMER, "", none));
+    b.put(new OpaqueAction(CHECK_OUT, activity, "Check out", null, CUSTOMER, "", none));
     b.put(
         new ControlNode(
-            VOUCHER_DECISION, ElementKind.DECISION_NODE, activity, "", CUSTOMER_LANE, "", none));
+            VOUCHER_DECISION, ElementKind.DECISION_NODE, activity, "", null, CUSTOMER, "", none));
     b.put(
-        new OpaqueAction(APPLY_VOUCHER_ACTION, activity, "Apply voucher", CUSTOMER_LANE, "", none));
+        new OpaqueAction(
+            APPLY_VOUCHER_ACTION, activity, "Apply voucher", null, CUSTOMER, "", none));
     b.put(
         new ControlNode(
-            VOUCHER_MERGE, ElementKind.MERGE_NODE, activity, "", CUSTOMER_LANE, "", none));
-    b.put(new ControlNode(FULFIL_FORK, ElementKind.FORK_NODE, activity, "", SHOP_LANE, "", none));
-    b.put(new CallBehaviorAction(PAY_CALL, activity, "Pay", PAY_ACTIVITY, SHOP_LANE, "", none));
-    b.put(new OpaqueAction(RESERVE_STOCK, activity, "Reserve stock", SHOP_LANE, "", none));
-    b.put(new ControlNode(FULFIL_JOIN, ElementKind.JOIN_NODE, activity, "", SHOP_LANE, "", none));
-    b.put(new OpaqueAction(CONFIRM_ORDER, activity, "Confirm order", SHOP_LANE, "", none));
+            VOUCHER_MERGE, ElementKind.MERGE_NODE, activity, "", null, CUSTOMER, "", none));
+    b.put(new ControlNode(FULFIL_FORK, ElementKind.FORK_NODE, activity, "", null, SHOP, "", none));
+    b.put(new CallBehaviorAction(PAY_CALL, activity, "Pay", PAY_ACTIVITY, null, SHOP, "", none));
+    b.put(
+        new CallOperationAction(
+            RESERVE_STOCK, activity, "Reserve stock", RESERVE_OPERATION, null, SHOP, "", none));
+    b.put(new ControlNode(FULFIL_JOIN, ElementKind.JOIN_NODE, activity, "", null, SHOP, "", none));
+    b.put(
+        new CallOperationAction(
+            CONFIRM_ORDER, activity, "Confirm order", PLACE_OPERATION, null, SHOP, "", none));
     b.put(
         new ObjectNode(
             ORDER_OBJECT,
@@ -395,11 +493,12 @@ public final class ShopModel {
             activity,
             "order",
             ORDER,
-            SHOP_LANE,
+            null,
+            SHOP,
             "",
             none));
     b.put(
-        new ControlNode(DONE, ElementKind.ACTIVITY_FINAL_NODE, activity, "", SHOP_LANE, "", none));
+        new ControlNode(DONE, ElementKind.ACTIVITY_FINAL_NODE, activity, "", null, SHOP, "", none));
     var flows = new ArrayList<ActivityEdge>();
     flows.add(flow(b, "start-fill", ElementKind.CONTROL_FLOW, START, FILL_CART, ""));
     flows.add(flow(b, "fill-checkout", ElementKind.CONTROL_FLOW, FILL_CART, CHECK_OUT, ""));
@@ -444,13 +543,13 @@ public final class ShopModel {
     double[][] places = {
       {20, 20, 300, 750}, {320, 20, 300, 750}, {110, 70, 20, 20}, {70, 120, 100, 40},
       {70, 190, 100, 40}, {105, 260, 30, 30}, {200, 330, 100, 40}, {105, 400, 30, 30},
-      {390, 420, 160, 10}, {360, 460, 100, 40}, {480, 460, 120, 40}, {390, 530, 160, 10},
+      {390, 420, 160, 10}, {335, 460, 100, 40}, {445, 450, 170, 60}, {390, 530, 160, 10},
       {420, 570, 100, 40}, {410, 640, 120, 50}, {458, 720, 24, 24}
     };
     var shown =
         List.of(
-            CUSTOMER_LANE,
-            SHOP_LANE,
+            CUSTOMER,
+            SHOP,
             START,
             FILL_CART,
             CHECK_OUT,
@@ -485,7 +584,7 @@ public final class ShopModel {
               of("shop:edge:a/" + f.id()),
               ACTIVITY_DIAGRAM,
               f.id(),
-              activityViews.get(f.sourceId()).id(),
+              activityViews.get(f.ownerId()).id(),
               activityViews.get(f.targetId()).id(),
               List.of(),
               Style.DEFAULT,
@@ -510,29 +609,14 @@ public final class ShopModel {
     b.put(
         new UmlState(IN_TRANSIT, SHIPPING_REGION, "In transit", "", "track parcel", "", "", none));
     var transitions = new ArrayList<Transition>();
+    transitions.add(transition(b, "initial-created", ORDER_INITIAL, CREATED, "", "", ""));
     transitions.add(
-        transition(b, "initial-created", LIFECYCLE_REGION, ORDER_INITIAL, CREATED, "", "", ""));
-    transitions.add(
-        transition(
-            b,
-            "created-paid",
-            LIFECYCLE_REGION,
-            CREATED,
-            PAID,
-            "pay",
-            "total > 0",
-            "send receipt"));
-    transitions.add(
-        transition(b, "created-closed", LIFECYCLE_REGION, CREATED, ORDER_CLOSED, "cancel", "", ""));
-    transitions.add(
-        transition(b, "paid-shipping", LIFECYCLE_REGION, PAID, SHIPPING, "ship", "", ""));
-    transitions.add(
-        transition(
-            b, "shipping-closed", LIFECYCLE_REGION, SHIPPING, ORDER_CLOSED, "delivered", "", ""));
-    transitions.add(
-        transition(b, "initial-packing", SHIPPING_REGION, SHIPPING_INITIAL, PACKING, "", "", ""));
-    transitions.add(
-        transition(b, "packing-transit", SHIPPING_REGION, PACKING, IN_TRANSIT, "packed", "", ""));
+        transition(b, "created-paid", CREATED, PAID, "pay", "total > 0", "send receipt"));
+    transitions.add(transition(b, "created-closed", CREATED, ORDER_CLOSED, "cancel", "", ""));
+    transitions.add(transition(b, "paid-shipping", PAID, SHIPPING, "ship", "", ""));
+    transitions.add(transition(b, "shipping-closed", SHIPPING, ORDER_CLOSED, "delivered", "", ""));
+    transitions.add(transition(b, "initial-packing", SHIPPING_INITIAL, PACKING, "", "", ""));
+    transitions.add(transition(b, "packing-transit", PACKING, IN_TRANSIT, "packed", "", ""));
     b.put(
         new Diagram(
             STATE_MACHINE_DIAGRAM,
@@ -579,7 +663,7 @@ public final class ShopModel {
               of("shop:edge:s/" + t.id()),
               STATE_MACHINE_DIAGRAM,
               t.id(),
-              stateViews.get(t.sourceId()).id(),
+              stateViews.get(t.ownerId()).id(),
               stateViews.get(t.targetId()).id(),
               List.of(),
               Style.DEFAULT,
@@ -590,10 +674,10 @@ public final class ShopModel {
     b.put(
         new UmlInteraction(
             CHECKOUT, PLACE_ORDER, "Checkout", pub, "Messages of a checkout.", none));
-    b.put(new Lifeline(CUSTOMER_LIFELINE, CHECKOUT, "customer", CUSTOMER, "", none));
-    b.put(new Lifeline(SERVICE_LIFELINE, CHECKOUT, "", ORDER_SERVICE, "", none));
-    b.put(new Lifeline(ORDER_LIFELINE, CHECKOUT, "order", ORDER, "", none));
-    b.put(new Lifeline(GATEWAY_LIFELINE, CHECKOUT, "", PAYMENT_GATEWAY, "", none));
+    b.put(new Lifeline(CUSTOMER_LIFELINE, CHECKOUT, "customer", CUSTOMER, null, "", none));
+    b.put(new Lifeline(SERVICE_LIFELINE, CHECKOUT, "", ORDER_SERVICE, null, "", none));
+    b.put(new Lifeline(ORDER_LIFELINE, CHECKOUT, "order", ORDER, null, "", none));
+    b.put(new Lifeline(GATEWAY_LIFELINE, CHECKOUT, "", PAYMENT_GATEWAY, null, "", none));
     var keys = OrderKey.sequence(6);
     var messages = new ArrayList<Message>();
     messages.add(
@@ -717,7 +801,7 @@ public final class ShopModel {
               of("shop:edge:q/" + m.id()),
               SEQUENCE_DIAGRAM,
               m.id(),
-              lifelineViews.get(m.sourceId()).id(),
+              lifelineViews.get(m.ownerId()).id(),
               lifelineViews.get(m.targetId()).id(),
               List.of(),
               Style.DEFAULT,
@@ -839,6 +923,10 @@ public final class ShopModel {
             new Style("#dcfce7", null, null));
     var dOrder =
         node(of("shop:node:d/Order"), DOMAIN_DIAGRAM, ORDER, 40, 40, 200, 130, Style.DEFAULT);
+    var oOrder =
+        node(of("shop:node:o/order42"), OBJECT_DIAGRAM, ORDER_42, 40, 40, 160, 70, Style.DEFAULT);
+    var oLine =
+        node(of("shop:node:o/line1"), OBJECT_DIAGRAM, LINE_1, 320, 40, 160, 60, Style.DEFAULT);
     var uCustomer =
         node(
             of("shop:node:u/Customer"), USE_CASE_DIAGRAM, CUSTOMER, 40, 160, 80, 90, Style.DEFAULT);
@@ -962,7 +1050,9 @@ public final class ShopModel {
             sOrdersPort,
             sPayments,
             sInventory,
-            dOrder)) b.put(n);
+            dOrder,
+            oOrder,
+            oLine)) b.put(n);
     edge(b, "c/orders-provided", COMPONENTS_DIAGRAM, ordersRealization, cOrders, cIOrders);
     edge(b, "c/payments-provided", COMPONENTS_DIAGRAM, paymentsRealization, cPayments, cIPayments);
     edge(
@@ -994,14 +1084,15 @@ public final class ShopModel {
     edge(b, "d/deploy", DEPLOYMENT_DIAGRAM, SHOP_JAR_ON_JVM, dJar, dJvm);
     edge(b, "d/manifest", DEPLOYMENT_DIAGRAM, SHOP_JAR_MANIFESTS_SHOP, dJar, dShop);
     edge(b, "d/jdbc", DEPLOYMENT_DIAGRAM, JDBC, dAppServer, dDatabase);
+    edge(b, "o/order42-line1", OBJECT_DIAGRAM, ORDER_42_LINE_1, oOrder, oLine);
     return b.build();
   }
 
-  /** A message of the Checkout interaction. */
+  /** A message of the Checkout interaction, owned by its source lifeline. */
   private static Message message(
       ModelSnapshot.Builder b,
       String key,
-      UUID owner,
+      UUID enclosing,
       OrderKey order,
       String name,
       MessageSort sort,
@@ -1010,11 +1101,11 @@ public final class ShopModel {
     var m =
         new Message(
             of("shop:message:Checkout." + key),
-            owner,
+            source,
+            enclosing,
             order,
             name,
             sort,
-            source,
             target,
             "",
             Extensions.NONE);
@@ -1026,7 +1117,6 @@ public final class ShopModel {
   private static Transition transition(
       ModelSnapshot.Builder b,
       String name,
-      UUID region,
       UUID source,
       UUID target,
       String trigger,
@@ -1035,9 +1125,8 @@ public final class ShopModel {
     var t =
         new Transition(
             of("shop:transition:" + name),
-            region,
-            "",
             source,
+            "",
             target,
             trigger,
             guard,
@@ -1058,20 +1147,12 @@ public final class ShopModel {
       String guard) {
     var f =
         new ActivityEdge(
-            of("shop:flow:" + name),
-            kind,
-            PLACE_ORDER_ACTIVITY,
-            "",
-            source,
-            target,
-            guard,
-            "",
-            Extensions.NONE);
+            of("shop:flow:" + name), kind, source, "", target, guard, "", Extensions.NONE);
     b.put(f);
     return f;
   }
 
-  /** An unnamed association between an actor (end 0) and a use case, owned by Requirements. */
+  /** An unnamed association between an actor (end 0, its owner) and a use case. */
   private static Association actorAssociation(UUID id, UUID actor, UUID useCase) {
     var ends =
         List.of(
@@ -1079,7 +1160,7 @@ public final class ShopModel {
                 of(id + ":actor"), actor, "", Multiplicity.ONE, Aggregation.NONE, false),
             new AssociationEnd(
                 of(id + ":usecase"), useCase, "", Multiplicity.ONE, Aggregation.NONE, false));
-    return new Association(id, REQUIREMENTS, "", ends, "", Extensions.NONE);
+    return new Association(id, actor, "", ends, "", Extensions.NONE);
   }
 
   private static void edge(

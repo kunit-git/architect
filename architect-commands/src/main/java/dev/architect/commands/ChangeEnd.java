@@ -12,11 +12,10 @@ import java.util.*;
  * → addition (include), extension → extended case (extend), importing → imported package (package
  * import), receiving → merged package (package merge), artifact → target (deployment), artifact →
  * utilized element (manifestation), source → target (communication path, control and object flow,
- * transition, message). The source of a generalization, interface realization, usage, include,
- * extend, package import, package merge or manifestation and the target of a deployment are its
- * owner, so changing them moves the relationship. Retargeting an extend to another use case clears
- * its extension point when that point belongs to the previous case. Edge views that no longer show
- * the relationship's ends are removed in the same transaction.
+ * transition, message, link). The source of every relationship is its owner (ADR 0009), so changing
+ * it moves the relationship. Retargeting an extend to another use case clears its extension point
+ * when that point belongs to the previous case. Edge views that no longer show the relationship's
+ * ends are removed in the same transaction.
  */
 public record ChangeEnd(UUID relationshipId, End end, UUID targetId) implements Command {
   public enum End {
@@ -37,19 +36,20 @@ public record ChangeEnd(UUID relationshipId, End end, UUID targetId) implements 
     switch (relationship) {
       case Generalization g -> apply(ctx, source ? null : "generalId");
       case InterfaceRealization r -> apply(ctx, source ? null : "contractId");
-      case Dependency d -> apply(ctx, source ? "clientId" : "supplierId");
-      case Association a -> apply(ctx, source ? "ends[0].typeId" : "ends[1].typeId");
+      case Dependency d -> apply(ctx, source ? null : "supplierId");
+      case Association a -> apply(ctx, source ? null : "ends[1].typeId");
       case Usage u -> apply(ctx, source ? null : "supplierId");
-      case Connector c -> apply(ctx, source ? "sourceId" : "targetId");
+      case Connector c -> apply(ctx, source ? null : "targetId");
       case Include i -> apply(ctx, source ? null : "additionId");
       case PackageImport i -> apply(ctx, source ? null : "importedPackageId");
       case PackageMerge m -> apply(ctx, source ? null : "mergedPackageId");
-      case Deployment d -> apply(ctx, source ? "deployedArtifactId" : null);
+      case Deployment d -> apply(ctx, source ? null : "locationId");
       case Manifestation m -> apply(ctx, source ? null : "utilizedElementId");
-      case CommunicationPath c -> apply(ctx, source ? "sourceId" : "targetId");
-      case ActivityEdge f -> apply(ctx, source ? "sourceId" : "targetId");
-      case Transition t -> apply(ctx, source ? "sourceId" : "targetId");
-      case Message m -> apply(ctx, source ? "sourceId" : "targetId");
+      case CommunicationPath c -> apply(ctx, source ? null : "targetId");
+      case ActivityEdge f -> apply(ctx, source ? null : "targetId");
+      case Transition t -> apply(ctx, source ? null : "targetId");
+      case Message m -> apply(ctx, source ? null : "targetId");
+      case Link l -> apply(ctx, source ? null : "targetId");
       case Extend x -> {
         apply(ctx, source ? null : "extendedCaseId");
         // An extension point belongs to the extended case; retargeting forgets one of another case.

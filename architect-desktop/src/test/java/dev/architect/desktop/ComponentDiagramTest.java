@@ -183,8 +183,7 @@ class ComponentDiagramTest {
           assertNotNull(edge);
           var connector =
               (Connector) snapshot().elements().get(snapshot().edges().get(edge).elementId());
-          assertEquals(
-              SHOP, connector.ownerId(), "owned by the component whose ports and parts it joins");
+          assertEquals(API_PORT, connector.ownerId(), "owned by its source end");
           assertEquals(
               "Delegation (api — Inventory)", Labels.summary(workspace.state(), connector));
           // The Shop itself is not inside the Shop: explained, nothing changes.

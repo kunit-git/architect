@@ -27,8 +27,9 @@ public record AddEdge(
 
   @Override
   public void execute(EditContext ctx) {
-    ViewSupport.requireDiagram(ctx, diagramId);
+    var diagram = ViewSupport.requireDiagram(ctx, diagramId);
     var relationship = ctx.requireElement(relationshipId);
+    ViewSupport.checkInteraction(ctx, diagram, relationship);
     var newId = id == null ? ctx.newId() : id;
     if (ctx.inUse(newId)) throw reject(DUPLICATE_ID, "ID " + newId + " is already in use", newId);
     if (!relationship.kind().isRelationship())

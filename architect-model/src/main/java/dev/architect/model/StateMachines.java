@@ -40,10 +40,11 @@ public final class StateMachines {
   }
 
   /**
-   * The region a transition from {@code source} to {@code target} belongs to: the innermost region
-   * that contains both vertices (directly or through composite states), else the source's region
-   * when both are in the same state machine (orthogonal regions). Empty if either is not a vertex
-   * or they are in different state machines.
+   * The region a transition from {@code source} to {@code target} belongs to (where UML owns it;
+   * the native format owns it by its source, ADR 0009): the innermost region that contains both
+   * vertices (directly or through composite states), else the source's region when both are in the
+   * same state machine (orthogonal regions). Empty if either is not a vertex or they are in
+   * different state machines.
    */
   public static Optional<UUID> transitionOwner(
       ComponentRules.Lookup model, UUID source, UUID target) {
@@ -58,6 +59,30 @@ public final class StateMachines {
     for (var region : enclosingRegions(model, t))
       if (sourceRegions.contains(region)) return Optional.of(region);
     return Optional.of(s.ownerId());
+  }
+
+  /**
+   * The transitions that belong to {@code regionId} ({@link #transitionOwner}): each is owned by
+   * its source vertex (ADR 0009), which is in this region or nested in it. Sorted by ID.
+   */
+  public static List<Transition> transitions(ComponentRules.Lookup model, UUID regionId) {
+    var out = new ArrayList<Transition>();
+    var pending = new ArrayDeque<UUID>(List.of(regionId));
+    var seen = new HashSet<UUID>();
+    while (!pending.isEmpty()) {
+      var id = pending.pop();
+      if (!seen.add(id)) continue;
+      for (var child : model.children(id)) {
+        if (child instanceof Transition t
+            && transitionOwner(model, t.ownerId(), t.targetId())
+                .map(regionId::equals)
+                .orElse(false)) out.add(t);
+        else if (child instanceof Region || UmlRules.VERTICES.contains(child.kind()))
+          pending.push(child.id());
+      }
+    }
+    out.sort(Comparator.comparing(Element::id));
+    return List.copyOf(out);
   }
 
   /** The regions enclosing a vertex, innermost first. */

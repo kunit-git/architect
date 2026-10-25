@@ -1,9 +1,8 @@
 {
   "id": "b31107cc-871f-4aa9-97cf-2643e27c698c",
-  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
   "kind": "Connector",
   "name": "payments",
-  "sourceId": "19f41423-e283-48ff-9189-a11c3e36abf2",
   "targetId": "ce99fb21-bc56-4b28-97d8-727ad6efc2e0",
   "documentation": "",
   "extensions": {}

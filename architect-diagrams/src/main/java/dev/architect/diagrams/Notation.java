@@ -33,6 +33,15 @@ import java.util.*;
  * operator; messages are horizontal arrows, filled for synchronous calls, open for asynchronous
  * messages, dashed for replies and create messages. Vertical geometry is derived ({@link
  * SequenceLayout}).
+ *
+ * <p>Objects (ADR 0008 §13): an object is a rectangle with its underlined {@code name : Classifier}
+ * and a compartment of {@code attribute = value} slots; a link is a solid line labelled with its
+ * name or its association's, with the association's end names, navigability and aggregation at the
+ * objects playing those ends. A lifeline representing an object shows the object's name and
+ * classifier unless it has its own.
+ *
+ * <p>Swimlanes (ADR 0008 §14): on activity diagrams an object, class, component or actor is drawn
+ * as a lane with its name in the header; the activity nodes drawn in it are executed by it.
  */
 public final class Notation {
   /** Estimated advance of one character at the diagram font size (12 px). */
@@ -80,6 +89,11 @@ public final class Notation {
             .sorted(ModelSnapshot.TREE_ORDER)
             .toList();
       }
+
+      @Override
+      public List<Element> referrers(UUID targetId, String field) {
+        return ComponentRules.lookup(snapshot, index).referrers(targetId, field);
+      }
     };
   }
 
@@ -90,9 +104,45 @@ public final class Notation {
 
   /** The content of a node view of {@code element}, or of a missing element if it is null. */
   public static NodeContent node(Lookup model, Element element) {
+    return node(model, element, null);
+  }
+
+  /**
+   * The content of a node view of {@code element} on a diagram of {@code kind} (null when unknown):
+   * on activity diagrams an object, class, component or actor is a swimlane (ADR 0008 §14).
+   */
+  public static NodeContent node(Lookup model, Element element, DiagramKind kind) {
     if (element == null)
       return new NodeContent(Shape.MISSING, List.of(), "(missing element)", false, List.of());
+    if (kind == DiagramKind.ACTIVITY_DIAGRAM && UmlRules.LANE_KINDS.contains(element.kind()))
+      return stereotyped(model, element, lane(model, element));
     return stereotyped(model, element, plain(model, element));
+  }
+
+  /**
+   * The content of a node view on a diagram of {@code kind}; see {@link #node(Lookup, Element,
+   * DiagramKind)}.
+   */
+  public static NodeContent node(
+      ModelSnapshot snapshot, ModelIndex index, Element element, DiagramKind kind) {
+    return node(lookup(snapshot, index), element, kind);
+  }
+
+  /**
+   * A swimlane of the object, class, component or actor executing the nodes drawn in it: its name
+   * in the header, {@code name : Classifier} for an object and «component» above a component's.
+   */
+  private static NodeContent lane(Lookup model, Element element) {
+    return switch (element) {
+      case InstanceSpecification i ->
+          new NodeContent(Shape.PARTITION, List.of(), instanceLabel(model, i), false, List.of());
+      case UmlComponent c ->
+          new NodeContent(
+              Shape.PARTITION, List.of("«component»"), c.name(), c.isAbstract(), List.of());
+      case UmlClass c ->
+          new NodeContent(Shape.PARTITION, List.of(), c.name(), c.isAbstract(), List.of());
+      default -> new NodeContent(Shape.PARTITION, List.of(), element.label(), false, List.of());
+    };
   }
 
   private static NodeContent plain(Lookup model, Element element) {
@@ -108,6 +158,9 @@ public final class Notation {
               portInterfaces(model, p));
       case UmlPrimitiveType t ->
           new NodeContent(Shape.CLASSIFIER, List.of("«primitive»"), t.name(), false, List.of());
+      case UmlDataType t ->
+          new NodeContent(
+              Shape.CLASSIFIER, List.of("«dataType»"), t.name(), false, members(model, t.id()));
       case UmlComponent c ->
           new NodeContent(
               Shape.CLASSIFIER,
@@ -140,6 +193,8 @@ public final class Notation {
       case OpaqueAction a -> new NodeContent(Shape.ACTION, List.of(), a.name(), false, List.of());
       case CallBehaviorAction a ->
           new NodeContent(Shape.ACTION, List.of(), a.name(), false, List.of());
+      case CallOperationAction a ->
+          new NodeContent(Shape.ACTION, List.of(), a.name(), false, calledOperation(model, a));
       case ControlNode c -> new NodeContent(controlShape(c), List.of(), c.name(), false, List.of());
       case ObjectNode o ->
           new NodeContent(
@@ -161,6 +216,8 @@ public final class Notation {
           new NodeContent(Shape.INTERACTION, List.of(), i.name(), false, List.of());
       case Lifeline l ->
           new NodeContent(Shape.LIFELINE, List.of(), lifelineLabel(model, l), false, List.of());
+      case InstanceSpecification i ->
+          new NodeContent(Shape.OBJECT, List.of(), instanceLabel(model, i), false, slots(model, i));
       case CombinedFragment f ->
           new NodeContent(
               Shape.COMBINED_FRAGMENT,
@@ -190,11 +247,39 @@ public final class Notation {
     return out;
   }
 
-  /** "name : Type", ":Type" for an anonymous typed lifeline, else the name. */
+  /**
+   * "name : Type", ":Type" for an anonymous typed lifeline, else the name; a lifeline representing
+   * an object shows the object's name and classifier unless it has its own.
+   */
   static String lifelineLabel(Lookup model, Lifeline l) {
-    if (l.typeId() == null || model == null) return l.label();
-    var type = typeName(model, l.typeId());
-    return l.name().isEmpty() ? ":" + type : l.name() + " : " + type;
+    if (model == null) return l.label();
+    var name = Instances.lifelineName(model, l);
+    var typeId = Instances.lifelineType(model, l);
+    if (typeId == null) return name.isEmpty() ? l.label() : name;
+    var type = typeName(model, typeId);
+    return name.isEmpty() ? ":" + type : name + " : " + type;
+  }
+
+  /** "name : Classifier", ":Classifier" for an anonymous object, else the name (or ":"). */
+  static String instanceLabel(Lookup model, InstanceSpecification i) {
+    if (i.classifierId() == null || model == null) return i.name().isEmpty() ? ":" : i.name();
+    var type = typeName(model, i.classifierId());
+    return i.name().isEmpty() ? ":" + type : i.name() + " : " + type;
+  }
+
+  /** An object's "attribute = value" lines in attribute order, as one compartment when any. */
+  private static List<List<Line>> slots(Lookup model, InstanceSpecification i) {
+    if (model == null) return List.of();
+    var lines = new ArrayList<Line>();
+    for (var slot : Instances.slots(model, i.id())) {
+      var feature = Instances.featureName(model, slot);
+      lines.add(
+          new Line(
+              slot.value().isEmpty() ? feature : feature + " = " + firstLine(slot.value()),
+              false,
+              false));
+    }
+    return lines.isEmpty() ? List.of() : List.of(lines);
   }
 
   private static Shape pseudostateShape(Pseudostate p) {
@@ -236,6 +321,7 @@ public final class Notation {
     keywords.add(keyword);
     var compartments = new ArrayList<>(content.compartments());
     if (content.shape() == Shape.CLASSIFIER
+        || content.shape() == Shape.OBJECT
         || content.shape() == Shape.USE_CASE
         || content.shape() == Shape.NODE) {
       var tags = taggedValues(model, applications);
@@ -336,6 +422,18 @@ public final class Notation {
         operations.add(new Line(operation(model, o), o.isStatic(), o.isAbstract()));
     }
     return List.of(attributes, operations);
+  }
+
+  /**
+   * A call operation action's "(Owner::operation)" line below its name, as one compartment; none
+   * while no operation is chosen.
+   */
+  private static List<List<Line>> calledOperation(Lookup model, CallOperationAction a) {
+    if (model == null || a.operationId() == null) return List.of();
+    var operation = model.element(a.operationId()).orElse(null);
+    if (operation == null) return List.of();
+    var owner = typeName(model, operation.ownerId());
+    return List.of(List.of(new Line("(" + owner + "::" + operation.label() + ")", false, false)));
   }
 
   /** "+ name : Type [0..*] = default" */
@@ -485,6 +583,7 @@ public final class Notation {
               List.of(),
               List.of());
       case Message m -> message(m);
+      case Link l -> link(model, l);
       case Extend x ->
           new EdgeNotation(
               true,
@@ -502,8 +601,7 @@ public final class Notation {
   private static EdgeNotation connector(Lookup model, Connector c) {
     var kind = model == null ? null : ComponentRules.connectorKind(model, c).orElse(null);
     if (kind == ComponentRules.ConnectorKind.DELEGATION) {
-      var sourceIsBoundary =
-          ComponentRules.boundaryEnd(model, c).orElseThrow().equals(c.sourceId());
+      var sourceIsBoundary = ComponentRules.boundaryEnd(model, c).orElseThrow().equals(c.ownerId());
       var label = c.name().isEmpty() ? "«delegate»" : "«delegate» " + c.name();
       return new EdgeNotation(
           false,
@@ -515,7 +613,7 @@ public final class Notation {
     }
     var middle = EdgeNotation.Middle.NONE;
     if (kind == ComponentRules.ConnectorKind.ASSEMBLY) {
-      var source = ComponentRules.interfaces(model, c.sourceId());
+      var source = ComponentRules.interfaces(model, c.ownerId());
       var target = ComponentRules.interfaces(model, c.targetId());
       if (!ComponentRules.matched(model, target.provided(), source.required()).isEmpty())
         middle = EdgeNotation.Middle.SOCKET_AT_SOURCE;
@@ -570,6 +668,31 @@ public final class Notation {
     var head =
         m.messageSort() == MessageSort.SYNCH_CALL ? Decoration.FILLED_ARROW : Decoration.OPEN_ARROW;
     return new EdgeNotation(dashed, Decoration.NONE, head, label, List.of(), List.of());
+  }
+
+  /**
+   * A link: a solid line labelled with its name, else its association's; when it is an instance of
+   * an association, each object gets the end name, navigability and aggregation of the end it plays
+   * ({@link Instances#sourceEnd}), without multiplicities.
+   */
+  private static EdgeNotation link(Lookup model, Link l) {
+    var association =
+        model == null || l.associationId() == null
+            ? null
+            : model.element(l.associationId()).orElse(null) instanceof Association a ? a : null;
+    if (association == null)
+      return new EdgeNotation(
+          false, Decoration.NONE, Decoration.NONE, l.name(), List.of(), List.of());
+    int sourceEnd = Instances.sourceEnd(model, l);
+    var source = association.ends().get(sourceEnd);
+    var target = association.ends().get(1 - sourceEnd);
+    return new EdgeNotation(
+        false,
+        decoration(source),
+        decoration(target),
+        l.name().isEmpty() ? association.name() : l.name(),
+        source.name().isEmpty() ? List.of() : List.of(source.name()),
+        target.name().isEmpty() ? List.of() : List.of(target.name()));
   }
 
   private static Decoration decoration(AssociationEnd end) {
@@ -632,14 +755,17 @@ public final class Notation {
               0,
               Math.min(MAX_DEFAULT_WIDTH, Math.max(160, ceil10(widest(content) * 1.1 + 24))),
               300);
-      case ACTION ->
-          new Rect(
-              0,
-              0,
-              Math.min(
-                  MAX_DEFAULT_WIDTH,
-                  Math.max(MIN_ACTION_WIDTH, ceil10(widest(content) * 1.1 + 24))),
-              Math.max(MIN_ACTION_HEIGHT, ceil10(NodeLayout.useCaseHeight(content) + 16)));
+      case ACTION -> {
+        // A called operation's line sits below the name, without a separator.
+        double width = widest(content) * 1.1;
+        for (var compartment : content.compartments())
+          for (var line : compartment) width = Math.max(width, textWidth(line.text()));
+        yield new Rect(
+            0,
+            0,
+            Math.min(MAX_DEFAULT_WIDTH, Math.max(MIN_ACTION_WIDTH, ceil10(width + 24))),
+            Math.max(MIN_ACTION_HEIGHT, ceil10(NodeLayout.useCaseHeight(content) + 16)));
+      }
       case STATE_MACHINE ->
           new Rect(
               0,
@@ -685,7 +811,7 @@ public final class Notation {
       case ACTIVITY_FINAL, FLOW_FINAL -> new Rect(0, 0, 24, 24);
       case DIAMOND -> new Rect(0, 0, 30, 30);
       case BAR -> new Rect(0, 0, 80, 10);
-      case CLASSIFIER -> {
+      case CLASSIFIER, OBJECT -> {
         double width = textWidth(content.name()) * 1.1;
         for (var keyword : content.keywords()) width = Math.max(width, textWidth(keyword));
         for (var compartment : content.compartments())

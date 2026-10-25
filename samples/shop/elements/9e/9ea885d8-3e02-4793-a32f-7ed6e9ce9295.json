@@ -4,7 +4,8 @@
   "kind": "CentralBufferNode",
   "name": "order",
   "typeId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
-  "partitionId": "9bf6be78-0048-4e84-a8e4-859ccfbf99a3",
+  "partitionId": null,
+  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
   "documentation": "",
   "extensions": {}
 }

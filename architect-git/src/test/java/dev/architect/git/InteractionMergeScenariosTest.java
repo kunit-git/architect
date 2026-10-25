@@ -71,10 +71,10 @@ class InteractionMergeScenariosTest {
     return new CreateElement(
         id,
         ElementKind.MESSAGE,
-        CHECKOUT,
+        source,
         Map.of(
-            "sourceId",
-            source,
+            "enclosingId",
+            CHECKOUT,
             "targetId",
             target,
             "name",
@@ -153,7 +153,8 @@ class InteractionMergeScenariosTest {
   void aCleanMergeThatConnectsTwoInteractionsFailsValidation() throws Exception {
     // Shared base: a second interaction. Alice: the order service sends the order one more
     // message. Bob: moves the order's lifeline to the other interaction (after removing its
-    // messages). Each branch is valid; together the message crosses interactions.
+    // messages and its checkout view). Each branch is valid; together the message crosses
+    // interactions.
     var refund = Ids.of("merge:interaction:Refund");
     contribute(
         "main",
@@ -176,6 +177,7 @@ class InteractionMergeScenariosTest {
             Delete.of(CREATE),
             Delete.of(CONFIRM),
             Delete.of(DELETE),
+            Delete.of(Ids.of("shop:node:q/" + ORDER_LIFELINE)),
             Move.to(ORDER_LIFELINE, refund)));
     var merged = mergeAlice();
     assertEquals(List.of("MESSAGE_OUT_OF_SCOPE"), errors(merged));

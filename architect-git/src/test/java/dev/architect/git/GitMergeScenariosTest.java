@@ -321,7 +321,7 @@ class GitMergeScenariosTest {
             m.edit()
                 .put(
                     new Dependency(
-                        Ids.of("dependency:Order->Archive"), SALES, "", ORDER, ARCHIVE, "", NONE))
+                        Ids.of("dependency:Order->Archive"), ORDER, "", ARCHIVE, "", NONE))
                 .build());
     assertTrue(mergeFeature().ok());
     assertEquals(List.of("DANGLING_REFERENCE"), errorCodes(loadClean()));

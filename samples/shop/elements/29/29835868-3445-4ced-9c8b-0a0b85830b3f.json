@@ -1,9 +1,11 @@
 {
   "id": "29835868-3445-4ced-9c8b-0a0b85830b3f",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "OpaqueAction",
+  "kind": "CallOperationAction",
   "name": "Confirm order",
-  "partitionId": "9bf6be78-0048-4e84-a8e4-859ccfbf99a3",
+  "operationId": "81b2d72f-3d57-48a0-9c7a-12dfe6cba105",
+  "partitionId": null,
+  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
   "documentation": "",
   "extensions": {}
 }

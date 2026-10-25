@@ -3,7 +3,10 @@
 Status: proposed with the first Phase 7 slice (use case modeling); subject to owner review at
 that slice's exit gate. Date: 2026-10-22. Decision 5 implemented as slice 7.2, decision 7 as
 slice 7.3, decision 8 as slice 7.4 and decision 9 as slice 7.5 on 2026-10-23, decision 10 as slice
-7.6, decision 11 as slice 7.7 and decision 6 as slice 7.8 on 2026-10-24.
+7.6, decision 11 as slice 7.7 and decision 6 as slice 7.8 on 2026-10-24. The ownership of deployments
+(§8), flows (§9, §14), transitions (§10), messages (§11), links (§13), dependencies, associations
+and communication paths is superseded by [ADR 0009](0009-relationships-owned-by-their-source.md):
+every relationship is owned by its source.
 
 ## Context
 
@@ -66,6 +69,9 @@ page:
 | **7.6 State machines** (implemented) | StateMachine, regions, states, pseudostates, transitions; state machine diagram kind (decision 10) | Shares behavior ownership with 7.5 |
 | **7.7 Sequence diagrams** (implemented) | Interaction, lifelines, messages, combined fragments and operands; sequence diagram kind (decision 11) | Budgeted separately (plan): ordered occurrences and fragment nesting need their own ordering and layout rules and their own merge study |
 | **7.8 Interchange** (implemented) | XMI import into staging, export, loss reports (decision 6) | Needs a stable subset and profiles; fixtures from target tools must be collected before any tool dialect is claimed |
+| **7.9 Data types and operation calls** (implemented) | DataType; CallOperationAction (decision 12) | Connects structure to behavior: activities call the operations classes declare, and value types type attributes |
+| **7.10 Objects** (implemented) | InstanceSpecification, Slot, Link; lifelines representing objects; object diagram kind (decision 13) | Instances of classes are needed on their own (object diagrams) and as the participants sequence diagrams show |
+| **7.11 Swimlanes** (implemented) | Activity nodes executed by an object, class, component or actor drawn as a lane; top-level activity content (decision 14) | Activity diagrams assign work to the structure the other diagrams define; partitions as elements did not |
 
 Interchange design work (decision 6) starts now because it constrains how every slice stores
 external IDs, but the importer ships after the subset it maps is stable.
@@ -509,7 +515,9 @@ rule table publishes the kinds.
   and two branches adding nodes merge cleanly. Flows are relationships (drawn as edges, deleted
   with either end, retargeted with `ChangeEnd`, listed in usages) but, unlike every earlier
   relationship, owned by neither end; their activity stays their owner when an end changes.
-- **A node names its partition** (`partitionId`), at most one. UML partitions reference their
+- **A node names its partition** (`partitionId`), at most one. *Superseded by decision 14:
+  partitions are kept, unchanged, for models that have them and for XMI, but the desktop no
+  longer creates them; lanes are views of the element executing the nodes.* UML partitions reference their
   nodes (`ActivityPartition::node`, non-composite) and allow a node in several partitions
   (multidimensional swimlanes); Architect stores the one partition a node is drawn in, on the
   node, so moving a node to another lane rewrites one field of one record. Rejected: nodes owned
@@ -767,8 +775,13 @@ operations named by messages are not checked.
 | Combined fragment | Frame with the operator in a pentagon; operands separated by dashed lines, each guard `[guard]` at its top |
 
 Fragments and frames are drawn with outlines only (no fill), so the lifelines and messages under
-them stay visible. Messages, fragments and frames have no stored geometry to edit: they cannot be
-moved, resized or given bend points, and lifelines can be moved but not resized. Activation stacks
+them stay visible. Every diagram has one resizable UML frame, with bounds stored in the diagram's
+`architect:frame` extension. Its bounds define both PNG and SVG exports, without an extra export
+margin. The frame grows to enclose all shapes, routes and labels; resizing cannot crop its contents.
+Existing diagrams without stored frame bounds receive a default frame enclosing their contents.
+On sequence diagrams this is the interaction frame; old interaction node views are not drawn as
+additional frames. Messages and combined fragments have derived geometry: they cannot be moved,
+resized or given bend points, and lifelines can be moved but not resized. Activation stacks
 are copied for alternatives and parallel operands; a shared incoming activation is drawn once over
 its combined extent. Only definite destruction truncates the line, and its extent still includes
 all visible messages (including messages in other parallel operands or incomplete edits). Activation
@@ -776,11 +789,17 @@ rectangles always have positive height.
 
 #### Desktop and MCP
 
-A **Sequence diagram** kind with the palette: Interaction, Lifeline, Alt, Opt, Loop, Par and Break
+A **Sequence diagram** kind with the palette: Lifeline, Alt, Opt, Loop, Par and Break
 fragments (each presets `interactionOperator`) and Synchronous, Asynchronous, Reply, Create and
-Delete messages (each presets `messageSort`). A lifeline drawn inside an interaction's frame belongs
-to that interaction, elsewhere to the diagram's interaction (or the only one shown), and is refused
-(explained) otherwise; its head is placed level with the others. A message is drawn from lifeline
+Delete messages (each presets `messageSort`). Creating a sequence diagram under a package or other
+container creates its owning interaction in the same transaction. A diagram created under an
+existing interaction uses that interaction. An interaction and its single equally named sequence
+view appear as one `sd` tree entry, opened directly with Enter or double-click; renaming either
+record updates both in one undo step. Multiple or separately named views remain explicit children.
+Lifelines belong to this single interaction, with heads
+placed level with the others. Legacy empty diagrams acquire an interaction with their first content
+edit. Commands refuse additional interaction shapes and content from another interaction; validation
+reports existing diagrams that mix interactions without discarding their contents. A message is drawn from lifeline
 to lifeline (also under a fragment's frame) and placed where it is drawn: in the innermost operand
 band at the press height, after the shown fragments above it (`SequenceLayout.insertionAt`); a
 fragment drawn with a fragment tool goes there too, with its first operand, in one undo step.
@@ -794,7 +813,218 @@ value types: `create_diagram` accepts `SequenceDiagram`, `get_model_info` lists 
 `interactionOperator` under `values` and marks messages and combined fragments `orderedWith` each
 other, and `create`/`move` take a `placement` among the fragments.
 
-## Limitations of slices 7.1–7.8 (in the support matrix)
+### 12. Data types and operation calls (slice 7.9, implemented)
+
+#### Two new kinds
+
+| `kind` | Fields after `kind` | Owner | References |
+| --- | --- | --- | --- |
+| `DataType` | `name`, `visibility` | Model, Package | — |
+| `CallOperationAction` | `name`, `operationId` (uuid?), `partitionId` (uuid?) | Activity | `operationId` → Operation; `partitionId` as for other actions (decision 9) |
+
+- **A data type is a value type** (UML `DataType`): it owns attributes and operations, in order,
+  like a class, and is one of `UmlRules.TYPES`, so it types attributes, operation results,
+  parameters and object nodes. Operations' owners are `UmlRules.OPERATION_OWNERS` (Class,
+  Interface, DataType). It is packaged only (no nesting in classes or components), does not
+  generalize, does not end associations, and does not type ports or lifelines: instances of a
+  value type have no identity to connect or to take part in an interaction. `PrimitiveType` stays
+  a separate kind (UML makes it a data type subclass) so that tag definitions stay primitive-typed
+  and existing models keep their meaning. Rejected: restricting attribute types to data types,
+  which would invalidate every class-typed attribute in existing models.
+- **An operation is called by a `CallOperationAction`**, the UML metaclass, not by widening
+  `CallBehaviorAction::behaviorId`: operations are behavioral features, not behaviors, and the
+  XMI property is `operation`, not `behavior`. Like a call behavior action it may call nothing yet
+  and survives the deletion of the operation (or its owner), which clears `operationId`; the
+  missing operation is reported (`UNBOUND_CALL_OPERATION_ACTION`). Any operation may be called;
+  no target object is modelled (no pins, decision 9's limitation).
+- **Dropping an operation on an activity diagram calls it.** Operations are never shown as nodes,
+  so on an activity diagram adding one (drag from the tree, Add to diagram) creates a call
+  operation action named after it, in the activity and partition under the drop point, with its
+  view, as one undo step; dropping it again adds another call. Elsewhere operations are skipped,
+  as before.
+
+#### Semantic rules (never block editing)
+
+| Code | Severity | Rule |
+| --- | --- | --- |
+| `UNBOUND_CALL_OPERATION_ACTION` | warning | A call operation action calls an operation |
+
+#### Notation
+
+| Element | Notation |
+| --- | --- |
+| Data type | Classifier rectangle with «dataType», the name and attribute and operation compartments, like a class |
+| Call operation action | Action with the name centred and `(Owner::operation)` on the line below, without a separator, as UML draws a call operation action |
+
+#### Desktop, MCP and interchange
+
+The class diagram palette has a Data type tool and the activity diagram palette a Call operation
+action tool; the tree offers Data type under packages and Attribute and Operation under data
+types (from the rule table), and the action's Operation property picks any operation, listed
+with its owner. MCP needs no specific code: `get_model_info` publishes both kinds, their owners
+and `operationId`. XMI maps them to `uml:DataType` and `uml:CallOperationAction` with its
+`operation` reference.
+
+### 13. Objects and object diagrams (slice 7.10, implemented)
+
+#### Three new kinds and a lifeline reference
+
+| `kind` | Fields after `kind` | Owner | References |
+| --- | --- | --- | --- |
+| `InstanceSpecification` | `name` (optional), `classifierId` (uuid?) | Model, Package | `classifierId` → Class, Interface, Component, Actor, Node, Device, ExecutionEnvironment, Artifact (`UmlRules.INSTANCE_CLASSIFIERS`, the lifeline types) |
+| `Slot` | `definingFeatureId` (uuid), `value` (text, `""` = none) | InstanceSpecification | `definingFeatureId` → Attribute |
+| `Link` *(relationship)* | `name` (optional), `associationId` (uuid?), `sourceId`, `targetId` (uuid) | Model, Package | ends → InstanceSpecification; `associationId` → Association |
+| `Lifeline` (slice 7.7) | adds `instanceId` (optional uuid, written only when set) | — | `instanceId` → InstanceSpecification |
+
+- **An object is an instance specification** (UML `InstanceSpecification`), called *Object* in the
+  desktop. It is an instance of at most one classifier (UML allows several, which describe one
+  object by multiple classification; no tool in the target list draws that), may be anonymous
+  (`:Order`) and may be unclassified (a partial description). Only classifiers whose instances
+  have identity classify objects, the same set that types lifelines: data types and primitive
+  types are values, written in slots. An object's UML `specification` (a value computing it) is
+  not supported.
+- **A slot is the value of one attribute.** UML gives a slot a list of value specifications;
+  Architect stores one text value, like attribute defaults, guards and tagged values, so that it
+  can be written and merged as text. The attribute should be one of the object's classifier or of
+  a classifier it specializes, but this is a semantic rule (`SLOT_FEATURE_NOT_IN_CLASSIFIER`), not
+  a structural one: retyping an object, removing a generalization or a clean Git merge would
+  otherwise have to delete slots and their values, and the warning lets the user decide. Slots
+  are deleted with their attribute (`UmlRules.deletedWith`), have no name and no order key: they
+  are shown in the order of their attributes (`Instances.slots`), most general classifier first.
+  UML's constraint that one feature defines at most one slot of an instance is `DUPLICATE_SLOT`,
+  an error that does not block editing (two branches may each add one).
+- **A link is its own relationship kind.** UML has no `Link` metaclass: a link is an instance
+  specification classified by an association, with one slot per member end. Architect stores it
+  as an undirected relationship between two objects, drawn as an edge, deleted with either object
+  and retargeted by `ChangeEnd`, like an association between classifiers; `associationId` names
+  the association it is an instance of, may be empty, and is cleared when the association is
+  deleted. Which end each object plays is derived (`Instances.sourceEnd`): the source plays end
+  0 unless only the reversed assignment fits the objects' classifiers, so a link drawn in either
+  direction shows the right role names. A link whose objects fit neither assignment is
+  `LINK_NOT_CONFORMING`. Interchange (below) writes the UML form.
+- **A lifeline may represent an object.** UML lifelines represent a connectable element of the
+  interaction's context, which Architect does not model (decision 11); many tools, and most
+  users, draw the objects of an object diagram as the participants of a sequence diagram instead.
+  `instanceId` names that object: the lifeline then shows the object's name and classifier unless
+  it has its own name (`Instances.lifelineName`, `lifelineType`); its own `typeId` should be empty
+  or the object's classifier (`LIFELINE_TYPE_MISMATCH`). Deleting the object clears `instanceId`
+  and keeps the lifeline and its messages. The field is written only when set, so existing
+  lifeline records keep their bytes and earlier readers fail only on lifelines that use it.
+  Rejected: making lifelines refer only to objects (every typed lifeline of existing models would
+  need an object) and copying the object's name and type into the lifeline (they would drift
+  apart after a rename or a merge).
+
+#### Semantic rules (never block editing)
+
+| Code | Severity | Rule |
+| --- | --- | --- |
+| `SLOT_FEATURE_NOT_IN_CLASSIFIER` | warning | A slot's attribute belongs to the object's classifier or one of its generals (an unclassified object has none) |
+| `DUPLICATE_SLOT` | error | An object has at most one slot per attribute (UML `InstanceSpecification::defining_feature`) |
+| `LINK_NOT_CONFORMING` | warning | The classifiers of a link's objects conform to the end types of its association, in one of the two assignments; unclassified objects fit any end |
+| `LIFELINE_TYPE_MISMATCH` | warning | A lifeline representing a classified object is typed by that classifier or not at all |
+
+The rules apply only where the references resolve with the right kinds; wrong kinds are
+structural findings.
+
+#### Notation
+
+| Element | Notation |
+| --- | --- |
+| Object | Rectangle with `name : Classifier` (or `:Classifier`, or the name) underlined and not bold (UML 2.5.1 §9.8.4), and a compartment of `attribute = value` lines when it has slots (`NodeContent.Shape.OBJECT`) |
+| Link | Solid line labelled with its name, else its association's name; with an association, each object shows the name, navigability arrowhead and aggregation diamond of the end it plays, without multiplicities |
+| Lifeline of an object | Head labelled `name : Classifier` from the object unless the lifeline has its own name |
+
+The object diagram's frame tab reads `object` and its name.
+
+#### Desktop, MCP and interchange
+
+An **Object diagram** kind with the palette Object, Class, Package, Link and Dependency.
+Drawing an object asks for its name and accepts none (an anonymous object); a link drawn between
+two classified objects is an instance of their only fitting association, if exactly one exists.
+The tree offers Object under packages, **New object of '…'** on every classifier that may have
+instances (an object in the classifier's package, of that classifier), Slot under objects (it
+asks which of the classifier's attributes without a slot, then for the value), Link under "New
+relationship" of objects, and slot attribute pickers limited to the object's classifier and its
+generals. Dropping an object on a **sequence diagram** creates a lifeline of the diagram's
+interaction that represents it, with its head level with the others in a free column, as one
+undo step; on other diagrams the object itself is shown. MCP needs no specific code:
+`get_model_info` publishes the kinds, their owners and references and `ObjectDiagram`. XMI maps
+objects to `uml:InstanceSpecification` with `classifier` and `uml:Slot`s whose value is an
+opaque expression; a link to an instance specification classified by its association whose two
+slots, defined by the association's member ends, hold `uml:InstanceValue`s of the objects (source
+first); a lifeline's object to an `InstanceValue` default of its represented property. A link of
+no association has no UML form: it is reported (`LINK_NOT_EXPORTED`) and not written. Imported
+instance specifications of associations become links; those without two object-valued slots are
+reported (`UNSUPPORTED_LINK`). A stereotype extending links is written as extending
+`InstanceSpecification` (`METACLASS_GENERALIZED`) and imports as extending objects.
+
+### 14. Swimlanes and top-level activity content (slice 7.11, implemented)
+
+#### A reference on activity nodes, wider owners
+
+| `kind` | Change | Owner | References |
+| --- | --- | --- | --- |
+| `OpaqueAction`, `CallBehaviorAction`, `CallOperationAction`, the seven control nodes, `CentralBufferNode`, `DataStoreNode` | add `responsibleId` (optional uuid, written only when set) | Activity, Model, Package, Class, Component, UseCase (`UmlRules.ACTIVITY_CONTENT_OWNERS`) | `responsibleId` → Class, Component, InstanceSpecification, Actor (`UmlRules.LANE_KINDS`) |
+| `ControlFlow`, `ObjectFlow` | — | as activity nodes | ends as before |
+
+- **A swimlane is a view, not an element.** On an activity diagram a node view of an object,
+  class, component or actor is drawn as a lane (`Notation.node(…, DiagramKind)`), and deleting
+  the lane or the diagram removes only that view; the element stays in the model. Pulling an
+  existing element onto the diagram, or creating one there, makes its lane. Rejected: partitions
+  as elements owned by an activity (decision 9), which made every lane a second, unrelated element
+  next to the class or component it stood for, and which an activity diagram that belongs to a
+  package could not hold at all.
+- **A node names the element that executes it** (`responsibleId`), at most one, whatever diagram
+  it is drawn on: diagrams are views of the model, so an action shown on several diagrams is in
+  the lane of the same element on each of them (or outside the lanes where that element is not
+  shown). Drawing a node in a lane sets it, dragging the node to another lane changes it, dragging
+  it out of its element's lane clears it; the lane never changes the node's owner. Deleting the
+  element clears the reference and keeps the nodes. Like a lifeline's object (decision 13) the
+  field is written only when set, so existing nodes keep their bytes.
+- **Activity content may live anywhere an activity may.** Actions, control and object nodes and
+  flows may be owned by a package, the model, a class, a component or a use case as well as an
+  activity, so a top-level (product level) activity diagram owned by a package holds its content
+  directly: content drawn outside every activity shape belongs to the diagram's owner, content
+  drawn inside one to that activity. The scope rule becomes: a flow and both its nodes are owned
+  by one activity, or all three are outside activities (`ACTIVITY_EDGE_OUT_OF_SCOPE`), so a
+  detailed activity is never wired into the overview; a call behavior action links the two. A
+  node outside activities cannot be in a partition (`PARTITION_OUT_OF_SCOPE`).
+- **Actions should be functions of what executes them** (`ACTION_NOT_A_FUNCTION`, a warning, so
+  the assignment can be made first and the functions later): in the lane of a class or component,
+  an action calls an operation of it (owned, inherited, or of an interface it or one of its parts
+  provides) or an activity it owns, directly or through its use cases; in the lane of an object,
+  of the object's classifier. Actors have no functions; control and object nodes, and calls that
+  call nothing yet (reported already), are not checked.
+
+#### Semantic rules (never block editing)
+
+| Code | Severity | Rule |
+| --- | --- | --- |
+| `ACTION_NOT_A_FUNCTION` | warning | An action executed by an object, class or component calls one of its operations or activities |
+
+#### Notation
+
+| Element | Notation |
+| --- | --- |
+| Lane of a class, component, object or actor (activity diagrams only) | Swimlane: a rectangle with the bold name in a header band; `name : Classifier` for an object; «component» above a component's name |
+
+#### Desktop, MCP and interchange
+
+The activity diagram palette offers Object, Class, Component and Actor (each creates the
+element, owned as on other diagrams, and shows it as a lane) instead of Partition; dragging an
+existing one from the tree shows its lane. Only flows are drawn automatically between shapes on
+activity diagrams, never the lanes' associations. A node drawn in a lane is executed by its
+element (**Responsible** in the properties, which offers objects, classes, components and
+actors); **Show contents** of a lane offers the nodes its element executes. The tree offers the
+activity nodes under packages, classes, components and use cases in an **Activity node**
+submenu. MCP needs no specific code. XMI writes every activity's lanes as `uml:ActivityPartition`
+groups that `represent` the responsible elements, referenced by the nodes' `inPartition`, and
+writes content outside activities in an activity generated for its owner (`-activity`,
+`ACTIVITY_GENERATED` in the report), as UML requires; on import a partition that represents a
+class, component, object or actor and has no subpartitions becomes the `responsibleId` of its
+nodes instead of an element.
+
+## Limitations of slices 7.1–7.11 (in the support matrix)
 
 - One subject per use case, expressed by ownership.
 - At most one extension location per extend; conditions are plain text, not expressions with a
@@ -812,10 +1042,15 @@ other, and `create`/`move` take a `placement` among the fragments.
   artifacts do not nest and are not owned by nodes; communication paths have no end properties;
   a node may generalize only a node of the same kind.
 - Activities: no pins, activity parameter nodes, interruptible regions, expansion regions,
-  structured nodes, exception handlers or other action kinds (send/accept signal, call operation);
-  a node is in at most one partition and partitions do not represent elements; guards and opaque
+  structured nodes, exception handlers or other action kinds (send/accept signal);
+  a node is executed by at most one element and partitions do not represent elements (lanes are
+  views of objects, classes, components and actors, decision 14), nor are there lanes of parts,
+  nested lanes as subpartitions, or multidimensional swimlanes; guards and opaque
   action bodies are plain text; no token semantics, weights or decision input behaviors; an
   activity's diagram does not draw the activity frame around its content.
+- Data types: no enumerations, generalization of data types, data-typed association ends or
+  data-typed ports and lifelines. Call operation actions have no target object or argument pins;
+  calling an abstract or static operation is not distinguished.
 - State machines: no entry or exit points, submachine states, internal or local transitions,
   deferrable triggers, protocol state machines or state invariants; triggers, guards, effects and
   state behaviors are plain text; fork and join targets, choice completeness and reachability are
@@ -824,10 +1059,15 @@ other, and `create`/`move` take a `placement` among the fragments.
 - Interactions: messages are atomic (no occurrence specifications, gates, lost, found or
   overtaking messages, general orderings or duration and time constraints); no interaction uses
   (`ref`), state invariants, continuations or `ignore`/`consider` fragments; lifelines are typed by
-  a classifier rather than representing a property, and do not decompose; covered lifelines and
+  a classifier or represent an object (slice 7.10) rather than a property, and do not decompose; covered lifelines and
   activations are derived, not stored; operand guards and message signatures are plain text; the
   interaction a lifeline belongs to and the operand a message belongs to are decided where they are
   drawn, not by later moves; lifeline heads cannot be resized on the canvas.
+- Objects: one classifier per object and one text value per slot (no value specifications,
+  instance values in slots or object `specification`s); links are binary and their association
+  ends are derived, not stored; links of no association are not exported to XMI; data types and
+  primitive types have no objects; lifelines represent objects or are typed by a classifier, not
+  properties; objects on a sequence diagram are dropped, not drawn with a tool.
 - Interchange: OMG XMI 2.5.1 only, tested with hand-written fixtures; no tool dialect, no diagram
   interchange; import never deletes; everything outside the subset is reported, not imported;
   comment IDs and multiple comments per element are not preserved; text guards, triggers and
@@ -877,3 +1117,16 @@ other, and `create`/`move` take a `placement` among the fragments.
   `ImportElements` command, the interchange module's export and staged import, CLI commands,
   desktop File menu actions and two read-only MCP tools. No native kind changes; duplicating an
   imported element no longer copies its external identity.
+- Slice 7.10 adds three kinds, a diagram kind, a node shape (`NodeContent.Shape.OBJECT`), an
+  optional lifeline field and four semantic rules; `Instances` derives slot order, lifeline labels
+  and link ends for validation, notation, the desktop and interchange. The sample project gains an
+  `OrderLine` class, its composition with `Order`, two objects with slots, a link and the *Order
+  example* object diagram; no existing sample file changes. Adding a slot or link writes one new
+  file; changing a slot's value rewrites only its record.
+- Slice 7.11 adds an optional field to the five activity node records, widens the owners of
+  activity nodes and flows, a semantic rule, a diagram-kind-dependent notation (lanes) and an
+  optional reverse lookup (`ComponentRules.Lookup.referrers`, for a lane's contents). The sample's
+  *Place order flow* shows the Customer actor and the Shop component as its lanes instead of two
+  partitions, and *Confirm order* calls `IOrders::place`; the two partition files and their views
+  are removed and the nodes' records gain `responsibleId`. Moving a node to another lane rewrites
+  only its `responsibleId`.

@@ -69,6 +69,7 @@ public final class RecordCodec {
       }
       case UmlInterface i -> named(o, i.name(), i.visibility());
       case UmlPrimitiveType t -> named(o, t.name(), t.visibility());
+      case UmlDataType t -> named(o, t.name(), t.visibility());
       case UmlComponent c -> {
         named(o, c.name(), c.visibility());
         o.put("isAbstract", bool(c.isAbstract()));
@@ -101,7 +102,6 @@ public final class RecordCodec {
       case InterfaceRealization r -> o.put("contractId", id(r.contractId()));
       case Dependency d -> {
         o.put("name", str(d.name()));
-        o.put("clientId", id(d.clientId()));
         o.put("supplierId", id(d.supplierId()));
       }
       case Association a -> {
@@ -111,7 +111,6 @@ public final class RecordCodec {
       case Usage u -> o.put("supplierId", id(u.supplierId()));
       case Connector c -> {
         o.put("name", str(c.name()));
-        o.put("sourceId", id(c.sourceId()));
         o.put("targetId", id(c.targetId()));
       }
       case UmlActor x -> {
@@ -168,11 +167,10 @@ public final class RecordCodec {
         named(o, a.name(), a.visibility());
         o.put("fileName", str(a.fileName()));
       }
-      case Deployment d -> o.put("deployedArtifactId", id(d.deployedArtifactId()));
+      case Deployment d -> o.put("locationId", id(d.locationId()));
       case Manifestation m -> o.put("utilizedElementId", id(m.utilizedElementId()));
       case CommunicationPath c -> {
         o.put("name", str(c.name()));
-        o.put("sourceId", id(c.sourceId()));
         o.put("targetId", id(c.targetId()));
       }
       case UmlActivity a -> named(o, a.name(), a.visibility());
@@ -180,24 +178,38 @@ public final class RecordCodec {
       case OpaqueAction a -> {
         o.put("name", str(a.name()));
         o.put("partitionId", idOrNull(a.partitionId()));
+        // Written only when set, so nodes of earlier drafts keep their bytes (ADR 0008 §14).
+        if (a.responsibleId() != null) o.put("responsibleId", id(a.responsibleId()));
       }
       case CallBehaviorAction a -> {
         o.put("name", str(a.name()));
         o.put("behaviorId", idOrNull(a.behaviorId()));
         o.put("partitionId", idOrNull(a.partitionId()));
+        // Written only when set, so nodes of earlier drafts keep their bytes (ADR 0008 §14).
+        if (a.responsibleId() != null) o.put("responsibleId", id(a.responsibleId()));
+      }
+      case CallOperationAction a -> {
+        o.put("name", str(a.name()));
+        o.put("operationId", idOrNull(a.operationId()));
+        o.put("partitionId", idOrNull(a.partitionId()));
+        // Written only when set, so nodes of earlier drafts keep their bytes (ADR 0008 §14).
+        if (a.responsibleId() != null) o.put("responsibleId", id(a.responsibleId()));
       }
       case ControlNode c -> {
         o.put("name", str(c.name()));
         o.put("partitionId", idOrNull(c.partitionId()));
+        // Written only when set, so nodes of earlier drafts keep their bytes (ADR 0008 §14).
+        if (c.responsibleId() != null) o.put("responsibleId", id(c.responsibleId()));
       }
       case ObjectNode n -> {
         o.put("name", str(n.name()));
         o.put("typeId", idOrNull(n.typeId()));
         o.put("partitionId", idOrNull(n.partitionId()));
+        // Written only when set, so nodes of earlier drafts keep their bytes (ADR 0008 §14).
+        if (n.responsibleId() != null) o.put("responsibleId", id(n.responsibleId()));
       }
       case ActivityEdge f -> {
         o.put("name", str(f.name()));
-        o.put("sourceId", id(f.sourceId()));
         o.put("targetId", id(f.targetId()));
         o.put("guard", str(f.guard()));
       }
@@ -216,7 +228,6 @@ public final class RecordCodec {
       }
       case Transition t -> {
         o.put("name", str(t.name()));
-        o.put("sourceId", id(t.sourceId()));
         o.put("targetId", id(t.targetId()));
         o.put("trigger", str(t.trigger()));
         o.put("guard", str(t.guard()));
@@ -226,16 +237,31 @@ public final class RecordCodec {
       case Lifeline l -> {
         o.put("name", str(l.name()));
         o.put("typeId", idOrNull(l.typeId()));
+        // Written only when set, so lifelines of earlier drafts keep their bytes (ADR 0008 §13).
+        if (l.instanceId() != null) o.put("instanceId", id(l.instanceId()));
       }
       case Message m -> {
         o.put("name", str(m.name()));
         o.put("messageSort", str(m.messageSort().jsonName()));
-        o.put("sourceId", id(m.sourceId()));
+        o.put("enclosingId", id(m.enclosingId()));
         o.put("targetId", id(m.targetId()));
       }
       case CombinedFragment c ->
           o.put("interactionOperator", str(c.interactionOperator().jsonName()));
       case InteractionOperand op -> o.put("guard", str(op.guard()));
+      case InstanceSpecification i -> {
+        o.put("name", str(i.name()));
+        o.put("classifierId", idOrNull(i.classifierId()));
+      }
+      case Slot s -> {
+        o.put("definingFeatureId", id(s.definingFeatureId()));
+        o.put("value", str(s.value()));
+      }
+      case Link l -> {
+        o.put("name", str(l.name()));
+        o.put("associationId", idOrNull(l.associationId()));
+        o.put("targetId", id(l.targetId()));
+      }
     }
     o.put("documentation", str(element.documentation()));
     o.put("extensions", encode(element.extensions()));
@@ -268,6 +294,7 @@ public final class RecordCodec {
     var o = new LinkedHashMap<String, JsonValue>();
     o.put("id", id(node.id()));
     o.put("elementId", id(node.elementId()));
+    if (node.parentId() != null) o.put("parentId", id(node.parentId()));
     o.put("x", decimal(node.x()));
     o.put("y", decimal(node.y()));
     o.put("width", decimal(node.width()));
@@ -405,6 +432,14 @@ public final class RecordCodec {
                   f.visibility("visibility"),
                   f.text("documentation"),
                   f.extensions());
+          case DATA_TYPE ->
+              new UmlDataType(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.visibility("visibility"),
+                  f.text("documentation"),
+                  f.extensions());
           case COMPONENT ->
               new UmlComponent(
                   id,
@@ -471,7 +506,6 @@ public final class RecordCodec {
                   id,
                   owner,
                   f.optionalName("name"),
-                  f.uuid("clientId"),
                   f.uuid("supplierId"),
                   f.text("documentation"),
                   f.extensions());
@@ -492,7 +526,6 @@ public final class RecordCodec {
                   id,
                   owner,
                   f.optionalName("name"),
-                  f.uuid("sourceId"),
                   f.uuid("targetId"),
                   f.text("documentation"),
                   f.extensions());
@@ -602,7 +635,7 @@ public final class RecordCodec {
                   f.extensions());
           case DEPLOYMENT ->
               new Deployment(
-                  id, owner, f.uuid("deployedArtifactId"), f.text("documentation"), f.extensions());
+                  id, owner, f.uuid("locationId"), f.text("documentation"), f.extensions());
           case MANIFESTATION ->
               new Manifestation(
                   id, owner, f.uuid("utilizedElementId"), f.text("documentation"), f.extensions());
@@ -611,7 +644,6 @@ public final class RecordCodec {
                   id,
                   owner,
                   f.optionalName("name"),
-                  f.uuid("sourceId"),
                   f.uuid("targetId"),
                   f.text("documentation"),
                   f.extensions());
@@ -632,6 +664,7 @@ public final class RecordCodec {
                   owner,
                   f.name("name"),
                   f.uuidOrNull("partitionId"),
+                  f.has("responsibleId") ? f.uuid("responsibleId") : null,
                   f.text("documentation"),
                   f.extensions());
           case CALL_BEHAVIOR_ACTION ->
@@ -641,6 +674,17 @@ public final class RecordCodec {
                   f.name("name"),
                   f.uuidOrNull("behaviorId"),
                   f.uuidOrNull("partitionId"),
+                  f.has("responsibleId") ? f.uuid("responsibleId") : null,
+                  f.text("documentation"),
+                  f.extensions());
+          case CALL_OPERATION_ACTION ->
+              new CallOperationAction(
+                  id,
+                  owner,
+                  f.name("name"),
+                  f.uuidOrNull("operationId"),
+                  f.uuidOrNull("partitionId"),
+                  f.has("responsibleId") ? f.uuid("responsibleId") : null,
                   f.text("documentation"),
                   f.extensions());
           case INITIAL_NODE,
@@ -656,6 +700,7 @@ public final class RecordCodec {
                   owner,
                   f.optionalName("name"),
                   f.uuidOrNull("partitionId"),
+                  f.has("responsibleId") ? f.uuid("responsibleId") : null,
                   f.text("documentation"),
                   f.extensions());
           case CENTRAL_BUFFER_NODE, DATA_STORE_NODE ->
@@ -666,6 +711,7 @@ public final class RecordCodec {
                   f.name("name"),
                   f.uuidOrNull("typeId"),
                   f.uuidOrNull("partitionId"),
+                  f.has("responsibleId") ? f.uuid("responsibleId") : null,
                   f.text("documentation"),
                   f.extensions());
           case CONTROL_FLOW, OBJECT_FLOW ->
@@ -674,7 +720,6 @@ public final class RecordCodec {
                   kind,
                   owner,
                   f.optionalName("name"),
-                  f.uuid("sourceId"),
                   f.uuid("targetId"),
                   f.text("guard"),
                   f.text("documentation"),
@@ -716,7 +761,6 @@ public final class RecordCodec {
                   id,
                   owner,
                   f.optionalName("name"),
-                  f.uuid("sourceId"),
                   f.uuid("targetId"),
                   f.text("trigger"),
                   f.text("guard"),
@@ -737,19 +781,23 @@ public final class RecordCodec {
                   owner,
                   f.optionalName("name"),
                   f.uuidOrNull("typeId"),
+                  f.has("instanceId") ? f.uuid("instanceId") : null,
                   f.text("documentation"),
                   f.extensions());
-          case MESSAGE ->
-              new Message(
-                  id,
-                  owner,
-                  order,
-                  f.optionalName("name"),
-                  f.enumValue("messageSort", MessageSort::fromJson),
-                  f.uuid("sourceId"),
-                  f.uuid("targetId"),
-                  f.text("documentation"),
-                  f.extensions());
+          case MESSAGE -> {
+            var name = f.optionalName("name");
+            var sort = f.enumValue("messageSort", MessageSort::fromJson);
+            yield new Message(
+                id,
+                owner,
+                f.uuid("enclosingId"),
+                order,
+                name,
+                sort,
+                f.uuid("targetId"),
+                f.text("documentation"),
+                f.extensions());
+          }
           case COMBINED_FRAGMENT ->
               new CombinedFragment(
                   id,
@@ -761,6 +809,31 @@ public final class RecordCodec {
           case INTERACTION_OPERAND ->
               new InteractionOperand(
                   id, owner, order, f.text("guard"), f.text("documentation"), f.extensions());
+          case INSTANCE_SPECIFICATION ->
+              new InstanceSpecification(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuidOrNull("classifierId"),
+                  f.text("documentation"),
+                  f.extensions());
+          case SLOT ->
+              new Slot(
+                  id,
+                  owner,
+                  f.uuid("definingFeatureId"),
+                  f.text("value"),
+                  f.text("documentation"),
+                  f.extensions());
+          case LINK ->
+              new Link(
+                  id,
+                  owner,
+                  f.optionalName("name"),
+                  f.uuidOrNull("associationId"),
+                  f.uuid("targetId"),
+                  f.text("documentation"),
+                  f.extensions());
         };
     f.end();
     return element;
@@ -798,6 +871,9 @@ public final class RecordCodec {
     var f = new Fields(json, "Node view");
     var id = f.uuid("id");
     var element = f.uuid("elementId");
+    var parent = f.has("parentId") ? f.uuid("parentId") : null;
+    if (id.equals(parent))
+      throw new FormatException("INVALID_VALUE", "A node view cannot be its own parent");
     var x = f.decimal("x");
     var y = f.decimal("y");
     var width = f.decimal("width");
@@ -805,7 +881,8 @@ public final class RecordCodec {
     if (width.signum() <= 0 || height.signum() <= 0)
       throw new FormatException("INVALID_VALUE", "Node view width and height must be positive");
     var node =
-        new DiagramNode(id, diagramId, element, x, y, width, height, f.style(), f.extensions());
+        new DiagramNode(
+            id, diagramId, element, parent, x, y, width, height, f.style(), f.extensions());
     f.end();
     return node;
   }

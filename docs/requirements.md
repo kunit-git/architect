@@ -94,6 +94,7 @@ Classes are under `architect-desktop/src/test/java` unless named otherwise. Test
 | P3-16 | `open <dir>` launches the editor with a model; without a display the GUI commands exit 2 with guidance | cli `ArchitectTest` |
 | P3-17 | Tree/property edit latency at 1k/10k elements | `DesktopBenchmark` (opt-in); [results](desktop-benchmark.md) |
 | P3-18 | Agent access controls: enable/disable the local endpoint for the open model, add clients with a mode and one-time credential plus connection instructions, change mode and revoke with immediate effect (selection kept), activity history, undo of an agent change from the desktop; attached agents see unsaved edits and their edits appear in the shared undo history; closing the model stops the endpoint | `AgentPanelTest` |
+| P3-19 | Bundled logo on the welcome screen and multi-resolution application icons for the window and supported taskbars | `EditingConveniencesTest` (welcome workflow); artwork and manual visual verification in [brand guide](brand/README.md) |
 
 ## Phase 2A functions
 
@@ -196,7 +197,9 @@ Broader UML support and interchange, delivered as vertical slices
 modeling (P7-01 … P7-13); slice 7.2 is profiles (P7-14 … P7-22); slice 7.3 is package diagrams
 (P7-23 … P7-29); slice 7.4 is deployment (P7-30 … P7-36); slice 7.5 is activities
 (P7-37 … P7-43); slice 7.6 is state machines (P7-44 … P7-50); slice 7.7 is interactions
-(P7-51 … P7-57). Classes are under
+(P7-51 … P7-57); slice 7.8 is XMI interchange (P7-58 … P7-66); slice 7.9 is data types and
+operation calls (P7-67 … P7-75); slice 7.10 is objects and object diagrams (P7-76 … P7-85).
+Classes are under
 `src/test/java` of the named module.
 
 | ID | Observable requirement | Automated evidence |
@@ -267,6 +270,29 @@ modeling (P7-01 … P7-13); slice 7.2 is profiles (P7-14 … P7-22); slice 7.3 i
 | P7-64 | Agents preview imports (`preview_xmi_import`, with a stable `source` key) and export (`export_xmi`) read-only; neither changes the model or its files | mcp `InterchangeToolsTest`, `LocalEndpointTest` |
 | P7-65 | Desktop: File › Import XMI… plans an import into the selected package or the model root and shows the review table; cancelling changes nothing; applying is one undoable step, unsaved until Save; a file that matches the model is reported as nothing to change; File › Export model as XMI… writes the library's bytes and shows the complete loss report | desktop `InterchangeDesktopTest` |
 | P7-66 | Real Git: re-importing an edited file on a branch rewrites only the changed record and merges with other work; the same file imported on two branches merges as two copies, which later imports (`AMBIGUOUS_EXTERNAL_ID`) and exports (`DUPLICATE_EXTERNAL_ID`) report | git `InterchangeMergeScenariosTest` |
+| P7-67 | DataType and CallOperationAction records have strict schemas (a data type has no `isAbstract`, a call no `behaviorId`); every sample record round-trips byte for byte | storage `RecordCodecTest.dataTypeAndCallOperationActionRecordsRoundTripAndAreStrict`, `SampleProjectTest` |
+| P7-68 | A data type belongs to a package, owns attributes and operations, and types attributes, parameters and operation results; tag definitions stay primitive-typed; deleting it deletes its members and clears the types that named it | commands `OperationCallCommandsTest.dataTypesOwnMembersAndTypeAttributesParametersAndResults`; validation `ActivityValidationTest.dataTypesBelongToPackagesAndOwnMembers` |
+| P7-69 | A call operation action belongs to an activity and calls an operation of a class, interface or data type (nothing else); deleting the operation or its owner clears the call, undo restores it; duplicating an activity keeps calls to operations outside the copy; one new file per call | commands `OperationCallCommandsTest` |
+| P7-70 | A call operation action without an operation is reported as `UNBOUND_CALL_OPERATION_ACTION` (warning); calling a non-operation is structural | validation `ActivityValidationTest.callOperationActionsNeedAnOperation` |
+| P7-71 | Notation: a data type is a «dataType» classifier with attribute and operation compartments; a call operation action shows `(Owner::operation)` centred below its name, and its default size fits that line | diagrams `ActivityNotationTest.aDataTypeIsAKeywordedClassifierWithMemberCompartments`, `ActivityNotationTest.aCallOperationActionShowsTheCalledOperationBelowItsName` |
+| P7-72 | Desktop: palettes offer Data type (class diagrams) and Call operation action (activity diagrams); dropping an operation on an activity diagram creates a call to it in the activity and partition under the drop point, named after it, as one undo step; operations dropped on other diagrams are skipped | desktop `ActivityDiagramTest.droppingAnOperationOnAnActivityDiagramCreatesACallToIt`, `ArchitectPanelTest` |
+| P7-73 | Agents discover both kinds, their owners and `operationId` and create them with the same files as the desktop | mcp `ActivityToolsTest.agentsCallOperationsOfDataTypesLikeTheDesktop` |
+| P7-74 | Real Git: a clean merge that calls an operation deleted on the other branch fails validation (`DANGLING_REFERENCE`) and is repaired by clearing the call | git `ActivityMergeScenariosTest.aCleanMergeThatCallsADeletedOperationFailsValidation` |
+| P7-75 | XMI: data types with members and call operation actions (bound and unbound) export to `uml:DataType` and `uml:CallOperationAction` and import without loss | interchange `XmiCoverageTest.everyKindAndValueSurvivesAnImportIntoAnotherModel` |
+| P7-76 | InstanceSpecification, Slot and Link records have strict schemas; a lifeline's `instanceId` is written only when set, so earlier lifelines keep their bytes; every sample record round-trips byte for byte | storage `RecordCodecTest.objectRecordsRoundTripAndAreStrict`, `SampleProjectTest` |
+| P7-77 | Objects belong to packages, may be anonymous and unclassified, and are instances of classifiers with identity only; slots belong to objects and name an attribute; links join two objects and may name an association; anything else is structural | commands `ObjectCommandsTest.objectsAreAnonymousAndUnclassifiedByDefaultAndOwnSlots`, `ObjectCommandsTest.linksJoinObjectsAndMayBeInstancesOfAnAssociation`; validation `ObjectValidationTest.ownersAndReferenceKindsAreStructural` |
+| P7-78 | Deleting an attribute deletes its slots, deleting an object its slots and links and clears the lifelines representing it, deleting a classifier or association clears the reference; undo restores; duplicating an object copies its slots, not its links; a slot value edit rewrites one file | commands `ObjectCommandsTest` |
+| P7-79 | `SLOT_FEATURE_NOT_IN_CLASSIFIER`, `LINK_NOT_CONFORMING` and `LIFELINE_TYPE_MISMATCH` (warnings) and `DUPLICATE_SLOT` (error) are semantic; inherited attributes and either link orientation are accepted | validation `ObjectValidationTest` |
+| P7-80 | Notation: an object shows its underlined `name : Classifier` and `attribute = value` slots in attribute order; a link shows its association's end names, navigability and aggregation at the objects playing them; a lifeline representing an object shows the object unless it has its own name; the object diagram exports to SVG | diagrams `ObjectNotationTest`; cli `ModelCommandsTest.theSampleProjectsObjectDiagramExportsHeadlessly` |
+| P7-81 | Desktop: the object diagram palette creates anonymous or named objects and links that are instances of the only fitting association; the tree instantiates classifiers and creates slots for attributes without one | desktop `ObjectDiagramTest.thePaletteCreatesObjectsThatMayBeAnonymousAndLinksThatFindTheirAssociation`, `ObjectDiagramTest.theTreeInstantiatesClassifiersAndGivesSlotsToTheirAttributes` |
+| P7-82 | Desktop: dropping an object on a sequence diagram creates a lifeline of its interaction representing it, level with the other heads and in a free column, as one undo step | desktop `ObjectDiagramTest.droppingAnObjectOnASequenceDiagramCreatesALifelineRepresentingIt` |
+| P7-83 | Agents discover the object kinds and `ObjectDiagram` and create objects, slots, links and lifelines of objects with the same files as the desktop | mcp `ObjectToolsTest` |
+| P7-84 | Real Git: objects and links merge as new files; slots for one attribute from two branches are reported (`DUPLICATE_SLOT`) until one is deleted; a merge that deletes an attribute strands slots added for it (`DANGLING_REFERENCE`) and is repaired; retyping an object is reported, not refused; disjoint slot edits merge field by field | git `ObjectMergeScenariosTest` |
+| P7-85 | XMI: objects, slots, links and lifelines of objects export to `uml:InstanceSpecification`, `uml:Slot` and instance values and import without loss; links of no association are reported on export; incomplete links are reported on import | interchange `XmiRoundTripTest`, `XmiCoverageTest` |
+| P7-86 | Actions, control and object nodes may name the object, class, component or actor that executes them (`responsibleId`, written only when set); other kinds are rejected; deleting that element clears the reference and keeps the nodes; activity nodes and flows may be owned by a package, the model, a class, a component or a use case, and a flow and its nodes are all in one activity or all outside activities | commands `ActivityCommandsTest.nodesMayBeExecutedByAnObjectClassComponentOrActor`, `flowsAndPartitionsStayWithinTheirActivity`, `aResponsibleElementIsWrittenOnlyWhenSet`; storage `RecordCodecTest` |
+| P7-87 | `ACTION_NOT_A_FUNCTION` (warning): an action executed by an object, class or component calls one of its operations (owned, inherited or provided by it or its parts) or activities; actor lanes, control nodes and unbound calls are not checked; the sample validates clean | validation `ActivityValidationTest`, `PackageValidationTest` |
+| P7-88 | Notation and desktop: on activity diagrams objects, classes, components and actors are drawn as swimlanes; the palette creates them and dragging them from the tree shows them; nodes drawn in a lane are executed by its element, dragging a node to another lane hands it over, removing a lane or deleting the diagram keeps the elements; a package's activity diagram holds top-level content without an activity; only flows are drawn automatically between lanes | diagrams `ActivityNotationTest`; desktop `ActivityDiagramTest`, `NestedViewsTest` |
+| P7-89 | XMI: lanes export as `uml:ActivityPartition` groups representing the responsible elements, content outside activities in a generated activity (reported); partitions representing a class, component, object or actor import as `responsibleId` | interchange `XmiCoverageTest`, `XmiRoundTripTest` |
 
 ## Proposed MVP support matrix
 
@@ -279,8 +305,9 @@ drafted in [format-v1.md](format-v1.md).
 | --- | --- | --- |
 | Model / Package | One model root; acyclic single ownership; nested packages | 1–3 |
 | Class / Interface | Name, visibility, abstract flag, documentation; stable UUID | 2–4 |
-| Attribute | Class-owned, typed reference, multiplicity, visibility; meaningful ordering | 2–4 |
-| Operation / Parameter | Class/interface-owned operation; parameter direction and type; ordered parameters | 2–4 |
+| Attribute | Class-, interface- or data-type-owned, typed reference, multiplicity, visibility; meaningful ordering | 2–4, 7.9 |
+| Operation / Parameter | Class-, interface- or data-type-owned operation; parameter direction and type; ordered parameters | 2–4, 7.9 |
+| Data type | Packaged value type owning attributes and operations; types attributes, parameters, results and object nodes; no generalization, enumerations or data-typed association ends (P7-67…P7-68) | 7.9 |
 | Generalization | Class-to-class or interface-to-interface; no inheritance cycles | 2–4 |
 | Interface realization | Class/component implements interface | 2–5 |
 | Dependency | Directed named-element references | 2–5 |
@@ -293,9 +320,11 @@ drafted in [format-v1.md](format-v1.md).
 | Profile / Stereotype / tag definition / stereotype application | Applications owned by the stereotyped element; one text value per tag; applicability, duplicates and primitive tag types checked; no profile diagrams (P7-14…P7-22) | 7.2 |
 | Package import / Package merge; package diagram | Owned by the importing or receiving package; imports public or private («access»); no element imports; merges recorded, not computed (P7-23…P7-29) | 7.3 |
 | Node / Device / Execution environment / Artifact / Deployment / Manifestation / Communication path; deployment diagram | Type-level deployment owned by the target; nested nodes; no deployment specifications or instance specifications (P7-30…P7-36) | 7.4 |
-| Activity / Partition / Actions / Control and object nodes / Control and object flow; activity diagram | Nodes and flows owned by the activity; one partition per node; no pins, parameter nodes or regions (P7-37…P7-43) | 7.5 |
+| Activity / Actions / Control and object nodes / Control and object flow; activity diagram with swimlanes | Nodes and flows owned by an activity or, top-level, by a package or classifier; one executing element (lane) per node; partitions kept for existing models only; no pins, parameter nodes or regions (P7-37…P7-43, P7-86…P7-89) | 7.5, 7.11 |
 | State machine / Region / State / Final state / Pseudostate / Transition; state machine diagram | Content owned by regions; composite states by owned regions; text triggers, guards, effects and behaviors; no entry or exit points or submachine states (P7-44…P7-50) | 7.6 |
 | Interaction / Lifeline / Message / Combined fragment / Interaction operand; sequence diagram | Messages and fragments ordered together; vertical layout derived from the order; atomic messages without occurrence specifications, gates or interaction uses (P7-51…P7-57) | 7.7 |
+| Call operation action | An activity action calling any class, interface or data type operation; no target or argument pins; unbound calls reported (P7-69…P7-75) | 7.9 |
+| Object (instance specification) / Slot / Link; object diagram | Packaged objects of one classifier with text slot values; links between objects as instances of associations; lifelines may represent objects (P7-76…P7-85) | 7.10 |
 | XMI import and export | OMG XMI 2.5.1 of UML 2.5.1 for the supported subset, tested with hand-written fixtures; no tool dialect claimed until a tool's fixture passes; no diagram interchange; staged import with reports, external IDs and one undo step (P7-58…P7-66) | 7.8 |
 | Other UML diagram families | Not planned in Phase 7 (ADR 0008) | — |
 

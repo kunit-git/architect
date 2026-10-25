@@ -129,10 +129,10 @@ class XmiFixtureTest {
 
     var m1 = (Message) byXmiId(result, "m1");
     var m2 = (Message) byXmiId(result, "m2");
-    assertEquals(byXmiId(result, "I").id(), m1.ownerId());
+    assertEquals(byXmiId(result, "I").id(), m1.enclosingId());
     assertTrue(m1.order().compareTo(m2.order()) < 0);
     assertEquals(MessageSort.REPLY, m2.messageSort());
-    assertEquals(byXmiId(result, "I.librarian").id(), m1.sourceId());
+    assertEquals(byXmiId(result, "I.librarian").id(), m1.ownerId());
     assertEquals(
         byXmiId(result, "Librarian").id(), ((Lifeline) byXmiId(result, "I.librarian")).typeId());
 

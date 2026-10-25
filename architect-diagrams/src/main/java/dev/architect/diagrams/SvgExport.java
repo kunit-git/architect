@@ -11,14 +11,10 @@ import java.util.*;
  * formatting, paint order and attribute order), so exports can be compared in reviews.
  */
 public final class SvgExport {
-  /** Space around the drawing, in diagram units. */
-  public static final double MARGIN = 20;
-
   private SvgExport() {}
 
   public static String write(DiagramScene scene) {
-    var extent = scene.extent();
-    var area = extent == null ? new Rect(0, 0, 200, 100) : extent.grow(MARGIN);
+    var area = scene.exportBounds();
     var title = scene.diagram() == null ? "Diagram" : scene.diagram().name();
     var svg = new StringBuilder();
     svg.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
@@ -48,6 +44,9 @@ public final class SvgExport {
         .append("\" fill=\"")
         .append(Colors.CANVAS)
         .append("\"/>\n");
+    scene
+        .frame()
+        .ifPresent(frame -> node(svg, frame, scene.layout(frame), scene.glyphs(frame.id())));
     for (var node : scene.nodes()) node(svg, node, scene.layout(node), scene.glyphs(node.id()));
     for (var edge : scene.edges()) edge(svg, edge, scene.glyphs(edge.id()));
     svg.append("</svg>\n");

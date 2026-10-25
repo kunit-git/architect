@@ -9,6 +9,7 @@ public sealed interface Element
         UmlClass,
         UmlInterface,
         UmlPrimitiveType,
+        UmlDataType,
         UmlComponent,
         UmlAttribute,
         UmlOperation,
@@ -41,6 +42,7 @@ public sealed interface Element
         ActivityPartition,
         OpaqueAction,
         CallBehaviorAction,
+        CallOperationAction,
         ControlNode,
         ObjectNode,
         ActivityEdge,
@@ -54,7 +56,10 @@ public sealed interface Element
         Lifeline,
         Message,
         CombinedFragment,
-        InteractionOperand {
+        InteractionOperand,
+        InstanceSpecification,
+        Slot,
+        Link {
   UUID id();
 
   ElementKind kind();
@@ -77,7 +82,7 @@ public sealed interface Element
   /** A typed reference from a field of an element to another element. */
   record Reference(String field, UUID targetId) {}
 
-  /** Elements that hold an owner-local order key. */
+  /** Elements that hold an order key local to their {@link #orderScope()}. */
   sealed interface Ordered
       permits UmlAttribute,
           UmlOperation,
@@ -86,6 +91,11 @@ public sealed interface Element
           CombinedFragment,
           InteractionOperand {
     OrderKey order();
+
+    /** The element among whose members the key orders: the owner, a message's fragment owner. */
+    default UUID orderScope() {
+      return ((Element) this).ownerId();
+    }
   }
 
   static void requireValues(Object... values) {

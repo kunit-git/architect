@@ -2,6 +2,7 @@ package dev.architect.interchange;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.commands.CreateElement;
 import dev.architect.commands.ModelEditor;
 import dev.architect.model.*;
 import dev.architect.testkit.*;
@@ -78,5 +79,33 @@ class XmiRoundTripTest {
 
     var reimport = XmiImport.plan(imported, OTHER, export.bytes(), "test:library", Ids.seeded(4));
     assertEquals(List.of(), reimport.records());
+  }
+
+  @Test
+  void flowsBetweenActivitiesAreReportedAndRoundTrip() throws Exception {
+    var editor = new ModelEditor(ShopModel.snapshot(), Ids.seeded(5), 10);
+    // Steps of Place order; top-level flows go to a generated activity (ACTIVITY_GENERATED).
+    var activity = ShopModel.PLACE_ORDER_ACTIVITY;
+    var check = UUID.randomUUID();
+    var ship = UUID.randomUUID();
+    var flow = UUID.randomUUID();
+    editor.execute(
+        "Steps",
+        List.of(
+            new CreateElement(check, ElementKind.ACTIVITY, activity, Map.of("name", "Check"), null),
+            new CreateElement(ship, ElementKind.ACTIVITY, activity, Map.of("name", "Ship"), null),
+            new CreateElement(
+                flow, ElementKind.CONTROL_FLOW, check, Map.of("targetId", ship), null)));
+    var model = editor.state().snapshot();
+    assertEquals(List.of(), editor.state().structuralDiagnostics());
+    var export = XmiExport.write(model);
+    assertTrue(
+        export.report().stream()
+            .anyMatch(
+                l -> l.code().equals("FLOW_END_NOT_A_NODE") && l.message().contains("'Ship'")),
+        export.report()::toString);
+    var plan =
+        XmiImport.plan(model, model.modelId(), export.bytes(), "test:library", Ids.seeded(6));
+    assertEquals(List.of(), plan.records(), "the flow imports back unchanged");
   }
 }

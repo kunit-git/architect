@@ -81,7 +81,6 @@ class RecordCodecTest {
           "ownerId": "7b12aa00-0000-4000-8000-000000000001",
           "kind": "Connector",
           "name": "",
-          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
           "targetId": "7b12aa00-0000-4000-8000-000000000003",
           "documentation": "",
           "extensions": {}
@@ -256,7 +255,7 @@ class RecordCodecTest {
           "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
           "ownerId": "7b12aa00-0000-4000-8000-000000000001",
           "kind": "Deployment",
-          "deployedArtifactId": "7b12aa00-0000-4000-8000-000000000002",
+          "locationId": "7b12aa00-0000-4000-8000-000000000002",
           "documentation": "",
           "extensions": {}
         }
@@ -264,7 +263,7 @@ class RecordCodecTest {
     var manifestation =
         deployment
             .replace("\"Deployment\"", "\"Manifestation\"")
-            .replace("deployedArtifactId", "utilizedElementId");
+            .replace("locationId", "utilizedElementId");
     for (var json : List.of(deployment, manifestation)) {
       var decoded = decode(json);
       assertEquals(
@@ -281,7 +280,6 @@ class RecordCodecTest {
           "ownerId": "7b12aa00-0000-4000-8000-000000000001",
           "kind": "CommunicationPath",
           "name": "",
-          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
           "targetId": "7b12aa00-0000-4000-8000-000000000003",
           "documentation": "",
           "extensions": {}
@@ -295,6 +293,58 @@ class RecordCodecTest {
     assertEquals(
         "MISSING_FIELD",
         reject(path.replace("  \"targetId\": \"7b12aa00-0000-4000-8000-000000000003\",\n", ""))
+            .code());
+  }
+
+  @Test
+  void dataTypeAndCallOperationActionRecordsRoundTripAndAreStrict() throws Exception {
+    var dataType =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "DataType",
+          "name": "Money",
+          "visibility": "public",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var call =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "CallOperationAction",
+          "name": "Charge",
+          "operationId": "7b12aa00-0000-4000-8000-000000000002",
+          "partitionId": null,
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    for (var json :
+        List.of(dataType, call, call.replace("\"7b12aa00-0000-4000-8000-000000000002\"", "null"))) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    assertEquals(
+        UUID.fromString("7b12aa00-0000-4000-8000-000000000002"),
+        ((CallOperationAction) decode(call)).operationId());
+    assertEquals("INVALID_VALUE", reject(dataType.replace("Money", "")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(call.replace("  \"operationId\": \"7b12aa00-0000-4000-8000-000000000002\",\n", ""))
+            .code());
+    // Data types have no isAbstract; call operation actions no behavior.
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(dataType.replace("\"documentation\"", "\"isAbstract\": false,\n  \"documentation\""))
+            .code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(call.replace("\"documentation\"", "\"behaviorId\": null,\n  \"documentation\""))
             .code());
   }
 
@@ -368,14 +418,19 @@ class RecordCodecTest {
           "ownerId": "7b12aa00-0000-4000-8000-000000000001",
           "kind": "ControlFlow",
           "name": "",
-          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
           "targetId": "7b12aa00-0000-4000-8000-000000000003",
           "guard": "else",
           "documentation": "",
           "extensions": {}
         }
         """;
-    var records = new ArrayList<>(List.of(activity, partition, action, call, objectNode, flow));
+    // The element executing a node is written only when set, so earlier nodes keep their bytes.
+    var executed =
+        action.replace(
+            "  \"documentation\"",
+            "  \"responsibleId\": \"7b12aa00-0000-4000-8000-000000000004\",\n  \"documentation\"");
+    var records =
+        new ArrayList<>(List.of(activity, partition, action, executed, call, objectNode, flow));
     records.add(objectNode.replace("CentralBufferNode", "DataStoreNode"));
     records.add(flow.replace("ControlFlow", "ObjectFlow"));
     var control =
@@ -404,6 +459,10 @@ class RecordCodecTest {
       assertEquals(
           json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
     }
+    assertNull(((OpaqueAction) decode(action)).responsibleId());
+    assertEquals(
+        UUID.fromString("7b12aa00-0000-4000-8000-000000000004"),
+        ((OpaqueAction) decode(executed)).responsibleId());
     // Control nodes may be unnamed and label themselves by kind; actions need a name.
     assertEquals("Decision node", decode(control.replace("InitialNode", "DecisionNode")).label());
     assertEquals("INVALID_VALUE", reject(action.replace("Check out", "")).code());
@@ -424,6 +483,107 @@ class RecordCodecTest {
         reject(
                 partition.replace(
                     "\"documentation\"", "\"visibility\": \"public\",\n  \"documentation\""))
+            .code());
+  }
+
+  @Test
+  void objectRecordsRoundTripAndAreStrict() throws Exception {
+    var object =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "InstanceSpecification",
+          "name": "order42",
+          "classifierId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var slot =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Slot",
+          "definingFeatureId": "7b12aa00-0000-4000-8000-000000000002",
+          "value": "42",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var link =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Link",
+          "name": "",
+          "associationId": "7b12aa00-0000-4000-8000-000000000004",
+          "targetId": "7b12aa00-0000-4000-8000-000000000003",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    var lifeline =
+        """
+        {
+          "id": "0a6c1f9e-5d1b-4c3e-9f00-1234567890ab",
+          "ownerId": "7b12aa00-0000-4000-8000-000000000001",
+          "kind": "Lifeline",
+          "name": "",
+          "typeId": null,
+          "instanceId": "7b12aa00-0000-4000-8000-000000000002",
+          "documentation": "",
+          "extensions": {}
+        }
+        """;
+    for (var json :
+        List.of(
+            object,
+            object
+                .replace("order42", "")
+                .replace("\"7b12aa00-0000-4000-8000-000000000002\"", "null"),
+            slot,
+            slot.replace("\"42\"", "\"\""),
+            link,
+            link.replace("\"7b12aa00-0000-4000-8000-000000000004\"", "null"),
+            lifeline)) {
+      var decoded = decode(json);
+      assertEquals(
+          json, new String(StrictJson.write(RecordCodec.encode(decoded)), StandardCharsets.UTF_8));
+    }
+    assertEquals("Object", decode(object.replace("order42", "")).label());
+    assertEquals("Link", decode(link).label());
+    assertEquals(
+        UUID.fromString("7b12aa00-0000-4000-8000-000000000002"),
+        ((Lifeline) decode(lifeline)).instanceId());
+    // A lifeline's object is written only when set, so earlier lifelines keep their bytes.
+    var untyped =
+        lifeline.replace("  \"instanceId\": \"7b12aa00-0000-4000-8000-000000000002\",\n", "");
+    assertNull(((Lifeline) decode(untyped)).instanceId());
+    assertEquals(
+        untyped,
+        new String(StrictJson.write(RecordCodec.encode(decode(untyped))), StandardCharsets.UTF_8));
+    assertEquals(
+        "INVALID_VALUE",
+        reject(lifeline.replace("\"7b12aa00-0000-4000-8000-000000000002\"", "null")).code());
+    // A slot always names its attribute and has no name; a link always names both objects.
+    assertEquals(
+        "INVALID_VALUE",
+        reject(slot.replace("\"7b12aa00-0000-4000-8000-000000000002\"", "null")).code());
+    assertEquals(
+        "UNKNOWN_FIELD",
+        reject(slot.replace("\"documentation\"", "\"name\": \"x\",\n  \"documentation\"")).code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(link.replace("  \"targetId\": \"7b12aa00-0000-4000-8000-000000000003\",\n", ""))
+            .code());
+    assertEquals(
+        "MISSING_FIELD",
+        reject(
+                object.replace(
+                    "  \"classifierId\": \"7b12aa00-0000-4000-8000-000000000002\",\n", ""))
             .code());
   }
 
@@ -462,7 +622,7 @@ class RecordCodecTest {
           "kind": "Message",
           "name": "pay(total)",
           "messageSort": "synchCall",
-          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
+          "enclosingId": "7b12aa00-0000-4000-8000-000000000002",
           "targetId": "7b12aa00-0000-4000-8000-000000000003",
           "documentation": "",
           "extensions": {}
@@ -597,7 +757,6 @@ class RecordCodecTest {
           "ownerId": "7b12aa00-0000-4000-8000-000000000001",
           "kind": "Transition",
           "name": "",
-          "sourceId": "7b12aa00-0000-4000-8000-000000000002",
           "targetId": "7b12aa00-0000-4000-8000-000000000003",
           "trigger": "pay",
           "guard": "total > 0",
@@ -855,5 +1014,52 @@ class RecordCodecTest {
             RecordCodec.decodeManifest(
                 StrictJson.parse(
                     "{\"format\": \"other\", \"formatVersion\": 1, \"modelId\": \"x\"}")));
+  }
+
+  @Test
+  void aNestedNodeViewWritesItsParentAndATopLevelOneDoesNot() throws Exception {
+    var diagram = UUID.fromString("7b12aa00-0000-4000-8000-0000000000d1");
+    var top =
+        new DiagramNode(
+            UUID.fromString("7b12aa00-0000-4000-8000-0000000000a1"),
+            diagram,
+            UUID.fromString("7b12aa00-0000-4000-8000-000000000001"),
+            Geometry.round(10),
+            Geometry.round(20),
+            Geometry.round(300),
+            Geometry.round(200),
+            Style.DEFAULT,
+            Extensions.NONE);
+    var nested =
+        new DiagramNode(
+            UUID.fromString("7b12aa00-0000-4000-8000-0000000000a2"),
+            diagram,
+            UUID.fromString("7b12aa00-0000-4000-8000-000000000002"),
+            top.id(),
+            Geometry.round(20),
+            Geometry.round(40),
+            Geometry.round(100),
+            Geometry.round(40),
+            Style.DEFAULT,
+            Extensions.NONE);
+    var topText = new String(StrictJson.write(RecordCodec.encode(top)), StandardCharsets.UTF_8);
+    assertFalse(topText.contains("parentId"));
+    var bytes = StrictJson.write(RecordCodec.encode(nested));
+    var text = new String(bytes, StandardCharsets.UTF_8);
+    assertTrue(
+        text.indexOf("\"elementId\"") < text.indexOf("\"parentId\"")
+            && text.indexOf("\"parentId\"") < text.indexOf("\"x\""),
+        text);
+    var decoded = RecordCodec.decodeNode(StrictJson.parse(bytes), diagram);
+    assertEquals(nested, decoded);
+    assertArrayEquals(bytes, StrictJson.write(RecordCodec.encode(decoded)));
+    var self = text.replace(top.id().toString(), nested.id().toString());
+    var e =
+        assertThrows(
+            FormatException.class,
+            () ->
+                RecordCodec.decodeNode(
+                    StrictJson.parse(self.getBytes(StandardCharsets.UTF_8)), diagram));
+    assertEquals("INVALID_VALUE", e.code());
   }
 }

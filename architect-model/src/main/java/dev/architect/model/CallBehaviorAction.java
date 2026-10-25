@@ -4,7 +4,9 @@ import java.util.*;
 
 /**
  * An action that invokes another activity, {@code behaviorId} (null until one is chosen, which is
- * reported). {@code partitionId} is the partition it is drawn in, or null.
+ * reported). {@code partitionId} is the (legacy) partition it is drawn in, or null; {@code
+ * responsibleId} is the object, class, component or actor that executes it (the lane it is drawn in
+ * on activity diagrams), or null.
  */
 public record CallBehaviorAction(
     UUID id,
@@ -12,6 +14,7 @@ public record CallBehaviorAction(
     String name,
     UUID behaviorId,
     UUID partitionId,
+    UUID responsibleId,
     String documentation,
     Extensions extensions)
     implements Element {
@@ -34,6 +37,7 @@ public record CallBehaviorAction(
     var out = new ArrayList<Reference>();
     if (behaviorId != null) out.add(new Reference("behaviorId", behaviorId));
     if (partitionId != null) out.add(new Reference("partitionId", partitionId));
+    if (responsibleId != null) out.add(new Reference("responsibleId", responsibleId));
     return List.copyOf(out);
   }
 }

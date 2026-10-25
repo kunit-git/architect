@@ -2,18 +2,17 @@ package dev.architect.model;
 
 import java.util.*;
 
-/** Owned by a package; {@code name} is empty when unnamed. */
+/** Owned by its client, which depends on {@code supplierId}; {@code name} is empty when unnamed. */
 public record Dependency(
     UUID id,
     UUID ownerId,
     String name,
-    UUID clientId,
     UUID supplierId,
     String documentation,
     Extensions extensions)
     implements Element {
   public Dependency {
-    Element.requireValues(id, ownerId, name, clientId, supplierId, documentation, extensions);
+    Element.requireValues(id, ownerId, name, supplierId, documentation, extensions);
   }
 
   @Override
@@ -28,6 +27,6 @@ public record Dependency(
 
   @Override
   public List<Reference> references() {
-    return List.of(new Reference("clientId", clientId), new Reference("supplierId", supplierId));
+    return List.of(new Reference("supplierId", supplierId));
   }
 }

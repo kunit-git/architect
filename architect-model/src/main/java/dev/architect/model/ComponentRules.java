@@ -26,6 +26,12 @@ public final class ComponentRules {
     Optional<Element> element(UUID id);
 
     List<Element> children(UUID ownerId);
+
+    /**
+     * Elements whose {@code field} reference names {@code targetId} (any order). Messages are found
+     * among the fragments of their {@code enclosingId} this way (ADR 0009).
+     */
+    List<Element> referrers(UUID targetId, String field);
   }
 
   /** A lookup over one snapshot and its index. */
@@ -40,6 +46,15 @@ public final class ComponentRules {
       public List<Element> children(UUID ownerId) {
         return index.children(ownerId).stream()
             .map(snapshot.elements()::get)
+            .filter(Objects::nonNull)
+            .toList();
+      }
+
+      @Override
+      public List<Element> referrers(UUID targetId, String field) {
+        return index.incoming(targetId).stream()
+            .filter(u -> u.field().equals(field))
+            .map(u -> snapshot.elements().get(u.sourceId()))
             .filter(Objects::nonNull)
             .toList();
       }
@@ -144,13 +159,13 @@ public final class ComponentRules {
     return out;
   }
 
-  /** Where a connector end sits relative to the connector's owner. */
+  /** Where a connector end sits relative to a component (the connector's scope). */
   public enum EndRole {
-    /** A port of the owner itself. */
+    /** A port of the component itself. */
     BOUNDARY,
-    /** A component owned by the owner. */
+    /** A component owned by the component. */
     PART,
-    /** A port of a component owned by the owner. */
+    /** A port of a component owned by the component. */
     PART_PORT,
     /** Anything else: the connector may not reach it. */
     OUT_OF_SCOPE
@@ -175,10 +190,11 @@ public final class ComponentRules {
 
   /** Assembly or delegation, from the ends' roles; empty for an invalid connector. */
   public static Optional<ConnectorKind> connectorKind(Lookup model, Connector c) {
-    var source = endRole(model, c.ownerId(), c.sourceId());
-    var target = endRole(model, c.ownerId(), c.targetId());
+    var component = connectorOwner(model, c.ownerId(), c.targetId()).orElse(null);
+    if (component == null) return Optional.empty();
+    var source = endRole(model, component, c.ownerId());
+    var target = endRole(model, component, c.targetId());
     if (source == EndRole.OUT_OF_SCOPE || target == EndRole.OUT_OF_SCOPE) return Optional.empty();
-    if (c.sourceId().equals(c.targetId())) return Optional.empty();
     if (source == EndRole.BOUNDARY && target == EndRole.BOUNDARY) return Optional.empty();
     if (source == EndRole.BOUNDARY || target == EndRole.BOUNDARY)
       return Optional.of(ConnectorKind.DELEGATION);
@@ -188,15 +204,15 @@ public final class ComponentRules {
   /** The end of a delegation connector that is on the owner's boundary, or empty. */
   public static Optional<UUID> boundaryEnd(Lookup model, Connector c) {
     if (connectorKind(model, c).orElse(null) != ConnectorKind.DELEGATION) return Optional.empty();
+    var component = connectorOwner(model, c.ownerId(), c.targetId()).orElseThrow();
     return Optional.of(
-        endRole(model, c.ownerId(), c.sourceId()) == EndRole.BOUNDARY
-            ? c.sourceId()
-            : c.targetId());
+        endRole(model, component, c.ownerId()) == EndRole.BOUNDARY ? c.ownerId() : c.targetId());
   }
 
   /**
-   * The component that may own a connector between {@code a} and {@code b}: the innermost component
-   * for which both are ports, parts or ports of parts, and not both boundary ports.
+   * The component in whose internal structure a connector between {@code a} and {@code b} lies (its
+   * scope; the connector itself is owned by its source end): the innermost component for which both
+   * are ports, parts or ports of parts, and not both boundary ports.
    */
   public static Optional<UUID> connectorOwner(Lookup model, UUID a, UUID b) {
     if (a.equals(b)) return Optional.empty();
@@ -227,7 +243,7 @@ public final class ComponentRules {
   public static Optional<String> interfaceMismatch(Lookup model, Connector c) {
     var kind = connectorKind(model, c).orElse(null);
     if (kind == null) return Optional.empty();
-    var source = interfaces(model, c.sourceId());
+    var source = interfaces(model, c.ownerId());
     var target = interfaces(model, c.targetId());
     if (source.isEmpty() || target.isEmpty()) return Optional.empty();
     if (kind == ConnectorKind.ASSEMBLY) {
@@ -237,8 +253,8 @@ public final class ComponentRules {
       return Optional.of("neither end provides an interface the other end requires");
     }
     var boundaryId = boundaryEnd(model, c).orElseThrow();
-    var boundary = boundaryId.equals(c.sourceId()) ? source : target;
-    var inner = boundaryId.equals(c.sourceId()) ? target : source;
+    var boundary = boundaryId.equals(c.ownerId()) ? source : target;
+    var inner = boundaryId.equals(c.ownerId()) ? target : source;
     var missingProvided = new TreeSet<>(boundary.provided());
     missingProvided.removeAll(matched(model, inner.provided(), boundary.provided()));
     var missingRequired = new TreeSet<UUID>();

@@ -7,7 +7,8 @@ import java.util.*;
 
 /**
  * Creates an empty diagram owned by a model, package, class or component. Diagrams are model
- * resources shown in the containment tree; their views are separate records.
+ * resources shown in the containment tree; their views are separate records. A sequence diagram
+ * uses its owning interaction, creating one under the requested container when needed.
  *
  * @param id the diagram's ID, or null to generate one
  */
@@ -32,8 +33,18 @@ public record CreateDiagram(UUID id, UUID ownerId, DiagramKind kind, String name
     } catch (IllegalArgumentException e) {
       throw reject(INVALID_VALUE, e.getMessage(), newId);
     }
-    ctx.put(new Diagram(newId, ownerId, kind, name, "", Extensions.NONE));
     ctx.created(newId);
+    var diagramOwner = ownerId;
+    if (kind == DiagramKind.SEQUENCE_DIAGRAM && !(owner instanceof UmlInteraction)) {
+      // An interaction owns the sequence; creating its diagram creates both in one undo step.
+      while (!UmlRules.allowedOwners(ElementKind.INTERACTION).contains(owner.kind()))
+        owner = ctx.requireElement(owner.ownerId());
+      diagramOwner = ctx.newId();
+      new CreateElement(
+              diagramOwner, ElementKind.INTERACTION, owner.id(), Map.of("name", name), null)
+          .execute(ctx);
+    }
+    ctx.put(new Diagram(newId, diagramOwner, kind, name, "", Extensions.NONE));
   }
 
   @Override

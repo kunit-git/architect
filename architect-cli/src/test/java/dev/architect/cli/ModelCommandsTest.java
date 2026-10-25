@@ -152,6 +152,20 @@ class ModelCommandsTest {
   }
 
   @Test
+  void theSampleProjectsObjectDiagramExportsHeadlessly() throws Exception {
+    var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var svg = temp.resolve("objects.svg");
+    assertEquals(
+        0, run("export", dir.toString(), "--diagram", "Order example", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">object Order example</text>"), text);
+    assertTrue(text.contains(">order42 : Order</text>"), text);
+    assertTrue(text.contains("text-decoration=\"underline\""), text);
+    assertTrue(text.contains(">quantity = 2</text>"), text);
+    assertTrue(text.contains(">lines</text>"), text);
+  }
+
+  @Test
   void theSampleProjectsStereotypedDomainDiagramExportsHeadlessly() throws Exception {
     var dir = Path.of("..", "samples", "shop").toAbsolutePath().normalize();
     var svg = temp.resolve("domain.svg");

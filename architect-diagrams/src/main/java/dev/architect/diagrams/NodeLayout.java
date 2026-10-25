@@ -280,9 +280,16 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
       }
       case ACTION, STATE -> {
         // With compartments the name heads the state, like a classifier's but not bold.
-        if (!content.compartments().isEmpty()) return classifier(bounds, content, false);
-        // Keywords and the name are centred as one block, like a use case's.
-        double y = bounds.y() + (bounds.height() - useCaseHeight(content)) / 2;
+        boolean state = content.shape() == NodeContent.Shape.STATE;
+        if (state && !content.compartments().isEmpty()) return classifier(bounds, content, false);
+        // Keywords and the name are centred as one block, like a use case's; an action's
+        // compartment lines (a called operation) follow the name without separators.
+        var below = content.compartments().stream().flatMap(List::stream).toList();
+        double height =
+            content.keywords().size() * Notation.LINE_HEIGHT
+                + Notation.NAME_HEIGHT
+                + below.size() * Notation.LINE_HEIGHT;
+        double y = bounds.y() + (bounds.height() - height) / 2;
         for (var keyword : content.keywords()) {
           texts.add(new Text(keyword, cx, y + BASELINE, Anchor.MIDDLE, false, false, false));
           y += Notation.LINE_HEIGHT;
@@ -296,6 +303,11 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
                 false,
                 content.italicName(),
                 false));
+        y += Notation.NAME_HEIGHT;
+        for (var line : below) {
+          texts.add(new Text(line.text(), cx, y + BASELINE, Anchor.MIDDLE, false, false, false));
+          y += Notation.LINE_HEIGHT;
+        }
         return new NodeLayout(bounds, null, texts, separators);
       }
       case INITIAL,
@@ -320,6 +332,9 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
                   content.name(), cx, baseline, Anchor.MIDDLE, false, content.italicName(), false));
         return new NodeLayout(bounds, null, texts, separators);
       }
+      case OBJECT -> {
+        return classifier(bounds, content, false, true);
+      }
       case CLASSIFIER -> {}
     }
     return classifier(bounds, content);
@@ -342,6 +357,11 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
   }
 
   private static NodeLayout classifier(Rect bounds, NodeContent content, boolean boldName) {
+    return classifier(bounds, content, boldName, false);
+  }
+
+  private static NodeLayout classifier(
+      Rect bounds, NodeContent content, boolean boldName, boolean underlineName) {
     var texts = new ArrayList<Text>();
     var separators = new ArrayList<Double>();
     double cx = bounds.x() + bounds.width() / 2;
@@ -358,7 +378,7 @@ public record NodeLayout(Rect body, Rect tab, List<Text> texts, List<Double> sep
             Anchor.MIDDLE,
             boldName,
             content.italicName(),
-            false));
+            underlineName));
     y += Notation.NAME_HEIGHT + Notation.PADDING;
     for (var compartment : content.compartments()) {
       if (y >= bounds.maxY()) break;

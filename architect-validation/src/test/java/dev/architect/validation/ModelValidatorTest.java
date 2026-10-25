@@ -54,10 +54,7 @@ class ModelValidatorTest {
     assertEquals(
         List.of("DANGLING_REFERENCE"),
         codes(
-            b ->
-                b.put(
-                    new Dependency(
-                        UUID.randomUUID(), SALES, "", ORDER, UUID.randomUUID(), "", NONE))));
+            b -> b.put(new Dependency(UUID.randomUUID(), ORDER, "", UUID.randomUUID(), "", NONE))));
     assertEquals(
         List.of("INVALID_REFERENCE_KIND"),
         codes(b -> b.put(new InterfaceRealization(UUID.randomUUID(), LINE_ITEM, ORDER, "", NONE))));

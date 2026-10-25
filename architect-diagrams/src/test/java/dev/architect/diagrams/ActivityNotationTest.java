@@ -22,7 +22,9 @@ class ActivityNotationTest {
   @Test
   void eachActivityKindHasItsShape() {
     assertEquals(Shape.ACTIVITY, content(PLACE_ORDER_ACTIVITY).shape());
-    assertEquals(Shape.PARTITION, content(SHOP_LANE).shape());
+    var lane =
+        Notation.node(snapshot, index, snapshot.elements().get(SHOP), DiagramKind.ACTIVITY_DIAGRAM);
+    assertEquals(Shape.PARTITION, lane.shape());
     assertEquals(Shape.ACTION, content(CHECK_OUT).shape());
     assertEquals(Shape.ACTION, content(PAY_CALL).shape());
     assertEquals(Shape.INITIAL, content(START).shape());
@@ -45,6 +47,7 @@ class ActivityNotationTest {
             "orders",
             null,
             null,
+            null,
             "",
             Extensions.NONE);
     assertEquals(List.of("«datastore»"), Notation.node(snapshot, index, store).keywords());
@@ -56,6 +59,27 @@ class ActivityNotationTest {
     var action = Notation.defaultSize(content(CHECK_OUT));
     assertTrue(action.width() >= Notation.MIN_ACTION_WIDTH);
     assertTrue(action.height() >= Notation.MIN_ACTION_HEIGHT);
+  }
+
+  @Test
+  void onActivityDiagramsObjectsClassesComponentsAndActorsAreLanes() {
+    var kind = DiagramKind.ACTIVITY_DIAGRAM;
+    var shop = Notation.node(snapshot, index, snapshot.elements().get(SHOP), kind);
+    assertEquals(Shape.PARTITION, shop.shape());
+    assertEquals(List.of("«component»"), shop.keywords());
+    assertEquals("Shop", shop.name());
+    var customer = Notation.node(snapshot, index, snapshot.elements().get(CUSTOMER), kind);
+    assertEquals(Shape.PARTITION, customer.shape());
+    assertEquals("Customer", customer.name());
+    var order = Notation.node(snapshot, index, snapshot.elements().get(ORDER), kind);
+    assertEquals(Shape.PARTITION, order.shape());
+    assertEquals(List.of(), order.compartments(), "a lane shows no members");
+    var object = Notation.node(snapshot, index, snapshot.elements().get(ORDER_42), kind);
+    assertEquals("order42 : Order", object.name());
+    // Elsewhere they keep their own notation, and a lane is as wide as a partition was.
+    assertEquals(Shape.CLASSIFIER, content(SHOP).shape());
+    assertEquals(Shape.OBJECT, content(ORDER_42).shape());
+    assertEquals(300, Notation.defaultSize(shop).height());
   }
 
   @Test
@@ -71,9 +95,8 @@ class ActivityNotationTest {
         new ActivityEdge(
             UUID.randomUUID(),
             ElementKind.OBJECT_FLOW,
-            PLACE_ORDER_ACTIVITY,
-            "receipt",
             CONFIRM_ORDER,
+            "receipt",
             ORDER_OBJECT,
             "paid\nand shipped",
             "",
@@ -147,9 +170,8 @@ class ActivityNotationTest {
               new ActivityEdge(
                   flow,
                   ElementKind.CONTROL_FLOW,
-                  PLACE_ORDER_ACTIVITY,
-                  "",
                   FULFIL_FORK,
+                  "",
                   FULFIL_JOIN,
                   "",
                   "",
@@ -210,5 +232,52 @@ class ActivityNotationTest {
 
   private static List<Class<?>> classes(List<Glyph> glyphs) {
     return glyphs.stream().<Class<?>>map(Object::getClass).toList();
+  }
+
+  @Test
+  void aCallOperationActionShowsTheCalledOperationBelowItsName() {
+    var reserve = content(RESERVE_STOCK);
+    assertEquals(Shape.ACTION, reserve.shape());
+    assertEquals("Reserve stock", reserve.name());
+    assertEquals(
+        List.of(List.of(new NodeContent.Line("(IInventory::reserve)", false, false))),
+        reserve.compartments());
+    // The line is centred below the name, without separators, and the default size fits it.
+    var size = Notation.defaultSize(reserve);
+    var layout = NodeLayout.of(size, reserve);
+    var texts = layout.texts();
+    assertEquals(
+        List.of("Reserve stock", "(IInventory::reserve)"),
+        texts.stream().map(NodeLayout.Text::text).toList());
+    assertTrue(texts.get(0).baseline() < texts.get(1).baseline());
+    assertEquals(texts.get(0).x(), texts.get(1).x());
+    assertEquals(List.of(), layout.separators());
+    assertTrue(size.width() >= Notation.textWidth("(IInventory::reserve)"));
+    assertTrue(size.height() > Notation.defaultSize(content(CHECK_OUT)).height());
+
+    // An unbound call shows only its name.
+    var unbound =
+        new CallOperationAction(
+            UUID.randomUUID(),
+            PLACE_ORDER_ACTIVITY,
+            "Later",
+            null,
+            null,
+            null,
+            "",
+            Extensions.NONE);
+    assertEquals(List.of(), Notation.node(snapshot, index, unbound).compartments());
+  }
+
+  @Test
+  void aDataTypeIsAKeywordedClassifierWithMemberCompartments() {
+    var address = content(ADDRESS);
+    assertEquals(Shape.CLASSIFIER, address.shape());
+    assertEquals(List.of("«dataType»"), address.keywords());
+    assertEquals(
+        List.of(List.of("+ street : Text", "+ city : Text"), List.of("+ format() : Text")),
+        address.compartments().stream()
+            .map(c -> c.stream().map(NodeContent.Line::text).toList())
+            .toList());
   }
 }

@@ -6,7 +6,8 @@ import java.util.*;
  * A control node of an activity: initial, activity final, flow final, decision, merge, fork or join
  * node. The seven kinds share one record because they have the same fields; {@code kind} is one of
  * {@link UmlRules#CONTROL_NODES}. {@code name} is empty when unnamed; {@code partitionId} is the
- * partition it is drawn in, or null.
+ * (legacy) partition it is drawn in, or null; {@code responsibleId} is the object, class, component
+ * or actor that executes it (the lane it is drawn in on activity diagrams), or null.
  */
 public record ControlNode(
     UUID id,
@@ -14,6 +15,7 @@ public record ControlNode(
     UUID ownerId,
     String name,
     UUID partitionId,
+    UUID responsibleId,
     String documentation,
     Extensions extensions)
     implements Element {
@@ -44,6 +46,9 @@ public record ControlNode(
 
   @Override
   public List<Reference> references() {
-    return partitionId == null ? List.of() : List.of(new Reference("partitionId", partitionId));
+    var out = new ArrayList<Reference>();
+    if (partitionId != null) out.add(new Reference("partitionId", partitionId));
+    if (responsibleId != null) out.add(new Reference("responsibleId", responsibleId));
+    return List.copyOf(out);
   }
 }

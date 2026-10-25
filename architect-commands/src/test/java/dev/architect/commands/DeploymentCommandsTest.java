@@ -75,30 +75,27 @@ class DeploymentCommandsTest {
   @Test
   void relationshipsConnectArtifactsNodesAndTheElementsTheyManifest() {
     var deployment =
-        create(ElementKind.DEPLOYMENT, DATABASE_SERVER, Map.of("deployedArtifactId", SHOP_JAR));
+        create(ElementKind.DEPLOYMENT, SHOP_JAR, Map.of("locationId", DATABASE_SERVER));
     assertEquals(
-        new Deployment(deployment, DATABASE_SERVER, SHOP_JAR, "", Extensions.NONE),
+        new Deployment(deployment, SHOP_JAR, DATABASE_SERVER, "", Extensions.NONE),
         snapshot().elements().get(deployment));
     var manifestation =
         create(ElementKind.MANIFESTATION, SHOP_JAR, Map.of("utilizedElementId", ORDER));
     assertEquals(
         new Manifestation(manifestation, SHOP_JAR, ORDER, "", Extensions.NONE),
         snapshot().elements().get(manifestation));
-    var path =
-        create(
-            ElementKind.COMMUNICATION_PATH,
-            DEPLOYMENT,
-            Map.of("sourceId", JVM, "targetId", DATABASE_SERVER));
+    var path = create(ElementKind.COMMUNICATION_PATH, JVM, Map.of("targetId", DATABASE_SERVER));
     assertEquals("Communication path", snapshot().elements().get(path).label());
+    assertEquals(JVM, snapshot().elements().get(path).ownerId());
 
-    // Only artifacts are deployed, only to deployment targets, which own the deployment.
+    // Only artifacts are deployed, which own the deployment (its source), only to deployment
+    // targets.
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(creation(ElementKind.DEPLOYMENT, JVM, Map.of("deployedArtifactId", SHOP))));
+        rejection(creation(ElementKind.DEPLOYMENT, SHOP_JAR, Map.of("locationId", SHOP))));
     assertEquals(
         "INVALID_OWNER_KIND",
-        rejection(
-            creation(ElementKind.DEPLOYMENT, DEPLOYMENT, Map.of("deployedArtifactId", SHOP_JAR))));
+        rejection(creation(ElementKind.DEPLOYMENT, JVM, Map.of("locationId", DATABASE_SERVER))));
     assertEquals(
         "INVALID_REFERENCE_KIND",
         rejection(
@@ -108,51 +105,44 @@ class DeploymentCommandsTest {
         rejection(creation(ElementKind.MANIFESTATION, SHOP, Map.of("utilizedElementId", ORDER))));
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(
-            creation(
-                ElementKind.COMMUNICATION_PATH,
-                DEPLOYMENT,
-                Map.of("sourceId", JVM, "targetId", SHOP_JAR))));
+        rejection(creation(ElementKind.COMMUNICATION_PATH, JVM, Map.of("targetId", SHOP_JAR))));
     assertEquals(
         "INVALID_OWNER_KIND",
         rejection(
             creation(
-                ElementKind.COMMUNICATION_PATH,
-                APP_SERVER,
-                Map.of("sourceId", JVM, "targetId", DATABASE_SERVER))));
-    assertEquals("MISSING_PROPERTY", rejection(creation(ElementKind.DEPLOYMENT, JVM, Map.of())));
+                ElementKind.COMMUNICATION_PATH, DEPLOYMENT, Map.of("targetId", DATABASE_SERVER))));
+    assertEquals(
+        "MISSING_PROPERTY", rejection(creation(ElementKind.DEPLOYMENT, SHOP_JAR, Map.of())));
     // Deployments and manifestations have no name; communication paths may.
     assertEquals(
         "UNKNOWN_PROPERTY",
         rejection(
-            creation(
-                ElementKind.DEPLOYMENT, JVM, Map.of("deployedArtifactId", SHOP_JAR, "name", "x"))));
+            creation(ElementKind.DEPLOYMENT, SHOP_JAR, Map.of("locationId", JVM, "name", "x"))));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
   @Test
-  void changingTheTargetMovesTheDeploymentAndChangingTheSourceRetargetsIt() {
+  void changingTheSourceMovesTheDeploymentAndChangingTheTargetRetargetsIt() {
     var artifact = create(ElementKind.ARTIFACT, DEPLOYMENT, Map.of("name", "schema.sql"));
     editor.execute(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.TARGET, DATABASE_SERVER));
-    assertEquals(DATABASE_SERVER, snapshot().elements().get(SHOP_JAR_ON_JVM).ownerId());
+    assertEquals(
+        DATABASE_SERVER, ((Deployment) snapshot().elements().get(SHOP_JAR_ON_JVM)).locationId());
     assertTrue(
         snapshot().edges().values().stream().noneMatch(e -> e.elementId().equals(SHOP_JAR_ON_JVM)),
         "the edge to the JVM no longer shows the deployment");
     editor.execute(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.SOURCE, artifact));
-    assertEquals(
-        artifact, ((Deployment) snapshot().elements().get(SHOP_JAR_ON_JVM)).deployedArtifactId());
-    assertEquals(
-        "INVALID_OWNER_KIND",
-        rejection(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.TARGET, SHOP_JAR)));
+    assertEquals(artifact, snapshot().elements().get(SHOP_JAR_ON_JVM).ownerId());
     assertEquals(
         "INVALID_REFERENCE_KIND",
-        rejection(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.SOURCE, JVM)));
+        rejection(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.TARGET, SHOP_JAR)));
+    assertEquals(
+        "INVALID_OWNER_KIND", rejection(new ChangeEnd(SHOP_JAR_ON_JVM, ChangeEnd.End.SOURCE, JVM)));
 
-    // A manifestation moves with its source artifact; a path's ends are plain references.
+    // Manifestations and paths move with their source too (ADR 0009).
     editor.execute(new ChangeEnd(SHOP_JAR_MANIFESTS_SHOP, ChangeEnd.End.SOURCE, artifact));
     assertEquals(artifact, snapshot().elements().get(SHOP_JAR_MANIFESTS_SHOP).ownerId());
     editor.execute(new ChangeEnd(JDBC, ChangeEnd.End.SOURCE, JVM));
-    assertEquals(JVM, ((CommunicationPath) snapshot().elements().get(JDBC)).sourceId());
+    assertEquals(JVM, snapshot().elements().get(JDBC).ownerId());
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -181,7 +171,7 @@ class DeploymentCommandsTest {
   }
 
   @Test
-  void duplicatingADeviceCopiesNestedNodesAndDeploymentsOfExternalArtifacts() {
+  void duplicatingADeviceCopiesNestedNodesAndOutgoingPathsButNotDeploymentsToIt() {
     var copyId = UUID.randomUUID();
     editor.execute(new Duplicate(APP_SERVER, DEPLOYMENT, copyId));
     var copiedJvm =
@@ -189,16 +179,18 @@ class DeploymentCommandsTest {
             .filter(e -> e instanceof UmlExecutionEnvironment && e.ownerId().equals(copyId))
             .findFirst()
             .orElseThrow();
-    var copiedDeployments =
+    assertTrue(
         snapshot().elements().values().stream()
-            .filter(e -> e instanceof Deployment && e.ownerId().equals(copiedJvm.id()))
-            .map(Deployment.class::cast)
+            .noneMatch(e -> e instanceof Deployment d && d.locationId().equals(copiedJvm.id())),
+        "a deployment is owned by its artifact, outside the copy");
+    var copiedPaths =
+        snapshot().elements().values().stream()
+            .filter(e -> e instanceof CommunicationPath && e.ownerId().equals(copyId))
+            .map(CommunicationPath.class::cast)
             .toList();
-    assertEquals(1, copiedDeployments.size());
+    assertEquals(1, copiedPaths.size());
     assertEquals(
-        SHOP_JAR,
-        copiedDeployments.getFirst().deployedArtifactId(),
-        "the artifact is outside the copy");
+        DATABASE_SERVER, copiedPaths.getFirst().targetId(), "the target is outside the copy");
     assertEquals(List.of(), editor.state().structuralDiagnostics());
   }
 
@@ -217,8 +209,8 @@ class DeploymentCommandsTest {
                   new CreateElement(
                       null,
                       ElementKind.DEPLOYMENT,
-                      DATABASE_SERVER,
-                      Map.of("deployedArtifactId", SHOP_JAR),
+                      SHOP_JAR,
+                      Map.of("locationId", DATABASE_SERVER),
                       null))
               .created()
               .getFirst();
@@ -229,7 +221,7 @@ class DeploymentCommandsTest {
     var reloaded = ModelReader.load(dir);
     assertEquals(List.of(), reloaded.diagnostics());
     assertEquals(
-        new Deployment(created, DATABASE_SERVER, SHOP_JAR, "", Extensions.NONE),
+        new Deployment(created, SHOP_JAR, DATABASE_SERVER, "", Extensions.NONE),
         reloaded.snapshot().elements().get(created));
   }
 }

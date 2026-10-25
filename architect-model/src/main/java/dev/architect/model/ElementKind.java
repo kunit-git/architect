@@ -7,6 +7,7 @@ public enum ElementKind {
   CLASS("Class"),
   INTERFACE("Interface"),
   PRIMITIVE_TYPE("PrimitiveType"),
+  DATA_TYPE("DataType"),
   COMPONENT("Component"),
   ATTRIBUTE("Attribute"),
   OPERATION("Operation"),
@@ -39,6 +40,7 @@ public enum ElementKind {
   ACTIVITY_PARTITION("ActivityPartition"),
   OPAQUE_ACTION("OpaqueAction"),
   CALL_BEHAVIOR_ACTION("CallBehaviorAction"),
+  CALL_OPERATION_ACTION("CallOperationAction"),
   INITIAL_NODE("InitialNode"),
   ACTIVITY_FINAL_NODE("ActivityFinalNode"),
   FLOW_FINAL_NODE("FlowFinalNode"),
@@ -60,7 +62,10 @@ public enum ElementKind {
   LIFELINE("Lifeline"),
   MESSAGE("Message"),
   COMBINED_FRAGMENT("CombinedFragment"),
-  INTERACTION_OPERAND("InteractionOperand");
+  INTERACTION_OPERAND("InteractionOperand"),
+  INSTANCE_SPECIFICATION("InstanceSpecification"),
+  SLOT("Slot"),
+  LINK("Link");
 
   private final String jsonName;
 
@@ -94,6 +99,7 @@ public enum ElementKind {
         || this == CONTROL_FLOW
         || this == OBJECT_FLOW
         || this == TRANSITION
-        || this == MESSAGE;
+        || this == MESSAGE
+        || this == LINK;
   }
 }

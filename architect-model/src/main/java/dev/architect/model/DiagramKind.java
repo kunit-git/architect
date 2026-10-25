@@ -8,7 +8,8 @@ public enum DiagramKind {
   DEPLOYMENT_DIAGRAM("DeploymentDiagram"),
   ACTIVITY_DIAGRAM("ActivityDiagram"),
   STATE_MACHINE_DIAGRAM("StateMachineDiagram"),
-  SEQUENCE_DIAGRAM("SequenceDiagram");
+  SEQUENCE_DIAGRAM("SequenceDiagram"),
+  OBJECT_DIAGRAM("ObjectDiagram");
 
   private final String jsonName;
 

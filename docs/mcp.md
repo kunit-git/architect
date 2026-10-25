@@ -118,7 +118,7 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 | `op` | Fields |
 | --- | --- |
 | `create` | `alias?`, `kind`, `ownerId`, `properties?`, `placement?` |
-| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`, `UseCaseDiagram`, `PackageDiagram`, `DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`), `name` |
+| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`, `UseCaseDiagram`, `PackageDiagram`, `DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`, `ObjectDiagram`), `name` |
 | `update` | `id`, `properties` (one `SetProperty` per entry; diagrams accept `name`, `documentation`) |
 | `rename` | `id`, `name` |
 | `move` | `id`, `ownerId?`, `placement?` (new owner, reorder, or both) |
@@ -127,10 +127,11 @@ and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and afte
 | `delete` | `ids` (descendants, connected relationships, owned diagrams and views go too) |
 | `set_extension` | `id`, `key`, `value` (any JSON; `null` removes) |
 | `rebalance_order` | `ownerId`, `kind` |
-| `add_node` | `alias?`, `diagramId`, `elementId`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content, and a port is placed on the boundary of its component's view nearest to `x`, `y`) |
+| `add_node` | `alias?`, `diagramId`, `elementId`, `parentId?`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content, and a port is placed on the boundary of its component's view nearest to `x`, `y`). `parentId` draws the view inside a node view of an element that contains the element (an owner, or an activity node's partition); `x`, `y` are then relative to the parent's top-left corner |
 | `add_edge` | `alias?`, `diagramId`, `relationshipId`, `sourceId`, `targetId` (node view IDs in the relationship's direction; associations and connectors either way), `points?` |
-| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move with the ports attached to them; bend points move for listed edges and edges whose two ends move |
-| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height`; attached ports keep their side and relative position |
+| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move with the ports attached to them and the views nested in them; bend points move for listed edges and edges whose two ends move |
+| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height` (relative to the parent of a nested view); attached ports keep their side and relative position, nested views stay where they are drawn |
+| `set_parent` | `id` (node view), `parentId` (node view, or `null` for top level): nests the view or moves it out, keeping where it is drawn |
 | `set_route` | `id` (edge view), `points` (`[]` for a straight edge) |
 | `set_style` | `id` (node or edge view), `fillColor?`, `lineColor?`, `textColor?` (`#rrggbb`; omitted means the notation default) |
 

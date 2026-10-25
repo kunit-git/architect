@@ -9,8 +9,9 @@ import java.util.*;
  * Moves an element or diagram to a new owner, or reorders an ordered member among its siblings.
  * Only the moved record changes: descendants keep their owner, so moving a package rewrites one
  * file. Ordered members get a key for their new position; other elements accept only {@link
- * Placement#END}. Moving a generalization or interface realization changes its source; edge views
- * that no longer match are removed.
+ * Placement#END}. A relationship is owned by its source (ADR 0009), so moving one changes its
+ * source; edge views that no longer match are removed. Moving a message to an interaction or
+ * operand instead moves it among that one's fragments ({@code enclosingId}), keeping its source.
  *
  * @param newOwnerId the new owner, or null to keep the current owner (reorder)
  * @param placement the position among ordered siblings, or null for the end
@@ -40,28 +41,36 @@ public record Move(UUID id, UUID newOwnerId, Placement placement) implements Com
       throw reject(ROOT_IMMUTABLE, "The model root cannot be moved", id);
     var ownerId = newOwnerId == null ? element.ownerId() : newOwnerId;
     var owner = ctx.requireElement(ownerId);
-    CommandSupport.checkOwner(owner, element.kind(), id);
-    CommandSupport.checkNoCycle(ctx, id, ownerId);
-    var moved =
-        ownerId.equals(element.ownerId()) ? element : ElementProperties.withOwner(element, ownerId);
-    if (element instanceof Element.Ordered) {
-      boolean sameOwner = ownerId.equals(element.ownerId());
-      if (!sameOwner || placement != null)
+    Element moved;
+    if (element instanceof Message
+        && (owner instanceof UmlInteraction || owner instanceof InteractionOperand)) {
+      moved = ElementProperties.with(element, "enclosingId", ownerId);
+    } else {
+      CommandSupport.checkOwner(owner, element.kind(), id);
+      CommandSupport.checkNoCycle(ctx, id, ownerId);
+      // Also when the owner stays: an association's end 0 is retyped to it.
+      moved = ElementProperties.withOwner(element, ownerId);
+    }
+    if (element instanceof Element.Ordered ordered) {
+      var scope = ((Element.Ordered) moved).orderScope();
+      if (!scope.equals(ordered.orderScope()) || placement != null)
         moved =
             ElementProperties.withOrder(
                 moved,
                 CommandSupport.orderKey(
-                    ctx,
-                    ownerId,
-                    element.kind(),
-                    placement == null ? Placement.END : placement,
-                    id));
+                    ctx, scope, element.kind(), placement == null ? Placement.END : placement, id));
     } else {
       CommandSupport.requireEndPlacement(element, placement);
     }
-    CommandSupport.checkReferences(ctx, moved);
+    // The references the move sets (a message's fragment owner, an association's end 0), and all
+    // of them when the owner's kind changes (a generalization's general and a tag definition's
+    // type follow it); otherwise another command of the transaction may still repair them.
+    var previousOwner = ctx.element(element.ownerId()).map(Element::kind).orElse(null);
+    for (var ref : moved.references())
+      if (previousOwner != owner.kind() || !element.references().contains(ref))
+        CommandSupport.checkReference(ctx, moved, ref.field());
     ctx.put(moved);
-    if (element.kind().isRelationship()) ctx.endsChanged(id);
+    if (element.kind().isRelationship() && !moved.equals(element)) ctx.endsChanged(id);
   }
 
   private void moveDiagram(EditContext ctx, Diagram d) {

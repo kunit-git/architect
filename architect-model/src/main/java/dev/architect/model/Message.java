@@ -3,25 +3,30 @@ package dev.architect.model;
 import java.util.*;
 
 /**
- * A message of an interaction from lifeline {@code sourceId} to lifeline {@code targetId}, owned by
- * the interaction or by an interaction operand of it. Its {@code order} places it among the
- * messages and combined fragments of its owner (ADR 0008 §11); {@code name} (for example {@code
- * pay(total)}) is empty when unnamed.
+ * A message of an interaction from the owning lifeline (its source) to lifeline {@code targetId}.
+ * It is a fragment of {@code enclosingId}, the interaction or an interaction operand of it, and its
+ * {@code order} places it among the messages and combined fragments of that fragment owner (ADR
+ * 0009); {@code name} (for example {@code pay(total)}) is empty when unnamed.
  */
 public record Message(
     UUID id,
     UUID ownerId,
+    UUID enclosingId,
     OrderKey order,
     String name,
     MessageSort messageSort,
-    UUID sourceId,
     UUID targetId,
     String documentation,
     Extensions extensions)
     implements Element, Element.Ordered {
   public Message {
     Element.requireValues(
-        id, ownerId, order, name, messageSort, sourceId, targetId, documentation, extensions);
+        id, ownerId, enclosingId, order, name, messageSort, targetId, documentation, extensions);
+  }
+
+  @Override
+  public UUID orderScope() {
+    return enclosingId;
   }
 
   @Override
@@ -36,6 +41,6 @@ public record Message(
 
   @Override
   public List<Reference> references() {
-    return List.of(new Reference("sourceId", sourceId), new Reference("targetId", targetId));
+    return List.of(new Reference("enclosingId", enclosingId), new Reference("targetId", targetId));
   }
 }

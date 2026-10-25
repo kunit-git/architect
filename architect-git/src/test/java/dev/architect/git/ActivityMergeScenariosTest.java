@@ -62,11 +62,7 @@ class ActivityMergeScenariosTest {
 
   static CreateElement flow(UUID id, UUID source, UUID target) {
     return new CreateElement(
-        id,
-        ElementKind.CONTROL_FLOW,
-        PLACE_ORDER_ACTIVITY,
-        Map.of("sourceId", source, "targetId", target),
-        null);
+        id, ElementKind.CONTROL_FLOW, source, Map.of("targetId", target), null);
   }
 
   @Test
@@ -81,7 +77,7 @@ class ActivityMergeScenariosTest {
                     notify,
                     ElementKind.OPAQUE_ACTION,
                     PLACE_ORDER_ACTIVITY,
-                    Map.of("name", "Notify customer", "partitionId", SHOP_LANE),
+                    Map.of("name", "Notify customer", "responsibleId", CUSTOMER),
                     null),
                 flow(Ids.of("merge:flow:confirm-notify"), CONFIRM_ORDER, notify)));
     assertEquals(2, alicePaths.size(), "two new files: " + alicePaths);
@@ -95,6 +91,38 @@ class ActivityMergeScenariosTest {
     var merged = mergeAlice();
     assertEquals(List.of(), ModelValidator.validate(merged));
     assertEquals(PLACE_ORDER_ACTIVITY, merged.elements().get(notify).ownerId());
+  }
+
+  @Test
+  void aCleanMergeThatCallsADeletedOperationFailsValidation() throws Exception {
+    // Alice: calls IPayments::authorize from a new action. Bob: deletes that operation. Each
+    // branch is valid; together the call names a missing operation.
+    var authorize = Ids.of("shop:operation:IPayments.authorize");
+    var call = Ids.of("merge:action:Authorize");
+    var alicePaths =
+        contribute(
+            "alice",
+            "Authorize the payment",
+            List.of(
+                new CreateElement(
+                    call,
+                    ElementKind.CALL_OPERATION_ACTION,
+                    PLACE_ORDER_ACTIVITY,
+                    Map.of("name", "Authorize", "operationId", authorize, "responsibleId", SHOP),
+                    null)));
+    assertEquals(1, alicePaths.size(), "one new file: " + alicePaths);
+    contribute("main", "Drop authorize", List.of(Delete.of(authorize)));
+    var merged = mergeAlice();
+    assertEquals(List.of("DANGLING_REFERENCE"), errors(merged));
+    try (var session = ModelSession.open(model)) {
+      session.execute("Repair", List.of(new SetProperty(call, "operationId", null)));
+      session.save();
+    }
+    var repaired = ModelReader.load(model).snapshot();
+    assertEquals(List.of(), errors(repaired));
+    assertEquals(
+        List.of("UNBOUND_CALL_OPERATION_ACTION"),
+        ModelValidator.validate(repaired).stream().map(Diagnostic::code).toList());
   }
 
   @Test
@@ -124,9 +152,21 @@ class ActivityMergeScenariosTest {
 
   @Test
   void aCleanMergeThatPutsANodeInAnotherActivitysPartitionFailsValidation() throws Exception {
-    // Alice: adds an action in the Customer lane. Bob: takes every node out of the Customer lane
-    // and moves the lane to the Pay activity. Each branch is valid; together Alice's action is in
-    // a partition of another activity.
+    // Shared base: a (legacy) Desk partition. Alice: adds an action in it. Bob: moves the
+    // partition to the Pay activity. Each branch is valid; together Alice's action is in a
+    // partition of another activity.
+    var desk = Ids.of("merge:partition:Desk");
+    contribute(
+        "main",
+        "Add a desk",
+        List.of(
+            new CreateElement(
+                desk,
+                ElementKind.ACTIVITY_PARTITION,
+                PLACE_ORDER_ACTIVITY,
+                Map.of("name", "Desk"),
+                null)));
+    git.require("branch", "-f", "alice");
     var browse = Ids.of("merge:action:Browse");
     contribute(
         "alice",
@@ -136,14 +176,9 @@ class ActivityMergeScenariosTest {
                 browse,
                 ElementKind.OPAQUE_ACTION,
                 PLACE_ORDER_ACTIVITY,
-                Map.of("name", "Browse", "partitionId", CUSTOMER_LANE),
+                Map.of("name", "Browse", "partitionId", desk),
                 null)));
-    var bob = new ArrayList<Command>();
-    for (var node :
-        List.of(START, FILL_CART, CHECK_OUT, VOUCHER_DECISION, APPLY_VOUCHER_ACTION, VOUCHER_MERGE))
-      bob.add(new SetProperty(node, "partitionId", null));
-    bob.add(Move.to(CUSTOMER_LANE, PAY_ACTIVITY));
-    contribute("main", "The customer lane belongs to paying", bob);
+    contribute("main", "The desk belongs to paying", List.of(Move.to(desk, PAY_ACTIVITY)));
     var merged = mergeAlice();
     assertEquals(List.of("PARTITION_OUT_OF_SCOPE"), errors(merged));
     try (var session = ModelSession.open(model)) {

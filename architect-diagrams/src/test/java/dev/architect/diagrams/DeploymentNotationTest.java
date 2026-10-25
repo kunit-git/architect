@@ -59,8 +59,7 @@ class DeploymentNotationTest {
     assertEquals(Decoration.NONE, path.target());
     assertEquals("JDBC", path.label());
     var unnamed =
-        new CommunicationPath(
-            UUID.randomUUID(), DEPLOYMENT, "", JVM, DATABASE_SERVER, "", Extensions.NONE);
+        new CommunicationPath(UUID.randomUUID(), JVM, "", DATABASE_SERVER, "", Extensions.NONE);
     assertEquals("", Notation.edge(lookup, unnamed, false).label());
   }
 

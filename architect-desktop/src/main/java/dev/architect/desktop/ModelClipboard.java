@@ -184,7 +184,8 @@ final class ModelClipboard {
       Rect bounds;
       if (copied != null) bounds = copied.translate(OFFSET, OFFSET);
       else {
-        var size = Notation.defaultSize(Notation.node(state.snapshot(), state.index(), e));
+        var size =
+            Notation.defaultSize(Notation.node(state.snapshot(), state.index(), e, diagram.kind()));
         var free = Arrange.freePosition(position, size, occupied);
         bounds = new Rect(free.x(), free.y(), size.width(), size.height());
         position = new Pt(bounds.maxX() + Arrange.GAP, bounds.y());

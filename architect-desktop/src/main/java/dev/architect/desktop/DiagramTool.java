@@ -23,11 +23,12 @@ import java.util.*;
  * a state, final state or pseudostate created inside a region's shape belongs to that region, and
  * inside a state's or state machine's shape to its first region (created if needed); transitions
  * run between vertices of one state machine and belong to the innermost region containing both.
- * Each pseudostate tool presets the pseudostate's kind. On sequence diagrams a lifeline created
- * inside an interaction's frame belongs to that interaction (elsewhere to the diagram's
- * interaction), and messages and combined fragments go where they are drawn: among the fragments of
- * the innermost operand band at that height, after the ones above it (ADR 0008 §11). Each message
- * tool presets the message sort, each fragment tool the interaction operator.
+ * Each pseudostate tool presets the pseudostate's kind. On sequence diagrams a lifeline belongs to
+ * the diagram's interaction, and messages and combined fragments go where they are drawn: among the
+ * fragments of the innermost operand band at that height, after the ones above it (ADR 0008 §11).
+ * Each message tool presets the message sort, each fragment tool the interaction operator. On
+ * object diagrams objects may be anonymous; a link run between two objects is an instance of the
+ * association between their classifiers when exactly one such association exists (ADR 0008 §13).
  */
 enum DiagramTool {
   SELECT("Select", null),
@@ -35,6 +36,7 @@ enum DiagramTool {
   CLASS("Class", ElementKind.CLASS),
   INTERFACE("Interface", ElementKind.INTERFACE),
   PRIMITIVE_TYPE("Primitive type", ElementKind.PRIMITIVE_TYPE),
+  DATA_TYPE("Data type", ElementKind.DATA_TYPE),
   COMPONENT("Component", ElementKind.COMPONENT),
   PORT("Port", ElementKind.PORT),
   GENERALIZATION("Generalization", ElementKind.GENERALIZATION),
@@ -57,9 +59,9 @@ enum DiagramTool {
   DEPLOYMENT("Deployment", ElementKind.DEPLOYMENT),
   MANIFESTATION("Manifestation", ElementKind.MANIFESTATION),
   ACTIVITY("Activity", ElementKind.ACTIVITY),
-  PARTITION("Partition", ElementKind.ACTIVITY_PARTITION),
   ACTION("Action", ElementKind.OPAQUE_ACTION),
   CALL_BEHAVIOR_ACTION("Call behavior action", ElementKind.CALL_BEHAVIOR_ACTION),
+  CALL_OPERATION_ACTION("Call operation action", ElementKind.CALL_OPERATION_ACTION),
   INITIAL_NODE("Initial node", ElementKind.INITIAL_NODE),
   ACTIVITY_FINAL_NODE("Activity final node", ElementKind.ACTIVITY_FINAL_NODE),
   FLOW_FINAL_NODE("Flow final node", ElementKind.FLOW_FINAL_NODE),
@@ -98,7 +100,9 @@ enum DiagramTool {
   DELETE_MESSAGE("Delete message", ElementKind.MESSAGE),
   ASSOCIATION("Association", ElementKind.ASSOCIATION),
   AGGREGATION("Aggregation", ElementKind.ASSOCIATION),
-  COMPOSITION("Composition", ElementKind.ASSOCIATION);
+  COMPOSITION("Composition", ElementKind.ASSOCIATION),
+  OBJECT("Object", ElementKind.INSTANCE_SPECIFICATION),
+  LINK("Link", ElementKind.LINK);
 
   final String label;
   final ElementKind kind;
@@ -126,6 +130,7 @@ enum DiagramTool {
               CLASS,
               INTERFACE,
               PRIMITIVE_TYPE,
+              DATA_TYPE,
               GENERALIZATION,
               REALIZATION,
               ASSOCIATION,
@@ -186,10 +191,14 @@ enum DiagramTool {
       case ACTIVITY_DIAGRAM ->
           List.of(
               SELECT,
+              OBJECT,
+              CLASS,
+              COMPONENT,
+              ACTOR,
               ACTIVITY,
-              PARTITION,
               ACTION,
               CALL_BEHAVIOR_ACTION,
+              CALL_OPERATION_ACTION,
               INITIAL_NODE,
               ACTIVITY_FINAL_NODE,
               FLOW_FINAL_NODE,
@@ -220,7 +229,6 @@ enum DiagramTool {
       case SEQUENCE_DIAGRAM ->
           List.of(
               SELECT,
-              INTERACTION,
               LIFELINE,
               ALT,
               OPT,
@@ -232,6 +240,7 @@ enum DiagramTool {
               REPLY_MESSAGE,
               CREATE_MESSAGE,
               DELETE_MESSAGE);
+      case OBJECT_DIAGRAM -> List.of(SELECT, OBJECT, CLASS, PACKAGE, LINK, DEPENDENCY);
     };
   }
 
@@ -277,7 +286,10 @@ enum DiagramTool {
     };
   }
 
-  /** Properties of a relationship created from {@code source} to {@code target}. */
+  /**
+   * Properties of a relationship created from {@code source}, its owner (ADR 0009), to {@code
+   * target}; a message also needs its {@code enclosingId}.
+   */
   Map<String, Object> relationshipProperties(UUID source, UUID target) {
     var properties = new LinkedHashMap<String, Object>();
     switch (this) {
@@ -292,21 +304,15 @@ enum DiagramTool {
         properties.put("visibility", Visibility.PRIVATE);
       }
       case PACKAGE_MERGE -> properties.put("mergedPackageId", target);
-      case DEPLOYMENT -> properties.put("deployedArtifactId", source);
+      case DEPLOYMENT -> properties.put("locationId", target);
       case MANIFESTATION -> properties.put("utilizedElementId", target);
-      case CONNECTOR, COMMUNICATION_PATH, CONTROL_FLOW, OBJECT_FLOW, TRANSITION -> {
-        properties.put("sourceId", source);
-        properties.put("targetId", target);
-      }
+      case CONNECTOR, COMMUNICATION_PATH, CONTROL_FLOW, OBJECT_FLOW, TRANSITION, LINK ->
+          properties.put("targetId", target);
       case SYNCH_MESSAGE, ASYNCH_MESSAGE, REPLY_MESSAGE, CREATE_MESSAGE, DELETE_MESSAGE -> {
-        properties.put("sourceId", source);
         properties.put("targetId", target);
         properties.put("messageSort", messageSort());
       }
-      case DEPENDENCY -> {
-        properties.put("clientId", source);
-        properties.put("supplierId", target);
-      }
+      case DEPENDENCY -> properties.put("supplierId", target);
       case ASSOCIATION, AGGREGATION, COMPOSITION -> {
         properties.put("ends[0].typeId", source);
         properties.put("ends[1].typeId", target);

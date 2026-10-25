@@ -135,7 +135,7 @@ class UseCaseValidationTest {
   private static Association association(UUID id, UUID end0, UUID end1) {
     return new Association(
         id,
-        REQUIREMENTS,
+        end0,
         "",
         List.of(
             new AssociationEnd(

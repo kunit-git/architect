@@ -72,8 +72,8 @@ class PilotWorkflowTest {
                     new CreateElement(
                         connector,
                         ElementKind.CONNECTOR,
-                        SHOP,
-                        Map.of("sourceId", API_PORT, "targetId", port),
+                        API_PORT,
+                        Map.of("targetId", port),
                         null)),
                 List.of(MoveViews.of(Set.of(Ids.of("shop:node:s/Inventory")), 0, 20))));
     // Review: one file per new element, one presentation record for the move.
@@ -153,8 +153,8 @@ class PilotWorkflowTest {
                 new CreateElement(
                     connector,
                     ElementKind.CONNECTOR,
-                    SHOP,
-                    Map.of("sourceId", API_PORT, "targetId", INVENTORY),
+                    API_PORT,
+                    Map.of("targetId", INVENTORY),
                     null))));
     contribute(
         "main",

@@ -56,6 +56,12 @@ class ArchitectPanelTest {
     return out;
   }
 
+  /** Lays out {@code root} and its descendants, as validate() does for a shown window. */
+  static void layOut(Container root) {
+    root.doLayout();
+    for (var child : root.getComponents()) if (child instanceof Container nested) layOut(nested);
+  }
+
   static <T extends JComponent> T named(Container root, Class<T> type, String accessibleName) {
     return all(root, type).stream()
         .filter(c -> accessibleName.equals(c.getAccessibleContext().getAccessibleName()))
@@ -454,8 +460,16 @@ class ArchitectPanelTest {
                   "Use case…",
                   "Activity…",
                   "State machine…",
-                  "Interaction…"),
+                  "Interaction…",
+                  "Activity node"),
               kinds);
+          // Top-level activity nodes are grouped in a submenu.
+          var nodes = (JMenu) create.getMenuComponent(create.getMenuComponentCount() - 1);
+          assertTrue(
+              Arrays.stream(nodes.getMenuComponents())
+                  .map(c -> ((JMenuItem) c).getText())
+                  .toList()
+                  .containsAll(List.of("Action…", "Decision node…")));
           dialogs.then("price");
           ((JMenuItem) create.getMenuComponent(0)).doClick();
           var attribute = panel.treePanel().selection().getFirst();
@@ -483,6 +497,7 @@ class ArchitectPanelTest {
                   "Class…",
                   "Interface…",
                   "Primitive type…",
+                  "Data type…",
                   "Component…",
                   "Actor…",
                   "Use case…",
@@ -493,7 +508,9 @@ class ArchitectPanelTest {
                   "Artifact…",
                   "Activity…",
                   "State machine…",
-                  "Interaction…"),
+                  "Interaction…",
+                  "Object…",
+                  "Activity node"),
               rootKinds);
 
           var bar = panel.menuBar();
@@ -579,6 +596,98 @@ class ArchitectPanelTest {
           assertEquals("Architect", titles.getLast());
           assertFalse(panel.action("Save").isEnabled());
           assertFalse(panel.action("Undo").isEnabled());
+        });
+  }
+
+  @Test
+  void panelsAroundTheDiagramsCanBeResizedHiddenAndShown() throws Exception {
+    Edt.run(
+        () -> {
+          panel.setSize(1200, 800);
+          panel.restoreLayout();
+          var primary = panel.docks().get(0);
+          var secondary = panel.docks().get(1);
+          var bottom = panel.docks().get(2);
+          assertTrue(primary.isShown() && secondary.isShown() && bottom.isShown());
+          // The views sit below the diagrams, not under the properties.
+          var properties = panel.properties();
+          var problems = panel.problems();
+          assertNotSame(properties.getParent(), problems.getParent().getParent());
+          // Both side panels can grow until only the diagrams' minimum width is left, whatever
+          // the minimum size of the views in the bottom panel or the property form.
+          // Without a window validate() lays nothing out, so lay the panel out by hand and
+          // restore each panel's size once its split has its width, as restoreLayout() does.
+          layOut(panel);
+          for (var dock : panel.docks()) {
+            dock.restore();
+            layOut(panel);
+          }
+          var mainSplit = (JSplitPane) panel.treePanel().getParent();
+          var editorSplit = (JSplitPane) properties.getParent();
+          // No split pane draws a frame, so both dividers sit between the same kind of edges.
+          var centerSplit = (JSplitPane) problems.getParent().getParent();
+          for (var split : List.of(mainSplit, editorSplit, centerSplit)) {
+            assertEquals(new Insets(0, 0, 0, 0), split.getInsets());
+          }
+          assertEquals(properties.getInsets(), panel.treePanel().getInsets());
+          var slack = 10; // panel margins
+          assertTrue(properties.getWidth() > 0);
+          assertTrue(
+              mainSplit.getMaximumDividerLocation()
+                  >= mainSplit.getWidth()
+                      - 2 * mainSplit.getDividerSize()
+                      - properties.getWidth()
+                      - 160
+                      - slack,
+              "primary panel limit " + mainSplit.getMaximumDividerLocation());
+          assertTrue(
+              editorSplit.getMinimumDividerLocation() <= 160 + slack,
+              "secondary panel limit " + editorSplit.getMinimumDividerLocation());
+
+          panel.action("Bottom panel").actionPerformed(null);
+          assertFalse(bottom.isShown());
+          assertFalse(problems.getParent().isVisible());
+          panel.action("Problems").actionPerformed(null);
+          assertTrue(bottom.isShown(), "focusing a view shows its panel");
+
+          panel.action("Primary panel").actionPerformed(null);
+          panel.action("Secondary panel").actionPerformed(null);
+          assertFalse(panel.treePanel().isVisible());
+          assertFalse(properties.isVisible());
+          var bar = panel.menuBar();
+          var view =
+              java.util.stream.IntStream.range(0, bar.getMenuCount())
+                  .mapToObj(bar::getMenu)
+                  .filter(m -> m.getText().equals("View"))
+                  .findFirst()
+                  .orElseThrow();
+          var toggles =
+              Arrays.stream(view.getMenuComponents())
+                  .filter(c -> c instanceof JCheckBoxMenuItem)
+                  .map(c -> (JCheckBoxMenuItem) c)
+                  .toList();
+          assertEquals(
+              List.of("Primary panel", "Secondary panel", "Bottom panel"),
+              toggles.stream().map(JMenuItem::getText).toList());
+          assertFalse(toggles.get(0).isSelected());
+          assertTrue(toggles.get(2).isSelected());
+          panel.action("Properties").actionPerformed(null);
+          assertTrue(secondary.isShown());
+        });
+    // Visibility is remembered across sessions.
+    var settings = UserSettings.load(temp.resolve("config2"));
+    Edt.run(
+        () -> {
+          var other = new ArchitectPanel(new Workspace(-1), settings, dialogs);
+          other.setSize(1000, 700);
+          other.restoreLayout();
+          other.action("Primary panel").actionPerformed(null);
+          other.docks().forEach(DockedPanel::save);
+          var again = new ArchitectPanel(new Workspace(-1), settings, dialogs);
+          again.setSize(1000, 700);
+          again.restoreLayout();
+          assertFalse(again.docks().get(0).isShown());
+          assertTrue(again.docks().get(2).isShown());
         });
   }
 }

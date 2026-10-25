@@ -4,20 +4,14 @@ import java.util.*;
 
 /**
  * A communication path between two deployment targets (nodes, devices, execution environments)
- * through which they exchange signals and messages. It has no direction and no end properties;
- * {@code name} is empty when unnamed. Owned by a package or the model, as associations are.
+ * through which they exchange signals and messages: the owning one (its source) and {@code
+ * targetId}. It has no direction and no end properties; {@code name} is empty when unnamed.
  */
 public record CommunicationPath(
-    UUID id,
-    UUID ownerId,
-    String name,
-    UUID sourceId,
-    UUID targetId,
-    String documentation,
-    Extensions extensions)
+    UUID id, UUID ownerId, String name, UUID targetId, String documentation, Extensions extensions)
     implements Element {
   public CommunicationPath {
-    Element.requireValues(id, ownerId, name, sourceId, targetId, documentation, extensions);
+    Element.requireValues(id, ownerId, name, targetId, documentation, extensions);
   }
 
   @Override
@@ -32,6 +26,6 @@ public record CommunicationPath(
 
   @Override
   public List<Reference> references() {
-    return List.of(new Reference("sourceId", sourceId), new Reference("targetId", targetId));
+    return List.of(new Reference("targetId", targetId));
   }
 }

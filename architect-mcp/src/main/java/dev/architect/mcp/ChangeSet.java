@@ -160,15 +160,26 @@ final class ChangeSet {
         commands.add(new RebalanceOrder(ref(a, "ownerId", true), kind(a.string("kind", true, 64))));
       }
       case "add_node" -> {
-        var a = args(operation, "alias", "diagramId", "elementId", "x", "y", "width", "height");
+        var a =
+            args(
+                operation,
+                "alias",
+                "diagramId",
+                "elementId",
+                "parentId",
+                "x",
+                "y",
+                "width",
+                "height");
         var diagram = ref(a, "diagramId", true);
         var element = ref(a, "elementId", true);
+        var parent = ref(a, "parentId", false);
         var position = new Point(a.decimal("x", true), a.decimal("y", true));
         var width = a.decimal("width", false);
         var height = a.decimal("height", false);
         if ((width == null) != (height == null))
           throw ToolError.invalid(where + ": give both 'width' and 'height', or neither");
-        commands.add(new AddNode(declare(a), diagram, element, position, width, height));
+        commands.add(new AddNode(declare(a), diagram, element, parent, position, width, height));
       }
       case "add_edge" -> {
         var a =
@@ -213,6 +224,12 @@ final class ChangeSet {
           throw ToolError.invalid(where + ": " + e.getMessage());
         }
       }
+      case "set_parent" -> {
+        var a = args(operation, "id", "parentId");
+        if (!a.has("parentId"))
+          throw ToolError.invalid(where + ": 'set_parent' needs 'parentId' (null: top level)");
+        commands.add(new SetParent(ref(a, "id", true), ref(a, "parentId", false)));
+      }
       case "set_route" -> {
         var a = args(operation, "id", "points");
         commands.add(new SetRoute(ref(a, "id", true), points(a, true)));
@@ -239,7 +256,7 @@ final class ChangeSet {
                   + op
                   + "'; use create, create_diagram, update, rename, move, change_end, duplicate,"
                   + " delete, set_extension, rebalance_order, add_node, add_edge, move_views,"
-                  + " set_bounds, set_route or set_style");
+                  + " set_bounds, set_parent, set_route or set_style");
     }
   }
 

@@ -1,9 +1,8 @@
 {
   "id": "1a09836f-4dea-4a7f-9185-415445880ab5",
-  "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
+  "ownerId": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
   "kind": "ObjectFlow",
   "name": "",
-  "sourceId": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
   "targetId": "230a8cac-55e3-4933-b715-93cb2c551a9f",
   "guard": "",
   "documentation": "",

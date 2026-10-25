@@ -2,7 +2,9 @@ package dev.architect.model;
 
 import java.util.*;
 
-/** Binary association owned by a package; its two ends are an ordered pair. */
+/**
+ * Binary association owned by the type of its end 0 (its source); its two ends are an ordered pair.
+ */
 public record Association(
     UUID id,
     UUID ownerId,

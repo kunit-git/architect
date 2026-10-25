@@ -11,8 +11,9 @@ import javax.swing.tree.*;
  * A lazy {@link TreeModel} projecting semantic ownership: each element's children are the diagrams
  * it owns (by name), then its ordered members grouped by kind in their persisted order, then its
  * other owned elements by label. Diagrams appear under their semantic owners although they are
- * stored in a separate directory. Children are computed only when the tree asks for them and cached
- * per model state, so collapsed subtrees of a large model cost nothing.
+ * stored in a separate directory. An interaction and its single equally named sequence view share
+ * one row, which opens the diagram directly. Children are computed only when the tree asks for them
+ * and cached per model state, so collapsed subtrees of a large model cost nothing.
  */
 public final class ModelTreeModel implements TreeModel {
   /** Above this many affected parents an update refreshes the whole tree. */
@@ -101,13 +102,34 @@ public final class ModelTreeModel implements TreeModel {
   public TreeRef refOf(UUID id) {
     if (state == null) return null;
     if (state.snapshot().elements().containsKey(id)) return TreeRef.element(id);
-    if (state.snapshot().diagrams().containsKey(id)) return TreeRef.diagramRef(id);
+    var diagram = state.snapshot().diagrams().get(id);
+    if (diagram != null)
+      return sequenceDiagram(diagram.ownerId())
+          .filter(d -> d.id().equals(id))
+          .map(d -> TreeRef.element(d.ownerId()))
+          .orElse(TreeRef.diagramRef(id));
     return null;
+  }
+
+  /** The sequence view represented directly by this interaction's row, if any. */
+  public Optional<Diagram> sequenceDiagram(UUID interactionId) {
+    if (state == null) return Optional.empty();
+    return Interactions.diagramOf(
+        state.snapshot().elements().get(interactionId), state.diagrams(interactionId));
+  }
+
+  /** Resolves a visible tree row to the diagram opened by Enter or double-click. */
+  public Optional<TreeRef> diagramToOpen(TreeRef ref) {
+    if (!exists(ref)) return Optional.empty();
+    return ref.diagram()
+        ? Optional.of(ref)
+        : sequenceDiagram(ref.id()).map(d -> TreeRef.diagramRef(d.id()));
   }
 
   /** The tree path from the root to {@code ref}, or null if it is not reachable. */
   public TreePath pathTo(TreeRef ref) {
     if (!exists(ref)) return null;
+    ref = refOf(ref.id());
     var snapshot = state.snapshot();
     var nodes = new ArrayDeque<TreeRef>();
     nodes.addFirst(ref);
@@ -132,7 +154,9 @@ public final class ModelTreeModel implements TreeModel {
         parent.id(),
         id -> {
           var result = new ArrayList<TreeRef>();
-          for (var d : state.diagrams(id)) result.add(TreeRef.diagramRef(d.id()));
+          var represented = sequenceDiagram(id).map(Diagram::id).orElse(null);
+          for (var d : state.diagrams(id))
+            if (!d.id().equals(represented)) result.add(TreeRef.diagramRef(d.id()));
           var elements = new ArrayList<>(state.children(id));
           // Stable: ordered members grouped by kind (attributes, operations, parameters, operands;
           // messages and combined fragments together), each group in its persisted order; other
@@ -168,7 +192,9 @@ public final class ModelTreeModel implements TreeModel {
   public boolean isLeaf(Object node) {
     var ref = (TreeRef) node;
     if (state == null || ref.diagram()) return true;
-    return state.index().children(ref.id()).isEmpty() && state.index().diagrams(ref.id()).isEmpty();
+    if (!state.index().children(ref.id()).isEmpty()) return false;
+    var represented = sequenceDiagram(ref.id()).map(Diagram::id).orElse(null);
+    return state.index().diagrams(ref.id()).stream().allMatch(id -> id.equals(represented));
   }
 
   @Override

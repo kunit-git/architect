@@ -100,10 +100,11 @@ class ElementPropertiesTest {
         "multi\nline ✓",
         ElementProperties.get(
             ElementProperties.with(a, "documentation", "multi\nline ✓"), "documentation"));
-    var dependency = new Dependency(ID, OWNER, "uses", TYPE, OWNER, "", Extensions.NONE);
+    var dependency = new Dependency(ID, OWNER, "uses", TYPE, "", Extensions.NONE);
     assertEquals("", ElementProperties.get(ElementProperties.with(dependency, "name", ""), "name"));
     assertThrows(
-        IllegalArgumentException.class, () -> ElementProperties.with(dependency, "clientId", null));
+        IllegalArgumentException.class,
+        () -> ElementProperties.with(dependency, "supplierId", null));
   }
 
   @Test

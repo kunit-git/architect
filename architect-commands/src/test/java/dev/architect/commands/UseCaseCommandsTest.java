@@ -190,7 +190,7 @@ class UseCaseCommandsTest {
     var association =
         create(
             ElementKind.ASSOCIATION,
-            REQUIREMENTS,
+            PAYMENT_PROVIDER,
             Map.of("ends[0].typeId", PAYMENT_PROVIDER, "ends[1].typeId", PLACE_ORDER));
     assertEquals(
         List.of(PAYMENT_PROVIDER, PLACE_ORDER),
@@ -203,8 +203,7 @@ class UseCaseCommandsTest {
         rejection(
             new CreateElement(
                 null, ElementKind.GENERALIZATION, clerk, Map.of("generalId", PAY), null)));
-    create(
-        ElementKind.DEPENDENCY, REQUIREMENTS, Map.of("clientId", BROWSE, "supplierId", I_ORDERS));
+    create(ElementKind.DEPENDENCY, BROWSE, Map.of("supplierId", I_ORDERS));
     // Ports are still typed by structured classifiers only.
     assertEquals(
         "INVALID_REFERENCE_KIND", rejection(new SetProperty(API_PORT, "typeId", CUSTOMER)));

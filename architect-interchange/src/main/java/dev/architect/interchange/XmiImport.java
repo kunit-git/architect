@@ -113,7 +113,8 @@ public final class XmiImport {
           "general",
           "contract",
           "client",
-          "supplier");
+          "supplier",
+          "value");
 
   private static final Set<String> OCCURRENCES =
       Set.of(
@@ -184,6 +185,23 @@ public final class XmiImport {
   private static final OrderKey PLACEHOLDER = new OrderKey("V");
 
   /** An XMI element allocated to a native element, or a primitive type created for an href. */
+  /**
+   * Relationships owned by their source in the native format (ADR 0009) but by a namespace in UML:
+   * they are staged under their XMI owner and built with their source as owner.
+   */
+  private static final Set<ElementKind> SOURCE_OWNED =
+      EnumSet.of(
+          DEPENDENCY,
+          ASSOCIATION,
+          COMMUNICATION_PATH,
+          CONNECTOR,
+          CONTROL_FLOW,
+          OBJECT_FLOW,
+          TRANSITION,
+          MESSAGE,
+          LINK,
+          DEPLOYMENT);
+
   private static final class Staged {
     final X x;
     ElementKind kind;
@@ -226,6 +244,13 @@ public final class XmiImport {
   private final Map<X, X> parts = new HashMap<>();
   private final Set<X> represents = new HashSet<>();
   private final Map<X, X> partitionOf = new HashMap<>();
+
+  /**
+   * Partitions that represent an object, class, component or actor and have no subpartitions:
+   * swimlanes, imported as the {@code responsibleId} of their nodes rather than as elements (ADR
+   * 0008 §14), by partition, with what they represent.
+   */
+  private final Map<X, X> lanes = new HashMap<>();
 
   private record ScopedId(String source, String id) {}
 
@@ -369,6 +394,16 @@ public final class XmiImport {
           for (var ref : x.refs("node"))
             if (ref.idref() != null && doc.byId.containsKey(ref.idref()))
               partitionOf.putIfAbsent(doc.byId.get(ref.idref()), x);
+          var represented = x.refs("represents");
+          var target =
+              represented.size() == 1 && represented.getFirst().idref() != null
+                  ? doc.byId.get(represented.getFirst().idref())
+                  : null;
+          if (target != null
+              && x.children("subpartition").isEmpty()
+              && (Set.of("Class", "Component", "Actor").contains(target.metaclass)
+                  || "InstanceSpecification".equals(target.metaclass)
+                      && classify(target) == INSTANCE_SPECIFICATION)) lanes.put(x, target);
         }
         case "Property" -> {
           if (x.parent != null
@@ -509,6 +544,18 @@ public final class XmiImport {
       case "Parameter" -> {
         return "return".equals(x.attr("direction"));
       }
+      case "ActivityPartition" -> {
+        // A swimlane is read by its nodes (responsibleId); it is not an element.
+        if (!lanes.containsKey(x)) return false;
+        x.accounted = true;
+        x.attr("name");
+        helpers.add(x);
+        return true;
+      }
+      case "Slot" -> {
+        // A link's slots are its ends, read by the link's mapping.
+        return ownerKind == LINK;
+      }
       case "ExecutionOccurrenceSpecification" -> {
         x.accounted = true;
         return true;
@@ -593,7 +640,9 @@ public final class XmiImport {
       }
       default -> {}
     }
-    if (s.deferredOwner == null && !UmlRules.canOwn(ownerKind, kind)) {
+    if (s.deferredOwner == null
+        && !SOURCE_OWNED.contains(kind)
+        && !UmlRules.canOwn(ownerKind, kind)) {
       // Packageable elements move up to the nearest owner that may hold them; the target always
       // may, being a package or the model root.
       var candidate = owner;
@@ -659,6 +708,13 @@ public final class XmiImport {
       case "InterfaceRealization" -> {
         return INTERFACE_REALIZATION;
       }
+      case "InstanceSpecification" -> {
+        // An instance of an association is a link (ADR 0008 §13).
+        var classifier = single(x, "classifier");
+        return classifier != null && "Association".equals(classifier.metaclass)
+            ? LINK
+            : INSTANCE_SPECIFICATION;
+      }
       default -> {}
     }
     var kind = Xmi.kindOf(m).orElse(null);
@@ -713,7 +769,11 @@ public final class XmiImport {
     for (var s : staged.values()) {
       if (s.deferredOwner == null) continue;
       var owner = staged.get(s.deferredOwner);
-      if (owner != null && UmlRules.canOwn(owner.kind, s.kind)) {
+      // A message's XMI owner encloses it; its native owner is its source lifeline (ADR 0009).
+      if (owner != null
+          && (s.kind == MESSAGE
+              ? UmlRules.referenceTargets(MESSAGE, "enclosingId", null).contains(owner.kind)
+              : UmlRules.canOwn(owner.kind, s.kind))) {
         s.owner = owner;
         continue;
       }
@@ -848,6 +908,7 @@ public final class XmiImport {
             yield new UmlInterface(id, owner, name, visibility(x), doc, ext);
           }
           case PRIMITIVE_TYPE -> new UmlPrimitiveType(id, owner, name, visibility(x), doc, ext);
+          case DATA_TYPE -> new UmlDataType(id, owner, name, visibility(x), doc, ext);
           case COMPONENT -> {
             for (var child : x.children)
               if (parts.containsKey(child)) {
@@ -961,11 +1022,11 @@ public final class XmiImport {
             yield contract == null ? null : new InterfaceRealization(id, owner, contract, doc, ext);
           }
           case DEPENDENCY -> {
-            var client = ref(s, "client", "clientId", true);
+            var client = source(s, "client");
             var supplier = ref(s, "supplier", "supplierId", true);
             yield client == null || supplier == null
                 ? null
-                : new Dependency(id, owner, name, client, supplier, doc, ext);
+                : new Dependency(id, client, name, supplier, doc, ext);
           }
           case ASSOCIATION -> association(s, name, doc, ext);
           case USAGE -> {
@@ -1047,12 +1108,19 @@ public final class XmiImport {
           case DEPLOYMENT -> {
             var artifact =
                 x.refs("deployedArtifact").isEmpty()
-                    ? ref(s, "supplier", "deployedArtifactId", true)
-                    : ref(s, "deployedArtifact", "deployedArtifactId", true);
+                    ? source(s, "supplier")
+                    : source(s, "deployedArtifact");
+            // UML owns a deployment by its target; one written elsewhere names it as client.
+            var location =
+                UmlRules.DEPLOYMENT_TARGETS.contains(ownerKind(s))
+                    ? owner
+                    : ref(s, "client", "locationId", true);
             x.attr("client");
             x.attr("supplier");
             x.attr("location");
-            yield artifact == null ? null : new Deployment(id, owner, artifact, doc, ext);
+            yield artifact == null || location == null
+                ? null
+                : new Deployment(id, artifact, location, doc, ext);
           }
           case MANIFESTATION -> {
             var utilized =
@@ -1069,10 +1137,28 @@ public final class XmiImport {
             x.refs("node");
             yield new ActivityPartition(id, owner, name, doc, ext);
           }
-          case OPAQUE_ACTION -> new OpaqueAction(id, owner, name, partition(s), doc, ext);
+          case OPAQUE_ACTION ->
+              new OpaqueAction(id, owner, name, partition(s), responsible(s), doc, ext);
           case CALL_BEHAVIOR_ACTION ->
               new CallBehaviorAction(
-                  id, owner, name, ref(s, "behavior", "behaviorId", false), partition(s), doc, ext);
+                  id,
+                  owner,
+                  name,
+                  ref(s, "behavior", "behaviorId", false),
+                  partition(s),
+                  responsible(s),
+                  doc,
+                  ext);
+          case CALL_OPERATION_ACTION ->
+              new CallOperationAction(
+                  id,
+                  owner,
+                  name,
+                  ref(s, "operation", "operationId", false),
+                  partition(s),
+                  responsible(s),
+                  doc,
+                  ext);
           case INITIAL_NODE,
               ACTIVITY_FINAL_NODE,
               FLOW_FINAL_NODE,
@@ -1080,12 +1166,20 @@ public final class XmiImport {
               MERGE_NODE,
               FORK_NODE,
               JOIN_NODE ->
-              new ControlNode(id, s.kind, owner, name, partition(s), doc, ext);
+              new ControlNode(id, s.kind, owner, name, partition(s), responsible(s), doc, ext);
           case CENTRAL_BUFFER_NODE, DATA_STORE_NODE ->
               new ObjectNode(
-                  id, s.kind, owner, name, ref(s, "type", "typeId", false), partition(s), doc, ext);
+                  id,
+                  s.kind,
+                  owner,
+                  name,
+                  ref(s, "type", "typeId", false),
+                  partition(s),
+                  responsible(s),
+                  doc,
+                  ext);
           case CONTROL_FLOW, OBJECT_FLOW -> {
-            var source = ref(s, "source", "sourceId", true);
+            var source = source(s, "source");
             var targetId = ref(s, "target", "targetId", true);
             var weight = x.child("weight");
             if (weight != null && "1".equals(weight.attr("value"))) weight.accounted = true;
@@ -1097,7 +1191,7 @@ public final class XmiImport {
                 && text.equals("true")) text = "";
             yield source == null || targetId == null
                 ? null
-                : new ActivityEdge(id, s.kind, owner, name, source, targetId, text, doc, ext);
+                : new ActivityEdge(id, s.kind, source, name, targetId, text, doc, ext);
           }
           case STATE_MACHINE -> new UmlStateMachine(id, owner, name, visibility(x), doc, ext);
           case REGION -> new Region(id, owner, name, doc, ext);
@@ -1150,8 +1244,47 @@ public final class XmiImport {
                         refs.getFirst(),
                         UmlRules.referenceTargets(LIFELINE, "typeId", ownerKind(s)));
             }
-            yield new Lifeline(id, owner, name, type, doc, ext);
+            UUID instance = null;
+            var value = property == null ? null : property.child("defaultValue");
+            if (value != null && "InstanceValue".equals(value.metaclass)) {
+              value.accounted = true;
+              helpers.add(value);
+              var refs = value.refs("instance");
+              if (!refs.isEmpty())
+                instance =
+                    resolve(
+                        s,
+                        "represents.defaultValue.instance",
+                        refs.getFirst(),
+                        EnumSet.of(INSTANCE_SPECIFICATION));
+            }
+            yield new Lifeline(id, owner, name, type, instance, doc, ext);
           }
+          case INSTANCE_SPECIFICATION -> {
+            if (x.child("specification") != null)
+              loss(s, "PROPERTY_NOT_IMPORTED", "The specification of an object is not imported");
+            yield new InstanceSpecification(
+                id, owner, name, ref(s, "classifier", "classifierId", false), doc, ext);
+          }
+          case SLOT -> {
+            var feature = ref(s, "definingFeature", "definingFeatureId", true);
+            if (feature == null) yield null;
+            var values = x.children("value");
+            if (values.size() > 1)
+              loss(
+                  s,
+                  "MULTIPLE_VALUES",
+                  "The slot has " + values.size() + " values; only the first was imported");
+            for (var extra : values) extra.accounted = true;
+            yield new Slot(
+                id,
+                owner,
+                feature,
+                values.isEmpty() ? "" : valueText(s, values.getFirst()),
+                doc,
+                ext);
+          }
+          case LINK -> link(s, name, doc, ext);
           case MESSAGE -> message(s, name, doc, ext);
           case COMBINED_FRAGMENT -> {
             var operator = InteractionOperator.SEQ;
@@ -1205,7 +1338,8 @@ public final class XmiImport {
     }
     for (int i = 0; i < 2; i++) {
       var p = ends.get(i);
-      var type = endType(s, p, "ends[" + i + "].typeId");
+      var type =
+          endType(s, p, UmlRules.referenceTargets(s.kind, "ends[" + i + "].typeId", ownerKind(s)));
       if (type == null) return null;
       var endName = optionalName(s, p.attr("name"));
       var owned = p.parent == s.x;
@@ -1216,7 +1350,8 @@ public final class XmiImport {
           new AssociationEnd(
               endId, type, endName, multiplicity(s, p), aggregation[1 - i], isNavigable));
     }
-    return new Association(s.id, ownerId(s), name, result, doc, ext);
+    // Owned by the type of end 0, its source (ADR 0009).
+    return new Association(s.id, result.get(0).typeId(), name, result, doc, ext);
   }
 
   /** The two member end properties of an association or communication path, or null (reported). */
@@ -1254,17 +1389,13 @@ public final class XmiImport {
     return ends;
   }
 
-  private UUID endType(Staged s, X p, String field) {
+  private UUID endType(Staged s, X p, Set<ElementKind> allowed) {
     var refs = p.refs("type");
     if (refs.isEmpty()) {
       loss("MISSING_VALUE", p, "The end has no type");
       return null;
     }
-    return resolve(
-        s,
-        "memberEnd.type",
-        refs.getFirst(),
-        UmlRules.referenceTargets(s.kind, field, ownerKind(s)));
+    return resolve(s, "memberEnd.type", refs.getFirst(), allowed);
   }
 
   private Element communicationPath(Staged s, String name, String doc, Extensions ext) {
@@ -1273,7 +1404,13 @@ public final class XmiImport {
     var types = new ArrayList<UUID>();
     for (int i = 0; i < 2; i++) {
       var p = ends.get(i);
-      var type = endType(s, p, i == 0 ? "sourceId" : "targetId");
+      var type =
+          endType(
+              s,
+              p,
+              i == 0
+                  ? UmlRules.allowedOwners(s.kind)
+                  : UmlRules.referenceTargets(s.kind, "targetId", ownerKind(s)));
       if (type == null) return null;
       types.add(type);
       var endName = p.attr("name");
@@ -1283,7 +1420,7 @@ public final class XmiImport {
       p.attr("aggregation");
     }
     s.x.refs("navigableOwnedEnd");
-    return new CommunicationPath(s.id, ownerId(s), name, types.get(0), types.get(1), doc, ext);
+    return new CommunicationPath(s.id, types.get(0), name, types.get(1), doc, ext);
   }
 
   private Element connector(Staged s, String name, String doc, Extensions ext) {
@@ -1316,12 +1453,12 @@ public final class XmiImport {
       resolved.add(native_);
     }
     s.x.attr("kind");
-    return new Connector(s.id, ownerId(s), name, resolved.get(0), resolved.get(1), doc, ext);
+    return new Connector(s.id, resolved.get(0), name, resolved.get(1), doc, ext);
   }
 
   private Element transition(Staged s, String name, String doc, Extensions ext) {
     var x = s.x;
-    var source = ref(s, "source", "sourceId", true);
+    var source = source(s, "source");
     var targetId = ref(s, "target", "targetId", true);
     var triggers = new ArrayList<String>();
     for (var trigger : x.children("trigger")) {
@@ -1358,9 +1495,8 @@ public final class XmiImport {
         ? null
         : new Transition(
             s.id,
-            ownerId(s),
-            name,
             source,
+            name,
             targetId,
             text(String.join(", ", triggers)),
             guard,
@@ -1399,8 +1535,43 @@ public final class XmiImport {
       lifelines.add(lifeline);
     }
     x.attr("messageKind");
+    // Owned by its sending lifeline; its XMI owner is the interaction or operand enclosing it.
     return new Message(
-        s.id, ownerId(s), PLACEHOLDER, name, sort, lifelines.get(0), lifelines.get(1), doc, ext);
+        s.id, lifelines.get(0), ownerId(s), PLACEHOLDER, name, sort, lifelines.get(1), doc, ext);
+  }
+
+  /**
+   * A link: an instance specification classified by an association, whose two slots, defined by the
+   * association's member ends, each hold one object (an {@code InstanceValue}). The first slot's
+   * object is the source.
+   */
+  private Element link(Staged s, String name, String doc, Extensions ext) {
+    var x = s.x;
+    var association = ref(s, "classifier", "associationId", true);
+    var slots = x.children("slot");
+    var objects = new ArrayList<UUID>();
+    for (var slot : slots) {
+      slot.accounted = true;
+      helpers.add(slot);
+      slot.attr("definingFeature");
+      var value = slot.child("value");
+      for (var v : slot.children("value")) v.accounted = true;
+      if (value == null || !"InstanceValue".equals(value.metaclass)) continue;
+      helpers.add(value);
+      var refs = value.refs("instance");
+      if (refs.isEmpty()) continue;
+      var object =
+          resolve(s, "slot.value.instance", refs.getFirst(), EnumSet.of(INSTANCE_SPECIFICATION));
+      if (object != null) objects.add(object);
+    }
+    if (association == null || slots.size() != 2 || objects.size() != 2) {
+      loss(
+          s,
+          "UNSUPPORTED_LINK",
+          "A link needs its association and two slots naming one object each; it was not imported");
+      return null;
+    }
+    return new Link(s.id, objects.get(0), name, association, objects.get(1), doc, ext);
   }
 
   /** The owner a native element will have: its staged owner, else its owner in the model. */
@@ -1411,14 +1582,44 @@ public final class XmiImport {
   }
 
   private UUID partition(Staged s) {
-    var refs = s.x.refs("inPartition");
+    var refs = s.x.refs("inPartition").stream().filter(r -> lane(r) == null).toList();
     if (refs.size() > 1)
       loss("MULTIPLE_VALUES", s.x, "A node is in one partition; only the first was imported");
     var allowed = EnumSet.of(ACTIVITY_PARTITION);
     if (!refs.isEmpty()) return resolve(s, "inPartition", refs.getFirst(), allowed);
     var partition = partitionOf.get(s.x);
+    if (partition != null && lanes.containsKey(partition)) return null;
     var p = partition == null ? null : staged.get(partition);
     return p == null || p.dropped ? null : p.id;
+  }
+
+  /** The swimlane a partition reference names, or null when it names no lane. */
+  private X lane(Ref ref) {
+    var x = ref.idref() == null ? null : doc.byId.get(ref.idref());
+    return x != null && lanes.containsKey(x) ? x : null;
+  }
+
+  /**
+   * The object, class, component or actor responsible for a node: what the first swimlane it is in
+   * represents (ADR 0008 §14); null when it is in none.
+   */
+  private UUID responsible(Staged s) {
+    var lanesOfNode = new ArrayList<X>();
+    for (var ref : s.x.refs("inPartition")) {
+      var lane = lane(ref);
+      if (lane != null) lanesOfNode.add(lane);
+    }
+    var listed = partitionOf.get(s.x);
+    if (lanesOfNode.isEmpty() && listed != null && lanes.containsKey(listed))
+      lanesOfNode.add(listed);
+    if (lanesOfNode.isEmpty()) return null;
+    if (lanesOfNode.size() > 1)
+      loss(
+          "MULTIPLE_VALUES",
+          s.x,
+          "A node is executed by one element; only the first swimlane was imported");
+    var represented = lanes.get(lanesOfNode.getFirst());
+    return resolve(s, "represents", new Ref(represented.id, null), UmlRules.LANE_KINDS);
   }
 
   private Set<ElementKind> metaclasses(Staged s) {
@@ -1623,17 +1824,23 @@ public final class XmiImport {
       if (s.record instanceof Element.Ordered && !s.dropped)
         groups
             .computeIfAbsent(
-                List.of(s.record.ownerId(), UmlRules.orderGroup(s.kind).iterator().next()),
+                List.of(
+                    ((Element.Ordered) s.record).orderScope(),
+                    UmlRules.orderGroup(s.kind).iterator().next()),
                 k -> new ArrayList<>())
             .add(s);
+    var byScope = new HashMap<UUID, List<Element>>();
+    for (var e : model.elements().values())
+      if (e instanceof Element.Ordered o)
+        byScope.computeIfAbsent(o.orderScope(), k -> new ArrayList<>()).add(e);
     for (var group : groups.values()) {
       group.sort(Comparator.comparingInt(s -> s.position));
-      var ownerId = group.getFirst().record.ownerId();
+      var scope = ((Element.Ordered) group.getFirst().record).orderScope();
       var kinds = UmlRules.orderGroup(group.getFirst().kind);
       boolean keep = true;
       OrderKey previous = null;
       for (var s : group) {
-        if (!(s.existing instanceof Element.Ordered o) || !s.existing.ownerId().equals(ownerId)) {
+        if (!(s.existing instanceof Element.Ordered o) || !o.orderScope().equals(scope)) {
           keep = false;
           break;
         }
@@ -1646,7 +1853,7 @@ public final class XmiImport {
         var mine = new HashSet<UUID>();
         for (var s : group) mine.add(s.id);
         OrderKey last = null;
-        for (var e : model.children(ownerId))
+        for (var e : byScope.getOrDefault(scope, List.of()))
           if (kinds.contains(e.kind()) && !mine.contains(e.id())) {
             var key = ((Element.Ordered) e).order();
             if (last == null || key.compareTo(last) > 0) last = key;
@@ -1668,7 +1875,16 @@ public final class XmiImport {
   private static boolean optional(Element e, String field) {
     return switch (field) {
       case "typeId" -> !(e instanceof Association);
-      case "returnTypeId", "extensionPointId", "partitionId", "behaviorId" -> true;
+      case "returnTypeId",
+          "extensionPointId",
+          "partitionId",
+          "behaviorId",
+          "operationId",
+          "classifierId",
+          "instanceId",
+          "responsibleId" ->
+          true;
+      case "associationId" -> e instanceof Link;
       default -> ElementProperties.tagDefinition(field).isPresent();
     };
   }
@@ -1994,6 +2210,24 @@ public final class XmiImport {
   }
 
   // References.
+
+  /**
+   * The source of a source-owned relationship (ADR 0009), named by {@code property}: an element the
+   * relationship's kind may be owned by.
+   */
+  private UUID source(Staged s, String property) {
+    var refs = s.x.refs(property);
+    if (refs.isEmpty()) {
+      loss(s, "MISSING_VALUE", property + " is missing");
+      return null;
+    }
+    if (refs.size() > 1)
+      loss(
+          s,
+          "MULTIPLE_VALUES",
+          property + " has " + refs.size() + " values; only the first was imported");
+    return resolve(s, property, refs.getFirst(), UmlRules.allowedOwners(s.kind));
+  }
 
   private UUID ref(Staged s, String property, String field, boolean required) {
     var refs = s.x.refs(property);

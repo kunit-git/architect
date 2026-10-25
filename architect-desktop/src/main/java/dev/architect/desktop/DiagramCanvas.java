@@ -157,6 +157,7 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
   public List<UUID> selectedElements() {
     var out = new LinkedHashSet<UUID>();
     for (var id : selection) {
+      if (scene.isFrame(id)) continue;
       scene.node(id).ifPresent(n -> out.add(n.elementId()));
       scene.edge(id).ifPresent(e -> out.add(e.elementId()));
     }
@@ -695,8 +696,10 @@ public final class DiagramCanvas extends JComponent implements Scrollable {
   public void nudge(int dx, int dy, boolean grid) {
     if (selection.isEmpty()) return;
     double step = grid ? Arrange.GRID : 1;
-    var offset = slide(selection, dx * step, dy * step);
-    if (offset.x() != 0 || offset.y() != 0) actions.move(selection, offset.x(), offset.y());
+    var views = selection.stream().filter(scene::movable).toList();
+    if (views.isEmpty()) return;
+    var offset = slide(views, dx * step, dy * step);
+    if (offset.x() != 0 || offset.y() != 0) actions.move(views, offset.x(), offset.y());
   }
 
   /**

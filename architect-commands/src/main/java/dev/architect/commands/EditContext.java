@@ -179,16 +179,24 @@ public final class EditContext {
   }
 
   /**
-   * Children ordered together with {@code kind} ({@link UmlRules#orderGroup}: its own kind, or the
-   * messages and combined fragments of an owner) in sibling order: by order key (if any), then by
-   * ID.
+   * Members ordered together with {@code kind} ({@link UmlRules#orderGroup}: its own kind, or the
+   * messages and combined fragments of an interaction or operand) under {@code scopeId} (their
+   * owner, or for ordered members their {@link Element.Ordered#orderScope()}), in sibling order: by
+   * order key (if any), then by ID. Messages are found by their {@code enclosingId}, since their
+   * owner is their source lifeline.
    */
-  public List<Element> siblings(UUID ownerId, ElementKind kind) {
+  public List<Element> siblings(UUID scopeId, ElementKind kind) {
     var group = UmlRules.orderGroup(kind);
-    return children(ownerId).stream()
-        .filter(e -> group.contains(e.kind()))
-        .sorted(ModelSnapshot.TREE_ORDER)
-        .toList();
+    var out = new ArrayList<Element>();
+    for (var e : children(scopeId))
+      if (group.contains(e.kind())
+          && (!(e instanceof Element.Ordered o) || o.orderScope().equals(scopeId))) out.add(e);
+    if (group.contains(ElementKind.MESSAGE))
+      for (var usage : incoming(scopeId))
+        if (usage.field().equals("enclosingId"))
+          element(usage.sourceId()).filter(Message.class::isInstance).ifPresent(out::add);
+    out.sort(ModelSnapshot.TREE_ORDER);
+    return List.copyOf(out);
   }
 
   public List<Diagram> diagramsOwnedBy(UUID ownerId) {

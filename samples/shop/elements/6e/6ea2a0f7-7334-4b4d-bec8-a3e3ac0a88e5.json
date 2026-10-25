@@ -1,0 +1,14 @@
+{
+  "id": "6ea2a0f7-7334-4b4d-bec8-a3e3ac0a88e5",
+  "ownerId": "be9b54b0-2367-4c49-bff9-e41f2ffcbd22",
+  "order": "V",
+  "kind": "Attribute",
+  "name": "street",
+  "visibility": "public",
+  "typeId": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
+  "multiplicity": "1",
+  "isStatic": false,
+  "defaultValue": null,
+  "documentation": "",
+  "extensions": {}
+}

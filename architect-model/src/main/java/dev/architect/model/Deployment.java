@@ -3,15 +3,14 @@ package dev.architect.model;
 import java.util.*;
 
 /**
- * «deploy»: {@code deployedArtifactId} is deployed to the owning node, device or execution
- * environment (the deployment target, which owns its deployments as UML specifies). Drawn from the
- * artifact to the target.
+ * «deploy»: the owning artifact (its source) is deployed to {@code locationId}, a node, device or
+ * execution environment. Drawn from the artifact to the target.
  */
 public record Deployment(
-    UUID id, UUID ownerId, UUID deployedArtifactId, String documentation, Extensions extensions)
+    UUID id, UUID ownerId, UUID locationId, String documentation, Extensions extensions)
     implements Element {
   public Deployment {
-    Element.requireValues(id, ownerId, deployedArtifactId, documentation, extensions);
+    Element.requireValues(id, ownerId, locationId, documentation, extensions);
   }
 
   @Override
@@ -26,6 +25,6 @@ public record Deployment(
 
   @Override
   public List<Reference> references() {
-    return List.of(new Reference("deployedArtifactId", deployedArtifactId));
+    return List.of(new Reference("locationId", locationId));
   }
 }

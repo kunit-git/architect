@@ -82,4 +82,48 @@ public final class Arrange {
       }
     return new Pt(startX, startY);
   }
+
+  /** Space kept between a frame's border and the nodes placed inside it. */
+  public static final double INSET = 20;
+
+  /** Space kept below a frame's top edge, for its name, by {@link #freePositionInside}. */
+  public static final double HEADER = 40;
+
+  /**
+   * Where to put a new node of {@code size} inside {@code frame}, near {@code preferred}, without
+   * overlapping {@code occupied}: inside the frame's insets and below its header, scanning right
+   * and wrapping to the frame's left side in rows below. Rows continue below the frame when it is
+   * full; {@link #enclosing} gives the frame grown to hold them. Deterministic.
+   */
+  public static Pt freePositionInside(
+      Rect frame, Pt preferred, Rect size, Collection<Rect> occupied) {
+    double left = snap(frame.x() + INSET);
+    double right = frame.maxX() - INSET;
+    double top = snap(frame.y() + HEADER);
+    double x = Math.max(left, Math.min(snap(preferred.x()), right - size.width()));
+    double y = Math.max(top, snap(preferred.y()));
+    while (true) {
+      var candidate = new Rect(x, y, size.width(), size.height());
+      var blocker =
+          occupied.stream()
+              .filter(r -> r.grow(INSET / 2).intersects(candidate))
+              .max(Comparator.comparingDouble(Rect::maxX));
+      if (blocker.isEmpty()) return new Pt(x, y);
+      x = snap(blocker.get().maxX() + INSET);
+      if (x + size.width() > right) {
+        x = left;
+        y += GRID * 2;
+      }
+    }
+  }
+
+  /** {@code frame} grown to the right and downwards to hold {@code contents} within its insets. */
+  public static Rect enclosing(Rect frame, Collection<Rect> contents) {
+    double maxX = frame.maxX(), maxY = frame.maxY();
+    for (var r : contents) {
+      maxX = Math.max(maxX, r.maxX() + INSET);
+      maxY = Math.max(maxY, r.maxY() + INSET);
+    }
+    return new Rect(frame.x(), frame.y(), maxX - frame.x(), maxY - frame.y());
+  }
 }

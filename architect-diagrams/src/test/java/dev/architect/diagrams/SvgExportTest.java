@@ -24,8 +24,8 @@ class SvgExportTest {
             .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
     assertEquals("svg", document.getDocumentElement().getLocalName());
     assertEquals("Order overview", document.getElementsByTagName("title").item(0).getTextContent());
-    // One group per node and edge view, identified by view ID.
-    assertEquals(4 + 3, document.getElementsByTagName("g").getLength());
+    // One group for the diagram frame, plus each node and edge view.
+    assertEquals(1 + 4 + 3, document.getElementsByTagName("g").getLength());
     assertTrue(svg.contains(">- status : String = &quot;NEW&quot;</text>"));
     assertTrue(svg.contains("text-decoration=\"underline\""), "static members are underlined");
     assertTrue(svg.contains(">«interface»</text>"));

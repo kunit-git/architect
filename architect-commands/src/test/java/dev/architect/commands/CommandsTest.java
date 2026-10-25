@@ -67,14 +67,12 @@ class CommandsTest {
     var generalization = create(ElementKind.GENERALIZATION, invoice, Map.of("generalId", ORDER));
     var realization =
         create(ElementKind.INTERFACE_REALIZATION, invoice, Map.of("contractId", payable));
-    var dependency =
-        create(
-            ElementKind.DEPENDENCY, pkg, Map.of("clientId", service, "supplierId", ORDER_SERVICE));
+    var dependency = create(ElementKind.DEPENDENCY, service, Map.of("supplierId", ORDER_SERVICE));
     var association =
         create(
             ElementKind.ASSOCIATION,
-            pkg,
-            Map.of("ends[0].typeId", invoice, "ends[1].typeId", ORDER, "ends[1].navigable", true));
+            invoice,
+            Map.of("ends[1].typeId", ORDER, "ends[1].navigable", true));
 
     var a = (UmlAttribute) element(amount);
     assertEquals(
@@ -106,9 +104,17 @@ class CommandsTest {
         rejection(new CreateElement(null, ElementKind.CLASS, SALES, Map.of(), null)));
     assertEquals(
         "MISSING_PROPERTY",
+        rejection(new CreateElement(null, ElementKind.ASSOCIATION, ORDER, Map.of(), null)));
+    // End 0 of an association is played by its owner, its source (ADR 0009).
+    assertEquals(
+        "INVALID_VALUE",
         rejection(
             new CreateElement(
-                null, ElementKind.ASSOCIATION, SALES, Map.of("ends[0].typeId", ORDER), null)));
+                null,
+                ElementKind.ASSOCIATION,
+                ORDER,
+                Map.of("ends[0].typeId", CUSTOMER, "ends[1].typeId", ORDER),
+                null)));
     assertEquals(
         "UNKNOWN_PROPERTY",
         rejection(
@@ -328,6 +334,7 @@ class CommandsTest {
     for (var id : List.of(ASSOCIATION_ID, DEPENDENCY_ID)) {
       var original = orders.elements().get(id);
       var refs = original.references();
+      var ends = UmlRules.relationshipEnds(original);
       for (var invalidTarget : List.of(Ids.of("missing-target"), MODEL)) {
         var broken = original;
         for (var ref : refs) broken = ElementProperties.with(broken, ref.field(), invalidTarget);
@@ -336,7 +343,7 @@ class CommandsTest {
         var events = new ArrayList<ModelChange>();
         editor.addListener(events::add);
         // A valid first repair does not permit a new invalid second endpoint or partial commit.
-        var repairSource = new ChangeEnd(id, ChangeEnd.End.SOURCE, refs.get(0).targetId());
+        var repairSource = new ChangeEnd(id, ChangeEnd.End.SOURCE, ends.get(0));
         assertEquals(
             "NOT_FOUND",
             rejection(
@@ -348,7 +355,7 @@ class CommandsTest {
         assertFalse(editor.canUndo());
         editor.execute(
             "Repair both ends",
-            List.of(repairSource, new ChangeEnd(id, ChangeEnd.End.TARGET, refs.get(1).targetId())));
+            List.of(repairSource, new ChangeEnd(id, ChangeEnd.End.TARGET, ends.get(1))));
         assertEquals(original, element(id));
         assertEquals(List.of(), editor.state().structuralDiagnostics());
         assertEquals(1, events.size());
@@ -403,7 +410,13 @@ class CommandsTest {
         members.stream().filter(e -> e.label().equals("addLine")).findFirst().orElseThrow();
     assertEquals(LINE_ITEM, ((UmlOperation) addLine).returnTypeId());
     assertEquals(2, s.children(addLine.id()).size());
-    assertTrue(s.index().incoming(copyId).isEmpty(), "no generalization or association was copied");
+    // Outgoing relationships are owned by the class and copied with it (ADR 0009); incoming ones,
+    // such as PriorityOrder's generalization, are not.
+    var copied = new HashSet<>(members.stream().map(Element::id).toList());
+    assertFalse(s.index().incoming(copyId).isEmpty(), "the copied association starts at the copy");
+    assertTrue(
+        s.index().incoming(copyId).stream().allMatch(u -> copied.contains(u.sourceId())),
+        "no incoming relationship was copied");
     assertEquals(List.of(), s.structuralDiagnostics());
 
     var second = editor.execute(new Duplicate(ORDER, null)).created().getFirst();
@@ -424,7 +437,12 @@ class CommandsTest {
     var order = copies.get("Order");
     var lineItem = copies.get("LineItem");
     var priority = copies.get("PriorityOrder");
-    var lines = (Association) copies.get("lines");
+    var lines =
+        (Association)
+            s.children(order.id()).stream()
+                .filter(Association.class::isInstance)
+                .findFirst()
+                .orElseThrow();
     assertEquals(List.of(order.id(), lineItem.id()), UmlRules.relationshipEnds(lines));
     var original = (Association) element(ASSOCIATION_ID);
     assertNotEquals(original.ends().get(0).id(), lines.ends().get(0).id());

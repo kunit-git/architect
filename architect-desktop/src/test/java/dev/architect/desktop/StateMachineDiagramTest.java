@@ -150,20 +150,20 @@ class StateMachineDiagramTest {
         () -> {
           var canvas = panel.openDiagram(STATE_MACHINE_DIAGRAM).canvas();
           var actions = panel.diagramActions();
-          // Into a substate: owned by the innermost region containing both, the top region.
+          // Into a substate, across the composite state's boundary.
           var restart =
               actions.connect(STATE_MACHINE_DIAGRAM, DiagramTool.TRANSITION, S_PAID, S_PACKING);
           var transition =
               (Transition) snapshot().elements().get(snapshot().edges().get(restart).elementId());
-          assertEquals(LIFECYCLE_REGION, transition.ownerId());
+          assertEquals(PAID, transition.ownerId(), "owned by its source");
           assertEquals(
               "Transition (Paid → Packing)", Labels.summary(workspace.state(), transition));
-          // Between two substates: owned by the composite state's region.
+          // Between two substates: owned by its source.
           var back =
               actions.connect(
                   STATE_MACHINE_DIAGRAM, DiagramTool.TRANSITION, S_IN_TRANSIT, S_PACKING);
           assertEquals(
-              SHIPPING_REGION,
+              IN_TRANSIT,
               snapshot().elements().get(snapshot().edges().get(back).elementId()).ownerId());
           assertFalse(canvas.scene().edge(back).orElseThrow().notation().dashed());
 

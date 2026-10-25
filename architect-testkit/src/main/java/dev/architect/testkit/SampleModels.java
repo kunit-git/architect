@@ -203,7 +203,7 @@ public final class SampleModels {
     b.put(
         new Association(
             association,
-            ORDERING,
+            ORDER,
             "lines",
             List.of(
                 new AssociationEnd(
@@ -222,7 +222,7 @@ public final class SampleModels {
                     true)),
             "",
             none));
-    b.put(new Dependency(dependency, SALES, "", ORDER, CUSTOMER, "", none));
+    b.put(new Dependency(dependency, ORDER, "", CUSTOMER, "", none));
 
     b.put(new UmlComponent(ORDER_SERVICE, PAYMENTS, "OrderService", pub, false, "", none));
     var port = of("port:OrderService.api");

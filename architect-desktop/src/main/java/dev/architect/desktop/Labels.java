@@ -18,6 +18,7 @@ public final class Labels {
       case CLASS -> "Class";
       case INTERFACE -> "Interface";
       case PRIMITIVE_TYPE -> "Primitive type";
+      case DATA_TYPE -> "Data type";
       case COMPONENT -> "Component";
       case ATTRIBUTE -> "Attribute";
       case OPERATION -> "Operation";
@@ -50,6 +51,7 @@ public final class Labels {
       case ACTIVITY_PARTITION -> "Partition";
       case OPAQUE_ACTION -> "Action";
       case CALL_BEHAVIOR_ACTION -> "Call behavior action";
+      case CALL_OPERATION_ACTION -> "Call operation action";
       case INITIAL_NODE -> "Initial node";
       case ACTIVITY_FINAL_NODE -> "Activity final node";
       case FLOW_FINAL_NODE -> "Flow final node";
@@ -72,6 +74,9 @@ public final class Labels {
       case MESSAGE -> "Message";
       case COMBINED_FRAGMENT -> "Combined fragment";
       case INTERACTION_OPERAND -> "Interaction operand";
+      case INSTANCE_SPECIFICATION -> "Object";
+      case SLOT -> "Slot";
+      case LINK -> "Link";
     };
   }
 
@@ -85,6 +90,7 @@ public final class Labels {
       case ACTIVITY_DIAGRAM -> "Activity diagram";
       case STATE_MACHINE_DIAGRAM -> "State machine diagram";
       case SEQUENCE_DIAGRAM -> "Sequence diagram";
+      case OBJECT_DIAGRAM -> "Object diagram";
     };
   }
 
@@ -108,11 +114,9 @@ public final class Labels {
       case "documentation" -> "Documentation";
       case "generalId" -> "General";
       case "contractId" -> "Contract";
-      case "clientId" -> "Client";
       case "supplierId" -> "Supplier";
       case "aggregation" -> "Aggregation";
       case "navigable" -> "Navigable";
-      case "sourceId" -> "Source";
       case "targetId" -> "Target";
       case "additionId" -> "Addition";
       case "extendedCaseId" -> "Extended case";
@@ -123,10 +127,13 @@ public final class Labels {
       case "importedPackageId" -> "Imported package";
       case "mergedPackageId" -> "Merged package";
       case "fileName" -> "File name";
-      case "deployedArtifactId" -> "Deployed artifact";
+      case "locationId" -> "Deployed to";
+      case "enclosingId" -> "Fragment of";
       case "utilizedElementId" -> "Manifested element";
       case "partitionId" -> "Partition";
+      case "responsibleId" -> "Responsible";
       case "behaviorId" -> "Behavior";
+      case "operationId" -> "Operation";
       case "guard" -> "Guard";
       case "entry" -> "Entry";
       case "doActivity" -> "Do activity";
@@ -136,6 +143,11 @@ public final class Labels {
       case "effect" -> "Effect";
       case "messageSort" -> "Sort";
       case "interactionOperator" -> "Operator";
+      case "classifierId" -> "Classifier";
+      case "instanceId" -> "Object";
+      case "definingFeatureId" -> "Attribute";
+      case "value" -> "Value";
+      case "associationId" -> "Association";
       default -> name;
     };
   }
@@ -155,6 +167,29 @@ public final class Labels {
     if (id == null) return "(none)";
     var e = state.snapshot().elements().get(id);
     return e == null ? "(missing " + id + ")" : e.label();
+  }
+
+  /**
+   * "name : Type", ": Type" or the name; a lifeline representing an object shows the object's name
+   * and classifier unless it has its own, followed by "→ object".
+   */
+  private static String lifeline(ModelState state, Lifeline l) {
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    var name = Instances.lifelineName(lookup, l);
+    var type = Instances.lifelineType(lookup, l);
+    var text =
+        type == null
+            ? name.isEmpty() ? l.label() : name
+            : (name.isEmpty() ? "" : name + " ") + ": " + ref(state, type);
+    return l.instanceId() == null ? text : text + " → " + ref(state, l.instanceId());
+  }
+
+  /** " → Owner::operation" for a call operation action, or nothing while none is chosen. */
+  private static String calledOperation(ModelState state, UUID operationId) {
+    if (operationId == null) return "";
+    var operation = state.snapshot().elements().get(operationId);
+    if (operation == null) return " → " + ref(state, operationId);
+    return " → " + ref(state, operation.ownerId()) + "::" + operation.label();
   }
 
   /** The tree text of an element: its name plus type, signature or ends. */
@@ -185,7 +220,7 @@ public final class Labels {
       case Dependency d ->
           (d.name().isEmpty() ? "Dependency" : d.name())
               + " ("
-              + ref(state, d.clientId())
+              + ref(state, d.ownerId())
               + " → "
               + ref(state, d.supplierId())
               + ")";
@@ -208,25 +243,26 @@ public final class Labels {
           (i.visibility() == Visibility.PRIVATE ? "Accesses → " : "Imports → ")
               + ref(state, i.importedPackageId());
       case PackageMerge m -> "Merges → " + ref(state, m.mergedPackageId());
-      case Deployment d -> "Deploys ← " + ref(state, d.deployedArtifactId());
+      case Deployment d -> "Deployed to → " + ref(state, d.locationId());
       case Manifestation m -> "Manifests → " + ref(state, m.utilizedElementId());
       case UmlArtifact a ->
           a.fileName().isEmpty() ? a.name() : a.name() + " (" + a.fileName() + ")";
       case CommunicationPath c ->
           (c.name().isEmpty() ? "Communication path" : c.name())
               + " ("
-              + ref(state, c.sourceId())
+              + ref(state, c.ownerId())
               + " — "
               + ref(state, c.targetId())
               + ")";
       case CallBehaviorAction a ->
           a.name() + (a.behaviorId() == null ? "" : " → " + ref(state, a.behaviorId()));
+      case CallOperationAction a -> a.name() + calledOperation(state, a.operationId());
       case ObjectNode o -> o.name() + (o.typeId() == null ? "" : " : " + ref(state, o.typeId()));
       case ActivityEdge f ->
           f.label()
               + (f.guard().isEmpty() ? "" : " [" + f.guard().lines().findFirst().orElse("") + "]")
               + " ("
-              + ref(state, f.sourceId())
+              + ref(state, f.ownerId())
               + " → "
               + ref(state, f.targetId())
               + ")";
@@ -242,19 +278,32 @@ public final class Labels {
         var label = text.toString().strip();
         yield (label.isEmpty() ? "Transition" : label)
             + " ("
-            + ref(state, t.sourceId())
+            + ref(state, t.ownerId())
             + " → "
             + ref(state, t.targetId())
             + ")";
       }
-      case Lifeline l ->
-          l.typeId() == null
-              ? l.label()
-              : (l.name().isEmpty() ? "" : l.name() + " ") + ": " + ref(state, l.typeId());
+      case Lifeline l -> lifeline(state, l);
+      case InstanceSpecification i ->
+          i.classifierId() == null
+              ? i.label()
+              : (i.name().isEmpty() ? "" : i.name() + " ") + ": " + ref(state, i.classifierId());
+      case Slot s ->
+          ref(state, s.definingFeatureId())
+              + (s.value().isEmpty() ? "" : " = " + s.value().lines().findFirst().orElse(""));
+      case Link l ->
+          (l.name().isEmpty()
+                  ? l.associationId() == null ? "Link" : "Link of " + ref(state, l.associationId())
+                  : l.name())
+              + " ("
+              + ref(state, l.ownerId())
+              + " — "
+              + ref(state, l.targetId())
+              + ")";
       case Message m ->
           (m.name().isEmpty() ? m.messageSort().label() : m.name())
               + " ("
-              + ref(state, m.sourceId())
+              + ref(state, m.ownerId())
               + " → "
               + ref(state, m.targetId())
               + ")";
@@ -270,7 +319,7 @@ public final class Labels {
           connectorKind(state, c)
               + (c.name().isEmpty() ? "" : " " + c.name())
               + " ("
-              + ref(state, c.sourceId())
+              + ref(state, c.ownerId())
               + " — "
               + ref(state, c.targetId())
               + ")";
@@ -335,6 +384,7 @@ public final class Labels {
       case ACTIVITY_DIAGRAM -> ACTIVITY_DIAGRAM;
       case STATE_MACHINE_DIAGRAM -> STATE_MACHINE_DIAGRAM;
       case SEQUENCE_DIAGRAM -> SEQUENCE_DIAGRAM;
+      case OBJECT_DIAGRAM -> OBJECT_DIAGRAM;
     };
   }
 
@@ -349,6 +399,7 @@ public final class Labels {
   private static final Icon STATE_MACHINE_DIAGRAM =
       new KindIcon("D", new Color(0x6D28D9), Shape.SHEET);
   private static final Icon SEQUENCE_DIAGRAM = new KindIcon("D", new Color(0x0E7490), Shape.SHEET);
+  private static final Icon OBJECT_DIAGRAM = new KindIcon("D", new Color(0x1E40AF), Shape.SHEET);
 
   static {
     ICONS.put(ElementKind.MODEL, new KindIcon("M", new Color(0x334155), Shape.FOLDER));
@@ -356,6 +407,7 @@ public final class Labels {
     ICONS.put(ElementKind.CLASS, new KindIcon("C", new Color(0x1D4ED8), Shape.BOX));
     ICONS.put(ElementKind.INTERFACE, new KindIcon("I", new Color(0x047857), Shape.ROUND));
     ICONS.put(ElementKind.PRIMITIVE_TYPE, new KindIcon("T", new Color(0x6B7280), Shape.BOX));
+    ICONS.put(ElementKind.DATA_TYPE, new KindIcon("Dt", new Color(0x6B7280), Shape.BOX));
     ICONS.put(ElementKind.COMPONENT, new KindIcon("K", new Color(0x7C3AED), Shape.BOX));
     ICONS.put(ElementKind.ATTRIBUTE, new KindIcon("a", new Color(0x0369A1), Shape.SMALL));
     ICONS.put(ElementKind.OPERATION, new KindIcon("o", new Color(0xBE185D), Shape.SMALL));
@@ -373,6 +425,7 @@ public final class Labels {
     ICONS.put(ElementKind.ACTIVITY_PARTITION, new KindIcon("Pt", activity, Shape.BOX));
     ICONS.put(ElementKind.OPAQUE_ACTION, new KindIcon("a", activity, Shape.SMALL));
     ICONS.put(ElementKind.CALL_BEHAVIOR_ACTION, new KindIcon("c", activity, Shape.SMALL));
+    ICONS.put(ElementKind.CALL_OPERATION_ACTION, new KindIcon("co", activity, Shape.SMALL));
     ICONS.put(ElementKind.INITIAL_NODE, new KindIcon("In", activity, Shape.ROUND));
     ICONS.put(ElementKind.ACTIVITY_FINAL_NODE, new KindIcon("Fi", activity, Shape.ROUND));
     ICONS.put(ElementKind.FLOW_FINAL_NODE, new KindIcon("Ff", activity, Shape.ROUND));
@@ -393,6 +446,9 @@ public final class Labels {
     ICONS.put(ElementKind.LIFELINE, new KindIcon("Ll", interaction, Shape.SMALL));
     ICONS.put(ElementKind.COMBINED_FRAGMENT, new KindIcon("Cf", interaction, Shape.BOX));
     ICONS.put(ElementKind.INTERACTION_OPERAND, new KindIcon("Op", interaction, Shape.SMALL));
+    var object = new Color(0x1E40AF);
+    ICONS.put(ElementKind.INSTANCE_SPECIFICATION, new KindIcon("Ob", object, Shape.BOX));
+    ICONS.put(ElementKind.SLOT, new KindIcon("s", object, Shape.SMALL));
     ICONS.put(ElementKind.PROFILE, new KindIcon("Pr", new Color(0x9D174D), Shape.FOLDER));
     ICONS.put(ElementKind.STEREOTYPE, new KindIcon("S", new Color(0x9D174D), Shape.BOX));
     ICONS.put(
@@ -415,8 +471,8 @@ public final class Labels {
             ElementKind.CONTROL_FLOW,
             ElementKind.OBJECT_FLOW,
             ElementKind.TRANSITION,
-            ElementKind.MESSAGE))
-      ICONS.put(kind, new KindIcon("", new Color(0x475569), Shape.ARROW));
+            ElementKind.MESSAGE,
+            ElementKind.LINK)) ICONS.put(kind, new KindIcon("", new Color(0x475569), Shape.ARROW));
   }
 
   private enum Shape {

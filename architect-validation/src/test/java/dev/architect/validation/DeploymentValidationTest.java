@@ -23,7 +23,7 @@ class DeploymentValidationTest {
   }
 
   private static Deployment deployment(UUID target, UUID artifact) {
-    return new Deployment(UUID.randomUUID(), target, artifact, "", NONE);
+    return new Deployment(UUID.randomUUID(), artifact, target, "", NONE);
   }
 
   private static Manifestation manifestation(UUID artifact, UUID element) {
@@ -37,12 +37,12 @@ class DeploymentValidationTest {
 
   @Test
   void ownersAndEndsAreStructural() {
+    // A deployment is owned by its artifact (ADR 0009) and names a deployment target.
     var findings = validate(b -> b.put(deployment(JVM, SHOP)));
-    assertEquals(
-        List.of("INVALID_REFERENCE_KIND"), findings.stream().map(Diagnostic::code).toList());
+    assertEquals(List.of("INVALID_OWNER_KIND"), findings.stream().map(Diagnostic::code).toList());
     assertTrue(ModelValidator.isStructural(findings.getFirst()));
     assertEquals(
-        List.of("INVALID_OWNER_KIND"), codes(b -> b.put(deployment(DEPLOYMENT, SHOP_JAR))));
+        List.of("INVALID_REFERENCE_KIND"), codes(b -> b.put(deployment(DEPLOYMENT, SHOP_JAR))));
     assertEquals(
         List.of("INVALID_REFERENCE_KIND"), codes(b -> b.put(manifestation(SHOP_JAR, CUSTOMER))));
     assertEquals(
@@ -50,13 +50,9 @@ class DeploymentValidationTest {
         codes(b -> b.put(new UmlArtifact(UUID.randomUUID(), JVM, "x.jar", PUBLIC, "", "", NONE))));
     assertEquals(
         List.of("INVALID_REFERENCE_KIND"),
-        codes(
-            b ->
-                b.put(
-                    new CommunicationPath(
-                        UUID.randomUUID(), DEPLOYMENT, "", JVM, SHOP_JAR, "", NONE))));
+        codes(b -> b.put(new CommunicationPath(UUID.randomUUID(), JVM, "", SHOP_JAR, "", NONE))));
     assertEquals(
-        List.of("DANGLING_REFERENCE"), codes(b -> b.put(deployment(JVM, UUID.randomUUID()))));
+        List.of("DANGLING_REFERENCE"), codes(b -> b.put(deployment(UUID.randomUUID(), SHOP_JAR))));
     // Nodes nest in any deployment target.
     assertEquals(
         List.of(),

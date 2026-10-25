@@ -539,10 +539,14 @@ public final class ModelActions {
   /**
    * Asks for a name and creates a child element of {@code kind}; control nodes, regions, final
    * states, pseudostates, lifelines and interaction operands, which are often unnamed or have no
-   * name, are created without asking. A combined fragment is created with its first operand.
+   * name, are created without asking. A combined fragment is created with its first operand. An
+   * object's name may be left empty (an anonymous object); a slot asks for its attribute and value
+   * ({@link #createSlot}).
    */
   public boolean createElement(UUID ownerId, ElementKind kind) {
     if (kind == ElementKind.PSEUDOSTATE) return createPseudostate(ownerId, PseudostateKind.INITIAL);
+    if (kind == ElementKind.INSTANCE_SPECIFICATION) return createObject(ownerId, null);
+    if (kind == ElementKind.SLOT) return createSlot(ownerId);
     if (kind == ElementKind.COMBINED_FRAGMENT) {
       var fragment = UUID.randomUUID();
       return execute(
@@ -567,6 +571,92 @@ public final class ModelActions {
         "Cannot create " + Labels.kind(kind).toLowerCase(Locale.ROOT),
         "Create " + Labels.kind(kind) + " '" + name + "'",
         List.of(CreateElement.named(kind, ownerId, name)));
+  }
+
+  /**
+   * Asks for a name (empty for an anonymous object) and creates an object in {@code ownerId}, an
+   * instance of {@code classifierId} when it is not null (ADR 0008 §13).
+   */
+  public boolean createObject(UUID ownerId, UUID classifierId) {
+    var state = workspace.state();
+    var name =
+        dialogs.askText(
+            "New object",
+            "Object name"
+                + (classifierId == null ? "" : " (of '" + Labels.ref(state, classifierId) + "')")
+                + "; leave empty for an anonymous one:",
+            "");
+    if (name == null) return false;
+    name = name.strip();
+    var properties = new LinkedHashMap<String, Object>();
+    properties.put("name", name);
+    if (classifierId != null) properties.put("classifierId", classifierId);
+    return execute(
+        "Cannot create object",
+        "Create Object" + (name.isEmpty() ? "" : " '" + name + "'"),
+        List.of(
+            new CreateElement(
+                null, ElementKind.INSTANCE_SPECIFICATION, ownerId, properties, null)));
+  }
+
+  /**
+   * Creates an object of {@code classifierId} in the nearest package (or the model) containing the
+   * classifier, after asking for its name.
+   */
+  public boolean instantiate(UUID classifierId) {
+    var state = workspace.state();
+    if (state == null || !state.snapshot().elements().containsKey(classifierId)) return false;
+    return createObject(enclosingContainer(state, classifierId), classifierId);
+  }
+
+  /**
+   * Asks which attribute of object {@code instanceId}'s classifier (or of its generals) a new slot
+   * gives a value to, offering those without a slot, then asks for the value (ADR 0008 §13).
+   */
+  public boolean createSlot(UUID instanceId) {
+    var state = workspace.state();
+    if (!(state.snapshot().elements().get(instanceId) instanceof InstanceSpecification instance))
+      return false;
+    var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+    var used = new HashSet<UUID>();
+    for (var slot : Instances.slots(lookup, instanceId)) used.add(slot.definingFeatureId());
+    var free = new HashSet<UUID>();
+    for (var feature : Instances.features(lookup, instance.classifierId()))
+      if (!used.contains(feature.id())) free.add(feature.id());
+    if (free.isEmpty()) {
+      dialogs.error(
+          "Cannot create slot",
+          instance.classifierId() == null
+              ? "Object '"
+                  + instance.label()
+                  + "' has no classifier: choose its classifier first, then give values to the"
+                  + " classifier's attributes."
+              : "Every attribute of '"
+                  + Labels.ref(state, instance.classifierId())
+                  + "' and its generals has a slot in '"
+                  + instance.label()
+                  + "' already.");
+      return false;
+    }
+    var feature =
+        dialogs.pick(
+            "Slot of '" + Labels.summary(state, instance) + "' for…",
+            choices(state, e -> free.contains(e.id())));
+    if (feature == null) return false;
+    var value =
+        dialogs.askText(
+            "New slot", "Value of '" + Labels.ref(state, feature) + "' (may be empty):", "");
+    if (value == null) return false;
+    return execute(
+        "Cannot create slot",
+        "Create Slot '" + Labels.ref(state, feature) + "'",
+        List.of(
+            new CreateElement(
+                null,
+                ElementKind.SLOT,
+                instanceId,
+                Map.of("definingFeatureId", feature, "value", value),
+                null)));
   }
 
   /** Creates an unnamed pseudostate of {@code kind} in region {@code regionId}. */
@@ -652,12 +742,13 @@ public final class ModelActions {
     }
     if (UmlRules.DEPLOYMENT_TARGETS.contains(source.kind()))
       kinds.add(ElementKind.COMMUNICATION_PATH);
-    if (UmlRules.ACTIVITY_NODES.contains(source.kind())) {
+    if (UmlRules.FLOW_ENDS.contains(source.kind())) {
       kinds.add(ElementKind.CONTROL_FLOW);
       kinds.add(ElementKind.OBJECT_FLOW);
     }
     if (UmlRules.VERTICES.contains(source.kind())) kinds.add(ElementKind.TRANSITION);
     if (source.kind() == ElementKind.LIFELINE) kinds.add(ElementKind.MESSAGE);
+    if (source.kind() == ElementKind.INSTANCE_SPECIFICATION) kinds.add(ElementKind.LINK);
     return kinds;
   }
 
@@ -667,8 +758,10 @@ public final class ModelActions {
    * ports and parts they join (only targets reachable that way are offered); control and object
    * flows by the source's activity (only its nodes are offered); transitions by the innermost
    * region containing both vertices (only vertices of the source's state machine are offered);
-   * messages by the source's interaction, at its end (only its lifelines are offered); dependencies
-   * and associations by the nearest package (or the model) containing the source.
+   * messages by the source's interaction, at its end (only its lifelines are offered);
+   * dependencies, associations and links by the nearest package (or the model) containing the
+   * source. A link between objects is an instance of the only association their classifiers may
+   * play, if there is exactly one.
    */
   public boolean createRelationship(UUID sourceId, ElementKind kind) {
     var state = workspace.state();
@@ -684,9 +777,10 @@ public final class ModelActions {
           case PACKAGE_IMPORT, PACKAGE_MERGE -> EnumSet.of(ElementKind.PACKAGE);
           case DEPLOYMENT, COMMUNICATION_PATH -> UmlRules.DEPLOYMENT_TARGETS;
           case MANIFESTATION -> UmlRules.MANIFESTABLE;
-          case CONTROL_FLOW, OBJECT_FLOW -> UmlRules.ACTIVITY_NODES;
+          case CONTROL_FLOW, OBJECT_FLOW -> UmlRules.FLOW_ENDS;
           case TRANSITION -> UmlRules.VERTICES;
           case MESSAGE -> EnumSet.of(ElementKind.LIFELINE);
+          case LINK -> EnumSet.of(ElementKind.INSTANCE_SPECIFICATION);
           default -> UmlRules.CLASSIFIERS;
         };
     var lookup = ComponentRules.lookup(state.snapshot(), state.index());
@@ -695,16 +789,18 @@ public final class ModelActions {
             state,
             e ->
                 targets.contains(e.kind())
-                    // Associations, transitions and messages may loop back to their source.
+                    // Associations, transitions, messages and links may loop back to their source.
                     && (kind == ElementKind.ASSOCIATION
                         || kind == ElementKind.TRANSITION
                         || kind == ElementKind.MESSAGE
+                        || kind == ElementKind.LINK
                         || !e.id().equals(sourceId))
                     // Messages join lifelines of one interaction.
                     && (kind != ElementKind.MESSAGE || e.ownerId().equals(source.ownerId()))
-                    // Flows join nodes of one activity, transitions vertices of one state machine.
+                    // Flows join nodes of one activity (or nodes outside activities), transitions
+                    // vertices of one state machine.
                     && (kind != ElementKind.CONTROL_FLOW && kind != ElementKind.OBJECT_FLOW
-                        || e.ownerId().equals(source.ownerId()))
+                        || Activities.canConnect(lookup, source, e))
                     && (kind != ElementKind.TRANSITION
                         || StateMachines.transitionOwner(lookup, sourceId, e.id()).isPresent())
                     && (kind != ElementKind.CONNECTOR
@@ -721,7 +817,7 @@ public final class ModelActions {
     var target = dialogs.pick(Labels.kind(kind) + " from '" + source.label() + "' to…", choices);
     if (target == null) return false;
     Map<String, Object> properties = new LinkedHashMap<>();
-    UUID owner = DiagramActions.relationshipOwner(state, kind, sourceId, target).orElse(sourceId);
+    UUID owner = sourceId; // Every relationship is owned by its source (ADR 0009).
     switch (kind) {
       case GENERALIZATION -> properties.put("generalId", target);
       case INTERFACE_REALIZATION -> properties.put("contractId", target);
@@ -730,16 +826,21 @@ public final class ModelActions {
       case EXTEND -> properties.put("extendedCaseId", target);
       case PACKAGE_IMPORT -> properties.put("importedPackageId", target);
       case PACKAGE_MERGE -> properties.put("mergedPackageId", target);
-      case DEPLOYMENT -> properties.put("deployedArtifactId", sourceId);
+      case DEPLOYMENT -> properties.put("locationId", target);
       case MANIFESTATION -> properties.put("utilizedElementId", target);
-      case CONNECTOR, COMMUNICATION_PATH, CONTROL_FLOW, OBJECT_FLOW, TRANSITION, MESSAGE -> {
-        properties.put("sourceId", sourceId);
+      case CONNECTOR, COMMUNICATION_PATH, CONTROL_FLOW, OBJECT_FLOW, TRANSITION ->
+          properties.put("targetId", target);
+      case MESSAGE -> {
         properties.put("targetId", target);
+        DiagramActions.messageInteraction(state, sourceId, target)
+            .ifPresent(i -> properties.put("enclosingId", i));
       }
-      case DEPENDENCY -> {
-        properties.put("clientId", sourceId);
-        properties.put("supplierId", target);
+      case LINK -> {
+        properties.put("targetId", target);
+        DiagramActions.linkAssociation(state, sourceId, target)
+            .ifPresent(a -> properties.put("associationId", a));
       }
+      case DEPENDENCY -> properties.put("supplierId", target);
       default -> {
         properties.put("ends[0].typeId", sourceId);
         properties.put("ends[1].typeId", target);
@@ -833,10 +934,16 @@ public final class ModelActions {
     var state = workspace.state();
     var element = state.snapshot().elements().get(ref.id());
     if (!(element instanceof Element.Ordered)) return false;
+    // Messages and combined fragments are ordered among the fragments of an interaction or
+    // operand; a message is owned by its lifeline but placed by its enclosingId.
     var siblings =
-        state.children(element.ownerId()).stream()
-            .filter(e -> UmlRules.orderGroup(element.kind()).contains(e.kind()))
-            .toList();
+        UmlRules.FRAGMENTS.contains(element.kind())
+            ? Interactions.fragments(
+                ComponentRules.lookup(state.snapshot(), state.index()),
+                ((Element.Ordered) element).orderScope())
+            : state.children(element.ownerId()).stream()
+                .filter(e -> UmlRules.orderGroup(element.kind()).contains(e.kind()))
+                .toList();
     int index = siblings.indexOf(element);
     int other = up ? index - 1 : index + 1;
     if (other < 0 || other >= siblings.size()) return false;

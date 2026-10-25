@@ -36,15 +36,18 @@ class ActivityToolsTest {
                     HashMap<Object, Map<String, Object>>::new,
                     (m, k) -> m.put(k.get("kind"), k),
                     Map::putAll);
-    assertEquals(List.of("Activity"), kinds.get("DecisionNode").get("owners"));
+    // Top-level activity content may live where activities may (ADR 0008 §14).
+    assertEquals(
+        List.of("Activity", "Class", "Component", "Model", "Package", "UseCase"),
+        kinds.get("DecisionNode").get("owners"));
     assertEquals(
         List.of("Activity", "ActivityPartition"), kinds.get("ActivityPartition").get("owners"));
     assertEquals(
-        List.of("Class", "Component", "Model", "Package", "UseCase"),
+        List.of("Activity", "Class", "Component", "Model", "Package", "UseCase"),
         kinds.get("Activity").get("owners"));
     assertEquals(true, kinds.get("ObjectFlow").get("relationship"));
     assertEquals(
-        List.of("name", "sourceId", "targetId", "guard", "documentation"),
+        List.of("name", "targetId", "guard", "documentation"),
         ((List<Map<String, Object>>) kinds.get("ControlFlow").get("properties"))
             .stream().map(p -> p.get("name")).toList());
     assertTrue(((List<?>) supported.get("diagramKinds")).contains("ActivityDiagram"));
@@ -87,8 +90,8 @@ class ActivityToolsTest {
                       create(
                           "f",
                           "ControlFlow",
-                          "$act",
-                          args("sourceId", "$start", "targetId", "$check", "guard", "valid"))),
+                          "$start",
+                          args("targetId", "$check", "guard", "valid"))),
                   "expectedRevision",
                   session.state().revision(),
                   "idempotencyKey",
@@ -119,8 +122,84 @@ class ActivityToolsTest {
               new CreateElement(
                   id(ids, "f"),
                   ElementKind.CONTROL_FLOW,
-                  activity,
-                  Map.of("sourceId", start, "targetId", check, "guard", "valid"),
+                  start,
+                  Map.of("targetId", check, "guard", "valid"),
+                  null)));
+      desktop.save();
+    }
+    assertEquals(modelFiles(desktopDir), modelFiles(agentDir));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void agentsCallOperationsOfDataTypesLikeTheDesktop() throws Exception {
+    var agentDir = shop(temp.resolve("agent"));
+    var desktopDir = shop(temp.resolve("desktop"));
+    Map<?, ?> ids;
+    try (var session = ModelSession.open(agentDir)) {
+      var tools =
+          new ModelTools(ModelSource.live(session, "s"), AccessMode.READ_WRITE, new ActivityLog());
+      var agent = new AgentClient("a", "Agent", AccessMode.READ_WRITE);
+      var supported =
+          (Map<String, Object>) tools.call(agent, "get_model_info", Map.of()).get("supported");
+      var kinds =
+          ((List<Map<String, Object>>) supported.get("elementKinds"))
+              .stream()
+                  .collect(
+                      HashMap<Object, Map<String, Object>>::new,
+                      (m, k) -> m.put(k.get("kind"), k),
+                      Map::putAll);
+      assertEquals(List.of("Model", "Package"), kinds.get("DataType").get("owners"));
+      assertEquals(List.of("Class", "DataType", "Interface"), kinds.get("Operation").get("owners"));
+      assertEquals(
+          List.of("name", "operationId", "partitionId", "responsibleId", "documentation"),
+          ((List<Map<String, Object>>) kinds.get("CallOperationAction").get("properties"))
+              .stream().map(p -> p.get("name")).toList());
+      var result =
+          tools.call(
+              agent,
+              "apply_change_set",
+              args(
+                  "operations",
+                  List.of(
+                      create("money", "DataType", DOMAIN.toString(), args("name", "Money")),
+                      create(
+                          "round",
+                          "Operation",
+                          "$money",
+                          args("name", "round", "returnTypeId", "$money")),
+                      create(
+                          "call",
+                          "CallOperationAction",
+                          PLACE_ORDER_ACTIVITY.toString(),
+                          args("name", "Round", "operationId", "$round"))),
+                  "expectedRevision",
+                  session.state().revision(),
+                  "idempotencyKey",
+                  "k1"));
+      assertEquals("applied", result.get("outcome"), result.toString());
+      ids = (Map<?, ?>) result.get("ids");
+      tools.call(agent, "save_model", args("idempotencyKey", "save"));
+    }
+    try (var desktop = ModelSession.open(desktopDir)) {
+      var money = id(ids, "money");
+      var round = id(ids, "round");
+      desktop.execute(
+          "Desktop",
+          List.of(
+              new CreateElement(
+                  money, ElementKind.DATA_TYPE, DOMAIN, Map.of("name", "Money"), null),
+              new CreateElement(
+                  round,
+                  ElementKind.OPERATION,
+                  money,
+                  Map.of("name", "round", "returnTypeId", money),
+                  null),
+              new CreateElement(
+                  id(ids, "call"),
+                  ElementKind.CALL_OPERATION_ACTION,
+                  PLACE_ORDER_ACTIVITY,
+                  Map.of("name", "Round", "operationId", round),
                   null)));
       desktop.save();
     }

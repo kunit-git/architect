@@ -55,7 +55,7 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 `samples/shop` is a complete component model: interfaces, components that provide and require
 them, a `Shop` component whose parts are wired by assembly and delegation connectors, the shop's
 use cases with the `Shop` component as their subject, the *Place order* activity, the *Order
-lifecycle* state machine, and eight diagrams. Copy it somewhere and open it with **File › Open model…** (or
+lifecycle* state machine, an example order as objects, and ten diagrams. Copy it somewhere and open it with **File › Open model…** (or
 `java -jar architect.jar open shop`). It is a good place to try every feature below.
 
 ## 3. The window
@@ -71,6 +71,12 @@ lifecycle* state machine, and eight diagrams. Copy it somewhere and open it with
 | Documentation | Alt+7 | A larger editor for the selected item's documentation |
 | Search | Alt+8, Ctrl+Shift+F | Scoped search in names and documentation |
 
+The containment tree is the *primary panel* on the left, the properties are the *secondary panel*
+on the right, and Problems, Usages, Search, Documentation, Agents, Git and Review are tabs in the
+*bottom panel* below the diagrams. Drag a panel's edge to resize it. **View › Primary panel**
+(Ctrl+B), **Secondary panel** (Ctrl+Alt+B) and **Bottom panel** (Ctrl+J) show or hide them;
+focusing a view (for example Alt+3) shows its panel again. Sizes and visibility are remembered.
+
 Without a model, the diagram area offers **New model…** and **Open model…**; without an open
 diagram, it explains how to open or create one. An empty diagram explains how to add elements.
 
@@ -82,6 +88,11 @@ changed files.
 
 - **Create** elements, relationships and diagrams from an element's context menu (Shift+F10 or
   right click) or the **Element** menu; on a diagram from the palette or **New on diagram**.
+  Every relationship is owned by the element it starts from, its source, and appears in the tree
+  under it: a dependency under its client, a flow under its source action, a message under its
+  sending lifeline, a deployment under its artifact. Copying an element copies its outgoing
+  relationships; deleting either end deletes a relationship
+  ([ADR 0009](adr/0009-relationships-owned-by-their-source.md)).
 - **Rename** with F2; edit properties in the form (Enter or leaving a field applies it; invalid
   values are explained and kept for correction).
 - **Documentation**: in the form, or in the Documentation view (Alt+7): Ctrl+Enter applies,
@@ -107,6 +118,47 @@ changed files.
   *Semantic* (modeling issues you may resolve later). Enter opens the affected element.
 
 Diagram mouse and keyboard controls are listed in [phase-4.md](phase-4.md#using-the-diagram-editor).
+
+### Shapes inside shapes
+
+A shape can be drawn inside the shape of an element that contains it: an action in its activity
+or in the lane of what executes it, a nested activity in its activity, a state or region in
+its state or state machine, a class in its package, a nested node in its node. A shape inside
+another is positioned relative to it, so **moving the outer shape moves everything inside it**,
+and resizing it leaves its contents where they are.
+
+- **Adding a shape does not add its contents.** Right-click it and choose **Show contents ›**
+  (all, or one element at a time) to draw the elements it holds inside it; the shape grows to
+  hold them. **Hide contents** removes those shapes again; the elements stay in the model.
+- An element drawn from the palette inside a shape whose element can own it belongs to that
+  element and is drawn inside it, on every diagram: a component inside a component, a class or
+  package inside a package, a node inside a node. Elements dropped from the tree onto a shape
+  that contains them are drawn inside it.
+- Dragging a shape onto a shape that contains its element nests it. Dragging a package,
+  classifier, node, artifact or behavior onto the shape of another element that can own it (a
+  package, component, class or node) also **moves it there in the model**, in the same undo step.
+  When the model forbids the move (for example a part wired by connectors to its component's
+  ports), the shape still moves, the element stays where it is and the status bar says why.
+  Actions, states and other activity, state machine and interaction content never change owner by
+  dragging; dropping an action on another lane makes that lane's element execute it instead.
+- Dragging a shape out of every shape that contains it makes it free-standing again; its element
+  keeps its owner.
+- Removing a shape from the diagram removes the shapes drawn inside it as well.
+- Ports stay on their component's border; sequence diagrams lay themselves out and have no
+  nested shapes. Diagrams drawn before this feature have their shapes free-standing even when
+  they lie inside another: drag each once (or use **Show contents**) to nest it. Moving an
+  element to another owner in the tree leaves its shape where it is; the problems view reports a
+  shape drawn inside a shape that no longer contains it (`VIEW_NOT_CONTAINED`).
+
+## 4a. Classes, data types and operations
+
+Classes, interfaces and **data types** own **attributes** and **operations** (**New › Attribute…**
+and **New › Operation…** in the tree; operations own **Parameters**). An attribute's, parameter's
+or operation result's **Type** may be a class, interface, component, primitive type or data type.
+A data type (**New › Data type…** on a package, or the class diagram palette's *Data type*) is a
+value type such as *Money* or *Address*: drawn «dataType» with its attribute and operation
+compartments, like a class. The sample's *Domain* package has an *Address* data type. To use an
+operation as a step of an activity, see [§5e](#5e-activity-diagrams).
 
 ## 5. Component modeling
 
@@ -213,8 +265,8 @@ the system runs.
 | Connect nodes | **Communication path** between two nodes, devices or execution environments, optionally named (for example *JDBC*) |
 
 In the tree, **New relationship › Deployment / Manifestation** on an artifact and **Communication
-path** on a node do the same. A deployment is owned by its target node, so it moves and is
-deleted with it; deleting the artifact deletes its deployments too. The problems view warns about
+path** on a node do the same. A deployment is owned by its artifact, so it moves and is deleted
+with it; deleting the target node deletes it too. The problems view warns about
 an artifact deployed to the same node, or manifesting the same element, more than once
 (`REDUNDANT_DEPLOYMENT`, `REDUNDANT_MANIFESTATION`). The sample's *Shop deployment* diagram deploys
 `shop.jar`, which manifests the Shop component, to a JVM on the app server, which talks JDBC to
@@ -225,32 +277,54 @@ deployment specifications. Design and limitations:
 ## 5e. Activity diagrams
 
 An **activity** describes a behavior as a flow of actions. Create one with **New › Activity…** on
-a package, class, component or use case (whose behavior it then is), and an **activity diagram**
+a package, class, component or use case (whose behavior it then is), or on another activity (a
+nested activity; on a diagram, draw it inside the activity's shape), and an **activity diagram**
 with **New diagram › Activity diagram…** on the activity: everything drawn on that diagram
-belongs to the activity. On an activity diagram owned by a package, draw an **Activity** shape
-first and draw its content inside it.
+belongs to the activity. A **top-level activity diagram**, created on a package, describes a
+product-level flow: actions and other nodes drawn on it belong to the package (or, drawn inside an
+**Activity** shape, to that activity), and can later be moved anywhere in the tree.
+
+**Swimlanes** say who executes the work. A lane is not an element of its own: it is how an
+**object, class, component or actor** appears on an activity diagram. Drag an existing one from
+the tree onto the diagram, or create one with the **Object**, **Class**, **Component** or
+**Actor** tool, and it is drawn as a lane with its name in the header (`order42 : Order` for an
+object, «component» above a component's name). Every node drawn in a lane is executed by that
+element (**Responsible** in its properties); dragging a node to another lane hands it over, and
+dragging it out of its lane clears it. Removing a lane from the diagram, or deleting the diagram,
+never deletes the element or the nodes. Because diagrams are views, a node is in the same
+element's lane on every diagram that shows both.
 
 | To | Do |
 | --- | --- |
-| Show who does what | **Partition** (a swimlane); a partition drawn inside a partition is its subpartition |
-| Add a step | **Action**, or **Call behavior action** to invoke another activity (choose it as **Behavior** in the properties; drawn with a rake) |
+| Show who does what | A lane: drag an object, class, component or actor from the tree, or use the **Object**, **Class**, **Component** or **Actor** tool; draw or drag nodes into it |
+| Add a step | **Action**; or an **Activity**, a step whose workflow is drawn inside it or on its own diagram; or a **Call behavior action** to invoke an activity from elsewhere (choose it as **Behavior** in the properties; drawn with a rake). Double-click an activity or a call behavior action to open the activity's diagram |
+| Call an operation | **Call operation action**, choosing the operation as **Operation** in the properties, or drag an operation of a class, interface or data type from the tree onto the diagram (or **Add to diagram**): it becomes a call to that operation, named after it, drawn with `(Owner::operation)` under the name |
 | Start and end | **Initial node** (filled circle), **Activity final node** (bullseye) or **Flow final node** (circle with a cross, ends one flow only) |
 | Branch and join again | **Decision node** and **Merge node** (diamonds); put conditions on the outgoing flows' **Guard**, drawn `[guard]` |
 | Run in parallel | **Fork node** and **Join node** (bars) |
 | Show data | **Object node** or **Data store**, typed in the properties, connected by **Object flows** |
-| Connect | **Control flow** or **Object flow** between two nodes of the activity |
+| Connect | **Control flow** or **Object flow** between two actions, activities or other nodes of one activity, or two top-level ones (an activity drawn in a lane is top-level) |
 
-A node drawn inside a partition's shape is in that partition; change it later with **Partition**
-in the properties, which offers the activity's partitions only. Control nodes are created without
-a name. In the tree, **New relationship › Control flow / Object flow** on a node offers the
-activity's other nodes. A flow between two activities, or a node in another activity's partition,
-is refused (`ACTIVITY_EDGE_OUT_OF_SCOPE`, `PARTITION_OUT_OF_SCOPE`); the problems view reports an
+Control nodes are created without a name. In the tree, top-level nodes are created with **New ›
+Activity node ›** on a package, class, component or use case, and **New relationship › Control
+flow / Object flow** on a node or activity offers what it may be joined to. Activities are
+joined to the steps next to them, as actions are; a flow between a node inside an activity and
+one outside it is refused (`ACTIVITY_EDGE_OUT_OF_SCOPE`). UML joins activity nodes only, so XMI
+export writes a flow to or from an activity as it is and reports `FLOW_END_NOT_A_NODE`. An action in the lane of an object, class or component should be one of its
+functions: the problems view warns (`ACTION_NOT_A_FUNCTION`) until it is a call operation action
+calling one of its operations (also inherited ones, and those of interfaces it or its parts
+provide) or a call behavior action calling one of its activities; actions in an actor's lane
+need no function. The problems view also reports an
 initial node with incoming or a final node with outgoing flows, a second flow into a decision or
 fork or out of a merge or join, a control flow to an object node, an object flow with no object
-node at either end and a call behavior action that calls nothing. The sample's *Place order flow*
-diagram shows the *Place order* use case's activity in a Customer and a Shop lane. There are no
+node at either end and a call behavior or call operation action that calls nothing. Deleting a
+called operation keeps the action and clears its **Operation**. The sample's *Place order flow*
+diagram shows the *Place order* use case's activity in the lanes of the *Customer* actor and the
+*Shop* component; *Reserve stock* calls `IInventory::reserve`, which the Shop's *Inventory* part
+provides. Partitions of models made before swimlanes still load and keep working, but are no
+longer created. There are no
 pins, parameter nodes or regions. Design and limitations:
-[ADR 0008 §9](adr/0008-broader-uml-and-interchange.md).
+[ADR 0008 §9, §12 and §14](adr/0008-broader-uml-and-interchange.md).
 
 ## 5f. State machine diagrams
 
@@ -359,6 +433,30 @@ target other than the model root). Import a shared file on one branch only: impo
 branches gives two copies after the merge, which later imports and exports report
 (`AMBIGUOUS_EXTERNAL_ID`, `DUPLICATE_EXTERNAL_ID`). Design and limitations:
 [ADR 0008 §6](adr/0008-broader-uml-and-interchange.md).
+
+## 5i. Object diagrams
+
+An **object** is an instance of a class (or of an interface, component, actor, node or artifact):
+`order42 : Order` with the values its attributes have. Create one with **New object of 'Order'…**
+on the class in the tree, with **New › Object…** on a package, or with the **Object** tool on an
+**object diagram** (**New diagram › Object diagram…** on a package). Leave the name empty for an
+anonymous object (`:Order`), and set or change its **Classifier** in the properties.
+
+| To | Do |
+| --- | --- |
+| Give an attribute a value | **New › Slot…** on the object: pick one of the classifier's attributes (inherited ones included) that has no value yet, then type the value; the object shows `attribute = value` |
+| Connect two objects | **Link** tool from one object to another, or **New relationship › Link to…** in the tree; when exactly one association fits the objects' classes, the link is an instance of it and shows its role names, navigability and aggregation |
+| Show an object in a sequence diagram | Drag the object from the tree onto the sequence diagram: a lifeline representing it is created, labelled with the object's name and class; it keeps following the object when the object is renamed or reclassified |
+
+An object's name is underlined, as UML draws instances. Slots are listed in the order of the
+class's attributes, general classes first. The problems view reports a slot for an attribute the
+object's class does not have (for example after the class was changed), two slots for one
+attribute, a link whose objects do not fit its association, and a lifeline whose own type differs
+from the class of the object it represents. Deleting an attribute deletes its slots; deleting an
+object deletes its links and makes the lifelines that represented it plain lifelines again. The
+sample's *Order example* diagram shows an order with one line. Objects have one class each, slot
+values are plain text, and links without an association are not written to XMI. Design and
+limitations: [ADR 0008 §13](adr/0008-broader-uml-and-interchange.md).
 
 ## 6. Working with Git
 

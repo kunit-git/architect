@@ -43,7 +43,7 @@ class StateMachineToolsTest {
         kinds.get("StateMachine").get("owners"));
     assertEquals(true, kinds.get("Transition").get("relationship"));
     assertEquals(
-        List.of("name", "sourceId", "targetId", "trigger", "guard", "effect", "documentation"),
+        List.of("name", "targetId", "trigger", "guard", "effect", "documentation"),
         ((List<Map<String, Object>>) kinds.get("Transition").get("properties"))
             .stream().map(p -> p.get("name")).toList());
     assertTrue(((List<?>) supported.get("diagramKinds")).contains("StateMachineDiagram"));
@@ -83,21 +83,12 @@ class StateMachineToolsTest {
                       create("start", "Pseudostate", "$r", args()),
                       create("choice", "Pseudostate", "$r", args("pseudostateKind", "choice")),
                       create("open", "State", "$r", args("name", "Open", "entry", "welcome")),
-                      create(
-                          "t", "Transition", "$r", args("sourceId", "$start", "targetId", "$open")),
+                      create("t", "Transition", "$start", args("targetId", "$open")),
                       create(
                           "u",
                           "Transition",
-                          "$r",
-                          args(
-                              "sourceId",
-                              "$open",
-                              "targetId",
-                              "$choice",
-                              "trigger",
-                              "review",
-                              "effect",
-                              "score"))),
+                          "$open",
+                          args("targetId", "$choice", "trigger", "review", "effect", "score"))),
                   "expectedRevision",
                   session.state().revision(),
                   "idempotencyKey",
@@ -132,17 +123,12 @@ class StateMachineToolsTest {
                   Map.of("name", "Open", "entry", "welcome"),
                   null),
               new CreateElement(
-                  id(ids, "t"),
-                  ElementKind.TRANSITION,
-                  region,
-                  Map.of("sourceId", start, "targetId", open),
-                  null),
+                  id(ids, "t"), ElementKind.TRANSITION, start, Map.of("targetId", open), null),
               new CreateElement(
                   id(ids, "u"),
                   ElementKind.TRANSITION,
-                  region,
-                  Map.of(
-                      "sourceId", open, "targetId", choice, "trigger", "review", "effect", "score"),
+                  open,
+                  Map.of("targetId", choice, "trigger", "review", "effect", "score"),
                   null)));
       desktop.save();
     }

@@ -62,7 +62,7 @@ class DeploymentMergeScenariosTest {
 
   static CreateElement deploy(UUID id, UUID target, UUID artifact) {
     return new CreateElement(
-        id, ElementKind.DEPLOYMENT, target, Map.of("deployedArtifactId", artifact), null);
+        id, ElementKind.DEPLOYMENT, artifact, Map.of("locationId", target), null);
   }
 
   @Test
@@ -87,20 +87,22 @@ class DeploymentMergeScenariosTest {
 
     var merged = mergeAlice();
     assertEquals(List.of(), ModelValidator.validate(merged));
-    assertEquals(DATABASE_SERVER, merged.elements().get(schemaOnDatabase).ownerId());
+    var deployment = (Deployment) merged.elements().get(schemaOnDatabase);
+    assertEquals(schema, deployment.ownerId());
+    assertEquals(DATABASE_SERVER, deployment.locationId());
     assertEquals("shop-1.1.jar", ((UmlArtifact) merged.elements().get(SHOP_JAR)).fileName());
   }
 
   @Test
   void aCleanMergeThatDeletesADeployedArtifactFailsValidation() throws Exception {
     // Alice: deploys shop.jar to the database server too. Bob: deletes shop.jar (with its
-    // deployment to the JVM). The merge strands Alice's deployment.
+    // deployment to the JVM). The merge strands Alice's deployment, which the JAR owned.
     var stranded = Ids.of("merge:deployment:shop.jar-Database");
     contribute(
         "alice", "Deploy to the database", List.of(deploy(stranded, DATABASE_SERVER, SHOP_JAR)));
     contribute("main", "Drop the JAR", List.of(Delete.of(SHOP_JAR)));
     var merged = mergeAlice();
-    assertEquals(List.of("DANGLING_REFERENCE"), errors(merged));
+    assertEquals(List.of("MISSING_OWNER"), errors(merged));
     try (var session = ModelSession.open(model)) {
       session.execute("Repair", List.of(Delete.of(stranded)));
       session.save();

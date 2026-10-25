@@ -873,9 +873,17 @@ public final class PropertyPanel extends JPanel {
     /**
      * An extend's extension point must belong to its extended use case (ADR 0008); a node's
      * partition and a flow's ends must belong to the same activity (§9); a transition's ends to its
-     * state machine (§10); a message's ends to its interaction (§11).
+     * state machine (§10); a message's ends to its interaction (§11); a slot's attribute to its
+     * object's classifier or its generals (§13).
      */
     private boolean inScope(Element element, Element choice) {
+      if (element instanceof Slot && property.equals("definingFeatureId")) {
+        var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+        var instance = state.snapshot().elements().get(element.ownerId());
+        return instance instanceof InstanceSpecification i
+            && Instances.features(lookup, i.classifierId()).stream()
+                .anyMatch(f -> f.id().equals(choice.id()));
+      }
       if (element instanceof Extend x && property.equals("extensionPointId"))
         return choice.ownerId().equals(x.extendedCaseId());
       if (property.equals("partitionId"))
@@ -883,17 +891,24 @@ public final class PropertyPanel extends JPanel {
                 ComponentRules.lookup(state.snapshot(), state.index()), choice.id())
             .map(element.ownerId()::equals)
             .orElse(false);
-      if (element instanceof ActivityEdge
-          && (property.equals("sourceId") || property.equals("targetId")))
-        return choice.ownerId().equals(element.ownerId());
-      if (element instanceof Transition
-          && (property.equals("sourceId") || property.equals("targetId"))) {
+      if (element instanceof ActivityEdge && property.equals("targetId")) {
+        var source = state.snapshot().elements().get(element.ownerId());
+        return source != null
+            && Objects.equals(
+                Activities.activityOfNode(state.snapshot().elements().get(choice.ownerId())),
+                Activities.activityOfNode(state.snapshot().elements().get(source.ownerId())));
+      }
+      if (element instanceof Transition && property.equals("targetId")) {
         var lookup = ComponentRules.lookup(state.snapshot(), state.index());
         var machine = StateMachines.machineOf(lookup, element.id());
         return machine.isPresent() && machine.equals(StateMachines.machineOf(lookup, choice.id()));
       }
-      if (element instanceof Message
-          && (property.equals("sourceId") || property.equals("targetId"))) {
+      if (element instanceof Message && property.equals("enclosingId")) {
+        var lookup = ComponentRules.lookup(state.snapshot(), state.index());
+        return Interactions.interactionOf(lookup, element.id())
+            .equals(Interactions.interactionOf(lookup, choice.id()));
+      }
+      if (element instanceof Message && property.equals("targetId")) {
         var lookup = ComponentRules.lookup(state.snapshot(), state.index());
         return Interactions.interactionOf(lookup, element.id())
             .map(choice.ownerId()::equals)

@@ -51,16 +51,23 @@ public final class Xmi {
     return namespace != null && (UML_NS.equals(namespace) || OTHER_UML_NS.contains(namespace));
   }
 
-  /** The UML metaclass of a native kind: its own name, except attributes, which are properties. */
+  /**
+   * The UML metaclass of a native kind: its own name, except attributes, which are properties, and
+   * links, which are instance specifications classified by their association (ADR 0008 §13).
+   */
   public static String metaclass(ElementKind kind) {
-    return kind == ATTRIBUTE ? "Property" : kind.jsonName();
+    return switch (kind) {
+      case ATTRIBUTE -> "Property";
+      case LINK -> "InstanceSpecification";
+      default -> kind.jsonName();
+    };
   }
 
   /** The native kind of a concrete UML metaclass, if the subset has one. */
   static Optional<ElementKind> kindOf(String metaclass) {
     if (metaclass.equals("Property")) return Optional.of(ATTRIBUTE);
     for (var kind : ElementKind.values())
-      if (kind.jsonName().equals(metaclass) && kind != STEREOTYPE_APPLICATION)
+      if (kind.jsonName().equals(metaclass) && kind != STEREOTYPE_APPLICATION && kind != LINK)
         return Optional.of(kind);
     return Optional.empty();
   }
@@ -75,9 +82,10 @@ public final class Xmi {
       case "Element" -> kinds.addAll(UmlRules.STEREOTYPABLE);
       case "NamedElement" ->
           UmlRules.STEREOTYPABLE.stream().filter(UmlRules::hasName).forEach(kinds::add);
+      case "InstanceSpecification" -> kinds.addAll(EnumSet.of(INSTANCE_SPECIFICATION, LINK));
       case "Classifier" -> {
         kinds.addAll(UmlRules.CLASSIFIERS);
-        kinds.addAll(EnumSet.of(PRIMITIVE_TYPE, ACTIVITY, STATE_MACHINE, INTERACTION));
+        kinds.addAll(EnumSet.of(PRIMITIVE_TYPE, DATA_TYPE, ACTIVITY, STATE_MACHINE, INTERACTION));
       }
       case "Relationship", "DirectedRelationship" ->
           UmlRules.STEREOTYPABLE.stream()

@@ -22,6 +22,7 @@ public sealed interface Command
         AddEdge,
         MoveViews,
         SetBounds,
+        SetParent,
         SetRoute,
         SetStyle {
   void execute(EditContext ctx);

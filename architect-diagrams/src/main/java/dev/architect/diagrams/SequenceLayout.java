@@ -25,8 +25,8 @@ import java.util.*;
  *       receiver's last message. Nested activations are shifted right; messages attach to the
  *       outermost-but-current bar's side.
  *   <li>A combined fragment spans the lifelines its messages connect (all of its interaction's
- *       lifelines when it has none), widened by its nesting depth; the interaction's frame encloses
- *       all of its lifelines and fragments.
+ *       lifelines when it has none), widened by its nesting depth. The enclosing diagram frame is
+ *       managed separately by {@link DiagramScene}.
  * </ul>
  */
 public final class SequenceLayout {
@@ -47,8 +47,6 @@ public final class SequenceLayout {
   static final double ACTIVATION_WIDTH = 10;
   static final double ACTIVATION_SHIFT = 5;
   static final double CROSS = 8;
-  static final double FRAME_MARGIN = 20;
-  static final double FRAME_HEADER = 30;
 
   /** An activation bar of a lifeline: its vertical extent and nesting depth (0 = outermost). */
   public record Activation(double top, double bottom, int depth) {}
@@ -96,12 +94,12 @@ public final class SequenceLayout {
     return layout;
   }
 
-  /** Derived bounds of the node views the layout places (lifelines, fragments, frames). */
+  /** Derived bounds of the node views the layout places (lifelines and fragments). */
   Optional<Rect> bounds(UUID nodeId) {
     return Optional.ofNullable(bounds.get(nodeId));
   }
 
-  /** True for fragment and interaction views, whose bounds are entirely derived. */
+  /** True for combined fragment views, whose bounds are entirely derived. */
   boolean laidOut(UUID nodeId) {
     return laidOutNodes.contains(nodeId);
   }
@@ -164,7 +162,6 @@ public final class SequenceLayout {
     this.model = model;
     var byView = new HashMap<UUID, NodeView>();
     var interactions = new TreeMap<UUID, List<NodeView>>();
-    var frames = new HashMap<UUID, List<NodeView>>();
     for (var n : sorted(nodes)) {
       byView.put(n.id(), n);
       var element = model.element(n.elementId()).orElse(null);
@@ -174,7 +171,6 @@ public final class SequenceLayout {
           interactions.computeIfAbsent(l.ownerId(), k -> new ArrayList<>()).add(n);
         }
         case CombinedFragment f -> fragmentViews.putIfAbsent(f.id(), n);
-        case UmlInteraction i -> frames.computeIfAbsent(i.id(), k -> new ArrayList<>()).add(n);
         case null, default -> {}
       }
     }
@@ -183,37 +179,14 @@ public final class SequenceLayout {
       var target = byView.get(e.targetId());
       if (source == null || target == null) continue;
       if (model.element(e.elementId()).orElse(null) instanceof Message m
-          && m.sourceId().equals(source.elementId())
+          && m.ownerId().equals(source.elementId())
           && m.targetId().equals(target.elementId())) messageViews.putIfAbsent(m.id(), e);
     }
     for (var entry : interactions.entrySet()) layoutInteraction(entry.getKey(), entry.getValue());
-    for (var entry : frames.entrySet()) {
-      Rect extent = null;
-      for (var lifeline : interactions.getOrDefault(entry.getKey(), List.of()))
-        extent = union(extent, bounds.get(lifeline.id()));
-      for (var f : fragmentBounds.entrySet())
-        if (Interactions.interactionOf(model, f.getKey()).orElse(null) instanceof UUID owner
-            && owner.equals(entry.getKey())) extent = union(extent, f.getValue());
-      if (extent == null) continue;
-      var frame =
-          new Rect(
-              extent.x() - FRAME_MARGIN,
-              extent.y() - FRAME_HEADER,
-              extent.width() + 2 * FRAME_MARGIN,
-              extent.height() + FRAME_HEADER + FRAME_MARGIN);
-      for (var view : entry.getValue()) {
-        bounds.put(view.id(), frame);
-        laidOutNodes.add(view.id());
-      }
-    }
   }
 
   private static List<NodeView> sorted(Collection<NodeView> nodes) {
     return nodes.stream().sorted(Comparator.comparing(NodeView::id)).toList();
-  }
-
-  private static Rect union(Rect a, Rect b) {
-    return a == null ? b : b == null ? a : a.union(b);
   }
 
   private void layoutInteraction(UUID interactionId, List<NodeView> lifelines) {
@@ -291,7 +264,7 @@ public final class SequenceLayout {
         case Message m -> {
           if (!messageViews.containsKey(m.id())) continue;
           double y;
-          if (m.sourceId().equals(m.targetId())) {
+          if (m.ownerId().equals(m.targetId())) {
             y = cursor + LINE - 4;
             cursor += ROW + SELF_DROP;
           } else if (m.messageSort() == MessageSort.CREATE_MESSAGE) {
@@ -422,7 +395,7 @@ public final class SequenceLayout {
       messages.addAll(Interactions.messages(model, operand.id()));
     for (var m : messages)
       if (messageViews.containsKey(m.id()))
-        for (var end : List.of(m.sourceId(), m.targetId())) {
+        for (var end : List.of(m.ownerId(), m.targetId())) {
           var view = lifelineViews.get(end);
           if (view != null) covered.add(view);
         }
@@ -458,7 +431,7 @@ public final class SequenceLayout {
 
   /** Updates activations for message {@code m} at {@code y} and returns its row. */
   private Row message(Message m, double y) {
-    var source = m.sourceId();
+    var source = m.ownerId();
     var target = m.targetId();
     double last = source.equals(target) ? y + SELF_DROP : y;
     lastMessage.merge(source, last, Math::max);

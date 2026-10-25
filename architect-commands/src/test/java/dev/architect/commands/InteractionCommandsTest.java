@@ -60,19 +60,62 @@ class InteractionCommandsTest {
   }
 
   @Test
+  void renamingEitherHalfOfASequenceUpdatesTheUnifiedEntryAndIsUndoable() {
+    editor.execute(new SetProperty(CHECKOUT, "name", "Purchase"));
+    assertEquals("Purchase", snapshot().diagrams().get(SEQUENCE_DIAGRAM).name());
+    editor.undo();
+    assertEquals("Checkout", snapshot().diagrams().get(SEQUENCE_DIAGRAM).name());
+    editor.execute(new Rename(SEQUENCE_DIAGRAM, "Payment"));
+    assertEquals("Payment", ((UmlInteraction) snapshot().elements().get(CHECKOUT)).name());
+    editor.undo();
+    assertEquals("Checkout", ((UmlInteraction) snapshot().elements().get(CHECKOUT)).name());
+    var another = UUID.randomUUID();
+    editor.execute(
+        new CreateDiagram(another, CHECKOUT, DiagramKind.SEQUENCE_DIAGRAM, "Alternative"));
+    editor.execute(new Rename(SEQUENCE_DIAGRAM, "Separate view"));
+    assertEquals("Checkout", ((UmlInteraction) snapshot().elements().get(CHECKOUT)).name());
+    assertEquals("Alternative", snapshot().diagrams().get(another).name());
+  }
+
+  @Test
+  void sequenceCreationAndSingleInteractionViewsAreAtomic() {
+    var before = snapshot();
+    var diagramId = UUID.randomUUID();
+    var result =
+        editor.execute(
+            new CreateDiagram(diagramId, DOMAIN, DiagramKind.SEQUENCE_DIAGRAM, "New sequence"));
+    assertEquals(diagramId, result.created().getFirst());
+    var owner = snapshot().diagrams().get(diagramId).ownerId();
+    assertInstanceOf(UmlInteraction.class, snapshot().elements().get(owner));
+    editor.undo();
+    assertTrue(ModelDelta.between(before, snapshot()).isEmpty());
+    editor.redo();
+    assertEquals(owner, snapshot().diagrams().get(diagramId).ownerId());
+    assertEquals(
+        Problems.INVALID_VIEW_KIND,
+        rejection(AddNode.defaultSize(null, diagramId, CHECKOUT, Point.of(10, 10))));
+    assertEquals(
+        Problems.INVALID_VIEW_KIND,
+        rejection(AddNode.defaultSize(null, diagramId, CUSTOMER_LIFELINE, Point.of(10, 10))));
+    var lifeline = create(ElementKind.LIFELINE, owner, Map.of("name", "actor"), null);
+    editor.execute(AddNode.defaultSize(null, diagramId, lifeline, Point.of(60, 60)));
+    assertEquals(1, editor.state().index().diagramViews(diagramId).size());
+  }
+
+  @Test
   void interactionContentHasDefaultsAndOwners() {
     var interaction = create(ElementKind.INTERACTION, DOMAIN, Map.of("name", "Refund"), null);
     // Lifelines may be anonymous; a message defaults to an unnamed synchronous call.
     var clerk = create(ElementKind.LIFELINE, interaction, Map.of(), null);
     assertEquals(
-        new Lifeline(clerk, interaction, "", null, "", Extensions.NONE),
+        new Lifeline(clerk, interaction, "", null, null, "", Extensions.NONE),
         snapshot().elements().get(clerk));
     var order = create(ElementKind.LIFELINE, interaction, Map.of("typeId", ORDER), null);
     var refund =
         create(
             ElementKind.MESSAGE,
-            interaction,
-            Map.of("sourceId", clerk, "targetId", order, "name", "refund(amount)"),
+            clerk,
+            Map.of("enclosingId", interaction, "targetId", order, "name", "refund(amount)"),
             null);
     var message = (Message) snapshot().elements().get(refund);
     assertEquals(MessageSort.SYNCH_CALL, message.messageSort());
@@ -85,17 +128,26 @@ class InteractionCommandsTest {
     assertEquals("Operand", snapshot().elements().get(operand).label());
     create(
         ElementKind.MESSAGE,
-        operand,
-        Map.of("sourceId", order, "targetId", order, "messageSort", MessageSort.ASYNCH_SIGNAL),
+        order,
+        Map.of("enclosingId", operand, "targetId", order, "messageSort", MessageSort.ASYNCH_SIGNAL),
         null);
 
-    // Lifelines belong to interactions; messages to interactions and operands; operands to
-    // fragments; lifelines are typed by classifiers; ignore and consider are not supported.
+    // Lifelines belong to interactions; messages to their source lifeline (ADR 0009), among the
+    // fragments of an interaction or operand; operands to fragments; lifelines are typed by
+    // classifiers; ignore and consider are not supported.
     assertEquals("INVALID_OWNER_KIND", rejection(creation(ElementKind.LIFELINE, DOMAIN, Map.of())));
+    assertEquals(
+        "INVALID_REFERENCE_KIND",
+        rejection(
+            creation(
+                ElementKind.MESSAGE, clerk, Map.of("enclosingId", fragment, "targetId", order))));
     assertEquals(
         "INVALID_OWNER_KIND",
         rejection(
-            creation(ElementKind.MESSAGE, fragment, Map.of("sourceId", clerk, "targetId", order))));
+            creation(
+                ElementKind.MESSAGE,
+                interaction,
+                Map.of("enclosingId", interaction, "targetId", order))));
     assertEquals(
         "INVALID_OWNER_KIND",
         rejection(creation(ElementKind.INTERACTION_OPERAND, interaction, Map.of())));
@@ -106,10 +158,12 @@ class InteractionCommandsTest {
         "INVALID_REFERENCE_KIND",
         rejection(
             creation(
-                ElementKind.MESSAGE, interaction, Map.of("sourceId", clerk, "targetId", ORDER))));
+                ElementKind.MESSAGE,
+                clerk,
+                Map.of("enclosingId", interaction, "targetId", ORDER))));
     assertEquals(
         "MISSING_PROPERTY",
-        rejection(creation(ElementKind.MESSAGE, interaction, Map.of("sourceId", clerk))));
+        rejection(creation(ElementKind.MESSAGE, clerk, Map.of("enclosingId", interaction))));
     assertEquals(
         "INVALID_VALUE", rejection(new SetProperty(fragment, "interactionOperator", "ignore")));
     assertEquals(List.of(), editor.state().structuralDiagnostics());
@@ -123,8 +177,8 @@ class InteractionCommandsTest {
     var thanks =
         create(
             ElementKind.MESSAGE,
-            CHECKOUT,
-            Map.of("sourceId", SERVICE_LIFELINE, "targetId", CUSTOMER_LIFELINE, "name", "thanks"),
+            SERVICE_LIFELINE,
+            Map.of("enclosingId", CHECKOUT, "targetId", CUSTOMER_LIFELINE, "name", "thanks"),
             Placement.after(PAYMENT_ALT));
     assertEquals(
         List.of(PLACE, CREATE, AUTHORIZE, AUTHORIZED, PAYMENT_ALT, thanks, STATUS),
@@ -166,16 +220,16 @@ class InteractionCommandsTest {
         rejection(
             creation(
                 ElementKind.MESSAGE,
-                CHECKOUT,
-                Map.of("sourceId", SERVICE_LIFELINE, "targetId", clerk))));
-    // Moving a connected lifeline or message to another interaction is refused.
-    assertEquals("MESSAGE_OUT_OF_SCOPE", rejection(Move.to(ORDER_LIFELINE, other)));
+                SERVICE_LIFELINE,
+                Map.of("enclosingId", CHECKOUT, "targetId", clerk))));
+    // Moving a connected lifeline, or a message among another interaction's fragments, is refused.
+    assertEquals("SEQUENCE_INTERACTION_MISMATCH", rejection(Move.to(ORDER_LIFELINE, other)));
     assertEquals("MESSAGE_OUT_OF_SCOPE", rejection(Move.to(PLACE, other)));
-    // Retargeting a message to another lifeline of its interaction keeps its row and owner.
+    // Retargeting a message to another lifeline of its interaction keeps its row and operand.
     editor.execute(new ChangeEnd(CONFIRM, ChangeEnd.End.TARGET, GATEWAY_LIFELINE));
     var confirm = (Message) snapshot().elements().get(CONFIRM);
     assertEquals(GATEWAY_LIFELINE, confirm.targetId());
-    assertEquals(PAID_OPERAND, confirm.ownerId());
+    assertEquals(PAID_OPERAND, confirm.enclosingId());
     assertTrue(
         snapshot().edges().values().stream().noneMatch(e -> e.elementId().equals(CONFIRM)),
         "the edge to the order no longer shows the message");
@@ -219,7 +273,7 @@ class InteractionCommandsTest {
     assertEquals(
         "placeOrder(basket)", messages.getFirst().name(), "a copied message keeps its name");
     for (var m : messages) {
-      assertEquals(copyId, snapshot().elements().get(m.sourceId()).ownerId());
+      assertEquals(copyId, snapshot().elements().get(m.ownerId()).ownerId());
       assertEquals(copyId, snapshot().elements().get(m.targetId()).ownerId());
     }
     // Duplicating one message places the copy right after it, under the same name.
@@ -261,10 +315,10 @@ class InteractionCommandsTest {
                   new CreateElement(
                       null,
                       ElementKind.MESSAGE,
-                      CHECKOUT,
+                      GATEWAY_LIFELINE,
                       Map.of(
-                          "sourceId",
-                          GATEWAY_LIFELINE,
+                          "enclosingId",
+                          CHECKOUT,
                           "targetId",
                           GATEWAY_LIFELINE,
                           "name",

@@ -19,6 +19,7 @@ final class Problems {
   static final String UNSUPPORTED = "UNSUPPORTED";
   static final String INVALID_VIEW_KIND = "INVALID_VIEW_KIND";
   static final String EDGE_ENDPOINT_MISSING = "EDGE_ENDPOINT_MISSING";
+  static final String INVALID_NESTING = "INVALID_NESTING";
   static final String EDGE_ENDPOINT_MISMATCH = "EDGE_ENDPOINT_MISMATCH";
 
   private Problems() {}

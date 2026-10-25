@@ -133,7 +133,7 @@ class UseCaseNotationTest {
       var model =
           snapshot
               .edit()
-              .put(new Dependency(relationshipId, REQUIREMENTS, "", PAY, PAY, "", Extensions.NONE))
+              .put(new Dependency(relationshipId, PAY, "", PAY, "", Extensions.NONE))
               .put(
                   new DiagramEdge(
                       edgeId,

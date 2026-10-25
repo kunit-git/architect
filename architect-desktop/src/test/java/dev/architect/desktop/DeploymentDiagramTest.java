@@ -99,17 +99,18 @@ class DeploymentDiagramTest {
           assertEquals(DEPLOYMENT, snapshot().elements().get(config).ownerId());
           var deployment =
               snapshot().elements().values().stream()
-                  .filter(e -> e instanceof Deployment d && d.deployedArtifactId().equals(config))
+                  .filter(e -> e instanceof Deployment d && d.ownerId().equals(config))
+                  .map(Deployment.class::cast)
                   .findFirst()
                   .orElseThrow();
-          assertEquals(DATABASE_SERVER, deployment.ownerId());
-          assertEquals("Deploys ← db.conf", Labels.summary(workspace.state(), deployment));
+          assertEquals(DATABASE_SERVER, deployment.locationId());
+          assertEquals(
+              "Deployed to → Database server", Labels.summary(workspace.state(), deployment));
           // Elsewhere an artifact is not deployed.
           var loose = click(canvas, DiagramTool.ARTIFACT, new Pt(700, 500), "notes.txt");
           assertTrue(
               snapshot().elements().values().stream()
-                  .noneMatch(
-                      e -> e instanceof Deployment d && d.deployedArtifactId().equals(loose)));
+                  .noneMatch(e -> e instanceof Deployment d && d.ownerId().equals(loose)));
           assertEquals(List.of(), workspace.state().structuralDiagnostics());
         });
   }
@@ -125,8 +126,8 @@ class DeploymentDiagramTest {
           var deployment =
               (Deployment)
                   snapshot().elements().get(snapshot().edges().get(deployEdge).elementId());
-          assertEquals(DATABASE_SERVER, deployment.ownerId(), "owned by the deployment target");
-          assertEquals(SHOP_JAR, deployment.deployedArtifactId());
+          assertEquals(SHOP_JAR, deployment.ownerId(), "owned by the deployed artifact");
+          assertEquals(DATABASE_SERVER, deployment.locationId());
           assertEquals(
               "«deploy»", canvas.scene().edge(deployEdge).orElseThrow().notation().label());
 
@@ -136,7 +137,7 @@ class DeploymentDiagramTest {
           var path =
               (CommunicationPath)
                   snapshot().elements().get(snapshot().edges().get(pathEdge).elementId());
-          assertEquals(DEPLOYMENT, path.ownerId(), "owned by the nearest package");
+          assertEquals(JVM, path.ownerId(), "owned by its source");
           assertEquals(
               "Communication path (JVM — Database server)",
               Labels.summary(workspace.state(), path));
@@ -182,8 +183,8 @@ class DeploymentDiagramTest {
                   .anyMatch(
                       e ->
                           e instanceof Deployment d
-                              && d.ownerId().equals(DATABASE_SERVER)
-                              && d.deployedArtifactId().equals(SHOP_JAR)));
+                              && d.ownerId().equals(SHOP_JAR)
+                              && d.locationId().equals(DATABASE_SERVER)));
 
           assertTrue(panel.treePanel().select(SHOP_JAR));
           var props = panel.properties();

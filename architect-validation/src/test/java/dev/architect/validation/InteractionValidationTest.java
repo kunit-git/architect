@@ -24,15 +24,40 @@ class InteractionValidationTest {
     return validate(edit).stream().map(Diagnostic::code).sorted().toList();
   }
 
-  /** A message of {@code owner} ordered by {@code key} (a single digit or letter). */
+  /**
+   * A message among the fragments of {@code owner}, ordered by {@code key} (one digit or letter).
+   */
   private static Message message(
       UUID owner, String key, MessageSort sort, UUID source, UUID target) {
     return new Message(
-        UUID.randomUUID(), owner, new OrderKey(key), "m" + key, sort, source, target, "", NONE);
+        UUID.randomUUID(), source, owner, new OrderKey(key), "m" + key, sort, target, "", NONE);
   }
 
   private static Message order(Message m, String key) {
     return (Message) ElementProperties.withOrder(m, new OrderKey(key));
+  }
+
+  @Test
+  void aSequenceDiagramCannotShowMoreThanOneInteraction() {
+    var other =
+        new UmlInteraction(UUID.randomUUID(), DOMAIN, "Refund", Visibility.PUBLIC, "", NONE);
+    var clerk = new Lifeline(UUID.randomUUID(), other.id(), "clerk", null, null, "", NONE);
+    var view =
+        new DiagramNode(
+            UUID.randomUUID(),
+            SEQUENCE_DIAGRAM,
+            clerk.id(),
+            null,
+            java.math.BigDecimal.ZERO,
+            java.math.BigDecimal.ZERO,
+            java.math.BigDecimal.TEN,
+            java.math.BigDecimal.TEN,
+            Style.DEFAULT,
+            NONE);
+    var findings = validate(b -> b.put(other).put(clerk).put(view));
+    assertEquals(
+        List.of("SEQUENCE_INTERACTION_MISMATCH"), findings.stream().map(Diagnostic::code).toList());
+    assertTrue(ModelValidator.isStructural(findings.getFirst()));
   }
 
   @Test
@@ -44,7 +69,7 @@ class InteractionValidationTest {
   void messageEndsAreLifelinesOfTheirInteraction() {
     var other =
         new UmlInteraction(UUID.randomUUID(), DOMAIN, "Refund", Visibility.PUBLIC, "", NONE);
-    var clerk = new Lifeline(UUID.randomUUID(), other.id(), "clerk", null, "", NONE);
+    var clerk = new Lifeline(UUID.randomUUID(), other.id(), "clerk", null, null, "", NONE);
     var findings =
         validate(
             b ->
@@ -189,8 +214,8 @@ class InteractionValidationTest {
         model
             .edit()
             .put(ElementProperties.with(fragment, "interactionOperator", InteractionOperator.PAR))
-            .put(ElementProperties.withOwner(delete, PAID_OPERAND))
-            .put(ElementProperties.withOwner(confirm, DECLINED_OPERAND))
+            .put(ElementProperties.with(delete, "enclosingId", PAID_OPERAND))
+            .put(ElementProperties.with(confirm, "enclosingId", DECLINED_OPERAND))
             .build();
     assertEquals(List.of(), ModelValidator.validate(parallel));
     var first = (InteractionOperand) model.elements().get(PAID_OPERAND);
@@ -216,7 +241,7 @@ class InteractionValidationTest {
             .edit()
             .removeElement(delete.id())
             .removeView(Ids.of("shop:edge:q/" + delete.id()))
-            .put(ElementProperties.withOwner(create, PAID_OPERAND))
+            .put(ElementProperties.with(create, "enclosingId", PAID_OPERAND))
             .build();
     assertEquals(List.of(), ModelValidator.validate(creating));
   }
@@ -228,7 +253,11 @@ class InteractionValidationTest {
     var other =
         message(DECLINED_OPERAND, "z", MessageSort.REPLY, SERVICE_LIFELINE, CUSTOMER_LIFELINE);
     var branched =
-        model.edit().put(ElementProperties.withOwner(status, PAID_OPERAND)).put(other).build();
+        model
+            .edit()
+            .put(ElementProperties.with(status, "enclosingId", PAID_OPERAND))
+            .put(other)
+            .build();
     assertEquals(List.of(), ModelValidator.validate(branched));
     // Two replies on the same path still consume the call only once.
     var duplicate =
@@ -256,8 +285,8 @@ class InteractionValidationTest {
         model
             .edit()
             .put(ElementProperties.with(fragment, "interactionOperator", InteractionOperator.PAR))
-            .put(ElementProperties.withOwner(call, DECLINED_OPERAND))
-            .put(ElementProperties.withOwner(reply, PAID_OPERAND))
+            .put(ElementProperties.with(call, "enclosingId", DECLINED_OPERAND))
+            .put(ElementProperties.with(reply, "enclosingId", PAID_OPERAND))
             .build();
     assertEquals(List.of(), ModelValidator.validate(parallel));
   }
