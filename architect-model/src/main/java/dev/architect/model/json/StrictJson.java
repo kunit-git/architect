@@ -1,6 +1,5 @@
-package dev.architect.storage;
+package dev.architect.model.json;
 
-import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.*;

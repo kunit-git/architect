@@ -1,4 +1,4 @@
-package dev.architect.storage;
+package dev.architect.model.json;
 
 import static org.junit.jupiter.api.Assertions.*;
 

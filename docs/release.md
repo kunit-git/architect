@@ -11,6 +11,7 @@ read-only and read/write modes. Status of the release gate: [phase-5.md](phase-5
 | `architect.jar` | The application for every supported platform: desktop editor, command-line tools and MCP server |
 | `architect.jar.sha256` | SHA-256 checksum (`<hex>  architect.jar`), written by `scripts/verify-artifact.py` and published by CI next to the JAR |
 | `samples/shop` | Sample component model ([user guide](user-guide.md#2-the-sample-project)) |
+| `samples/profiles/services` | Example of a profile defined only in files, for `profile validate` and `profile inspect` ([profile-definition.md](profile-definition.md); profile milestone 1, not yet usable for models) |
 | [user-guide.md](user-guide.md), [agent-guide.md](agent-guide.md), [mcp.md](mcp.md) | User guide, agent setup guide, MCP contract |
 
 Distribute only `architect.jar` (not `original-architect.jar`, the unshaded build

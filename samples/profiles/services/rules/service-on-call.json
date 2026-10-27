@@ -1,0 +1,17 @@
+{
+  "code": "SERVICE_WITHOUT_ON_CALL",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Service"
+  ],
+  "rule": {
+    "present": {
+      "prop": "onCall"
+    }
+  },
+  "message": "{name} has no on-call team",
+  "fields": [
+    "onCall"
+  ]
+}

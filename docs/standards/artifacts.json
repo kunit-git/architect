@@ -1,0 +1,346 @@
+{
+  "about": "Pinned standard artifacts for the Architect profile inventories (PLAN_PROFILE.md milestone 0). scripts/standards.py fetches each URL, checks size and SHA-256, and fails on any difference. Do not edit a checksum to make a fetch pass: a changed artifact is a new baseline and needs review.",
+  "retrieved": "2026-10-27",
+  "artifacts": [
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "specification",
+      "description": "UML 2.5.1 specification document",
+      "url": "https://www.omg.org/spec/UML/2.5.1/PDF",
+      "path": "UML-2.5.1/UML-2.5.1.pdf",
+      "size": 18069510,
+      "sha256": "416b57e1933780eb48bd60fe513e031da220c28a521bdd334a366bebc78a463e"
+    },
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "library",
+      "description": "UML primitive types",
+      "url": "https://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi",
+      "path": "UML-2.5.1/PrimitiveTypes.xmi",
+      "size": 2880,
+      "sha256": "62d12217fcd26037fc917709e2a896600af574efd6412c110e2a711395a69849"
+    },
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "library",
+      "description": "UML standard profile",
+      "url": "https://www.omg.org/spec/UML/20161101/StandardProfile.xmi",
+      "path": "UML-2.5.1/StandardProfile.xmi",
+      "size": 29801,
+      "sha256": "b505ebdee791f857da838b5be3394ebd9a857fd044a89625cb71f56badb867bc"
+    },
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "metamodel",
+      "description": "UML 2.5.1 abstract syntax (XMI)",
+      "url": "https://www.omg.org/spec/UML/20161101/UML.xmi",
+      "path": "UML-2.5.1/UML.xmi",
+      "size": 1901856,
+      "sha256": "e8166c91f51b8a0c015a90101b83d2249d03252e9f9a500a6511654347804f21"
+    },
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "interchange",
+      "description": "UML diagram interchange metamodel",
+      "url": "https://www.omg.org/spec/UML/20161101/UMLDI.xmi",
+      "path": "UML-2.5.1/UMLDI.xmi",
+      "size": 91173,
+      "sha256": "5ac8d9414ccfdbca156fc33aeb45b5a36502c33fea391a0fa8bf7b8b1529124c"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "specification",
+      "description": "SysML 2.0 specification document",
+      "url": "https://www.omg.org/spec/SysML/2.0/Language/PDF",
+      "path": "SysML-2.0/SysML-2.0-Language.pdf",
+      "size": 3804140,
+      "sha256": "46e6c0476a6f1f34f367d57e039d56659bff75e41d2e4b3d37ca4cadea84a83a"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Analysis Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Analysis-Domain-Library.kpar",
+      "path": "SysML-2.0/Analysis-Domain-Library.kpar",
+      "size": 6035,
+      "sha256": "96f0230cd7091faa2d27345b7f7748e0249fb42cfbdc48265ce6e82d6ecc1b38"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Cause and Effect Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Cause-and-Effect-Domain-Library.kpar",
+      "path": "SysML-2.0/Cause-and-Effect-Domain-Library.kpar",
+      "size": 3135,
+      "sha256": "c097c70232b8c9d38acbc92b402d8caa3b67f4d847dade0f29994164a4e25e94"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Geometry Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Geometry-Domain-Library.kpar",
+      "path": "SysML-2.0/Geometry-Domain-Library.kpar",
+      "size": 7169,
+      "sha256": "9cc40d628dfe8717b79af74297a7115103e3469708a54221cac0e42344ed8427"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Metadata Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Metadata-Domain-Library.kpar",
+      "path": "SysML-2.0/Metadata-Domain-Library.kpar",
+      "size": 4573,
+      "sha256": "5c51cd3b21b60c89742dbba0f59f25bdbc34224d05e32975d77bb93092458b9b"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Quantities and Units Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Quantities-and-Units-Domain-Library.kpar",
+      "path": "SysML-2.0/Quantities-and-Units-Domain-Library.kpar",
+      "size": 154748,
+      "sha256": "81a6e7264a9f287e482ec5b35f8ef98725b81f393e0b2e82dae3599511c0adc7"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Requirement Derivation Domain Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Requirement-Derivation-Domain-Library.kpar",
+      "path": "SysML-2.0/Requirement-Derivation-Domain-Library.kpar",
+      "size": 2650,
+      "sha256": "a136e72ac6afbd96ede220cfec77fd54c75242d577d3f5ab9e5278b25baee6e5"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "interchange",
+      "description": "SysML 2.0 JSON schema",
+      "url": "https://www.omg.org/spec/SysML/20250201/SysML.json",
+      "path": "SysML-2.0/SysML.json",
+      "size": 3875821,
+      "sha256": "bb0d8af159cf2cbe4a0df4ed6b903505a57e33d047068e5a50a7008a18d546c5"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "metamodel",
+      "description": "SysML 2.0 abstract syntax (XMI)",
+      "url": "https://www.omg.org/spec/SysML/20250201/SysML.xmi",
+      "path": "SysML-2.0/SysML.xmi",
+      "size": 1135635,
+      "sha256": "caa65d54f56798bf7582d173f7567e1eea37a49c45984f8bd7df145011cf8c6f"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "library",
+      "description": "Systems Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/SysML/20250201/Systems-Library.kpar",
+      "path": "SysML-2.0/Systems-Library.kpar",
+      "size": 27577,
+      "sha256": "df7d8b2c6e08232ca7ce123a63148949c383fcbeaeba8d89c27ceece43793a1f"
+    },
+    {
+      "standard": "SysML",
+      "version": "2.0",
+      "role": "example",
+      "description": "SysML 2.0 normative example model (vehicle)",
+      "url": "https://www.omg.org/cgi-bin/doc?ptc/25-04-31.sysml",
+      "path": "SysML-2.0/ptc-25-04-31.sysml",
+      "size": 73519,
+      "sha256": "545b68c1da2f2fb63667011b0b21ed4fefb307adf713e5ec038345723600e912"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "specification",
+      "description": "KerML 1.0 specification document",
+      "url": "https://www.omg.org/spec/KerML/1.0/PDF",
+      "path": "KerML-1.0/KerML-1.0.pdf",
+      "size": 1821407,
+      "sha256": "3bcc96f989bfa9d05cd28e026df3351b795fe8d494187b87bff3db7d96373697"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "library",
+      "description": "Data Type Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/KerML/20250201/Data-Type-Library.kpar",
+      "path": "KerML-1.0/Data-Type-Library.kpar",
+      "size": 4260,
+      "sha256": "957e4ff5c60f7fc5eedaf0b6d4f776856061c0aa7a424e260eeccb8d6ed7bfbd"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "library",
+      "description": "Function Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/KerML/20250201/Function-Library.kpar",
+      "path": "KerML-1.0/Function-Library.kpar",
+      "size": 15929,
+      "sha256": "a8319da3ab1d8ffc0f390ea1aef29d85a00451655c41a9267ce396845c2b1c8d"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "interchange",
+      "description": "KerML project interchange (.kpar) metadata schema",
+      "url": "https://www.omg.org/spec/KerML/20250201/KerML-Model-Interchange.json",
+      "path": "KerML-1.0/KerML-Model-Interchange.json",
+      "size": 2398,
+      "sha256": "c94b43f0f634902e9e1043498449fccde492b13bad1ccaed8289de7ecbf03bb6"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "interchange",
+      "description": "KerML 1.0 JSON schema",
+      "url": "https://www.omg.org/spec/KerML/20250201/KerML.json",
+      "path": "KerML-1.0/KerML.json",
+      "size": 1240573,
+      "sha256": "e454fe4b7c04f3d95874b6c1a4e6ef056ea5874c71fd3d17e3180319c2f58ab2"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "metamodel",
+      "description": "KerML 1.0 abstract syntax (XMI)",
+      "url": "https://www.omg.org/spec/KerML/20250201/KerML.xmi",
+      "path": "KerML-1.0/KerML.xmi",
+      "size": 962254,
+      "sha256": "45b18775afe2b2fcdc70e24f37c6d2f344defcc3f38a02075a193354e2d7b466"
+    },
+    {
+      "standard": "KerML",
+      "version": "1.0",
+      "role": "library",
+      "description": "Semantic Library (KerML project interchange)",
+      "url": "https://www.omg.org/spec/KerML/20250201/Semantic-Library.kpar",
+      "path": "KerML-1.0/Semantic-Library.kpar",
+      "size": 33031,
+      "sha256": "6d9e311646a557cb08b64313cab6a7931109751b2ac7fbfcefad5c2216a6167b"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "specification",
+      "description": "BPMN 2.0.2 specification document",
+      "url": "https://www.omg.org/spec/BPMN/2.0.2/PDF",
+      "path": "BPMN-2.0.2/BPMN-2.0.2.pdf",
+      "size": 7296515,
+      "sha256": "d3d9258a70bf808c11ac52becea4ce645540a8b881117535f60a56fbf13e22f2"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "metamodel",
+      "description": "BPMN 2.0.2 semantic metamodel (CMOF)",
+      "url": "https://www.omg.org/spec/BPMN/20100501/BPMN20.cmof",
+      "path": "BPMN-2.0.2/BPMN20.cmof",
+      "size": 189597,
+      "sha256": "72f5bf035da7bea80dc53131a22e6ba466789abd7437532e64abd3a7cff20139"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "BPMN XML schema root",
+      "url": "https://www.omg.org/spec/BPMN/20100501/BPMN20.xsd",
+      "path": "BPMN-2.0.2/BPMN20.xsd",
+      "size": 1941,
+      "sha256": "a07c159cb0594573dd7c97b1370dd116112378f377e43c89a8bf512ac5030705"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "BPMN diagram interchange metamodel (CMOF)",
+      "url": "https://www.omg.org/spec/BPMN/20100501/BPMNDI.cmof",
+      "path": "BPMN-2.0.2/BPMNDI.cmof",
+      "size": 14753,
+      "sha256": "4297631775397b4a8d4aa25f44769cd64c6e8fcc36e2aed32a8ad3a4baa1e452"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "BPMN DI XML schema",
+      "url": "https://www.omg.org/spec/BPMN/20100501/BPMNDI.xsd",
+      "path": "BPMN-2.0.2/BPMNDI.xsd",
+      "size": 4010,
+      "sha256": "f0dff1cd559d1514d8ebfc8c646f58402bcaced27ec22e2aa6456c2dcc80b038"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "Diagram Common (CMOF)",
+      "url": "https://www.omg.org/spec/BPMN/20100501/DC.cmof",
+      "path": "BPMN-2.0.2/DC.cmof",
+      "size": 3540,
+      "sha256": "80c6ea45b7a3a717c97825b35d03661a7619fecdbb5295f9b479fea970994a7c"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "DC XML schema",
+      "url": "https://www.omg.org/spec/BPMN/20100501/DC.xsd",
+      "path": "BPMN-2.0.2/DC.xsd",
+      "size": 1324,
+      "sha256": "a2f90e5ad9bb48c6915e4e034b4e27ac838264a1d4f27bfc70dbdfc69351312d"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "Diagram Interchange (CMOF)",
+      "url": "https://www.omg.org/spec/BPMN/20100501/DI.cmof",
+      "path": "BPMN-2.0.2/DI.cmof",
+      "size": 11536,
+      "sha256": "68429317260ee7d3730d30a9d74240f6f1207eb9d57e1dd44c4686b144f18ee3"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "DI XML schema",
+      "url": "https://www.omg.org/spec/BPMN/20100501/DI.xsd",
+      "path": "BPMN-2.0.2/DI.xsd",
+      "size": 3470,
+      "sha256": "8220b179c175572df74e08a51bffabe957867962035cee7b5fee0b6acb4c4498"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "metamodel",
+      "description": "BPMN infrastructure (CMOF)",
+      "url": "https://www.omg.org/spec/BPMN/20100502/Infrastructure.cmof",
+      "path": "BPMN-2.0.2/Infrastructure.cmof",
+      "size": 6308,
+      "sha256": "f6c4f75ce898e1f7bfc84d2c8a138bd3608f9035938a96dcbfe24e7b3ec25172"
+    },
+    {
+      "standard": "BPMN",
+      "version": "2.0.2",
+      "role": "interchange",
+      "description": "BPMN semantic XML schema",
+      "url": "https://www.omg.org/spec/BPMN/20100501/Semantic.xsd",
+      "path": "BPMN-2.0.2/Semantic.xsd",
+      "size": 62507,
+      "sha256": "c4318842f7d2bbc262d7954c9452c501db16f0868eac0b8732ec5d7fb384d9a7"
+    }
+  ]
+}

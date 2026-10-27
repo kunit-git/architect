@@ -7,6 +7,7 @@
   <name>Architect</name>
   <modules>
     <module>architect-model</module>
+    <module>architect-profiles</module>
     <module>architect-commands</module>
     <module>architect-storage</module>
     <module>architect-validation</module>
@@ -32,6 +33,11 @@
       <dependency>
         <groupId>dev.architect</groupId>
         <artifactId>architect-model</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.architect</groupId>
+        <artifactId>architect-profiles</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

@@ -1,0 +1,481 @@
+package dev.architect.profiles;
+
+import static dev.architect.profiles.Fixtures.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Compiler diagnostics (PLAN_PROFILE.md §13 milestone 1, ADR 0012 §4): inheritance is linearized
+ * and conflicts are reported instead of resolved by declaration order; references to stereotypes,
+ * properties, roles, presentations, recipes and assets are checked; every problem has a stable code
+ * and the file and JSON pointer of the offending definition.
+ */
+class CompilerTest {
+  private static final String T = "com.example.test";
+  private static final String AT = T + "@1.0.0/";
+
+  private static Pkg test() {
+    return new Pkg(T).model();
+  }
+
+  @Test
+  void unresolvedRecipeOwnersReportDiagnosticsWithoutCrashing() {
+    var loaded =
+        compile(
+            test()
+                .file("stereotypes/node.json", "{'id':'Node','label':'Node'}")
+                .file(
+                    "diagrams/d.json",
+                    "{'id':'D','label':'D','recipes':[{'id':'newNode','label':'Node','inputs':[{'id':'owner','label':'Owner','targets':['Typo']}],'steps':[{'create':'Node','as':'node','owner':{'$input':'owner'},'ownerRole':'nodes'}]}]}")
+                .build());
+    assertFalse(loaded.ok());
+    assertEquals(
+        List.of("UNKNOWN_STEREOTYPE " + AT + "diagrams/d.json#/recipes/0/inputs/0/targets/0"),
+        errors(loaded.problems()));
+  }
+
+  @Test
+  void defaultsMustConformIncludingNestedFieldsAndMultiplicity() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/node.json",
+                    "{'id':'Node','label':'Node','properties':["
+                        + "{'key':'shortList','label':'Short','type':'integer','multiplicity':'2..3','default':[]},"
+                        + "{'key':'longList','label':'Long','type':'integer','multiplicity':'0..2','default':[1,2,3]},"
+                        + "{'key':'nested','label':'Nested','type':{'structure':'S','fields':[{'key':'required','label':'Required','type':'text','multiplicity':'1'}]},'default':{}},"
+                        + "{'key':'nestedList','label':'Nested list','type':{'structure':'S','fields':[{'key':'numbers','label':'Numbers','type':'integer','multiplicity':'2..3'}]},'default':{'numbers':[]}},"
+                        + "{'key':'derivedField','label':'Derived field','type':{'structure':'S','fields':[{'key':'calculated','label':'Calculated','type':'integer','derived':true}]},'default':{'calculated':1}}]}")
+                .build());
+    assertFalse(loaded.ok());
+    assertEquals(
+        java.util.stream.IntStream.range(0, 5)
+            .mapToObj(
+                i ->
+                    "INVALID_DEFAULT " + AT + "stereotypes/node.json#/properties/" + i + "/default")
+            .toList(),
+        errors(loaded.problems()));
+
+    var valid =
+        compile(
+            test()
+                .file(
+                    "stereotypes/node.json",
+                    "{'id':'Node','label':'Node','properties':[{'key':'members','label':'Members','multiplicity':'1..*','type':{'structure':'S','identified':true,'fields':[{'key':'required','label':'Required','type':'text','multiplicity':'1','default':'filled'}]},'default':[{}]}]}")
+                .build());
+    assertTrue(valid.ok(), () -> valid.problems().toString());
+  }
+
+  @Test
+  void diamondsInheritOneDeclarationAndTheMostSpecificRedeclarationWins() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/a.json",
+                    "{'id': 'A', 'label': 'A', 'abstract': true, 'properties': [{'key': 'name', 'label': 'Name', 'type': 'text'}]}")
+                .file(
+                    "stereotypes/b.json",
+                    "{'id': 'B', 'label': 'B', 'specializes': ['A'], 'properties': [{'key': 'name', 'label': 'Name', 'type': 'text', 'multiplicity': '1'}, {'key': 'b', 'label': 'B', 'type': 'integer'}]}")
+                .file(
+                    "stereotypes/c.json",
+                    "{'id': 'C', 'label': 'C', 'specializes': ['A'], 'properties': [{'key': 'c', 'label': 'C', 'type': 'boolean'}]}")
+                .file("stereotypes/d.json", "{'id': 'D', 'label': 'D', 'specializes': ['C', 'B']}")
+                .build());
+    assertEquals(List.of(), loaded.problems());
+    var env = loaded.environment();
+    var d = sid(T + ":D");
+    assertEquals(
+        List.of(d, sid(T + ":C"), sid(T + ":B"), sid(T + ":A")), env.linearization(d), "C3");
+    assertEquals(
+        List.of("name", "b", "c"),
+        env.properties(d).stream().map(PropertyDescriptor::key).toList());
+    assertEquals(1, env.property(d, "name").orElseThrow().lower(), "B's narrowing wins over A");
+    assertTrue(env.isA(d, sid(T + ":A")));
+  }
+
+  @Test
+  void inheritanceConflictsAreReportedNotResolvedByOrder() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/cycle1.json",
+                    "{'id': 'Cycle1', 'label': 'C1', 'specializes': ['Cycle2']}")
+                .file(
+                    "stereotypes/cycle2.json",
+                    "{'id': 'Cycle2', 'label': 'C2', 'specializes': ['Cycle1']}")
+                .file(
+                    "stereotypes/left.json",
+                    "{'id': 'Left', 'label': 'L', 'properties': [{'key': 'x', 'label': 'X', 'type': 'text', 'default': 'l'}]}")
+                .file(
+                    "stereotypes/right.json",
+                    "{'id': 'Right', 'label': 'R', 'properties': [{'key': 'x', 'label': 'X', 'type': 'text', 'default': 'r'}]}")
+                .file(
+                    "stereotypes/both.json",
+                    "{'id': 'Both', 'label': 'B', 'specializes': ['Left', 'Right']}")
+                .file(
+                    "stereotypes/below-both.json",
+                    "{'id': 'BelowBoth', 'label': 'BB', 'specializes': ['Both']}")
+                .file(
+                    "stereotypes/resolved.json",
+                    "{'id': 'Resolved', 'label': 'R', 'specializes': ['Left', 'Right'], 'properties': [{'key': 'x', 'label': 'X', 'type': 'text', 'default': 'mine'}]}")
+                .file(
+                    "stereotypes/retyped.json",
+                    "{'id': 'Retyped', 'label': 'R', 'specializes': ['Left'], 'properties': [{'key': 'x', 'label': 'X', 'type': 'integer'}]}")
+                .file(
+                    "stereotypes/widened.json",
+                    "{'id': 'Widened', 'label': 'W', 'specializes': ['Left'], 'properties': [{'key': 'x', 'label': 'X', 'type': 'text', 'multiplicity': '0..*'}]}")
+                .file(
+                    "stereotypes/kind.json",
+                    "{'id': 'Kind', 'label': 'K', 'properties': [{'key': 'k', 'label': 'K', 'type': {'enum': ['a', 'b']}}, {'key': 'n', 'label': 'N', 'type': 'text', 'multiplicity': '0..2'}]}")
+                .file(
+                    "stereotypes/more-kinds.json",
+                    "{'id': 'MoreKinds', 'label': 'M', 'specializes': ['Kind'], 'properties': [{'key': 'k', 'label': 'K', 'type': {'enum': ['a', 'c']}}, {'key': 'n', 'label': 'N', 'type': 'text', 'multiplicity': '0..3'}]}")
+                .file("stereotypes/x.json", "{'id': 'X', 'label': 'X'}")
+                .file("stereotypes/y.json", "{'id': 'Y', 'label': 'Y'}")
+                .file(
+                    "stereotypes/xy.json", "{'id': 'XY', 'label': 'XY', 'specializes': ['X', 'Y']}")
+                .file(
+                    "stereotypes/yx.json", "{'id': 'YX', 'label': 'YX', 'specializes': ['Y', 'X']}")
+                .file(
+                    "stereotypes/inconsistent.json",
+                    "{'id': 'Inconsistent', 'label': 'I', 'specializes': ['XY', 'YX']}")
+                .file(
+                    "stereotypes/orphan.json",
+                    "{'id': 'Orphan', 'label': 'O', 'specializes': ['Missing']}")
+                .build());
+    assertNull(loaded.environment());
+    var s = AT + "stereotypes/";
+    assertEquals(
+        List.of(
+            "AMBIGUOUS_PROPERTY " + s + "both.json#/specializes",
+            "INCOMPATIBLE_OVERRIDE " + s + "retyped.json#/properties/0",
+            "INCOMPATIBLE_OVERRIDE " + s + "widened.json#/properties/0",
+            "INCONSISTENT_HIERARCHY " + s + "inconsistent.json#/specializes",
+            "INHERITANCE_CYCLE " + s + "cycle1.json#/specializes",
+            "INHERITANCE_CYCLE " + s + "cycle2.json#/specializes",
+            "INVALID_NARROWING " + s + "more-kinds.json#/properties/0",
+            "INVALID_NARROWING " + s + "more-kinds.json#/properties/1",
+            "UNKNOWN_STEREOTYPE " + s + "orphan.json#/specializes/0"),
+        errors(loaded.problems()).stream().sorted().toList(),
+        "BelowBoth repeats Both's ambiguity, which is reported once; Resolved resolves it");
+  }
+
+  @Test
+  void connectionRolesContainmentAndOrderScopesBindToSuitableProperties() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/edge.json",
+                    "{'id': 'Edge', 'label': 'E', 'properties': [{'key': 'label', 'label': 'L', 'type': 'text'}, {'key': 'many', 'label': 'M', 'type': {'reference': ['Model']}, 'multiplicity': '0..*'}], 'roles': [{'id': 'source', 'owner': ['Nowhere']}, {'id': 'target', 'property': 'label'}, {'id': 'ends', 'ends': 'label', 'endpoint': 'type'}], 'orderScope': {'reference': 'many'}, 'contains': [{'role': 'items', 'targets': ['Ghost']}]}")
+                .file(
+                    "stereotypes/both.json",
+                    "{'id': 'Both', 'label': 'B', 'roles': [{'id': 'both', 'property': 'label', 'owner': ['Model']}]}")
+                .build());
+    var e = AT + "stereotypes/edge.json#";
+    assertEquals(
+        List.of(
+            "INVALID_ORDER_SCOPE " + e + "/orderScope",
+            "INVALID_ROLE " + AT + "stereotypes/both.json#/roles/0",
+            "INVALID_ROLE " + e + "/roles/1/property",
+            "INVALID_ROLE " + e + "/roles/2/ends",
+            "UNKNOWN_STEREOTYPE " + e + "/contains/0/targets/0",
+            "UNKNOWN_STEREOTYPE " + e + "/roles/0/owner/0"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
+  void definitionShapesAreCheckedStrictlyAtTheirPointer() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/bad.json",
+                    "{'id': 'Bad', 'label': 'B', 'colour': 'red', 'properties': [{'key': 'Name', 'label': 'N', 'type': 'string'}, {'key': 'n', 'label': 'N', 'type': 'integer', 'multiplicity': '2..1'}, {'key': 'd', 'label': 'D', 'type': 'decimal', 'default': 'one'}, {'label': 'no key', 'type': 'text'}, {'key': 'r', 'label': 'R', 'type': {'reference': ['Model']}, 'default': 'x'}, {'key': 'h', 'label': 'H', 'type': 'text', 'hint': 'colour-picker'}]}")
+                .build());
+    var b = AT + "stereotypes/bad.json#";
+    assertEquals(
+        List.of(
+            "INVALID_DEFAULT " + b + "/properties/2/default",
+            "INVALID_DEFAULT " + b + "/properties/4/default",
+            "INVALID_ID " + b + "/properties/0/key",
+            "INVALID_MULTIPLICITY " + b + "/properties/1/multiplicity",
+            "MISSING_KEY " + b + "/properties/3/key",
+            "UNKNOWN_KEY " + b + "/colour",
+            "UNKNOWN_TYPE " + b + "/properties/0/type"),
+        errors(loaded.problems()).stream().sorted().toList());
+    assertTrue(
+        codes(loaded.problems()).contains("UNKNOWN_EDITOR_HINT " + b + "/properties/5/hint"));
+  }
+
+  @Test
+  void notationTemplatesRolesAndAssetsAreChecked() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/node.json",
+                    "{'id': 'Node', 'label': 'N', 'properties': [{'key': 'name', 'label': 'N', 'type': 'text'}, {'key': 'one', 'label': 'O', 'type': 'text'}]}")
+                .file(
+                    "stereotypes/link.json",
+                    "{'id': 'Link', 'label': 'L', 'properties': [{'key': 'to', 'label': 'T', 'type': {'reference': ['Node']}}], 'roles': [{'id': 'from', 'owner': ['Node']}, {'id': 'to', 'property': 'to'}]}")
+                .file(
+                    "notation/node.json",
+                    "{'id': 'Node.box', 'for': 'Node', 'kind': 'node', 'symbol': 'assets/missing.svg', 'text': [{'template': '{name} {colour}'}, {'template': '{unclosed'}], 'compartments': [{'id': 'c', 'property': 'one', 'template': '{value}'}], 'style': {'fill': 'red'}}")
+                .file(
+                    "notation/node-line.json", "{'id': 'Node.line', 'for': 'Node', 'kind': 'edge'}")
+                .file(
+                    "notation/link.json",
+                    "{'id': 'Link.line', 'for': 'Link', 'kind': 'edge', 'source': 'from', 'target': 'nowhere', 'targetEnd': 'harpoon'}")
+                .file(
+                    "notation/link2.json",
+                    "{'id': 'Link.line2', 'for': 'Link', 'kind': 'edge', 'target': 'nowhere'}")
+                .build());
+    var n = AT + "notation/";
+    assertEquals(
+        List.of(
+            "INVALID_DEFINITION " + n + "link.json#/targetEnd",
+            "INVALID_NOTATION " + n + "node-line.json#/for",
+            "INVALID_NOTATION " + n + "node.json#/style/fill",
+            "UNKNOWN_ROLE " + n + "link2.json#/target"),
+        errors(loaded.problems()).stream().sorted().toList(),
+        "files with shape errors stop at reading; the rest is checked by the compiler");
+
+    loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/node.json",
+                    "{'id': 'Node', 'label': 'N', 'properties': [{'key': 'name', 'label': 'N', 'type': 'text'}, {'key': 'one', 'label': 'O', 'type': 'text'}]}")
+                .file(
+                    "notation/node.json",
+                    "{'id': 'Node.box', 'for': 'Node', 'kind': 'node', 'symbol': 'assets/missing.svg', 'text': [{'template': '{name} {colour}'}, {'template': '{unclosed'}], 'compartments': [{'id': 'c', 'property': 'one', 'template': '{value}'}]}")
+                .file(
+                    "notation/node-line.json", "{'id': 'Node.line', 'for': 'Node', 'kind': 'edge'}")
+                .build());
+    assertEquals(
+        List.of(
+            "INVALID_NOTATION " + n + "node-line.json#/for",
+            "INVALID_NOTATION " + n + "node.json#/compartments/0/property",
+            "INVALID_TEMPLATE " + n + "node.json#/text/1/template",
+            "UNKNOWN_ASSET " + n + "node.json#/symbol",
+            "UNKNOWN_PROPERTY " + n + "node.json#/text/0/template"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
+  void diagramTypesRecipesAndPalettesAreChecked() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/model.json",
+                    "{'id': 'Model', 'label': 'M', 'contains': [{'role': 'nodes', 'targets': ['Node']}]}")
+                .file("stereotypes/abstract.json", "{'id': 'Base', 'label': 'B', 'abstract': true}")
+                .file(
+                    "stereotypes/node.json",
+                    "{'id': 'Node', 'label': 'N', 'specializes': ['Base'], 'properties': [{'key': 'name', 'label': 'N', 'type': 'text'}, {'key': 'peer', 'label': 'P', 'type': {'reference': ['Node']}}, {'key': 'size', 'label': 'S', 'type': 'integer'}]}")
+                .file("stereotypes/other.json", "{'id': 'Other', 'label': 'O'}")
+                .file("notation/node.json", "{'id': 'Node.box', 'for': 'Node', 'kind': 'node'}")
+                .file("notation/other.json", "{'id': 'Other.box', 'for': 'Other', 'kind': 'node'}")
+                .file(
+                    "diagrams/d.json",
+                    "{'id': 'D', 'label': 'D', 'owners': ['Model'], 'presentations': ['Node.box', 'Missing.box'], 'layout': 'org.architect.layout.lanes',"
+                        + " 'palette': [{'label': 'G', 'tools': [{'id': 't', 'label': 'T', 'recipe': 'ok'}, {'id': 't', 'label': 'T2', 'recipe': 'nope'}]}],"
+                        + " 'nesting': [{'parent': 'Node', 'child': 'Node', 'ownsChild': true}],"
+                        + " 'recipes': ["
+                        + "  {'id': 'ok', 'label': 'OK', 'inputs': [{'id': 'owner', 'label': 'O', 'targets': ['Model']}, {'id': 'other', 'label': 'X', 'targets': ['Other']}],"
+                        + "   'steps': [{'create': 'Node', 'as': 'n', 'owner': {'$input': 'owner'}, 'set': {'name': 'n', 'size': 3}}, {'create': 'Node', 'as': 'm', 'owner': {'$input': 'owner'}, 'set': {'peer': {'$step': 'n'}}}, {'place': 'n', 'presentation': 'Node.box'}]},"
+                        + "  {'id': 'bad', 'label': 'Bad', 'inputs': [{'id': 'owner', 'label': 'O', 'targets': ['Other']}, {'id': 'other', 'label': 'X', 'targets': ['Other']}],"
+                        + "   'steps': ["
+                        + "    {'create': 'Base', 'as': 'b', 'owner': {'$input': 'owner'}},"
+                        + "    {'create': 'Node', 'as': 'n', 'owner': {'$input': 'ghost'},"
+                        + "     'set': {'name': {'$input': 'other'}, 'peer': {'$input': 'other'}, 'size': 'big', 'colour': 1}},"
+                        + "    {'create': 'Node', 'as': 'm', 'set': {'peer': '0b1e5c46-1f7a-4bd2-9a39-8e1f2a3c4d5e'}},"
+                        + "    {'place': 'n', 'presentation': 'Other.box'},"
+                        + "    {'place': 'm', 'presentation': 'Node.box'},"
+                        + "    {'place': 'ghost', 'presentation': 'Node.box'}]}]}")
+                .build());
+    var d = AT + "diagrams/d.json#";
+    var r = d + "/recipes/1/steps/";
+    assertEquals(
+        List.of(
+            "ABSTRACT_STEREOTYPE " + r + "0/create",
+            "DUPLICATE_ID " + d + "/palette/0/tools/1/id",
+            "INVALID_RECIPE " + r + "0/owner",
+            "INVALID_RECIPE " + r + "2/owner",
+            "INVALID_RECIPE " + r + "2/set/peer",
+            "INVALID_RECIPE " + r + "3/presentation",
+            "INVALID_RECIPE " + r + "5/place",
+            "INVALID_VALUE " + r + "1/set/size",
+            "NESTING_NOT_CONTAINED " + d + "/nesting/0",
+            "TYPE_MISMATCH " + r + "1/set/name",
+            "TYPE_MISMATCH " + r + "1/set/peer",
+            "UNDECLARED_CAPABILITY " + d + "/layout",
+            "UNKNOWN_PRESENTATION " + d + "/presentations/1",
+            "UNKNOWN_PROPERTY " + r + "1/set/colour",
+            "UNKNOWN_RECIPE " + d + "/palette/0/tools/1/recipe",
+            "UNKNOWN_RECIPE_INPUT " + r + "1/owner"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
+  void rulesAreCheckedStaticallyAndBounded() {
+    var huge = new StringBuilder("{'and': [");
+    for (int i = 0; i < DefinitionReader.MAX_RULE_NODES; i++)
+      huge.append(i == 0 ? "" : ", ").append("true");
+    huge.append("]}");
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/node.json",
+                    "{'id': 'Node', 'label': 'N', 'properties': [{'key': 'name', 'label': 'N', 'type': 'text'}]}")
+                .file(
+                    "rules/vars.json",
+                    "{'code': 'VARS', 'category': 'semantic', 'severity': 'warning', 'targets': ['Node'], 'message': '{name} {nope}', 'fields': ['nope'], 'rule': {'all': {'children': {'var': 'self'}}, 'as': 'c', 'satisfies': {'and': [{'present': {'prop': 'name', 'of': {'var': 'x'}}}, {'present': {'prop': 'colour'}}, {'present': {'follow': 'name'}}, {'isA': 'Ghost'}]}}}")
+                .file(
+                    "rules/huge.json",
+                    "{'code': 'HUGE', 'category': 'semantic', 'severity': 'warning', 'targets': ['Node'], 'message': 'x', 'rule': "
+                        + huge
+                        + "}")
+                .file(
+                    "rules/shape.json",
+                    "{'code': 'SHAPE', 'category': 'semantic', 'severity': 'warning', 'targets': ['Node'], 'message': 'x', 'rule': {'eq': [1], 'colour': 2}}")
+                .file(
+                    "rules/builtin.json",
+                    "{'code': 'MISSING_VALUE', 'category': 'structural', 'severity': 'error', 'targets': ['Node'], 'message': 'x', 'rule': true}")
+                .file(
+                    "rules/dup.json",
+                    "{'code': 'VARS', 'category': 'structural', 'severity': 'error', 'targets': ['Node'], 'message': 'x', 'capability': 'org.architect.uml.ocl'}")
+                .build());
+    var rule = AT + "rules/";
+    assertEquals(
+        List.of(
+            "DUPLICATE_ID " + rule + "vars.json#/code",
+            "INVALID_RULE " + rule + "shape.json#/rule/eq",
+            "RESERVED_CODE " + rule + "builtin.json#/code",
+            "RULE_TOO_COMPLEX " + rule + "huge.json#/rule",
+            "UNBOUND_VARIABLE " + rule + "vars.json#/rule/satisfies/and/0/present/of/var",
+            "UNDECLARED_CAPABILITY " + rule + "dup.json#/capability",
+            "UNKNOWN_KEY " + rule + "shape.json#/rule/colour",
+            "UNKNOWN_PROPERTY " + rule + "vars.json#/fields/0",
+            "UNKNOWN_PROPERTY " + rule + "vars.json#/message",
+            "UNKNOWN_PROPERTY " + rule + "vars.json#/rule/satisfies/and/1/present/prop",
+            "UNKNOWN_PROPERTY " + rule + "vars.json#/rule/satisfies/and/2/present/follow",
+            "UNKNOWN_STEREOTYPE " + rule + "vars.json#/rule/satisfies/and/3/isA"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
+  void capabilitiesMustBeInstalledInTheDeclaredVersion() {
+    var pkg =
+        test()
+            .capability("org.architect.layout.lanes", 2)
+            .capability("org.architect.unknown", 1)
+            .file(
+                "stereotypes/model.json",
+                "{'id': 'Model', 'label': 'M', 'contains': [{'role': 'nodes', 'targets': ['Node']}]}")
+            .file("stereotypes/node.json", "{'id': 'Node', 'label': 'N'}")
+            .file(
+                "diagrams/d.json",
+                "{'id': 'D', 'label': 'D', 'layout': 'org.architect.layout.lanes'}")
+            .file(
+                "rules/r.json",
+                "{'code': 'R', 'category': 'semantic', 'severity': 'warning', 'targets': ['Node'], 'message': 'x', 'capability': 'org.architect.unknown'}")
+            .build();
+    var installed =
+        Capabilities.of(new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 1));
+    var m = AT + ProfileManifest.FILE + "#/capabilities/";
+    assertEquals(
+        List.of("CAPABILITY_VERSION " + m + "0", "UNSUPPORTED_CAPABILITY " + m + "1"),
+        errors(compile(installed, pkg).problems()));
+    var both =
+        Capabilities.of(
+            new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 2),
+            new ProfileManifest.CapabilityRef("org.architect.unknown", 1));
+    var env = compile(both, pkg).environment();
+    assertNotNull(env);
+    assertEquals(2, env.lock().capabilities().size(), "the lock pins capability versions");
+
+    // A capability constraint without an installed implementation is reported, never skipped.
+    var m2 = new Model(env);
+    var root = m2.add(T + ":Model", null, Map.of());
+    var node = m2.add(T + ":Node", root, Map.of());
+    assertEquals(List.of("CAPABILITY_UNAVAILABLE "), findings(m2.check(node)));
+    var withCheck =
+        new Validation(env, Map.of("org.architect.unknown", (e, model, item, c) -> List.of()));
+    assertEquals(List.of(), withCheck.check(m2.lookup(), node));
+  }
+
+  @Test
+  void theRootStereotypeIsConcreteAndNotAConnection() {
+    var loaded =
+        compile(
+            new Pkg(T)
+                .root("Link")
+                .file("stereotypes/node.json", "{'id': 'Node', 'label': 'N'}")
+                .file(
+                    "stereotypes/link.json",
+                    "{'id': 'Link', 'label': 'L', 'properties': [{'key': 'to', 'label': 'T', 'type': {'reference': ['Node']}}], 'roles': [{'id': 'from', 'owner': ['Node']}, {'id': 'to', 'property': 'to'}]}")
+                .build());
+    assertEquals(
+        List.of("ROOT_STEREOTYPE " + AT + "profile.json#/rootStereotype"),
+        errors(loaded.problems()));
+    assertEquals(
+        List.of("UNKNOWN_STEREOTYPE " + AT + "profile.json#/rootStereotype"),
+        errors(compile(new Pkg(T).root("Nothing").build()).problems()));
+  }
+
+  @Test
+  void identitiesStayInTheirNamespace() {
+    var loaded =
+        compile(
+            test()
+                .file("stereotypes/foreign.json", "{'id': 'org.other:Thing', 'label': 'T'}")
+                .file("stereotypes/twice.json", "{'id': 'Model', 'label': 'Again'}")
+                .build());
+    assertEquals(
+        List.of(
+            "DUPLICATE_ID " + AT + "stereotypes/twice.json#/id",
+            "FOREIGN_NAMESPACE " + AT + "stereotypes/foreign.json#/id"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
+  void theReaderAndThePublishedSchemaAcceptTheSameKeys() throws Exception {
+    try (var in =
+        getClass()
+            .getResourceAsStream("/dev/architect/profiles/profile-definition-1.schema.json")) {
+      assertNotNull(in, "the schema is published with the module");
+      var schema =
+          (dev.architect.model.json.JsonValue.JsonObject)
+              dev.architect.model.json.StrictJson.parse(
+                  new String(in.readAllBytes(), StandardCharsets.UTF_8));
+      var defs = (dev.architect.model.json.JsonValue.JsonObject) schema.members().get("$defs");
+      for (var e : DefinitionReader.KEYS.entrySet()) {
+        var def = (dev.architect.model.json.JsonValue.JsonObject) defs.members().get(e.getKey());
+        assertNotNull(def, "schema $defs." + e.getKey());
+        var props = (dev.architect.model.json.JsonValue.JsonObject) def.members().get("properties");
+        var keys = new TreeSet<>(props.members().keySet());
+        keys.remove("$schema");
+        assertEquals(new TreeSet<>(e.getValue()), keys, e.getKey());
+      }
+      for (var op : DefinitionReader.OPERATORS.entrySet()) {
+        var def =
+            (dev.architect.model.json.JsonValue.JsonObject) defs.members().get("op-" + op.getKey());
+        assertNotNull(def, "schema $defs.op-" + op.getKey());
+        var props = (dev.architect.model.json.JsonValue.JsonObject) def.members().get("properties");
+        var keys = new TreeSet<>(op.getValue());
+        keys.add(op.getKey());
+        assertEquals(keys, new TreeSet<>(props.members().keySet()), op.getKey());
+      }
+    }
+  }
+}

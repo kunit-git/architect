@@ -79,6 +79,8 @@ class PackagedJarIT {
     var log = temp.resolve("model-commands.txt");
     // The shipped sample project validates and exports from the release JAR.
     var sample = java.nio.file.Path.of("..", "samples", "shop").toAbsolutePath().normalize();
+    var services =
+        java.nio.file.Path.of("..", "samples", "profiles", "services").toAbsolutePath().normalize();
     var svg = temp.resolve("structure.svg");
     for (var command :
         List.of(
@@ -87,6 +89,8 @@ class PackagedJarIT {
             List.of("check", model.toString()),
             List.of("recover", model.toString()),
             List.of("validate", sample.toString()),
+            List.of("profile", "validate", services.toString()),
+            List.of("profile", "inspect", services.toString(), "--json"),
             List.of("check", sample.toString()),
             List.of(
                 "export",

@@ -1,0 +1,985 @@
+package dev.architect.profiles;
+
+import dev.architect.model.Diagnostic;
+import dev.architect.model.json.JsonSyntaxException;
+import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.StrictJson;
+import java.util.*;
+import java.util.function.Function;
+
+/**
+ * Compiles a resolved profile closure into a {@link ProfileEnvironment} (ADR 0012 §4). It reads
+ * every definition file, then checks what JSON shape cannot: identities and namespaces, references
+ * to stereotypes, properties, roles, presentations, recipes and assets, inheritance (C3
+ * linearization, cycles, ambiguous and incompatible declarations, invalid narrowing), rules,
+ * recipes, notation templates and capabilities. Declaration order never chooses a winner: a member
+ * inherited from two unrelated declarations is ambiguous unless a more specific stereotype
+ * redeclares it. Every problem has a stable code and the {@code <package>/<file>#<pointer>} of the
+ * offending definition (docs/profile-definition.md lists the codes).
+ */
+public final class Compiler {
+  /** The environment, or null when there are errors, and every problem found. */
+  public record Compiled(ProfileEnvironment environment, List<Diagnostic> problems) {
+    public Compiled {
+      problems = problems.stream().sorted(Diagnostic.ORDER).toList();
+    }
+
+    public boolean ok() {
+      return environment != null;
+    }
+  }
+
+  private final Resolver.Resolution resolution;
+  private final Capabilities capabilities;
+  private final List<Diagnostic> problems = new ArrayList<>();
+  private final Map<ProfileId, Set<String>> visible = new HashMap<>();
+  private final Map<String, ProfilePackage> packageOfFile = new HashMap<>();
+  private final SortedMap<StereotypeId, Stereotype> stereotypes = new TreeMap<>();
+  private final SortedMap<DiagramTypeId, DiagramType> diagrams = new TreeMap<>();
+  private final SortedMap<String, Notation> notations = new TreeMap<>();
+  private final List<Constraint> constraints = new ArrayList<>();
+  private final Map<StereotypeId, List<StereotypeId>> linearization = new HashMap<>();
+  private final Map<StereotypeId, List<PropertyDescriptor>> properties = new HashMap<>();
+  private final Map<StereotypeId, List<Role>> roles = new HashMap<>();
+  private final Map<StereotypeId, List<Containment>> containments = new HashMap<>();
+  private final Map<StereotypeId, OrderScope> orderScopes = new HashMap<>();
+  private final Set<StereotypeId> cyclic = new HashSet<>();
+
+  private Compiler(Resolver.Resolution resolution, Capabilities capabilities) {
+    this.resolution = resolution;
+    this.capabilities = capabilities;
+    problems.addAll(resolution.problems());
+  }
+
+  public static Compiled compile(Resolver.Resolution resolution, Capabilities capabilities) {
+    if (!resolution.ok()) return new Compiled(null, resolution.problems());
+    return new Compiler(resolution, capabilities).run();
+  }
+
+  private Compiled run() {
+    for (var p : resolution.packages()) {
+      var namespaces = new HashSet<String>(Set.of(p.id().value()));
+      for (var d : p.manifest().dependencies())
+        namespaces.addAll(visible.getOrDefault(d.id(), Set.of()));
+      visible.put(p.id(), namespaces);
+      packageOfFile.put(p.key() + "/" + ProfileManifest.FILE, p);
+      read(p);
+    }
+    for (var p : resolution.packages()) checkCapabilities(p);
+    inheritance();
+    for (var s : stereotypes.values()) checkStereotype(s);
+    for (var p : resolution.packages()) checkRoot(p);
+    for (var n : notations.values()) checkNotation(n);
+    for (var d : diagrams.values()) checkDiagram(d);
+    var codes = new HashSet<String>();
+    for (var c : constraints) {
+      if (!codes.add(c.code()))
+        error(
+            "DUPLICATE_ID",
+            c.source() + "#/code",
+            "constraint code " + c.code() + " is declared twice");
+      if (Conformance.CODES.contains(c.code()))
+        error("RESERVED_CODE", c.source() + "#/code", c.code() + " is a built-in diagnostic code");
+      checkConstraint(c);
+    }
+    var root = resolution.root();
+    var entry = new ArrayList<>(root.manifest().entryDiagrams());
+    for (int i = 0; i < entry.size(); i++)
+      if (!diagrams.containsKey(entry.get(i)) || !visibleFrom(root, entry.get(i).namespace()))
+        error(
+            "UNKNOWN_DIAGRAM_TYPE",
+            root.key() + "/" + ProfileManifest.FILE + "#/entryPoints/diagrams/" + i,
+            "no diagram type " + entry.get(i));
+    if (entry.isEmpty())
+      diagrams.keySet().stream()
+          .filter(d -> d.namespace().equals(root.id().value()))
+          .forEach(entry::add);
+    if (problems.stream().anyMatch(Diagnostic::isError)) return new Compiled(null, problems);
+    var environment =
+        new ProfileEnvironment(
+            resolution.lock(),
+            resolution.packages(),
+            stereotypes,
+            linearization,
+            properties,
+            roles,
+            containments,
+            orderScopes,
+            diagrams,
+            entry,
+            notations,
+            constraints);
+    return new Compiled(environment, problems);
+  }
+
+  // ---------------------------------------------------------------- reading
+
+  private void read(ProfilePackage p) {
+    var files = p.manifest().files();
+    for (var path : files.stereotypes())
+      parse(p, path)
+          .map(r -> r.stereotype(json(p, path)))
+          .ifPresent(
+              s -> {
+                if (own(p, s.id().namespace(), s.source() + "#/id")
+                    && stereotypes.putIfAbsent(s.id(), s) != null)
+                  error(
+                      "DUPLICATE_ID",
+                      s.source() + "#/id",
+                      "stereotype " + s.id() + " is declared twice");
+              });
+    for (var path : files.diagrams())
+      parse(p, path)
+          .map(r -> r.diagram(json(p, path)))
+          .ifPresent(
+              d -> {
+                if (own(p, d.id().namespace(), d.source() + "#/id")
+                    && diagrams.putIfAbsent(d.id(), d) != null)
+                  error(
+                      "DUPLICATE_ID",
+                      d.source() + "#/id",
+                      "diagram type " + d.id() + " is declared twice");
+              });
+    for (var path : files.notation())
+      parse(p, path)
+          .map(r -> r.notation(json(p, path)))
+          .ifPresent(
+              n -> {
+                if (own(p, Ids.namespaceOf(n.id()), n.source() + "#/id")
+                    && notations.putIfAbsent(n.id(), n) != null)
+                  error(
+                      "DUPLICATE_ID",
+                      n.source() + "#/id",
+                      "presentation " + n.id() + " is declared twice");
+              });
+    for (var path : files.rules())
+      parse(p, path).map(r -> r.constraint(json(p, path))).ifPresent(constraints::add);
+  }
+
+  private final Map<String, JsonValue> parsed = new HashMap<>();
+
+  private Optional<DefinitionReader> parse(ProfilePackage p, String path) {
+    var file = p.key() + "/" + path;
+    packageOfFile.put(file, p);
+    try {
+      parsed.put(file, StrictJson.parse(p.bytes(path).orElseThrow()));
+      return Optional.of(new DefinitionReader(p.id().value(), file, problems));
+    } catch (JsonSyntaxException e) {
+      error("INVALID_JSON", file, e.getMessage());
+      return Optional.empty();
+    }
+  }
+
+  private JsonValue json(ProfilePackage p, String path) {
+    return parsed.get(p.key() + "/" + path);
+  }
+
+  private boolean own(ProfilePackage p, String namespace, String where) {
+    if (namespace.equals(p.id().value())) return true;
+    error(
+        "FOREIGN_NAMESPACE",
+        where,
+        p.id() + " can only declare IDs in its own namespace, not " + namespace);
+    return false;
+  }
+
+  private boolean visibleFrom(ProfilePackage p, String namespace) {
+    return visible.get(p.id()).contains(namespace);
+  }
+
+  private ProfilePackage packageOf(String source) {
+    return packageOfFile.get(source);
+  }
+
+  /** True if {@code id} names a stereotype visible from the package of {@code source}. */
+  private boolean known(StereotypeId id, String source, String where) {
+    if (!stereotypes.containsKey(id)) {
+      error("UNKNOWN_STEREOTYPE", where, "no stereotype " + id);
+      return false;
+    }
+    var p = packageOf(source);
+    if (p != null && !visibleFrom(p, id.namespace())) {
+      error("NOT_IN_CLOSURE", where, id + " is not in the dependencies of " + p.id());
+      return false;
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------------- inheritance
+
+  private void inheritance() {
+    for (var s : stereotypes.values())
+      for (int i = 0; i < s.specializes().size(); i++)
+        known(s.specializes().get(i), s.source(), s.source() + "#/specializes/" + i);
+    for (var id : stereotypes.keySet()) {
+      var seen = new HashSet<StereotypeId>();
+      var queue = new ArrayDeque<>(parents(id));
+      while (!queue.isEmpty()) {
+        var next = queue.poll();
+        if (next.equals(id)) {
+          cyclic.add(id);
+          error(
+              "INHERITANCE_CYCLE",
+              stereotypes.get(id).source() + "#/specializes",
+              id + " specializes itself");
+          break;
+        }
+        if (seen.add(next)) queue.addAll(parents(next));
+      }
+    }
+    for (var id : stereotypes.keySet()) linearize(id);
+    for (var id : stereotypes.keySet()) {
+      properties.put(
+          id,
+          members(
+              id, s -> s.properties(), PropertyDescriptor::key, "AMBIGUOUS_PROPERTY", "property"));
+      roles.put(id, members(id, Stereotype::roles, Role::id, "AMBIGUOUS_ROLE", "role"));
+      containments.put(
+          id,
+          members(
+              id,
+              Stereotype::contains,
+              Containment::role,
+              "AMBIGUOUS_CONTAINMENT",
+              "containment role"));
+      for (var s : linearization.get(id))
+        if (stereotypes.get(s).orderScope() != null) {
+          orderScopes.put(id, stereotypes.get(s).orderScope());
+          break;
+        }
+    }
+  }
+
+  private List<StereotypeId> parents(StereotypeId id) {
+    var s = stereotypes.get(id);
+    return s == null
+        ? List.of()
+        : s.specializes().stream().filter(stereotypes::containsKey).toList();
+  }
+
+  /** C3 linearization, most specific first; a failure is INCONSISTENT_HIERARCHY. */
+  private List<StereotypeId> linearize(StereotypeId id) {
+    var done = linearization.get(id);
+    if (done != null) return done;
+    if (cyclic.contains(id) || parents(id).stream().anyMatch(cyclic::contains)) {
+      linearization.put(id, List.of(id));
+      return linearization.get(id);
+    }
+    var sequences = new ArrayList<List<StereotypeId>>();
+    for (var parent : parents(id)) sequences.add(new ArrayList<>(linearize(parent)));
+    sequences.add(new ArrayList<>(parents(id)));
+    var result = new ArrayList<StereotypeId>(List.of(id));
+    while (sequences.stream().anyMatch(l -> !l.isEmpty())) {
+      StereotypeId head = null;
+      for (var l : sequences) {
+        if (l.isEmpty()) continue;
+        var candidate = l.getFirst();
+        if (sequences.stream().noneMatch(o -> o.indexOf(candidate) > 0)) {
+          head = candidate;
+          break;
+        }
+      }
+      if (head == null) {
+        error(
+            "INCONSISTENT_HIERARCHY",
+            stereotypes.get(id).source() + "#/specializes",
+            "no consistent linearization of " + id + "'s specializations (C3)");
+        for (var l : sequences) for (var s : l) if (!result.contains(s)) result.add(s);
+        break;
+      }
+      result.add(head);
+      for (var l : sequences) if (!l.isEmpty() && l.getFirst().equals(head)) l.removeFirst();
+    }
+    linearization.put(id, List.copyOf(result));
+    return linearization.get(id);
+  }
+
+  /**
+   * The effective members of one kind: for each key, the declaration of the most specific declarer,
+   * which must specialize every other declarer; ordered most general declarer first.
+   */
+  private <T> List<T> members(
+      StereotypeId id,
+      Function<Stereotype, List<T>> declared,
+      Function<T, String> key,
+      String ambiguous,
+      String what) {
+    var lin = linearization.get(id);
+    var declarers = new LinkedHashMap<String, List<StereotypeId>>();
+    for (var s : lin.reversed())
+      for (var m : declared.apply(stereotypes.get(s)))
+        declarers.computeIfAbsent(key.apply(m), k -> new ArrayList<>()).add(s);
+    var result = new ArrayList<T>();
+    for (var e : declarers.entrySet()) {
+      var candidates = e.getValue();
+      StereotypeId winner = null;
+      for (var c : candidates)
+        if (candidates.stream().allMatch(o -> linearization.get(c).contains(o))) winner = c;
+      if (winner == null) {
+        var ambiguousInParent =
+            parents(id).stream().anyMatch(p -> unresolved(p, e.getKey(), declared, key));
+        if (!ambiguousInParent)
+          error(
+              ambiguous,
+              stereotypes.get(id).source() + "#/specializes",
+              id
+                  + " inherits "
+                  + what
+                  + " "
+                  + e.getKey()
+                  + " from both "
+                  + candidates.get(0)
+                  + " and "
+                  + candidates.get(1)
+                  + "; redeclare it to resolve");
+        winner = candidates.getFirst();
+      }
+      var w = winner;
+      declared.apply(stereotypes.get(w)).stream()
+          .filter(m -> key.apply(m).equals(e.getKey()))
+          .findFirst()
+          .ifPresent(result::add);
+    }
+    return List.copyOf(result);
+  }
+
+  private <T> boolean unresolved(
+      StereotypeId id, String k, Function<Stereotype, List<T>> declared, Function<T, String> key) {
+    var candidates = new ArrayList<StereotypeId>();
+    for (var s : linearization.get(id))
+      if (declared.apply(stereotypes.get(s)).stream().anyMatch(m -> key.apply(m).equals(k)))
+        candidates.add(s);
+    if (candidates.isEmpty()) return false;
+    return candidates.stream()
+        .noneMatch(c -> candidates.stream().allMatch(o -> linearization.get(c).contains(o)));
+  }
+
+  // ---------------------------------------------------------------- stereotypes
+
+  private void checkStereotype(Stereotype s) {
+    var at = s.source() + "#";
+    var own = s.properties();
+    for (int i = 0; i < own.size(); i++) {
+      var p = own.get(i);
+      var where = at + "/properties/" + i;
+      checkType(s.source(), where + "/type", p.type());
+      for (var ancestor : linearization.get(s.id()).subList(1, linearization.get(s.id()).size()))
+        for (var q : stereotypes.get(ancestor).properties())
+          if (q.key().equals(p.key())) checkOverride(where, p, q, ancestor);
+    }
+    var effective = properties.get(s.id());
+    for (int i = 0; i < s.roles().size(); i++)
+      checkRole(s, effective, s.roles().get(i), at + "/roles/" + i);
+    for (int i = 0; i < s.contains().size(); i++) {
+      var c = s.contains().get(i);
+      var targets = new ArrayList<>(c.targets());
+      for (int j = 0; j < targets.size(); j++)
+        known(targets.get(j), s.source(), at + "/contains/" + i + "/targets/" + j);
+      if (c.targets().isEmpty())
+        error(
+            "INVALID_DEFINITION",
+            at + "/contains/" + i + "/targets",
+            "a containment role has targets");
+    }
+    if (s.orderScope() instanceof OrderScope.ByReference r) {
+      var p = effective.stream().filter(d -> d.key().equals(r.key())).findFirst();
+      if (p.isEmpty() || p.get().many() || !(p.get().type() instanceof ValueType.Reference))
+        error(
+            "INVALID_ORDER_SCOPE",
+            at + "/orderScope",
+            r.key() + " is not a single reference property");
+    }
+  }
+
+  private void checkType(String source, String where, ValueType type) {
+    switch (type) {
+      case ValueType.Reference r -> {
+        var targets = new ArrayList<>(r.targets());
+        for (int i = 0; i < targets.size(); i++)
+          known(targets.get(i), source, where + "/reference/" + i);
+      }
+      case ValueType.Structure st -> {
+        for (int i = 0; i < st.fields().size(); i++)
+          checkType(source, where + "/fields/" + i + "/type", st.fields().get(i).type());
+      }
+      case ValueType.Enumeration e -> {
+        if (e.literals().isEmpty() || new HashSet<>(e.literals()).size() != e.literals().size())
+          error("INVALID_ENUMERATION", where + "/enum", "literals are empty or repeated");
+      }
+      case ValueType.Primitive p -> {}
+    }
+  }
+
+  private void checkOverride(
+      String where, PropertyDescriptor p, PropertyDescriptor q, StereotypeId ancestor) {
+    var base = ancestor + "/" + q.key();
+    if (p.derived() != q.derived() || p.many() != q.many() || !sameKind(p.type(), q.type())) {
+      error(
+          "INCOMPATIBLE_OVERRIDE",
+          where,
+          "redeclares " + base + " with another type, cardinality or derivation");
+      return;
+    }
+    var narrower =
+        p.lower() >= q.lower() && (q.upper() == -1 || (p.upper() != -1 && p.upper() <= q.upper()));
+    var typeNarrower =
+        switch (p.type()) {
+          case ValueType.Enumeration e ->
+              new HashSet<>(((ValueType.Enumeration) q.type()).literals())
+                  .containsAll(e.literals());
+          case ValueType.Reference r -> {
+            var general = ((ValueType.Reference) q.type()).targets();
+            yield general.isEmpty()
+                || (!r.targets().isEmpty()
+                    && r.targets().stream()
+                        .allMatch(t -> general.stream().anyMatch(g -> isA(t, g))));
+          }
+          default -> true;
+        };
+    if (!narrower || !typeNarrower)
+      error(
+          "INVALID_NARROWING",
+          where,
+          "widens " + base + " (" + q.multiplicity() + "); a redeclaration may only narrow it");
+  }
+
+  private boolean isA(StereotypeId id, StereotypeId general) {
+    return linearization.getOrDefault(id, List.of(id)).contains(general);
+  }
+
+  private static boolean sameKind(ValueType a, ValueType b) {
+    return switch (a) {
+      case ValueType.Primitive p -> p == b;
+      case ValueType.Enumeration e -> b instanceof ValueType.Enumeration;
+      case ValueType.Reference r -> b instanceof ValueType.Reference;
+      case ValueType.Structure s -> s.equals(b);
+    };
+  }
+
+  private void checkRole(
+      Stereotype s, List<PropertyDescriptor> effective, Role role, String where) {
+    switch (role) {
+      case Role.Owner o -> {
+        var targets = new ArrayList<>(o.targets());
+        for (int i = 0; i < targets.size(); i++)
+          known(targets.get(i), s.source(), where + "/owner/" + i);
+      }
+      case Role.Property p -> {
+        var property = effective.stream().filter(d -> d.key().equals(p.key())).findFirst();
+        if (property.isEmpty()
+            || property.get().many()
+            || !(property.get().type() instanceof ValueType.Reference))
+          error(
+              "INVALID_ROLE", where + "/property", p.key() + " is not a single reference property");
+      }
+      case Role.Ends e -> {
+        var property = effective.stream().filter(d -> d.key().equals(e.key())).findFirst();
+        var valid =
+            property.isPresent()
+                && property.get().many()
+                && property.get().type() instanceof ValueType.Structure st
+                && st.identified()
+                && st.field(e.typeField())
+                    .map(f -> !f.many() && f.type() instanceof ValueType.Reference)
+                    .orElse(false);
+        if (!valid)
+          error(
+              "INVALID_ROLE",
+              where + "/ends",
+              e.key() + " is not a list of identified ends with a reference " + e.typeField());
+      }
+    }
+  }
+
+  private void checkRoot(ProfilePackage p) {
+    var root = p.manifest().rootStereotype();
+    var where = p.key() + "/" + ProfileManifest.FILE + "#/rootStereotype";
+    if (!known(root, p.key() + "/" + ProfileManifest.FILE, where)) return;
+    if (stereotypes.get(root).isAbstract() || !roles.get(root).isEmpty())
+      error("ROOT_STEREOTYPE", where, root + " is abstract or a connection");
+  }
+
+  // ---------------------------------------------------------------- notation
+
+  private void checkNotation(Notation n) {
+    var at = n.source() + "#";
+    if (!known(n.stereotype(), n.source(), at + "/for")) return;
+    var keys = properties.get(n.stereotype()).stream().map(PropertyDescriptor::key).toList();
+    checkTemplate(n.accessibility(), keys, at + "/accessibility");
+    switch (n) {
+      case Notation.Node node -> {
+        for (int i = 0; i < node.text().size(); i++)
+          checkTemplate(node.text().get(i).template(), keys, at + "/text/" + i + "/template");
+        for (int i = 0; i < node.compartments().size(); i++) {
+          var c = node.compartments().get(i);
+          var where = at + "/compartments/" + i;
+          var p =
+              properties.get(n.stereotype()).stream()
+                  .filter(d -> d.key().equals(c.property()))
+                  .findFirst();
+          if (p.isEmpty() || !p.get().many()) {
+            error(
+                "INVALID_NOTATION",
+                where + "/property",
+                c.property() + " is not a multi-valued property");
+            continue;
+          }
+          var fields =
+              p.get().type() instanceof ValueType.Structure st
+                  ? st.fields().stream().map(PropertyDescriptor::key).toList()
+                  : List.of("value");
+          checkTemplate(c.template(), fields, where + "/template");
+        }
+        if (node.symbol() != null) {
+          var p = packageOf(n.source());
+          if (!p.manifest().files().assets().contains(node.symbol()))
+            error("UNKNOWN_ASSET", at + "/symbol", node.symbol() + " is not an asset of " + p.id());
+        }
+      }
+      case Notation.Edge edge -> {
+        var r = roles.get(n.stereotype());
+        if (r.isEmpty()) {
+          error(
+              "INVALID_NOTATION", at + "/for", n.stereotype() + " is not a connection stereotype");
+          return;
+        }
+        for (var end : new String[] {edge.sourceRole(), edge.targetRole()})
+          if (end != null && r.stream().noneMatch(x -> x.id().equals(end)))
+            error(
+                "UNKNOWN_ROLE",
+                at + "/" + (end.equals(edge.sourceRole()) ? "source" : "target"),
+                n.stereotype() + " has no role " + end);
+        checkTemplate(edge.label(), keys, at + "/label");
+      }
+    }
+  }
+
+  private void checkTemplate(String template, List<String> keys, String where) {
+    if (template == null) return;
+    try {
+      for (var key : Templates.placeholders(template))
+        if (!keys.contains(key))
+          error("UNKNOWN_PROPERTY", where, "{" + key + "} is not one of " + keys);
+    } catch (IllegalArgumentException e) {
+      error("INVALID_TEMPLATE", where, e.getMessage());
+    }
+  }
+
+  // ---------------------------------------------------------------- diagrams and recipes
+
+  private void checkDiagram(DiagramType d) {
+    var at = d.source() + "#";
+    var owners = new ArrayList<>(d.owners());
+    for (int i = 0; i < owners.size(); i++) known(owners.get(i), d.source(), at + "/owners/" + i);
+    var p = packageOf(d.source());
+    for (int i = 0; i < d.presentations().size(); i++) {
+      var id = d.presentations().get(i);
+      if (!notations.containsKey(id) || !visibleFrom(p, Ids.namespaceOf(id)))
+        error("UNKNOWN_PRESENTATION", at + "/presentations/" + i, "no presentation " + id);
+    }
+    var recipeIds = new HashSet<String>();
+    for (int i = 0; i < d.recipes().size(); i++) {
+      var r = d.recipes().get(i);
+      if (!recipeIds.add(r.id()))
+        error(
+            "DUPLICATE_ID",
+            at + "/recipes/" + i + "/id",
+            "recipe " + r.id() + " is declared twice");
+      checkRecipe(d, r, at + "/recipes/" + i);
+    }
+    var toolIds = new HashSet<String>();
+    for (int g = 0; g < d.palette().size(); g++) {
+      var tools = d.palette().get(g).tools();
+      for (int i = 0; i < tools.size(); i++) {
+        var where = at + "/palette/" + g + "/tools/" + i;
+        if (!toolIds.add(tools.get(i).id()))
+          error("DUPLICATE_ID", where + "/id", "tool " + tools.get(i).id() + " is declared twice");
+        if (!recipeIds.contains(tools.get(i).recipe()))
+          error(
+              "UNKNOWN_RECIPE",
+              where + "/recipe",
+              "no recipe " + tools.get(i).recipe() + " in " + d.id());
+      }
+    }
+    for (int i = 0; i < d.nesting().size(); i++) {
+      var n = d.nesting().get(i);
+      var where = at + "/nesting/" + i;
+      if (known(n.parent(), d.source(), where + "/parent")
+          && known(n.child(), d.source(), where + "/child")
+          && n.ownsChild()
+          && ownerRoles(n.parent(), n.child()).isEmpty())
+        error(
+            "NESTING_NOT_CONTAINED",
+            where,
+            n.parent() + " has no containment role for " + n.child());
+    }
+    if (!d.layout().equals(DiagramType.FREE_LAYOUT))
+      declaredCapability(p, d.layout(), at + "/layout");
+  }
+
+  private List<String> ownerRoles(StereotypeId owner, StereotypeId child) {
+    return containments.get(owner).stream()
+        .filter(c -> c.targets().stream().anyMatch(t -> isA(child, t)))
+        .map(Containment::role)
+        .toList();
+  }
+
+  private boolean canOwn(StereotypeId owner, StereotypeId child) {
+    if (!ownerRoles(owner, child).isEmpty()) return true;
+    for (var role : roles.get(child)) {
+      if (role instanceof Role.Owner o && o.targets().stream().anyMatch(t -> isA(owner, t)))
+        return true;
+      if (role instanceof Role.Ends e && e.firstIsOwner()) {
+        var targets = endTargetsOf(child, e);
+        if (targets.isEmpty() || targets.stream().anyMatch(t -> isA(owner, t))) return true;
+      }
+    }
+    return false;
+  }
+
+  private Set<StereotypeId> endTargetsOf(StereotypeId stereotype, Role.Ends e) {
+    return properties.get(stereotype).stream()
+        .filter(p -> p.key().equals(e.key()))
+        .findFirst()
+        .map(PropertyDescriptor::type)
+        .filter(ValueType.Structure.class::isInstance)
+        .flatMap(s -> ((ValueType.Structure) s).field(e.typeField()))
+        .map(f -> f.type() instanceof ValueType.Reference r ? r.targets() : Set.<StereotypeId>of())
+        .orElse(Set.of());
+  }
+
+  private void checkRecipe(DiagramType d, Recipe r, String at) {
+    var inputs = new HashMap<String, Set<StereotypeId>>();
+    for (int i = 0; i < r.inputs().size(); i++) {
+      var input = r.inputs().get(i);
+      if (inputs.put(input.id(), input.targets()) != null)
+        error(
+            "DUPLICATE_ID",
+            at + "/inputs/" + i + "/id",
+            "input " + input.id() + " is declared twice");
+      var targets = new ArrayList<>(input.targets());
+      for (int j = 0; j < targets.size(); j++)
+        known(targets.get(j), d.source(), at + "/inputs/" + i + "/targets/" + j);
+    }
+    var created = new HashMap<String, StereotypeId>();
+    for (int i = 0; i < r.steps().size(); i++) {
+      var where = at + "/steps/" + i;
+      switch (r.steps().get(i)) {
+        case Recipe.Step.Create c -> {
+          if (!known(c.stereotype(), d.source(), where + "/create")) continue;
+          if (stereotypes.get(c.stereotype()).isAbstract())
+            error("ABSTRACT_STEREOTYPE", where + "/create", c.stereotype() + " is abstract");
+          if (c.owner() == null)
+            error("INVALID_RECIPE", where + "/owner", "a created item has an owner");
+          else {
+            // Unknown input types already have a diagnostic; dependent checks need a descriptor.
+            var owners =
+                targetsOf(c.owner(), inputs, created, where + "/owner").stream()
+                    .filter(stereotypes::containsKey)
+                    .toList();
+            for (var owner : owners)
+              if (!canOwn(owner, c.stereotype()))
+                error("INVALID_RECIPE", where + "/owner", owner + " cannot own " + c.stereotype());
+            if (c.ownerRole() != null
+                && !owners.isEmpty()
+                && owners.stream()
+                    .noneMatch(o -> ownerRoles(o, c.stereotype()).contains(c.ownerRole())))
+              error(
+                  "INVALID_RECIPE",
+                  where + "/ownerRole",
+                  "no owner offers containment role " + c.ownerRole());
+          }
+          for (var e : c.set().entrySet())
+            checkSet(
+                c,
+                e.getKey(),
+                e.getValue(),
+                inputs,
+                created,
+                where + "/set/" + DefinitionReader.escape(e.getKey()));
+          if (created.put(c.as(), c.stereotype()) != null)
+            error("DUPLICATE_ID", where + "/as", "step " + c.as() + " is declared twice");
+        }
+        case Recipe.Step.Place pl -> {
+          var stereotype = created.get(pl.item());
+          if (stereotype == null) {
+            error("INVALID_RECIPE", where + "/place", "no earlier step creates " + pl.item());
+            continue;
+          }
+          var n = notations.get(pl.presentation());
+          if (n == null)
+            error(
+                "UNKNOWN_PRESENTATION",
+                where + "/presentation",
+                "no presentation " + pl.presentation());
+          else if (!isA(stereotype, n.stereotype()))
+            error(
+                "INVALID_RECIPE",
+                where + "/presentation",
+                pl.presentation() + " cannot show " + stereotype);
+          else if (!d.presentations().contains(pl.presentation()))
+            error(
+                "PRESENTATION_NOT_ALLOWED",
+                where + "/presentation",
+                d.id() + " does not show " + pl.presentation());
+        }
+      }
+    }
+  }
+
+  /** The stereotypes a placeholder may stand for; reports unknown names when {@code where}. */
+  private Set<StereotypeId> targetsOf(
+      Recipe.Placeholder p,
+      Map<String, Set<StereotypeId>> inputs,
+      Map<String, StereotypeId> created,
+      String where) {
+    if (p.input() ? !inputs.containsKey(p.name()) : !created.containsKey(p.name())) {
+      if (where != null)
+        error(
+            "UNKNOWN_RECIPE_INPUT",
+            where,
+            (p.input() ? "no input " : "no earlier step ") + p.name());
+      return Set.of();
+    }
+    return p.input() ? inputs.get(p.name()) : Set.of(created.get(p.name()));
+  }
+
+  /**
+   * Checks a value to set by decoding it against the property's type, with each placeholder
+   * replaced by a stand-in ID: every reference must come from a placeholder whose element can be
+   * its target, and every placeholder must land in a reference.
+   */
+  private void checkSet(
+      Recipe.Step.Create c,
+      String key,
+      JsonValue json,
+      Map<String, Set<StereotypeId>> inputs,
+      Map<String, StereotypeId> created,
+      String where) {
+    var p = properties.get(c.stereotype()).stream().filter(d -> d.key().equals(key)).findFirst();
+    if (p.isEmpty()) {
+      error("UNKNOWN_PROPERTY", where, c.stereotype() + " has no property " + key);
+      return;
+    }
+    if (p.get().derived()) {
+      error("INVALID_RECIPE", where, key + " is derived");
+      return;
+    }
+    var standIns = new HashMap<UUID, Recipe.Placeholder>();
+    for (var ph : Recipe.Placeholder.in(json)) {
+      targetsOf(ph, inputs, created, where);
+      standIns.put(standIn(ph), ph);
+    }
+    var substituted = Recipe.Placeholder.substitute(json, Compiler::standIn);
+    if (p.get().many() && !(substituted instanceof JsonValue.JsonArray))
+      substituted = new JsonValue.JsonArray(List.of(substituted));
+    Value value;
+    try {
+      value = ValueCodec.decode(p.get(), substituted, key);
+    } catch (ValueFormatException e) {
+      error("INVALID_VALUE", where, e.getMessage());
+      return;
+    }
+    var references = new ArrayList<Map.Entry<ValueType.Reference, UUID>>();
+    collectReferences(p.get(), value, references);
+    var used = new HashSet<UUID>();
+    for (var r : references) {
+      var ph = standIns.get(r.getValue());
+      if (ph == null) {
+        error("INVALID_RECIPE", where, "references come from {\"$input\": …} or {\"$step\": …}");
+        continue;
+      }
+      used.add(r.getValue());
+      var allowed = r.getKey().targets();
+      for (var t : targetsOf(ph, inputs, created, null))
+        if (!allowed.isEmpty() && allowed.stream().noneMatch(g -> isA(t, g)))
+          error("TYPE_MISMATCH", where, ph + " may be a " + t + ", not a " + allowed);
+    }
+    for (var e : standIns.entrySet())
+      if (!used.contains(e.getKey()))
+        error("TYPE_MISMATCH", where, e.getValue() + " is not in a reference position");
+  }
+
+  private static UUID standIn(Recipe.Placeholder p) {
+    return UUID.nameUUIDFromBytes(p.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+
+  private static void collectReferences(
+      PropertyDescriptor p, Value value, List<Map.Entry<ValueType.Reference, UUID>> out) {
+    if (p.many() && value instanceof Value.Many m)
+      for (var v : m.values()) collectReference(p.type(), v, out);
+    else collectReference(p.type(), value, out);
+  }
+
+  private static void collectReference(
+      ValueType type, Value value, List<Map.Entry<ValueType.Reference, UUID>> out) {
+    if (type instanceof ValueType.Reference r && value instanceof Value.Ref ref)
+      out.add(Map.entry(r, ref.target()));
+    else if (type instanceof ValueType.Structure s && value instanceof Value.Struct st)
+      for (var f : s.fields())
+        if (st.fields().containsKey(f.key())) collectReferences(f, st.fields().get(f.key()), out);
+  }
+
+  // ---------------------------------------------------------------- constraints and rules
+
+  private void checkConstraint(Constraint c) {
+    var at = c.source() + "#";
+    var targets = new ArrayList<>(c.targets());
+    var allKnown = true;
+    for (int i = 0; i < targets.size(); i++)
+      allKnown &= known(targets.get(i), c.source(), at + "/targets/" + i);
+    if (!allKnown) return;
+    var common = new ArrayList<String>();
+    for (var p : properties.get(targets.getFirst()))
+      if (targets.stream()
+          .allMatch(t -> properties.get(t).stream().anyMatch(q -> q.key().equals(p.key()))))
+        common.add(p.key());
+    checkTemplate(c.message(), common, at + "/message");
+    for (int i = 0; i < c.fields().size(); i++) {
+      try {
+        var key = ValuePath.parse(c.fields().get(i)).key();
+        if (!common.contains(key))
+          error(
+              "UNKNOWN_PROPERTY",
+              at + "/fields/" + i,
+              key + " is not a property of " + c.targets());
+      } catch (IllegalArgumentException e) {
+        error("INVALID_DEFINITION", at + "/fields/" + i, e.getMessage());
+      }
+    }
+    if (c.capability() != null)
+      declaredCapability(packageOf(c.source()), c.capability(), at + "/capability");
+    else checkExpr(c.rule(), Set.of("self"), packageOf(c.source()), at + "/rule");
+  }
+
+  private void checkExpr(Expr e, Set<String> scope, ProfilePackage p, String where) {
+    switch (e) {
+      case Expr.Const k -> {}
+      case Expr.Var v -> {
+        if (!scope.contains(v.name()))
+          error("UNBOUND_VARIABLE", where + "/var", "no variable " + v.name());
+      }
+      case Expr.Prop x -> {
+        if (!propertyKeys(p, false).contains(x.key()))
+          error("UNKNOWN_PROPERTY", where + "/prop", "no property " + x.key());
+        checkExpr(x.of(), scope, p, where + "/of");
+      }
+      case Expr.Follow x -> {
+        if (!propertyKeys(p, true).contains(x.key()))
+          error("UNKNOWN_PROPERTY", where + "/follow", "no reference property " + x.key());
+        checkExpr(x.of(), scope, p, where + "/of");
+      }
+      case Expr.Referrers x -> {
+        if (!propertyKeys(p, true).contains(x.key()))
+          error("UNKNOWN_PROPERTY", where + "/referrers", "no reference property " + x.key());
+        checkExpr(x.of(), scope, p, where + "/of");
+      }
+      case Expr.Owner x -> checkExpr(x.of(), scope, p, where + "/owner");
+      case Expr.Ancestors x -> checkExpr(x.of(), scope, p, where + "/ancestors");
+      case Expr.Children x -> checkExpr(x.of(), scope, p, where + "/children");
+      case Expr.Items x ->
+          known(x.stereotype(), p.key() + "/" + ProfileManifest.FILE, where + "/items");
+      case Expr.IsA x -> {
+        known(x.stereotype(), p.key() + "/" + ProfileManifest.FILE, where + "/isA");
+        checkExpr(x.of(), scope, p, where + "/of");
+      }
+      case Expr.Count x -> checkExpr(x.of(), scope, p, where + "/count");
+      case Expr.Length x -> checkExpr(x.of(), scope, p, where + "/length");
+      case Expr.Unique x -> checkExpr(x.of(), scope, p, where + "/unique");
+      case Expr.Present x -> checkExpr(x.of(), scope, p, where + "/present");
+      case Expr.Not x -> checkExpr(x.operand(), scope, p, where + "/not");
+      case Expr.Contains x -> {
+        checkExpr(x.collection(), scope, p, where + "/contains/0");
+        checkExpr(x.element(), scope, p, where + "/contains/1");
+      }
+      case Expr.Compare x -> {
+        var op = x.op().name().toLowerCase(Locale.ROOT);
+        checkExpr(x.left(), scope, p, where + "/" + op + "/0");
+        checkExpr(x.right(), scope, p, where + "/" + op + "/1");
+      }
+      case Expr.Implies x -> {
+        checkExpr(x.condition(), scope, p, where + "/implies/0");
+        checkExpr(x.consequence(), scope, p, where + "/implies/1");
+      }
+      case Expr.And x -> {
+        for (int i = 0; i < x.operands().size(); i++)
+          checkExpr(x.operands().get(i), scope, p, where + "/and/" + i);
+      }
+      case Expr.Or x -> {
+        for (int i = 0; i < x.operands().size(); i++)
+          checkExpr(x.operands().get(i), scope, p, where + "/or/" + i);
+      }
+      case Expr.Quantified q -> {
+        var op = q.quantifier().name().toLowerCase(Locale.ROOT);
+        checkExpr(q.in(), scope, p, where + "/" + op);
+        var inner = new HashSet<>(scope);
+        if (!inner.add(q.as())) error("INVALID_RULE", where + "/as", q.as() + " is already bound");
+        checkExpr(
+            q.test(),
+            inner,
+            p,
+            where + "/" + (q.quantifier() == Expr.Quantifier.SELECT ? "where" : "satisfies"));
+      }
+      case Expr.Closure c -> {
+        checkExpr(c.from(), scope, p, where + "/closure");
+        var inner = new HashSet<>(scope);
+        if (!inner.add(c.as())) error("INVALID_RULE", where + "/as", c.as() + " is already bound");
+        checkExpr(c.step(), inner, p, where + "/step");
+      }
+    }
+  }
+
+  private final Map<String, Set<String>> keyCache = new HashMap<>();
+
+  /** Property and field keys declared in the namespaces visible from {@code p}. */
+  private Set<String> propertyKeys(ProfilePackage p, boolean referencesOnly) {
+    return keyCache.computeIfAbsent(
+        p.id() + "/" + referencesOnly,
+        k -> {
+          var keys = new HashSet<String>();
+          for (var s : stereotypes.values())
+            if (visibleFrom(p, s.id().namespace()))
+              for (var d : s.properties()) collectKeys(d, referencesOnly, keys);
+          return keys;
+        });
+  }
+
+  private static void collectKeys(PropertyDescriptor d, boolean referencesOnly, Set<String> keys) {
+    if (!referencesOnly || d.type() instanceof ValueType.Reference) keys.add(d.key());
+    if (d.type() instanceof ValueType.Structure s)
+      for (var f : s.fields()) collectKeys(f, referencesOnly, keys);
+  }
+
+  // ---------------------------------------------------------------- capabilities
+
+  private void checkCapabilities(ProfilePackage p) {
+    var caps = p.manifest().capabilities();
+    for (int i = 0; i < caps.size(); i++) {
+      var c = caps.get(i);
+      var where = p.key() + "/" + ProfileManifest.FILE + "#/capabilities/" + i;
+      if (!capabilities.knows(c.id()))
+        error("UNSUPPORTED_CAPABILITY", where, c.id() + " is not installed in this Architect");
+      else if (!capabilities.supports(c))
+        error(
+            "CAPABILITY_VERSION",
+            where,
+            c.id()
+                + " is installed in versions "
+                + capabilities.installed().get(c.id())
+                + ", not "
+                + c.version());
+    }
+  }
+
+  private void declaredCapability(ProfilePackage p, String id, String where) {
+    if (p.manifest().capabilities().stream().noneMatch(c -> c.id().equals(id)))
+      error(
+          "UNDECLARED_CAPABILITY",
+          where,
+          id + " is not among the capabilities " + p.id() + " declares");
+  }
+
+  private void error(String code, String where, String message) {
+    problems.add(Diagnostic.error(code, where, message));
+  }
+}

@@ -1,0 +1,1186 @@
+package dev.architect.profiles;
+
+import dev.architect.model.Diagnostic;
+import dev.architect.model.Severity;
+import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.JsonValue.*;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+
+/**
+ * Reads one definition file into descriptors, strictly: every object accepts only the keys listed
+ * in {@link #KEYS} (plus {@code $schema}), required keys must be present, and every problem is
+ * reported with the file and the JSON pointer of the offending value, as {@code
+ * <package>/<file>#<pointer>}. Reading never throws; a descriptor with problems is left out and the
+ * problems make compilation fail. Local names are qualified with the package namespace.
+ *
+ * <p>The published JSON Schema ({@code profile-definition-1.schema.json}) describes the same
+ * shapes; {@code CompilerTest} keeps the two in step.
+ */
+final class DefinitionReader {
+  /** The keys each kind of definition object accepts. */
+  static final Map<String, Set<String>> KEYS =
+      Map.ofEntries(
+          Map.entry(
+              "manifest",
+              Set.of(
+                  "id",
+                  "label",
+                  "packageVersion",
+                  "schemaVersion",
+                  "baseline",
+                  "license",
+                  "description",
+                  "dependencies",
+                  "rootStereotype",
+                  "capabilities",
+                  "entryPoints",
+                  "files")),
+          Map.entry("dependency", Set.of("id", "version")),
+          Map.entry("capability", Set.of("id", "version")),
+          Map.entry("entryPoints", Set.of("diagrams")),
+          Map.entry(
+              "files",
+              Set.of("stereotypes", "diagrams", "rules", "notation", "assets", "examples")),
+          Map.entry(
+              "stereotype",
+              Set.of(
+                  "id",
+                  "label",
+                  "abstract",
+                  "specializes",
+                  "properties",
+                  "contains",
+                  "orderScope",
+                  "roles")),
+          Map.entry(
+              "property",
+              Set.of(
+                  "key", "label", "type", "multiplicity", "ordered", "default", "derived", "hint")),
+          Map.entry("enumType", Set.of("enum")),
+          Map.entry("referenceType", Set.of("reference", "onDelete")),
+          Map.entry("structureType", Set.of("structure", "identified", "fields")),
+          Map.entry("containment", Set.of("role", "targets")),
+          Map.entry("orderScope", Set.of("reference")),
+          Map.entry(
+              "role", Set.of("id", "owner", "property", "ends", "endpoint", "ownerFirst", "min")),
+          Map.entry(
+              "diagram",
+              Set.of(
+                  "id",
+                  "label",
+                  "owners",
+                  "presentations",
+                  "palette",
+                  "recipes",
+                  "nesting",
+                  "layout")),
+          Map.entry("paletteGroup", Set.of("label", "tools")),
+          Map.entry("tool", Set.of("id", "label", "recipe")),
+          Map.entry("recipe", Set.of("id", "label", "inputs", "steps")),
+          Map.entry("input", Set.of("id", "label", "targets")),
+          Map.entry("createStep", Set.of("create", "as", "owner", "ownerRole", "set")),
+          Map.entry("placeStep", Set.of("place", "presentation")),
+          Map.entry("nesting", Set.of("parent", "child", "ownsChild")),
+          Map.entry(
+              "nodeNotation",
+              Set.of(
+                  "id",
+                  "for",
+                  "kind",
+                  "shape",
+                  "symbol",
+                  "size",
+                  "minimumSize",
+                  "style",
+                  "text",
+                  "compartments",
+                  "accessibility")),
+          Map.entry(
+              "edgeNotation",
+              Set.of(
+                  "id",
+                  "for",
+                  "kind",
+                  "source",
+                  "target",
+                  "line",
+                  "sourceEnd",
+                  "targetEnd",
+                  "hub",
+                  "label",
+                  "stroke",
+                  "accessibility")),
+          Map.entry("size", Set.of("width", "height")),
+          Map.entry("style", Set.of("fill", "stroke", "border")),
+          Map.entry("text", Set.of("template", "style")),
+          Map.entry("compartment", Set.of("id", "label", "property", "template")),
+          Map.entry(
+              "constraint",
+              Set.of(
+                  "code",
+                  "category",
+                  "severity",
+                  "targets",
+                  "rule",
+                  "capability",
+                  "message",
+                  "fields")));
+
+  /** Operators of the rule language and the keys each accepts besides the operator. */
+  static final Map<String, Set<String>> OPERATORS =
+      Map.ofEntries(
+          Map.entry("var", Set.of()),
+          Map.entry("prop", Set.of("of")),
+          Map.entry("follow", Set.of("of")),
+          Map.entry("referrers", Set.of("of")),
+          Map.entry("owner", Set.of()),
+          Map.entry("ancestors", Set.of()),
+          Map.entry("children", Set.of()),
+          Map.entry("items", Set.of()),
+          Map.entry("isA", Set.of("of")),
+          Map.entry("count", Set.of()),
+          Map.entry("length", Set.of()),
+          Map.entry("unique", Set.of()),
+          Map.entry("present", Set.of()),
+          Map.entry("contains", Set.of()),
+          Map.entry("eq", Set.of()),
+          Map.entry("ne", Set.of()),
+          Map.entry("lt", Set.of()),
+          Map.entry("le", Set.of()),
+          Map.entry("gt", Set.of()),
+          Map.entry("ge", Set.of()),
+          Map.entry("and", Set.of()),
+          Map.entry("or", Set.of()),
+          Map.entry("not", Set.of()),
+          Map.entry("implies", Set.of()),
+          Map.entry("select", Set.of("as", "where")),
+          Map.entry("all", Set.of("as", "satisfies")),
+          Map.entry("any", Set.of("as", "satisfies")),
+          Map.entry("closure", Set.of("as", "step")));
+
+  /** Rules larger than this many expression nodes are rejected (RULE_TOO_COMPLEX). */
+  static final int MAX_RULE_NODES = 512;
+
+  private static final Pattern MULTIPLICITY =
+      Pattern.compile("(\\d{1,6})(?:\\.\\.(\\d{1,6}|\\*))?");
+  private static final Pattern COLOUR = Pattern.compile("#[0-9a-f]{6}");
+  private static final Set<String> HINTS = Set.of("multiline");
+  private static final Expr SELF = new Expr.Var("self");
+
+  private final String namespace;
+  private final String file;
+  private final List<Diagnostic> problems;
+  private int ruleNodes;
+
+  /**
+   * @param namespace the package namespace local names are qualified with
+   * @param file the reported location of the file, {@code <package>/<path>}
+   */
+  DefinitionReader(String namespace, String file, List<Diagnostic> problems) {
+    this.namespace = namespace;
+    this.file = file;
+    this.problems = problems;
+  }
+
+  // ---------------------------------------------------------------- manifest
+
+  /** Reads a manifest; its namespace is its own {@code id}, so the reader's namespace is unused. */
+  static ProfileManifest manifest(JsonValue json, String file, List<Diagnostic> problems) {
+    var before = errorCount(problems);
+    var probe = new DefinitionReader("invalid.invalid", file, problems);
+    if (!(json instanceof JsonObject raw)) {
+      probe.error("INVALID_DEFINITION", "", "expected an object");
+      return null;
+    }
+    if (!(raw.members().get("id") instanceof JsonString idJson)) {
+      probe.error("MISSING_KEY", "/id", "id is required and is a string");
+      return null;
+    }
+    var id = idJson.value();
+    if (!Ids.NAMESPACE.matcher(id).matches()) {
+      probe.error("INVALID_ID", "/id", "a profile ID is a lowercase reverse-DNS name: " + id);
+      return null;
+    }
+    var r = new DefinitionReader(id, file, problems);
+    var o = r.object(json, "", "manifest");
+    var label = o.string("label", true);
+    var version = r.version(o.get("packageVersion"), "/packageVersion");
+    var schema = o.integer("schemaVersion", true);
+    var license = o.string("license", true);
+    var dependencies = new ArrayList<ProfileManifest.Dependency>();
+    for (var d : o.list("dependencies")) {
+      var dep = r.object(d.json(), d.pointer(), "dependency");
+      if (dep == null) continue;
+      var depId = dep.string("id", true);
+      var depVersion = r.version(dep.get("version"), d.pointer() + "/version");
+      if (depId != null && !Ids.NAMESPACE.matcher(depId).matches())
+        r.error("INVALID_ID", d.pointer() + "/id", "not a profile ID: " + depId);
+      else if (depId != null && depVersion != null)
+        dependencies.add(new ProfileManifest.Dependency(new ProfileId(depId), depVersion));
+    }
+    var capabilities = new ArrayList<ProfileManifest.CapabilityRef>();
+    for (var c : o.list("capabilities")) {
+      var cap = r.object(c.json(), c.pointer(), "capability");
+      if (cap == null) continue;
+      var capId = cap.string("id", true);
+      var capVersion = cap.integer("version", true);
+      if (capId != null && capVersion != null)
+        capabilities.add(new ProfileManifest.CapabilityRef(capId, capVersion));
+    }
+    var entryDiagrams = new ArrayList<DiagramTypeId>();
+    var entry = o.get("entryPoints");
+    if (entry != null) {
+      var e = r.object(entry, "/entryPoints", "entryPoints");
+      if (e != null)
+        for (var d : e.list("diagrams")) {
+          var name = r.text(d);
+          if (name != null)
+            r.qualified(name, d.pointer(), Ids.NAME, "diagram type")
+                .ifPresent(q -> entryDiagrams.add(DiagramTypeId.parse(q)));
+        }
+    }
+    var root = o.string("rootStereotype", true);
+    StereotypeId rootId = root == null ? null : r.stereotypeId(root, "/rootStereotype");
+    var files = r.files(o.get("files"));
+    if (errorCount(problems) > before
+        || label == null
+        || version == null
+        || schema == null
+        || license == null
+        || rootId == null
+        || files == null) return null;
+    return new ProfileManifest(
+        new ProfileId(id),
+        label,
+        version,
+        schema,
+        o.string("baseline", false),
+        license,
+        o.string("description", false),
+        dependencies,
+        rootId,
+        capabilities,
+        entryDiagrams,
+        files);
+  }
+
+  private ProfileManifest.Files files(JsonValue json) {
+    if (json == null) {
+      error("MISSING_KEY", "/files", "files is required");
+      return null;
+    }
+    var o = object(json, "/files", "files");
+    if (o == null) return null;
+    Function<String, List<String>> paths =
+        key -> {
+          var list = new ArrayList<String>();
+          for (var p : o.list(key)) {
+            var path = text(p);
+            if (path != null) list.add(path);
+          }
+          return list;
+        };
+    return new ProfileManifest.Files(
+        paths.apply("stereotypes"),
+        paths.apply("diagrams"),
+        paths.apply("rules"),
+        paths.apply("notation"),
+        paths.apply("assets"),
+        paths.apply("examples"));
+  }
+
+  private Version version(JsonValue json, String pointer) {
+    if (json == null) {
+      error(
+          "MISSING_KEY", pointer, pointer.substring(pointer.lastIndexOf('/') + 1) + " is required");
+      return null;
+    }
+    var text = text(new At(json, pointer));
+    if (text == null) return null;
+    try {
+      return Version.parse(text);
+    } catch (IllegalArgumentException e) {
+      error("INVALID_VERSION", pointer, e.getMessage());
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------- stereotypes
+
+  Stereotype stereotype(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "stereotype");
+    if (o == null) return null;
+    var idText = o.string("id", true);
+    var label = o.string("label", true);
+    var id = idText == null ? null : stereotypeId(idText, "/id");
+    var specializes = new ArrayList<StereotypeId>();
+    for (var s : o.list("specializes")) {
+      var name = text(s);
+      var parent = name == null ? null : stereotypeId(name, s.pointer());
+      if (parent != null) specializes.add(parent);
+    }
+    var properties = new ArrayList<PropertyDescriptor>();
+    for (var p : o.list("properties")) {
+      var property = property(p.json(), p.pointer());
+      if (property != null) properties.add(property);
+    }
+    var contains = new ArrayList<Containment>();
+    for (var c : o.list("contains")) {
+      var co = object(c.json(), c.pointer(), "containment");
+      if (co == null) continue;
+      var role = co.string("role", true);
+      if (role != null && !Ids.KEY.matcher(role).matches())
+        error("INVALID_ID", c.pointer() + "/role", "not a role key: " + role);
+      var targets = stereotypes(co, "targets", true);
+      if (role != null) contains.add(new Containment(role, targets));
+    }
+    OrderScope scope = null;
+    var scopeJson = o.get("orderScope");
+    if (scopeJson instanceof JsonString s)
+      switch (s.value()) {
+        case "owner" -> scope = new OrderScope.ByOwner();
+        case "ownerRole" -> scope = new OrderScope.ByOwnerRole();
+        default ->
+            error("INVALID_DEFINITION", "/orderScope", "expected owner, ownerRole or {reference}");
+      }
+    else if (scopeJson != null) {
+      var so = object(scopeJson, "/orderScope", "orderScope");
+      if (so != null) {
+        var key = so.string("reference", true);
+        if (key != null) scope = new OrderScope.ByReference(key);
+      }
+    }
+    var roles = new ArrayList<Role>();
+    for (var r : o.list("roles")) {
+      var role = role(r.json(), r.pointer());
+      if (role != null) roles.add(role);
+    }
+    if (errorCount(problems) > before || id == null || label == null) return null;
+    return new Stereotype(
+        id, label, o.bool("abstract"), specializes, properties, contains, scope, roles, file);
+  }
+
+  private PropertyDescriptor property(JsonValue json, String pointer) {
+    var before = errorCount(problems);
+    var o = object(json, pointer, "property");
+    if (o == null) return null;
+    var key = o.string("key", true);
+    if (key != null && !Ids.KEY.matcher(key).matches())
+      error(
+          "INVALID_ID", pointer + "/key", "a property key starts with a lowercase letter: " + key);
+    var label = o.string("label", true);
+    var typeJson = o.get("type");
+    ValueType type = null;
+    if (typeJson == null) error("MISSING_KEY", pointer + "/type", "type is required");
+    else type = type(typeJson, pointer + "/type");
+    int lower = 0, upper = 1;
+    var multiplicity = o.string("multiplicity", false);
+    if (multiplicity != null) {
+      var m = MULTIPLICITY.matcher(multiplicity);
+      if (!m.matches()) {
+        error("INVALID_MULTIPLICITY", pointer + "/multiplicity", "expected n, n..m or n..*");
+      } else {
+        lower = Integer.parseInt(m.group(1));
+        upper =
+            m.group(2) == null ? lower : m.group(2).equals("*") ? -1 : Integer.parseInt(m.group(2));
+        if (upper != -1 && upper < Math.max(lower, 1)) {
+          error("INVALID_MULTIPLICITY", pointer + "/multiplicity", multiplicity + " is empty");
+          lower = 0;
+          upper = 1;
+        }
+      }
+    }
+    var hint = o.string("hint", false);
+    if (hint != null && !HINTS.contains(hint))
+      warning("UNKNOWN_EDITOR_HINT", pointer + "/hint", "ignored editor hint " + hint);
+    var derived = o.bool("derived");
+    var ordered = o.get("ordered") == null ? upper != 1 : o.bool("ordered");
+    if (ordered && upper == 1)
+      error("INVALID_DEFINITION", pointer + "/ordered", "a single-valued property is not ordered");
+    if (errorCount(problems) > before || key == null || label == null || type == null) return null;
+    Value defaultValue = null;
+    var def = o.get("default");
+    if (def != null) {
+      if (derived) error("INVALID_DEFAULT", pointer + "/default", "a derived property has none");
+      else if (containsReference(type))
+        error("INVALID_DEFAULT", pointer + "/default", "references have no default");
+      else
+        try {
+          var probe =
+              new PropertyDescriptor(key, label, type, lower, upper, ordered, null, false, null);
+          defaultValue = ValueCodec.decode(probe, def, key);
+          checkDefault(probe, defaultValue, key);
+        } catch (ValueFormatException e) {
+          error("INVALID_DEFAULT", pointer + "/default", e.getMessage());
+        }
+    }
+    return new PropertyDescriptor(
+        key,
+        label,
+        type,
+        lower,
+        upper,
+        ordered,
+        defaultValue,
+        derived,
+        hint != null && HINTS.contains(hint) ? hint : null);
+  }
+
+  /**
+   * Checks a decoded default as it will be instantiated: field defaults and generated IDs apply.
+   */
+  private static void checkDefault(PropertyDescriptor p, Value value, String path) {
+    if (value == null) {
+      if (p.lower() > 0 && !p.derived())
+        throw new ValueFormatException(path, "required field has no value or default");
+      return;
+    }
+    if (p.derived()) throw new ValueFormatException(path, "a derived field cannot be stored");
+    if (p.many()) {
+      var members = ((Value.Many) value).values();
+      if (members.size() < p.lower() || (p.upper() != -1 && members.size() > p.upper()))
+        throw new ValueFormatException(
+            path, members.size() + " values outside " + p.multiplicity());
+      for (int i = 0; i < members.size(); i++)
+        checkDefaultMember(p.type(), members.get(i), path + "[" + i + "]");
+    } else checkDefaultMember(p.type(), value, path);
+  }
+
+  private static void checkDefaultMember(ValueType type, Value value, String path) {
+    if (!(type instanceof ValueType.Structure s)) return;
+    var struct = (Value.Struct) value;
+    if (!s.identified() && struct.memberId() != null)
+      throw new ValueFormatException(path, "an unidentified structure cannot have a member ID");
+    for (var f : s.fields())
+      checkDefault(
+          f, struct.fields().getOrDefault(f.key(), f.defaultValue()), path + "." + f.key());
+  }
+
+  private static boolean containsReference(ValueType type) {
+    return switch (type) {
+      case ValueType.Reference r -> true;
+      case ValueType.Structure s -> s.fields().stream().anyMatch(f -> containsReference(f.type()));
+      default -> false;
+    };
+  }
+
+  private ValueType type(JsonValue json, String pointer) {
+    if (json instanceof JsonString s)
+      return switch (s.value()) {
+        case "text" -> ValueType.Primitive.TEXT;
+        case "boolean" -> ValueType.Primitive.BOOLEAN;
+        case "integer" -> ValueType.Primitive.INTEGER;
+        case "decimal" -> ValueType.Primitive.DECIMAL;
+        default -> {
+          error("UNKNOWN_TYPE", pointer, "unknown type " + s.value());
+          yield null;
+        }
+      };
+    if (!(json instanceof JsonObject raw)) {
+      error("INVALID_DEFINITION", pointer, "expected a type name or object");
+      return null;
+    }
+    if (raw.members().containsKey("enum")) {
+      var o = object(json, pointer, "enumType");
+      var literals = new ArrayList<String>();
+      for (var l : o.list("enum")) {
+        var name = text(l);
+        if (name != null) literals.add(name);
+      }
+      return new ValueType.Enumeration(literals);
+    }
+    if (raw.members().containsKey("reference")) {
+      var o = object(json, pointer, "referenceType");
+      var targets = stereotypes(o, "reference", false);
+      var policyName = o.string("onDelete", false);
+      var policy = ValueType.ReferencePolicy.CLEAR;
+      if (policyName != null)
+        switch (policyName) {
+          case "restrict" -> policy = ValueType.ReferencePolicy.RESTRICT;
+          case "cascade" -> policy = ValueType.ReferencePolicy.CASCADE;
+          case "clear" -> policy = ValueType.ReferencePolicy.CLEAR;
+          default ->
+              error(
+                  "INVALID_DEFINITION",
+                  pointer + "/onDelete",
+                  "expected restrict, cascade or clear");
+        }
+      return new ValueType.Reference(targets, policy);
+    }
+    if (raw.members().containsKey("structure")) {
+      var o = object(json, pointer, "structureType");
+      var name = o.string("structure", true);
+      var fields = new ArrayList<PropertyDescriptor>();
+      var keys = new HashSet<String>();
+      for (var f : o.list("fields")) {
+        var field = property(f.json(), f.pointer());
+        if (field == null) continue;
+        if (!keys.add(field.key()))
+          error(
+              "DUPLICATE_PROPERTY",
+              f.pointer() + "/key",
+              "field " + field.key() + " declared twice");
+        fields.add(field);
+      }
+      if (fields.isEmpty())
+        error("INVALID_DEFINITION", pointer + "/fields", "a structure has fields");
+      return name == null ? null : new ValueType.Structure(name, o.bool("identified"), fields);
+    }
+    error("UNKNOWN_TYPE", pointer, "expected enum, reference or structure");
+    return null;
+  }
+
+  private Role role(JsonValue json, String pointer) {
+    var o = object(json, pointer, "role");
+    if (o == null) return null;
+    var id = o.string("id", true);
+    if (id == null) return null;
+    if (!Ids.KEY.matcher(id).matches()) {
+      error("INVALID_ID", pointer + "/id", "not a role key: " + id);
+      return null;
+    }
+    var bindings = new ArrayList<String>();
+    for (var key : List.of("owner", "property", "ends")) if (o.get(key) != null) bindings.add(key);
+    if (bindings.size() != 1) {
+      error("INVALID_ROLE", pointer, "a role is bound to exactly one of owner, property or ends");
+      return null;
+    }
+    for (var key : List.of("endpoint", "ownerFirst", "min"))
+      if (o.get(key) != null && !bindings.getFirst().equals("ends"))
+        error("INVALID_DEFINITION", pointer + "/" + key, key + " belongs to an ends binding");
+    return switch (bindings.getFirst()) {
+      case "owner" -> new Role.Owner(id, stereotypes(o, "owner", false));
+      case "property" -> {
+        var key = o.string("property", true);
+        yield key == null ? null : new Role.Property(id, key);
+      }
+      default -> {
+        var key = o.string("ends", true);
+        var endpoint = o.string("endpoint", true);
+        var min = o.integer("min", false);
+        if (min != null && min < 1) error("INVALID_ROLE", pointer + "/min", "at least one end");
+        yield key == null || endpoint == null
+            ? null
+            : new Role.Ends(id, key, endpoint, o.bool("ownerFirst"), min == null ? 2 : min);
+      }
+    };
+  }
+
+  // ---------------------------------------------------------------- diagrams and recipes
+
+  DiagramType diagram(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "diagram");
+    if (o == null) return null;
+    var idText = o.string("id", true);
+    var label = o.string("label", true);
+    var id =
+        idText == null
+            ? null
+            : qualified(idText, "/id", Ids.NAME, "diagram type")
+                .map(DiagramTypeId::parse)
+                .orElse(null);
+    var owners = stereotypes(o, "owners", false);
+    var presentations = new ArrayList<String>();
+    for (var p : o.list("presentations")) {
+      var name = text(p);
+      if (name != null)
+        qualified(name, p.pointer(), Ids.LOCAL, "presentation").ifPresent(presentations::add);
+    }
+    var recipes = new ArrayList<Recipe>();
+    for (var r : o.list("recipes")) {
+      var recipe = recipe(r.json(), r.pointer());
+      if (recipe != null) recipes.add(recipe);
+    }
+    var palette = new ArrayList<DiagramType.PaletteGroup>();
+    for (var g : o.list("palette")) {
+      var go = object(g.json(), g.pointer(), "paletteGroup");
+      if (go == null) continue;
+      var tools = new ArrayList<DiagramType.Tool>();
+      for (var t : go.list("tools")) {
+        var to = object(t.json(), t.pointer(), "tool");
+        if (to == null) continue;
+        var toolId = to.string("id", true);
+        var toolLabel = to.string("label", true);
+        var recipe = to.string("recipe", true);
+        if (toolId != null && toolLabel != null && recipe != null)
+          tools.add(new DiagramType.Tool(toolId, toolLabel, recipe));
+      }
+      var groupLabel = go.string("label", true);
+      if (groupLabel != null) palette.add(new DiagramType.PaletteGroup(groupLabel, tools));
+    }
+    var nesting = new ArrayList<DiagramType.Nesting>();
+    for (var n : o.list("nesting")) {
+      var no = object(n.json(), n.pointer(), "nesting");
+      if (no == null) continue;
+      var parent = no.string("parent", true);
+      var child = no.string("child", true);
+      var p = parent == null ? null : stereotypeId(parent, n.pointer() + "/parent");
+      var c = child == null ? null : stereotypeId(child, n.pointer() + "/child");
+      if (p != null && c != null) nesting.add(new DiagramType.Nesting(p, c, no.bool("ownsChild")));
+    }
+    var layout = o.string("layout", false);
+    if (errorCount(problems) > before || id == null || label == null) return null;
+    return new DiagramType(
+        id,
+        label,
+        owners,
+        presentations,
+        palette,
+        recipes,
+        nesting,
+        layout == null ? DiagramType.FREE_LAYOUT : layout,
+        file);
+  }
+
+  private Recipe recipe(JsonValue json, String pointer) {
+    var o = object(json, pointer, "recipe");
+    if (o == null) return null;
+    var id = o.string("id", true);
+    var label = o.string("label", true);
+    var inputs = new ArrayList<Recipe.Input>();
+    for (var i : o.list("inputs")) {
+      var io = object(i.json(), i.pointer(), "input");
+      if (io == null) continue;
+      var inputId = io.string("id", true);
+      var inputLabel = io.string("label", true);
+      if (inputId != null && !Ids.KEY.matcher(inputId).matches())
+        error("INVALID_ID", i.pointer() + "/id", "not an input key: " + inputId);
+      var targets = stereotypes(io, "targets", false);
+      if (inputId != null && inputLabel != null)
+        inputs.add(new Recipe.Input(inputId, inputLabel, targets));
+    }
+    var steps = new ArrayList<Recipe.Step>();
+    for (var s : o.list("steps")) {
+      var step = step(s.json(), s.pointer());
+      if (step != null) steps.add(step);
+    }
+    if (steps.isEmpty()) error("INVALID_RECIPE", pointer + "/steps", "a recipe has steps");
+    return id == null || label == null ? null : new Recipe(id, label, inputs, steps);
+  }
+
+  private Recipe.Step step(JsonValue json, String pointer) {
+    if (json instanceof JsonObject raw && raw.members().containsKey("place")) {
+      var o = object(json, pointer, "placeStep");
+      var item = o.string("place", true);
+      var presentation = o.string("presentation", true);
+      if (item == null || presentation == null) return null;
+      return qualified(presentation, pointer + "/presentation", Ids.LOCAL, "presentation")
+          .map(p -> (Recipe.Step) new Recipe.Step.Place(item, p))
+          .orElse(null);
+    }
+    var o = object(json, pointer, "createStep");
+    if (o == null) return null;
+    var name = o.string("create", true);
+    var as = o.string("as", true);
+    if (as != null && !Ids.KEY.matcher(as).matches())
+      error("INVALID_ID", pointer + "/as", "not a step key: " + as);
+    var stereotype = name == null ? null : stereotypeId(name, pointer + "/create");
+    var ownerJson = o.get("owner");
+    Recipe.Placeholder owner = null;
+    if (ownerJson != null) {
+      owner = Recipe.Placeholder.of(ownerJson).orElse(null);
+      if (owner == null)
+        error(
+            "INVALID_RECIPE", pointer + "/owner", "the owner is {\"$input\": …} or {\"$step\": …}");
+    }
+    var set = new TreeMap<String, JsonValue>();
+    var setJson = o.get("set");
+    if (setJson instanceof JsonObject so) set.putAll(so.members());
+    else if (setJson != null) error("INVALID_DEFINITION", pointer + "/set", "expected an object");
+    if (stereotype == null || as == null) return null;
+    return new Recipe.Step.Create(as, stereotype, owner, o.string("ownerRole", false), set);
+  }
+
+  // ---------------------------------------------------------------- notation
+
+  Notation notation(JsonValue json) {
+    var before = errorCount(problems);
+    if (!(json instanceof JsonObject raw)) {
+      error("INVALID_DEFINITION", "", "expected an object");
+      return null;
+    }
+    var kind = raw.members().get("kind") instanceof JsonString k ? k.value() : null;
+    if (!"node".equals(kind) && !"edge".equals(kind)) {
+      error("INVALID_DEFINITION", "/kind", "kind is node or edge");
+      return null;
+    }
+    var o = object(json, "", kind + "Notation");
+    var idText = o.string("id", true);
+    var id =
+        idText == null ? null : qualified(idText, "/id", Ids.LOCAL, "presentation").orElse(null);
+    var forText = o.string("for", true);
+    var stereotype = forText == null ? null : stereotypeId(forText, "/for");
+    var accessibility = o.string("accessibility", false);
+    if (kind.equals("node")) {
+      var shape =
+          o.get("shape") == null
+              ? Notation.Shape.RECTANGLE
+              : enumValue(o, "shape", Notation.Shape.values(), Notation.Shape::jsonName);
+      var symbol = o.string("symbol", false);
+      var size = size(o.get("size"), "/size");
+      var minimum = size(o.get("minimumSize"), "/minimumSize");
+      Notation.Style style = null;
+      if (o.get("style") != null) {
+        var so = object(o.get("style"), "/style", "style");
+        if (so != null) {
+          var border =
+              so.get("border") == null
+                  ? null
+                  : enumValue(
+                      so, "border", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+          style = new Notation.Style(colour(so, "fill"), colour(so, "stroke"), border);
+        }
+      }
+      var text = new ArrayList<Notation.Text>();
+      for (var t : o.list("text")) {
+        var to = object(t.json(), t.pointer(), "text");
+        if (to == null) continue;
+        var template = to.string("template", true);
+        var textStyle =
+            to.get("style") == null
+                ? Notation.TextStyle.NORMAL
+                : enumValue(to, "style", Notation.TextStyle.values(), Notation.TextStyle::jsonName);
+        if (template != null) text.add(new Notation.Text(template, textStyle));
+      }
+      var compartments = new ArrayList<Notation.Compartment>();
+      for (var c : o.list("compartments")) {
+        var co = object(c.json(), c.pointer(), "compartment");
+        if (co == null) continue;
+        var cid = co.string("id", true);
+        var clabel = co.string("label", false);
+        var property = co.string("property", true);
+        var template = co.string("template", true);
+        if (cid != null && property != null && template != null)
+          compartments.add(new Notation.Compartment(cid, clabel, property, template));
+      }
+      if (size != null
+          && minimum != null
+          && (size.width().compareTo(minimum.width()) < 0
+              || size.height().compareTo(minimum.height()) < 0))
+        error("INVALID_NOTATION", "/size", "the default size is below the minimum size");
+      if (errorCount(problems) > before || id == null || stereotype == null) return null;
+      return new Notation.Node(
+          id,
+          stereotype,
+          shape,
+          symbol,
+          size == null ? new Notation.Size(new BigDecimal("120"), new BigDecimal("60")) : size,
+          minimum == null ? new Notation.Size(new BigDecimal("40"), new BigDecimal("24")) : minimum,
+          style,
+          text,
+          compartments,
+          accessibility,
+          file);
+    }
+    var line =
+        o.get("line") == null
+            ? Notation.LineStyle.SOLID
+            : enumValue(o, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+    var sourceEnd =
+        o.get("sourceEnd") == null
+            ? Notation.Decoration.NONE
+            : enumValue(
+                o, "sourceEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+    var targetEnd =
+        o.get("targetEnd") == null
+            ? Notation.Decoration.NONE
+            : enumValue(
+                o, "targetEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+    var hub =
+        o.get("hub") == null
+            ? Notation.Shape.DIAMOND
+            : enumValue(o, "hub", Notation.Shape.values(), Notation.Shape::jsonName);
+    var stroke = colour(o, "stroke");
+    if (errorCount(problems) > before || id == null || stereotype == null) return null;
+    return new Notation.Edge(
+        id,
+        stereotype,
+        o.string("source", false),
+        o.string("target", false),
+        line,
+        sourceEnd,
+        targetEnd,
+        hub,
+        o.string("label", false),
+        stroke,
+        accessibility,
+        file);
+  }
+
+  private Notation.Size size(JsonValue json, String pointer) {
+    if (json == null) return null;
+    var o = object(json, pointer, "size");
+    if (o == null) return null;
+    var w = o.decimal("width");
+    var h = o.decimal("height");
+    if (w == null || h == null) return null;
+    if (w.signum() <= 0 || h.signum() <= 0 || w.scale() > 2 || h.scale() > 2) {
+      error("INVALID_NOTATION", pointer, "sizes are positive with at most two decimals");
+      return null;
+    }
+    return new Notation.Size(w, h);
+  }
+
+  private String colour(Obj o, String key) {
+    var value = o.string(key, false);
+    if (value != null && !COLOUR.matcher(value).matches()) {
+      error("INVALID_NOTATION", o.pointer() + "/" + key, "a colour is #rrggbb in lowercase");
+      return null;
+    }
+    return value;
+  }
+
+  private <E extends Enum<E>> E enumValue(Obj o, String key, E[] values, Function<E, String> name) {
+    var text = o.string(key, true);
+    if (text == null) return null;
+    for (var v : values) if (name.apply(v).equals(text)) return v;
+    error(
+        "INVALID_DEFINITION",
+        o.pointer() + "/" + key,
+        "expected one of " + Arrays.stream(values).map(name).toList());
+    return null;
+  }
+
+  // ---------------------------------------------------------------- constraints and rules
+
+  Constraint constraint(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "constraint");
+    if (o == null) return null;
+    var code = o.string("code", true);
+    if (code != null && !Ids.CODE.matcher(code).matches())
+      error("INVALID_ID", "/code", "a code is UPPER_SNAKE_CASE: " + code);
+    Category category = null;
+    var categoryName = o.string("category", true);
+    if (categoryName != null)
+      switch (categoryName) {
+        case "structural" -> category = Category.STRUCTURAL;
+        case "semantic" -> category = Category.SEMANTIC;
+        default -> error("INVALID_DEFINITION", "/category", "expected structural or semantic");
+      }
+    Severity severity = null;
+    var severityName = o.string("severity", true);
+    if (severityName != null)
+      switch (severityName) {
+        case "error" -> severity = Severity.ERROR;
+        case "warning" -> severity = Severity.WARNING;
+        default -> error("INVALID_DEFINITION", "/severity", "expected error or warning");
+      }
+    var targets = stereotypes(o, "targets", true);
+    var message = o.string("message", true);
+    var fields = new ArrayList<String>();
+    for (var f : o.list("fields")) {
+      var path = text(f);
+      if (path != null) fields.add(path);
+    }
+    Expr rule = null;
+    String capability = null;
+    if ((o.get("rule") == null) == (o.get("capability") == null))
+      error("INVALID_DEFINITION", "", "a constraint has exactly one of rule and capability");
+    else if (o.get("rule") != null) {
+      ruleNodes = 0;
+      rule = expr(o.get("rule"), "/rule");
+      if (ruleNodes > MAX_RULE_NODES)
+        error(
+            "RULE_TOO_COMPLEX",
+            "/rule",
+            ruleNodes + " expression nodes, at most " + MAX_RULE_NODES);
+    } else capability = o.string("capability", true);
+    if (targets.isEmpty() && o.get("targets") != null)
+      error("INVALID_DEFINITION", "/targets", "a constraint targets at least one stereotype");
+    if (errorCount(problems) > before || code == null || message == null) return null;
+    return new Constraint(
+        code, category, severity, targets, rule, capability, message, fields, file);
+  }
+
+  private Expr expr(JsonValue json, String pointer) {
+    ruleNodes++;
+    switch (json) {
+      case JsonString s -> {
+        return new Expr.Const(new Value.Text(s.value()));
+      }
+      case JsonBoolean b -> {
+        return new Expr.Const(new Value.Bool(b.value()));
+      }
+      case JsonNumber n -> {
+        if (n.lexeme().matches("-?(0|[1-9][0-9]*)"))
+          return new Expr.Const(new Value.Int(new java.math.BigInteger(n.lexeme())));
+        if (n.lexeme().matches("-?(0|[1-9][0-9]*)\\.[0-9]+"))
+          return new Expr.Const(new Value.Decimal(new BigDecimal(n.lexeme())));
+        error("INVALID_RULE", pointer, "numbers in rules have no exponent");
+        return null;
+      }
+      case JsonObject o -> {
+        var operators = o.members().keySet().stream().filter(OPERATORS::containsKey).toList();
+        if (operators.size() != 1) {
+          error(
+              "INVALID_RULE",
+              pointer,
+              "an expression object has exactly one operator: " + o.members().keySet());
+          return null;
+        }
+        var op = operators.getFirst();
+        for (var key : o.members().keySet())
+          if (!key.equals(op) && !OPERATORS.get(op).contains(key))
+            error("UNKNOWN_KEY", pointer + "/" + escape(key), key + " is not allowed with " + op);
+        return operator(op, o, pointer);
+      }
+      default -> {
+        error("INVALID_RULE", pointer, "expected an expression");
+        return null;
+      }
+    }
+  }
+
+  private Expr operator(String op, JsonObject o, String pointer) {
+    var value = o.members().get(op);
+    var at = pointer + "/" + op;
+    Function<String, Expr> of =
+        key ->
+            o.members().containsKey(key) ? expr(o.members().get(key), pointer + "/" + key) : SELF;
+    return switch (op) {
+      case "var" -> {
+        var name = text(new At(value, at));
+        yield name == null ? null : new Expr.Var(name);
+      }
+      case "prop", "follow", "referrers" -> {
+        var key = text(new At(value, at));
+        var target = of.apply("of");
+        if (key == null || target == null) yield null;
+        yield switch (op) {
+          case "prop" -> new Expr.Prop(key, target);
+          case "follow" -> new Expr.Follow(key, target);
+          default -> new Expr.Referrers(key, target);
+        };
+      }
+      case "isA" -> {
+        var name = text(new At(value, at));
+        var stereotype = name == null ? null : stereotypeId(name, at);
+        var target = of.apply("of");
+        yield stereotype == null || target == null ? null : new Expr.IsA(stereotype, target);
+      }
+      case "items" -> {
+        var name = text(new At(value, at));
+        var stereotype = name == null ? null : stereotypeId(name, at);
+        yield stereotype == null ? null : new Expr.Items(stereotype);
+      }
+      case "owner", "ancestors", "children", "count", "length", "unique", "present", "not" -> {
+        var operand = expr(value, at);
+        if (operand == null) yield null;
+        yield switch (op) {
+          case "owner" -> new Expr.Owner(operand);
+          case "ancestors" -> new Expr.Ancestors(operand);
+          case "children" -> new Expr.Children(operand);
+          case "count" -> new Expr.Count(operand);
+          case "length" -> new Expr.Length(operand);
+          case "unique" -> new Expr.Unique(operand);
+          case "present" -> new Expr.Present(operand);
+          default -> new Expr.Not(operand);
+        };
+      }
+      case "contains", "eq", "ne", "lt", "le", "gt", "ge", "implies" -> {
+        var operands = operands(value, at, 2, 2);
+        if (operands == null) yield null;
+        var a = operands.get(0);
+        var b = operands.get(1);
+        yield switch (op) {
+          case "contains" -> new Expr.Contains(a, b);
+          case "implies" -> new Expr.Implies(a, b);
+          default -> new Expr.Compare(Expr.Op.valueOf(op.toUpperCase(Locale.ROOT)), a, b);
+        };
+      }
+      case "and", "or" -> {
+        var operands = operands(value, at, 1, Integer.MAX_VALUE);
+        if (operands == null) yield null;
+        yield op.equals("and") ? new Expr.And(operands) : new Expr.Or(operands);
+      }
+      case "select", "all", "any", "closure" -> {
+        var in = expr(value, at);
+        var as =
+            o.members().get("as") == null
+                ? null
+                : text(new At(o.members().get("as"), pointer + "/as"));
+        if (as == null) error("MISSING_KEY", pointer + "/as", op + " binds a variable with as");
+        else if (!Ids.KEY.matcher(as).matches() || as.equals("self"))
+          error("INVALID_RULE", pointer + "/as", "not a variable name: " + as);
+        var testKey =
+            switch (op) {
+              case "select" -> "where";
+              case "closure" -> "step";
+              default -> "satisfies";
+            };
+        if (!o.members().containsKey(testKey)) {
+          error("MISSING_KEY", pointer + "/" + testKey, op + " needs " + testKey);
+          yield null;
+        }
+        var test = expr(o.members().get(testKey), pointer + "/" + testKey);
+        if (in == null || as == null || test == null) yield null;
+        yield switch (op) {
+          case "closure" -> new Expr.Closure(in, as, test);
+          case "select" -> new Expr.Quantified(Expr.Quantifier.SELECT, in, as, test);
+          case "all" -> new Expr.Quantified(Expr.Quantifier.ALL, in, as, test);
+          default -> new Expr.Quantified(Expr.Quantifier.ANY, in, as, test);
+        };
+      }
+      default -> throw new IllegalStateException(op);
+    };
+  }
+
+  private List<Expr> operands(JsonValue json, String pointer, int min, int max) {
+    if (!(json instanceof JsonArray a) || a.elements().size() < min || a.elements().size() > max) {
+      error(
+          "INVALID_RULE",
+          pointer,
+          max == min ? "expected " + min + " operands" : "expected at least " + min + " operand");
+      return null;
+    }
+    var result = new ArrayList<Expr>();
+    for (int i = 0; i < a.elements().size(); i++) {
+      var e = expr(a.elements().get(i), pointer + "/" + i);
+      if (e == null) return null;
+      result.add(e);
+    }
+    return result;
+  }
+
+  // ---------------------------------------------------------------- shared helpers
+
+  record At(JsonValue json, String pointer) {}
+
+  /** A JSON object being read, with its pointer. */
+  final class Obj {
+    private final JsonObject o;
+    private final String pointer;
+
+    Obj(JsonObject o, String pointer) {
+      this.o = o;
+      this.pointer = pointer;
+    }
+
+    String pointer() {
+      return pointer;
+    }
+
+    JsonValue get(String key) {
+      return o.members().get(key);
+    }
+
+    String string(String key, boolean required) {
+      var v = get(key);
+      if (v == null) {
+        if (required) error("MISSING_KEY", pointer + "/" + key, key + " is required");
+        return null;
+      }
+      return text(new At(v, pointer + "/" + key));
+    }
+
+    Integer integer(String key, boolean required) {
+      var v = get(key);
+      if (v == null) {
+        if (required) error("MISSING_KEY", pointer + "/" + key, key + " is required");
+        return null;
+      }
+      if (v instanceof JsonNumber n && n.lexeme().matches("-?\\d{1,9}"))
+        return Integer.parseInt(n.lexeme());
+      error("INVALID_DEFINITION", pointer + "/" + key, "expected an integer");
+      return null;
+    }
+
+    BigDecimal decimal(String key) {
+      var v = get(key);
+      if (v == null) {
+        error("MISSING_KEY", pointer + "/" + key, key + " is required");
+        return null;
+      }
+      if (v instanceof JsonNumber n && n.lexeme().matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?"))
+        return new BigDecimal(n.lexeme());
+      error("INVALID_DEFINITION", pointer + "/" + key, "expected a number");
+      return null;
+    }
+
+    boolean bool(String key) {
+      var v = get(key);
+      if (v == null) return false;
+      if (v instanceof JsonBoolean b) return b.value();
+      error("INVALID_DEFINITION", pointer + "/" + key, "expected true or false");
+      return false;
+    }
+
+    List<At> list(String key) {
+      var v = get(key);
+      if (v == null) return List.of();
+      if (!(v instanceof JsonArray a)) {
+        error("INVALID_DEFINITION", pointer + "/" + key, "expected an array");
+        return List.of();
+      }
+      var result = new ArrayList<At>();
+      for (int i = 0; i < a.elements().size(); i++)
+        result.add(new At(a.elements().get(i), pointer + "/" + key + "/" + i));
+      return result;
+    }
+  }
+
+  /** The object at {@code pointer}, checking its keys; null (reported) if not an object. */
+  Obj object(JsonValue json, String pointer, String kind) {
+    if (!(json instanceof JsonObject o)) {
+      error("INVALID_DEFINITION", pointer, "expected an object");
+      return null;
+    }
+    var allowed = KEYS.get(kind);
+    for (var key : o.members().keySet())
+      if (!allowed.contains(key) && !(pointer.isEmpty() && key.equals("$schema")))
+        error("UNKNOWN_KEY", pointer + "/" + escape(key), "unknown key " + key);
+    return new Obj(o, pointer);
+  }
+
+  private String text(At at) {
+    if (at.json() instanceof JsonString s) return s.value();
+    error("INVALID_DEFINITION", at.pointer(), "expected a string");
+    return null;
+  }
+
+  private Set<StereotypeId> stereotypes(Obj o, String key, boolean required) {
+    var result = new TreeSet<StereotypeId>();
+    if (o.get(key) == null && required)
+      error("MISSING_KEY", o.pointer() + "/" + key, key + " is required");
+    for (var t : o.list(key)) {
+      var name = text(t);
+      var id = name == null ? null : stereotypeId(name, t.pointer());
+      if (id != null && !result.add(id)) error("INVALID_DEFINITION", t.pointer(), "repeated " + id);
+    }
+    return result;
+  }
+
+  private StereotypeId stereotypeId(String name, String pointer) {
+    return qualified(name, pointer, Ids.NAME, "stereotype").map(StereotypeId::parse).orElse(null);
+  }
+
+  private Optional<String> qualified(String name, String pointer, Pattern local, String what) {
+    var q = Ids.qualify(namespace, name);
+    if (Ids.isQualified(q, local)) return Optional.of(q);
+    error("INVALID_ID", pointer, "not a " + what + " ID: " + name);
+    return Optional.empty();
+  }
+
+  private void error(String code, String pointer, String message) {
+    problems.add(Diagnostic.error(code, file + "#" + pointer, message));
+  }
+
+  private void warning(String code, String pointer, String message) {
+    problems.add(Diagnostic.warning(code, file + "#" + pointer, message));
+  }
+
+  private static int errorCount(List<Diagnostic> problems) {
+    return (int) problems.stream().filter(Diagnostic::isError).count();
+  }
+
+  /** JSON Pointer escaping of one reference token (RFC 6901). */
+  static String escape(String token) {
+    return token.replace("~", "~0").replace("/", "~1");
+  }
+}

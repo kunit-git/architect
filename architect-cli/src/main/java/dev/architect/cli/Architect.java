@@ -51,6 +51,15 @@ public final class Architect {
                                          install (or remove) the field-level merge driver for
                                          this repository only (.git/config, .git/info/attributes)
         merge-driver %O %A %B %L %P      Git merge driver entry point (see git-setup)
+        profile validate <dir> [--repository <dir>]...
+                                         check a profile package (files, dependencies, schema,
+                                         stereotypes, diagrams, rules, notation, recipes); the
+                                         repositories are folders of dependency packages, read
+                                         offline; exit 1 on errors
+        profile inspect <dir> [--repository <dir>]... [--json]
+                                         print the compiled profile: stereotypes with inherited
+                                         properties and roles, diagram types and palettes,
+                                         constraints, and the lock with every package digest
         mcp --model <dir> [--mode read-only|read-write]
                                          serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
@@ -78,6 +87,7 @@ public final class Architect {
       return 0;
     }
     if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
+    if (args.length > 0 && args[0].equals("profile")) return profile(args, out, err);
     if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
     if (args.length > 0 && args[0].equals("export-xmi")) return exportXmi(args, out, err);
     if (args.length > 0 && args[0].equals("import-xmi")) return importXmi(args, out, err);
@@ -214,6 +224,46 @@ public final class Architect {
     if (positional.size() != 2) return gitUsage(args[0], err);
     return InterchangeCommands.importXmi(
         Path.of(positional.get(0)), Path.of(positional.get(1)), into, dryRun, json, out, err);
+  }
+
+  /**
+   * {@code profile validate|inspect <dir> [--repository <dir>]... [--json]}, options in any order;
+   * {@code --json} is for {@code inspect} only.
+   */
+  private static int profile(String[] args, PrintStream out, PrintStream err) {
+    if (args.length < 2 || !(args[1].equals("validate") || args[1].equals("inspect")))
+      return profileUsage(err);
+    var positional = new ArrayList<String>();
+    var repositories = new ArrayList<Path>();
+    boolean json = false;
+    for (int i = 2; i < args.length; i++) {
+      switch (args[i]) {
+        case "--repository" -> {
+          if (i + 1 >= args.length) return profileUsage(err);
+          repositories.add(Path.of(args[++i]));
+        }
+        case "--json" -> {
+          if (json || args[1].equals("validate")) return profileUsage(err);
+          json = true;
+        }
+        default -> {
+          if (args[i].startsWith("--")) return profileUsage(err);
+          positional.add(args[i]);
+        }
+      }
+    }
+    if (positional.size() != 1) return profileUsage(err);
+    var dir = Path.of(positional.getFirst());
+    return args[1].equals("validate")
+        ? ProfileCommands.validate(dir, repositories, out)
+        : ProfileCommands.inspect(dir, repositories, json, out, err);
+  }
+
+  private static int profileUsage(PrintStream err) {
+    err.println(
+        "Usage: java -jar architect.jar profile validate|inspect <dir> [--repository <dir>]..."
+            + " [--json]");
+    return USAGE;
   }
 
   /** The review, merge and repository commands; see {@link #HELP} for their syntax. */

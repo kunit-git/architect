@@ -1,0 +1,58 @@
+package dev.architect.profiles;
+
+import java.util.*;
+
+/** The declared type of a property, from a stereotype descriptor. */
+public sealed interface ValueType {
+  enum Primitive implements ValueType {
+    TEXT,
+    BOOLEAN,
+    INTEGER,
+    DECIMAL;
+
+    public String jsonName() {
+      return name().toLowerCase(Locale.ROOT);
+    }
+  }
+
+  record Enumeration(List<String> literals) implements ValueType {
+    public Enumeration {
+      literals = List.copyOf(literals);
+    }
+  }
+
+  /**
+   * A reference to an item whose stereotype is one of {@code targets} or specializes one; no
+   * targets means any item.
+   */
+  record Reference(Set<StereotypeId> targets, ReferencePolicy onTargetDeleted)
+      implements ValueType {
+    public Reference {
+      targets = Collections.unmodifiableSortedSet(new TreeSet<>(targets));
+      Objects.requireNonNull(onTargetDeleted);
+    }
+  }
+
+  /** A structured value with its own fields; {@code identified} values carry a member ID. */
+  record Structure(String name, boolean identified, List<PropertyDescriptor> fields)
+      implements ValueType {
+    public Structure {
+      Objects.requireNonNull(name);
+      fields = List.copyOf(fields);
+    }
+
+    public Optional<PropertyDescriptor> field(String key) {
+      return fields.stream().filter(f -> f.key().equals(key)).findFirst();
+    }
+  }
+
+  /** What happens to a reference when its target is deleted (PLAN_PROFILE.md §7). */
+  enum ReferencePolicy {
+    /** The deletion is refused while the reference exists. */
+    RESTRICT,
+    /** The referring item (or the structured member holding the reference) is deleted too. */
+    CASCADE,
+    /** The reference is removed: an optional value becomes absent, a list member is dropped. */
+    CLEAR
+  }
+}

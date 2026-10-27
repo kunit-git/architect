@@ -1,0 +1,107 @@
+package dev.architect.profiles;
+
+import dev.architect.model.Diagnostic;
+import java.util.*;
+
+/**
+ * Validates items against a compiled environment: {@link Conformance} plus every applicable profile
+ * {@link Constraint}, evaluated in the bounded rule language or by an installed {@link
+ * ConstraintCheck}. A constraint whose capability has no installed implementation, or whose rule
+ * exceeds its budget, is reported, never skipped (PLAN_PROFILE.md §5.4). Findings are sorted
+ * deterministically.
+ */
+public final class Validation {
+  private final ProfileEnvironment env;
+  private final Map<String, ConstraintCheck> checks;
+
+  public Validation(ProfileEnvironment env) {
+    this(env, Map.of());
+  }
+
+  /** {@code checks} are the installed constraint capabilities, by capability ID. */
+  public Validation(ProfileEnvironment env, Map<String, ConstraintCheck> checks) {
+    this.env = env;
+    this.checks = Map.copyOf(checks);
+  }
+
+  /** Every item of the model, and ownership cycles. */
+  public List<Finding> check(ItemLookup model) {
+    var out = new ArrayList<Finding>();
+    for (var item : model.items()) out.addAll(check(model, item));
+    for (var item : model.items()) {
+      var seen = new HashSet<UUID>(List.of(item.id()));
+      var current = item;
+      while (current.ownerId() != null) {
+        if (!seen.add(current.ownerId())) {
+          out.add(
+              new Finding(
+                  Category.STRUCTURAL,
+                  Diagnostic.error("OWNERSHIP_CYCLE", "", "the item owns itself", item.id())));
+          break;
+        }
+        var owner = model.item(current.ownerId());
+        if (owner.isEmpty()) break;
+        current = owner.get();
+      }
+    }
+    out.sort(Finding.ORDER);
+    return out;
+  }
+
+  /** One item: its conformance and the constraints targeting its stereotype. */
+  public List<Finding> check(ItemLookup model, Item item) {
+    var out = new ArrayList<>(new Conformance(env, model).check(item));
+    if (env.stereotype(item.stereotype()).isEmpty()) return out;
+    var evaluator = new Evaluator(env, model);
+    for (var c : env.constraints(item.stereotype())) {
+      var path = c.fields().isEmpty() ? "" : c.fields().getFirst();
+      if (c.capability() != null) {
+        var check = checks.get(c.capability());
+        if (check == null)
+          out.add(
+              new Finding(
+                  c.category(),
+                  Diagnostic.error(
+                      "CAPABILITY_UNAVAILABLE",
+                      path,
+                      c.code()
+                          + " needs capability "
+                          + c.capability()
+                          + ", which has no implementation here",
+                      item.id())));
+        else out.addAll(check.check(env, model, item, c));
+        continue;
+      }
+      try {
+        if (!evaluator.holds(c.rule(), item))
+          out.add(
+              new Finding(
+                  c.category(),
+                  new Diagnostic(
+                      c.severity(),
+                      c.code(),
+                      Labels.message(model, c.message(), item),
+                      path,
+                      List.of(item.id()))));
+      } catch (Evaluator.LimitExceeded e) {
+        out.add(
+            new Finding(
+                c.category(),
+                Diagnostic.error(
+                    "RULE_LIMIT_EXCEEDED", path, c.code() + ": " + e.getMessage(), item.id())));
+      }
+    }
+    out.sort(Finding.ORDER);
+    return out;
+  }
+
+  /**
+   * The blocking findings of {@code after} that {@code before} did not have: the edit introducing
+   * them must be rejected, while pre-existing problems may be repaired step by step.
+   */
+  public static List<Finding> introduced(List<Finding> before, List<Finding> after) {
+    var old = new HashSet<String>();
+    for (var f : before) if (f.blocking()) old.add(f.identity());
+    return after.stream().filter(f -> f.blocking() && !old.contains(f.identity())).toList();
+  }
+}

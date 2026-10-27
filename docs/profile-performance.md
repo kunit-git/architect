@@ -1,0 +1,58 @@
+# Profile performance budgets
+
+Proposed in profile milestone 0 (PLAN_PROFILE.md §13); they become binding when the owner agrees
+them (question Q4 in [profile-milestone-0.md](profile-milestone-0.md)). They extend the
+[performance measurement contract](performance.md), whose method (reference machine, 5 warm-ups
+and at least 30 measured iterations, median/p95/max, GC pauses and EDT stalls recorded, no
+wall-clock assertions in the unit suite) applies unchanged.
+
+## Baseline the budgets are derived from
+
+Current measurements of the UML-only implementation, 10,001 elements unless stated:
+
+| Measurement | Today (median / p95) | Source |
+| --- | --- | --- |
+| Load: discover, parse, canonical check | 270.6 / 471.6 ms | [storage-benchmark.md](storage-benchmark.md) (reference Mac) |
+| Validate loaded snapshot | 7.6 / 13.6 ms | storage benchmark |
+| Save ten renamed classes, journaled | 157.5 / 1838.5 ms | storage benchmark |
+| Open (index + structural validation), in memory | 10.9 / 18.9 ms | [edit-benchmark.md](edit-benchmark.md) (Linux container, JDK 21) |
+| Rename / move / create / delete / duplicate | ≤ 9.5 / ≤ 16.7 ms | edit benchmark |
+| Desktop rename including UI refresh | 32.3 / 48.2 ms | [desktop-benchmark.md](desktop-benchmark.md) |
+| Drag frame, 200-shape diagram | 5.4 / 6.9 ms | [diagram-benchmark.md](diagram-benchmark.md) |
+
+## Proposed budgets
+
+"Regression" budgets compare the generic implementation with the row above on the same machine
+and the same generated UML model; absolute budgets apply to every bundled profile.
+
+| Scenario | Budget | Kind |
+| --- | --- | --- |
+| Compile the bundled UML profile (descriptors, rules, notation) | p95 ≤ 500 ms cold; ≤ 50 ms from the verified compile cache | absolute |
+| Compile the SysML profile including all 10 KerML/SysML standard libraries | p95 ≤ 3 s cold; ≤ 300 ms from cache | absolute |
+| Compile the BPMN profile | p95 ≤ 500 ms cold | absolute |
+| Load 10,000 items with representative diagrams, any bundled profile, environment cached | p95 ≤ 5 s (unchanged target); ≤ 1.5× today's load for UML | absolute and regression |
+| Structural validation of 10,000 items | ≤ 2× today's 13.6 ms p95 | regression |
+| Ordinary edit at 10,000 items (headless commit path) | ≤ 1.5× today's p95 per edit kind; never above 100 ms | regression and absolute |
+| Ordinary edit at 10,000 items including UI refresh | p95 ≤ 100 ms (unchanged target) | absolute |
+| SysML derived-semantics update after one edit, 10,000 items plus libraries | p95 ≤ 100 ms incremental; full recompute reported separately | absolute |
+| Save 10 dirty records | p95 ≤ 1 s; no lock or package file written | absolute |
+| Drag frame, 200 shapes, any notation family (incl. lanes, sequence, attached shapes) | p95 ≤ 16.7 ms | absolute |
+| SVG export, 200-shape diagram | p95 ≤ 1 s | absolute |
+| Import/export of a 10,000-element standard file (XMI, BPMN XML, SysML text) | p95 ≤ 10 s, with the loss report | absolute |
+
+## New fixtures needed
+
+The current generator (`ModelGenerator`) produces classes, attributes, operations, parameters,
+associations and generalizations only. Budgets are measured on:
+
+- **UML**: the generator extended to every stereotype in the UML profile with realistic ratios,
+  plus 1k/10k/100k sizes as today.
+- **SysML**: OMG's vehicle example (`ptc/25-04-31.sysml`, pinned in
+  [artifacts.json](standards/artifacts.json)) replicated to 10,000 authored elements, with every
+  standard library loaded.
+- **BPMN**: a collaboration of 20 pools with 2,000 flow nodes, boundary events, lanes and message
+  flows, with BPMN DI.
+- **Custom**: the independent example profile from PLAN_PROFILE.md §11 at 10,000 items.
+
+No delivery dates are derived from these budgets; PLAN_PROFILE.md §13 forbids that before the
+inventories establish scope.

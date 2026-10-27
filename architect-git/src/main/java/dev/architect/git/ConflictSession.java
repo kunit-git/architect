@@ -2,8 +2,10 @@ package dev.architect.git;
 
 import dev.architect.git.RepositoryState.MergeInputs;
 import dev.architect.model.*;
+import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import java.io.IOException;
 import java.nio.file.*;

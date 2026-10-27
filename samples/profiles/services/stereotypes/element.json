@@ -1,0 +1,19 @@
+{
+  "id": "Element",
+  "label": "Element",
+  "abstract": true,
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "notes",
+      "label": "Notes",
+      "type": "text",
+      "hint": "multiline"
+    }
+  ]
+}

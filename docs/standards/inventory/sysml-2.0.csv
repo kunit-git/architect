@@ -1,0 +1,791 @@
+id,standard,clause,package,construct,name,owner,classification,multiplicity,type,native,status
+sysml-interchange:JSON interchange (SysML.json schema),SysML 2.0,,,interchange,JSON interchange (SysML.json schema),,interchange,,,,open
+sysml-interchange:Project interchange (.kpar),SysML 2.0,,,interchange,Project interchange (.kpar),,interchange,,,,open
+sysml-interchange:Textual notation (.sysml),SysML 2.0,,,interchange,Textual notation (.sysml),,interchange,,,,open
+sysml-interchange:XMI interchange,SysML 2.0,,,interchange,XMI interchange,,interchange,,,,open
+sysml-lib:SysML Analysis Library,SysML 2.0,9,SysML Analysis Library,library,SysML Analysis Library,,version 2.0.0,,,,open
+sysml-lib:SysML Analysis Library::AnalysisTooling,SysML 2.0,9,SysML Analysis Library,library-package,AnalysisTooling,SysML Analysis Library,library,,AnalysisTooling.sysml,,open
+sysml-lib:SysML Analysis Library::SampledFunctions,SysML 2.0,9,SysML Analysis Library,library-package,SampledFunctions,SysML Analysis Library,library,,SampledFunctions.sysml,,open
+sysml-lib:SysML Analysis Library::StateSpaceRepresentation,SysML 2.0,9,SysML Analysis Library,library-package,StateSpaceRepresentation,SysML Analysis Library,library,,StateSpaceRepresentation.sysml,,open
+sysml-lib:SysML Analysis Library::TradeStudies,SysML 2.0,9,SysML Analysis Library,library-package,TradeStudies,SysML Analysis Library,library,,TradeStudies.sysml,,open
+sysml-lib:SysML Cause and Effect Library,SysML 2.0,9,SysML Cause and Effect Library,library,SysML Cause and Effect Library,,version 2.0.0,,,,open
+sysml-lib:SysML Cause and Effect Library::CausationConnections,SysML 2.0,9,SysML Cause and Effect Library,library-package,CausationConnections,SysML Cause and Effect Library,library,,CausationConnections.sysml,,open
+sysml-lib:SysML Cause and Effect Library::CauseAndEffect,SysML 2.0,9,SysML Cause and Effect Library,library-package,CauseAndEffect,SysML Cause and Effect Library,library,,CauseAndEffect.sysml,,open
+sysml-lib:SysML Geometry Library,SysML 2.0,9,SysML Geometry Library,library,SysML Geometry Library,,version 2.0.0,,,,open
+sysml-lib:SysML Geometry Library::ShapeItems,SysML 2.0,9,SysML Geometry Library,library-package,ShapeItems,SysML Geometry Library,library,,ShapeItems.sysml,,open
+sysml-lib:SysML Geometry Library::SpatialItems,SysML 2.0,9,SysML Geometry Library,library-package,SpatialItems,SysML Geometry Library,library,,SpatialItems.sysml,,open
+sysml-lib:SysML Metadata Library,SysML 2.0,9,SysML Metadata Library,library,SysML Metadata Library,,version 2.0.0,,,,open
+sysml-lib:SysML Metadata Library::ImageMetadata,SysML 2.0,9,SysML Metadata Library,library-package,ImageMetadata,SysML Metadata Library,library,,ImageMetadata.sysml,,open
+sysml-lib:SysML Metadata Library::ModelingMetadata,SysML 2.0,9,SysML Metadata Library,library-package,ModelingMetadata,SysML Metadata Library,library,,ModelingMetadata.sysml,,open
+sysml-lib:SysML Metadata Library::ParametersOfInterestMetadata,SysML 2.0,9,SysML Metadata Library,library-package,ParametersOfInterestMetadata,SysML Metadata Library,library,,ParametersOfInterestMetadata.sysml,,open
+sysml-lib:SysML Metadata Library::RiskMetadata,SysML 2.0,9,SysML Metadata Library,library-package,RiskMetadata,SysML Metadata Library,library,,RiskMetadata.sysml,,open
+sysml-lib:SysML Quantities and Units Library,SysML 2.0,9,SysML Quantities and Units Library,library,SysML Quantities and Units Library,,version 2.0.0,,,,open
+sysml-lib:SysML Quantities and Units Library::ISQ,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQ,SysML Quantities and Units Library,library,,ISQ.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQAcoustics,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQAcoustics,SysML Quantities and Units Library,library,,ISQAcoustics.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQAtomicNuclear,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQAtomicNuclear,SysML Quantities and Units Library,library,,ISQAtomicNuclear.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQBase,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQBase,SysML Quantities and Units Library,library,,ISQBase.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQCharacteristicNumbers,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQCharacteristicNumbers,SysML Quantities and Units Library,library,,ISQCharacteristicNumbers.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQChemistryMolecular,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQChemistryMolecular,SysML Quantities and Units Library,library,,ISQChemistryMolecular.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQCondensedMatter,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQCondensedMatter,SysML Quantities and Units Library,library,,ISQCondensedMatter.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQElectromagnetism,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQElectromagnetism,SysML Quantities and Units Library,library,,ISQElectromagnetism.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQInformation,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQInformation,SysML Quantities and Units Library,library,,ISQInformation.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQLight,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQLight,SysML Quantities and Units Library,library,,ISQLight.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQMechanics,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQMechanics,SysML Quantities and Units Library,library,,ISQMechanics.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQSpaceTime,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQSpaceTime,SysML Quantities and Units Library,library,,ISQSpaceTime.sysml,,open
+sysml-lib:SysML Quantities and Units Library::ISQThermodynamics,SysML 2.0,9,SysML Quantities and Units Library,library-package,ISQThermodynamics,SysML Quantities and Units Library,library,,ISQThermodynamics.sysml,,open
+sysml-lib:SysML Quantities and Units Library::MeasurementRefCalculations,SysML 2.0,9,SysML Quantities and Units Library,library-package,MeasurementRefCalculations,SysML Quantities and Units Library,library,,MeasurementRefCalculations.sysml,,open
+sysml-lib:SysML Quantities and Units Library::MeasurementReferences,SysML 2.0,9,SysML Quantities and Units Library,library-package,MeasurementReferences,SysML Quantities and Units Library,library,,MeasurementReferences.sysml,,open
+sysml-lib:SysML Quantities and Units Library::Quantities,SysML 2.0,9,SysML Quantities and Units Library,library-package,Quantities,SysML Quantities and Units Library,library,,Quantities.sysml,,open
+sysml-lib:SysML Quantities and Units Library::QuantityCalculations,SysML 2.0,9,SysML Quantities and Units Library,library-package,QuantityCalculations,SysML Quantities and Units Library,library,,QuantityCalculations.sysml,,open
+sysml-lib:SysML Quantities and Units Library::SI,SysML 2.0,9,SysML Quantities and Units Library,library-package,SI,SysML Quantities and Units Library,library,,SI.sysml,,open
+sysml-lib:SysML Quantities and Units Library::SIPrefixes,SysML 2.0,9,SysML Quantities and Units Library,library-package,SIPrefixes,SysML Quantities and Units Library,library,,SIPrefixes.sysml,,open
+sysml-lib:SysML Quantities and Units Library::TensorCalculations,SysML 2.0,9,SysML Quantities and Units Library,library-package,TensorCalculations,SysML Quantities and Units Library,library,,TensorCalculations.sysml,,open
+sysml-lib:SysML Quantities and Units Library::Time,SysML 2.0,9,SysML Quantities and Units Library,library-package,Time,SysML Quantities and Units Library,library,,Time.sysml,,open
+sysml-lib:SysML Quantities and Units Library::USCustomaryUnits,SysML 2.0,9,SysML Quantities and Units Library,library-package,USCustomaryUnits,SysML Quantities and Units Library,library,,USCustomaryUnits.sysml,,open
+sysml-lib:SysML Quantities and Units Library::VectorCalculations,SysML 2.0,9,SysML Quantities and Units Library,library-package,VectorCalculations,SysML Quantities and Units Library,library,,VectorCalculations.sysml,,open
+sysml-lib:SysML Requirement Derivation Library,SysML 2.0,9,SysML Requirement Derivation Library,library,SysML Requirement Derivation Library,,version 2.0.0,,,,open
+sysml-lib:SysML Requirement Derivation Library::DerivationConnections,SysML 2.0,9,SysML Requirement Derivation Library,library-package,DerivationConnections,SysML Requirement Derivation Library,library,,DerivationConnections.sysml,,open
+sysml-lib:SysML Requirement Derivation Library::RequirementsDerivation,SysML 2.0,9,SysML Requirement Derivation Library,library-package,RequirementsDerivation,SysML Requirement Derivation Library,library,,RequirementsDerivation.sysml,,artifact-defect
+sysml-lib:SysML Systems Library,SysML 2.0,9,SysML Systems Library,library,SysML Systems Library,,version 2.0.0,,,,open
+sysml-lib:SysML Systems Library::Actions,SysML 2.0,9,SysML Systems Library,library-package,Actions,SysML Systems Library,library,,Actions.sysml,,open
+sysml-lib:SysML Systems Library::Allocations,SysML 2.0,9,SysML Systems Library,library-package,Allocations,SysML Systems Library,library,,Allocations.sysml,,open
+sysml-lib:SysML Systems Library::AnalysisCases,SysML 2.0,9,SysML Systems Library,library-package,AnalysisCases,SysML Systems Library,library,,AnalysisCase.sysml,,artifact-defect
+sysml-lib:SysML Systems Library::Attributes,SysML 2.0,9,SysML Systems Library,library-package,Attributes,SysML Systems Library,library,,Attributes.sysml,,open
+sysml-lib:SysML Systems Library::Calculations,SysML 2.0,9,SysML Systems Library,library-package,Calculations,SysML Systems Library,library,,Calculations.sysml,,open
+sysml-lib:SysML Systems Library::Cases,SysML 2.0,9,SysML Systems Library,library-package,Cases,SysML Systems Library,library,,Cases.sysml,,open
+sysml-lib:SysML Systems Library::Connections,SysML 2.0,9,SysML Systems Library,library-package,Connections,SysML Systems Library,library,,Connections.sysml,,open
+sysml-lib:SysML Systems Library::Constraints,SysML 2.0,9,SysML Systems Library,library-package,Constraints,SysML Systems Library,library,,Constraints.sysml,,open
+sysml-lib:SysML Systems Library::Flows,SysML 2.0,9,SysML Systems Library,library-package,Flows,SysML Systems Library,library,,Flows.sysml,,open
+sysml-lib:SysML Systems Library::Interfaces,SysML 2.0,9,SysML Systems Library,library-package,Interfaces,SysML Systems Library,library,,Interfaces.sysml,,open
+sysml-lib:SysML Systems Library::Items,SysML 2.0,9,SysML Systems Library,library-package,Items,SysML Systems Library,library,,Items.sysml,,open
+sysml-lib:SysML Systems Library::Metadata,SysML 2.0,9,SysML Systems Library,library-package,Metadata,SysML Systems Library,library,,Metadata.sysml,,open
+sysml-lib:SysML Systems Library::Parts,SysML 2.0,9,SysML Systems Library,library-package,Parts,SysML Systems Library,library,,Parts.sysml,,open
+sysml-lib:SysML Systems Library::Ports,SysML 2.0,9,SysML Systems Library,library-package,Ports,SysML Systems Library,library,,Ports.sysml,,open
+sysml-lib:SysML Systems Library::Requirements,SysML 2.0,9,SysML Systems Library,library-package,Requirements,SysML Systems Library,library,,Requirements.sysml,,open
+sysml-lib:SysML Systems Library::StandardViewDefinitions,SysML 2.0,9,SysML Systems Library,library-package,StandardViewDefinitions,SysML Systems Library,library,,StandardViewDefinitions.sysml,,open
+sysml-lib:SysML Systems Library::States,SysML 2.0,9,SysML Systems Library,library-package,States,SysML Systems Library,library,,States.sysml,,open
+sysml-lib:SysML Systems Library::SysML,SysML 2.0,9,SysML Systems Library,library-package,SysML,SysML Systems Library,library,,SysML.sysml,,open
+sysml-lib:SysML Systems Library::UseCases,SysML 2.0,9,SysML Systems Library,library-package,UseCases,SysML Systems Library,library,,UseCases.sysml,,open
+sysml-lib:SysML Systems Library::VerificationCases,SysML 2.0,9,SysML Systems Library,library-package,VerificationCases,SysML Systems Library,library,,VerificationCases.sysml,,open
+sysml-lib:SysML Systems Library::Views,SysML 2.0,9,SysML Systems Library,library-package,Views,SysML Systems Library,library,,Views.sysml,,open
+sysml-view:ActionFlowView,SysML 2.0,9,StandardViewDefinitions,view-definition,ActionFlowView,StandardViewDefinitions,notation,,,,open
+sysml-view:BrowserView,SysML 2.0,9,StandardViewDefinitions,view-definition,BrowserView,StandardViewDefinitions,notation,,,,open
+sysml-view:GeneralView,SysML 2.0,9,StandardViewDefinitions,view-definition,GeneralView,StandardViewDefinitions,notation,,,,open
+sysml-view:GeometryView,SysML 2.0,9,StandardViewDefinitions,view-definition,GeometryView,StandardViewDefinitions,notation,,,,open
+sysml-view:GridView,SysML 2.0,9,StandardViewDefinitions,view-definition,GridView,StandardViewDefinitions,notation,,,,open
+sysml-view:InterconnectionView,SysML 2.0,9,StandardViewDefinitions,view-definition,InterconnectionView,StandardViewDefinitions,notation,,,,open
+sysml-view:SequenceView,SysML 2.0,9,StandardViewDefinitions,view-definition,SequenceView,StandardViewDefinitions,notation,,,,open
+sysml-view:StateTransitionView,SysML 2.0,9,StandardViewDefinitions,view-definition,StateTransitionView,StandardViewDefinitions,notation,,,,open
+sysml:AcceptActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,AcceptActionUsage,,concrete,,ActionUsage,,open
+sysml:AcceptActionUsage::[checkAcceptActionUsageReceiverBindingConnector],SysML 2.0,8.3,Systems::Actions,constraint,checkAcceptActionUsageReceiverBindingConnector,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[checkAcceptActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkAcceptActionUsageSpecialization,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[checkAcceptActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkAcceptActionUsageSubactionSpecialization,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[checkAcceptActionUsageTriggerActionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkAcceptActionUsageTriggerActionSpecialization,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveAcceptActionUsagePayloadArgument,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadParameter],SysML 2.0,8.3,Systems::Actions,constraint,deriveAcceptActionUsagePayloadParameter,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[deriveAcceptActionUsageReceiverArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveAcceptActionUsageReceiverArgument,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::[validateAcceptActionUsageParameters],SysML 2.0,8.3,Systems::Actions,constraint,validateAcceptActionUsageParameters,AcceptActionUsage,constraint,,,,open
+sysml:AcceptActionUsage::isTriggerAction(),SysML 2.0,8.3,Systems::Actions,query,isTriggerAction,AcceptActionUsage,operation,,,,open
+sysml:AcceptActionUsage::payloadArgument,SysML 2.0,8.3,Systems::Actions,property,payloadArgument,AcceptActionUsage,derived,0..1,Expression,,open
+sysml:AcceptActionUsage::payloadParameter,SysML 2.0,8.3,Systems::Actions,property,payloadParameter,AcceptActionUsage,derived,1,ReferenceUsage,,open
+sysml:AcceptActionUsage::receiverArgument,SysML 2.0,8.3,Systems::Actions,property,receiverArgument,AcceptActionUsage,derived,0..1,Expression,,open
+sysml:ActionDefinition,SysML 2.0,8.3,Systems::Actions,metaclass,ActionDefinition,,concrete,,Behavior OccurrenceDefinition,,open
+sysml:ActionDefinition::[checkActionDefinitionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkActionDefinitionSpecialization,ActionDefinition,constraint,,,,open
+sysml:ActionDefinition::[deriveActionDefinitionAction],SysML 2.0,8.3,Systems::Actions,constraint,deriveActionDefinitionAction,ActionDefinition,constraint,,,,open
+sysml:ActionDefinition::action,SysML 2.0,8.3,Systems::Actions,property,action,ActionDefinition,derived,0..-1,ActionUsage,,open
+sysml:ActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,ActionUsage,,concrete,,OccurrenceUsage Step,,open
+sysml:ActionUsage::[checkActionUsageOwnedActionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkActionUsageOwnedActionSpecialization,ActionUsage,constraint,,,,open
+sysml:ActionUsage::[checkActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkActionUsageSpecialization,ActionUsage,constraint,,,,open
+sysml:ActionUsage::[checkActionUsageStateActionRedefinition],SysML 2.0,8.3,Systems::Actions,constraint,checkActionUsageStateActionRedefinition,ActionUsage,constraint,,,,open
+sysml:ActionUsage::[checkActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkActionUsageSubactionSpecialization,ActionUsage,constraint,,,,open
+sysml:ActionUsage::actionDefinition,SysML 2.0,8.3,Systems::Actions,property,actionDefinition,ActionUsage,derived,0..-1,Behavior,,open
+sysml:ActionUsage::argument(),SysML 2.0,8.3,Systems::Actions,query,argument,ActionUsage,operation,,,,open
+sysml:ActionUsage::inputParameter(),SysML 2.0,8.3,Systems::Actions,query,inputParameter,ActionUsage,operation,,,,open
+sysml:ActionUsage::inputParameters(),SysML 2.0,8.3,Systems::Actions,query,inputParameters,ActionUsage,operation,,,,open
+sysml:ActionUsage::isSubactionUsage(),SysML 2.0,8.3,Systems::Actions,query,isSubactionUsage,ActionUsage,operation,,,,open
+sysml:ActorMembership,SysML 2.0,8.3,Systems::Requirements,metaclass,ActorMembership,,concrete,,ParameterMembership,,open
+sysml:ActorMembership::[validateActorMembershipOwningType],SysML 2.0,8.3,Systems::Requirements,constraint,validateActorMembershipOwningType,ActorMembership,constraint,,,,open
+sysml:ActorMembership::ownedActorParameter,SysML 2.0,8.3,Systems::Requirements,property,ownedActorParameter,ActorMembership,derived,1,PartUsage,,open
+sysml:AllocationDefinition,SysML 2.0,8.3,Systems::Allocations,metaclass,AllocationDefinition,,concrete,,ConnectionDefinition,,open
+sysml:AllocationDefinition::[checkAllocationDefinitionSpecialization],SysML 2.0,8.3,Systems::Allocations,constraint,checkAllocationDefinitionSpecialization,AllocationDefinition,constraint,,,,open
+sysml:AllocationDefinition::[deriveAllocationDefinitionAllocation],SysML 2.0,8.3,Systems::Allocations,constraint,deriveAllocationDefinitionAllocation,AllocationDefinition,constraint,,,,open
+sysml:AllocationDefinition::allocation,SysML 2.0,8.3,Systems::Allocations,property,allocation,AllocationDefinition,derived,0..-1,AllocationUsage,,open
+sysml:AllocationUsage,SysML 2.0,8.3,Systems::Allocations,metaclass,AllocationUsage,,concrete,,ConnectionUsage,,open
+sysml:AllocationUsage::[checkAllocationUsageSpecialization],SysML 2.0,8.3,Systems::Allocations,constraint,checkAllocationUsageSpecialization,AllocationUsage,constraint,,,,open
+sysml:AllocationUsage::allocationDefinition,SysML 2.0,8.3,Systems::Allocations,property,allocationDefinition,AllocationUsage,derived,0..-1,AllocationDefinition,,open
+sysml:AnalysisCaseDefinition,SysML 2.0,8.3,Systems::AnalysisCases,metaclass,AnalysisCaseDefinition,,concrete,,CaseDefinition,,open
+sysml:AnalysisCaseDefinition::[checkAnalysisCaseDefinitionSpecialization],SysML 2.0,8.3,Systems::AnalysisCases,constraint,checkAnalysisCaseDefinitionSpecialization,AnalysisCaseDefinition,constraint,,,,open
+sysml:AnalysisCaseDefinition::[deriveAnalysisCaseDefinitionResultExpression],SysML 2.0,8.3,Systems::AnalysisCases,constraint,deriveAnalysisCaseDefinitionResultExpression,AnalysisCaseDefinition,constraint,,,,open
+sysml:AnalysisCaseDefinition::resultExpression,SysML 2.0,8.3,Systems::AnalysisCases,property,resultExpression,AnalysisCaseDefinition,derived,0..1,Expression,,open
+sysml:AnalysisCaseUsage,SysML 2.0,8.3,Systems::AnalysisCases,metaclass,AnalysisCaseUsage,,concrete,,CaseUsage,,open
+sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSpecialization],SysML 2.0,8.3,Systems::AnalysisCases,constraint,checkAnalysisCaseUsageSpecialization,AnalysisCaseUsage,constraint,,,,open
+sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSubAnalysisCaseSpecialization],SysML 2.0,8.3,Systems::AnalysisCases,constraint,checkAnalysisCaseUsageSubAnalysisCaseSpecialization,AnalysisCaseUsage,constraint,,,,open
+sysml:AnalysisCaseUsage::[deriveAnalysisCaseUsageResultExpression],SysML 2.0,8.3,Systems::AnalysisCases,constraint,deriveAnalysisCaseUsageResultExpression,AnalysisCaseUsage,constraint,,,,open
+sysml:AnalysisCaseUsage::analysisCaseDefinition,SysML 2.0,8.3,Systems::AnalysisCases,property,analysisCaseDefinition,AnalysisCaseUsage,derived,0..1,AnalysisCaseDefinition,,open
+sysml:AnalysisCaseUsage::resultExpression,SysML 2.0,8.3,Systems::AnalysisCases,property,resultExpression,AnalysisCaseUsage,derived,0..1,Expression,,open
+sysml:AssertConstraintUsage,SysML 2.0,8.3,Systems::Constraints,metaclass,AssertConstraintUsage,,concrete,,ConstraintUsage Invariant,,open
+sysml:AssertConstraintUsage::[checkAssertConstraintUsageSpecialization],SysML 2.0,8.3,Systems::Constraints,constraint,checkAssertConstraintUsageSpecialization,AssertConstraintUsage,constraint,,,,open
+sysml:AssertConstraintUsage::[deriveAssertConstraintUsageAssertedConstraint],SysML 2.0,8.3,Systems::Constraints,constraint,deriveAssertConstraintUsageAssertedConstraint,AssertConstraintUsage,constraint,,,,open
+sysml:AssertConstraintUsage::[validateAssertConstraintUsageReference],SysML 2.0,8.3,Systems::Constraints,constraint,validateAssertConstraintUsageReference,AssertConstraintUsage,constraint,,,,open
+sysml:AssertConstraintUsage::assertedConstraint,SysML 2.0,8.3,Systems::Constraints,property,assertedConstraint,AssertConstraintUsage,derived,1,ConstraintUsage,,open
+sysml:AssignmentActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,AssignmentActionUsage,,concrete,,ActionUsage,,open
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageAccessedFeatureRedefinition],SysML 2.0,8.3,Systems::Actions,constraint,checkAssignmentActionUsageAccessedFeatureRedefinition,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageReferentRedefinition],SysML 2.0,8.3,Systems::Actions,constraint,checkAssignmentActionUsageReferentRedefinition,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkAssignmentActionUsageSpecialization,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageStartingAtRedefinition],SysML 2.0,8.3,Systems::Actions,constraint,checkAssignmentActionUsageStartingAtRedefinition,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkAssignmentActionUsageSubactionSpecialization,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[deriveAssignmentActionUsageReferent],SysML 2.0,8.3,Systems::Actions,constraint,deriveAssignmentActionUsageReferent,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[deriveAssignmentActionUsageValueExpression],SysML 2.0,8.3,Systems::Actions,constraint,deriveAssignmentActionUsageValueExpression,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[deriveAssignmentUsageTargetArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveAssignmentUsageTargetArgument,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[validateAssignmentActionUsageReferent],SysML 2.0,8.3,Systems::Actions,constraint,validateAssignmentActionUsageReferent,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::[validateAssignmentActionUsage],SysML 2.0,8.3,Systems::Actions,constraint,validateAssignmentActionUsage,AssignmentActionUsage,constraint,,,,open
+sysml:AssignmentActionUsage::referent,SysML 2.0,8.3,Systems::Actions,property,referent,AssignmentActionUsage,derived,1,Feature,,open
+sysml:AssignmentActionUsage::targetArgument,SysML 2.0,8.3,Systems::Actions,property,targetArgument,AssignmentActionUsage,derived,0..1,Expression,,open
+sysml:AssignmentActionUsage::valueExpression,SysML 2.0,8.3,Systems::Actions,property,valueExpression,AssignmentActionUsage,derived,0..1,Expression,,open
+sysml:AttributeDefinition,SysML 2.0,8.3,Systems::Attributes,metaclass,AttributeDefinition,,concrete,,DataType Definition,,open
+sysml:AttributeDefinition::[validateAttributeDefinitionFeatures],SysML 2.0,8.3,Systems::Attributes,constraint,validateAttributeDefinitionFeatures,AttributeDefinition,constraint,,,,open
+sysml:AttributeUsage,SysML 2.0,8.3,Systems::Attributes,metaclass,AttributeUsage,,concrete,,Usage,,open
+sysml:AttributeUsage::[checkAttributeUsageSpecialization],SysML 2.0,8.3,Systems::Attributes,constraint,checkAttributeUsageSpecialization,AttributeUsage,constraint,,,,open
+sysml:AttributeUsage::[validateAttributeUsageFeatures],SysML 2.0,8.3,Systems::Attributes,constraint,validateAttributeUsageFeatures,AttributeUsage,constraint,,,,open
+sysml:AttributeUsage::[validateAttributeUsageIsReference],SysML 2.0,8.3,Systems::Attributes,constraint,validateAttributeUsageIsReference,AttributeUsage,constraint,,,,open
+sysml:AttributeUsage::attributeDefinition,SysML 2.0,8.3,Systems::Attributes,property,attributeDefinition,AttributeUsage,derived,0..-1,DataType,,open
+sysml:AttributeUsage::isReference,SysML 2.0,8.3,Systems::Attributes,property,isReference,AttributeUsage,derived,1,Boolean,,open
+sysml:BindingConnectorAsUsage,SysML 2.0,8.3,Systems::Connections,metaclass,BindingConnectorAsUsage,,concrete,,BindingConnector ConnectorAsUsage,,open
+sysml:CalculationDefinition,SysML 2.0,8.3,Systems::Calculations,metaclass,CalculationDefinition,,concrete,,ActionDefinition Function,,open
+sysml:CalculationDefinition::[checkCalculationDefinitionSpecialization],SysML 2.0,8.3,Systems::Calculations,constraint,checkCalculationDefinitionSpecialization,CalculationDefinition,constraint,,,,open
+sysml:CalculationDefinition::[deriveCalculationUsageCalculation],SysML 2.0,8.3,Systems::Calculations,constraint,deriveCalculationUsageCalculation,CalculationDefinition,constraint,,,,open
+sysml:CalculationDefinition::calculation,SysML 2.0,8.3,Systems::Calculations,property,calculation,CalculationDefinition,derived,0..-1,CalculationUsage,,open
+sysml:CalculationUsage,SysML 2.0,8.3,Systems::Calculations,metaclass,CalculationUsage,,concrete,,ActionUsage Expression,,open
+sysml:CalculationUsage::[checkCalculationUsageSpecialization],SysML 2.0,8.3,Systems::Calculations,constraint,checkCalculationUsageSpecialization,CalculationUsage,constraint,,,,open
+sysml:CalculationUsage::[checkCalculationUsageSubcalculationSpecialization],SysML 2.0,8.3,Systems::Calculations,constraint,checkCalculationUsageSubcalculationSpecialization,CalculationUsage,constraint,,,,open
+sysml:CalculationUsage::calculationDefinition,SysML 2.0,8.3,Systems::Calculations,property,calculationDefinition,CalculationUsage,derived,0..1,Function,,open
+sysml:CalculationUsage::modelLevelEvaluable(),SysML 2.0,8.3,Systems::Calculations,query,modelLevelEvaluable,CalculationUsage,operation,,,,open
+sysml:CaseDefinition,SysML 2.0,8.3,Systems::Cases,metaclass,CaseDefinition,,concrete,,CalculationDefinition,,open
+sysml:CaseDefinition::[checkCaseDefinitionSpecialization],SysML 2.0,8.3,Systems::Cases,constraint,checkCaseDefinitionSpecialization,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[deriveCaseDefinitionActorParameter],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseDefinitionActorParameter,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[deriveCaseDefinitionObjectiveRequirement],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseDefinitionObjectiveRequirement,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[deriveCaseDefinitionSubjectParameter],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseDefinitionSubjectParameter,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[validateCaseDefinitionOnlyOneObjective],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseDefinitionOnlyOneObjective,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[validateCaseDefinitionOnlyOneSubject],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseDefinitionOnlyOneSubject,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::[validateCaseDefinitionSubjectParameterPosition],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseDefinitionSubjectParameterPosition,CaseDefinition,constraint,,,,open
+sysml:CaseDefinition::actorParameter,SysML 2.0,8.3,Systems::Cases,property,actorParameter,CaseDefinition,derived,0..-1,PartUsage,,open
+sysml:CaseDefinition::objectiveRequirement,SysML 2.0,8.3,Systems::Cases,property,objectiveRequirement,CaseDefinition,derived,0..1,RequirementUsage,,open
+sysml:CaseDefinition::subjectParameter,SysML 2.0,8.3,Systems::Cases,property,subjectParameter,CaseDefinition,derived,1,Usage,,open
+sysml:CaseUsage,SysML 2.0,8.3,Systems::Cases,metaclass,CaseUsage,,concrete,,CalculationUsage,,open
+sysml:CaseUsage::[checkCaseUsageSpecialization],SysML 2.0,8.3,Systems::Cases,constraint,checkCaseUsageSpecialization,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[checkCaseUsageSubcaseSpecialization],SysML 2.0,8.3,Systems::Cases,constraint,checkCaseUsageSubcaseSpecialization,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[deriveCaseUsageActorParameter],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseUsageActorParameter,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[deriveCaseUsageObjectiveRequirement],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseUsageObjectiveRequirement,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[deriveCaseUsageSubjectParameter],SysML 2.0,8.3,Systems::Cases,constraint,deriveCaseUsageSubjectParameter,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[validateCaseUsageOnlyOneObjective],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseUsageOnlyOneObjective,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[validateCaseUsageOnlyOneSubject],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseUsageOnlyOneSubject,CaseUsage,constraint,,,,open
+sysml:CaseUsage::[validateCaseUsageSubjectParameterPosition],SysML 2.0,8.3,Systems::Cases,constraint,validateCaseUsageSubjectParameterPosition,CaseUsage,constraint,,,,open
+sysml:CaseUsage::actorParameter,SysML 2.0,8.3,Systems::Cases,property,actorParameter,CaseUsage,derived,0..-1,PartUsage,,open
+sysml:CaseUsage::caseDefinition,SysML 2.0,8.3,Systems::Cases,property,caseDefinition,CaseUsage,derived,0..1,CaseDefinition,,open
+sysml:CaseUsage::objectiveRequirement,SysML 2.0,8.3,Systems::Cases,property,objectiveRequirement,CaseUsage,derived,0..1,RequirementUsage,,open
+sysml:CaseUsage::subjectParameter,SysML 2.0,8.3,Systems::Cases,property,subjectParameter,CaseUsage,derived,1,Usage,,open
+sysml:ConcernDefinition,SysML 2.0,8.3,Systems::Requirements,metaclass,ConcernDefinition,,concrete,,RequirementDefinition,,open
+sysml:ConcernDefinition::[checkConcernDefinitionSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkConcernDefinitionSpecialization,ConcernDefinition,constraint,,,,open
+sysml:ConcernUsage,SysML 2.0,8.3,Systems::Requirements,metaclass,ConcernUsage,,concrete,,RequirementUsage,,open
+sysml:ConcernUsage::[checkConcernUsageFramedConcernSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkConcernUsageFramedConcernSpecialization,ConcernUsage,constraint,,,,open
+sysml:ConcernUsage::[checkConcernUsageSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkConcernUsageSpecialization,ConcernUsage,constraint,,,,open
+sysml:ConcernUsage::concernDefinition,SysML 2.0,8.3,Systems::Requirements,property,concernDefinition,ConcernUsage,derived,0..1,ConcernDefinition,,open
+sysml:ConjugatedPortDefinition,SysML 2.0,8.3,Systems::Ports,metaclass,ConjugatedPortDefinition,,concrete,,PortDefinition,,open
+sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionConjugatedPortDefinitionIsEmpty],SysML 2.0,8.3,Systems::Ports,constraint,validateConjugatedPortDefinitionConjugatedPortDefinitionIsEmpty,ConjugatedPortDefinition,constraint,,,,open
+sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionOriginalPortDefinition],SysML 2.0,8.3,Systems::Ports,constraint,validateConjugatedPortDefinitionOriginalPortDefinition,ConjugatedPortDefinition,constraint,,,,open
+sysml:ConjugatedPortDefinition::effectiveName(),SysML 2.0,8.3,Systems::Ports,query,effectiveName,ConjugatedPortDefinition,operation,,,,open
+sysml:ConjugatedPortDefinition::originalPortDefinition,SysML 2.0,8.3,Systems::Ports,property,originalPortDefinition,ConjugatedPortDefinition,derived,1,PortDefinition,,open
+sysml:ConjugatedPortDefinition::ownedPortConjugator,SysML 2.0,8.3,Systems::Ports,property,ownedPortConjugator,ConjugatedPortDefinition,derived,1,PortConjugation,,open
+sysml:ConjugatedPortTyping,SysML 2.0,8.3,Systems::Ports,metaclass,ConjugatedPortTyping,,concrete,,FeatureTyping,,open
+sysml:ConjugatedPortTyping::[deriveConjugatedPortTypingPortDefinition],SysML 2.0,8.3,Systems::Ports,constraint,deriveConjugatedPortTypingPortDefinition,ConjugatedPortTyping,constraint,,,,open
+sysml:ConjugatedPortTyping::conjugatedPortDefinition,SysML 2.0,8.3,Systems::Ports,property,conjugatedPortDefinition,ConjugatedPortTyping,stored,1,ConjugatedPortDefinition,,open
+sysml:ConjugatedPortTyping::portDefinition,SysML 2.0,8.3,Systems::Ports,property,portDefinition,ConjugatedPortTyping,derived,1,PortDefinition,,open
+sysml:ConnectionDefinition,SysML 2.0,8.3,Systems::Connections,metaclass,ConnectionDefinition,,concrete,,AssociationStructure PartDefinition,,open
+sysml:ConnectionDefinition::[checkConnectionDefinitionBinarySpecialization],SysML 2.0,8.3,Systems::Connections,constraint,checkConnectionDefinitionBinarySpecialization,ConnectionDefinition,constraint,,,,open
+sysml:ConnectionDefinition::[checkConnectionDefinitionSpecializations],SysML 2.0,8.3,Systems::Connections,constraint,checkConnectionDefinitionSpecializations,ConnectionDefinition,constraint,,,,open
+sysml:ConnectionDefinition::[validateConnectionDefinitionIsSufficient],SysML 2.0,8.3,Systems::Connections,constraint,validateConnectionDefinitionIsSufficient,ConnectionDefinition,constraint,,,,open
+sysml:ConnectionDefinition::connectionEnd,SysML 2.0,8.3,Systems::Connections,property,connectionEnd,ConnectionDefinition,derived,0..-1,Usage,,open
+sysml:ConnectionDefinition::isSufficient,SysML 2.0,8.3,Systems::Connections,property,isSufficient,ConnectionDefinition,stored,1,Boolean,,open
+sysml:ConnectionUsage,SysML 2.0,8.3,Systems::Connections,metaclass,ConnectionUsage,,concrete,,ConnectorAsUsage PartUsage,,open
+sysml:ConnectionUsage::[checkConnectionUsageBinarySpecialization],SysML 2.0,8.3,Systems::Connections,constraint,checkConnectionUsageBinarySpecialization,ConnectionUsage,constraint,,,,open
+sysml:ConnectionUsage::[checkConnectionUsageSpecialization],SysML 2.0,8.3,Systems::Connections,constraint,checkConnectionUsageSpecialization,ConnectionUsage,constraint,,,,open
+sysml:ConnectionUsage::connectionDefinition,SysML 2.0,8.3,Systems::Connections,property,connectionDefinition,ConnectionUsage,derived,0..-1,AssociationStructure,,open
+sysml:ConnectorAsUsage,SysML 2.0,8.3,Systems::Connections,metaclass,ConnectorAsUsage,,abstract,,Connector Usage,,abstract
+sysml:ConstraintDefinition,SysML 2.0,8.3,Systems::Constraints,metaclass,ConstraintDefinition,,concrete,,OccurrenceDefinition Predicate,,open
+sysml:ConstraintDefinition::[checkConstraintDefinitionSpecialization],SysML 2.0,8.3,Systems::Constraints,constraint,checkConstraintDefinitionSpecialization,ConstraintDefinition,constraint,,,,open
+sysml:ConstraintUsage,SysML 2.0,8.3,Systems::Constraints,metaclass,ConstraintUsage,,concrete,,BooleanExpression OccurrenceUsage,,open
+sysml:ConstraintUsage::[checkConstraintUsageCheckedConstraintSpecialization],SysML 2.0,8.3,Systems::Constraints,constraint,checkConstraintUsageCheckedConstraintSpecialization,ConstraintUsage,constraint,,,,open
+sysml:ConstraintUsage::[checkConstraintUsageRequirementConstraintSpecialization],SysML 2.0,8.3,Systems::Constraints,constraint,checkConstraintUsageRequirementConstraintSpecialization,ConstraintUsage,constraint,,,,open
+sysml:ConstraintUsage::[checkConstraintUsageSpecialization],SysML 2.0,8.3,Systems::Constraints,constraint,checkConstraintUsageSpecialization,ConstraintUsage,constraint,,,,open
+sysml:ConstraintUsage::constraintDefinition,SysML 2.0,8.3,Systems::Constraints,property,constraintDefinition,ConstraintUsage,derived,0..1,Predicate,,open
+sysml:ConstraintUsage::modelLevelEvaluable(),SysML 2.0,8.3,Systems::Constraints,query,modelLevelEvaluable,ConstraintUsage,operation,,,,open
+sysml:ConstraintUsage::namingFeature(),SysML 2.0,8.3,Systems::Constraints,query,namingFeature,ConstraintUsage,operation,,,,open
+sysml:ControlNode,SysML 2.0,8.3,Systems::Actions,metaclass,ControlNode,,abstract,,ActionUsage,,abstract
+sysml:ControlNode::[checkControlNodeSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkControlNodeSpecialization,ControlNode,constraint,,,,open
+sysml:ControlNode::[validateControlNodeIncomingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateControlNodeIncomingSuccessions,ControlNode,constraint,,,,open
+sysml:ControlNode::[validateControlNodeIsComposite],SysML 2.0,8.3,Systems::Actions,constraint,validateControlNodeIsComposite,ControlNode,constraint,,,,open
+sysml:ControlNode::[validateControlNodeOutgoingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateControlNodeOutgoingSuccessions,ControlNode,constraint,,,,open
+sysml:ControlNode::[validateControlNodeOwningType],SysML 2.0,8.3,Systems::Actions,constraint,validateControlNodeOwningType,ControlNode,constraint,,,,open
+sysml:ControlNode::multiplicityHasBounds(),SysML 2.0,8.3,Systems::Actions,query,multiplicityHasBounds,ControlNode,operation,,,,open
+sysml:DecisionNode,SysML 2.0,8.3,Systems::Actions,metaclass,DecisionNode,,concrete,,ControlNode,,open
+sysml:DecisionNode::[checkDecisionNodeOutgoingSuccessionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkDecisionNodeOutgoingSuccessionSpecialization,DecisionNode,constraint,,,,open
+sysml:DecisionNode::[checkDecisionNodeSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkDecisionNodeSpecialization,DecisionNode,constraint,,,,open
+sysml:DecisionNode::[validateDecisionNodeIncomingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateDecisionNodeIncomingSuccessions,DecisionNode,constraint,,,,open
+sysml:DecisionNode::[validateDecisionNodeOutgoingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateDecisionNodeOutgoingSuccessions,DecisionNode,constraint,,,,open
+sysml:Definition,SysML 2.0,8.3,Systems::DefinitionAndUsage,metaclass,Definition,,concrete,,Classifier,,open
+sysml:Definition::[deriveDefinitionDirectedUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionDirectedUsage,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedAction],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedAction,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedAllocation],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedAllocation,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedAnalysisCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedAnalysisCase,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedAttribute],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedAttribute,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedCalculation],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedCalculation,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedCase,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedConcern],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedConcern,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedConnection],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedConnection,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedConstraint],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedConstraint,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedEnumeration],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedEnumeration,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedFlow],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedFlow,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedInterface],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedInterface,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedItem],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedItem,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedMetadata],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedMetadata,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedOccurrence],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedOccurrence,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedPart],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedPart,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedPort],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedPort,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedReference],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedReference,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedRendering],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedRendering,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedRequirement],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedRequirement,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedState],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedState,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedTransition],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedTransition,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedUsage,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedUseCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedUseCase,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedVerificationCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedVerificationCase,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedView],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedView,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionOwnedViewpoint],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionOwnedViewpoint,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionUsage,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionVariantMembership],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionVariantMembership,Definition,constraint,,,,open
+sysml:Definition::[deriveDefinitionVariant],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveDefinitionVariant,Definition,constraint,,,,open
+sysml:Definition::[validateDefinitionVariationIsAbstract],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateDefinitionVariationIsAbstract,Definition,constraint,,,,open
+sysml:Definition::[validateDefinitionVariationOwnedFeatureMembership],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateDefinitionVariationOwnedFeatureMembership,Definition,constraint,,,,open
+sysml:Definition::[validateDefinitionVariationSpecialization],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateDefinitionVariationSpecialization,Definition,constraint,,,,open
+sysml:Definition::directedUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,directedUsage,Definition,derived,0..-1,Usage,,open
+sysml:Definition::isVariation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,isVariation,Definition,stored,1,Boolean,,open
+sysml:Definition::ownedAction,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedAction,Definition,derived,0..-1,ActionUsage,,open
+sysml:Definition::ownedAllocation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedAllocation,Definition,derived,0..-1,AllocationUsage,,open
+sysml:Definition::ownedAnalysisCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedAnalysisCase,Definition,derived,0..-1,AnalysisCaseUsage,,open
+sysml:Definition::ownedAttribute,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedAttribute,Definition,derived,0..-1,AttributeUsage,,open
+sysml:Definition::ownedCalculation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedCalculation,Definition,derived,0..-1,CalculationUsage,,open
+sysml:Definition::ownedCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedCase,Definition,derived,0..-1,CaseUsage,,open
+sysml:Definition::ownedConcern,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedConcern,Definition,derived,0..-1,ConcernUsage,,open
+sysml:Definition::ownedConnection,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedConnection,Definition,derived,0..-1,ConnectorAsUsage,,open
+sysml:Definition::ownedConstraint,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedConstraint,Definition,derived,0..-1,ConstraintUsage,,open
+sysml:Definition::ownedEnumeration,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedEnumeration,Definition,derived,0..-1,EnumerationUsage,,open
+sysml:Definition::ownedFlow,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedFlow,Definition,derived,0..-1,FlowUsage,,open
+sysml:Definition::ownedInterface,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedInterface,Definition,derived,0..-1,InterfaceUsage,,open
+sysml:Definition::ownedItem,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedItem,Definition,derived,0..-1,ItemUsage,,open
+sysml:Definition::ownedMetadata,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedMetadata,Definition,derived,0..-1,MetadataUsage,,open
+sysml:Definition::ownedOccurrence,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedOccurrence,Definition,derived,0..-1,OccurrenceUsage,,open
+sysml:Definition::ownedPart,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedPart,Definition,derived,0..-1,PartUsage,,open
+sysml:Definition::ownedPort,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedPort,Definition,derived,0..-1,PortUsage,,open
+sysml:Definition::ownedReference,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedReference,Definition,derived,0..-1,ReferenceUsage,,open
+sysml:Definition::ownedRendering,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedRendering,Definition,derived,0..-1,RenderingUsage,,open
+sysml:Definition::ownedRequirement,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedRequirement,Definition,derived,0..-1,RequirementUsage,,open
+sysml:Definition::ownedState,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedState,Definition,derived,0..-1,StateUsage,,open
+sysml:Definition::ownedTransition,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedTransition,Definition,derived,0..-1,TransitionUsage,,open
+sysml:Definition::ownedUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedUsage,Definition,derived,0..-1,Usage,,open
+sysml:Definition::ownedUseCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedUseCase,Definition,derived,0..-1,UseCaseUsage,,open
+sysml:Definition::ownedVerificationCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedVerificationCase,Definition,derived,0..-1,VerificationCaseUsage,,open
+sysml:Definition::ownedView,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedView,Definition,derived,0..-1,ViewUsage,,open
+sysml:Definition::ownedViewpoint,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedViewpoint,Definition,derived,0..-1,ViewpointUsage,,open
+sysml:Definition::usage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,usage,Definition,derived,0..-1,Usage,,open
+sysml:Definition::variant,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,variant,Definition,derived,0..-1,Usage,,open
+sysml:Definition::variantMembership,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,variantMembership,Definition,derived,0..-1,VariantMembership,,open
+sysml:EnumerationDefinition,SysML 2.0,8.3,Systems::Enumerations,metaclass,EnumerationDefinition,,concrete,,AttributeDefinition,,open
+sysml:EnumerationDefinition::[validateEnumerationDefinitionIsVariation],SysML 2.0,8.3,Systems::Enumerations,constraint,validateEnumerationDefinitionIsVariation,EnumerationDefinition,constraint,,,,open
+sysml:EnumerationDefinition::enumeratedValue,SysML 2.0,8.3,Systems::Enumerations,property,enumeratedValue,EnumerationDefinition,derived,0..-1,EnumerationUsage,,open
+sysml:EnumerationDefinition::isVariation,SysML 2.0,8.3,Systems::Enumerations,property,isVariation,EnumerationDefinition,stored,1,Boolean,,open
+sysml:EnumerationUsage,SysML 2.0,8.3,Systems::Enumerations,metaclass,EnumerationUsage,,concrete,,AttributeUsage,,open
+sysml:EnumerationUsage::enumerationDefinition,SysML 2.0,8.3,Systems::Enumerations,property,enumerationDefinition,EnumerationUsage,derived,1,EnumerationDefinition,,open
+sysml:EventOccurrenceUsage,SysML 2.0,8.3,Systems::Occurrences,metaclass,EventOccurrenceUsage,,concrete,,OccurrenceUsage,,open
+sysml:EventOccurrenceUsage::[checkEventOccurrenceUsageSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkEventOccurrenceUsageSpecialization,EventOccurrenceUsage,constraint,,,,open
+sysml:EventOccurrenceUsage::[deriveEventOccurrenceUsageEventOccurrence],SysML 2.0,8.3,Systems::Occurrences,constraint,deriveEventOccurrenceUsageEventOccurrence,EventOccurrenceUsage,constraint,,,,open
+sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageIsReference],SysML 2.0,8.3,Systems::Occurrences,constraint,validateEventOccurrenceUsageIsReference,EventOccurrenceUsage,constraint,,,,open
+sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageReference],SysML 2.0,8.3,Systems::Occurrences,constraint,validateEventOccurrenceUsageReference,EventOccurrenceUsage,constraint,,,,open
+sysml:EventOccurrenceUsage::eventOccurrence,SysML 2.0,8.3,Systems::Occurrences,property,eventOccurrence,EventOccurrenceUsage,derived,1,OccurrenceUsage,,open
+sysml:EventOccurrenceUsage::isReference,SysML 2.0,8.3,Systems::Occurrences,property,isReference,EventOccurrenceUsage,derived,1,Boolean,,open
+sysml:ExhibitStateUsage,SysML 2.0,8.3,Systems::States,metaclass,ExhibitStateUsage,,concrete,,PerformActionUsage StateUsage,,open
+sysml:ExhibitStateUsage::[checkExhibitStateUsageSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkExhibitStateUsageSpecialization,ExhibitStateUsage,constraint,,,,open
+sysml:ExhibitStateUsage::[validateExhibitStateUsageReference],SysML 2.0,8.3,Systems::States,constraint,validateExhibitStateUsageReference,ExhibitStateUsage,constraint,,,,open
+sysml:ExhibitStateUsage::exhibitedState,SysML 2.0,8.3,Systems::States,property,exhibitedState,ExhibitStateUsage,derived,1,StateUsage,,open
+sysml:Expose,SysML 2.0,8.3,Systems::Views,metaclass,Expose,,abstract,,Import,,abstract
+sysml:Expose::[validateExposeIsImportAll],SysML 2.0,8.3,Systems::Views,constraint,validateExposeIsImportAll,Expose,constraint,,,,open
+sysml:Expose::[validateExposeOwningNamespace],SysML 2.0,8.3,Systems::Views,constraint,validateExposeOwningNamespace,Expose,constraint,,,,open
+sysml:Expose::[validateExposeVisibility],SysML 2.0,8.3,Systems::Views,constraint,validateExposeVisibility,Expose,constraint,,,,open
+sysml:Expose::isImportAll,SysML 2.0,8.3,Systems::Views,property,isImportAll,Expose,stored,1,Boolean,,open
+sysml:Expose::visibility,SysML 2.0,8.3,Systems::Views,property,visibility,Expose,stored,1,VisibilityKind,,open
+sysml:FlowDefinition,SysML 2.0,8.3,Systems::Flows,metaclass,FlowDefinition,,concrete,,ActionDefinition Interaction,,open
+sysml:FlowDefinition::[checkFlowDefinitionBinarySpecialization],SysML 2.0,8.3,Systems::Flows,constraint,checkFlowDefinitionBinarySpecialization,FlowDefinition,constraint,,,,open
+sysml:FlowDefinition::[checkFlowDefinitionSpecialization],SysML 2.0,8.3,Systems::Flows,constraint,checkFlowDefinitionSpecialization,FlowDefinition,constraint,,,,open
+sysml:FlowDefinition::[validateFlowDefinitionFlowEnds],SysML 2.0,8.3,Systems::Flows,constraint,validateFlowDefinitionFlowEnds,FlowDefinition,constraint,,,,open
+sysml:FlowDefinition::flowEnd,SysML 2.0,8.3,Systems::Flows,property,flowEnd,FlowDefinition,derived,0..-1,Usage,,open
+sysml:FlowUsage,SysML 2.0,8.3,Systems::Flows,metaclass,FlowUsage,,concrete,,ActionUsage ConnectorAsUsage Flow,,open
+sysml:FlowUsage::[checkFlowUsageFlowSpecialization],SysML 2.0,8.3,Systems::Flows,constraint,checkFlowUsageFlowSpecialization,FlowUsage,constraint,,,,open
+sysml:FlowUsage::[checkFlowUsageSpecialization],SysML 2.0,8.3,Systems::Flows,constraint,checkFlowUsageSpecialization,FlowUsage,constraint,,,,open
+sysml:FlowUsage::flowDefinition,SysML 2.0,8.3,Systems::Flows,property,flowDefinition,FlowUsage,derived,0..-1,Interaction,,open
+sysml:ForLoopActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,ForLoopActionUsage,,concrete,,LoopActionUsage,,open
+sysml:ForLoopActionUsage::[checkForLoopActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkForLoopActionUsageSpecialization,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[checkForLoopActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkForLoopActionUsageSubactionSpecialization,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[checkForLoopActionUsageVarRedefinition],SysML 2.0,8.3,Systems::Actions,constraint,checkForLoopActionUsageVarRedefinition,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[deriveForLoopActionUsageLoopVariable],SysML 2.0,8.3,Systems::Actions,constraint,deriveForLoopActionUsageLoopVariable,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[deriveForLoopActionUsageSeqArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveForLoopActionUsageSeqArgument,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[validateForLoopActionUsageLoopVariable],SysML 2.0,8.3,Systems::Actions,constraint,validateForLoopActionUsageLoopVariable,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::[validateForLoopActionUsageParameters],SysML 2.0,8.3,Systems::Actions,constraint,validateForLoopActionUsageParameters,ForLoopActionUsage,constraint,,,,open
+sysml:ForLoopActionUsage::loopVariable,SysML 2.0,8.3,Systems::Actions,property,loopVariable,ForLoopActionUsage,derived,1,ReferenceUsage,,open
+sysml:ForLoopActionUsage::seqArgument,SysML 2.0,8.3,Systems::Actions,property,seqArgument,ForLoopActionUsage,derived,1,Expression,,open
+sysml:ForkNode,SysML 2.0,8.3,Systems::Actions,metaclass,ForkNode,,concrete,,ControlNode,,open
+sysml:ForkNode::[checkForkNodeSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkForkNodeSpecialization,ForkNode,constraint,,,,open
+sysml:ForkNode::[validateForkNodeIncomingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateForkNodeIncomingSuccessions,ForkNode,constraint,,,,open
+sysml:FramedConcernMembership,SysML 2.0,8.3,Systems::Requirements,metaclass,FramedConcernMembership,,concrete,,RequirementConstraintMembership,,open
+sysml:FramedConcernMembership::[validateFramedConcernMembershipConstraintKind],SysML 2.0,8.3,Systems::Requirements,constraint,validateFramedConcernMembershipConstraintKind,FramedConcernMembership,constraint,,,,open
+sysml:FramedConcernMembership::kind,SysML 2.0,8.3,Systems::Requirements,property,kind,FramedConcernMembership,stored,1,RequirementConstraintKind,,open
+sysml:FramedConcernMembership::ownedConcern,SysML 2.0,8.3,Systems::Requirements,property,ownedConcern,FramedConcernMembership,derived,1,ConcernUsage,,open
+sysml:FramedConcernMembership::referencedConcern,SysML 2.0,8.3,Systems::Requirements,property,referencedConcern,FramedConcernMembership,derived,1,ConcernUsage,,open
+sysml:IfActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,IfActionUsage,,concrete,,ActionUsage,,open
+sysml:IfActionUsage::[checkIfActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkIfActionUsageSpecialization,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::[checkIfActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkIfActionUsageSubactionSpecialization,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::[deriveIfActionUsageElseAction],SysML 2.0,8.3,Systems::Actions,constraint,deriveIfActionUsageElseAction,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::[deriveIfActionUsageIfArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveIfActionUsageIfArgument,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::[deriveIfActionUsageThenAction],SysML 2.0,8.3,Systems::Actions,constraint,deriveIfActionUsageThenAction,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::[validateIfActionUsageParameters],SysML 2.0,8.3,Systems::Actions,constraint,validateIfActionUsageParameters,IfActionUsage,constraint,,,,open
+sysml:IfActionUsage::elseAction,SysML 2.0,8.3,Systems::Actions,property,elseAction,IfActionUsage,derived,0..1,ActionUsage,,open
+sysml:IfActionUsage::ifArgument,SysML 2.0,8.3,Systems::Actions,property,ifArgument,IfActionUsage,derived,1,Expression,,open
+sysml:IfActionUsage::thenAction,SysML 2.0,8.3,Systems::Actions,property,thenAction,IfActionUsage,derived,1,ActionUsage,,open
+sysml:IncludeUseCaseUsage,SysML 2.0,8.3,Systems::UseCases,metaclass,IncludeUseCaseUsage,,concrete,,PerformActionUsage UseCaseUsage,,open
+sysml:IncludeUseCaseUsage::[checkIncludeUseCaseSpecialization],SysML 2.0,8.3,Systems::UseCases,constraint,checkIncludeUseCaseSpecialization,IncludeUseCaseUsage,constraint,,,,open
+sysml:IncludeUseCaseUsage::[validateIncludeUseCaseUsageReference],SysML 2.0,8.3,Systems::UseCases,constraint,validateIncludeUseCaseUsageReference,IncludeUseCaseUsage,constraint,,,,open
+sysml:IncludeUseCaseUsage::useCaseIncluded,SysML 2.0,8.3,Systems::UseCases,property,useCaseIncluded,IncludeUseCaseUsage,derived,1,UseCaseUsage,,open
+sysml:InterfaceDefinition,SysML 2.0,8.3,Systems::Interfaces,metaclass,InterfaceDefinition,,concrete,,ConnectionDefinition,,open
+sysml:InterfaceDefinition::[checkInterfaceDefinitionBinarySpecialization],SysML 2.0,8.3,Systems::Interfaces,constraint,checkInterfaceDefinitionBinarySpecialization,InterfaceDefinition,constraint,,,,open
+sysml:InterfaceDefinition::[checkInterfaceDefinitionSpecialization],SysML 2.0,8.3,Systems::Interfaces,constraint,checkInterfaceDefinitionSpecialization,InterfaceDefinition,constraint,,,,open
+sysml:InterfaceDefinition::interfaceEnd,SysML 2.0,8.3,Systems::Interfaces,property,interfaceEnd,InterfaceDefinition,derived,0..-1,PortUsage,,open
+sysml:InterfaceUsage,SysML 2.0,8.3,Systems::Interfaces,metaclass,InterfaceUsage,,concrete,,ConnectionUsage,,open
+sysml:InterfaceUsage::[checkInterfaceUsageBinarySpecialization],SysML 2.0,8.3,Systems::Interfaces,constraint,checkInterfaceUsageBinarySpecialization,InterfaceUsage,constraint,,,,open
+sysml:InterfaceUsage::[checkInterfaceUsageSpecialization],SysML 2.0,8.3,Systems::Interfaces,constraint,checkInterfaceUsageSpecialization,InterfaceUsage,constraint,,,,open
+sysml:InterfaceUsage::interfaceDefinition,SysML 2.0,8.3,Systems::Interfaces,property,interfaceDefinition,InterfaceUsage,derived,0..-1,InterfaceDefinition,,open
+sysml:ItemDefinition,SysML 2.0,8.3,Systems::Items,metaclass,ItemDefinition,,concrete,,OccurrenceDefinition Structure,,open
+sysml:ItemDefinition::[checkItemDefinitionSpecialization],SysML 2.0,8.3,Systems::Items,constraint,checkItemDefinitionSpecialization,ItemDefinition,constraint,,,,open
+sysml:ItemUsage,SysML 2.0,8.3,Systems::Items,metaclass,ItemUsage,,concrete,,OccurrenceUsage,,open
+sysml:ItemUsage::[checkItemUsageSpecialization],SysML 2.0,8.3,Systems::Items,constraint,checkItemUsageSpecialization,ItemUsage,constraint,,,,open
+sysml:ItemUsage::[checkItemUsageSubitemSpecialization],SysML 2.0,8.3,Systems::Items,constraint,checkItemUsageSubitemSpecialization,ItemUsage,constraint,,,,open
+sysml:ItemUsage::[deriveItemUsageItemDefinition],SysML 2.0,8.3,Systems::Items,constraint,deriveItemUsageItemDefinition,ItemUsage,constraint,,,,open
+sysml:ItemUsage::itemDefinition,SysML 2.0,8.3,Systems::Items,property,itemDefinition,ItemUsage,derived,0..-1,Structure,,open
+sysml:JoinNode,SysML 2.0,8.3,Systems::Actions,metaclass,JoinNode,,concrete,,ControlNode,,open
+sysml:JoinNode::[checkJoinNodeSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkJoinNodeSpecialization,JoinNode,constraint,,,,open
+sysml:JoinNode::[validateJoinNodeOutgoingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateJoinNodeOutgoingSuccessions,JoinNode,constraint,,,,open
+sysml:LoopActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,LoopActionUsage,,abstract,,ActionUsage,,abstract
+sysml:LoopActionUsage::[deriveLoopActionUsageBodyAction],SysML 2.0,8.3,Systems::Actions,constraint,deriveLoopActionUsageBodyAction,LoopActionUsage,constraint,,,,open
+sysml:LoopActionUsage::bodyAction,SysML 2.0,8.3,Systems::Actions,property,bodyAction,LoopActionUsage,derived,1,ActionUsage,,open
+sysml:MembershipExpose,SysML 2.0,8.3,Systems::Views,metaclass,MembershipExpose,,concrete,,Expose MembershipImport,,open
+sysml:MergeNode,SysML 2.0,8.3,Systems::Actions,metaclass,MergeNode,,concrete,,ControlNode,,open
+sysml:MergeNode::[checkMergeNodeIncomingSuccessionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkMergeNodeIncomingSuccessionSpecialization,MergeNode,constraint,,,,open
+sysml:MergeNode::[checkMergeNodeSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkMergeNodeSpecialization,MergeNode,constraint,,,,open
+sysml:MergeNode::[validateMergeNodeIncomingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateMergeNodeIncomingSuccessions,MergeNode,constraint,,,,open
+sysml:MergeNode::[validateMergeNodeOutgoingSuccessions],SysML 2.0,8.3,Systems::Actions,constraint,validateMergeNodeOutgoingSuccessions,MergeNode,constraint,,,,open
+sysml:MetadataDefinition,SysML 2.0,8.3,Systems::Metadata,metaclass,MetadataDefinition,,concrete,,ItemDefinition Metaclass,,open
+sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],SysML 2.0,8.3,Systems::Metadata,constraint,checkMetadataDefinitionSpecialization,MetadataDefinition,constraint,,,,open
+sysml:MetadataUsage,SysML 2.0,8.3,Systems::Metadata,metaclass,MetadataUsage,,concrete,,ItemUsage MetadataFeature,,open
+sysml:MetadataUsage::[checkMetadataUsageSpecialization],SysML 2.0,8.3,Systems::Metadata,constraint,checkMetadataUsageSpecialization,MetadataUsage,constraint,,,,open
+sysml:MetadataUsage::metadataDefinition,SysML 2.0,8.3,Systems::Metadata,property,metadataDefinition,MetadataUsage,derived,0..1,Metaclass,,open
+sysml:NamespaceExpose,SysML 2.0,8.3,Systems::Views,metaclass,NamespaceExpose,,concrete,,Expose NamespaceImport,,open
+sysml:ObjectiveMembership,SysML 2.0,8.3,Systems::Cases,metaclass,ObjectiveMembership,,concrete,,FeatureMembership,,open
+sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],SysML 2.0,8.3,Systems::Cases,constraint,validateObjectiveMembershipIsComposite,ObjectiveMembership,constraint,,,,open
+sysml:ObjectiveMembership::[validateObjectiveMembershipOwningType],SysML 2.0,8.3,Systems::Cases,constraint,validateObjectiveMembershipOwningType,ObjectiveMembership,constraint,,,,open
+sysml:ObjectiveMembership::ownedObjectiveRequirement,SysML 2.0,8.3,Systems::Cases,property,ownedObjectiveRequirement,ObjectiveMembership,derived,1,RequirementUsage,,open
+sysml:OccurrenceDefinition,SysML 2.0,8.3,Systems::Occurrences,metaclass,OccurrenceDefinition,,concrete,,Class Definition,,open
+sysml:OccurrenceDefinition::[checkOccurrenceDefinitionIndividualSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceDefinitionIndividualSpecialization,OccurrenceDefinition,constraint,,,,open
+sysml:OccurrenceDefinition::[checkOccurrenceDefinitionMultiplicitySpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceDefinitionMultiplicitySpecialization,OccurrenceDefinition,constraint,,,,open
+sysml:OccurrenceDefinition::isIndividual,SysML 2.0,8.3,Systems::Occurrences,property,isIndividual,OccurrenceDefinition,stored,1,Boolean,,open
+sysml:OccurrenceUsage,SysML 2.0,8.3,Systems::Occurrences,metaclass,OccurrenceUsage,,concrete,,Usage,,open
+sysml:OccurrenceUsage::[checkOccurrenceUsageSnapshotSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceUsageSnapshotSpecialization,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[checkOccurrenceUsageSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceUsageSpecialization,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[checkOccurrenceUsageSuboccurrenceSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceUsageSuboccurrenceSpecialization,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[checkOccurrenceUsageTimeSliceSpecialization],SysML 2.0,8.3,Systems::Occurrences,constraint,checkOccurrenceUsageTimeSliceSpecialization,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[deriveOccurrenceUsageIndividualDefinition],SysML 2.0,8.3,Systems::Occurrences,constraint,deriveOccurrenceUsageIndividualDefinition,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualDefinition],SysML 2.0,8.3,Systems::Occurrences,constraint,validateOccurrenceUsageIndividualDefinition,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualUsage],SysML 2.0,8.3,Systems::Occurrences,constraint,validateOccurrenceUsageIndividualUsage,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[validateOccurrenceUsageIsPortion],SysML 2.0,8.3,Systems::Occurrences,constraint,validateOccurrenceUsageIsPortion,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::[validateOccurrenceUsagePortionKind],SysML 2.0,8.3,Systems::Occurrences,constraint,validateOccurrenceUsagePortionKind,OccurrenceUsage,constraint,,,,open
+sysml:OccurrenceUsage::individualDefinition,SysML 2.0,8.3,Systems::Occurrences,property,individualDefinition,OccurrenceUsage,derived,0..1,OccurrenceDefinition,,open
+sysml:OccurrenceUsage::isIndividual,SysML 2.0,8.3,Systems::Occurrences,property,isIndividual,OccurrenceUsage,stored,1,Boolean,,open
+sysml:OccurrenceUsage::occurrenceDefinition,SysML 2.0,8.3,Systems::Occurrences,property,occurrenceDefinition,OccurrenceUsage,derived,0..-1,Class,,open
+sysml:OccurrenceUsage::portionKind,SysML 2.0,8.3,Systems::Occurrences,property,portionKind,OccurrenceUsage,stored,0..1,PortionKind,,open
+sysml:PartDefinition,SysML 2.0,8.3,Systems::Parts,metaclass,PartDefinition,,concrete,,ItemDefinition,,open
+sysml:PartDefinition::[checkPartDefinitionSpecialization],SysML 2.0,8.3,Systems::Parts,constraint,checkPartDefinitionSpecialization,PartDefinition,constraint,,,,open
+sysml:PartUsage,SysML 2.0,8.3,Systems::Parts,metaclass,PartUsage,,concrete,,ItemUsage,,open
+sysml:PartUsage::[checkPartUsageActorSpecialization],SysML 2.0,8.3,Systems::Parts,constraint,checkPartUsageActorSpecialization,PartUsage,constraint,,,,open
+sysml:PartUsage::[checkPartUsageSpecialization],SysML 2.0,8.3,Systems::Parts,constraint,checkPartUsageSpecialization,PartUsage,constraint,,,,open
+sysml:PartUsage::[checkPartUsageStakeholderSpecialization],SysML 2.0,8.3,Systems::Parts,constraint,checkPartUsageStakeholderSpecialization,PartUsage,constraint,,,,open
+sysml:PartUsage::[checkPartUsageSubpartSpecialization],SysML 2.0,8.3,Systems::Parts,constraint,checkPartUsageSubpartSpecialization,PartUsage,constraint,,,,open
+sysml:PartUsage::[derivePartUsagePartDefinition],SysML 2.0,8.3,Systems::Parts,constraint,derivePartUsagePartDefinition,PartUsage,constraint,,,,open
+sysml:PartUsage::[validatePartUsagePartDefinition],SysML 2.0,8.3,Systems::Parts,constraint,validatePartUsagePartDefinition,PartUsage,constraint,,,,open
+sysml:PartUsage::partDefinition,SysML 2.0,8.3,Systems::Parts,property,partDefinition,PartUsage,derived,0..-1,PartDefinition,,open
+sysml:PerformActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,PerformActionUsage,,concrete,,ActionUsage EventOccurrenceUsage,,open
+sysml:PerformActionUsage::[checkPerformActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkPerformActionUsageSpecialization,PerformActionUsage,constraint,,,,open
+sysml:PerformActionUsage::[validatePerformActionUsageReference],SysML 2.0,8.3,Systems::Actions,constraint,validatePerformActionUsageReference,PerformActionUsage,constraint,,,,open
+sysml:PerformActionUsage::namingFeature(),SysML 2.0,8.3,Systems::Actions,query,namingFeature,PerformActionUsage,operation,,,,open
+sysml:PerformActionUsage::performedAction,SysML 2.0,8.3,Systems::Actions,property,performedAction,PerformActionUsage,derived,1,ActionUsage,,open
+sysml:PortConjugation,SysML 2.0,8.3,Systems::Ports,metaclass,PortConjugation,,concrete,,Conjugation,,open
+sysml:PortConjugation::conjugatedPortDefinition,SysML 2.0,8.3,Systems::Ports,property,conjugatedPortDefinition,PortConjugation,derived,1,ConjugatedPortDefinition,,open
+sysml:PortConjugation::originalPortDefinition,SysML 2.0,8.3,Systems::Ports,property,originalPortDefinition,PortConjugation,stored,1,PortDefinition,,open
+sysml:PortDefinition,SysML 2.0,8.3,Systems::Ports,metaclass,PortDefinition,,concrete,,OccurrenceDefinition Structure,,open
+sysml:PortDefinition::[checkPortDefinitionSpecialization],SysML 2.0,8.3,Systems::Ports,constraint,checkPortDefinitionSpecialization,PortDefinition,constraint,,,,open
+sysml:PortDefinition::[derivePortDefinitionConjugatedPortDefinition],SysML 2.0,8.3,Systems::Ports,constraint,derivePortDefinitionConjugatedPortDefinition,PortDefinition,constraint,,,,open
+sysml:PortDefinition::[validatePortDefinitionConjugatedPortDefinition],SysML 2.0,8.3,Systems::Ports,constraint,validatePortDefinitionConjugatedPortDefinition,PortDefinition,constraint,,,,open
+sysml:PortDefinition::[validatePortDefinitionOwnedUsagesNotComposite],SysML 2.0,8.3,Systems::Ports,constraint,validatePortDefinitionOwnedUsagesNotComposite,PortDefinition,constraint,,,,open
+sysml:PortDefinition::conjugatedPortDefinition,SysML 2.0,8.3,Systems::Ports,property,conjugatedPortDefinition,PortDefinition,derived,0..1,ConjugatedPortDefinition,,open
+sysml:PortUsage,SysML 2.0,8.3,Systems::Ports,metaclass,PortUsage,,concrete,,OccurrenceUsage,,open
+sysml:PortUsage::[checkPortUsageOwnedPortSpecialization],SysML 2.0,8.3,Systems::Ports,constraint,checkPortUsageOwnedPortSpecialization,PortUsage,constraint,,,,open
+sysml:PortUsage::[checkPortUsageSpecialization],SysML 2.0,8.3,Systems::Ports,constraint,checkPortUsageSpecialization,PortUsage,constraint,,,,open
+sysml:PortUsage::[checkPortUsageSubportSpecialization],SysML 2.0,8.3,Systems::Ports,constraint,checkPortUsageSubportSpecialization,PortUsage,constraint,,,,open
+sysml:PortUsage::[validatePortUsageIsReference],SysML 2.0,8.3,Systems::Ports,constraint,validatePortUsageIsReference,PortUsage,constraint,,,,open
+sysml:PortUsage::[validatePortUsageNestedUsagesNotComposite],SysML 2.0,8.3,Systems::Ports,constraint,validatePortUsageNestedUsagesNotComposite,PortUsage,constraint,,,,open
+sysml:PortUsage::portDefinition,SysML 2.0,8.3,Systems::Ports,property,portDefinition,PortUsage,derived,0..-1,PortDefinition,,open
+sysml:PortionKind,SysML 2.0,8.3,Systems::Occurrences,enumeration,PortionKind,,enumeration,,,,open
+sysml:PortionKind::snapshot,SysML 2.0,8.3,Systems::Occurrences,literal,snapshot,PortionKind,literal,,,,open
+sysml:PortionKind::timeslice,SysML 2.0,8.3,Systems::Occurrences,literal,timeslice,PortionKind,literal,,,,open
+sysml:ReferenceUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,metaclass,ReferenceUsage,,concrete,,Usage,,open
+sysml:ReferenceUsage::[validateReferenceUsageIsReference],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateReferenceUsageIsReference,ReferenceUsage,constraint,,,,open
+sysml:ReferenceUsage::isReference,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,isReference,ReferenceUsage,derived,1,Boolean,,open
+sysml:ReferenceUsage::namingFeature(),SysML 2.0,8.3,Systems::DefinitionAndUsage,query,namingFeature,ReferenceUsage,operation,,,,open
+sysml:RenderingDefinition,SysML 2.0,8.3,Systems::Views,metaclass,RenderingDefinition,,concrete,,PartDefinition,,open
+sysml:RenderingDefinition::[checkRenderingDefinitionSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkRenderingDefinitionSpecialization,RenderingDefinition,constraint,,,,open
+sysml:RenderingDefinition::[deriveRenderingDefinitionRendering],SysML 2.0,8.3,Systems::Views,constraint,deriveRenderingDefinitionRendering,RenderingDefinition,constraint,,,,open
+sysml:RenderingDefinition::rendering,SysML 2.0,8.3,Systems::Views,property,rendering,RenderingDefinition,derived,0..-1,RenderingUsage,,open
+sysml:RenderingUsage,SysML 2.0,8.3,Systems::Views,metaclass,RenderingUsage,,concrete,,PartUsage,,open
+sysml:RenderingUsage::[checkRenderingUsageRedefinition],SysML 2.0,8.3,Systems::Views,constraint,checkRenderingUsageRedefinition,RenderingUsage,constraint,,,,open
+sysml:RenderingUsage::[checkRenderingUsageSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkRenderingUsageSpecialization,RenderingUsage,constraint,,,,open
+sysml:RenderingUsage::[checkRenderingUsageSubrenderingSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkRenderingUsageSubrenderingSpecialization,RenderingUsage,constraint,,,,open
+sysml:RenderingUsage::renderingDefinition,SysML 2.0,8.3,Systems::Views,property,renderingDefinition,RenderingUsage,derived,0..1,RenderingDefinition,,open
+sysml:RequirementConstraintKind,SysML 2.0,8.3,Systems::Requirements,enumeration,RequirementConstraintKind,,enumeration,,,,open
+sysml:RequirementConstraintKind::assumption,SysML 2.0,8.3,Systems::Requirements,literal,assumption,RequirementConstraintKind,literal,,,,open
+sysml:RequirementConstraintKind::requirement,SysML 2.0,8.3,Systems::Requirements,literal,requirement,RequirementConstraintKind,literal,,,,open
+sysml:RequirementConstraintMembership,SysML 2.0,8.3,Systems::Requirements,metaclass,RequirementConstraintMembership,,concrete,,FeatureMembership,,open
+sysml:RequirementConstraintMembership::[deriveRequirementConstraintMembershipReferencedConstraint],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementConstraintMembershipReferencedConstraint,RequirementConstraintMembership,constraint,,,,open
+sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipIsComposite],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementConstraintMembershipIsComposite,RequirementConstraintMembership,constraint,,,,open
+sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipOwningType],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementConstraintMembershipOwningType,RequirementConstraintMembership,constraint,,,,open
+sysml:RequirementConstraintMembership::kind,SysML 2.0,8.3,Systems::Requirements,property,kind,RequirementConstraintMembership,stored,1,RequirementConstraintKind,,open
+sysml:RequirementConstraintMembership::ownedConstraint,SysML 2.0,8.3,Systems::Requirements,property,ownedConstraint,RequirementConstraintMembership,derived,1,ConstraintUsage,,open
+sysml:RequirementConstraintMembership::referencedConstraint,SysML 2.0,8.3,Systems::Requirements,property,referencedConstraint,RequirementConstraintMembership,derived,1,ConstraintUsage,,open
+sysml:RequirementDefinition,SysML 2.0,8.3,Systems::Requirements,metaclass,RequirementDefinition,,concrete,,ConstraintDefinition,,open
+sysml:RequirementDefinition::[checkRequirementDefinitionSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkRequirementDefinitionSpecialization,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionActorParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionActorParameter,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionAssumedConstraint],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionAssumedConstraint,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionFramedConcern],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionFramedConcern,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionRequiredConstraint],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionRequiredConstraint,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionStakeholderParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionStakeholderParameter,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionSubjectParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionSubjectParameter,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[deriveRequirementDefinitionText],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementDefinitionText,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[validateRequirementDefinitionOnlyOneSubject],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementDefinitionOnlyOneSubject,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::[validateRequirementDefinitionSubjectParameterPosition],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementDefinitionSubjectParameterPosition,RequirementDefinition,constraint,,,,open
+sysml:RequirementDefinition::actorParameter,SysML 2.0,8.3,Systems::Requirements,property,actorParameter,RequirementDefinition,derived,0..-1,PartUsage,,open
+sysml:RequirementDefinition::assumedConstraint,SysML 2.0,8.3,Systems::Requirements,property,assumedConstraint,RequirementDefinition,derived,0..-1,ConstraintUsage,,open
+sysml:RequirementDefinition::framedConcern,SysML 2.0,8.3,Systems::Requirements,property,framedConcern,RequirementDefinition,derived,0..-1,ConcernUsage,,open
+sysml:RequirementDefinition::reqId,SysML 2.0,8.3,Systems::Requirements,property,reqId,RequirementDefinition,stored,0..1,String,,open
+sysml:RequirementDefinition::requiredConstraint,SysML 2.0,8.3,Systems::Requirements,property,requiredConstraint,RequirementDefinition,derived,0..-1,ConstraintUsage,,open
+sysml:RequirementDefinition::stakeholderParameter,SysML 2.0,8.3,Systems::Requirements,property,stakeholderParameter,RequirementDefinition,derived,0..-1,PartUsage,,open
+sysml:RequirementDefinition::subjectParameter,SysML 2.0,8.3,Systems::Requirements,property,subjectParameter,RequirementDefinition,derived,1,Usage,,open
+sysml:RequirementDefinition::text,SysML 2.0,8.3,Systems::Requirements,property,text,RequirementDefinition,derived,0..-1,String,,open
+sysml:RequirementUsage,SysML 2.0,8.3,Systems::Requirements,metaclass,RequirementUsage,,concrete,,ConstraintUsage,,open
+sysml:RequirementUsage::[checkRequirementUsageObjectiveRedefinition],SysML 2.0,8.3,Systems::Requirements,constraint,checkRequirementUsageObjectiveRedefinition,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[checkRequirementUsageRequirementVerificationSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkRequirementUsageRequirementVerificationSpecialization,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[checkRequirementUsageSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkRequirementUsageSpecialization,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[checkRequirementUsageSubrequirementSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkRequirementUsageSubrequirementSpecialization,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageActorParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageActorParameter,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageAssumedConstraint],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageAssumedConstraint,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageFramedConcern],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageFramedConcern,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageRequiredConstraint],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageRequiredConstraint,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageStakeholderParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageStakeholderParameter,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageSubjectParameter],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageSubjectParameter,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[deriveRequirementUsageText],SysML 2.0,8.3,Systems::Requirements,constraint,deriveRequirementUsageText,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[validateRequirementUsageOnlyOneSubject],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementUsageOnlyOneSubject,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::[validateRequirementUsageSubjectParameterPosition],SysML 2.0,8.3,Systems::Requirements,constraint,validateRequirementUsageSubjectParameterPosition,RequirementUsage,constraint,,,,open
+sysml:RequirementUsage::actorParameter,SysML 2.0,8.3,Systems::Requirements,property,actorParameter,RequirementUsage,derived,0..-1,PartUsage,,open
+sysml:RequirementUsage::assumedConstraint,SysML 2.0,8.3,Systems::Requirements,property,assumedConstraint,RequirementUsage,derived,0..-1,ConstraintUsage,,open
+sysml:RequirementUsage::framedConcern,SysML 2.0,8.3,Systems::Requirements,property,framedConcern,RequirementUsage,derived,0..-1,ConcernUsage,,open
+sysml:RequirementUsage::reqId,SysML 2.0,8.3,Systems::Requirements,property,reqId,RequirementUsage,stored,0..1,String,,open
+sysml:RequirementUsage::requiredConstraint,SysML 2.0,8.3,Systems::Requirements,property,requiredConstraint,RequirementUsage,derived,0..-1,ConstraintUsage,,open
+sysml:RequirementUsage::requirementDefinition,SysML 2.0,8.3,Systems::Requirements,property,requirementDefinition,RequirementUsage,derived,0..1,RequirementDefinition,,open
+sysml:RequirementUsage::stakeholderParameter,SysML 2.0,8.3,Systems::Requirements,property,stakeholderParameter,RequirementUsage,derived,0..-1,PartUsage,,open
+sysml:RequirementUsage::subjectParameter,SysML 2.0,8.3,Systems::Requirements,property,subjectParameter,RequirementUsage,derived,1,Usage,,open
+sysml:RequirementUsage::text,SysML 2.0,8.3,Systems::Requirements,property,text,RequirementUsage,derived,0..-1,String,,open
+sysml:RequirementVerificationMembership,SysML 2.0,8.3,Systems::VerificationCases,metaclass,RequirementVerificationMembership,,concrete,,RequirementConstraintMembership,,open
+sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipKind],SysML 2.0,8.3,Systems::VerificationCases,constraint,validateRequirementVerificationMembershipKind,RequirementVerificationMembership,constraint,,,,open
+sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipOwningType],SysML 2.0,8.3,Systems::VerificationCases,constraint,validateRequirementVerificationMembershipOwningType,RequirementVerificationMembership,constraint,,,,open
+sysml:RequirementVerificationMembership::kind,SysML 2.0,8.3,Systems::VerificationCases,property,kind,RequirementVerificationMembership,stored,1,RequirementConstraintKind,,open
+sysml:RequirementVerificationMembership::ownedRequirement,SysML 2.0,8.3,Systems::VerificationCases,property,ownedRequirement,RequirementVerificationMembership,derived,1,RequirementUsage,,open
+sysml:RequirementVerificationMembership::verifiedRequirement,SysML 2.0,8.3,Systems::VerificationCases,property,verifiedRequirement,RequirementVerificationMembership,derived,1,RequirementUsage,,open
+sysml:SatisfyRequirementUsage,SysML 2.0,8.3,Systems::Requirements,metaclass,SatisfyRequirementUsage,,concrete,,AssertConstraintUsage RequirementUsage,,open
+sysml:SatisfyRequirementUsage::[checkSatisfyRequirementUsageBindingConnector],SysML 2.0,8.3,Systems::Requirements,constraint,checkSatisfyRequirementUsageBindingConnector,SatisfyRequirementUsage,constraint,,,,open
+sysml:SatisfyRequirementUsage::[checkSatisfyRequirementUsageSpecialization],SysML 2.0,8.3,Systems::Requirements,constraint,checkSatisfyRequirementUsageSpecialization,SatisfyRequirementUsage,constraint,,,,open
+sysml:SatisfyRequirementUsage::[deriveSatisfyRequirementUsageSatisfyingFeature],SysML 2.0,8.3,Systems::Requirements,constraint,deriveSatisfyRequirementUsageSatisfyingFeature,SatisfyRequirementUsage,constraint,,,,open
+sysml:SatisfyRequirementUsage::[validateSatisfyRequirementUsageReference],SysML 2.0,8.3,Systems::Requirements,constraint,validateSatisfyRequirementUsageReference,SatisfyRequirementUsage,constraint,,,,open
+sysml:SatisfyRequirementUsage::satisfiedRequirement,SysML 2.0,8.3,Systems::Requirements,property,satisfiedRequirement,SatisfyRequirementUsage,derived,1,RequirementUsage,,open
+sysml:SatisfyRequirementUsage::satisfyingFeature,SysML 2.0,8.3,Systems::Requirements,property,satisfyingFeature,SatisfyRequirementUsage,derived,1,Feature,,open
+sysml:SendActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,SendActionUsage,,concrete,,ActionUsage,,open
+sysml:SendActionUsage::[checkSendActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkSendActionUsageSpecialization,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::[checkSendActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkSendActionUsageSubactionSpecialization,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::[deriveSendActionUsagePayloadArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveSendActionUsagePayloadArgument,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::[deriveSendActionUsageReceiverArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveSendActionUsageReceiverArgument,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::[deriveSendActionUsageSenderArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveSendActionUsageSenderArgument,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::[validateSendActionParameters],SysML 2.0,8.3,Systems::Actions,constraint,validateSendActionParameters,SendActionUsage,constraint,,,,open
+sysml:SendActionUsage::payloadArgument,SysML 2.0,8.3,Systems::Actions,property,payloadArgument,SendActionUsage,derived,1,Expression,,open
+sysml:SendActionUsage::receiverArgument,SysML 2.0,8.3,Systems::Actions,property,receiverArgument,SendActionUsage,derived,0..1,Expression,,open
+sysml:SendActionUsage::senderArgument,SysML 2.0,8.3,Systems::Actions,property,senderArgument,SendActionUsage,derived,0..1,Expression,,open
+sysml:StakeholderMembership,SysML 2.0,8.3,Systems::Requirements,metaclass,StakeholderMembership,,concrete,,ParameterMembership,,open
+sysml:StakeholderMembership::[validateStakeholderMembershipOwningType],SysML 2.0,8.3,Systems::Requirements,constraint,validateStakeholderMembershipOwningType,StakeholderMembership,constraint,,,,open
+sysml:StakeholderMembership::ownedStakeholderParameter,SysML 2.0,8.3,Systems::Requirements,property,ownedStakeholderParameter,StakeholderMembership,derived,1,PartUsage,,open
+sysml:StateDefinition,SysML 2.0,8.3,Systems::States,metaclass,StateDefinition,,concrete,,ActionDefinition,,open
+sysml:StateDefinition::[checkStateDefinitionSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkStateDefinitionSpecialization,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[deriveStateDefinitionDoAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateDefinitionDoAction,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[deriveStateDefinitionEntryAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateDefinitionEntryAction,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[deriveStateDefinitionExitAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateDefinitionExitAction,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[deriveStateDefinitionState],SysML 2.0,8.3,Systems::States,constraint,deriveStateDefinitionState,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[validateStateDefinitionParallelSubactions],SysML 2.0,8.3,Systems::States,constraint,validateStateDefinitionParallelSubactions,StateDefinition,constraint,,,,open
+sysml:StateDefinition::[validateStateDefinitionStateSubactionKind],SysML 2.0,8.3,Systems::States,constraint,validateStateDefinitionStateSubactionKind,StateDefinition,constraint,,,,open
+sysml:StateDefinition::doAction,SysML 2.0,8.3,Systems::States,property,doAction,StateDefinition,derived,0..1,ActionUsage,,open
+sysml:StateDefinition::entryAction,SysML 2.0,8.3,Systems::States,property,entryAction,StateDefinition,derived,0..1,ActionUsage,,open
+sysml:StateDefinition::exitAction,SysML 2.0,8.3,Systems::States,property,exitAction,StateDefinition,derived,0..1,ActionUsage,,open
+sysml:StateDefinition::isParallel,SysML 2.0,8.3,Systems::States,property,isParallel,StateDefinition,stored,1,Boolean,,open
+sysml:StateDefinition::state,SysML 2.0,8.3,Systems::States,property,state,StateDefinition,derived,0..-1,StateUsage,,open
+sysml:StateSubactionKind,SysML 2.0,8.3,Systems::States,enumeration,StateSubactionKind,,enumeration,,,,open
+sysml:StateSubactionKind::do,SysML 2.0,8.3,Systems::States,literal,do,StateSubactionKind,literal,,,,open
+sysml:StateSubactionKind::entry,SysML 2.0,8.3,Systems::States,literal,entry,StateSubactionKind,literal,,,,open
+sysml:StateSubactionKind::exit,SysML 2.0,8.3,Systems::States,literal,exit,StateSubactionKind,literal,,,,open
+sysml:StateSubactionMembership,SysML 2.0,8.3,Systems::States,metaclass,StateSubactionMembership,,concrete,,FeatureMembership,,open
+sysml:StateSubactionMembership::[validateStateSubactionMembershipOwningType],SysML 2.0,8.3,Systems::States,constraint,validateStateSubactionMembershipOwningType,StateSubactionMembership,constraint,,,,open
+sysml:StateSubactionMembership::action,SysML 2.0,8.3,Systems::States,property,action,StateSubactionMembership,derived,1,ActionUsage,,open
+sysml:StateSubactionMembership::kind,SysML 2.0,8.3,Systems::States,property,kind,StateSubactionMembership,stored,1,StateSubactionKind,,open
+sysml:StateUsage,SysML 2.0,8.3,Systems::States,metaclass,StateUsage,,concrete,,ActionUsage,,open
+sysml:StateUsage::[checkStateUsageExclusiveStateSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkStateUsageExclusiveStateSpecialization,StateUsage,constraint,,,,open
+sysml:StateUsage::[checkStateUsageOwnedStateSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkStateUsageOwnedStateSpecialization,StateUsage,constraint,,,,open
+sysml:StateUsage::[checkStateUsageSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkStateUsageSpecialization,StateUsage,constraint,,,,open
+sysml:StateUsage::[checkStateUsageSubstateSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkStateUsageSubstateSpecialization,StateUsage,constraint,,,,open
+sysml:StateUsage::[deriveStateUsageDoAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateUsageDoAction,StateUsage,constraint,,,,open
+sysml:StateUsage::[deriveStateUsageEntryAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateUsageEntryAction,StateUsage,constraint,,,,open
+sysml:StateUsage::[deriveStateUsageExitAction],SysML 2.0,8.3,Systems::States,constraint,deriveStateUsageExitAction,StateUsage,constraint,,,,open
+sysml:StateUsage::[validateStateUsageParallelSubactions],SysML 2.0,8.3,Systems::States,constraint,validateStateUsageParallelSubactions,StateUsage,constraint,,,,open
+sysml:StateUsage::[validateStateUsageStateSubactionKind],SysML 2.0,8.3,Systems::States,constraint,validateStateUsageStateSubactionKind,StateUsage,constraint,,,,open
+sysml:StateUsage::doAction,SysML 2.0,8.3,Systems::States,property,doAction,StateUsage,derived,0..1,ActionUsage,,open
+sysml:StateUsage::entryAction,SysML 2.0,8.3,Systems::States,property,entryAction,StateUsage,derived,0..1,ActionUsage,,open
+sysml:StateUsage::exitAction,SysML 2.0,8.3,Systems::States,property,exitAction,StateUsage,derived,0..1,ActionUsage,,open
+sysml:StateUsage::isParallel,SysML 2.0,8.3,Systems::States,property,isParallel,StateUsage,stored,1,Boolean,,open
+sysml:StateUsage::isSubstateUsage(),SysML 2.0,8.3,Systems::States,query,isSubstateUsage,StateUsage,operation,,,,open
+sysml:StateUsage::stateDefinition,SysML 2.0,8.3,Systems::States,property,stateDefinition,StateUsage,derived,0..-1,Behavior,,open
+sysml:SubjectMembership,SysML 2.0,8.3,Systems::Requirements,metaclass,SubjectMembership,,concrete,,ParameterMembership,,open
+sysml:SubjectMembership::[validateSubjectMembershipOwningType],SysML 2.0,8.3,Systems::Requirements,constraint,validateSubjectMembershipOwningType,SubjectMembership,constraint,,,,open
+sysml:SubjectMembership::ownedSubjectParameter,SysML 2.0,8.3,Systems::Requirements,property,ownedSubjectParameter,SubjectMembership,derived,1,Usage,,open
+sysml:SuccessionAsUsage,SysML 2.0,8.3,Systems::Connections,metaclass,SuccessionAsUsage,,concrete,,ConnectorAsUsage Succession,,open
+sysml:SuccessionFlowUsage,SysML 2.0,8.3,Systems::Flows,metaclass,SuccessionFlowUsage,,concrete,,FlowUsage SuccessionFlow,,open
+sysml:SuccessionFlowUsage::[checkSuccessionFlowUsageSpecialization],SysML 2.0,8.3,Systems::Flows,constraint,checkSuccessionFlowUsageSpecialization,SuccessionFlowUsage,constraint,,,,open
+sysml:TerminateActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,TerminateActionUsage,,concrete,,ActionUsage,,open
+sysml:TerminateActionUsage::[checkTerminateActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkTerminateActionUsageSpecialization,TerminateActionUsage,constraint,,,,open
+sysml:TerminateActionUsage::[checkTerminateActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkTerminateActionUsageSubactionSpecialization,TerminateActionUsage,constraint,,,,open
+sysml:TerminateActionUsage::[deriveTerminateActionUsageTerminatedOccurrenceArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveTerminateActionUsageTerminatedOccurrenceArgument,TerminateActionUsage,constraint,,,,open
+sysml:TerminateActionUsage::terminatedOccurrenceArgument,SysML 2.0,8.3,Systems::Actions,property,terminatedOccurrenceArgument,TerminateActionUsage,derived,0..1,Expression,,open
+sysml:TransitionFeatureKind,SysML 2.0,8.3,Systems::States,enumeration,TransitionFeatureKind,,enumeration,,,,open
+sysml:TransitionFeatureKind::effect,SysML 2.0,8.3,Systems::States,literal,effect,TransitionFeatureKind,literal,,,,open
+sysml:TransitionFeatureKind::guard,SysML 2.0,8.3,Systems::States,literal,guard,TransitionFeatureKind,literal,,,,open
+sysml:TransitionFeatureKind::trigger,SysML 2.0,8.3,Systems::States,literal,trigger,TransitionFeatureKind,literal,,,,open
+sysml:TransitionFeatureMembership,SysML 2.0,8.3,Systems::States,metaclass,TransitionFeatureMembership,,concrete,,FeatureMembership,,open
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipEffectAction],SysML 2.0,8.3,Systems::States,constraint,validateTransitionFeatureMembershipEffectAction,TransitionFeatureMembership,constraint,,,,open
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipGuardExpression],SysML 2.0,8.3,Systems::States,constraint,validateTransitionFeatureMembershipGuardExpression,TransitionFeatureMembership,constraint,,,,open
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipOwningType],SysML 2.0,8.3,Systems::States,constraint,validateTransitionFeatureMembershipOwningType,TransitionFeatureMembership,constraint,,,,open
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipTriggerAction],SysML 2.0,8.3,Systems::States,constraint,validateTransitionFeatureMembershipTriggerAction,TransitionFeatureMembership,constraint,,,,open
+sysml:TransitionFeatureMembership::kind,SysML 2.0,8.3,Systems::States,property,kind,TransitionFeatureMembership,stored,1,TransitionFeatureKind,,open
+sysml:TransitionFeatureMembership::transitionFeature,SysML 2.0,8.3,Systems::States,property,transitionFeature,TransitionFeatureMembership,derived,1,Step,,open
+sysml:TransitionUsage,SysML 2.0,8.3,Systems::States,metaclass,TransitionUsage,,concrete,,ActionUsage,,open
+sysml:TransitionUsage::[checkTransitionUsageActionSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageActionSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsagePayloadSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsagePayloadSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageSourceBindingConnector],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageSourceBindingConnector,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageStateSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageStateSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageSuccessionBindingConnector],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageSuccessionBindingConnector,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageSuccessionSourceSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageSuccessionSourceSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[checkTransitionUsageTransitionFeatureSpecialization],SysML 2.0,8.3,Systems::States,constraint,checkTransitionUsageTransitionFeatureSpecialization,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageEffectAction],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageEffectAction,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageGuardExpression],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageGuardExpression,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageSource],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageSource,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageSuccession],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageSuccession,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageTarget],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageTarget,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[deriveTransitionUsageTriggerAction],SysML 2.0,8.3,Systems::States,constraint,deriveTransitionUsageTriggerAction,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[validateTransitionUsageParameters],SysML 2.0,8.3,Systems::States,constraint,validateTransitionUsageParameters,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[validateTransitionUsageSuccession],SysML 2.0,8.3,Systems::States,constraint,validateTransitionUsageSuccession,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::[validateTransitionUsageTriggerActions],SysML 2.0,8.3,Systems::States,constraint,validateTransitionUsageTriggerActions,TransitionUsage,constraint,,,,open
+sysml:TransitionUsage::effectAction,SysML 2.0,8.3,Systems::States,property,effectAction,TransitionUsage,derived,0..-1,ActionUsage,,open
+sysml:TransitionUsage::guardExpression,SysML 2.0,8.3,Systems::States,property,guardExpression,TransitionUsage,derived,0..-1,Expression,,open
+sysml:TransitionUsage::source,SysML 2.0,8.3,Systems::States,property,source,TransitionUsage,derived,1,ActionUsage,,open
+sysml:TransitionUsage::sourceFeature(),SysML 2.0,8.3,Systems::States,query,sourceFeature,TransitionUsage,operation,,,,open
+sysml:TransitionUsage::succession,SysML 2.0,8.3,Systems::States,property,succession,TransitionUsage,derived,1,Succession,,open
+sysml:TransitionUsage::target,SysML 2.0,8.3,Systems::States,property,target,TransitionUsage,derived,1,ActionUsage,,open
+sysml:TransitionUsage::triggerAction,SysML 2.0,8.3,Systems::States,property,triggerAction,TransitionUsage,derived,0..-1,AcceptActionUsage,,open
+sysml:TransitionUsage::triggerPayloadParameter(),SysML 2.0,8.3,Systems::States,query,triggerPayloadParameter,TransitionUsage,operation,,,,open
+sysml:TriggerInvocationExpression,SysML 2.0,8.3,Systems::Actions,metaclass,TriggerInvocationExpression,,concrete,,InvocationExpression,,open
+sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionAfterArgument],SysML 2.0,8.3,Systems::Actions,constraint,validateTriggerInvocationExpressionAfterArgument,TriggerInvocationExpression,constraint,,,,open
+sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionAtArgument],SysML 2.0,8.3,Systems::Actions,constraint,validateTriggerInvocationExpressionAtArgument,TriggerInvocationExpression,constraint,,,,open
+sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionWhenArgument],SysML 2.0,8.3,Systems::Actions,constraint,validateTriggerInvocationExpressionWhenArgument,TriggerInvocationExpression,constraint,,,,open
+sysml:TriggerInvocationExpression::instantiatedType(),SysML 2.0,8.3,Systems::Actions,query,instantiatedType,TriggerInvocationExpression,operation,,,,open
+sysml:TriggerInvocationExpression::kind,SysML 2.0,8.3,Systems::Actions,property,kind,TriggerInvocationExpression,stored,1,TriggerKind,,open
+sysml:TriggerKind,SysML 2.0,8.3,Systems::Actions,enumeration,TriggerKind,,enumeration,,,,open
+sysml:TriggerKind::after,SysML 2.0,8.3,Systems::Actions,literal,after,TriggerKind,literal,,,,open
+sysml:TriggerKind::at,SysML 2.0,8.3,Systems::Actions,literal,at,TriggerKind,literal,,,,open
+sysml:TriggerKind::when,SysML 2.0,8.3,Systems::Actions,literal,when,TriggerKind,literal,,,,open
+sysml:Usage,SysML 2.0,8.3,Systems::DefinitionAndUsage,metaclass,Usage,,concrete,,Feature,,open
+sysml:Usage::[checkUsageVariationDefinitionSpecialization],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,checkUsageVariationDefinitionSpecialization,Usage,constraint,,,,open
+sysml:Usage::[checkUsageVariationUsageSpecialization],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,checkUsageVariationUsageSpecialization,Usage,constraint,,,,open
+sysml:Usage::[checkUsageVariationUsageTypeFeaturing],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,checkUsageVariationUsageTypeFeaturing,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageDirectedUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageDirectedUsage,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageIsReference],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageIsReference,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageMayTimeVary],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageMayTimeVary,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedAction],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedAction,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedAllocation],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedAllocation,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedAnalysisCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedAnalysisCase,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedAttribute],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedAttribute,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedCalculation],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedCalculation,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedCase,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedConcern],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedConcern,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedConnection],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedConnection,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedConstraint],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedConstraint,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedEnumeration],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedEnumeration,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedFlow],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedFlow,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedInterface],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedInterface,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedItem],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedItem,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedMetadata],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedMetadata,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedOccurrence],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedOccurrence,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedPart],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedPart,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedPort],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedPort,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedReference],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedReference,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedRendering],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedRendering,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedRequirement],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedRequirement,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedState],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedState,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedTransition],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedTransition,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedUsage,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedUseCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedUseCase,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedVerificationCase],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedVerificationCase,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedView],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedView,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageNestedViewpoint],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageNestedViewpoint,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageUsage],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageUsage,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageVariantMembership],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageVariantMembership,Usage,constraint,,,,open
+sysml:Usage::[deriveUsageVariant],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,deriveUsageVariant,Usage,constraint,,,,open
+sysml:Usage::[validateUsageIsReferential],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateUsageIsReferential,Usage,constraint,,,,open
+sysml:Usage::[validateUsageVariationIsAbstract],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateUsageVariationIsAbstract,Usage,constraint,,,,open
+sysml:Usage::[validateUsageVariationOwnedFeatureMembership],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateUsageVariationOwnedFeatureMembership,Usage,constraint,,,,open
+sysml:Usage::[validateUsageVariationSpecialization],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateUsageVariationSpecialization,Usage,constraint,,,,open
+sysml:Usage::definition,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,definition,Usage,derived,0..-1,Classifier,,open
+sysml:Usage::directedUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,directedUsage,Usage,derived,0..-1,Usage,,open
+sysml:Usage::isReference,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,isReference,Usage,derived,1,Boolean,,open
+sysml:Usage::isVariation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,isVariation,Usage,stored,1,Boolean,,open
+sysml:Usage::mayTimeVary,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,mayTimeVary,Usage,derived,1,Boolean,,open
+sysml:Usage::namingFeature(),SysML 2.0,8.3,Systems::DefinitionAndUsage,query,namingFeature,Usage,operation,,,,open
+sysml:Usage::nestedAction,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedAction,Usage,derived,0..-1,ActionUsage,,open
+sysml:Usage::nestedAllocation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedAllocation,Usage,derived,0..-1,AllocationUsage,,open
+sysml:Usage::nestedAnalysisCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedAnalysisCase,Usage,derived,0..-1,AnalysisCaseUsage,,open
+sysml:Usage::nestedAttribute,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedAttribute,Usage,derived,0..-1,AttributeUsage,,open
+sysml:Usage::nestedCalculation,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedCalculation,Usage,derived,0..-1,CalculationUsage,,open
+sysml:Usage::nestedCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedCase,Usage,derived,0..-1,CaseUsage,,open
+sysml:Usage::nestedConcern,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedConcern,Usage,derived,0..-1,ConcernUsage,,open
+sysml:Usage::nestedConnection,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedConnection,Usage,derived,0..-1,ConnectorAsUsage,,open
+sysml:Usage::nestedConstraint,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedConstraint,Usage,derived,0..-1,ConstraintUsage,,open
+sysml:Usage::nestedEnumeration,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedEnumeration,Usage,derived,0..-1,EnumerationUsage,,open
+sysml:Usage::nestedFlow,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedFlow,Usage,derived,0..-1,FlowUsage,,open
+sysml:Usage::nestedInterface,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedInterface,Usage,derived,0..-1,InterfaceUsage,,open
+sysml:Usage::nestedItem,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedItem,Usage,derived,0..-1,ItemUsage,,open
+sysml:Usage::nestedMetadata,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedMetadata,Usage,derived,0..-1,MetadataUsage,,open
+sysml:Usage::nestedOccurrence,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedOccurrence,Usage,derived,0..-1,OccurrenceUsage,,open
+sysml:Usage::nestedPart,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedPart,Usage,derived,0..-1,PartUsage,,open
+sysml:Usage::nestedPort,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedPort,Usage,derived,0..-1,PortUsage,,open
+sysml:Usage::nestedReference,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedReference,Usage,derived,0..-1,ReferenceUsage,,open
+sysml:Usage::nestedRendering,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedRendering,Usage,derived,0..-1,RenderingUsage,,open
+sysml:Usage::nestedRequirement,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedRequirement,Usage,derived,0..-1,RequirementUsage,,open
+sysml:Usage::nestedState,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedState,Usage,derived,0..-1,StateUsage,,open
+sysml:Usage::nestedTransition,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedTransition,Usage,derived,0..-1,TransitionUsage,,open
+sysml:Usage::nestedUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedUsage,Usage,derived,0..-1,Usage,,open
+sysml:Usage::nestedUseCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedUseCase,Usage,derived,0..-1,UseCaseUsage,,open
+sysml:Usage::nestedVerificationCase,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedVerificationCase,Usage,derived,0..-1,VerificationCaseUsage,,open
+sysml:Usage::nestedView,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedView,Usage,derived,0..-1,ViewUsage,,open
+sysml:Usage::nestedViewpoint,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,nestedViewpoint,Usage,derived,0..-1,ViewpointUsage,,open
+sysml:Usage::owningDefinition,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,owningDefinition,Usage,derived,0..1,Definition,,open
+sysml:Usage::owningUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,owningUsage,Usage,derived,0..1,Usage,,open
+sysml:Usage::referencedFeatureTarget(),SysML 2.0,8.3,Systems::DefinitionAndUsage,query,referencedFeatureTarget,Usage,operation,,,,open
+sysml:Usage::usage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,usage,Usage,derived,0..-1,Usage,,open
+sysml:Usage::variant,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,variant,Usage,derived,0..-1,Usage,,open
+sysml:Usage::variantMembership,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,variantMembership,Usage,derived,0..-1,VariantMembership,,open
+sysml:UseCaseDefinition,SysML 2.0,8.3,Systems::UseCases,metaclass,UseCaseDefinition,,concrete,,CaseDefinition,,open
+sysml:UseCaseDefinition::[checkUseCaseDefinitionSpecialization],SysML 2.0,8.3,Systems::UseCases,constraint,checkUseCaseDefinitionSpecialization,UseCaseDefinition,constraint,,,,open
+sysml:UseCaseDefinition::[deriveUseCaseDefinitionIncludedUseCase],SysML 2.0,8.3,Systems::UseCases,constraint,deriveUseCaseDefinitionIncludedUseCase,UseCaseDefinition,constraint,,,,open
+sysml:UseCaseDefinition::includedUseCase,SysML 2.0,8.3,Systems::UseCases,property,includedUseCase,UseCaseDefinition,derived,0..-1,UseCaseUsage,,open
+sysml:UseCaseUsage,SysML 2.0,8.3,Systems::UseCases,metaclass,UseCaseUsage,,concrete,,CaseUsage,,open
+sysml:UseCaseUsage::[checkUseCaseUsageSpecialization],SysML 2.0,8.3,Systems::UseCases,constraint,checkUseCaseUsageSpecialization,UseCaseUsage,constraint,,,,open
+sysml:UseCaseUsage::[checkUseCaseUsageSubUseCaseSpecialization],SysML 2.0,8.3,Systems::UseCases,constraint,checkUseCaseUsageSubUseCaseSpecialization,UseCaseUsage,constraint,,,,open
+sysml:UseCaseUsage::[deriveUseCaseUsageIncludedUseCase],SysML 2.0,8.3,Systems::UseCases,constraint,deriveUseCaseUsageIncludedUseCase,UseCaseUsage,constraint,,,,open
+sysml:UseCaseUsage::includedUseCase,SysML 2.0,8.3,Systems::UseCases,property,includedUseCase,UseCaseUsage,derived,0..-1,UseCaseUsage,,open
+sysml:UseCaseUsage::useCaseDefinition,SysML 2.0,8.3,Systems::UseCases,property,useCaseDefinition,UseCaseUsage,derived,0..1,UseCaseDefinition,,open
+sysml:VariantMembership,SysML 2.0,8.3,Systems::DefinitionAndUsage,metaclass,VariantMembership,,concrete,,OwningMembership,,open
+sysml:VariantMembership::[validateVariantMembershipOwningNamespace],SysML 2.0,8.3,Systems::DefinitionAndUsage,constraint,validateVariantMembershipOwningNamespace,VariantMembership,constraint,,,,open
+sysml:VariantMembership::ownedVariantUsage,SysML 2.0,8.3,Systems::DefinitionAndUsage,property,ownedVariantUsage,VariantMembership,derived,1,Usage,,open
+sysml:VerificationCaseDefinition,SysML 2.0,8.3,Systems::VerificationCases,metaclass,VerificationCaseDefinition,,concrete,,CaseDefinition,,open
+sysml:VerificationCaseDefinition::[checkVerificationCaseSpecialization],SysML 2.0,8.3,Systems::VerificationCases,constraint,checkVerificationCaseSpecialization,VerificationCaseDefinition,constraint,,,,open
+sysml:VerificationCaseDefinition::[deriveVerificationCaseDefinitionVerifiedRequirement],SysML 2.0,8.3,Systems::VerificationCases,constraint,deriveVerificationCaseDefinitionVerifiedRequirement,VerificationCaseDefinition,constraint,,,,open
+sysml:VerificationCaseDefinition::verifiedRequirement,SysML 2.0,8.3,Systems::VerificationCases,property,verifiedRequirement,VerificationCaseDefinition,derived,0..-1,RequirementUsage,,open
+sysml:VerificationCaseUsage,SysML 2.0,8.3,Systems::VerificationCases,metaclass,VerificationCaseUsage,,concrete,,CaseUsage,,open
+sysml:VerificationCaseUsage::[checkVerificationCaseUsageSpecialization],SysML 2.0,8.3,Systems::VerificationCases,constraint,checkVerificationCaseUsageSpecialization,VerificationCaseUsage,constraint,,,,open
+sysml:VerificationCaseUsage::[checkVerificationCaseUsageSubVerificationCaseSpecialization],SysML 2.0,8.3,Systems::VerificationCases,constraint,checkVerificationCaseUsageSubVerificationCaseSpecialization,VerificationCaseUsage,constraint,,,,open
+sysml:VerificationCaseUsage::[deriveVerificationCaseUsageVerifiedRequirement],SysML 2.0,8.3,Systems::VerificationCases,constraint,deriveVerificationCaseUsageVerifiedRequirement,VerificationCaseUsage,constraint,,,,open
+sysml:VerificationCaseUsage::verificationCaseDefinition,SysML 2.0,8.3,Systems::VerificationCases,property,verificationCaseDefinition,VerificationCaseUsage,derived,0..1,VerificationCaseDefinition,,open
+sysml:VerificationCaseUsage::verifiedRequirement,SysML 2.0,8.3,Systems::VerificationCases,property,verifiedRequirement,VerificationCaseUsage,derived,0..-1,RequirementUsage,,open
+sysml:ViewDefinition,SysML 2.0,8.3,Systems::Views,metaclass,ViewDefinition,,concrete,,PartDefinition,,open
+sysml:ViewDefinition::[checkViewDefinitionSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewDefinitionSpecialization,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::[deriveViewDefinitionSatisfiedViewpoint],SysML 2.0,8.3,Systems::Views,constraint,deriveViewDefinitionSatisfiedViewpoint,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::[deriveViewDefinitionViewCondition],SysML 2.0,8.3,Systems::Views,constraint,deriveViewDefinitionViewCondition,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::[deriveViewDefinitionViewRendering],SysML 2.0,8.3,Systems::Views,constraint,deriveViewDefinitionViewRendering,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::[deriveViewDefinitionView],SysML 2.0,8.3,Systems::Views,constraint,deriveViewDefinitionView,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::[validateViewDefinitionOnlyOneViewRendering],SysML 2.0,8.3,Systems::Views,constraint,validateViewDefinitionOnlyOneViewRendering,ViewDefinition,constraint,,,,open
+sysml:ViewDefinition::satisfiedViewpoint,SysML 2.0,8.3,Systems::Views,property,satisfiedViewpoint,ViewDefinition,derived,0..-1,ViewpointUsage,,open
+sysml:ViewDefinition::view,SysML 2.0,8.3,Systems::Views,property,view,ViewDefinition,derived,0..-1,ViewUsage,,open
+sysml:ViewDefinition::viewCondition,SysML 2.0,8.3,Systems::Views,property,viewCondition,ViewDefinition,derived,0..-1,Expression,,open
+sysml:ViewDefinition::viewRendering,SysML 2.0,8.3,Systems::Views,property,viewRendering,ViewDefinition,derived,0..1,RenderingUsage,,open
+sysml:ViewRenderingMembership,SysML 2.0,8.3,Systems::Views,metaclass,ViewRenderingMembership,,concrete,,FeatureMembership,,open
+sysml:ViewRenderingMembership::[deriveVewRenderingMembershipReferencedRendering],SysML 2.0,8.3,Systems::Views,constraint,deriveVewRenderingMembershipReferencedRendering,ViewRenderingMembership,constraint,,,,open
+sysml:ViewRenderingMembership::[validateViewRenderingMembershipOwningType],SysML 2.0,8.3,Systems::Views,constraint,validateViewRenderingMembershipOwningType,ViewRenderingMembership,constraint,,,,open
+sysml:ViewRenderingMembership::ownedRendering,SysML 2.0,8.3,Systems::Views,property,ownedRendering,ViewRenderingMembership,derived,1,RenderingUsage,,open
+sysml:ViewRenderingMembership::referencedRendering,SysML 2.0,8.3,Systems::Views,property,referencedRendering,ViewRenderingMembership,derived,1,RenderingUsage,,open
+sysml:ViewUsage,SysML 2.0,8.3,Systems::Views,metaclass,ViewUsage,,concrete,,PartUsage,,open
+sysml:ViewUsage::[checkViewUsageSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewUsageSpecialization,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[checkViewUsageSubviewSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewUsageSubviewSpecialization,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[deriveViewUsageExposedElement],SysML 2.0,8.3,Systems::Views,constraint,deriveViewUsageExposedElement,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[deriveViewUsageSatisfiedViewpoint],SysML 2.0,8.3,Systems::Views,constraint,deriveViewUsageSatisfiedViewpoint,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[deriveViewUsageViewCondition],SysML 2.0,8.3,Systems::Views,constraint,deriveViewUsageViewCondition,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[deriveViewUsageViewRendering],SysML 2.0,8.3,Systems::Views,constraint,deriveViewUsageViewRendering,ViewUsage,constraint,,,,open
+sysml:ViewUsage::[validateViewUsageOnlyOneViewRendering],SysML 2.0,8.3,Systems::Views,constraint,validateViewUsageOnlyOneViewRendering,ViewUsage,constraint,,,,open
+sysml:ViewUsage::exposedElement,SysML 2.0,8.3,Systems::Views,property,exposedElement,ViewUsage,derived,0..-1,Element,,open
+sysml:ViewUsage::includeAsExposed(),SysML 2.0,8.3,Systems::Views,query,includeAsExposed,ViewUsage,operation,,,,open
+sysml:ViewUsage::satisfiedViewpoint,SysML 2.0,8.3,Systems::Views,property,satisfiedViewpoint,ViewUsage,derived,0..-1,ViewpointUsage,,open
+sysml:ViewUsage::viewCondition,SysML 2.0,8.3,Systems::Views,property,viewCondition,ViewUsage,derived,0..-1,Expression,,open
+sysml:ViewUsage::viewDefinition,SysML 2.0,8.3,Systems::Views,property,viewDefinition,ViewUsage,derived,0..1,ViewDefinition,,open
+sysml:ViewUsage::viewRendering,SysML 2.0,8.3,Systems::Views,property,viewRendering,ViewUsage,derived,0..1,RenderingUsage,,open
+sysml:ViewpointDefinition,SysML 2.0,8.3,Systems::Views,metaclass,ViewpointDefinition,,concrete,,RequirementDefinition,,open
+sysml:ViewpointDefinition::[checkViewpointDefinitionSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewpointDefinitionSpecialization,ViewpointDefinition,constraint,,,,open
+sysml:ViewpointDefinition::[deriveViewpointDefinitionViewpointStakeholder],SysML 2.0,8.3,Systems::Views,constraint,deriveViewpointDefinitionViewpointStakeholder,ViewpointDefinition,constraint,,,,open
+sysml:ViewpointDefinition::viewpointStakeholder,SysML 2.0,8.3,Systems::Views,property,viewpointStakeholder,ViewpointDefinition,derived,0..-1,PartUsage,,open
+sysml:ViewpointUsage,SysML 2.0,8.3,Systems::Views,metaclass,ViewpointUsage,,concrete,,RequirementUsage,,open
+sysml:ViewpointUsage::[checkViewpointUsageSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewpointUsageSpecialization,ViewpointUsage,constraint,,,,open
+sysml:ViewpointUsage::[checkViewpointUsageViewpointSatisfactionSpecialization],SysML 2.0,8.3,Systems::Views,constraint,checkViewpointUsageViewpointSatisfactionSpecialization,ViewpointUsage,constraint,,,,open
+sysml:ViewpointUsage::[deriveViewpointUsageViewpointStakeholder],SysML 2.0,8.3,Systems::Views,constraint,deriveViewpointUsageViewpointStakeholder,ViewpointUsage,constraint,,,,open
+sysml:ViewpointUsage::viewpointDefinition,SysML 2.0,8.3,Systems::Views,property,viewpointDefinition,ViewpointUsage,derived,0..1,ViewpointDefinition,,open
+sysml:ViewpointUsage::viewpointStakeholder,SysML 2.0,8.3,Systems::Views,property,viewpointStakeholder,ViewpointUsage,derived,0..-1,PartUsage,,open
+sysml:WhileLoopActionUsage,SysML 2.0,8.3,Systems::Actions,metaclass,WhileLoopActionUsage,,concrete,,LoopActionUsage,,open
+sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkWhileLoopActionUsageSpecialization,WhileLoopActionUsage,constraint,,,,open
+sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSubactionSpecialization],SysML 2.0,8.3,Systems::Actions,constraint,checkWhileLoopActionUsageSubactionSpecialization,WhileLoopActionUsage,constraint,,,,open
+sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageUntilArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveWhileLoopActionUsageUntilArgument,WhileLoopActionUsage,constraint,,,,open
+sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageWhileArgument],SysML 2.0,8.3,Systems::Actions,constraint,deriveWhileLoopActionUsageWhileArgument,WhileLoopActionUsage,constraint,,,,open
+sysml:WhileLoopActionUsage::[validateWhileLoopActionUsage],SysML 2.0,8.3,Systems::Actions,constraint,validateWhileLoopActionUsage,WhileLoopActionUsage,constraint,,,,open
+sysml:WhileLoopActionUsage::untilArgument,SysML 2.0,8.3,Systems::Actions,property,untilArgument,WhileLoopActionUsage,derived,0..1,Expression,,open
+sysml:WhileLoopActionUsage::whileArgument,SysML 2.0,8.3,Systems::Actions,property,whileArgument,WhileLoopActionUsage,derived,1,Expression,,open

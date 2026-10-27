@@ -1,0 +1,51 @@
+{
+  "id": "Bus",
+  "label": "Event bus",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "members",
+      "label": "Members",
+      "multiplicity": "2..*",
+      "type": {
+        "structure": "BusMember",
+        "identified": true,
+        "fields": [
+          {
+            "key": "service",
+            "label": "Service",
+            "multiplicity": "1",
+            "type": {
+              "reference": [
+                "Service"
+              ],
+              "onDelete": "cascade"
+            }
+          },
+          {
+            "key": "role",
+            "label": "Role",
+            "multiplicity": "1",
+            "type": {
+              "enum": [
+                "publisher",
+                "subscriber"
+              ]
+            },
+            "default": "subscriber"
+          }
+        ]
+      }
+    }
+  ],
+  "roles": [
+    {
+      "id": "member",
+      "ends": "members",
+      "endpoint": "service",
+      "min": 2
+    }
+  ]
+}

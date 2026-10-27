@@ -1,0 +1,308 @@
+# Profile definition reference (schema version 1)
+
+Written in profile milestone 1. An **Architect profile** is a versioned package of JSON files that
+defines a modeling language: its stereotypes (the types of model items, connections included),
+diagram types with palettes and creation recipes, constraints in a bounded rule language, and
+notation. Profiles are data: nothing in a package is executed, loaded as code or fetched
+([ADR 0012](adr/0012-profile-definition-contract.md), [ADR 0014](adr/0014-language-runtime-services.md)).
+The worked example is [samples/profiles/services](../samples/profiles/services).
+
+The JSON Schema is `architect-profiles/src/main/resources/dev/architect/profiles/profile-definition-1.schema.json`;
+point an editor at `#/$defs/manifest` for `profile.json` and at `#/$defs/stereotype`,
+`#/$defs/diagram`, `#/$defs/notation` or `#/$defs/constraint` for the files the manifest lists.
+The compiler accepts exactly the keys the schema lists (a test keeps them equal) and checks
+everything a schema cannot.
+
+## 1. Workflow
+
+```sh
+java -jar architect.jar profile validate <dir> [--repository <dir>]...
+java -jar architect.jar profile inspect <dir> [--repository <dir>]... [--json]
+```
+
+`validate` reads the package, resolves its dependencies from the repository folders (a folder
+containing `profile.json` is one package; otherwise each subfolder with one is), compiles it and
+prints every problem as `severity CODE <package>@<version>/<file>#<JSON pointer>: message`. It exits
+1 on errors; warnings pass. `inspect` prints the compiled catalog: every stereotype with its
+inherited properties, containment roles, connection roles and presentations; diagram types and
+palettes; constraints; and the lock with each package's digest. `--json` prints the same as
+canonical JSON. Both are headless and never initialize AWT or Swing.
+
+Models selecting a profile, the desktop palette and MCP discovery arrive in profile milestones 2
+and 3; they use the same loader (`Profiles`), environment and catalog.
+
+## 2. Package layout
+
+```text
+profile.json                 the manifest
+stereotypes/<name>.json      one stereotype per file, connections included
+diagrams/<name>.json         one diagram type per file, with its palette and recipes
+rules/<name>.json            one constraint per file
+notation/<name>.json         one presentation per file
+assets/<name>.svg|.png       static symbols
+examples/…                   sample models (listed, not interpreted yet)
+```
+
+The manifest enumerates every file by role; a file name never gives identity, every descriptor
+states its ID. Files the manifest does not list are ignored with an `UNLISTED_FILE` warning; hidden
+files (a name starting with `.`) are ignored silently. Paths are relative, at most eight segments
+of `[A-Za-z0-9_-][A-Za-z0-9._-]*`, never `.` or `..`, and unique ignoring case. Limits: 4,096
+files, 1 MiB per file, 32 MiB per package. Symbolic links are refused. Definition files are
+canonical JSON (two-space indentation, LF, one final newline); other formatting is accepted with a
+`NON_CANONICAL` warning.
+
+**Digest.** A package's digest is `sha256:` and the SHA-256 of the canonical JSON index
+`{"files": [{"path", "sha256"}, …]}` of its manifest and listed files, sorted by path. It does not
+depend on where or how the files were read.
+
+## 3. Identity and versions
+
+| Identifier | Form | Example |
+| --- | --- | --- |
+| Profile ID | lowercase reverse-DNS namespace | `com.example.services` |
+| Stereotype, diagram type | `<namespace>:<Name>`; a bare `Name` is qualified with the file's package | `com.example.services:Service` |
+| Presentation | `<namespace>:<Local.name>` | `com.example.services:Service.box` |
+| Property, field, role, input, step, variable | `lowerCamel` | `onCall` |
+| Constraint code | `UPPER_SNAKE` | `SERVICE_WITHOUT_ON_CALL` |
+
+A package declares IDs only in its own namespace (`FOREIGN_NAMESPACE`). `org.architect` and its
+subnamespaces are reserved for bundled profiles (`RESERVED_NAMESPACE`). Five versions stay
+independent: the native model format, this definition schema (`schemaVersion`, now 1), the package
+version (`packageVersion`, `MAJOR.MINOR.PATCH`), the language baseline (`baseline`, free text such
+as `UML 2.5.1`) and each capability's contract version.
+
+## 4. Manifest (`profile.json`)
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `id`, `label`, `packageVersion`, `schemaVersion`, `license` | yes | Identity, display name, versions, SPDX licence expression |
+| `rootStereotype` | yes | The concrete, non-connection stereotype of a model's root item |
+| `files` | yes | `stereotypes`, `diagrams`, `rules`, `notation`, `assets`, `examples`: lists of paths |
+| `dependencies` | no | `[{"id", "version"}]`, exact versions |
+| `capabilities` | no | `[{"id", "version"}]`, installed capabilities this package uses |
+| `entryPoints` | no | `{"diagrams": [...]}`: diagram types offered for new diagrams; default: the package's own |
+| `baseline`, `description` | no | Free text |
+
+## 5. Dependencies and the lock
+
+A model selects exactly one root profile ([ADR 0015](adr/0015-one-profile-per-model.md)).
+Dependencies are ingredients of that profile, not further active profiles. Resolution is offline:
+each dependency names an exact version, one version per namespace is allowed, and a second
+requirement for another version is `DEPENDENCY_CONFLICT`; the newest available version is never
+picked instead. Missing packages are `MISSING_DEPENDENCY`, cycles `DEPENDENCY_CYCLE`.
+
+A package sees its own namespace and its dependencies' closures; naming a stereotype of a package
+that is in the environment but not among its own dependencies is `NOT_IN_CLOSURE`.
+
+The lock (`ProfileLock`, stored in a model as `profiles/lock.json` from milestone 2) lists the root,
+every package with version, digest and direct dependencies, and every capability with its version,
+in canonical order. Its SHA-256 is the **environment digest** that identifies the compiled
+environment. Verifying a lock against a repository refuses a package whose digest differs
+(`DIGEST_MISMATCH`) or that is absent (`MISSING_PACKAGE`), and a lock that disagrees with the
+manifests (`LOCK_INCONSISTENT`).
+
+## 6. Stereotypes
+
+```json
+{
+  "id": "Service",
+  "label": "Service",
+  "abstract": false,
+  "specializes": ["Element"],
+  "properties": [ … ],
+  "contains": [{ "role": "services", "targets": ["Service"] }],
+  "orderScope": "owner",
+  "roles": [ … ]
+}
+```
+
+**Properties** have a `key`, `label`, `type`, `multiplicity` (`1`, `0..1` default, `n..m`,
+`n..*`), `ordered` (default: true when multi-valued), `default`, `derived` and an editor `hint`
+(`multiline`). Types:
+
+| Type | JSON value | Notes |
+| --- | --- | --- |
+| `"text"`, `"boolean"`, `"integer"`, `"decimal"` | string, Boolean, number | Integers are arbitrary precision; decimals are exact and keep their scale (`1.50`); no exponents |
+| `{"enum": [...]}` | string literal | |
+| `{"reference": [stereotypes], "onDelete": "restrict" \| "cascade" \| "clear"}` | UUID string | Targets the listed stereotypes or their specializations (none: any item). Default policy `clear` |
+| `{"structure": "Name", "identified": true, "fields": [properties]}` | object | Identified members carry `"$id"`, a member UUID used by merges and references |
+
+A reference is a different type from a text that contains a UUID: values are decoded against the
+descriptors, and one traversal finds every reference at any depth with its path and policy. An
+absent value is an absent key; there is no `null`. Defaults may not contain references; derived
+properties have no default and are never stored (`DERIVED_STORED`).
+Defaults must satisfy multiplicities and nested required fields (`INVALID_DEFAULT`); an absent
+field may use its own default, and identified structures receive fresh member IDs when instantiated.
+
+**Inheritance.** `specializes` lists general stereotypes; the compiler computes the C3
+linearization (most specific first; `INCONSISTENT_HIERARCHY` when none exists) and rejects cycles
+(`INHERITANCE_CYCLE`). For each property key the declaration of the most specific declarer wins; it
+must specialize every other declarer, otherwise the key is `AMBIGUOUS_PROPERTY` until a more
+specific stereotype redeclares it (likewise `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`).
+Declaration order never decides. A redeclaration keeps the cardinality kind, derivation and type
+kind (`INCOMPATIBLE_OVERRIDE`) and may only narrow: a multiplicity within the inherited one, a subset
+of enumeration literals, references to the same or more specific targets (`INVALID_NARROWING`). It
+may change the default. Forms list properties most general declarer first, each in declaration
+order; a redeclaration keeps the position of what it overrides.
+
+**Ownership.** Items form one acyclic storage tree. `contains` lists the containment roles a
+stereotype offers and which stereotypes each holds. An item stores `ownerRole` only when its
+owner offers more than one role for it (`OWNER_ROLE_REQUIRED`, `OWNER_ROLE_DERIVABLE`). A
+connection whose owner is one of its ends needs no containment role (ADR 0009).
+
+**Order scope** (`"owner"`, `"ownerRole"`, or `{"reference": key}` naming a single reference
+property such as a message's enclosing interaction) says where order keys are compared; ordering
+itself arrives with the generic model in milestone 2.
+
+### Connection roles
+
+A connection is an item with `roles`, in order; the first two are the source and target of a
+binary projection. Each role is bound to exactly one of:
+
+| Binding | Endpoint |
+| --- | --- |
+| `{"id": "client", "owner": [stereotypes]}` | The storage owner, never stored again (ADR 0009); retargeting is a move |
+| `{"id": "supplier", "property": "supplier"}` | A single reference property |
+| `{"id": "member", "ends": "members", "endpoint": "service", "ownerFirst": false, "min": 2}` | Each member of a list of identified structures, through its reference field; with `ownerFirst` the first end is the owner and its field is not stored |
+
+Two resolved ends project to an edge; one or more than two to a hub with one spoke per end, each
+spoke keeping its role and member ID.
+
+## 7. Notation
+
+```json
+{ "id": "Service.box", "for": "Service", "kind": "node", "shape": "rounded-rectangle",
+  "size": {"width": 160, "height": 90}, "minimumSize": {"width": 100, "height": 50},
+  "style": {"fill": "#e8f1fb", "stroke": "#2f6db5", "border": "solid"},
+  "text": [{"template": "«{tier}»", "style": "italic"}, {"template": "{name}", "style": "bold"}],
+  "compartments": [{"id": "endpoints", "label": "Endpoints", "property": "endpoints", "template": "{protocol} :{port}{path}"}],
+  "symbol": "assets/cloud.svg",
+  "accessibility": "Service {name}, tier {tier}" }
+```
+
+Node shapes: `rectangle`, `rounded-rectangle`, `ellipse`, `diamond`, `hexagon`, `cylinder`, `note`.
+Edges (`"kind": "edge"`) name their `source` and `target` roles (default: the first two), `line`
+(`solid`, `dashed`, `dotted`), `sourceEnd` and `targetEnd` (`none`, `arrow`, `open-arrow`,
+`triangle`, `diamond`, `filled-diamond`, `circle`), the `hub` shape for one or more than two ends,
+a `label` and a `stroke` colour. Colours are lowercase `#rrggbb`; sizes are positive with at most
+two decimals.
+
+Templates substitute `{key}` with a property's display text (a reference shows its target's
+`name`; lists join with commas); `{{` and `}}` write braces. A compartment lists the members of a
+multi-valued property, its template over the member's fields or `{value}`. Placeholders must name
+properties of the stereotype (`UNKNOWN_PROPERTY`). A presentation applies to its stereotype and
+its specializations; the most specific is listed first. A `symbol` is an asset of the same package:
+SVG without scripts, event handlers, entities, `foreignObject` or external references, or PNG.
+
+## 8. Diagram types and recipes
+
+```json
+{ "id": "ServiceMap", "label": "Service map", "owners": ["Landscape"],
+  "presentations": ["Team.frame", "Service.box", "DependsOn.line"],
+  "palette": [{"label": "Connections", "tools": [{"id": "dependsOn", "label": "Depends on", "recipe": "dependsOn"}]}],
+  "recipes": [{
+    "id": "dependsOn", "label": "Depends on",
+    "inputs": [{"id": "client", "label": "Client", "targets": ["Service"]},
+               {"id": "supplier", "label": "Supplier", "targets": ["Service"]}],
+    "steps": [{"create": "DependsOn", "as": "dependency", "owner": {"$input": "client"},
+               "set": {"supplier": {"$input": "supplier"}}},
+              {"place": "dependency", "presentation": "DependsOn.line"}]}],
+  "nesting": [{"parent": "Team", "child": "Service", "ownsChild": true}],
+  "layout": "free" }
+```
+
+A recipe declares the existing elements it needs (`inputs`, with eligible stereotypes) and an
+atomic sequence of steps. `create` makes an item owned by an input or an earlier step, starting
+from the descriptors' defaults; `set` values are JSON decoded against each property's type, in
+which `{"$input": id}` and `{"$step": as}` stand, at any depth, for references to an input or to an
+item created earlier. `place` shows a created item with a presentation the diagram type allows.
+The compiler checks inputs, owners against containment and roles, every value by decoding it with
+stand-in IDs, reference targets, and presentations (`INVALID_RECIPE`, `INVALID_VALUE`,
+`TYPE_MISMATCH`, `UNKNOWN_RECIPE_INPUT`, `PRESENTATION_NOT_ALLOWED`).
+
+Running a recipe (`Recipes.run`) checks the inputs (`RECIPE_INPUT`), plans the items with new IDs
+and member IDs, and validates the model with them added. The outcome is accepted only if it
+introduces no value or structural error; the command engine applies accepted outcomes as one
+transaction from milestone 2. Palettes, keyboard creation and drag and drop all run recipes.
+
+`nesting` lets shapes of `child` be drawn inside shapes of `parent`; only `ownsChild` gives that a
+semantic effect (the parent becomes the owner, which must offer a containment role:
+`NESTING_NOT_CONTAINED`). `layout` is `free` or a declared layout capability.
+
+## 9. Rules
+
+A constraint file:
+
+```json
+{ "code": "SERVICE_WITHOUT_ON_CALL", "category": "semantic", "severity": "warning",
+  "targets": ["Service"], "rule": {"present": {"prop": "onCall"}},
+  "message": "{name} has no on-call team", "fields": ["onCall"] }
+```
+
+`category` is `structural` (an edit that introduces the error is rejected; existing problems can be
+repaired step by step) or `semantic` (reported; never blocks editing). Severity (`error`,
+`warning`) is independent. Instead of `rule`, a constraint may name an installed `capability` that
+the package declares; if no implementation is installed the finding `CAPABILITY_UNAVAILABLE` is
+reported, the constraint is never skipped. Built-in codes cannot be reused (`RESERVED_CODE`).
+
+**Semantics.** A rule is evaluated for each item of a target stereotype (or a specialization),
+bound to `self`. Every expression yields a sequence of items and values. A rule holds only when it
+yields exactly the single value `true`.
+
+| Expression | Yields |
+| --- | --- |
+| `"text"`, `12`, `1.5`, `true` | That constant |
+| `{"var": "self"}` | A bound variable (`self`, or a quantifier's or closure's `as`) |
+| `{"prop": "key", "of": e}` | The values of property or structure field `key` of each member of `e` (default `self`); lists are flattened in stored order; absent values yield nothing |
+| `{"follow": "key", "of": e}` | The items the references in `key` point to (dangling ones yield nothing) |
+| `{"referrers": "key", "of": e}` | Items whose property or field `key`, at any depth, refers to a member of `e` |
+| `{"owner": e}`, `{"ancestors": e}`, `{"children": e}` | The owner; all owners, nearest first; the owned items |
+| `{"items": "S"}` | All items of stereotype `S` or its specializations, by ID |
+| `{"isA": "S", "of": e}` | Whether `e` is one item (or reference) of `S` or a specialization |
+| `{"count": e}`, `{"length": e}` | The number of members; the code-point length of one text |
+| `{"present": e}`, `{"unique": e}` | Whether `e` is not empty; whether no two members are equal |
+| `{"contains": [c, e]}` | Whether the single value `e` equals a member of `c` |
+| `{"eq"\|"ne"\|"lt"\|"le"\|"gt"\|"ge": [a, b]}` | A comparison of two single values |
+| `{"and": [...]}`, `{"or": [...]}`, `{"not": e}`, `{"implies": [a, b]}` | Boolean logic, short-circuiting |
+| `{"select": e, "as": "x", "where": p}` | The members of `e` for which `p` holds |
+| `{"all"\|"any": e, "as": "x", "satisfies": p}` | Whether `p` holds for all (true for none) or any member |
+| `{"closure": e, "as": "x", "step": s}` | Everything reachable from `e` by repeating `s`; a starting member is included only if a cycle reaches it again |
+
+*Absent values.* There is no null: an absent value is an empty sequence. A comparison is false when
+either side is not exactly one value, so both `eq` and `ne` are false for an absent value; test it
+with `present`. *Numbers* compare by value (`2 = 2.0`, `1.5 = 1.50`); texts and enumeration
+literals compare by name in code-point order, so a literal equals the text of its name; items and
+references compare by ID, and a reference equals its target. Booleans compare only for equality.
+*Order* is deterministic: stored order for list values, ID order for items. *Limits:* a rule has at
+most 512 expression nodes (`RULE_TOO_COMPLEX`); each evaluation for one item has a budget of
+100,000 steps, charged for evaluated expressions, scanned items/values and produced members
+(including intermediate collections). Collection growth is charged before allocation, and exceeding it reports
+`RULE_LIMIT_EXCEEDED` (category of the constraint, severity error). The compiler checks that
+variables are bound, keys and stereotypes exist in the package's visible closure, and that
+`follow`/`referrers` keys are references.
+
+## 10. Diagnostics
+
+Definition problems have the path `<package>@<version>/<file>#<JSON pointer>`; model findings the
+value path inside the item (`endpoints[1].port`) and the item ID.
+
+| Stage | Codes |
+| --- | --- |
+| Package | `MISSING_PACKAGE`, `UNREADABLE_PACKAGE`, `MISSING_FILE`, `UNLISTED_FILE` (warning), `DUPLICATE_FILE`, `PATH_CASE_COLLISION`, `UNSAFE_PATH`, `FILE_TOO_LARGE`, `PACKAGE_TOO_LARGE`, `INVALID_FILE_TYPE`, `INVALID_ASSET`, `UNSAFE_ASSET`, `INVALID_JSON`, `NON_CANONICAL` (warning), `UNSUPPORTED_SCHEMA_VERSION`, `RESERVED_NAMESPACE`, `DUPLICATE_PACKAGE` |
+| Shape | `INVALID_DEFINITION`, `UNKNOWN_KEY`, `MISSING_KEY`, `INVALID_ID`, `INVALID_VERSION`, `INVALID_MULTIPLICITY`, `UNKNOWN_TYPE`, `INVALID_DEFAULT`, `DUPLICATE_PROPERTY`, `UNKNOWN_EDITOR_HINT` (warning), `INVALID_RULE`, `RULE_TOO_COMPLEX`, `INVALID_NOTATION` |
+| Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
+| References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
+| Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
+| Semantics of definitions | `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED` |
+| Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
+| Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
+| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `OWNERSHIP_CYCLE` |
+| Constraint evaluation | the constraint's code, `RULE_LIMIT_EXCEEDED`, `CAPABILITY_UNAVAILABLE` |
+
+## 11. Not yet in schema version 1
+
+Library content (`libraries/`, needed by SysML), profile upgrades and their diffs, `profile new`
+and `profile pack`, and specialized layout, interchange and derived-value capabilities are later
+milestones (PLAN_PROFILE.md §13). Adding them is a schema change that the compiler reports for older
+Architect versions as `UNSUPPORTED_SCHEMA_VERSION` or `UNKNOWN_KEY`, never by silently ignoring
+content.

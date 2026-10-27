@@ -1,0 +1,47 @@
+{
+  "id": "DependsOn",
+  "label": "Depends on",
+  "properties": [
+    {
+      "key": "supplier",
+      "label": "Supplier",
+      "multiplicity": "1",
+      "type": {
+        "reference": [
+          "Service"
+        ],
+        "onDelete": "cascade"
+      }
+    },
+    {
+      "key": "protocol",
+      "label": "Protocol",
+      "type": {
+        "enum": [
+          "http",
+          "grpc",
+          "amqp"
+        ]
+      }
+    },
+    {
+      "key": "critical",
+      "label": "Critical",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "roles": [
+    {
+      "id": "client",
+      "owner": [
+        "Service"
+      ]
+    },
+    {
+      "id": "supplier",
+      "property": "supplier"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ package dev.architect.interchange;
 import static dev.architect.model.ElementKind.*;
 
 import dev.architect.model.*;
-import dev.architect.storage.StrictJson;
+import dev.architect.model.json.StrictJson;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Stream;

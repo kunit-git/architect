@@ -1,0 +1,31 @@
+package dev.architect.profiles;
+
+import java.util.*;
+
+/**
+ * An Architect stereotype as declared in one definition file: identity, abstractness, the
+ * stereotypes it specializes (in declared order, the input of the C3 linearization), its own
+ * properties, the containment roles it offers, its order scope and, for a connection, its roles.
+ * Inherited members are resolved by the compiler into the {@link ProfileEnvironment}. {@code
+ * source} names the definition file.
+ */
+public record Stereotype(
+    StereotypeId id,
+    String label,
+    boolean isAbstract,
+    List<StereotypeId> specializes,
+    List<PropertyDescriptor> properties,
+    List<Containment> contains,
+    OrderScope orderScope,
+    List<Role> roles,
+    String source) {
+  public Stereotype {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(label);
+    specializes = List.copyOf(specializes);
+    properties = List.copyOf(properties);
+    contains = List.copyOf(contains);
+    roles = List.copyOf(roles);
+    Objects.requireNonNull(source);
+  }
+}

@@ -3,6 +3,7 @@ package dev.architect.storage;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.*;
+import dev.architect.model.json.StrictJson;
 import dev.architect.testkit.SampleModels;
 import java.nio.charset.StandardCharsets;
 import java.util.*;

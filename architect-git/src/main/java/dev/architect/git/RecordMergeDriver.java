@@ -1,7 +1,9 @@
 package dev.architect.git;
 
 import dev.architect.git.RecordFields.Path;
+import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;

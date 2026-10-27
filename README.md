@@ -20,6 +20,14 @@ The roadmap is in [ARCHITECT_PLAN.md](ARCHITECT_PLAN.md); evidence and remaining
 [docs/phase-3.md](docs/phase-3.md), [docs/phase-4.md](docs/phase-4.md),
 [docs/phase-5.md](docs/phase-5.md), [docs/phase-6.md](docs/phase-6.md) and
 [docs/phase-7.md](docs/phase-7.md).
+The profile architecture (UML, SysML 2 and BPMN as bundled profiles, custom file-defined
+profiles) is planned in [PLAN_PROFILE.md](PLAN_PROFILE.md); milestone 0's design baseline and
+open questions are in [docs/profile-milestone-0.md](docs/profile-milestone-0.md). Milestone 1
+(profile contracts, compiler, lock resolution, rules, notation and recipes, with the
+`profile validate` and `profile inspect` commands) is in
+[docs/profile-milestone-1.md](docs/profile-milestone-1.md); profile files are described in
+[docs/profile-definition.md](docs/profile-definition.md) and an example is
+[samples/profiles/services](samples/profiles/services).
 
 **Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
 modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the

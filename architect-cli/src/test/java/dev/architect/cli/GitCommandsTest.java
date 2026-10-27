@@ -4,6 +4,7 @@ import static dev.architect.testkit.SampleModels.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.*;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
 import java.io.*;

@@ -1,0 +1,80 @@
+package dev.architect.profiles;
+
+import java.util.*;
+
+/**
+ * The {@code profile.json} of a package (ADR 0012 §3): identity, versions, licence, dependencies on
+ * exact package versions, the root stereotype of models selecting this profile, required
+ * capabilities, entry points and the enumerated content files by role.
+ */
+public record ProfileManifest(
+    ProfileId id,
+    String label,
+    Version packageVersion,
+    int schemaVersion,
+    String baseline,
+    String license,
+    String description,
+    List<Dependency> dependencies,
+    StereotypeId rootStereotype,
+    List<CapabilityRef> capabilities,
+    List<DiagramTypeId> entryDiagrams,
+    Files files) {
+  /** The profile-definition schema version this implementation reads. */
+  public static final int SCHEMA_VERSION = 1;
+
+  public static final String FILE = "profile.json";
+
+  public ProfileManifest {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(packageVersion);
+    dependencies = List.copyOf(dependencies);
+    capabilities = List.copyOf(capabilities);
+    entryDiagrams = List.copyOf(entryDiagrams);
+    Objects.requireNonNull(files);
+  }
+
+  public record Dependency(ProfileId id, Version version) {}
+
+  /** A required capability: a stable ID and the contract version the profile was written for. */
+  public record CapabilityRef(String id, int version) implements Comparable<CapabilityRef> {
+    @Override
+    public int compareTo(CapabilityRef other) {
+      int c = id.compareTo(other.id);
+      return c != 0 ? c : Integer.compare(version, other.version);
+    }
+  }
+
+  /** Package-relative paths of the content files, by semantic role. */
+  public record Files(
+      List<String> stereotypes,
+      List<String> diagrams,
+      List<String> rules,
+      List<String> notation,
+      List<String> assets,
+      List<String> examples) {
+    public Files {
+      stereotypes = List.copyOf(stereotypes);
+      diagrams = List.copyOf(diagrams);
+      rules = List.copyOf(rules);
+      notation = List.copyOf(notation);
+      assets = List.copyOf(assets);
+      examples = List.copyOf(examples);
+    }
+
+    public List<String> all() {
+      var all = new ArrayList<String>();
+      all.addAll(stereotypes);
+      all.addAll(diagrams);
+      all.addAll(rules);
+      all.addAll(notation);
+      all.addAll(assets);
+      all.addAll(examples);
+      return all;
+    }
+  }
+
+  public String key() {
+    return id + "@" + packageVersion;
+  }
+}

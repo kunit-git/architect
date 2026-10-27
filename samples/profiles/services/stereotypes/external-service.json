@@ -1,0 +1,26 @@
+{
+  "id": "ExternalService",
+  "label": "External service",
+  "specializes": [
+    "Service"
+  ],
+  "properties": [
+    {
+      "key": "vendor",
+      "label": "Vendor",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "tier",
+      "label": "Tier",
+      "type": {
+        "enum": [
+          "edge"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "edge"
+    }
+  ]
+}

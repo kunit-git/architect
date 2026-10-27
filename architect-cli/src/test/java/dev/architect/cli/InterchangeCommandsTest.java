@@ -3,6 +3,7 @@ package dev.architect.cli;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.interchange.XmiExport;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
 import java.io.*;

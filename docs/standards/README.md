@@ -1,0 +1,83 @@
+# Standards baseline and coverage inventories
+
+Profile milestone 0 (PLAN_PROFILE.md §2, §9.1, §13). The bundled profiles are built against
+exactly these OMG releases; changing any of them is a new baseline decision, not an update.
+
+| Profile | Standard | Pinned machine-readable artifacts |
+| --- | --- | --- |
+| UML | UML 2.5.1 (`formal/17-12-05`, URI `http://www.omg.org/spec/UML/20161101`) | `UML.xmi`, `PrimitiveTypes.xmi`, `StandardProfile.xmi`, `UMLDI.xmi` |
+| SysML | SysML 2.0 (URI `…/SysML/20250201`) | `SysML.xmi`, `SysML.json`, 7 library `.kpar` files, the normative vehicle example `ptc/25-04-31.sysml` |
+| SysML (foundation) | KerML 1.0 (URI `…/KerML/20250201`) | `KerML.xmi`, `KerML.json`, `KerML-Model-Interchange.json`, 3 library `.kpar` files |
+| BPMN | BPMN 2.0.2 (`formal/13-12-09`; machine-readable files dated 20100501) | `BPMN20.cmof`, `BPMNDI.cmof`, `DC.cmof`, `DI.cmof`, `Infrastructure.cmof`, `BPMN20.xsd`, `Semantic.xsd`, `BPMNDI.xsd`, `DC.xsd`, `DI.xsd` |
+
+Each specification PDF is pinned as well. [artifacts.json](artifacts.json) lists all 34 files with
+URL, size and SHA-256, retrieved 2026-10-27. The artifacts are not committed (OMG distributes
+them); they are fetched into `target/standards` and verified.
+
+## Reproducing the inventories
+
+```sh
+python3 scripts/standards.py fetch                 # downloads and verifies every pinned artifact
+./mvnw -pl architect-interchange -am test -Dtest=NativeInventoryTest -Dsurefire.failIfNoSpecifiedTests=false
+python3 scripts/standards.py inventory --check     # fails if a committed inventory is stale
+python3 scripts/standards.py inventory             # regenerates after a deliberate change
+```
+
+`NativeInventoryTest` keeps [uml-native.csv](uml-native.csv) (every native kind, its UML
+metaclass and its editable properties) equal to the code; regenerate it with
+`-Darchitect.updateInventory=true`. The script joins it with the UML metamodel, so the
+inventory's `native` and `status` columns follow the code. The output depends only on the pinned
+artifacts and that file (Python standard library only, sorted output).
+
+## Inventory format
+
+One CSV per standard in [inventory/](inventory/), one row per construct, sorted by `id`:
+
+| Column | Meaning |
+| --- | --- |
+| `id` | Stable row ID, for example `uml:Class::isAbstract`, `uml:Operation::[at_most_one_return]`, `sysml-view:InterconnectionView` |
+| `standard`, `clause`, `package` | Where the construct is defined. UML clauses come from the metamodel package (clause 7–22, Annex A diagrams, Annex B DI); SysML and KerML metaclasses are clause 8.3 and libraries clause 9; BPMN clauses are filled in by the prose audit |
+| `construct` | `metaclass`, `property`, `query` (operation), `constraint`, `enumeration`, `literal`, `primitive`, `stereotype`, `library`, `library-package`, `view-definition`, `diagram`, `interchange`, `native-only`; diagram-interchange rows are prefixed `di-` |
+| `classification` | `abstract`, `derived`, `union`, `read-only`, `stored`, `concrete`, `library`, `notation`, `interchange` |
+| `multiplicity`, `type` | Property multiplicity and type; a metaclass's supertypes |
+| `native` | Native kinds or fields that implement the row today |
+| `status` | `open` (no implementation evidence), `partial` (a native counterpart exists; full coverage not shown), `abstract` (needs no concrete creation path), `decision` (a native field needing a mapping or extension decision), `artifact-defect` (the published artifact is inconsistent) |
+
+The milestone columns of PLAN_PROFILE.md §9.1 (`descriptor/service → creation/editing path →
+validation → notation/view → import/export → positive and negative fixtures`) are added as each
+profile milestone implements rows. `partial` is never promoted to complete by generation.
+
+### Current counts
+
+See [inventory/summary.md](inventory/summary.md). In short: UML 242 metaclasses (62 partial, 49
+abstract), 622 properties (48 partial), 449 class constraints, 205 queries, 33 standard-profile
+stereotypes, 14 diagram families (9 partial); SysML 93 metaclasses, 218 properties, 365
+constraints, 7 libraries with 58 packages, 8 standard view definitions; KerML 82 metaclasses,
+210 properties, 258 constraints, 3 libraries; BPMN 139 metaclasses, 330 properties, 4 diagram
+kinds, plus DI.
+
+## What the generated rows do not cover
+
+The machine-readable files seed the inventories; they are not the whole requirement. The prose
+audit, done per profile milestone and recorded as added rows with `construct` `notation` or
+`rule`, must cover:
+
+- **UML**: notation in each clause's *Notation* subclauses and Annex A, semantic rules stated
+  only in prose, standard-profile keyword notation.
+- **SysML/KerML**: clause 8.2 concrete syntax (textual and graphical BNF), clause 8.4 semantics
+  (implicit specializations, required library types), and the views and renderings of clause 9.
+- **BPMN**: constraints stated in the specification tables (the CMOF has none), the notation of
+  clause 7 and 12 (markers, event variants, gateway kinds), conformance categories of clause 2.
+  The CMOF also has no clause structure, so `clause` is filled in by this audit.
+
+## Findings
+
+- **Published SysML library index defects.** `Systems-Library.kpar` indexes `AnalysisCases` as
+  `AnalysisCase.sysml` (the file is `AnalysisCases.sysml`) and contains macOS `.DS_Store` and
+  `__MACOSX/` entries; `Requirement-Derivation-Domain-Library.kpar` indexes
+  `RequirementsDerivation.sysml` (the file is `RequirementDerivation.sysml`). Rows with status
+  `artifact-defect`; the loader must diagnose them ([ADR 0016](../adr/0016-sysml-semantic-backend.md)).
+- **Few abstract KerML/SysML metaclasses in the XMI.** Only 4 SysML and 4 KerML classes are marked
+  `isAbstract` in the published XMI; abstractness of the others must come from the specification
+  text, not from the artifact.
+- **UML native coverage** is detailed in [uml-baseline.md](uml-baseline.md).

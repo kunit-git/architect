@@ -2,7 +2,9 @@ package dev.architect.cli;
 
 import dev.architect.git.*;
 import dev.architect.model.*;
+import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;

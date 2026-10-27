@@ -1,4 +1,4 @@
-package dev.architect.storage;
+package dev.architect.model.json;
 
 /** Invalid JSON text, with a 1-based line and column. */
 public final class JsonSyntaxException extends Exception {

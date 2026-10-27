@@ -3,6 +3,7 @@ package dev.architect.cli;
 import dev.architect.commands.*;
 import dev.architect.interchange.*;
 import dev.architect.model.*;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;

@@ -3,6 +3,8 @@ package dev.architect.git;
 import dev.architect.git.RepositoryState.MergeInputs;
 import dev.architect.git.RepositoryState.Operation;
 import dev.architect.git.RepositoryStatus.FileStatus;
+import dev.architect.model.json.JsonSyntaxException;
+import dev.architect.model.json.StrictJson;
 import dev.architect.storage.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;

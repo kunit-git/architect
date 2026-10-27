@@ -27,7 +27,7 @@ named module.
 
 | ID | Observable requirement | Automated evidence |
 | --- | --- | --- |
-| P1-01 | Strict JSON: BOM, invalid UTF-8, duplicate keys, unpaired surrogates, comments, trailing commas, NaN and deep nesting are rejected with line/column | storage `StrictJsonTest` |
+| P1-01 | Strict JSON: BOM, invalid UTF-8, duplicate keys, unpaired surrogates, comments, trailing commas, NaN and deep nesting are rejected with line/column | model `StrictJsonTest` (moved from storage in profile milestone 1) |
 | P1-02 | Records are decoded against a strict per-kind schema; unknown, missing and mistyped fields, non-canonical IDs, multiplicities, decimals and names are rejected | storage `RecordCodecTest` |
 | P1-03 | The Orders fixture (nesting, ordered members, every Phase 1 relationship kind, shared views, extensions, Unicode; usages and connectors are covered by the sample project, P5-03) writes exactly the committed golden bytes and loads back to an equal snapshot | storage `GoldenFilesTest`; CI `check` of the golden model on Windows/macOS/Linux |
 | P1-04 | Loading or opening never writes; saving an unchanged model writes nothing | storage `ModelStoreTest.loadingAndOpeningNeverWriteModelFiles` |
@@ -293,6 +293,59 @@ Classes are under
 | P7-87 | `ACTION_NOT_A_FUNCTION` (warning): an action executed by an object, class or component calls one of its operations (owned, inherited or provided by it or its parts) or activities; actor lanes, control nodes and unbound calls are not checked; the sample validates clean | validation `ActivityValidationTest`, `PackageValidationTest` |
 | P7-88 | Notation and desktop: on activity diagrams objects, classes, components and actors are drawn as swimlanes; the palette creates them and dragging them from the tree shows them; nodes drawn in a lane are executed by its element, dragging a node to another lane hands it over, removing a lane or deleting the diagram keeps the elements; a package's activity diagram holds top-level content without an activity; only flows are drawn automatically between lanes | diagrams `ActivityNotationTest`; desktop `ActivityDiagramTest`, `NestedViewsTest` |
 | P7-89 | XMI: lanes export as `uml:ActivityPartition` groups representing the responsible elements, content outside activities in a generated activity (reported); partitions representing a class, component, object or actor import as `responsibleId` | interchange `XmiCoverageTest`, `XmiRoundTripTest` |
+
+## Profile scope (confirmed decisions)
+
+The product owner's decisions for the profile architecture ([PLAN_PROFILE.md](../PLAN_PROFILE.md)
+§1). Evidence accrues per profile milestone; none of these is complete before the first delivery.
+
+| ID | Confirmed decision | Evidence planned |
+| --- | --- | --- |
+| PS-01 | SysML generation is SysML 2.x (baseline SysML 2.0 with KerML 1.0), not SysML 1.x | Milestone 5; [ADR 0016](adr/0016-sysml-semantic-backend.md) |
+| PS-02 | Full UML 2.5.1 coverage | Milestone 4; [UML inventory](standards/inventory/uml-2.5.1.csv) |
+| PS-03 | Full SysML and BPMN modeling and diagram coverage in the first delivery | Milestones 5–6; SysML, KerML and BPMN inventories |
+| PS-04 | Exactly one profile per model | Milestones 1–3; [ADR 0015](adr/0015-one-profile-per-model.md) |
+| PS-05 | Custom profiles define stereotypes for model items and connections, properties, rules and visuals without Java | Milestones 1 and 3; [ADR 0012](adr/0012-profile-definition-contract.md); PM0-02, PM0-05 |
+| PS-06 | The types defining model items are called stereotypes (distinct from UML stereotypes) | ADR 0012 §1 |
+| PS-07 | Editable profile definition files first; graphical profile editor later (not in the first delivery) | Milestones 1, 3, 7 |
+| PS-08 | No backward compatibility for existing Architect models; old models are reported unsupported, never rewritten | Milestone 2; [ADR 0013](adr/0013-native-format-v2.md) §4 |
+| PS-09 | Standard-file import and export in the first delivery | Milestones 4–6; [ADR 0014](adr/0014-language-runtime-services.md) §2 |
+| PS-10 | No execution or simulation; execution-related constructs remain representable | Inventories (no exclusions without scope reason) |
+| PS-11 | No SysML text editor initially; full graphical modeling and diagrams; textual notation used for file interchange | Milestone 5 |
+
+## Profile milestone 0 functions
+
+Status page: [profile-milestone-0.md](profile-milestone-0.md). In milestone 1 the prototypes
+became the `dev.architect.profiles` contracts; PM0-01, 02, 03 and 05 are now evidenced by the
+milestone 1 tests named below, and PM0-04 stays in the `prototype` package until milestone 3.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| PM0-01 | Typed references are found structurally at any depth with their path and deletion policy; text containing a UUID is never treated as a reference by deletion or copying; duplication remaps copied targets, keeps external ones and renews member IDs; canonical JSON round-trips exact types and rejects misshapen values at their path | profiles `ValuesTest` (was `TypedReferencesTest`) |
+| PM0-02 | File-defined stereotypes compile: diamonds resolve to one declaration, a more specific redeclaration wins, and cycles, ambiguous or incompatible properties, unknown names and unsuitable role bindings are reported | profiles `CompilerTest` (was `CatalogTest`) |
+| PM0-03 | Connections have named roles bound to the owner, a property or identified ends; an owner-derived end is never stored; two ends project to an edge and more to a hub whose spokes keep end identities; retargeting the source changes only the owner; end eligibility follows declared targets and specialization | profiles `ConnectionsTest` |
+| PM0-04 | Boundary-attached views follow their host; lines may end on lines (association class, hub spokes); missing hosts, line hosts and attachment cycles are diagnosed | `AttachmentsTest` |
+| PM0-05 | One descriptor-generated property form edits enumerations, references and collections of structures (add with defaults and member IDs, edit, reorder, remove), offers only valid reference targets, shows owner-derived ends read-only, and reports invalid edits at their path | profiles `FormsTest` |
+| PM0-06 | The pinned standard artifacts are fetched and verified by checksum; the coverage inventories regenerate identically from them; the native kind list equals the code | `scripts/standards.py fetch`, `scripts/standards.py inventory --check`, interchange `NativeInventoryTest` |
+
+## Profile milestone 1 functions
+
+Status page: [profile-milestone-1.md](profile-milestone-1.md). Reference:
+[profile-definition.md](profile-definition.md). Tests are in `architect-profiles` unless noted.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| PM1-01 | A profile package is data: the manifest enumerates its files by role; paths are relative and safe, unique ignoring case, symbolic links refused, sizes bounded; unlisted and hidden files are not content; SVG/PNG assets are static (no scripts, handlers, entities or external references); the digest is the SHA-256 of a canonical path/hash index, independent of where the files were read | `PackageTest` |
+| PM1-02 | Definitions are read strictly against the published schema: unknown and missing keys, wrong shapes, invalid IDs, multiplicities, defaults and unsupported schema versions are reported with the file and JSON pointer; the reader and the schema accept the same keys | `CompilerTest.definitionShapesAreCheckedStrictlyAtTheirPointer`, `theReaderAndThePublishedSchemaAcceptTheSameKeys`; `PackageTest` |
+| PM1-03 | Inheritance is C3-linearized; the most specific declaration wins and must specialize every other declarer; cycles, inconsistent hierarchies, ambiguous properties (reported once, resolvable by redeclaring), incompatible overrides and widening redeclarations are errors; declaration order never decides | `CompilerTest.diamonds…`, `inheritanceConflicts…`; `ConnectionsTest.anAssociationClassInherits…` |
+| PM1-04 | Dependencies resolve offline to exact versions, one per namespace, never the newest; missing, conflicting and cyclic dependencies are reported; a derived profile specializes its base's stereotypes; references outside a package's dependency closure are rejected; `org.architect` is reserved for bundled profiles | `ResolverTest` |
+| PM1-05 | The lock pins every package by version and digest and every capability by version, round-trips as canonical JSON, and its digest identifies the environment; verifying it refuses a changed or missing package and an inconsistent lock | `ResolverTest.theLockRoundTripsCanonicallyAndIsVerifiedOffline` |
+| PM1-06 | Capabilities are referenced by ID and version and must be installed in that version; layouts and constraints may only use declared capabilities; a capability constraint without an implementation is reported, never skipped | `CompilerTest.capabilitiesMustBeInstalledInTheDeclaredVersion` |
+| PM1-07 | Typed values and items: references are found structurally with their policy, deletion applies restrict/cascade/clear, duplication remaps and renews member IDs, canonical JSON keeps exact types; items are checked for values, ownership through containment roles or owner-bound connection roles, owner roles, roles and reference targets | `ValuesTest`, `ConnectionsTest`, `FormsTest`, `ServicesProfileTest` |
+| PM1-08 | The bounded rule language: property predicates, stereotype membership, reference traversal, ownership, incoming references, counts, uniqueness, quantifiers and closures; absent values compare false, numbers compare exactly, order is deterministic; rules are checked statically (bound variables, known keys and stereotypes, size limit) and a step budget is reported when exceeded | `RulesTest`, `CompilerTest.rulesAreCheckedStaticallyAndBounded` |
+| PM1-09 | Notation descriptions (node shapes, sizes, styles, text and compartments bound by templates, symbols; edges with roles, line styles, decorations and hubs) are checked against properties, roles and assets, and render the same text headlessly | `CompilerTest.notationTemplatesRolesAndAssetsAreChecked`, `ServicesProfileTest.notationTextIsBoundToTypedProperties` |
+| PM1-10 | Diagram types and creation recipes: palettes refer to recipes; recipe inputs, owners, values (decoded with stand-ins for `$input`/`$step` references), presentations and nesting are checked at compile time; a run applies defaults and member IDs, checks inputs, and is accepted only if it introduces no value or structural error | `CompilerTest.diagramTypesRecipesAndPalettesAreChecked`, `ServicesProfileTest.paletteRecipes…`, `recipeInputs…` |
+| PM1-11 | Exit: the independent services profile (node and connection stereotypes including an n-ary bus, a structured property, reference constraints, a custom visual and a diagram palette) loads from files without Java changes, resolves offline and is inspected through the headless catalog; `profile validate` and `profile inspect [--json]` report problems with file and pointer and run from the release JAR without loading AWT or Swing | `ServicesProfileTest`; cli `ProfileCommandsTest`, `PackagedJarIT.packagedModelCommandsRunHeadlessWithoutLoadingTheDesktopToolkit` |
 
 ## Proposed MVP support matrix
 

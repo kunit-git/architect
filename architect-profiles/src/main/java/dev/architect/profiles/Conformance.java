@@ -1,0 +1,350 @@
+package dev.architect.profiles;
+
+import dev.architect.model.Diagnostic;
+import dev.architect.profiles.Value.*;
+import java.util.*;
+
+/**
+ * Checks one item against its compiled stereotype: value types, multiplicities, enumeration
+ * literals, member identities, derived and owner-derived values (category {@link Category#VALUE}),
+ * and reference targets, ownership and connection roles ({@link Category#STRUCTURAL}). Findings
+ * carry the value path, so editors and import reports can point at the field (PLAN_PROFILE.md
+ * §5.4).
+ */
+public final class Conformance {
+  /** The built-in codes; profile constraints may not reuse them. */
+  public static final Set<String> CODES =
+      Set.of(
+          "UNKNOWN_STEREOTYPE",
+          "ABSTRACT_STEREOTYPE",
+          "UNKNOWN_PROPERTY",
+          "MISSING_VALUE",
+          "TYPE_MISMATCH",
+          "UNKNOWN_LITERAL",
+          "NOT_A_LIST",
+          "MULTIPLICITY",
+          "MEMBER_ID",
+          "DUPLICATE_MEMBER",
+          "DERIVED_STORED",
+          "OWNER_DERIVED_STORED",
+          "DANGLING_REFERENCE",
+          "REFERENCE_TARGET",
+          "ROLE_TARGET",
+          "ROLE_ENDS",
+          "MISSING_OWNER",
+          "ROOT_OWNED",
+          "DANGLING_OWNER",
+          "OWNER_NOT_ALLOWED",
+          "OWNER_ROLE_REQUIRED",
+          "OWNER_ROLE_DERIVABLE",
+          "INVALID_OWNER_ROLE",
+          "OWNERSHIP_CYCLE",
+          "RULE_LIMIT_EXCEEDED",
+          "CAPABILITY_UNAVAILABLE");
+
+  private final ProfileEnvironment env;
+  private final ItemLookup model;
+
+  public Conformance(ProfileEnvironment env, ItemLookup model) {
+    this.env = env;
+    this.model = model;
+  }
+
+  public List<Finding> check(Item item) {
+    var out = new ArrayList<Finding>();
+    var stereotype = env.stereotype(item.stereotype());
+    if (stereotype.isEmpty()) {
+      add(
+          out,
+          Category.VALUE,
+          item,
+          "UNKNOWN_STEREOTYPE",
+          "",
+          item.stereotype() + " is not in the profile");
+      return out;
+    }
+    if (stereotype.get().isAbstract())
+      add(out, Category.VALUE, item, "ABSTRACT_STEREOTYPE", "", item.stereotype() + " is abstract");
+    var ownerDerived = ownerDerivedPaths(env, item.stereotype());
+    var declared = new HashSet<String>();
+    for (var p : env.properties(item.stereotype())) {
+      declared.add(p.key());
+      property(item, ValuePath.of(p.key()), p, item.values().get(p.key()), ownerDerived, out);
+    }
+    for (var key : item.values().keySet())
+      if (!declared.contains(key))
+        add(
+            out,
+            Category.VALUE,
+            item,
+            "UNKNOWN_PROPERTY",
+            key,
+            "not a property of " + item.stereotype());
+    owner(item, out);
+    roles(item, out);
+    out.sort(Finding.ORDER);
+    return out;
+  }
+
+  /** Paths whose value is the storage owner and therefore never stored (ADR 0009). */
+  static Set<String> ownerDerivedPaths(ProfileEnvironment env, StereotypeId stereotype) {
+    var paths = new HashSet<String>();
+    for (var role : env.roles(stereotype))
+      if (role instanceof Role.Ends e && e.firstIsOwner())
+        paths.add(ValuePath.of(e.key()).index(0).field(e.typeField()).toString());
+    return paths;
+  }
+
+  private void property(
+      Item item,
+      ValuePath path,
+      PropertyDescriptor p,
+      Value value,
+      Set<String> ownerDerived,
+      List<Finding> out) {
+    var at = path.toString();
+    if (ownerDerived.contains(at)) {
+      if (value != null)
+        add(
+            out,
+            Category.VALUE,
+            item,
+            "OWNER_DERIVED_STORED",
+            at,
+            "is the owner; it is not stored");
+      return;
+    }
+    if (value == null) {
+      if (p.lower() > 0 && !p.derived())
+        add(out, Category.VALUE, item, "MISSING_VALUE", at, p.label() + " is required");
+      return;
+    }
+    if (p.derived()) {
+      add(out, Category.VALUE, item, "DERIVED_STORED", at, "is derived; it is not stored");
+      return;
+    }
+    if (!p.many()) {
+      one(item, path, p.type(), value, ownerDerived, out);
+      return;
+    }
+    if (!(value instanceof Many m)) {
+      add(out, Category.VALUE, item, "NOT_A_LIST", at, p.label() + " holds several values");
+      return;
+    }
+    int n = m.values().size();
+    if (n < p.lower() || (p.upper() != -1 && n > p.upper()))
+      add(out, Category.VALUE, item, "MULTIPLICITY", at, n + " values outside " + p.multiplicity());
+    var members = new HashSet<UUID>();
+    for (int i = 0; i < n; i++) {
+      var v = m.values().get(i);
+      one(item, path.index(i), p.type(), v, ownerDerived, out);
+      if (v instanceof Struct s && s.memberId() != null && !members.add(s.memberId()))
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "DUPLICATE_MEMBER",
+            path.index(i).toString(),
+            s.memberId() + " is repeated");
+    }
+  }
+
+  private void one(
+      Item item,
+      ValuePath path,
+      ValueType type,
+      Value value,
+      Set<String> ownerDerived,
+      List<Finding> out) {
+    var at = path.toString();
+    switch (type) {
+      case ValueType.Primitive primitive -> {
+        boolean ok =
+            switch (primitive) {
+              case TEXT -> value instanceof Text;
+              case BOOLEAN -> value instanceof Bool;
+              case INTEGER -> value instanceof Int;
+              case DECIMAL -> value instanceof Decimal;
+            };
+        if (!ok)
+          add(out, Category.VALUE, item, "TYPE_MISMATCH", at, "expected " + primitive.jsonName());
+      }
+      case ValueType.Enumeration e -> {
+        if (!(value instanceof Literal l))
+          add(out, Category.VALUE, item, "TYPE_MISMATCH", at, "expected a literal");
+        else if (!e.literals().contains(l.name()))
+          add(
+              out,
+              Category.VALUE,
+              item,
+              "UNKNOWN_LITERAL",
+              at,
+              l.name() + " is not one of " + e.literals());
+      }
+      case ValueType.Reference r -> {
+        if (!(value instanceof Ref ref)) {
+          add(out, Category.VALUE, item, "TYPE_MISMATCH", at, "expected a reference");
+          return;
+        }
+        var target = model.stereotypeOf(ref.target());
+        if (target.isEmpty())
+          add(out, Category.STRUCTURAL, item, "DANGLING_REFERENCE", at, "no item " + ref.target());
+        else if (!env.isAnyOf(target.get(), r.targets()))
+          add(
+              out,
+              Category.STRUCTURAL,
+              item,
+              "REFERENCE_TARGET",
+              at,
+              target.get() + " is not a " + names(r.targets()));
+      }
+      case ValueType.Structure s -> {
+        if (!(value instanceof Struct struct)) {
+          add(out, Category.VALUE, item, "TYPE_MISMATCH", at, "expected " + s.name());
+          return;
+        }
+        if (s.identified() != (struct.memberId() != null))
+          add(
+              out,
+              Category.VALUE,
+              item,
+              "MEMBER_ID",
+              at,
+              s.identified() ? "needs a member ID" : "has a member ID");
+        for (var f : s.fields())
+          property(item, path.field(f.key()), f, struct.fields().get(f.key()), ownerDerived, out);
+        for (var key : struct.fields().keySet())
+          if (s.field(key).isEmpty())
+            add(
+                out,
+                Category.VALUE,
+                item,
+                "UNKNOWN_PROPERTY",
+                path.field(key).toString(),
+                "not a field of " + s.name());
+      }
+    }
+  }
+
+  private void owner(Item item, List<Finding> out) {
+    var isRoot = env.isA(item.stereotype(), env.rootStereotype());
+    if (item.ownerId() == null) {
+      if (!isRoot)
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "MISSING_OWNER",
+            "",
+            "only the root " + env.rootStereotype() + " has no owner");
+      return;
+    }
+    if (isRoot) {
+      add(
+          out,
+          Category.STRUCTURAL,
+          item,
+          "ROOT_OWNED",
+          "",
+          "the root " + env.rootStereotype() + " has no owner");
+      return;
+    }
+    var owner = model.stereotypeOf(item.ownerId());
+    if (owner.isEmpty()) {
+      add(out, Category.STRUCTURAL, item, "DANGLING_OWNER", "", "no owner " + item.ownerId());
+      return;
+    }
+    if (!env.canOwn(owner.get(), item.stereotype())) {
+      // A connection owned through one of its roles reports the role instead (ROLE_TARGET).
+      if (!ownerBound(item.stereotype()))
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "OWNER_NOT_ALLOWED",
+            "",
+            owner.get() + " cannot own " + item.stereotype());
+      return;
+    }
+    var roles = env.ownerRoles(owner.get(), item.stereotype());
+    if (item.ownerRole() == null) {
+      if (roles.size() > 1)
+        add(out, Category.STRUCTURAL, item, "OWNER_ROLE_REQUIRED", "", "owned as one of " + roles);
+    } else if (!roles.contains(item.ownerRole()))
+      add(
+          out,
+          Category.STRUCTURAL,
+          item,
+          "INVALID_OWNER_ROLE",
+          "",
+          owner.get() + " has no containment role " + item.ownerRole() + " for it");
+    else if (roles.size() == 1)
+      add(
+          out,
+          Category.VALUE,
+          item,
+          "OWNER_ROLE_DERIVABLE",
+          "",
+          "the only role is " + roles.getFirst() + "; it is not stored");
+  }
+
+  private boolean ownerBound(StereotypeId stereotype) {
+    return env.roles(stereotype).stream()
+        .anyMatch(r -> r instanceof Role.Owner || (r instanceof Role.Ends e && e.firstIsOwner()));
+  }
+
+  private void roles(Item item, List<Finding> out) {
+    for (var role : env.roles(item.stereotype())) {
+      var where = "roles/" + role.id();
+      switch (role) {
+        case Role.Owner o -> {
+          var owner =
+              item.ownerId() == null
+                  ? Optional.<StereotypeId>empty()
+                  : model.stereotypeOf(item.ownerId());
+          if (owner.isPresent() && !env.isAnyOf(owner.get(), o.targets()))
+            add(
+                out,
+                Category.STRUCTURAL,
+                item,
+                "ROLE_TARGET",
+                where,
+                "the owner is not a " + names(o.targets()));
+        }
+        case Role.Ends e -> {
+          int n = item.get(e.key()).map(v -> v instanceof Many m ? m.values().size() : 0).orElse(0);
+          if (n < e.minEnds())
+            add(
+                out,
+                Category.STRUCTURAL,
+                item,
+                "ROLE_ENDS",
+                where,
+                n + " ends; " + role.id() + " needs " + e.minEnds());
+          if (e.firstIsOwner() && item.ownerId() != null) {
+            var targets = env.endTargets(item.stereotype(), e);
+            var owner = model.stereotypeOf(item.ownerId());
+            if (owner.isPresent() && !env.isAnyOf(owner.get(), targets))
+              add(
+                  out,
+                  Category.STRUCTURAL,
+                  item,
+                  "ROLE_TARGET",
+                  where,
+                  "the owner is not a " + names(targets));
+          }
+        }
+        case Role.Property p -> {}
+      }
+    }
+  }
+
+  private static String names(Set<StereotypeId> ids) {
+    return ids.stream().map(StereotypeId::toString).reduce((a, b) -> a + " or " + b).orElse("item");
+  }
+
+  private static void add(
+      List<Finding> out, Category category, Item item, String code, String path, String message) {
+    out.add(new Finding(category, Diagnostic.error(code, path, message, item.id())));
+  }
+}

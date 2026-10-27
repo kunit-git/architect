@@ -1,0 +1,1545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:architect:profile-definition:1",
+  "title": "Architect profile definition, schema version 1",
+  "description": "One schema for every file of a profile package. Point an editor at #/$defs/manifest for profile.json, #/$defs/stereotype, #/$defs/diagram, #/$defs/notation and #/$defs/constraint for the files the manifest lists. The Architect compiler checks the same shapes and everything a schema cannot (docs/profile-definition.md).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/manifest"
+    },
+    {
+      "$ref": "#/$defs/stereotype"
+    },
+    {
+      "$ref": "#/$defs/diagram"
+    },
+    {
+      "$ref": "#/$defs/notation"
+    },
+    {
+      "$ref": "#/$defs/constraint"
+    }
+  ],
+  "$defs": {
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "A local Name or a qualified namespace:Name.",
+      "pattern": "^([a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+:)?[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "local": {
+      "type": "string",
+      "description": "A local or qualified presentation ID such as Service.box.",
+      "pattern": "^([a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+:)?[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*$"
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][A-Za-z0-9_]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,8})(\\.(0|[1-9][0-9]{0,8})){2}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/namespace"
+        },
+        "label": {
+          "type": "string"
+        },
+        "packageVersion": {
+          "$ref": "#/$defs/version"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "baseline": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string",
+          "description": "An SPDX licence expression."
+        },
+        "description": {
+          "type": "string"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependency"
+          }
+        },
+        "rootStereotype": {
+          "$ref": "#/$defs/name"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capability"
+          }
+        },
+        "entryPoints": {
+          "$ref": "#/$defs/entryPoints"
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "packageVersion",
+        "schemaVersion",
+        "license",
+        "rootStereotype",
+        "files"
+      ]
+    },
+    "dependency": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/namespace"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "capability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "entryPoints": {
+      "type": "object",
+      "properties": {
+        "diagrams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "properties": {
+        "stereotypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "diagrams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "notation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "stereotype": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string"
+        },
+        "abstract": {
+          "type": "boolean"
+        },
+        "specializes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/property"
+          }
+        },
+        "contains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/containment"
+          }
+        },
+        "orderScope": {
+          "oneOf": [
+            {
+              "enum": [
+                "owner",
+                "ownerRole"
+              ]
+            },
+            {
+              "$ref": "#/$defs/orderScope"
+            }
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/role"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "property": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/type"
+        },
+        "multiplicity": {
+          "type": "string",
+          "pattern": "^[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?$"
+        },
+        "ordered": {
+          "type": "boolean"
+        },
+        "default": {},
+        "derived": {
+          "type": "boolean"
+        },
+        "hint": {
+          "enum": [
+            "multiline"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "type"
+      ]
+    },
+    "type": {
+      "oneOf": [
+        {
+          "enum": [
+            "text",
+            "boolean",
+            "integer",
+            "decimal"
+          ]
+        },
+        {
+          "$ref": "#/$defs/enumType"
+        },
+        {
+          "$ref": "#/$defs/referenceType"
+        },
+        {
+          "$ref": "#/$defs/structureType"
+        }
+      ]
+    },
+    "enumType": {
+      "type": "object",
+      "properties": {
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enum"
+      ]
+    },
+    "referenceType": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "onDelete": {
+          "enum": [
+            "restrict",
+            "cascade",
+            "clear"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reference"
+      ]
+    },
+    "structureType": {
+      "type": "object",
+      "properties": {
+        "structure": {
+          "type": "string"
+        },
+        "identified": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/property"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "structure",
+        "fields"
+      ]
+    },
+    "containment": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/key"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "targets"
+      ]
+    },
+    "orderScope": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/key"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reference"
+      ]
+    },
+    "role": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "owner": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "property": {
+          "$ref": "#/$defs/key"
+        },
+        "ends": {
+          "$ref": "#/$defs/key"
+        },
+        "endpoint": {
+          "$ref": "#/$defs/key"
+        },
+        "ownerFirst": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "owner"
+          ]
+        },
+        {
+          "required": [
+            "property"
+          ]
+        },
+        {
+          "required": [
+            "ends",
+            "endpoint"
+          ]
+        }
+      ]
+    },
+    "diagram": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "type": "string"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        },
+        "presentations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/local"
+          },
+          "uniqueItems": true
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/paletteGroup"
+          }
+        },
+        "recipes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recipe"
+          }
+        },
+        "nesting": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nesting"
+          }
+        },
+        "layout": {
+          "type": "string",
+          "description": "free, or the ID of a declared layout capability."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "paletteGroup": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tool"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ]
+    },
+    "tool": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "recipe": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "recipe"
+      ]
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/createStep"
+              },
+              {
+                "$ref": "#/$defs/placeStep"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "steps"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ]
+    },
+    "placeholder": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "$input": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "$input"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "$step": {
+              "$ref": "#/$defs/key"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "$step"
+          ]
+        }
+      ]
+    },
+    "createStep": {
+      "type": "object",
+      "properties": {
+        "create": {
+          "$ref": "#/$defs/name"
+        },
+        "as": {
+          "$ref": "#/$defs/key"
+        },
+        "owner": {
+          "$ref": "#/$defs/placeholder"
+        },
+        "ownerRole": {
+          "$ref": "#/$defs/key"
+        },
+        "set": {
+          "type": "object",
+          "description": "Values by property key, decoded against the property type; placeholders stand for references at any depth.",
+          "additionalProperties": {}
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "create",
+        "as",
+        "owner"
+      ]
+    },
+    "placeStep": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "$ref": "#/$defs/key"
+        },
+        "presentation": {
+          "$ref": "#/$defs/local"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "place",
+        "presentation"
+      ]
+    },
+    "nesting": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/name"
+        },
+        "child": {
+          "$ref": "#/$defs/name"
+        },
+        "ownsChild": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "parent",
+        "child"
+      ]
+    },
+    "notation": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nodeNotation"
+        },
+        {
+          "$ref": "#/$defs/edgeNotation"
+        }
+      ]
+    },
+    "nodeNotation": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/local"
+        },
+        "for": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "node"
+        },
+        "shape": {
+          "enum": [
+            "rectangle",
+            "rounded-rectangle",
+            "ellipse",
+            "diamond",
+            "hexagon",
+            "cylinder",
+            "note"
+          ]
+        },
+        "symbol": {
+          "$ref": "#/$defs/path"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "minimumSize": {
+          "$ref": "#/$defs/size"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "compartments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compartment"
+          }
+        },
+        "accessibility": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "for",
+        "kind"
+      ]
+    },
+    "edgeNotation": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/local"
+        },
+        "for": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "edge"
+        },
+        "source": {
+          "$ref": "#/$defs/key"
+        },
+        "target": {
+          "$ref": "#/$defs/key"
+        },
+        "line": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "sourceEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ]
+        },
+        "targetEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ]
+        },
+        "hub": {
+          "enum": [
+            "rectangle",
+            "rounded-rectangle",
+            "ellipse",
+            "diamond",
+            "hexagon",
+            "cylinder",
+            "note"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "accessibility": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "for",
+        "kind"
+      ]
+    },
+    "size": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "border": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        },
+        "style": {
+          "enum": [
+            "normal",
+            "bold",
+            "italic"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "template"
+      ]
+    },
+    "compartment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "property": {
+          "$ref": "#/$defs/key"
+        },
+        "template": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "property",
+        "template"
+      ]
+    },
+    "constraint": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "category": {
+          "enum": [
+            "structural",
+            "semantic"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "rule": {
+          "$ref": "#/$defs/expression"
+        },
+        "capability": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "category",
+        "severity",
+        "targets",
+        "message"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "rule"
+          ]
+        },
+        {
+          "required": [
+            "capability"
+          ]
+        }
+      ]
+    },
+    "expression": {
+      "description": "The bounded rule language; see docs/profile-definition.md.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/op-var"
+        },
+        {
+          "$ref": "#/$defs/op-prop"
+        },
+        {
+          "$ref": "#/$defs/op-follow"
+        },
+        {
+          "$ref": "#/$defs/op-referrers"
+        },
+        {
+          "$ref": "#/$defs/op-isA"
+        },
+        {
+          "$ref": "#/$defs/op-items"
+        },
+        {
+          "$ref": "#/$defs/op-owner"
+        },
+        {
+          "$ref": "#/$defs/op-ancestors"
+        },
+        {
+          "$ref": "#/$defs/op-children"
+        },
+        {
+          "$ref": "#/$defs/op-count"
+        },
+        {
+          "$ref": "#/$defs/op-length"
+        },
+        {
+          "$ref": "#/$defs/op-unique"
+        },
+        {
+          "$ref": "#/$defs/op-present"
+        },
+        {
+          "$ref": "#/$defs/op-not"
+        },
+        {
+          "$ref": "#/$defs/op-contains"
+        },
+        {
+          "$ref": "#/$defs/op-eq"
+        },
+        {
+          "$ref": "#/$defs/op-ne"
+        },
+        {
+          "$ref": "#/$defs/op-lt"
+        },
+        {
+          "$ref": "#/$defs/op-le"
+        },
+        {
+          "$ref": "#/$defs/op-gt"
+        },
+        {
+          "$ref": "#/$defs/op-ge"
+        },
+        {
+          "$ref": "#/$defs/op-implies"
+        },
+        {
+          "$ref": "#/$defs/op-and"
+        },
+        {
+          "$ref": "#/$defs/op-or"
+        },
+        {
+          "$ref": "#/$defs/op-select"
+        },
+        {
+          "$ref": "#/$defs/op-all"
+        },
+        {
+          "$ref": "#/$defs/op-any"
+        },
+        {
+          "$ref": "#/$defs/op-closure"
+        }
+      ]
+    },
+    "op-var": {
+      "type": "object",
+      "properties": {
+        "var": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "var"
+      ]
+    },
+    "op-prop": {
+      "type": "object",
+      "properties": {
+        "prop": {
+          "$ref": "#/$defs/key"
+        },
+        "of": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prop"
+      ]
+    },
+    "op-follow": {
+      "type": "object",
+      "properties": {
+        "follow": {
+          "$ref": "#/$defs/key"
+        },
+        "of": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "follow"
+      ]
+    },
+    "op-referrers": {
+      "type": "object",
+      "properties": {
+        "referrers": {
+          "$ref": "#/$defs/key"
+        },
+        "of": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "referrers"
+      ]
+    },
+    "op-isA": {
+      "type": "object",
+      "properties": {
+        "isA": {
+          "$ref": "#/$defs/name"
+        },
+        "of": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "isA"
+      ]
+    },
+    "op-items": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ]
+    },
+    "op-owner": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "owner"
+      ]
+    },
+    "op-ancestors": {
+      "type": "object",
+      "properties": {
+        "ancestors": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ancestors"
+      ]
+    },
+    "op-children": {
+      "type": "object",
+      "properties": {
+        "children": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children"
+      ]
+    },
+    "op-count": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ]
+    },
+    "op-length": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "length"
+      ]
+    },
+    "op-unique": {
+      "type": "object",
+      "properties": {
+        "unique": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "unique"
+      ]
+    },
+    "op-present": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "present"
+      ]
+    },
+    "op-not": {
+      "type": "object",
+      "properties": {
+        "not": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "not"
+      ]
+    },
+    "op-contains": {
+      "type": "object",
+      "properties": {
+        "contains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "contains"
+      ]
+    },
+    "op-eq": {
+      "type": "object",
+      "properties": {
+        "eq": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "eq"
+      ]
+    },
+    "op-ne": {
+      "type": "object",
+      "properties": {
+        "ne": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ne"
+      ]
+    },
+    "op-lt": {
+      "type": "object",
+      "properties": {
+        "lt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "lt"
+      ]
+    },
+    "op-le": {
+      "type": "object",
+      "properties": {
+        "le": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "le"
+      ]
+    },
+    "op-gt": {
+      "type": "object",
+      "properties": {
+        "gt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "gt"
+      ]
+    },
+    "op-ge": {
+      "type": "object",
+      "properties": {
+        "ge": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "ge"
+      ]
+    },
+    "op-implies": {
+      "type": "object",
+      "properties": {
+        "implies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "implies"
+      ]
+    },
+    "op-and": {
+      "type": "object",
+      "properties": {
+        "and": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "and"
+      ]
+    },
+    "op-or": {
+      "type": "object",
+      "properties": {
+        "or": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "or"
+      ]
+    },
+    "op-select": {
+      "type": "object",
+      "properties": {
+        "select": {
+          "$ref": "#/$defs/expression"
+        },
+        "as": {
+          "$ref": "#/$defs/key"
+        },
+        "where": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "select",
+        "as",
+        "where"
+      ]
+    },
+    "op-all": {
+      "type": "object",
+      "properties": {
+        "all": {
+          "$ref": "#/$defs/expression"
+        },
+        "as": {
+          "$ref": "#/$defs/key"
+        },
+        "satisfies": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "all",
+        "as",
+        "satisfies"
+      ]
+    },
+    "op-any": {
+      "type": "object",
+      "properties": {
+        "any": {
+          "$ref": "#/$defs/expression"
+        },
+        "as": {
+          "$ref": "#/$defs/key"
+        },
+        "satisfies": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "any",
+        "as",
+        "satisfies"
+      ]
+    },
+    "op-closure": {
+      "type": "object",
+      "properties": {
+        "closure": {
+          "$ref": "#/$defs/expression"
+        },
+        "as": {
+          "$ref": "#/$defs/key"
+        },
+        "step": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "closure",
+        "as",
+        "step"
+      ]
+    }
+  }
+}

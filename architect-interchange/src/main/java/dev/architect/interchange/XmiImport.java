@@ -6,9 +6,9 @@ import dev.architect.commands.*;
 import dev.architect.interchange.XmiDocument.Ref;
 import dev.architect.interchange.XmiDocument.X;
 import dev.architect.model.*;
+import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
-import dev.architect.storage.JsonSyntaxException;
-import dev.architect.storage.StrictJson;
+import dev.architect.model.json.StrictJson;
 import java.util.*;
 import java.util.function.Supplier;
 
