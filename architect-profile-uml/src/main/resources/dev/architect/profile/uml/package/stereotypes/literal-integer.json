@@ -1,0 +1,16 @@
+{
+  "id": "LiteralInteger",
+  "label": "Integer literal",
+  "specializes": [
+    "LiteralSpecification"
+  ],
+  "properties": [
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "integer",
+      "multiplicity": "1",
+      "default": 0
+    }
+  ]
+}

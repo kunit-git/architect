@@ -1,0 +1,32 @@
+{
+  "code": "ASYNCHRONOUS_CALL_RESULT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CallAction"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "children": {
+            "var": "self"
+          },
+          "role": "result"
+        }
+      },
+      {
+        "contains": [
+          {
+            "prop": "isSynchronous"
+          },
+          true
+        ]
+      }
+    ]
+  },
+  "message": "the call action {name} has result pins but is not synchronous",
+  "fields": [
+    "isSynchronous"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "code": "ACTIVITY_PARAMETER_NODE_EDGES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActivityParameterNode"
+  ],
+  "rule": {
+    "not": {
+      "and": [
+        {
+          "present": {
+            "select": {
+              "referrers": "target",
+              "of": {
+                "var": "self"
+              }
+            },
+            "as": "f",
+            "where": {
+              "isA": "ActivityEdge",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        },
+        {
+          "present": {
+            "select": {
+              "children": {
+                "var": "self"
+              }
+            },
+            "as": "f",
+            "where": {
+              "isA": "ActivityEdge",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "message": "the activity parameter node {name} has both incoming and outgoing flows"
+}

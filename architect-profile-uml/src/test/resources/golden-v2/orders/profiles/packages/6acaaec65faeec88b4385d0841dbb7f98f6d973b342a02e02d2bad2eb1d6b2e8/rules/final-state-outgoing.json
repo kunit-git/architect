@@ -1,0 +1,27 @@
+{
+  "code": "FINAL_STATE_OUTGOING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "FinalState"
+  ],
+  "rule": {
+    "not": {
+      "present": {
+        "select": {
+          "children": {
+            "var": "self"
+          }
+        },
+        "as": "f",
+        "where": {
+          "isA": "Transition",
+          "of": {
+            "var": "f"
+          }
+        }
+      }
+    }
+  },
+  "message": "a final state has no outgoing transitions"
+}

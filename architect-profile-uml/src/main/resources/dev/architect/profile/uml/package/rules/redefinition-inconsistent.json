@@ -1,0 +1,10 @@
+{
+  "code": "REDEFINITION_INCONSISTENT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "RedefinableElement"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a redefining element is not consistent with the element it redefines"
+}

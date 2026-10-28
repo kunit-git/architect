@@ -1,0 +1,33 @@
+{
+  "code": "CLASSIFIER_ARGUMENT_NOT_CLASSIFIER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ClassifierTemplateParameter"
+  ],
+  "rule": {
+    "all": {
+      "select": {
+        "referrers": "formal"
+      },
+      "as": "s",
+      "where": {
+        "isA": "TemplateParameterSubstitution",
+        "of": {
+          "var": "s"
+        }
+      }
+    },
+    "as": "s",
+    "satisfies": {
+      "isA": "Classifier",
+      "of": {
+        "follow": "actual",
+        "of": {
+          "var": "s"
+        }
+      }
+    }
+  },
+  "message": "the argument of a classifier template parameter is not a classifier"
+}

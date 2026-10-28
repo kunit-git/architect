@@ -1,0 +1,16 @@
+{
+  "id": "CreateLinkObjectAction",
+  "label": "Create link object action",
+  "specializes": [
+    "CreateLinkAction"
+  ],
+  "contains": [
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

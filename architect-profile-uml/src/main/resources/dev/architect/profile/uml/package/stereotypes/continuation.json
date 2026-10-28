@@ -1,0 +1,28 @@
+{
+  "id": "Continuation",
+  "label": "Continuation",
+  "specializes": [
+    "InteractionFragment"
+  ],
+  "orderScope": "owner",
+  "properties": [
+    {
+      "key": "setting",
+      "label": "Setting",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    },
+    {
+      "key": "covered",
+      "label": "Covered lifelines",
+      "type": {
+        "reference": [
+          "Lifeline"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ]
+}

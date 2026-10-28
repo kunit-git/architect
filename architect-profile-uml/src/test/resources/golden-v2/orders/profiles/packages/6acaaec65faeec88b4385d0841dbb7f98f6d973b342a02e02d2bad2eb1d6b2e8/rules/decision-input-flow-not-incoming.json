@@ -1,0 +1,34 @@
+{
+  "code": "DECISION_INPUT_FLOW_NOT_INCOMING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DecisionNode"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "decisionInputFlow"
+        }
+      },
+      {
+        "eq": [
+          {
+            "follow": "target",
+            "of": {
+              "follow": "decisionInputFlow"
+            }
+          },
+          {
+            "var": "self"
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the decision input flow of the decision node does not enter it",
+  "fields": [
+    "decisionInputFlow"
+  ]
+}

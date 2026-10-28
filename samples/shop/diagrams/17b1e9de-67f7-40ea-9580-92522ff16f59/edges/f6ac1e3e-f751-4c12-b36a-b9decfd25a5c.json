@@ -1,9 +1,15 @@
 {
   "id": "f6ac1e3e-f751-4c12-b36a-b9decfd25a5c",
-  "elementId": "b7cb1cdc-ed12-4fdb-9332-0dd21574a6d5",
-  "sourceId": "ac282745-403f-4ea7-9336-504a8dd1f2ca",
-  "targetId": "76913df5-f5b7-4da9-aa66-9417778fb26d",
-  "points": [],
-  "style": {},
-  "extensions": {}
+  "itemId": "b7cb1cdc-ed12-4fdb-9332-0dd21574a6d5",
+  "presentation": "org.architect.uml:Deployment.line",
+  "ends": [
+    {
+      "viewId": "ac282745-403f-4ea7-9336-504a8dd1f2ca",
+      "role": "deployedArtifact"
+    },
+    {
+      "viewId": "76913df5-f5b7-4da9-aa66-9417778fb26d",
+      "role": "location"
+    }
+  ]
 }

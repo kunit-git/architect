@@ -1,0 +1,10 @@
+{
+  "code": "LINK_NOT_CONFORMING",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Link"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the link's objects do not conform to its association's ends"
+}

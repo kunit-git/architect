@@ -1,10 +1,15 @@
 {
   "id": "4e2f4143-dcdb-4cde-aad0-ac9bf512aa38",
   "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "kind": "UseCase",
-  "name": "Browse catalog",
-  "visibility": "public",
-  "isAbstract": false,
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:UseCase",
+  "properties": {
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Browse catalog",
+    "subject": [
+      "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+    ],
+    "visibility": "public"
+  }
 }

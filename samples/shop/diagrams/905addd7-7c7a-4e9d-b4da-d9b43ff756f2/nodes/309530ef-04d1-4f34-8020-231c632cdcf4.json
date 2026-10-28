@@ -1,10 +1,9 @@
 {
   "id": "309530ef-04d1-4f34-8020-231c632cdcf4",
-  "elementId": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
+  "itemId": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
+  "presentation": "org.architect.uml:CallOperationAction.box",
   "x": 445,
   "y": 450,
   "width": 170,
-  "height": 60,
-  "style": {},
-  "extensions": {}
+  "height": 60
 }

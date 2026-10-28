@@ -2,10 +2,11 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.*;
-import dev.architect.model.*;
-import dev.architect.storage.ModelStore;
-import dev.architect.testkit.ModelGenerator;
+import dev.architect.commands.generic.MoveItem;
+import dev.architect.commands.generic.SetValue;
+import dev.architect.model.generic.Value;
+import dev.architect.profile.uml.UmlGenerator;
+import dev.architect.profile.uml.UmlSamples;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -13,9 +14,9 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Opt-in desktop latency benchmark (docs/performance.md): opening a model in the main panel and
- * tree/property edits including every UI refresh they trigger (tree, properties, problems). Run
- * with:
+ * Opt-in desktop latency benchmark (docs/performance.md), ported to the profile window: opening a
+ * UML model and tree/property edits including every UI refresh they trigger (tree, properties,
+ * problems). Run with:
  *
  * <pre>
  * ./mvnw -pl architect-desktop -am test -Djacoco.skip=true -Dtest=DesktopBenchmark \
@@ -38,9 +39,9 @@ class DesktopBenchmark {
     report.append(
         String.format(
             Locale.ROOT,
-            "Java %s, %s %s, %d CPUs. Seed %d. Milliseconds as median / p95 / max over %d"
-                + " iterations after %d warmups (open: one cold run).%n%n"
-                + "| Elements | Open in panel | Rename (property form) | Move (tree) | Undo |%n"
+            "Java %s, %s %s, %d CPUs. Seed %d. UML profile. Milliseconds as median / p95 / max"
+                + " over %d iterations after %d warmups (open: one cold run).%n%n"
+                + "| Items | Open in window | Rename (property form) | Move (tree) | Undo |%n"
                 + "| ---: | ---: | ---: | ---: | ---: |%n",
             System.getProperty("java.version"),
             System.getProperty("os.name"),
@@ -51,33 +52,17 @@ class DesktopBenchmark {
             WARMUPS));
     for (var size : System.getProperty("architect.benchmark.sizes", "1000,10000").split(",")) {
       int n = Integer.parseInt(size.strip());
-      var snapshot = ModelGenerator.generate(n, SEED);
-      var dir = temp.resolve("m" + n);
-      try (var store = ModelStore.create(dir, snapshot.modelId(), "Benchmark")) {
-        store.save(snapshot);
-      }
-      var workspace = new Workspace(-1);
+      var snapshot = UmlGenerator.generate(n, SEED);
+      var dir = UmlSamples.write(temp.resolve("m" + n), snapshot);
+      var classes = ids(snapshot, "Class");
+      var packages = ids(snapshot, "Package");
       var row = new String[4];
+      var panel = Edt.call(() -> UmlWindows.panel(new ScriptedDialogs()));
       Edt.run(
           () -> {
-            var panel =
-                new ArchitectPanel(
-                    workspace, UserSettings.load(temp.resolve("config")), new ScriptedDialogs());
             long start = System.nanoTime();
-            assertTrue(panel.actions().openPath(dir));
+            assertTrue(panel.open(dir));
             row[0] = String.format(Locale.ROOT, "%.0f", (System.nanoTime() - start) / 1e6);
-            var classes =
-                workspace.state().snapshot().elements().values().stream()
-                    .filter(e -> e.kind() == ElementKind.CLASS)
-                    .map(Element::id)
-                    .sorted()
-                    .toList();
-            var packages =
-                workspace.state().snapshot().elements().values().stream()
-                    .filter(e -> e.kind() == ElementKind.PACKAGE)
-                    .map(Element::id)
-                    .sorted()
-                    .toList();
             var target = classes.getFirst();
             panel.navigate(target);
             var rename = new ArrayList<Double>();
@@ -85,20 +70,19 @@ class DesktopBenchmark {
             var undo = new ArrayList<Double>();
             for (int i = 0; i < WARMUPS + ITERATIONS; i++) {
               long t = System.nanoTime();
-              assertTrue(
-                  panel
-                      .actions()
-                      .tryExecute("Rename", List.of(new Rename(target, "Renamed" + i)))
-                      .isEmpty());
+              var name = SetValue.of(target, "name", new Value.Text("Renamed" + i));
+              assertEquals(Optional.empty(), panel.tryExecute("Rename", List.of(name)));
               double r = (System.nanoTime() - t) / 1e6;
               t = System.nanoTime();
-              var owner = workspace.state().snapshot().elements().get(target).ownerId();
+              var owner = panel.workspace().state().snapshot().item(target).orElseThrow().ownerId();
               var destination =
                   packages.stream().filter(p -> !p.equals(owner)).findFirst().orElseThrow();
-              assertTrue(panel.actions().move(List.of(TreeRef.element(target)), destination));
+              assertEquals(
+                  Optional.empty(),
+                  panel.tryExecute("Move", List.of(new MoveItem(target, destination))));
               double m = (System.nanoTime() - t) / 1e6;
               t = System.nanoTime();
-              panel.actions().undo();
+              panel.action("undo").actionPerformed(null);
               double u = (System.nanoTime() - t) / 1e6;
               if (i >= WARMUPS) {
                 rename.add(r);
@@ -110,7 +94,7 @@ class DesktopBenchmark {
             row[2] = stats(move);
             row[3] = stats(undo);
           });
-      Edt.run(workspace::close);
+      Edt.run(() -> panel.workspace().close());
       report.append(
           String.format(
               Locale.ROOT, "| %,d | %s | %s | %s | %s |%n", n, row[0], row[1], row[2], row[3]));
@@ -120,7 +104,17 @@ class DesktopBenchmark {
     System.out.println(report);
   }
 
-  private static String stats(List<Double> values) {
+  /** Items of one UML kind, by ID, without the Types package. */
+  static List<UUID> ids(dev.architect.profiles.model.Snapshot s, String kind) {
+    return s.items().stream()
+        .filter(i -> i.stereotype().name().equals(kind))
+        .filter(i -> !new Value.Text("Types").equals(i.get("name").orElse(null)))
+        .map(i -> i.id())
+        .sorted()
+        .toList();
+  }
+
+  static String stats(List<Double> values) {
     var sorted = values.stream().sorted().toList();
     return String.format(
         Locale.ROOT,

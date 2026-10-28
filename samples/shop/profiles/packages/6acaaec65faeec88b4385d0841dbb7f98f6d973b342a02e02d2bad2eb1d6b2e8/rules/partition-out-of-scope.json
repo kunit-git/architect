@@ -1,0 +1,11 @@
+{
+  "code": "PARTITION_OUT_OF_SCOPE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "ActivityNode",
+    "ActivityEdge"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a partition of the node or flow is not a partition of its activity"
+}

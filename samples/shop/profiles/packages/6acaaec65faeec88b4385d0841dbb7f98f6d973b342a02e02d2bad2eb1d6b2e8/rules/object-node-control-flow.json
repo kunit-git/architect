@@ -1,0 +1,77 @@
+{
+  "code": "OBJECT_NODE_CONTROL_FLOW",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ObjectNode"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "isControlType"
+            },
+            true
+          ]
+        }
+      },
+      {
+        "and": [
+          {
+            "all": {
+              "select": {
+                "referrers": "target",
+                "of": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            },
+            "as": "f",
+            "satisfies": {
+              "isA": "ObjectFlow",
+              "of": {
+                "var": "f"
+              }
+            }
+          },
+          {
+            "all": {
+              "select": {
+                "children": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            },
+            "as": "f",
+            "satisfies": {
+              "isA": "ObjectFlow",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the object node {name} is not of control type but has a control flow",
+  "fields": [
+    "isControlType"
+  ]
+}

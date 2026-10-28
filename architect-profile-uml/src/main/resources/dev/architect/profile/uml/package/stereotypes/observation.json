@@ -1,0 +1,8 @@
+{
+  "id": "Observation",
+  "label": "Observation",
+  "abstract": true,
+  "specializes": [
+    "PackageableElement"
+  ]
+}

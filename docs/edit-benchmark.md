@@ -1,5 +1,11 @@
 # Edit benchmark results
 
+> **Format-1 baseline.** These results were measured on the format-1 UML implementation before
+> profile milestone 4b removed it. The benchmark now measures UML models on the profile runtime
+> (`UmlGenerator` in the architect-profile-uml test kit, shaped like the former
+> `ModelGenerator`), so the table is the baseline the [profile budgets](profile-performance.md)
+> compare against; rerun it on the same machine to compare.
+
 Java 21.0.12.1 (Ubuntu), Linux 6.18.44-fc-v140 amd64, 4 CPUs, max heap 4096 MiB. Seed 20261020.
 
 Milliseconds as median / p95 / max over 30 iterations after 5 warmups.
@@ -24,3 +30,10 @@ machine with JDK 25 before treating these as certified numbers.
   identified optimizations if pilots need it.
 - Undo applies a stored record delta and skips validation (linear history guarantees the
   restored state existed before), so it is about ten times cheaper than an edit.
+
+Run it with:
+
+```sh
+./mvnw -pl architect-profile-uml -am test -Djacoco.skip=true -Dtest=EditBenchmark \
+  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
+```

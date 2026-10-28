@@ -1,0 +1,10 @@
+{
+  "code": "LIFELINE_REPRESENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Lifeline"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the lifeline represents an element outside its interaction's context, a multivalued one without a selector, or a part its interaction uses do not share"
+}

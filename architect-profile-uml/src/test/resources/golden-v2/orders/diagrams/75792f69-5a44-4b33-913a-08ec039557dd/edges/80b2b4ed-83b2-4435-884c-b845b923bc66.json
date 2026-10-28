@@ -1,0 +1,25 @@
+{
+  "id": "80b2b4ed-83b2-4435-884c-b845b923bc66",
+  "itemId": "2a1b7ac2-7557-4011-abcf-3e89d38140e0",
+  "presentation": "org.architect.uml:Generalization.line",
+  "ends": [
+    {
+      "viewId": "d2605b46-2abb-4f94-a7ac-20670a6dfcc5",
+      "role": "specific"
+    },
+    {
+      "viewId": "16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+      "role": "general"
+    }
+  ],
+  "points": [
+    {
+      "x": 140,
+      "y": 220
+    },
+    {
+      "x": 140.5,
+      "y": 200
+    }
+  ]
+}

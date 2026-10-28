@@ -1,0 +1,17 @@
+{
+  "id": "ac8e3717-006d-3d2b-963d-5db4cd1a0ede",
+  "ownerId": "0ed5cd70-ffbc-416b-a47b-86398b825b79",
+  "stereotype": "org.architect.uml:OpaqueBehavior",
+  "ownerRole": "entry",
+  "properties": {
+    "body": [
+      "assign order number"
+    ],
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "isReentrant": true,
+    "visibility": "public"
+  }
+}

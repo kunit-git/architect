@@ -1,0 +1,41 @@
+{
+  "code": "BEHAVIOR_PARAMETERS_MISMATCH",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Behavior"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "follow": "specification"
+        }
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "children": {
+                "var": "self"
+              },
+              "role": "ownedParameters"
+            }
+          },
+          {
+            "count": {
+              "children": {
+                "follow": "specification"
+              },
+              "role": "ownedParameters"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the behavior does not have as many parameters as its specification",
+  "fields": [
+    "specification"
+  ]
+}

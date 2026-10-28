@@ -1,0 +1,28 @@
+{
+  "id": "Region",
+  "label": "Region",
+  "specializes": [
+    "Namespace",
+    "RedefinableElement"
+  ],
+  "contains": [
+    {
+      "role": "subvertices",
+      "targets": [
+        "Vertex"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "key": "extendedRegion",
+      "label": "Extended region",
+      "type": {
+        "reference": [
+          "Region"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

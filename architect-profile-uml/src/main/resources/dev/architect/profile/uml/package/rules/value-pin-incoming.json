@@ -1,0 +1,28 @@
+{
+  "code": "VALUE_PIN_INCOMING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ValuePin"
+  ],
+  "rule": {
+    "not": {
+      "present": {
+        "select": {
+          "referrers": "target",
+          "of": {
+            "var": "self"
+          }
+        },
+        "as": "f",
+        "where": {
+          "isA": "ActivityEdge",
+          "of": {
+            "var": "f"
+          }
+        }
+      }
+    }
+  },
+  "message": "the value pin {name} has incoming flows"
+}

@@ -103,8 +103,14 @@ final class Fields {
   }
 
   private UUID parseUuid(String key, String value) throws FormatException {
-    if (!RecordCodec.isCanonicalUuid(value)) throw invalid(key, "a lowercase canonical UUID");
+    if (!isCanonicalUuid(value)) throw invalid(key, "a lowercase canonical UUID");
     return UUID.fromString(value);
+  }
+
+  static boolean isCanonicalUuid(String value) {
+    if (!value.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"))
+      return false;
+    return UUID.fromString(value).toString().equals(value);
   }
 
   BigDecimal decimal(String key) throws FormatException {
@@ -116,14 +122,6 @@ final class Fields {
       }
     }
     throw invalid(key, "a number");
-  }
-
-  Visibility visibility(String key) throws FormatException {
-    return enumValue(key, Visibility::fromJson);
-  }
-
-  Multiplicity multiplicity(String key) throws FormatException {
-    return enumValue(key, Multiplicity::parse);
   }
 
   OrderKey order(String key) throws FormatException {
@@ -144,33 +142,6 @@ final class Fields {
   JsonArray array(String key) throws FormatException {
     if (raw(key) instanceof JsonArray a) return a;
     throw invalid(key, "an array");
-  }
-
-  /** A stereotype's metaclasses: an array of distinct stereotypable kind names. */
-  Set<ElementKind> metaclasses(String key) throws FormatException {
-    var kinds = EnumSet.noneOf(ElementKind.class);
-    for (var value : array(key).elements()) {
-      if (!(value instanceof JsonString s)) throw invalid(key, "an array of element kind names");
-      ElementKind kind;
-      try {
-        kind = ElementKind.fromJson(s.value());
-      } catch (IllegalArgumentException e) {
-        throw invalid(key, "an array of element kind names, not \"" + s.value() + "\"");
-      }
-      if (!UmlRules.STEREOTYPABLE.contains(kind))
-        throw invalid(key, "an array of kinds a stereotype can extend, not " + kind.jsonName());
-      if (!kinds.add(kind)) throw invalid(key, "an array without duplicates");
-    }
-    return kinds;
-  }
-
-  /** Tagged values: an object from tag definition IDs to text. */
-  Map<UUID, String> tagValues(String key) throws FormatException {
-    var fields = new Fields(raw(key), context + " " + key);
-    var values = new HashMap<UUID, String>();
-    for (var tag : fields.members.keySet())
-      values.put(fields.parseUuid(tag, tag), fields.text(tag));
-    return values;
   }
 
   Extensions extensions() throws FormatException {

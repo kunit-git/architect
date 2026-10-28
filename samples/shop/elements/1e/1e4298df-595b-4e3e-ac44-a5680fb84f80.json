@@ -1,9 +1,9 @@
 {
   "id": "1e4298df-595b-4e3e-ac44-a5680fb84f80",
   "ownerId": "c4e088f5-ce88-4441-9908-29fa50202308",
-  "kind": "CommunicationPath",
-  "name": "JDBC",
-  "targetId": "f9534c50-c4cc-4126-a06d-0d262c36febe",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CommunicationPath",
+  "properties": {
+    "name": "JDBC",
+    "target": "f9534c50-c4cc-4126-a06d-0d262c36febe"
+  }
 }

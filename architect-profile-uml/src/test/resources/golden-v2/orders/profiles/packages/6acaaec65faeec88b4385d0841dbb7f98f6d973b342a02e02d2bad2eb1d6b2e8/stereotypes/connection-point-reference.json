@@ -1,0 +1,36 @@
+{
+  "id": "ConnectionPointReference",
+  "label": "Connection point reference",
+  "specializes": [
+    "Vertex"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "key": "entry",
+      "label": "Entry points",
+      "type": {
+        "reference": [
+          "Pseudostate"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "exit",
+      "label": "Exit points",
+      "type": {
+        "reference": [
+          "Pseudostate"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ]
+}

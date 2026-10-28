@@ -1,0 +1,9 @@
+{
+  "id": "PackageImport.line",
+  "for": "PackageImport",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Package import"
+}

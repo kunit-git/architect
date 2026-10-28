@@ -1,9 +1,9 @@
 {
   "id": "cf32fdc3-7880-469c-ad8a-2eaab48696e4",
   "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
-  "kind": "Package",
-  "name": "Deployment",
-  "visibility": "public",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Package",
+  "properties": {
+    "name": "Deployment",
+    "visibility": "public"
+  }
 }

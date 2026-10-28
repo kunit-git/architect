@@ -288,6 +288,10 @@
           "enum": [
             "multiline"
           ]
+        },
+        "derivation": {
+          "$ref": "#/$defs/namespace",
+          "description": "The installed derived-value capability computing a derived property."
         }
       },
       "additionalProperties": false,
@@ -400,6 +404,10 @@
           },
           "minItems": 1,
           "uniqueItems": true
+        },
+        "multiplicity": {
+          "type": "string",
+          "pattern": "^[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?$"
         }
       },
       "additionalProperties": false,
@@ -520,12 +528,29 @@
         "layout": {
           "type": "string",
           "description": "free, or the ID of a declared layout capability."
+        },
+        "frame": {
+          "$ref": "#/$defs/frame"
         }
       },
       "additionalProperties": false,
       "required": [
         "id",
         "label"
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "description": "The frame drawn around the diagram's content, headed by kind and the diagram's name.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "The heading's keyword, such as class or pkg; empty for the name alone."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
       ]
     },
     "paletteGroup": {
@@ -618,6 +643,10 @@
             "$ref": "#/$defs/name"
           },
           "uniqueItems": true
+        },
+        "context": {
+          "type": "boolean",
+          "description": "Bound from the shape under the first click, or the diagram's owner, rather than a click of its own."
         }
       },
       "additionalProperties": false,
@@ -709,6 +738,14 @@
         },
         "ownsChild": {
           "type": "boolean"
+        },
+        "sets": {
+          "$ref": "#/$defs/key",
+          "description": "A single reference property of the child set to the parent's item on a drop."
+        },
+        "boundary": {
+          "type": "boolean",
+          "description": "The child is drawn centred on the parent's border."
         }
       },
       "additionalProperties": false,
@@ -750,7 +787,15 @@
             "diamond",
             "hexagon",
             "cylinder",
-            "note"
+            "note",
+            "folder",
+            "box3d",
+            "actor",
+            "bullseye",
+            "circle-cross",
+            "cross",
+            "frame",
+            "lifeline"
           ]
         },
         "symbol": {
@@ -776,6 +821,22 @@
           "items": {
             "$ref": "#/$defs/compartment"
           }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nodeVariant"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "icon": {
+          "$ref": "#/$defs/key",
+          "description": "A text property holding an icon drawn at the shape's top-right corner: SVG markup or a data:image/png;base64 URI."
         },
         "accessibility": {
           "type": "string",
@@ -823,6 +884,7 @@
             "arrow",
             "open-arrow",
             "triangle",
+            "filled-triangle",
             "diamond",
             "filled-diamond",
             "circle"
@@ -834,6 +896,7 @@
             "arrow",
             "open-arrow",
             "triangle",
+            "filled-triangle",
             "diamond",
             "filled-diamond",
             "circle"
@@ -847,7 +910,15 @@
             "diamond",
             "hexagon",
             "cylinder",
-            "note"
+            "note",
+            "folder",
+            "box3d",
+            "actor",
+            "bullseye",
+            "circle-cross",
+            "cross",
+            "frame",
+            "lifeline"
           ]
         },
         "label": {
@@ -857,6 +928,15 @@
         "stroke": {
           "type": "string",
           "pattern": "^#[0-9a-f]{6}$"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edgeVariant"
+          }
+        },
+        "memberEnds": {
+          "$ref": "#/$defs/memberEnds"
         },
         "accessibility": {
           "type": "string",
@@ -892,8 +972,15 @@
       "type": "object",
       "properties": {
         "fill": {
-          "type": "string",
-          "pattern": "^#[0-9a-f]{6}$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            {
+              "const": "none"
+            }
+          ]
         },
         "stroke": {
           "type": "string",
@@ -920,8 +1007,17 @@
           "enum": [
             "normal",
             "bold",
-            "italic"
+            "italic",
+            "bold-italic",
+            "underline"
           ]
+        },
+        "placement": {
+          "enum": [
+            "inside",
+            "outside"
+          ],
+          "description": "Inside the shape (clipped to it) or outside it, unclipped."
         }
       },
       "additionalProperties": false,
@@ -941,16 +1037,253 @@
         "property": {
           "$ref": "#/$defs/key"
         },
+        "children": {
+          "$ref": "#/$defs/key",
+          "description": "A containment role: list the items owned in it."
+        },
         "template": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
+        },
+        "hideEmpty": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "template"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "property"
+          ]
+        },
+        {
+          "required": [
+            "children"
+          ]
+        }
+      ]
+    },
+    "link": {
+      "type": "object",
+      "description": "Lines from the node to the views of the items a multi-valued reference, or a reference field of a list of structures, refers to, or to the view of the item's owner.",
+      "properties": {
+        "property": {
+          "$ref": "#/$defs/key"
+        },
+        "owner": {
+          "type": "boolean",
+          "description": "Draw the line to the item's owner instead of following a property."
+        },
+        "to": {
+          "$ref": "#/$defs/key",
+          "description": "The reference field of a structure member."
+        },
+        "label": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming the member's fields (the item's properties for a link to the owner); {{ and }} write braces."
+        },
+        "line": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "sourceEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "filled-triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ],
+          "description": "The decoration at the node."
+        },
+        "targetEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "filled-triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ],
+          "description": "The decoration at the item the line goes to."
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "property"
+          ]
+        },
+        {
+          "required": [
+            "owner"
+          ],
+          "properties": {
+            "owner": {
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "nodeVariant": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/expression"
+        },
+        "shape": {
+          "enum": [
+            "rectangle",
+            "rounded-rectangle",
+            "ellipse",
+            "diamond",
+            "hexagon",
+            "cylinder",
+            "note",
+            "folder",
+            "box3d",
+            "actor",
+            "bullseye",
+            "circle-cross",
+            "cross",
+            "frame",
+            "lifeline"
+          ]
+        },
+        "symbol": {
+          "$ref": "#/$defs/path"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "when"
+      ]
+    },
+    "edgeVariant": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/expression"
+        },
+        "line": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "sourceEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "filled-triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ]
+        },
+        "targetEnd": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "filled-triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ]
+        },
+        "label": {
           "type": "string",
           "description": "Text with {key} placeholders naming properties; {{ and }} write braces."
         }
       },
       "additionalProperties": false,
       "required": [
-        "id",
-        "property",
-        "template"
+        "when"
+      ]
+    },
+    "memberEnds": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Text with {key} placeholders naming fields of the member; {{ and }} write braces."
+        },
+        "of": {
+          "type": "string",
+          "description": "A single reference property of the item; the line shows the member ends of the connection it refers to."
+        },
+        "sourceMember": {
+          "type": "string",
+          "description": "With of: an integer property of the item, the position (from 1) of the member shown at the line's source."
+        },
+        "decorations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/endDecoration"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "endDecoration": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/expression",
+          "description": "A rule over self (the connection) and end (the member)."
+        },
+        "at": {
+          "enum": [
+            "end",
+            "opposite"
+          ]
+        },
+        "decoration": {
+          "enum": [
+            "none",
+            "arrow",
+            "open-arrow",
+            "triangle",
+            "filled-triangle",
+            "diamond",
+            "filled-diamond",
+            "circle"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "at",
+        "decoration"
       ]
     },
     "constraint": {
@@ -1232,6 +1565,9 @@
       "properties": {
         "children": {
           "$ref": "#/$defs/expression"
+        },
+        "role": {
+          "$ref": "#/$defs/key"
         }
       },
       "additionalProperties": false,

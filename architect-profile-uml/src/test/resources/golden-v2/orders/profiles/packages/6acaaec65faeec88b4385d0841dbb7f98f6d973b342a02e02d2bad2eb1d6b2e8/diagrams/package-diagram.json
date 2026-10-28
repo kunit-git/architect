@@ -1,0 +1,1190 @@
+{
+  "id": "PackageDiagram",
+  "label": "Package diagram",
+  "owners": [
+    "Package",
+    "Class",
+    "Component",
+    "Activity",
+    "StateMachine",
+    "Interaction"
+  ],
+  "presentations": [
+    "Package.folder",
+    "Profile.folder",
+    "Class.box",
+    "Interface.box",
+    "PrimitiveType.box",
+    "DataType.box",
+    "Signal.box",
+    "Enumeration.box",
+    "Component.box",
+    "Port.box",
+    "Property.part",
+    "Actor.figure",
+    "UseCase.ellipse",
+    "Collaboration.ellipse",
+    "Device.box",
+    "ExecutionEnvironment.box",
+    "Node.box",
+    "Artifact.box",
+    "DeploymentSpecification.box",
+    "Stereotype.box",
+    "Activity.frame",
+    "ActivityPartition.lane",
+    "InterruptibleActivityRegion.box",
+    "ConditionalNode.box",
+    "LoopNode.box",
+    "SequenceNode.box",
+    "ExpansionRegion.box",
+    "StructuredActivityNode.box",
+    "CallOperationAction.box",
+    "CallBehaviorAction.box",
+    "Action.box",
+    "InitialNode.dot",
+    "ActivityFinalNode.bullseye",
+    "FlowFinalNode.circle",
+    "DecisionNode.diamond",
+    "MergeNode.diamond",
+    "ForkNode.bar",
+    "JoinNode.bar",
+    "DataStoreNode.box",
+    "CentralBufferNode.box",
+    "Pin.box",
+    "ExpansionNode.box",
+    "ActivityParameterNode.box",
+    "StateMachine.frame",
+    "ProtocolStateMachine.frame",
+    "Region.box",
+    "State.box",
+    "FinalState.bullseye",
+    "Pseudostate.mark",
+    "ConnectionPointReference.mark",
+    "Interaction.frame",
+    "Lifeline.head",
+    "CombinedFragment.frame",
+    "InteractionOperand.region",
+    "InstanceSpecification.box",
+    "Generalization.line",
+    "InterfaceRealization.line",
+    "ComponentRealization.line",
+    "Dependency.line",
+    "Abstraction.line",
+    "Realization.line",
+    "Substitution.line",
+    "Usage.line",
+    "Association.line",
+    "AssociationClass.line",
+    "Connector.line",
+    "Include.line",
+    "Extend.line",
+    "PackageImport.line",
+    "ElementImport.line",
+    "ProfileApplication.line",
+    "PackageMerge.line",
+    "Deployment.line",
+    "Manifestation.line",
+    "CommunicationPath.line",
+    "ActivityEdge.line",
+    "Transition.line",
+    "Message.line",
+    "Link.line",
+    "Comment.note",
+    "Constraint.note"
+  ],
+  "palette": [
+    {
+      "label": "Elements",
+      "tools": [
+        {
+          "id": "package",
+          "label": "Package",
+          "recipe": "package"
+        },
+        {
+          "id": "class",
+          "label": "Class",
+          "recipe": "class"
+        },
+        {
+          "id": "interface",
+          "label": "Interface",
+          "recipe": "interface"
+        },
+        {
+          "id": "component",
+          "label": "Component",
+          "recipe": "component"
+        },
+        {
+          "id": "profile",
+          "label": "Profile",
+          "recipe": "profile"
+        },
+        {
+          "id": "stereotype",
+          "label": "Stereotype",
+          "recipe": "stereotype"
+        }
+      ]
+    },
+    {
+      "label": "Relationships",
+      "tools": [
+        {
+          "id": "packageImport",
+          "label": "Package import",
+          "recipe": "packageImport"
+        },
+        {
+          "id": "packageAccess",
+          "label": "Package access (private import)",
+          "recipe": "packageAccess"
+        },
+        {
+          "id": "packageMerge",
+          "label": "Package merge",
+          "recipe": "packageMerge"
+        },
+        {
+          "id": "elementImport",
+          "label": "Element import",
+          "recipe": "elementImport"
+        },
+        {
+          "id": "profileApplication",
+          "label": "Profile application",
+          "recipe": "profileApplication"
+        },
+        {
+          "id": "dependency",
+          "label": "Dependency",
+          "recipe": "dependency"
+        },
+        {
+          "id": "abstraction",
+          "label": "Abstraction",
+          "recipe": "abstraction"
+        },
+        {
+          "id": "realizationDependency",
+          "label": "Realization",
+          "recipe": "realizationDependency"
+        },
+        {
+          "id": "substitution",
+          "label": "Substitution",
+          "recipe": "substitution"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        },
+        {
+          "id": "constraint",
+          "label": "Constraint",
+          "recipe": "constraint"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "package",
+      "label": "Package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Package",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Package"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "class",
+      "label": "Class",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Class",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Class"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Class.box"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "label": "Interface",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Interface",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Interface.box"
+        }
+      ]
+    },
+    {
+      "id": "component",
+      "label": "Component",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Component",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Component"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Component.box"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "label": "Profile",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Profile",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Profile"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Profile.folder"
+        }
+      ]
+    },
+    {
+      "id": "stereotype",
+      "label": "Stereotype",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Profile",
+          "targets": [
+            "Profile"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Stereotype",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Stereotype"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Stereotype.box"
+        }
+      ]
+    },
+    {
+      "id": "packageImport",
+      "label": "Package import",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "PackageImport",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "importedPackage": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PackageImport.line"
+        }
+      ]
+    },
+    {
+      "id": "packageAccess",
+      "label": "Package access (private import)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "PackageImport",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "importedPackage": {
+              "$input": "target"
+            },
+            "visibility": "private"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PackageImport.line"
+        }
+      ]
+    },
+    {
+      "id": "packageMerge",
+      "label": "Package merge",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "PackageMerge",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "mergedPackage": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PackageMerge.line"
+        }
+      ]
+    },
+    {
+      "id": "elementImport",
+      "label": "Element import",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Signal",
+            "Enumeration",
+            "Component",
+            "Actor",
+            "UseCase",
+            "Collaboration",
+            "Node",
+            "Artifact"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ElementImport",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "importedElement": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ElementImport.line"
+        }
+      ]
+    },
+    {
+      "id": "profileApplication",
+      "label": "Profile application",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Profile"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ProfileApplication",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "appliedProfile": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ProfileApplication.line"
+        }
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Dependency",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Dependency.line"
+        }
+      ]
+    },
+    {
+      "id": "abstraction",
+      "label": "Abstraction",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Abstraction",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Abstraction.line"
+        }
+      ]
+    },
+    {
+      "id": "realizationDependency",
+      "label": "Realization",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Realization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Realization.line"
+        }
+      ]
+    },
+    {
+      "id": "substitution",
+      "label": "Substitution",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Substitution",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Substitution.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "constraint",
+      "label": "Constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Constraint",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedRules"
+        },
+        {
+          "create": "OpaqueExpression",
+          "as": "specification",
+          "owner": {
+            "$step": "item"
+          },
+          "set": {
+            "body": [
+              "condition"
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Constraint.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Activity",
+      "child": "ActivityParameterNode",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "StateMachine",
+      "child": "Pseudostate",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "State",
+      "child": "Pseudostate",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "State",
+      "child": "ConnectionPointReference",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "Package",
+      "child": "Package",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Interface",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "PrimitiveType",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "DataType",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Component",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Actor",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "UseCase",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Profile",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Node",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Artifact",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "StateMachine",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Interaction",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "InstanceSpecification",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "ActivityNode",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Port"
+    },
+    {
+      "parent": "Profile",
+      "child": "Stereotype",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Interface",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Component",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "UseCase",
+      "ownsChild": true,
+      "sets": "subject"
+    },
+    {
+      "parent": "Component",
+      "child": "Port",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "Component",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "StateMachine",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Interaction",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "ActivityNode",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "UseCase",
+      "ownsChild": true,
+      "sets": "subject"
+    },
+    {
+      "parent": "Class",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "StateMachine",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "Interaction",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "ActivityNode",
+      "ownsChild": true
+    },
+    {
+      "parent": "UseCase",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "UseCase",
+      "child": "StateMachine",
+      "ownsChild": true
+    },
+    {
+      "parent": "UseCase",
+      "child": "Interaction",
+      "ownsChild": true
+    },
+    {
+      "parent": "UseCase",
+      "child": "ActivityNode",
+      "ownsChild": true
+    },
+    {
+      "parent": "Node",
+      "child": "Node",
+      "ownsChild": true
+    },
+    {
+      "parent": "Activity",
+      "child": "ActivityNode",
+      "ownsChild": true
+    },
+    {
+      "parent": "Activity",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "Activity",
+      "child": "ActivityPartition",
+      "ownsChild": true
+    },
+    {
+      "parent": "ActivityPartition",
+      "child": "ActivityPartition",
+      "ownsChild": true
+    },
+    {
+      "parent": "ActivityPartition",
+      "child": "ActivityNode",
+      "sets": "partition"
+    },
+    {
+      "parent": "StateMachine",
+      "child": "Region",
+      "ownsChild": true
+    },
+    {
+      "parent": "State",
+      "child": "Region",
+      "ownsChild": true
+    },
+    {
+      "parent": "Region",
+      "child": "Vertex",
+      "ownsChild": true
+    },
+    {
+      "parent": "StateMachine",
+      "child": "Vertex"
+    },
+    {
+      "parent": "State",
+      "child": "Vertex"
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "pkg"
+  }
+}

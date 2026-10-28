@@ -1,0 +1,40 @@
+{
+  "code": "IMPORT_OF_IMPORTING_NAMESPACE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ElementImport",
+    "PackageImport"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "eq": [
+            {
+              "follow": "importedElement"
+            },
+            {
+              "owner": {
+                "var": "self"
+              }
+            }
+          ]
+        },
+        {
+          "eq": [
+            {
+              "follow": "importedPackage"
+            },
+            {
+              "owner": {
+                "var": "self"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "message": "a namespace imports itself"
+}

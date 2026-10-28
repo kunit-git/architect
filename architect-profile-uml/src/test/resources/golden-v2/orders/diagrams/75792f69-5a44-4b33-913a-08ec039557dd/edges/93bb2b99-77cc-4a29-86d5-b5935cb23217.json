@@ -1,0 +1,18 @@
+{
+  "id": "93bb2b99-77cc-4a29-86d5-b5935cb23217",
+  "itemId": "4b89b0ba-b86e-4a4f-a68d-426e93362581",
+  "presentation": "org.architect.uml:InterfaceRealization.line",
+  "ends": [
+    {
+      "viewId": "16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+      "role": "implementingClassifier"
+    },
+    {
+      "viewId": "ba9974b8-e99e-404d-ba9d-c40631e859a5",
+      "role": "contract"
+    }
+  ],
+  "style": {
+    "lineColor": "#336699"
+  }
+}

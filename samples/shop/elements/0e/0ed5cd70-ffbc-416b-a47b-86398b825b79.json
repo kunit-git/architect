@@ -1,11 +1,9 @@
 {
   "id": "0ed5cd70-ffbc-416b-a47b-86398b825b79",
   "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
-  "kind": "State",
-  "name": "Created",
-  "entry": "assign order number",
-  "doActivity": "",
-  "exit": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:State",
+  "properties": {
+    "isLeaf": false,
+    "name": "Created"
+  }
 }

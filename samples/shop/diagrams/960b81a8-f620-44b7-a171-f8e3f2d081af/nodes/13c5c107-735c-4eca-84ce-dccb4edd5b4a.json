@@ -1,12 +1,12 @@
 {
   "id": "13c5c107-735c-4eca-84ce-dccb4edd5b4a",
-  "elementId": "ce99fb21-bc56-4b28-97d8-727ad6efc2e0",
+  "itemId": "122d3fc9-0941-3b3d-87b2-ba0a35e78493",
+  "presentation": "org.architect.uml:Property.part",
   "x": 460,
   "y": 80,
   "width": 180,
   "height": 100,
   "style": {
     "fillColor": "#dcfce7"
-  },
-  "extensions": {}
+  }
 }

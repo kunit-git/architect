@@ -1,0 +1,29 @@
+{
+  "id": "StateMachine",
+  "label": "State machine",
+  "specializes": [
+    "Behavior"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "regions",
+      "targets": [
+        "Region"
+      ]
+    },
+    {
+      "role": "connectionPoints",
+      "targets": [
+        "Pseudostate"
+      ]
+    }
+  ]
+}

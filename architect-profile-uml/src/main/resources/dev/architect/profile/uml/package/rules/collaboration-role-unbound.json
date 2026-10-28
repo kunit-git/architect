@@ -1,0 +1,40 @@
+{
+  "code": "COLLABORATION_ROLE_UNBOUND",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CollaborationUse"
+  ],
+  "rule": {
+    "all": {
+      "follow": "collaborationRole",
+      "of": {
+        "follow": "type"
+      }
+    },
+    "as": "r",
+    "satisfies": {
+      "any": {
+        "prop": "roleBindings"
+      },
+      "as": "b",
+      "satisfies": {
+        "eq": [
+          {
+            "prop": "role",
+            "of": {
+              "var": "b"
+            }
+          },
+          {
+            "var": "r"
+          }
+        ]
+      }
+    }
+  },
+  "message": "a role of the collaboration of {name} is not bound",
+  "fields": [
+    "roleBindings"
+  ]
+}

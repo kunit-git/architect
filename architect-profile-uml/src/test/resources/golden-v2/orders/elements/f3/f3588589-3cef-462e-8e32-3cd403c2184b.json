@@ -1,0 +1,15 @@
+{
+  "id": "f3588589-3cef-462e-8e32-3cd403c2184b",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "l",
+  "stereotype": "org.architect.uml:Operation",
+  "properties": {
+    "concurrency": "sequential",
+    "isAbstract": false,
+    "isLeaf": false,
+    "isQuery": false,
+    "isStatic": false,
+    "name": "cancel",
+    "visibility": "public"
+  }
+}

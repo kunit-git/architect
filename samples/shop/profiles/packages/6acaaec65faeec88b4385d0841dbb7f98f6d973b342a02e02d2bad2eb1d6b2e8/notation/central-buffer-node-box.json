@@ -1,0 +1,27 @@
+{
+  "id": "CentralBufferNode.box",
+  "for": "CentralBufferNode",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 140,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«centralBuffer»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Central buffer {name}"
+}

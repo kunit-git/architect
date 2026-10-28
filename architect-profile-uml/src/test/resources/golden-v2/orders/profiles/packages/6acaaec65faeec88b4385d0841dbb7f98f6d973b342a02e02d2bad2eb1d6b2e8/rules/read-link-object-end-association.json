@@ -1,0 +1,27 @@
+{
+  "code": "READ_LINK_OBJECT_END_ASSOCIATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ReadLinkObjectEndAction"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "association"
+        }
+      },
+      {
+        "isA": "AssociationClass",
+        "of": {
+          "follow": "association"
+        }
+      }
+    ]
+  },
+  "message": "the read link object end action {name} reads an association that is not an association class",
+  "fields": [
+    "association"
+  ]
+}

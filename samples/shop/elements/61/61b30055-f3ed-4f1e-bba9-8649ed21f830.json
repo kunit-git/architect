@@ -1,9 +1,9 @@
 {
   "id": "61b30055-f3ed-4f1e-bba9-8649ed21f830",
   "ownerId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
-  "kind": "PackageImport",
-  "importedPackageId": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
-  "visibility": "public",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:PackageImport",
+  "properties": {
+    "importedPackage": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
+    "visibility": "public"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "id": "291859ce-da73-34b6-a4dc-93a21d6cb3cd",
+  "ownerId": "29835868-3445-4ced-9c8b-0a0b85830b3f",
+  "order": "k",
+  "stereotype": "org.architect.uml:OutputPin",
+  "properties": {
+    "isControl": false,
+    "isControlType": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isUnique": false,
+    "multiplicity": "1",
+    "name": "order",
+    "ordering": "FIFO",
+    "type": "1c4d343f-94a2-40cf-8ee3-de6268d35653"
+  }
+}

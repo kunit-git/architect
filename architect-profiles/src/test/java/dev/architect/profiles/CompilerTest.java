@@ -99,6 +99,36 @@ class CompilerTest {
   }
 
   @Test
+  void storedPropertiesMayBecomeDerivedButDerivedPropertiesCannotBecomeStored() {
+    var base =
+        test()
+            .file(
+                "stereotypes/base.json",
+                "{'id':'Base','label':'Base','properties':[{'key':'value','label':'Value','type':'text'}]}")
+            .file(
+                "stereotypes/computed.json",
+                "{'id':'Computed','label':'Computed','specializes':['Base'],'properties':[{'key':'value','label':'Value','type':'text','multiplicity':'1','derived':true}]}");
+    var loaded = compile(base.build());
+    assertTrue(loaded.ok(), () -> loaded.problems().toString());
+    assertTrue(
+        loaded.environment().property(sid(T + ":Computed"), "value").orElseThrow().derived());
+    var invalid =
+        compile(
+            base.file(
+                    "stereotypes/stored.json",
+                    "{'id':'Stored','label':'Stored','specializes':['Computed'],'properties':[{'key':'value','label':'Value','type':'text','multiplicity':'1'}]}")
+                .file(
+                    "stereotypes/widened-derived.json",
+                    "{'id':'WidenedDerived','label':'Widened derived','specializes':['Computed'],'properties':[{'key':'value','label':'Value','type':'text','derived':true}]}")
+                .build());
+    assertEquals(
+        List.of(
+            "INCOMPATIBLE_OVERRIDE " + AT + "stereotypes/stored.json#/properties/0",
+            "INVALID_NARROWING " + AT + "stereotypes/widened-derived.json#/properties/0"),
+        errors(invalid.problems()).stream().sorted().toList());
+  }
+
+  @Test
   void inheritanceConflictsAreReportedNotResolvedByOrder() {
     var loaded =
         compile(

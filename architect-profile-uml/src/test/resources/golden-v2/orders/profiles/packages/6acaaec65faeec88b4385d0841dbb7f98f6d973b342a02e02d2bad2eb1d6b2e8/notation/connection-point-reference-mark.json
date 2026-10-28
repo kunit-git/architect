@@ -1,0 +1,25 @@
+{
+  "id": "ConnectionPointReference.mark",
+  "for": "ConnectionPointReference",
+  "kind": "node",
+  "shape": "ellipse",
+  "size": {
+    "width": 16,
+    "height": 16
+  },
+  "minimumSize": {
+    "width": 12,
+    "height": 12
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "placement": "outside"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Connection point reference {name}"
+}

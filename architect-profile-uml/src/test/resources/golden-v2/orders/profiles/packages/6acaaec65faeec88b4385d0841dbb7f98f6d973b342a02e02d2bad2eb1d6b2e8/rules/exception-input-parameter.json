@@ -1,0 +1,46 @@
+{
+  "code": "EXCEPTION_INPUT_PARAMETER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "contains": [
+          {
+            "prop": "isException"
+          },
+          true
+        ]
+      },
+      {
+        "not": {
+          "or": [
+            {
+              "contains": [
+                {
+                  "prop": "direction"
+                },
+                "in"
+              ]
+            },
+            {
+              "contains": [
+                {
+                  "prop": "direction"
+                },
+                "inout"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "an exception parameter is not an in or inout parameter",
+  "fields": [
+    "isException"
+  ]
+}

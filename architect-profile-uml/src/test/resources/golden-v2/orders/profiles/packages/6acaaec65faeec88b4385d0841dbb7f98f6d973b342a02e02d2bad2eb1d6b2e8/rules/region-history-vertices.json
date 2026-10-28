@@ -1,0 +1,87 @@
+{
+  "code": "REGION_HISTORY_VERTICES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Region"
+  ],
+  "rule": {
+    "and": [
+      {
+        "le": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "subvertices"
+              },
+              "as": "s",
+              "where": {
+                "and": [
+                  {
+                    "isA": "Pseudostate",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "prop": "kind",
+                        "of": {
+                          "var": "s"
+                        }
+                      },
+                      "deepHistory"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          1
+        ]
+      },
+      {
+        "le": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "subvertices"
+              },
+              "as": "s",
+              "where": {
+                "and": [
+                  {
+                    "isA": "Pseudostate",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "prop": "kind",
+                        "of": {
+                          "var": "s"
+                        }
+                      },
+                      "shallowHistory"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          1
+        ]
+      }
+    ]
+  },
+  "message": "a region has more than one deep or more than one shallow history pseudostate"
+}

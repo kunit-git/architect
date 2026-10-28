@@ -12,10 +12,11 @@ public final class Architect {
 
         (no command)                     open the desktop editor
         open <dir>                       open the desktop editor with a model directory
-        init <dir> [--name <name>] [--profile <dir> [--repository <dir>]...]
-                                         create a new native model in an absent or empty
-                                         directory; with --profile, a format-2 model selecting
-                                         that profile, pinned inside the model
+        init <dir> [--name <name>] [--profile <dir|id> [--repository <dir>]...]
+                                         create a new model in an absent or empty directory,
+                                         selecting the bundled UML profile, or with --profile
+                                         that profile folder or bundled profile ID; the profile
+                                         is pinned inside the model
         validate <dir>                   report storage and model diagnostics; exit 1 on errors
         check <dir>                      check layout, schema and canonical bytes; exit 1 on
                                          errors or non-canonical files
@@ -68,12 +69,13 @@ public final class Architect {
                                          draft profile and report what each did; optionally
                                          write the sample model and its diagrams as SVG
         mcp --model <dir> [--mode read-only|read-write]
-                                         serve the model (native format 1 or 2) to one MCP
-                                         agent over stdio (default
+                                         serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
                                          read-write: takes the model lock, edits need save_model)
         --help | --version
 
+      Models of native format 1 are not read: commands report UNSUPPORTED_FORMAT_VERSION and
+      leave them unchanged.
       Exit codes: 0 success, 1 diagnostics or operation failure, 2 usage error.
       Model commands never initialize the desktop UI and never create Git commits or change
       Git history; 'resolve' stages files like 'git add'.""";
@@ -86,9 +88,11 @@ public final class Architect {
   }
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
+    // Install the bundled profiles and capabilities before any client opens a model.
+    var runtime = Installation.RUNTIME;
     if (Arrays.equals(args, new String[] {"--version"})) {
       out.println(
-          "Architect 0.1.0-SNAPSHOT (Phase 7, profile milestone 3; native formats 1 and 2;"
+          "Architect 0.1.0-SNAPSHOT (profile milestone 4b; native format 2;"
               + " MCP 2025-11-25; Java 25+)");
       return 0;
     }

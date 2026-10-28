@@ -1,9 +1,15 @@
 {
   "id": "b3722ff4-a71f-4433-8c99-9c437a6a9209",
-  "elementId": "b9df193e-a1de-40dd-ba46-5a53c633f077",
-  "sourceId": "cd5d2511-690a-4136-a92a-d583493f6633",
-  "targetId": "cecd7715-d404-41be-beca-28474534e65e",
-  "points": [],
-  "style": {},
-  "extensions": {}
+  "itemId": "b9df193e-a1de-40dd-ba46-5a53c633f077",
+  "presentation": "org.architect.uml:InterfaceRealization.line",
+  "ends": [
+    {
+      "viewId": "cd5d2511-690a-4136-a92a-d583493f6633",
+      "role": "implementingClassifier"
+    },
+    {
+      "viewId": "cecd7715-d404-41be-beca-28474534e65e",
+      "role": "contract"
+    }
+  ]
 }

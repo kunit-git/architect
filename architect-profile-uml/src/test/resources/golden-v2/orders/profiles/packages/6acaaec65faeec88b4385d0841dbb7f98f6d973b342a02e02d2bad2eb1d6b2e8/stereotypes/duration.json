@@ -1,0 +1,29 @@
+{
+  "id": "Duration",
+  "label": "Duration",
+  "specializes": [
+    "ValueSpecification"
+  ],
+  "properties": [
+    {
+      "key": "observation",
+      "label": "Observations",
+      "type": {
+        "reference": [
+          "Observation"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "expr",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -29,11 +29,25 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-interchange-uml</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-profiles</artifactId>
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-uml</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-uml</artifactId>
+      <type>test-jar</type>
       <scope>test</scope>
     </dependency>
   </dependencies>

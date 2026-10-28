@@ -1,0 +1,24 @@
+{
+  "id": "Action.box",
+  "for": "Action",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 140,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Action {name}"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "ReclassifyObjectAction",
+  "label": "Reclassify object action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "isReplaceAll",
+      "label": "Replace all",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "newClassifier",
+      "label": "New classifiers",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "oldClassifier",
+      "label": "Old classifiers",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "object",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

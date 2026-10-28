@@ -1,0 +1,32 @@
+{
+  "code": "PIN_CONTROL_TYPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Pin"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "contains": [
+          {
+            "prop": "isControl"
+          },
+          true
+        ]
+      },
+      {
+        "contains": [
+          {
+            "prop": "isControlType"
+          },
+          true
+        ]
+      }
+    ]
+  },
+  "message": "the pin {name} is a control pin but not of control type",
+  "fields": [
+    "isControl"
+  ]
+}

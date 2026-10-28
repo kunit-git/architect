@@ -1,0 +1,61 @@
+{
+  "code": "DURATION_CONSTRAINT_FIRST_EVENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DurationConstraint"
+  ],
+  "rule": {
+    "or": [
+      {
+        "and": [
+          {
+            "eq": [
+              {
+                "count": {
+                  "prop": "constrainedElement"
+                }
+              },
+              2
+            ]
+          },
+          {
+            "eq": [
+              {
+                "count": {
+                  "prop": "firstEvent"
+                }
+              },
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "constrainedElement"
+                }
+              },
+              2
+            ]
+          },
+          {
+            "not": {
+              "present": {
+                "prop": "firstEvent"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a duration constraint on two elements has two first-event flags, otherwise none",
+  "fields": [
+    "firstEvent"
+  ]
+}

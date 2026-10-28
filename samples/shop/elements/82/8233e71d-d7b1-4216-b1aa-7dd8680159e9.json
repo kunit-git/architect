@@ -1,10 +1,9 @@
 {
   "id": "8233e71d-d7b1-4216-b1aa-7dd8680159e9",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "InitialNode",
-  "name": "",
-  "partitionId": null,
-  "responsibleId": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:InitialNode",
+  "properties": {
+    "isLeaf": false,
+    "responsible": "6493ef80-0eb6-4ffc-b660-458af286cc7d"
+  }
 }

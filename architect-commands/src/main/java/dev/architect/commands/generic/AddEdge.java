@@ -1,6 +1,7 @@
 package dev.architect.commands.generic;
 
 import dev.architect.model.Point;
+import dev.architect.model.generic.EdgeView;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import java.math.BigDecimal;

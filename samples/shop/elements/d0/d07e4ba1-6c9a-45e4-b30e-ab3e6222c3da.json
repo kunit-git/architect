@@ -1,11 +1,13 @@
 {
   "id": "d07e4ba1-6c9a-45e4-b30e-ab3e6222c3da",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "CallBehaviorAction",
-  "name": "Pay",
-  "behaviorId": "4d0c7dc8-ddad-4e86-975f-7f838b678e1f",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CallBehaviorAction",
+  "properties": {
+    "behavior": "4d0c7dc8-ddad-4e86-975f-7f838b678e1f",
+    "isLeaf": false,
+    "isLocallyReentrant": false,
+    "isSynchronous": true,
+    "name": "Pay",
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+  }
 }

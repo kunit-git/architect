@@ -1,0 +1,21 @@
+{
+  "id": "1dec8d3f-1000-4316-adef-d46946da3192",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "V",
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "none",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "number",
+    "type": "69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1",
+    "visibility": "private"
+  }
+}

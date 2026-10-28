@@ -1,13 +1,67 @@
 package dev.architect.commands.generic;
 
+import dev.architect.model.Extensions;
 import dev.architect.model.OrderKey;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import java.util.*;
 
-/** Shared edit steps: order keys, view repair after a connection end moved, view removal. */
+/**
+ * Shared edit steps: order keys, view repair after a connection end moved, view removal, nesting
+ * assignments.
+ */
 final class Support {
   private Support() {}
+
+  /** True when the reference {@code key} of the item names {@code target} (one of its values). */
+  static boolean assigned(EditScope scope, UUID item, String key, UUID target) {
+    var current = scope.require(item).values().get(key);
+    var ref = new Value.Ref(target);
+    return current instanceof Value.Many m ? m.values().contains(ref) : ref.equals(current);
+  }
+
+  /**
+   * A nesting rule's {@code sets}: the reference names {@code target}, the only value of a single
+   * reference or one more value of a many-valued one.
+   */
+  static void assign(EditScope scope, UUID item, String key, UUID target) {
+    if (assigned(scope, item, key, target)) return;
+    var ref = new Value.Ref(target);
+    Value value = ref;
+    if (many(scope, item, key)) {
+      var values = new ArrayList<Value>();
+      if (scope.require(item).values().get(key) instanceof Value.Many m) values.addAll(m.values());
+      values.add(ref);
+      value = new Value.Many(values);
+    }
+    new SetValue(item, ValuePath.of(key), value).execute(scope);
+  }
+
+  /** Undoes {@link #assign}: the reference no longer names {@code target}. */
+  static void unassign(EditScope scope, UUID item, String key, UUID target) {
+    if (!assigned(scope, item, key, target)) return;
+    Value value = null;
+    if (scope.require(item).values().get(key) instanceof Value.Many m) {
+      var values = new ArrayList<>(m.values());
+      values.remove(new Value.Ref(target));
+      if (!values.isEmpty()) value = new Value.Many(values);
+    }
+    new SetValue(item, ValuePath.of(key), value).execute(scope);
+  }
+
+  static boolean many(EditScope scope, UUID item, String key) {
+    return scope
+        .env()
+        .property(scope.require(item).stereotype(), key)
+        .map(PropertyDescriptor::many)
+        .orElse(false);
+  }
 
   /** {@code item} with an order key after the last other member of its group, if it is ordered. */
   static Item appendOrder(EditScope scope, Item item) {
@@ -158,4 +212,89 @@ final class Support {
     for (var v : new TreeSet<>(removed)) scope.removeView(v);
     lifted.values().forEach(scope::put);
   }
+
+  /** {@code name}, or "name copy", "name copy 2", … when {@code taken} has it. */
+  static String uniqueCopyName(String name, Set<String> taken) {
+    if (!taken.contains(name)) return name;
+    var candidate = name + " copy";
+    for (int n = 2; taken.contains(candidate); n++) candidate = name + " copy " + n;
+    return candidate;
+  }
+
+  /**
+   * Copies diagram {@code d} as {@code copyId} owned by {@code owner} and named {@code name}, with
+   * its views. Views show the copy of their item when {@code items} maps it, otherwise the same
+   * item; {@code members} maps structured member IDs of copied items. Edge views whose end views
+   * are not copied are left out.
+   */
+  static void copyDiagram(
+      EditScope scope,
+      Diagram d,
+      UUID copyId,
+      UUID owner,
+      String name,
+      Map<UUID, UUID> items,
+      Map<UUID, UUID> members) {
+    var s = scope.snapshot();
+    var copy = new Diagram(copyId, owner, d.type(), name, withoutIdentity(d.extensions()));
+    scope.put(copy);
+    var views = new TreeSet<>(scope.index().diagramViews(d.id()));
+    var ids = new HashMap<UUID, UUID>();
+    for (var v : views) ids.put(v, scope.newId());
+    for (var v : views) {
+      var n = s.nodes().get(v);
+      if (n == null) continue;
+      scope.put(
+          new NodeView(
+              ids.get(v),
+              copyId,
+              items.getOrDefault(n.itemId(), n.itemId()),
+              n.presentation(),
+              n.parentId() == null ? null : ids.get(n.parentId()),
+              n.bounds(),
+              n.style(),
+              n.extensions()));
+    }
+    for (var v : views) {
+      var e = s.edges().get(v);
+      if (e == null) continue;
+      var ends = new ArrayList<EdgeView.End>();
+      boolean complete = true;
+      for (var end : e.ends()) {
+        var view = ids.get(end.viewId());
+        if (view == null) complete = false;
+        else
+          ends.add(
+              new EdgeView.End(
+                  view,
+                  end.role(),
+                  end.memberId() == null
+                      ? null
+                      : members.getOrDefault(end.memberId(), end.memberId())));
+      }
+      if (!complete) continue;
+      scope.put(
+          new EdgeView(
+              ids.get(v),
+              copyId,
+              items.getOrDefault(e.itemId(), e.itemId()),
+              e.presentation(),
+              ends,
+              e.points(),
+              e.hub(),
+              e.style(),
+              e.extensions()));
+    }
+  }
+
+  /** The interchange identity names the original in a file; a copy is a new item. */
+  static Extensions withoutIdentity(Extensions extensions) {
+    if (!extensions.values().containsKey(INTERCHANGE_KEY)) return extensions;
+    var values = new TreeMap<>(extensions.values());
+    values.remove(INTERCHANGE_KEY);
+    return Extensions.of(values);
+  }
+
+  /** The extension holding an imported item's external identity (architect-interchange). */
+  static final String INTERCHANGE_KEY = "architect:interchange";
 }

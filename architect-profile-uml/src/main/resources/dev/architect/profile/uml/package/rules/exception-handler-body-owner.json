@@ -1,0 +1,37 @@
+{
+  "code": "EXCEPTION_HANDLER_BODY_OWNER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ExceptionHandler"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "handlerBody"
+        }
+      },
+      {
+        "eq": [
+          {
+            "owner": {
+              "follow": "handlerBody"
+            }
+          },
+          {
+            "owner": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the handler body of the exception handler does not have the owner of its protected node",
+  "fields": [
+    "handlerBody"
+  ]
+}

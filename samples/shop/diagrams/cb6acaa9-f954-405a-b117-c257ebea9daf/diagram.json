@@ -1,8 +1,9 @@
 {
   "id": "cb6acaa9-f954-405a-b117-c257ebea9daf",
   "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
-  "kind": "SequenceDiagram",
+  "type": "org.architect.uml:SequenceDiagram",
   "name": "Checkout",
-  "documentation": "Who sends what during a checkout.",
-  "extensions": {}
+  "extensions": {
+    "architect:documentation": "Who sends what during a checkout."
+  }
 }

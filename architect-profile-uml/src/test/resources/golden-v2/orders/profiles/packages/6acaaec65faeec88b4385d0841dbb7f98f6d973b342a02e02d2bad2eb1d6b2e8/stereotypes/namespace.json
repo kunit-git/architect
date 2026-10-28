@@ -1,0 +1,16 @@
+{
+  "id": "Namespace",
+  "label": "Namespace",
+  "abstract": true,
+  "specializes": [
+    "NamedElement"
+  ],
+  "contains": [
+    {
+      "role": "ownedRules",
+      "targets": [
+        "Constraint"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "code": "STATE_MACHINE_WITHOUT_REGION",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "StateMachine"
+  ],
+  "rule": {
+    "any": {
+      "children": {
+        "var": "self"
+      }
+    },
+    "as": "r",
+    "satisfies": {
+      "isA": "Region",
+      "of": {
+        "var": "r"
+      }
+    }
+  },
+  "message": "state machine {name} has no region; its states belong to one"
+}

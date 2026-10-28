@@ -8,13 +8,14 @@ import java.util.function.Consumer;
 
 /**
  * Watches a session's model directories and, after file activity settles, verifies the files
- * against the session's baseline with {@link ModelSession#checkDisk()}. The listener is called on
- * the watcher's daemon thread only when verified differences exist; the session's own saves produce
- * none. File-system events are hints: saves verify the files again regardless, so a missed event
- * can never cause an overwrite.
+ * against the session's baseline with its disk check ({@code checkDisk()} of a session). The
+ * listener is called on the watcher's daemon thread only when verified differences exist; the
+ * session's own saves produce none. File-system events are hints: saves verify the files again
+ * regardless, so a missed event can never cause an overwrite.
  */
 public final class ExternalChangeWatcher implements AutoCloseable {
-  private final ModelSession session;
+  private final Path root;
+  private final java.util.function.Supplier<SortedSet<String>> check;
   private final Consumer<SortedSet<String>> listener;
   private final WatchService watcher;
   private final long settleMillis;
@@ -22,27 +23,35 @@ public final class ExternalChangeWatcher implements AutoCloseable {
   private volatile boolean closed;
 
   private ExternalChangeWatcher(
-      ModelSession session, Consumer<SortedSet<String>> listener, long settleMillis)
+      Path root,
+      java.util.function.Supplier<SortedSet<String>> check,
+      Consumer<SortedSet<String>> listener,
+      long settleMillis)
       throws IOException {
-    this.session = session;
+    this.root = root;
+    this.check = check;
     this.listener = listener;
     this.settleMillis = settleMillis;
-    this.watcher = session.root().getFileSystem().newWatchService();
-    registerTree(session.root());
+    this.watcher = root.getFileSystem().newWatchService();
+    registerTree(root);
     thread = new Thread(this::run, "architect-model-watcher");
     thread.setDaemon(true);
   }
 
   /**
-   * Starts watching.
+   * Starts watching {@code root}, verifying with {@code check}, which returns the model-relative
+   * paths that differ from the session's baseline.
    *
    * @param listener receives the changed model-relative paths
    * @param settleMillis quiet period after the last event before verifying (debounce)
    */
   public static ExternalChangeWatcher start(
-      ModelSession session, Consumer<SortedSet<String>> listener, long settleMillis)
+      Path root,
+      java.util.function.Supplier<SortedSet<String>> check,
+      Consumer<SortedSet<String>> listener,
+      long settleMillis)
       throws IOException {
-    var watcher = new ExternalChangeWatcher(session, listener, settleMillis);
+    var watcher = new ExternalChangeWatcher(root, check, listener, settleMillis);
     watcher.thread.start();
     return watcher;
   }
@@ -55,7 +64,7 @@ public final class ExternalChangeWatcher implements AutoCloseable {
   }
 
   private void register(Path dir) throws IOException {
-    var relative = session.root().relativize(dir);
+    var relative = root.relativize(dir);
     if (relative.getNameCount() > 0) {
       var first = relative.getName(0).toString();
       if (first.equals(ModelLayout.LOCAL) || first.equals(".git")) return;
@@ -94,7 +103,7 @@ public final class ExternalChangeWatcher implements AutoCloseable {
         continue;
       }
       var path = dir.resolve((Path) event.context());
-      var relative = session.root().relativize(path);
+      var relative = root.relativize(path);
       var first = relative.getNameCount() == 0 ? "" : relative.getName(0).toString();
       if (first.equals(ModelLayout.LOCAL) || first.equals(".git")) continue;
       relevant = true;
@@ -113,7 +122,7 @@ public final class ExternalChangeWatcher implements AutoCloseable {
 
   private void verify() {
     try {
-      var changed = session.checkDisk();
+      var changed = check.get();
       if (!changed.isEmpty()) listener.accept(changed);
     } catch (IllegalStateException e) {
       // Session closed or awaiting recovery; nothing to report.

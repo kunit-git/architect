@@ -1,0 +1,14 @@
+{
+  "id": "8119995b-3fb5-4504-8a14-d2976898c2fc",
+  "ownerId": "3b30887b-2488-4251-857c-db00169f4b75",
+  "stereotype": "org.architect.uml:Class",
+  "properties": {
+    "documentation": "Customer (顧客).",
+    "isAbstract": true,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "顧客",
+    "visibility": "public"
+  }
+}

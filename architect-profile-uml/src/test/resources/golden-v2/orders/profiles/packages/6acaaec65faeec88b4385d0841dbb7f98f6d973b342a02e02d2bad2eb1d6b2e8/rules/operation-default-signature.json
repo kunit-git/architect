@@ -1,0 +1,10 @@
+{
+  "code": "OPERATION_DEFAULT_SIGNATURE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OperationTemplateParameter"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the default operation's parameters do not match the parametered operation's"
+}

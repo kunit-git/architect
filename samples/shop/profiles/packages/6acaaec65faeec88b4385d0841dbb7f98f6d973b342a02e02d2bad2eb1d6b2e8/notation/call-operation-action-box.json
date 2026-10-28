@@ -1,0 +1,27 @@
+{
+  "id": "CallOperationAction.box",
+  "for": "CallOperationAction",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 140,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    },
+    {
+      "template": "{called}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Call operation action {name}"
+}

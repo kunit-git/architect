@@ -1,0 +1,10 @@
+{
+  "code": "ACTION_EXECUTION_ACTION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActionExecutionSpecification"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the action is not an action of the enclosing interaction"
+}

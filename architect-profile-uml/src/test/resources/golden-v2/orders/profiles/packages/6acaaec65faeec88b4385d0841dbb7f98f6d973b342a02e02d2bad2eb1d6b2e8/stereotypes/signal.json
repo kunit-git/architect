@@ -1,0 +1,23 @@
+{
+  "id": "Signal",
+  "label": "Signal",
+  "specializes": [
+    "Classifier"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedAttributes",
+      "targets": [
+        "Property"
+      ]
+    }
+  ]
+}

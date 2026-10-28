@@ -5,6 +5,8 @@ import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.Diagnostic;
 import dev.architect.model.Point;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.Snapshot;
 import java.util.*;
@@ -186,24 +188,82 @@ public final class ProfilePreview {
                       && env.notation(p.presentation()).orElse(null) instanceof Notation.Edge);
     }
 
+    /** Combinations of input bindings tried before a tool is reported as rejected. */
+    private static final int ATTEMPTS = 64;
+
+    /**
+     * Runs {@code tool} once with inputs bound to sample items: shown items first, then earlier
+     * ones, each input to a different item where possible. When the profile refuses a binding the
+     * next combination is tried, so a rule that only some pairs satisfy (a generalization between
+     * classifiers of one kind) is not mistaken for a broken tool; the first refusal is reported
+     * when every combination is refused.
+     */
     private Step once(DiagramType.Tool tool) {
       var recipe = type.recipe(tool.recipe()).orElseThrow();
-      var inputs = new LinkedHashMap<String, UUID>();
+      var options = new ArrayList<List<UUID>>();
       for (var input : recipe.inputs()) {
         var all = candidates(env, editor, input.targets(), created);
-        var free = all.stream().filter(c -> !inputs.containsValue(c)).toList();
-        var shown = free.stream().filter(this::shown).toList();
-        var chosen = !shown.isEmpty() ? shown.getFirst() : !free.isEmpty() ? free.getFirst() : null;
-        if (chosen == null && !all.isEmpty()) chosen = all.getFirst();
-        if (chosen == null)
+        if (all.isEmpty())
           return new Step(
               type.id(),
               tool.id(),
               Outcome.SKIPPED,
               "no item for the input " + input.id() + " (" + input.targets() + ")",
               List.of());
-        inputs.put(input.id(), chosen);
+        var ordered = new ArrayList<UUID>(all.stream().filter(this::shown).toList());
+        for (var c : all) if (!ordered.contains(c)) ordered.add(c);
+        options.add(ordered);
       }
+      CommandException first = null;
+      int attempts = 0;
+      for (var combination : combinations(options)) {
+        if (attempts++ >= ATTEMPTS) break;
+        var inputs = new LinkedHashMap<String, UUID>();
+        for (int i = 0; i < combination.size(); i++)
+          inputs.put(recipe.inputs().get(i).id(), combination.get(i));
+        try {
+          return run(tool, recipe, inputs);
+        } catch (CommandException e) {
+          if (first == null) first = e;
+        }
+      }
+      return new Step(
+          type.id(),
+          tool.id(),
+          Outcome.REJECTED,
+          "the profile refused it",
+          first == null ? List.of() : first.problems());
+    }
+
+    /**
+     * The bindings in preference order: distinct items before repeated ones, each input's earlier
+     * options first.
+     */
+    private static List<List<UUID>> combinations(List<List<UUID>> options) {
+      var all = new ArrayList<List<UUID>>();
+      collect(options, 0, new ArrayList<>(), all, ATTEMPTS * 4);
+      var distinct = all.stream().filter(c -> new HashSet<>(c).size() == c.size()).toList();
+      var out = new ArrayList<List<UUID>>(distinct);
+      for (var c : all) if (!distinct.contains(c)) out.add(c);
+      return out;
+    }
+
+    private static void collect(
+        List<List<UUID>> options, int i, List<UUID> prefix, List<List<UUID>> out, int limit) {
+      if (out.size() >= limit) return;
+      if (i == options.size()) {
+        out.add(List.copyOf(prefix));
+        return;
+      }
+      for (var option : options.get(i)) {
+        prefix.add(option);
+        collect(options, i + 1, prefix, out, limit);
+        prefix.removeLast();
+        if (out.size() >= limit) return;
+      }
+    }
+
+    private Step run(DiagramType.Tool tool, Recipe recipe, Map<String, UUID> inputs) {
       var first =
           recipe.steps().stream()
               .filter(Recipe.Step.Create.class::isInstance)
@@ -221,22 +281,17 @@ public final class ProfilePreview {
           break;
         }
       }
+      int k = placed;
       if (parent != null) {
-        int n = nestedCount.merge(parent, 1, Integer::sum) - 1;
+        int n = nestedCount.getOrDefault(parent, 0);
         at = Point.of(20 + (n % 2) * 180, 40 + (n / 2) * 110.0);
-      } else {
-        int k = placed++;
-        at = Point.of(MARGIN + (k % 4) * COLUMN * 2, MARGIN + (k / 4) * ROW * 2);
-      }
-      try {
-        var result = editor.execute(new RunRecipe(diagram, recipe.id(), inputs, at, parent));
-        var s = result.state().snapshot();
-        for (var id : result.created()) if (s.item(id).isPresent()) created.add(id);
-        return new Step(type.id(), tool.id(), Outcome.RAN, "", List.of());
-      } catch (CommandException e) {
-        return new Step(
-            type.id(), tool.id(), Outcome.REJECTED, "the profile refused it", e.problems());
-      }
+      } else at = Point.of(MARGIN + (k % 4) * COLUMN * 2, MARGIN + (k / 4) * ROW * 2);
+      var result = editor.execute(new RunRecipe(diagram, recipe.id(), inputs, at, parent));
+      if (parent != null) nestedCount.merge(parent, 1, Integer::sum);
+      else placed++;
+      var s = result.state().snapshot();
+      for (var id : result.created()) if (s.item(id).isPresent()) created.add(id);
+      return new Step(type.id(), tool.id(), Outcome.RAN, "", List.of());
     }
 
     private boolean shown(UUID item) {

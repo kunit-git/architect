@@ -1,8 +1,9 @@
 {
   "id": "c6a81b4e-79b0-4deb-9226-5092c75c883e",
   "ownerId": "ba6f372b-499c-41bd-bb66-cbf6725d1987",
-  "kind": "ExtensionPoint",
-  "name": "payment",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:ExtensionPoint",
+  "properties": {
+    "isLeaf": false,
+    "name": "payment"
+  }
 }

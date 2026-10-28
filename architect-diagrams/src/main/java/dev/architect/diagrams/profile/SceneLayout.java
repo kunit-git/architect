@@ -1,8 +1,9 @@
 package dev.architect.diagrams.profile;
 
+import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
-import dev.architect.profiles.model.Diagram;
-import dev.architect.profiles.model.NodeView;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.NodeView;
 import dev.architect.profiles.model.Snapshot;
 import java.util.*;
 
@@ -34,6 +35,35 @@ public interface SceneLayout {
    * deterministic: the same input gives the same bounds.
    */
   Map<UUID, Rect> arrange(Input input);
+
+  /**
+   * The routes of the edge views whose paths this layout owns (a sequence diagram's messages, drawn
+   * at their rows), by edge view ID, given the node bounds {@link #arrange} returned; each route
+   * has at least two points, from the source end to the target end. An edge left out is routed from
+   * its ends and bend points as usual. Must be deterministic.
+   */
+  default Map<UUID, List<Pt>> routes(Input input, Map<UUID, Rect> arranged) {
+    return Map.of();
+  }
+
+  /**
+   * Further marks the layout derives for node views, by view ID, drawn on top of the view's own
+   * marks: a lifeline's activation bars and destruction crosses. Must be deterministic.
+   */
+  default Map<UUID, List<Mark>> decorations(Input input, Map<UUID, Rect> arranged) {
+    return Map.of();
+  }
+
+  /** An item drawn as a region by the layout, even when it has no stored node view. */
+  record ContextRegion(UUID itemId, Rect bounds) {}
+
+  /**
+   * Regions that may bind a recipe's context input, in priority order (innermost first). Bounds are
+   * absolute and must agree with the drawn geometry. These do not become selectable views.
+   */
+  default List<ContextRegion> contextRegions(Input input, Map<UUID, Rect> arranged) {
+    return List.of();
+  }
 
   /** Whether people may move and resize this view directly; a layout may own some positions. */
   default boolean movable(Input input, UUID view) {

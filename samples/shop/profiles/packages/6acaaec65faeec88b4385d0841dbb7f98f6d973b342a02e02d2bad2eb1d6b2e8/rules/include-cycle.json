@@ -1,0 +1,41 @@
+{
+  "code": "INCLUDE_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "UseCase"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "u",
+          "step": {
+            "follow": "addition",
+            "of": {
+              "select": {
+                "children": {
+                  "var": "u"
+                }
+              },
+              "as": "i",
+              "where": {
+                "isA": "Include",
+                "of": {
+                  "var": "i"
+                }
+              }
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} includes itself through its includes"
+}

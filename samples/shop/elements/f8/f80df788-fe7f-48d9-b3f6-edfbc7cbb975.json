@@ -2,13 +2,21 @@
   "id": "f80df788-fe7f-48d9-b3f6-edfbc7cbb975",
   "ownerId": "13fc9454-e544-46aa-bb2e-70395accb895",
   "order": "V",
-  "kind": "Attribute",
-  "name": "table",
-  "visibility": "public",
-  "typeId": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
-  "multiplicity": "1",
-  "isStatic": false,
-  "defaultValue": null,
-  "documentation": "Database table name.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "none",
+    "documentation": "Database table name.",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "table",
+    "type": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
+    "visibility": "public"
+  }
 }

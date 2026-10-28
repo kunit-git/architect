@@ -1,0 +1,41 @@
+{
+  "id": "Property.part",
+  "for": "Property",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 160,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "not": {
+          "eq": [
+            {
+              "prop": "aggregation"
+            },
+            "composite"
+          ]
+        }
+      },
+      "style": {
+        "border": "dashed"
+      }
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Part {name}"
+}

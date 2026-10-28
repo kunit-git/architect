@@ -1,0 +1,127 @@
+{
+  "id": "Port",
+  "label": "Port",
+  "specializes": [
+    "ConnectableElement",
+    "StructuralFeature"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": {
+        "enum": [
+          "public",
+          "protected",
+          "package",
+          "private"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "public"
+    },
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "Component",
+          "PrimitiveType",
+          "DataType",
+          "Signal",
+          "Actor",
+          "Node",
+          "Artifact",
+          "Collaboration"
+        ]
+      }
+    },
+    {
+      "key": "multiplicity",
+      "label": "Multiplicity",
+      "type": "text",
+      "multiplicity": "1",
+      "default": "1"
+    },
+    {
+      "key": "isBehavior",
+      "label": "Behavior port",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isConjugated",
+      "label": "Conjugated",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isService",
+      "label": "Service",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    },
+    {
+      "key": "redefinedPort",
+      "label": "Redefined ports",
+      "type": {
+        "reference": [
+          "Port"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "provided",
+      "label": "Provided interfaces",
+      "type": {
+        "reference": [
+          "Interface"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "required",
+      "label": "Required interfaces",
+      "type": {
+        "reference": [
+          "Interface"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "protocol",
+      "label": "Protocol",
+      "type": {
+        "reference": [
+          "ProtocolStateMachine"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

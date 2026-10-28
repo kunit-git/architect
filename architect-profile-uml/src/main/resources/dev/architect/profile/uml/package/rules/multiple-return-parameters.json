@@ -1,0 +1,36 @@
+{
+  "code": "MULTIPLE_RETURN_PARAMETERS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Operation"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "var": "self"
+            },
+            "role": "ownedParameters"
+          },
+          "as": "p",
+          "where": {
+            "contains": [
+              {
+                "prop": "direction",
+                "of": {
+                  "var": "p"
+                }
+              },
+              "return"
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "operation {name} has more than one return parameter"
+}

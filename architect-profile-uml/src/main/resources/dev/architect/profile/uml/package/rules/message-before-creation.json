@@ -1,0 +1,10 @@
+{
+  "code": "MESSAGE_BEFORE_CREATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Interaction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a lifeline takes part in a message before it is created"
+}

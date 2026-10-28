@@ -1,0 +1,25 @@
+{
+  "id": "Interaction.frame",
+  "for": "Interaction",
+  "kind": "node",
+  "shape": "frame",
+  "size": {
+    "width": 480,
+    "height": 360
+  },
+  "minimumSize": {
+    "width": 160,
+    "height": 120
+  },
+  "style": {
+    "fill": "none"
+  },
+  "text": [
+    {
+      "template": "sd {name}",
+      "style": "bold"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Interaction {name}"
+}

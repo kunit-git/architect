@@ -1,6 +1,9 @@
 package dev.architect.profiles;
 
-import dev.architect.profiles.Value.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.ValueType.ReferencePolicy;
 import java.util.*;
 import java.util.function.Supplier;
@@ -120,7 +123,8 @@ public final class Values {
         var replaced = replace(copy.get(i), segments, at + 1, value);
         if (replaced == null) copy.remove((int) i);
         else copy.set(i, replaced);
-        yield new Many(copy);
+        // Absent has one spelling: a list that loses its last member becomes absent.
+        yield copy.isEmpty() ? null : new Many(copy);
       }
       case String f -> {
         if (!(current instanceof Struct s))

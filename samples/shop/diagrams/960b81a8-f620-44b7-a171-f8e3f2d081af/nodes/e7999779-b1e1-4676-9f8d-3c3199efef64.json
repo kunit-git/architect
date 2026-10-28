@@ -1,10 +1,9 @@
 {
   "id": "e7999779-b1e1-4676-9f8d-3c3199efef64",
-  "elementId": "19f41423-e283-48ff-9189-a11c3e36abf2",
+  "itemId": "caa12b27-0271-33d6-a2b7-32d3ac200132",
+  "presentation": "org.architect.uml:Property.part",
   "x": 160,
   "y": 120,
   "width": 200,
-  "height": 150,
-  "style": {},
-  "extensions": {}
+  "height": 150
 }

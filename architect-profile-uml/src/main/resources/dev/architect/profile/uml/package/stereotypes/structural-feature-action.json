@@ -1,0 +1,29 @@
+{
+  "id": "StructuralFeatureAction",
+  "label": "Structural feature action",
+  "abstract": true,
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "structuralFeature",
+      "label": "Structural feature",
+      "type": {
+        "reference": [
+          "StructuralFeature"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "object",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "id": "Association",
+  "label": "Association",
+  "specializes": [
+    "Relationship",
+    "Classifier"
+  ],
+  "properties": [
+    {
+      "key": "ends",
+      "label": "Ends",
+      "type": {
+        "structure": "AssociationEnd",
+        "identified": true,
+        "fields": [
+          {
+            "key": "type",
+            "label": "Type",
+            "type": {
+              "reference": [
+                "Class",
+                "Interface",
+                "Component",
+                "DataType",
+                "Signal",
+                "Actor",
+                "Node",
+                "Artifact",
+                "Collaboration",
+                "UseCase"
+              ],
+              "onDelete": "cascade"
+            }
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text"
+          },
+          {
+            "key": "multiplicity",
+            "label": "Multiplicity",
+            "type": "text",
+            "multiplicity": "1",
+            "default": "1"
+          },
+          {
+            "key": "aggregation",
+            "label": "Aggregation",
+            "type": {
+              "enum": [
+                "none",
+                "shared",
+                "composite"
+              ]
+            },
+            "multiplicity": "1",
+            "default": "none"
+          },
+          {
+            "key": "navigable",
+            "label": "Navigable",
+            "type": "boolean",
+            "multiplicity": "1",
+            "default": false
+          },
+          {
+            "key": "qualifiers",
+            "label": "Qualifiers",
+            "type": {
+              "reference": [
+                "Property"
+              ]
+            },
+            "multiplicity": "0..*"
+          }
+        ]
+      },
+      "multiplicity": "2..*"
+    },
+    {
+      "key": "isDerived",
+      "label": "Derived",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "endType",
+      "label": "End types",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "Component",
+          "DataType",
+          "Signal",
+          "Actor",
+          "Node",
+          "Artifact",
+          "Collaboration",
+          "UseCase"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "roles": [
+    {
+      "id": "end",
+      "ends": "ends",
+      "endpoint": "type",
+      "ownerFirst": true,
+      "min": 2
+    }
+  ],
+  "contains": [
+    {
+      "role": "qualifiers",
+      "targets": [
+        "Property"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 {
   "id": "def1777e-d1d0-420c-9c54-25e8b250cf29",
   "ownerId": "fb2a3f44-e81c-4da3-a4fc-9197b419da50",
-  "kind": "UseCaseDiagram",
+  "type": "org.architect.uml:UseCaseDiagram",
   "name": "Shop use cases",
-  "documentation": "What customers do with the shop.",
-  "extensions": {}
+  "extensions": {
+    "architect:documentation": "What customers do with the shop."
+  }
 }

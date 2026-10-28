@@ -1,0 +1,35 @@
+{
+  "code": "ELEMENT_IMPORT_NOT_PUBLIC",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ElementImport"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "visibility",
+          "of": {
+            "follow": "importedElement"
+          }
+        }
+      },
+      {
+        "contains": [
+          {
+            "prop": "visibility",
+            "of": {
+              "follow": "importedElement"
+            }
+          },
+          "public"
+        ]
+      }
+    ]
+  },
+  "message": "the element imported by {label} is not public",
+  "fields": [
+    "importedElement"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "InteractionFragment",
+  "label": "Interaction fragment",
+  "abstract": true,
+  "specializes": [
+    "NamedElement"
+  ],
+  "contains": [
+    {
+      "role": "generalOrdering",
+      "targets": [
+        "GeneralOrdering"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "TemplateableElement",
+  "label": "Templateable element",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "ownedTemplateSignature",
+      "targets": [
+        "TemplateSignature"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "templateBindings",
+      "targets": [
+        "TemplateBinding"
+      ]
+    }
+  ]
+}

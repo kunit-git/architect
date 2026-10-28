@@ -1,0 +1,84 @@
+{
+  "id": "ActivityEdge",
+  "label": "Activity edge",
+  "abstract": true,
+  "specializes": [
+    "NamedRelationship",
+    "RedefinableElement"
+  ],
+  "properties": [
+    {
+      "key": "target",
+      "label": "Target",
+      "type": {
+        "reference": [
+          "ActivityNode",
+          "Activity"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "partition",
+      "label": "Partitions",
+      "type": {
+        "reference": [
+          "ActivityPartition"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "interrupts",
+      "label": "Interrupts",
+      "type": {
+        "reference": [
+          "InterruptibleActivityRegion"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "redefinedEdge",
+      "label": "Redefined edges",
+      "type": {
+        "reference": [
+          "ActivityEdge"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "guard",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "weight",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "owner": [
+        "ActivityNode",
+        "Activity"
+      ]
+    },
+    {
+      "id": "target",
+      "property": "target"
+    }
+  ]
+}

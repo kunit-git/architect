@@ -1,0 +1,10 @@
+{
+  "id": "62a0ceb3-4869-34ed-9395-0ccf35dfc2de",
+  "ownerId": "483860d5-6b58-4067-a805-bff4b60a8029",
+  "order": "V",
+  "stereotype": "org.architect.uml:LiteralReal",
+  "properties": {
+    "value": 99.90,
+    "visibility": "public"
+  }
+}

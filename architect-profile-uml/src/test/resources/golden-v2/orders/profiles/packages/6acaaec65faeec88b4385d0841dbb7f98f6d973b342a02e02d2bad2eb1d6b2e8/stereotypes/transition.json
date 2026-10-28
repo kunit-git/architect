@@ -1,0 +1,79 @@
+{
+  "id": "Transition",
+  "label": "Transition",
+  "specializes": [
+    "NamedRelationship",
+    "Namespace",
+    "RedefinableElement"
+  ],
+  "properties": [
+    {
+      "key": "target",
+      "label": "Target",
+      "type": {
+        "reference": [
+          "Vertex"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "kind",
+      "label": "Kind",
+      "type": {
+        "enum": [
+          "external",
+          "internal",
+          "local"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "external"
+    },
+    {
+      "key": "redefinedTransition",
+      "label": "Redefined transition",
+      "type": {
+        "reference": [
+          "Transition"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "guard",
+      "targets": [
+        "Constraint"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "triggers",
+      "targets": [
+        "Trigger"
+      ]
+    },
+    {
+      "role": "effect",
+      "targets": [
+        "Behavior"
+      ],
+      "multiplicity": "0..1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "owner": [
+        "Vertex"
+      ]
+    },
+    {
+      "id": "target",
+      "property": "target"
+    }
+  ]
+}

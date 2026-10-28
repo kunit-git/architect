@@ -1,0 +1,10 @@
+{
+  "code": "INTERRUPTING_EDGE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActivityEdge"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the interrupting flow does not leave its interruptible region for a node of the same activity"
+}

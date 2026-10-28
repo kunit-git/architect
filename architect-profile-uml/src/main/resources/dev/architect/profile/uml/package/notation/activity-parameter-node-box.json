@@ -1,0 +1,24 @@
+{
+  "id": "ActivityParameterNode.box",
+  "for": "ActivityParameterNode",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 100,
+    "height": 30
+  },
+  "minimumSize": {
+    "width": 40,
+    "height": 20
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Activity parameter node {name}"
+}

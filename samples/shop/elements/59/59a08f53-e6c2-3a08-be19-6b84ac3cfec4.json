@@ -1,0 +1,15 @@
+{
+  "id": "59a08f53-e6c2-3a08-be19-6b84ac3cfec4",
+  "ownerId": "81b2d72f-3d57-48a0-9c7a-12dfe6cba105",
+  "order": "V",
+  "stereotype": "org.architect.uml:Parameter",
+  "properties": {
+    "direction": "return",
+    "isException": false,
+    "isOrdered": false,
+    "isStream": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "type": "1c4d343f-94a2-40cf-8ee3-de6268d35653"
+  }
+}

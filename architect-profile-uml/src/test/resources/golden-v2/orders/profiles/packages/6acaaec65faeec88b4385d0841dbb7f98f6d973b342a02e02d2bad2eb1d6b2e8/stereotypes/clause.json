@@ -1,0 +1,62 @@
+{
+  "id": "Clause",
+  "label": "Clause",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "test",
+      "label": "Test",
+      "type": {
+        "reference": [
+          "ExecutableNode"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "body",
+      "label": "Body",
+      "type": {
+        "reference": [
+          "ExecutableNode"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "decider",
+      "label": "Decider",
+      "type": {
+        "reference": [
+          "OutputPin"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "bodyOutput",
+      "label": "Body outputs",
+      "type": {
+        "reference": [
+          "OutputPin"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "predecessorClause",
+      "label": "Predecessor clauses",
+      "type": {
+        "reference": [
+          "Clause"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ]
+}

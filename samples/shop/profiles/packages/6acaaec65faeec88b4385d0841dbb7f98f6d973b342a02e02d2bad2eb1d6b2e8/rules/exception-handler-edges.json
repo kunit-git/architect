@@ -1,0 +1,65 @@
+{
+  "code": "EXCEPTION_HANDLER_EDGES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ExceptionHandler"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "present": {
+            "select": {
+              "referrers": "target",
+              "of": {
+                "follow": "handlerBody"
+              }
+            },
+            "as": "f",
+            "where": {
+              "isA": "ActivityEdge",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        },
+        {
+          "present": {
+            "select": {
+              "children": {
+                "follow": "handlerBody"
+              }
+            },
+            "as": "f",
+            "where": {
+              "isA": "ActivityEdge",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        },
+        {
+          "present": {
+            "select": {
+              "referrers": "target",
+              "of": {
+                "follow": "exceptionInput"
+              }
+            },
+            "as": "f",
+            "where": {
+              "isA": "ActivityEdge",
+              "of": {
+                "var": "f"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "message": "the handler body of the exception handler or its exception input has flows"
+}

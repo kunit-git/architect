@@ -214,6 +214,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     var done = binding;
     cancelTool();
     var at = done.at() == null ? freePosition() : done.at();
+    // A shape the clicked input cannot hold goes beside that input rather than over it.
+    var pointed = done.pointedView() == null ? null : scene.node(done.pointedView()).orElse(null);
+    if (pointed != null && !done.pointedView().equals(done.parentView()))
+      at = new Pt(pointed.bounds().maxX() + 40, pointed.bounds().y());
     run(done, at, done.parentView());
   }
 
@@ -362,12 +366,20 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
   /**
    * The innermost shape under {@code p} that the diagram type lets hold {@code view}, or null for
-   * the top level.
+   * the top level. A shape on its parent's border stays with that parent while {@code p} is within
+   * the shape's size of it, so dragging slides it along the border.
    */
   UUID dropParent(UUID view, Set<UUID> moving, Pt p) {
     var env = scene.snapshot().environment();
     var item = scene.item(view).orElse(null);
     if (item == null || scene.type() == null) return null;
+    var current = scene.parent(view);
+    if (current.isPresent() && !moving.contains(current.get()) && scene.attached(view)) {
+      var size = scene.node(view).orElseThrow().bounds();
+      var reach = Math.max(size.width(), size.height());
+      if (scene.node(current.get()).orElseThrow().bounds().grow(reach).contains(p))
+        return current.get();
+    }
     for (var candidate : scene.nodesAt(p)) {
       if (moving.contains(candidate)) continue;
       var host = scene.item(candidate);
@@ -403,9 +415,16 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     return Arrange.snap(d);
   }
 
+  /**
+   * True if {@code p} is on the resize handle of {@code b}: near its bottom-right corner and nearer
+   * that than the centre, so a small shape such as a port is moved when pressed in its middle.
+   */
   private boolean nearHandle(Rect b, Pt p) {
     double reach = ProfileModelPainter.HANDLE / zoom;
-    return Math.abs(p.x() - b.maxX()) <= reach && Math.abs(p.y() - b.maxY()) <= reach;
+    var corner = new Pt(b.maxX(), b.maxY());
+    return Math.abs(p.x() - b.maxX()) <= reach
+        && Math.abs(p.y() - b.maxY()) <= reach
+        && p.distance(corner) < p.distance(b.center());
   }
 
   private double tolerance() {
@@ -485,7 +504,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   }
 
   private Pt origin() {
-    var e = scene.extent();
+    var e = scene.drawnExtent();
     return new Pt(Math.min(0, e.x() - MARGIN), Math.min(0, e.y() - MARGIN));
   }
 
@@ -496,7 +515,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
   @Override
   public Dimension getPreferredSize() {
-    var e = scene.extent();
+    var e = scene.drawnExtent();
     var o = origin();
     return new Dimension(
         (int) Math.ceil((e.maxX() - o.x() + 600) * zoom),

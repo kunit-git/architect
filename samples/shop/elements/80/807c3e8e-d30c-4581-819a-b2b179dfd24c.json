@@ -1,9 +1,13 @@
 {
   "id": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
   "ownerId": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
-  "kind": "Interface",
-  "name": "IOrders",
-  "visibility": "public",
-  "documentation": "Place and track orders.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Interface",
+  "properties": {
+    "documentation": "Place and track orders.",
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "IOrders",
+    "visibility": "public"
+  }
 }

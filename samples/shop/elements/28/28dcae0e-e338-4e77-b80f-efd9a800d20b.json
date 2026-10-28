@@ -1,10 +1,9 @@
 {
   "id": "28dcae0e-e338-4e77-b80f-efd9a800d20b",
   "ownerId": "eac796d3-3ebb-4291-9028-d99a7e6a4498",
-  "kind": "ControlFlow",
-  "name": "",
-  "targetId": "3f325c3b-e6c5-4e29-b734-89dd39adae24",
-  "guard": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:ControlFlow",
+  "properties": {
+    "isLeaf": false,
+    "target": "3f325c3b-e6c5-4e29-b734-89dd39adae24"
+  }
 }

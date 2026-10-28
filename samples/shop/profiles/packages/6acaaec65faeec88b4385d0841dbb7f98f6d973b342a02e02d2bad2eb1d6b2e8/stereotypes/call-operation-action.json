@@ -1,0 +1,34 @@
+{
+  "id": "CallOperationAction",
+  "label": "Call operation action",
+  "specializes": [
+    "CallAction"
+  ],
+  "properties": [
+    {
+      "key": "operation",
+      "label": "Operation",
+      "type": {
+        "reference": [
+          "Operation"
+        ]
+      }
+    },
+    {
+      "key": "called",
+      "label": "Called operation",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "target",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "ExceptionHandler",
+  "label": "Exception handler",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "handlerBody",
+      "label": "Handler body",
+      "type": {
+        "reference": [
+          "ExecutableNode"
+        ]
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "exceptionInput",
+      "label": "Exception input",
+      "type": {
+        "reference": [
+          "ObjectNode"
+        ]
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "exceptionType",
+      "label": "Exception types",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "multiplicity": "1..*",
+      "ordered": false
+    }
+  ]
+}

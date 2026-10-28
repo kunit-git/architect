@@ -1,9 +1,9 @@
 {
   "id": "2fff8617-a2f3-487d-b56f-c09c99ebf23c",
   "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
-  "kind": "Pseudostate",
-  "name": "",
-  "pseudostateKind": "initial",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Pseudostate",
+  "properties": {
+    "isLeaf": false,
+    "kind": "initial"
+  }
 }

@@ -1,0 +1,35 @@
+{
+  "code": "OPAQUE_EXPRESSION_LANGUAGES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OpaqueExpression"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "language"
+        }
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "prop": "language"
+            }
+          },
+          {
+            "count": {
+              "prop": "body"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "an opaque expression with languages has one body per language",
+  "fields": [
+    "language"
+  ]
+}

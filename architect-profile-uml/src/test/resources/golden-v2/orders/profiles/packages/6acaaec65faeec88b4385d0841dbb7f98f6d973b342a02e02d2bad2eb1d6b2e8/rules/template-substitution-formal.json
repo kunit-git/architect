@@ -1,0 +1,10 @@
+{
+  "code": "TEMPLATE_SUBSTITUTION_FORMAL",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TemplateBinding"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a substitution's formal is not a parameter of the bound signature"
+}

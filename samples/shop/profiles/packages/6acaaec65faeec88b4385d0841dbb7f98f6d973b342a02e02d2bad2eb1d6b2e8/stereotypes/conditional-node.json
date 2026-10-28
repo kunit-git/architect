@@ -1,0 +1,32 @@
+{
+  "id": "ConditionalNode",
+  "label": "Conditional node",
+  "specializes": [
+    "StructuredActivityNode"
+  ],
+  "properties": [
+    {
+      "key": "isAssured",
+      "label": "Assured",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isDeterminate",
+      "label": "Determinate",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "clause",
+      "targets": [
+        "Clause"
+      ],
+      "multiplicity": "1..*"
+    }
+  ]
+}

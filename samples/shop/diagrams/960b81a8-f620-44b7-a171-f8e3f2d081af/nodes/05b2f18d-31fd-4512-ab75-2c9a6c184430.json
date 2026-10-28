@@ -1,10 +1,10 @@
 {
   "id": "05b2f18d-31fd-4512-ab75-2c9a6c184430",
-  "elementId": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
-  "x": 30,
-  "y": 130,
-  "width": 20,
-  "height": 20,
-  "style": {},
-  "extensions": {}
+  "itemId": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
+  "presentation": "org.architect.uml:Port.box",
+  "parentId": "effb7390-3ef0-4369-b588-242ad9f3019a",
+  "x": -7,
+  "y": 93,
+  "width": 14,
+  "height": 14
 }

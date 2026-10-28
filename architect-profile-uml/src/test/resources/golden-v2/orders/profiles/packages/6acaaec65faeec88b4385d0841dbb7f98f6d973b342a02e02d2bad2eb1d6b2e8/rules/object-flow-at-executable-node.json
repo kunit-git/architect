@@ -1,0 +1,29 @@
+{
+  "code": "OBJECT_FLOW_AT_EXECUTABLE_NODE",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "ObjectFlow"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "isA": "ExecutableNode",
+          "of": {
+            "owner": {
+              "var": "self"
+            }
+          }
+        },
+        {
+          "isA": "ExecutableNode",
+          "of": {
+            "follow": "target"
+          }
+        }
+      ]
+    }
+  },
+  "message": "the object flow starts or ends at an action; connect it to a pin"
+}

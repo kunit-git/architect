@@ -1,0 +1,16 @@
+{
+  "id": "StartClassifierBehaviorAction",
+  "label": "Start classifier behavior action",
+  "specializes": [
+    "Action"
+  ],
+  "contains": [
+    {
+      "role": "object",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

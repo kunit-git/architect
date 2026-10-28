@@ -1,6 +1,9 @@
 package dev.architect.profiles;
 
-import dev.architect.profiles.Value.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
@@ -40,6 +43,18 @@ final class Evaluator {
   boolean holds(Expr rule, Item self) {
     remaining = BUDGET;
     return truth(eval(rule, Map.of("self", List.of(self))));
+  }
+
+  /**
+   * True when {@code rule} holds for {@code self} with further variables bound, each to one item or
+   * value (a structured member of a connection, for example).
+   */
+  boolean holds(Expr rule, Item self, Map<String, Object> bound) {
+    remaining = BUDGET;
+    var vars = new HashMap<String, List<Object>>();
+    bound.forEach((k, v) -> vars.put(k, List.of(v)));
+    vars.put("self", List.of(self));
+    return truth(eval(rule, vars));
   }
 
   List<Object> evaluate(Expr e, Item self) {
@@ -109,7 +124,11 @@ final class Evaluator {
           }
           case Expr.Children c -> {
             var out = new BudgetList<Object>();
-            for (var x : items(eval(c.of(), vars))) out.addAll(model.children(x.id()));
+            for (var x : items(eval(c.of(), vars)))
+              for (var child : model.children(x.id())) {
+                spend(1);
+                if (c.role() == null || c.role().equals(env.ownerRole(x, child))) out.add(child);
+              }
             yield out;
           }
           case Expr.Items i -> {
@@ -233,9 +252,10 @@ final class Evaluator {
     return out;
   }
 
-  private static Value field(Object x, String key) {
+  /** A stored value, or for an item's derived property the value its derivation computes. */
+  private Value field(Object x, String key) {
     return switch (x) {
-      case Item i -> i.values().get(key);
+      case Item i -> env.value(model, i, key).orElse(null);
       case Struct s -> s.fields().get(key);
       default -> null;
     };

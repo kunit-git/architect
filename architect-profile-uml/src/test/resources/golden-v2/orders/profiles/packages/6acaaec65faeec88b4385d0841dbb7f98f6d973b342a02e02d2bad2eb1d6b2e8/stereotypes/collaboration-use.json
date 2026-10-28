@@ -1,0 +1,61 @@
+{
+  "id": "CollaborationUse",
+  "label": "Collaboration use",
+  "specializes": [
+    "NamedElement"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Collaboration",
+      "type": {
+        "reference": [
+          "Collaboration"
+        ]
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "roleBindings",
+      "label": "Role bindings",
+      "type": {
+        "structure": "RoleBinding",
+        "identified": true,
+        "fields": [
+          {
+            "key": "role",
+            "label": "Role",
+            "type": {
+              "reference": [
+                "Property",
+                "Port",
+                "Parameter"
+              ]
+            },
+            "multiplicity": "1"
+          },
+          {
+            "key": "element",
+            "label": "Played by",
+            "type": {
+              "reference": [
+                "Property",
+                "Port",
+                "Parameter"
+              ]
+            },
+            "multiplicity": "1"
+          }
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "PackageMerge.line",
+  "for": "PackageMerge",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Package merge"
+}

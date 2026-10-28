@@ -1,0 +1,19 @@
+{
+  "code": "COMPONENT_NESTED_CLASSIFIER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Component"
+  ],
+  "rule": {
+    "not": {
+      "present": {
+        "children": {
+          "var": "self"
+        },
+        "role": "nestedClassifiers"
+      }
+    }
+  },
+  "message": "component {name} nests classifiers; the classifiers of a component are its packaged elements"
+}

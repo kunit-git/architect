@@ -1,0 +1,94 @@
+{
+  "id": "Parameter",
+  "label": "Parameter",
+  "specializes": [
+    "MultiplicityElement",
+    "ConnectableElement"
+  ],
+  "properties": [
+    {
+      "key": "direction",
+      "label": "Direction",
+      "type": {
+        "enum": [
+          "in",
+          "out",
+          "inout",
+          "return"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "in"
+    },
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "Component",
+          "PrimitiveType",
+          "DataType"
+        ]
+      }
+    },
+    {
+      "key": "multiplicity",
+      "label": "Multiplicity",
+      "type": "text",
+      "multiplicity": "1",
+      "default": "1"
+    },
+    {
+      "key": "isException",
+      "label": "Exception",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isStream",
+      "label": "Stream",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "effect",
+      "label": "Effect",
+      "type": {
+        "enum": [
+          "create",
+          "read",
+          "update",
+          "delete"
+        ]
+      }
+    },
+    {
+      "key": "default",
+      "label": "Default",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "defaultValue",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ],
+  "orderScope": "ownerRole"
+}

@@ -184,8 +184,57 @@ class ProfileSceneTest {
     assertEquals(Optional.of(BILLING_NODE), scene.hit(billing.center(), 1));
     assertFalse(scene.movable(BILLING_NODE));
     var svg = ProfileSvg.write(scene);
-    assertTrue(
-        svg.contains("<rect x=\"0\" y=\"" + dev.architect.diagrams.SvgExport.num(billing.y())));
+    assertTrue(svg.contains("<rect x=\"0\" y=\"" + dev.architect.diagrams.Svg.num(billing.y())));
+  }
+
+  @Test
+  void aLayoutMayRouteItsEdgesAndDecorateItsNodes() {
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace(
+                          "\"rootStereotype\"",
+                          "\"capabilities\": [{\"id\": \"test.rows\", \"version\": 1}],\n  \"rootStereotype\""));
+              files.put(
+                  "diagrams/service-map.json",
+                  files
+                      .get("diagrams/service-map.json")
+                      .replace("\"layout\": \"free\"", "\"layout\": \"test.rows\""));
+              return files;
+            },
+            Capabilities.of(new ProfileManifest.CapabilityRef("test.rows", 1)));
+    var model = ServicesModel.build(env);
+    var bar = new Mark.Polyline(List.of(new Pt(1, 2), new Pt(3, 4)), "#000000", null);
+    SceneLayout rows =
+        new SceneLayout() {
+          @Override
+          public Map<UUID, Rect> arrange(Input input) {
+            return input.stored();
+          }
+
+          @Override
+          public Map<UUID, List<Pt>> routes(Input input, Map<UUID, Rect> arranged) {
+            return Map.of(DEPENDENCY_EDGE, List.of(new Pt(5, 500), new Pt(400, 500)));
+          }
+
+          @Override
+          public Map<UUID, List<Mark>> decorations(Input input, Map<UUID, Rect> arranged) {
+            return Map.of(BILLING_NODE, List.of(bar));
+          }
+        };
+    var scene = ProfileScene.of(model, MAP, Layouts.standard().with("test.rows", rows));
+    var edge = scene.edge(DEPENDENCY_EDGE).orElseThrow();
+    assertEquals(500, edge.path().getFirst().y());
+    assertEquals(500, edge.path().getLast().y());
+    assertEquals(Optional.of(DEPENDENCY_EDGE), scene.hit(new Pt(200, 500), 2));
+    assertTrue(scene.node(BILLING_NODE).orElseThrow().marks().contains(bar));
+    // Moving a view re-runs the routes against the moved bounds; they stay the layout's.
+    var moved = scene.moved(List.of(BILLING_NODE), 10, 0);
+    assertEquals(500, moved.edge(DEPENDENCY_EDGE).orElseThrow().path().getFirst().y());
   }
 
   private static List<String> labels(List<Mark> marks) {

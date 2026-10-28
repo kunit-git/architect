@@ -1,10 +1,11 @@
 # Native model format, version 1
 
-Status: **draft for the Phase 1 exit gate.** The normative rules below are implemented by
-`architect-storage` (parser, canonical writer, reader, journaled saves) and
-`architect-validation` (structural/semantic checks). The format is not frozen until the
-Phase 1 exit gate is accepted; until then a change to these rules updates this document,
-the golden files and the tests together.
+Status: **superseded by [format version 2](format-v2.md)** (profile milestone 4b). Architect
+no longer reads or writes format-1 models: opening, validating, exporting, merging or serving
+one reports `UNSUPPORTED_FORMAT_VERSION` and changes nothing, and the Git merge driver leaves
+format-1 records in conflict. The rules format 2 shares by reference stay normative: canonical
+text (§2), order keys (§3) and saving, locking and recovery (§7). The record schemas below
+describe format 1 only.
 
 The key words MUST, MUST NOT, SHOULD and MAY are normative.
 

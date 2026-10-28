@@ -1,11 +1,13 @@
 {
   "id": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "CentralBufferNode",
-  "name": "order",
-  "typeId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CentralBufferNode",
+  "properties": {
+    "isControlType": false,
+    "isLeaf": false,
+    "name": "order",
+    "ordering": "FIFO",
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+    "type": "1c4d343f-94a2-40cf-8ee3-de6268d35653"
+  }
 }

@@ -1,0 +1,51 @@
+{
+  "code": "STREAM_PARAMETER_OF_REENTRANT_BEHAVIOR",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "contains": [
+              {
+                "prop": "isStream"
+              },
+              true
+            ]
+          },
+          {
+            "isA": "Behavior",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "isReentrant",
+              "of": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            },
+            true
+          ]
+        }
+      }
+    ]
+  },
+  "message": "a reentrant behavior has a stream parameter",
+  "fields": [
+    "isStream"
+  ]
+}

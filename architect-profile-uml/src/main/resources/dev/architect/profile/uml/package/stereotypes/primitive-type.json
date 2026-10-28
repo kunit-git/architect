@@ -1,0 +1,7 @@
+{
+  "id": "PrimitiveType",
+  "label": "Primitive type",
+  "specializes": [
+    "DataType"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "code": "CONTINUATION_PLACEMENT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Continuation"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the continuation is not the first or last fragment of an operand, does not cover all of its operand's lifelines, or no continuation of the same name matches it"
+}

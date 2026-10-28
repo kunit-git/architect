@@ -1,0 +1,54 @@
+{
+  "code": "CREATE_LINK_ASSOCIATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CreateLinkAction"
+  ],
+  "rule": {
+    "and": [
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "isAbstract",
+              "of": {
+                "follow": "association"
+              }
+            },
+            true
+          ]
+        }
+      },
+      {
+        "implies": [
+          {
+            "and": [
+              {
+                "isA": "CreateLinkObjectAction",
+                "of": {
+                  "var": "self"
+                }
+              },
+              {
+                "present": {
+                  "prop": "association"
+                }
+              }
+            ]
+          },
+          {
+            "isA": "AssociationClass",
+            "of": {
+              "follow": "association"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the action {name} creates links of an abstract association, or link objects of an association that is not an association class",
+  "fields": [
+    "association"
+  ]
+}

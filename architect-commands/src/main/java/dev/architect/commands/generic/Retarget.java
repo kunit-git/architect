@@ -1,7 +1,9 @@
 package dev.architect.commands.generic;
 
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import java.util.*;
 
 /**

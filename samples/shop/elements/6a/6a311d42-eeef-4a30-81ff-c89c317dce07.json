@@ -1,8 +1,8 @@
 {
   "id": "6a311d42-eeef-4a30-81ff-c89c317dce07",
   "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
-  "kind": "FinalState",
-  "name": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:FinalState",
+  "properties": {
+    "isLeaf": false
+  }
 }

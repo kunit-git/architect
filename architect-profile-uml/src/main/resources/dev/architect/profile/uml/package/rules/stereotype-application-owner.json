@@ -1,0 +1,39 @@
+{
+  "code": "STEREOTYPE_APPLICATION_OWNER",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "StereotypeApplication"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "isA": "Profile",
+          "of": {
+            "owner": {
+              "var": "self"
+            }
+          }
+        },
+        {
+          "isA": "Stereotype",
+          "of": {
+            "owner": {
+              "var": "self"
+            }
+          }
+        },
+        {
+          "isA": "StereotypeApplication",
+          "of": {
+            "owner": {
+              "var": "self"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "message": "a stereotype cannot be applied to a profile, a stereotype or an application"
+}

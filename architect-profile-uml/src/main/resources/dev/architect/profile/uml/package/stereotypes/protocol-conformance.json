@@ -1,0 +1,32 @@
+{
+  "id": "ProtocolConformance",
+  "label": "Protocol conformance",
+  "specializes": [
+    "DirectedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "generalMachine",
+      "label": "General machine",
+      "type": {
+        "reference": [
+          "ProtocolStateMachine"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "specificMachine",
+      "owner": [
+        "ProtocolStateMachine"
+      ]
+    },
+    {
+      "id": "generalMachine",
+      "property": "generalMachine"
+    }
+  ]
+}

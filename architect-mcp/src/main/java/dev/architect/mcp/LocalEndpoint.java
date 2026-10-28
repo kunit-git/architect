@@ -25,7 +25,7 @@ import org.eclipse.jetty.server.*;
  *       client by trusted UI, shown once, and kept only as SHA-256 hashes in memory: never in model
  *       files, settings or logs. They die with the endpoint.
  *   <li>Each client has a granted mode that the UI can change or revoke at any time; the change
- *       applies to the next request and to queued mutations (see {@link ModelTools}).
+ *       applies to the next request and to queued mutations (see {@link ProfileTools}).
  *   <li>Sessions are bounded: at most {@value #MAX_SESSIONS_PER_CLIENT} open protocol sessions per
  *       client; a client ends one with HTTP DELETE, and stopping the endpoint ends all.
  * </ul>

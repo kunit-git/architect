@@ -1,0 +1,42 @@
+{
+  "id": "GeneralizationSet",
+  "label": "Generalization set",
+  "specializes": [
+    "PackageableElement"
+  ],
+  "properties": [
+    {
+      "key": "isCovering",
+      "label": "Covering",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isDisjoint",
+      "label": "Disjoint",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "powertype",
+      "label": "Powertype",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      }
+    },
+    {
+      "key": "generalization",
+      "label": "Generalizations",
+      "type": {
+        "reference": [
+          "Generalization"
+        ]
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

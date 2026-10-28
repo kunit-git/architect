@@ -1,7 +1,6 @@
 package dev.architect.desktop;
 
 import dev.architect.git.*;
-import dev.architect.model.Diagnostic;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
@@ -16,15 +15,20 @@ import java.util.function.Consumer;
 public final class GitActions {
   static final List<String> RESOLVER_BUTTONS = List.of("Apply and stage", "Save draft", "Cancel");
 
-  private final ModelActions actions;
+  private final ModelHost host;
   private final Dialogs dialogs;
   private final Consumer<String> status;
   private Map<String, String> environment = Map.of();
 
-  public GitActions(ModelActions actions, Consumer<String> status) {
-    this.actions = actions;
-    this.dialogs = actions.dialogs();
+  public GitActions(ModelHost host, Consumer<String> status) {
+    this.host = host;
+    this.dialogs = host.dialogs();
     this.status = status;
+  }
+
+  /** What the window installs, for reading revisions under their pinned profiles. */
+  dev.architect.commands.generic.ProfileRuntime runtime() {
+    return host.workspace().runtime();
   }
 
   /** Variables added to Git's environment (tests isolate the user's configuration). */
@@ -39,7 +43,7 @@ public final class GitActions {
 
   /** The repository of the open model, or empty (no model, no Git, not in a work tree). */
   public Optional<Git> repository() {
-    var workspace = actions.workspace();
+    var workspace = host.workspace();
     if (!workspace.isOpen()) return Optional.empty();
     try {
       return Optional.of(repository(workspace.session().root()));
@@ -56,7 +60,7 @@ public final class GitActions {
    * model is opened again.
    */
   public boolean resolveOpenModel() {
-    var workspace = actions.workspace();
+    var workspace = host.workspace();
     if (!workspace.isOpen()) {
       dialogs.error("Resolve Git conflicts", "Open the model whose repository has conflicts.");
       return false;
@@ -69,7 +73,7 @@ public final class GitActions {
               "Resolving replaces the model files on disk, so the model is closed first. Your"
                   + " unsaved edits are not part of the merge.",
               List.of("Save a copy, then resolve", "Discard unsaved edits and resolve", "Cancel"));
-      if (choice == 0 && !actions.saveCopy()) return false;
+      if (choice == 0 && !host.saveCopy()) return false;
       if (choice != 0 && choice != 1) return false;
     }
     try {
@@ -79,7 +83,7 @@ public final class GitActions {
       return false;
     }
     var resolved = resolve(dir);
-    if (!actions.openPath(dir)) return false;
+    if (!host.open(dir)) return false;
     if (resolved != null) status.accept(resolved);
     return resolved != null;
   }
@@ -92,12 +96,29 @@ public final class GitActions {
    *     otherwise
    */
   public String resolve(Path dir) {
-    ConflictSession session;
+    GenericConflictSession session;
+    var runtime = host.workspace().runtime();
     try {
-      session = ConflictSession.start(repository(dir));
+      session =
+          GenericConflictSession.start(repository(dir), runtime.capabilities(), runtime.checks());
     } catch (IOException | IllegalArgumentException e) {
       dialogs.error("Cannot resolve conflicts", e.getMessage());
       return null;
+    }
+    if (session.result().profileConflict()) {
+      var c = session.result().conflicts().getFirst();
+      int side =
+          dialogs.choose(
+              "Profile versions differ",
+              c.message()
+                  + ". The records are merged under the profile version you choose; the other"
+                  + " side's records are read under it too.",
+              List.of("Use ours", "Use theirs", "Cancel"));
+      if (side != 0 && side != 1) {
+        status.accept("Conflict resolution cancelled; nothing was changed");
+        return null;
+      }
+      session = session.withProfile(side == 0 ? Resolution.Side.OURS : Resolution.Side.THEIRS);
     }
     var panel = new ConflictPanel(session, session.loadDraft(), dialogs);
     while (true) {
@@ -129,10 +150,10 @@ public final class GitActions {
       boolean allowInvalid = false;
       if (!preview.get().valid()) {
         var errors =
-            preview.get().diagnostics().stream()
-                .filter(Diagnostic::isError)
+            preview.get().findings().stream()
+                .filter(f -> f.blocking())
                 .limit(10)
-                .map(Diagnostic::toString)
+                .map(f -> f.diagnostic().toString())
                 .toList();
         if (!dialogs.confirm(
             "Merged model has errors",
@@ -154,7 +175,7 @@ public final class GitActions {
                 + finishHint(session.inputs().operation());
         status.accept(message);
         return message;
-      } catch (MergeResult.ResolutionException | ConflictSession.InvalidResultException e) {
+      } catch (GenericMerge.ResolutionException | GenericConflictSession.InvalidResultException e) {
         dialogs.error("Resolve Git conflicts", e.getMessage());
       } catch (IOException e) {
         dialogs.error("Cannot write the resolved model", e.getMessage());
@@ -223,14 +244,14 @@ public final class GitActions {
   public boolean commit() {
     var git = requireRepository();
     if (git == null) return false;
-    var workspace = actions.workspace();
+    var workspace = host.workspace();
     if (workspace.session().isDirty()) {
       int choice =
           dialogs.choose(
               "Unsaved edits",
               "The model has unsaved edits, which a commit cannot include.",
               List.of("Save, then review the commit", "Commit without them", "Cancel"));
-      if (choice == 0 && !actions.save()) return false;
+      if (choice == 0 && !host.save()) return false;
       if (choice != 0 && choice != 1) return false;
     }
     try {
@@ -269,7 +290,7 @@ public final class GitActions {
   }
 
   private Git requireRepository() {
-    var workspace = actions.workspace();
+    var workspace = host.workspace();
     if (!workspace.isOpen()) {
       dialogs.error("Git", "Open a model first.");
       return null;

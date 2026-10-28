@@ -1,0 +1,8 @@
+{
+  "id": "Feature",
+  "label": "Feature",
+  "abstract": true,
+  "specializes": [
+    "RedefinableElement"
+  ]
+}

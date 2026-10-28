@@ -1,12 +1,11 @@
 package dev.architect.git;
 
-import dev.architect.model.*;
 import dev.architect.storage.ModelLayout;
 import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * One persisted record of a model: the manifest, an element, a diagram's metadata or a node or edge
+ * One persisted record of a model: the manifest, an item, a diagram's metadata or a node or edge
  * view. Views carry their diagram, which is part of their file path.
  */
 public record RecordRef(Type type, UUID id, UUID diagramId) implements Comparable<RecordRef> {
@@ -89,46 +88,6 @@ public record RecordRef(Type type, UUID id, UUID diagramId) implements Comparabl
       case NODE -> ModelLayout.node(diagramId, id);
       case EDGE -> ModelLayout.edge(diagramId, id);
     };
-  }
-
-  /** The record's value in a snapshot, or null when it is absent. */
-  public Object value(ModelSnapshot snapshot) {
-    return switch (type) {
-      case MANIFEST -> snapshot.modelId().equals(id) ? snapshot.manifest() : null;
-      case ELEMENT -> snapshot.elements().get(id);
-      case DIAGRAM -> snapshot.diagrams().get(id);
-      case NODE -> {
-        var node = snapshot.nodes().get(id);
-        yield node != null && node.diagramId().equals(diagramId) ? node : null;
-      }
-      case EDGE -> {
-        var edge = snapshot.edges().get(id);
-        yield edge != null && edge.diagramId().equals(diagramId) ? edge : null;
-      }
-    };
-  }
-
-  /** The record of a model value (element, diagram, view or manifest). */
-  public static RecordRef of(Object value) {
-    return switch (value) {
-      case ModelManifest m -> manifest(m.modelId());
-      case Element e -> element(e.id());
-      case Diagram d -> diagram(d.id());
-      case DiagramNode n -> node(n.diagramId(), n.id());
-      case DiagramEdge e -> edge(e.diagramId(), e.id());
-      default -> throw new IllegalArgumentException("Not a model record: " + value);
-    };
-  }
-
-  /** Every record of a snapshot, sorted. */
-  public static SortedSet<RecordRef> all(ModelSnapshot snapshot) {
-    var refs = new TreeSet<RecordRef>();
-    refs.add(manifest(snapshot.modelId()));
-    snapshot.elements().keySet().forEach(id -> refs.add(element(id)));
-    snapshot.diagrams().keySet().forEach(id -> refs.add(diagram(id)));
-    snapshot.nodes().values().forEach(n -> refs.add(node(n.diagramId(), n.id())));
-    snapshot.edges().values().forEach(e -> refs.add(edge(e.diagramId(), e.id())));
-    return refs;
   }
 
   /** Manifest, elements, diagrams, then views; each by ID. */

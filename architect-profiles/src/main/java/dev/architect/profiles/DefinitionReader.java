@@ -2,6 +2,12 @@ package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
 import dev.architect.model.Severity;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.Ids;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Version;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import java.math.BigDecimal;
@@ -58,11 +64,19 @@ final class DefinitionReader {
           Map.entry(
               "property",
               Set.of(
-                  "key", "label", "type", "multiplicity", "ordered", "default", "derived", "hint")),
+                  "key",
+                  "label",
+                  "type",
+                  "multiplicity",
+                  "ordered",
+                  "default",
+                  "derived",
+                  "derivation",
+                  "hint")),
           Map.entry("enumType", Set.of("enum")),
           Map.entry("referenceType", Set.of("reference", "onDelete", "onCopy")),
           Map.entry("structureType", Set.of("structure", "identified", "fields")),
-          Map.entry("containment", Set.of("role", "targets")),
+          Map.entry("containment", Set.of("role", "targets", "multiplicity")),
           Map.entry("orderScope", Set.of("reference")),
           Map.entry(
               "role", Set.of("id", "owner", "property", "ends", "endpoint", "ownerFirst", "min")),
@@ -76,14 +90,16 @@ final class DefinitionReader {
                   "palette",
                   "recipes",
                   "nesting",
-                  "layout")),
+                  "layout",
+                  "frame")),
+          Map.entry("frame", Set.of("kind")),
           Map.entry("paletteGroup", Set.of("label", "tools")),
           Map.entry("tool", Set.of("id", "label", "recipe")),
           Map.entry("recipe", Set.of("id", "label", "inputs", "steps")),
-          Map.entry("input", Set.of("id", "label", "targets")),
+          Map.entry("input", Set.of("id", "label", "targets", "context")),
           Map.entry("createStep", Set.of("create", "as", "owner", "ownerRole", "set")),
           Map.entry("placeStep", Set.of("place", "presentation")),
-          Map.entry("nesting", Set.of("parent", "child", "ownsChild")),
+          Map.entry("nesting", Set.of("parent", "child", "ownsChild", "sets", "boundary")),
           Map.entry(
               "nodeNotation",
               Set.of(
@@ -97,6 +113,9 @@ final class DefinitionReader {
                   "style",
                   "text",
                   "compartments",
+                  "variants",
+                  "links",
+                  "icon",
                   "accessibility")),
           Map.entry(
               "edgeNotation",
@@ -112,11 +131,21 @@ final class DefinitionReader {
                   "hub",
                   "label",
                   "stroke",
+                  "variants",
+                  "memberEnds",
                   "accessibility")),
           Map.entry("size", Set.of("width", "height")),
           Map.entry("style", Set.of("fill", "stroke", "border")),
-          Map.entry("text", Set.of("template", "style")),
-          Map.entry("compartment", Set.of("id", "label", "property", "template")),
+          Map.entry("text", Set.of("template", "style", "placement")),
+          Map.entry(
+              "compartment",
+              Set.of("id", "label", "property", "children", "template", "hideEmpty")),
+          Map.entry("nodeVariant", Set.of("when", "shape", "symbol", "style", "text")),
+          Map.entry("edgeVariant", Set.of("when", "line", "sourceEnd", "targetEnd", "label")),
+          Map.entry("memberEnds", Set.of("label", "decorations", "of", "sourceMember")),
+          Map.entry(
+              "link", Set.of("property", "owner", "to", "label", "line", "sourceEnd", "targetEnd")),
+          Map.entry("endDecoration", Set.of("when", "at", "decoration")),
           Map.entry(
               "constraint",
               Set.of(
@@ -138,7 +167,7 @@ final class DefinitionReader {
           Map.entry("referrers", Set.of("of")),
           Map.entry("owner", Set.of()),
           Map.entry("ancestors", Set.of()),
-          Map.entry("children", Set.of()),
+          Map.entry("children", Set.of("role")),
           Map.entry("items", Set.of()),
           Map.entry("isA", Set.of("of")),
           Map.entry("count", Set.of()),
@@ -336,7 +365,8 @@ final class DefinitionReader {
       if (role != null && !Ids.KEY.matcher(role).matches())
         error("INVALID_ID", c.pointer() + "/role", "not a role key: " + role);
       var targets = stereotypes(co, "targets", true);
-      if (role != null) contains.add(new Containment(role, targets));
+      var bounds = multiplicity(co, c.pointer(), 0, -1);
+      if (role != null) contains.add(new Containment(role, targets, bounds[0], bounds[1]));
     }
     OrderScope scope = null;
     var scopeJson = o.get("orderScope");
@@ -364,6 +394,28 @@ final class DefinitionReader {
         id, label, o.bool("abstract"), specializes, properties, contains, scope, roles, file);
   }
 
+  /**
+   * The {@code multiplicity} of {@code o} as {lower, upper} (upper -1 for {@code *}), or the
+   * defaults when it is absent or invalid.
+   */
+  private int[] multiplicity(Obj o, String pointer, int lower, int upper) {
+    var multiplicity = o.string("multiplicity", false);
+    if (multiplicity == null) return new int[] {lower, upper};
+    var m = MULTIPLICITY.matcher(multiplicity);
+    if (!m.matches()) {
+      error("INVALID_MULTIPLICITY", pointer + "/multiplicity", "expected n, n..m or n..*");
+      return new int[] {lower, upper};
+    }
+    int low = Integer.parseInt(m.group(1));
+    int high =
+        m.group(2) == null ? low : m.group(2).equals("*") ? -1 : Integer.parseInt(m.group(2));
+    if (high != -1 && high < Math.max(low, 1)) {
+      error("INVALID_MULTIPLICITY", pointer + "/multiplicity", multiplicity + " is empty");
+      return new int[] {lower, upper};
+    }
+    return new int[] {low, high};
+  }
+
   private PropertyDescriptor property(JsonValue json, String pointer) {
     var before = errorCount(problems);
     var o = object(json, pointer, "property");
@@ -377,27 +429,17 @@ final class DefinitionReader {
     ValueType type = null;
     if (typeJson == null) error("MISSING_KEY", pointer + "/type", "type is required");
     else type = type(typeJson, pointer + "/type");
-    int lower = 0, upper = 1;
-    var multiplicity = o.string("multiplicity", false);
-    if (multiplicity != null) {
-      var m = MULTIPLICITY.matcher(multiplicity);
-      if (!m.matches()) {
-        error("INVALID_MULTIPLICITY", pointer + "/multiplicity", "expected n, n..m or n..*");
-      } else {
-        lower = Integer.parseInt(m.group(1));
-        upper =
-            m.group(2) == null ? lower : m.group(2).equals("*") ? -1 : Integer.parseInt(m.group(2));
-        if (upper != -1 && upper < Math.max(lower, 1)) {
-          error("INVALID_MULTIPLICITY", pointer + "/multiplicity", multiplicity + " is empty");
-          lower = 0;
-          upper = 1;
-        }
-      }
-    }
+    var bounds = multiplicity(o, pointer, 0, 1);
+    int lower = bounds[0], upper = bounds[1];
     var hint = o.string("hint", false);
     if (hint != null && !HINTS.contains(hint))
       warning("UNKNOWN_EDITOR_HINT", pointer + "/hint", "ignored editor hint " + hint);
     var derived = o.bool("derived");
+    var derivation = o.string("derivation", false);
+    if (derivation != null && !Ids.NAMESPACE.matcher(derivation).matches())
+      error("INVALID_ID", pointer + "/derivation", "not a capability ID: " + derivation);
+    if (derivation != null && !derived)
+      error("INVALID_DEFINITION", pointer + "/derivation", "only a derived property has one");
     var ordered = o.get("ordered") == null ? upper != 1 : o.bool("ordered");
     if (ordered && upper == 1)
       error("INVALID_DEFINITION", pointer + "/ordered", "a single-valued property is not ordered");
@@ -427,7 +469,8 @@ final class DefinitionReader {
         ordered,
         defaultValue,
         derived,
-        hint != null && HINTS.contains(hint) ? hint : null);
+        hint != null && HINTS.contains(hint) ? hint : null,
+        derivation);
   }
 
   /**
@@ -629,9 +672,19 @@ final class DefinitionReader {
       var child = no.string("child", true);
       var p = parent == null ? null : stereotypeId(parent, n.pointer() + "/parent");
       var c = child == null ? null : stereotypeId(child, n.pointer() + "/child");
-      if (p != null && c != null) nesting.add(new DiagramType.Nesting(p, c, no.bool("ownsChild")));
+      var sets = no.string("sets", false);
+      if (sets != null && !Ids.KEY.matcher(sets).matches())
+        error("INVALID_ID", n.pointer() + "/sets", "not a property key: " + sets);
+      if (p != null && c != null)
+        nesting.add(new DiagramType.Nesting(p, c, no.bool("ownsChild"), sets, no.bool("boundary")));
     }
     var layout = o.string("layout", false);
+    DiagramType.Frame frame = null;
+    if (o.get("frame") != null) {
+      var fo = object(o.get("frame"), "/frame", "frame");
+      var kind = fo == null ? null : fo.string("kind", true);
+      if (kind != null) frame = new DiagramType.Frame(kind);
+    }
     if (errorCount(problems) > before || id == null || label == null) return null;
     return new DiagramType(
         id,
@@ -642,6 +695,7 @@ final class DefinitionReader {
         recipes,
         nesting,
         layout == null ? DiagramType.FREE_LAYOUT : layout,
+        frame,
         file);
   }
 
@@ -660,7 +714,7 @@ final class DefinitionReader {
         error("INVALID_ID", i.pointer() + "/id", "not an input key: " + inputId);
       var targets = stereotypes(io, "targets", false);
       if (inputId != null && inputLabel != null)
-        inputs.add(new Recipe.Input(inputId, inputLabel, targets));
+        inputs.add(new Recipe.Input(inputId, inputLabel, targets, io.bool("context")));
     }
     var steps = new ArrayList<Recipe.Step>();
     for (var s : o.list("steps")) {
@@ -732,39 +786,78 @@ final class DefinitionReader {
       var symbol = o.string("symbol", false);
       var size = size(o.get("size"), "/size");
       var minimum = size(o.get("minimumSize"), "/minimumSize");
-      Notation.Style style = null;
-      if (o.get("style") != null) {
-        var so = object(o.get("style"), "/style", "style");
-        if (so != null) {
-          var border =
-              so.get("border") == null
-                  ? null
-                  : enumValue(
-                      so, "border", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
-          style = new Notation.Style(colour(so, "fill"), colour(so, "stroke"), border);
-        }
-      }
-      var text = new ArrayList<Notation.Text>();
-      for (var t : o.list("text")) {
-        var to = object(t.json(), t.pointer(), "text");
-        if (to == null) continue;
-        var template = to.string("template", true);
-        var textStyle =
-            to.get("style") == null
-                ? Notation.TextStyle.NORMAL
-                : enumValue(to, "style", Notation.TextStyle.values(), Notation.TextStyle::jsonName);
-        if (template != null) text.add(new Notation.Text(template, textStyle));
-      }
+      var style = style(o.get("style"), "/style");
+      var text = texts(o);
       var compartments = new ArrayList<Notation.Compartment>();
       for (var c : o.list("compartments")) {
         var co = object(c.json(), c.pointer(), "compartment");
         if (co == null) continue;
         var cid = co.string("id", true);
         var clabel = co.string("label", false);
-        var property = co.string("property", true);
+        var property = co.string("property", false);
+        var children = co.string("children", false);
+        if ((property == null) == (children == null)) {
+          error(
+              "INVALID_NOTATION",
+              c.pointer(),
+              "a compartment has exactly one of property and children");
+          continue;
+        }
         var template = co.string("template", true);
-        if (cid != null && property != null && template != null)
-          compartments.add(new Notation.Compartment(cid, clabel, property, template));
+        if (cid != null && template != null)
+          compartments.add(
+              new Notation.Compartment(
+                  cid, clabel, property, children, template, co.bool("hideEmpty")));
+      }
+      var variants = new ArrayList<Notation.NodeVariant>();
+      for (var v : o.list("variants")) {
+        var vo = object(v.json(), v.pointer(), "nodeVariant");
+        if (vo == null) continue;
+        var when = condition(vo);
+        var variantShape =
+            vo.get("shape") == null
+                ? null
+                : enumValue(vo, "shape", Notation.Shape.values(), Notation.Shape::jsonName);
+        var variantStyle = style(vo.get("style"), v.pointer() + "/style");
+        var variantText = vo.get("text") == null ? null : texts(vo);
+        if (when != null)
+          variants.add(
+              new Notation.NodeVariant(
+                  when, variantShape, vo.string("symbol", false), variantStyle, variantText));
+      }
+      var links = new ArrayList<Notation.Link>();
+      for (var l : o.list("links")) {
+        var lo = object(l.json(), l.pointer(), "link");
+        if (lo == null) continue;
+        var property = lo.string("property", false);
+        boolean owner = lo.bool("owner");
+        if ((property == null) == !owner) {
+          error("INVALID_NOTATION", l.pointer(), "a link has exactly one of property and owner");
+          continue;
+        }
+        var line =
+            lo.get("line") == null
+                ? null
+                : enumValue(lo, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+        var linkSource =
+            lo.get("sourceEnd") == null
+                ? null
+                : enumValue(
+                    lo, "sourceEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+        var linkTarget =
+            lo.get("targetEnd") == null
+                ? null
+                : enumValue(
+                    lo, "targetEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+        links.add(
+            new Notation.Link(
+                property,
+                lo.string("to", false),
+                lo.string("label", false),
+                line,
+                owner,
+                linkSource,
+                linkTarget));
       }
       if (size != null
           && minimum != null
@@ -782,6 +875,9 @@ final class DefinitionReader {
           style,
           text,
           compartments,
+          variants,
+          links,
+          o.string("icon", false),
           accessibility,
           file);
     }
@@ -804,6 +900,56 @@ final class DefinitionReader {
             ? Notation.Shape.DIAMOND
             : enumValue(o, "hub", Notation.Shape.values(), Notation.Shape::jsonName);
     var stroke = colour(o, "stroke");
+    var variants = new ArrayList<Notation.EdgeVariant>();
+    for (var v : o.list("variants")) {
+      var vo = object(v.json(), v.pointer(), "edgeVariant");
+      if (vo == null) continue;
+      var when = condition(vo);
+      var variantLine =
+          vo.get("line") == null
+              ? null
+              : enumValue(vo, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+      var variantSource =
+          vo.get("sourceEnd") == null
+              ? null
+              : enumValue(
+                  vo, "sourceEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+      var variantTarget =
+          vo.get("targetEnd") == null
+              ? null
+              : enumValue(
+                  vo, "targetEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+      if (when != null)
+        variants.add(
+            new Notation.EdgeVariant(
+                when, variantLine, variantSource, variantTarget, vo.string("label", false)));
+    }
+    Notation.MemberEnds memberEnds = null;
+    if (o.get("memberEnds") != null) {
+      var mo = object(o.get("memberEnds"), "/memberEnds", "memberEnds");
+      if (mo != null) {
+        var decorations = new ArrayList<Notation.EndDecoration>();
+        for (var d : mo.list("decorations")) {
+          var dobj = object(d.json(), d.pointer(), "endDecoration");
+          if (dobj == null) continue;
+          var when = condition(dobj);
+          var at =
+              enumValue(
+                  dobj, "at", Notation.EndPlacement.values(), Notation.EndPlacement::jsonName);
+          var decoration =
+              enumValue(
+                  dobj, "decoration", Notation.Decoration.values(), Notation.Decoration::jsonName);
+          if (when != null && at != null && decoration != null)
+            decorations.add(new Notation.EndDecoration(when, at, decoration));
+        }
+        memberEnds =
+            new Notation.MemberEnds(
+                mo.string("label", false),
+                decorations,
+                mo.string("of", false),
+                mo.string("sourceMember", false));
+      }
+    }
     if (errorCount(problems) > before || id == null || stereotype == null) return null;
     return new Notation.Edge(
         id,
@@ -816,8 +962,63 @@ final class DefinitionReader {
         hub,
         o.string("label", false),
         stroke,
+        variants,
+        memberEnds,
         accessibility,
         file);
+  }
+
+  private Notation.Style style(JsonValue json, String pointer) {
+    if (json == null) return null;
+    var so = object(json, pointer, "style");
+    if (so == null) return null;
+    var border =
+        so.get("border") == null
+            ? null
+            : enumValue(so, "border", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+    var fill =
+        Notation.NO_FILL.equals(so.string("fill", false)) ? Notation.NO_FILL : colour(so, "fill");
+    return new Notation.Style(fill, colour(so, "stroke"), border);
+  }
+
+  private List<Notation.Text> texts(Obj o) {
+    var text = new ArrayList<Notation.Text>();
+    for (var t : o.list("text")) {
+      var to = object(t.json(), t.pointer(), "text");
+      if (to == null) continue;
+      var template = to.string("template", true);
+      var textStyle =
+          to.get("style") == null
+              ? Notation.TextStyle.NORMAL
+              : enumValue(to, "style", Notation.TextStyle.values(), Notation.TextStyle::jsonName);
+      var placement =
+          to.get("placement") == null
+              ? Notation.TextPlacement.INSIDE
+              : enumValue(
+                  to,
+                  "placement",
+                  Notation.TextPlacement.values(),
+                  Notation.TextPlacement::jsonName);
+      if (template != null) text.add(new Notation.Text(template, textStyle, placement));
+    }
+    return text;
+  }
+
+  /** The {@code when} rule of a variant or decoration, counted against the rule size limit. */
+  private Expr condition(Obj o) {
+    var json = o.get("when");
+    if (json == null) {
+      error("MISSING_KEY", o.pointer() + "/when", "when is required");
+      return null;
+    }
+    ruleNodes = 0;
+    var rule = expr(json, o.pointer() + "/when");
+    if (ruleNodes > MAX_RULE_NODES)
+      error(
+          "RULE_TOO_COMPLEX",
+          o.pointer() + "/when",
+          ruleNodes + " expression nodes, at most " + MAX_RULE_NODES);
+    return rule;
   }
 
   private Notation.Size size(JsonValue json, String pointer) {
@@ -983,7 +1184,14 @@ final class DefinitionReader {
         yield switch (op) {
           case "owner" -> new Expr.Owner(operand);
           case "ancestors" -> new Expr.Ancestors(operand);
-          case "children" -> new Expr.Children(operand);
+          case "children" -> {
+            var role = o.members().get("role");
+            if (role == null) yield new Expr.Children(operand, null);
+            var key = text(new At(role, pointer + "/role"));
+            if (key != null && !Ids.KEY.matcher(key).matches())
+              error("INVALID_ID", pointer + "/role", "not a role key: " + key);
+            yield key == null ? null : new Expr.Children(operand, key);
+          }
           case "count" -> new Expr.Count(operand);
           case "length" -> new Expr.Length(operand);
           case "unique" -> new Expr.Unique(operand);

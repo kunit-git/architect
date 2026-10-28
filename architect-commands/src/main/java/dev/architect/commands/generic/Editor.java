@@ -1,7 +1,6 @@
 package dev.architect.commands.generic;
 
 import dev.architect.commands.CommandException;
-import dev.architect.commands.ModelChange;
 import dev.architect.commands.StaleRevisionException;
 import dev.architect.profiles.ConstraintCheck;
 import dev.architect.profiles.Finding;
@@ -105,7 +104,7 @@ public final class Editor {
     commit(
         state.next(transaction.revision(), preview.result().snapshot(), preview.result().index()),
         preview.delta(),
-        ModelChange.Kind.EXECUTE,
+        Event.Kind.EXECUTE,
         label);
     return new CommitResult(transaction, state, preview.created());
   }
@@ -188,7 +187,60 @@ public final class Editor {
     var transaction = undo.poll();
     if (transaction == null) return Optional.empty();
     redo.push(transaction);
-    return Optional.of(replay(transaction, transaction.delta().inverse(), ModelChange.Kind.UNDO));
+    return Optional.of(replay(transaction, transaction.delta().inverse(), Event.Kind.UNDO));
+  }
+
+  /**
+   * Reverts one transaction of the undo history, for example an agent's change set. The latest one
+   * is undone as by {@link #undo()}. An earlier entry is reverted only if none of its records
+   * changed since; the reversal is then a new transaction labelled {@code label} (so it can itself
+   * be undone), the original leaves the history and redo history is cleared.
+   *
+   * @param expectedRevision if not null, rejected with {@link StaleRevisionException} unless the
+   *     state is still at this revision
+   * @throws CommandException {@code UNDO_UNAVAILABLE} if the transaction is not in the undo
+   *     history, {@code UNDO_CONFLICT} if later edits changed its records, or a blocking code if
+   *     reverting it now would break the model; nothing is changed
+   */
+  public synchronized CommitResult undoTransaction(
+      UUID transactionId, String label, Long expectedRevision) {
+    checkNotNotifying();
+    checkCurrent(expectedRevision, null);
+    var transaction =
+        undo.stream()
+            .filter(t -> t.id().equals(transactionId))
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    Reject.of(
+                        "UNDO_UNAVAILABLE",
+                        "Transaction "
+                            + transactionId
+                            + " is not in the undo history (already undone, cleared by a reload"
+                            + " or too old)"));
+    if (transaction == undo.peek()) return undo().orElseThrow();
+    var inverse = transaction.delta().inverse();
+    var conflicts = inverse.conflictsWith(state.snapshot());
+    if (!conflicts.isEmpty())
+      throw Reject.of(
+          "UNDO_CONFLICT",
+          "Later edits changed records of '" + transaction.label() + "'; it cannot be undone alone",
+          conflicts.toArray(UUID[]::new));
+    var next = inverse.applyTo(state.snapshot());
+    var result = state.next(state.revision(), next, state.index().apply(inverse, next));
+    rejectIntroduced(new Preview(state, result, inverse, List.of()));
+    var reversal =
+        new Transaction(
+            UUID.randomUUID(), label, inverse, state.revision() + 1, result.environment());
+    undo.remove(transaction);
+    undo.push(reversal);
+    redo.clear();
+    commit(
+        state.next(reversal.revision(), result.snapshot(), result.index()),
+        inverse,
+        Event.Kind.EXECUTE,
+        label);
+    return new CommitResult(reversal, state, List.of());
   }
 
   /** Re-applies the latest undone transaction. */
@@ -197,10 +249,10 @@ public final class Editor {
     var transaction = redo.poll();
     if (transaction == null) return Optional.empty();
     undo.push(transaction);
-    return Optional.of(replay(transaction, transaction.delta(), ModelChange.Kind.REDO));
+    return Optional.of(replay(transaction, transaction.delta(), Event.Kind.REDO));
   }
 
-  private CommitResult replay(Transaction transaction, Delta delta, ModelChange.Kind kind) {
+  private CommitResult replay(Transaction transaction, Delta delta, Event.Kind kind) {
     // Linear history guarantees every record and the binding still have the delta's before value.
     var snapshot = delta.applyTo(state.snapshot());
     var next = state.next(state.revision() + 1, snapshot, state.index().apply(delta, snapshot));
@@ -225,7 +277,7 @@ public final class Editor {
   public synchronized void markSaved() {
     checkNotNotifying();
     sinceClean = Delta.EMPTY;
-    notifyListeners(new Event(ModelChange.Kind.SAVED, state, "Save", Delta.EMPTY, false));
+    notifyListeners(new Event(Event.Kind.SAVED, state, "Save", Delta.EMPTY, false));
   }
 
   /**
@@ -239,7 +291,7 @@ public final class Editor {
     redo.clear();
     sinceClean = Delta.between(clean, next);
     state = state.next(state.revision() + 1, next, state.index().apply(delta, next));
-    notifyListeners(new Event(ModelChange.Kind.RELOAD, state, label, delta, isDirty()));
+    notifyListeners(new Event(Event.Kind.RELOAD, state, label, delta, isDirty()));
     return state;
   }
 
@@ -251,7 +303,7 @@ public final class Editor {
     listeners.remove(listener);
   }
 
-  private void commit(State next, Delta delta, ModelChange.Kind kind, String label) {
+  private void commit(State next, Delta delta, Event.Kind kind, String label) {
     state = next;
     sinceClean = sinceClean.then(delta);
     notifyListeners(new Event(kind, next, label, delta, isDirty()));

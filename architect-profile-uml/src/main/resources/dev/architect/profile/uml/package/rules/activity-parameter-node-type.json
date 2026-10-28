@@ -1,0 +1,34 @@
+{
+  "code": "ACTIVITY_PARAMETER_NODE_TYPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActivityParameterNode"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "parameter"
+        }
+      },
+      {
+        "eq": [
+          {
+            "follow": "type"
+          },
+          {
+            "follow": "type",
+            "of": {
+              "follow": "parameter"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the activity parameter node {name} does not have the type of its parameter",
+  "fields": [
+    "type"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "LiteralBoolean",
+  "label": "Boolean literal",
+  "specializes": [
+    "LiteralSpecification"
+  ],
+  "properties": [
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

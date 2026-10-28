@@ -1,6 +1,5 @@
 package dev.architect.commands.generic;
 
-import dev.architect.commands.ModelChange;
 import dev.architect.profiles.model.Delta;
 
 /**
@@ -8,7 +7,17 @@ import dev.architect.profiles.model.Delta;
  *
  * @param dirty whether the state now differs from the last saved (or loaded) content
  */
-public record Event(ModelChange.Kind kind, State state, String label, Delta delta, boolean dirty) {
+public record Event(Kind kind, State state, String label, Delta delta, boolean dirty) {
+  public enum Kind {
+    EXECUTE,
+    UNDO,
+    REDO,
+    /** Content replaced from disk (external change or recovery); undo history was cleared. */
+    RELOAD,
+    /** The current state was saved; it is now the clean state. */
+    SAVED
+  }
+
   /** Receives events synchronously, in revision order; must not edit from the callback. */
   @FunctionalInterface
   public interface Listener {

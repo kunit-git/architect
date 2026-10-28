@@ -1,0 +1,41 @@
+{
+  "code": "PACKAGE_MERGE_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Package"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "q",
+          "step": {
+            "follow": "mergedPackage",
+            "of": {
+              "select": {
+                "children": {
+                  "var": "q"
+                }
+              },
+              "as": "m",
+              "where": {
+                "isA": "PackageMerge",
+                "of": {
+                  "var": "m"
+                }
+              }
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} merges itself through its merges"
+}

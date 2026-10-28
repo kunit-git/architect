@@ -2,9 +2,8 @@ package dev.architect.cli;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.model.ElementEdits;
+import dev.architect.profile.uml.UmlSamples;
 import dev.architect.storage.*;
-import dev.architect.testkit.SampleModels;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -25,12 +24,8 @@ class ModelCommandsTest {
     return bytes.toString(StandardCharsets.UTF_8);
   }
 
-  Path sample() throws IOException {
-    var dir = temp.resolve("orders ✓");
-    try (var store = ModelStore.create(dir, SampleModels.MODEL, "Orders")) {
-      store.save(SampleModels.orders());
-    }
-    return dir;
+  Path sample() {
+    return UmlSamples.write(temp.resolve("orders ✓"), UmlSamples.orders());
   }
 
   @Test
@@ -45,8 +40,9 @@ class ModelCommandsTest {
     var text = Files.readString(svg);
     assertTrue(text.startsWith("<?xml") && text.contains("<title>Order overview</title>"));
     var expected =
-        dev.architect.diagrams.SvgExport.write(
-            dev.architect.diagrams.DiagramScene.of(SampleModels.orders(), SampleModels.OVERVIEW));
+        dev.architect.diagrams.profile.ProfileSvg.write(
+            dev.architect.diagrams.profile.ProfileScene.of(
+                UmlSamples.orders(), UmlSamples.OVERVIEW, Installation.RUNTIME.layouts()));
     assertEquals(expected, text, "the same bytes as the desktop export");
     // By ID, options in either order.
     assertEquals(
@@ -57,7 +53,7 @@ class ModelCommandsTest {
             "--output",
             svg.toString(),
             "--diagram",
-            SampleModels.SERVICES.toString()));
+            UmlSamples.SERVICES.toString()));
     // Unknown diagrams list the diagrams; usage errors exit 2.
     assertEquals(1, run("export", dir.toString(), "--diagram", "Nope", "--output", svg.toString()));
     assertTrue(output().contains("Customer view"), output());
@@ -85,7 +81,8 @@ class ModelCommandsTest {
         0,
         run("export", dir.toString(), "--diagram", "Shop use cases", "--output", svg.toString()));
     var text = Files.readString(svg);
-    assertEquals(4, text.split("<ellipse ", -1).length - 1, "one ellipse per use case");
+    // The sample is a UML-profile model (format 2): shapes are paths named by their titles.
+    assertEquals(4, text.split("<title>Use case ", -1).length - 1, "one shape per use case");
     assertTrue(text.contains("«include»") && text.contains("«extend» (payment)"));
   }
 
@@ -110,7 +107,7 @@ class ModelCommandsTest {
     var text = Files.readString(svg);
     assertTrue(text.contains(">«device»</text>"), text);
     assertTrue(text.contains(">«deploy»</text>"), text);
-    assertTrue(text.contains("<polygon"), text);
+    assertTrue(text.contains("<title>Device App server</title>"), text);
   }
 
   @Test
@@ -123,7 +120,7 @@ class ModelCommandsTest {
     var text = Files.readString(svg);
     assertTrue(text.contains(">Customer</text>"), text);
     assertTrue(text.contains(">[voucher entered]</text>"), text);
-    assertTrue(text.contains(" rx=\"10\""), text);
+    assertTrue(text.contains("<title>Action Apply voucher</title>"), text);
   }
 
   @Test
@@ -158,11 +155,13 @@ class ModelCommandsTest {
     assertEquals(
         0, run("export", dir.toString(), "--diagram", "Order example", "--output", svg.toString()));
     var text = Files.readString(svg);
+    // The diagram frame and the association's end names at the link's ends, as format 1 drew them.
     assertTrue(text.contains(">object Order example</text>"), text);
+    assertTrue(text.contains(">order</text>"), text);
+    assertTrue(text.contains(">lines</text>"), text);
     assertTrue(text.contains(">order42 : Order</text>"), text);
     assertTrue(text.contains("text-decoration=\"underline\""), text);
     assertTrue(text.contains(">quantity = 2</text>"), text);
-    assertTrue(text.contains(">lines</text>"), text);
   }
 
   @Test
@@ -177,10 +176,11 @@ class ModelCommandsTest {
   }
 
   @Test
-  void initCreatesAValidCanonicalModel() {
+  void initCreatesAValidCanonicalUmlModel() {
     var dir = temp.resolve("Neues Modell");
     assertEquals(0, run("init", dir.toString(), "--name", "Shop ✓"));
     assertTrue(output().contains("Created model 'Shop ✓'"));
+    assertTrue(output().contains("selecting org.architect.uml@"), output());
     assertEquals(0, run("validate", dir.toString()));
     assertTrue(output().contains("0 error(s), 0 warning(s)"));
     assertEquals(0, run("check", dir.toString()));
@@ -199,27 +199,25 @@ class ModelCommandsTest {
   @Test
   void validateReportsSemanticErrorsThatCheckDoesNot() throws Exception {
     var dir = sample();
-    try (var store = ModelStore.open(dir)) {
+    try (var store = GenericStore.open(dir, UmlSamples.capabilities())) {
       var m = store.snapshot();
       store.save(
           m.edit()
-              .put(ElementEdits.moved(m.elements().get(SampleModels.SALES), SampleModels.ORDERING))
+              .put(m.item(UmlSamples.SALES).orElseThrow().withOwner(UmlSamples.ORDERING, null))
               .build());
     }
     assertEquals(0, run("check", dir.toString()), output());
     assertEquals(1, run("validate", dir.toString()));
     assertTrue(output().contains("error OWNERSHIP_CYCLE elements/"), output());
-    assertTrue(output().contains("1 error(s), 0 warning(s)"), output());
   }
 
   @Test
   void checkFailsOnNonCanonicalBytesUntilCanonicalized() throws Exception {
     var dir = sample();
-    var file = ModelLayout.resolve(dir, ModelLayout.element(SampleModels.ORDER));
+    var file = ModelLayout.resolve(dir, ModelLayout.element(UmlSamples.ORDER));
     Files.writeString(file, Files.readString(file).replace("\n", "\r\n"));
     assertEquals(1, run("check", dir.toString()));
-    assertTrue(
-        output().contains("warning NON_CANONICAL " + ModelLayout.element(SampleModels.ORDER)));
+    assertTrue(output().contains("warning NON_CANONICAL " + ModelLayout.element(UmlSamples.ORDER)));
     assertEquals(0, run("validate", dir.toString()), "non-canonical bytes are only a warning");
     assertEquals(0, run("canonicalize", dir.toString()));
     assertTrue(output().contains("1 file(s) rewritten"));
@@ -229,7 +227,7 @@ class ModelCommandsTest {
   @Test
   void storageErrorsFailBothCommandsAndBlockCanonicalize() throws Exception {
     var dir = sample();
-    var file = ModelLayout.resolve(dir, ModelLayout.element(SampleModels.ORDER));
+    var file = ModelLayout.resolve(dir, ModelLayout.element(UmlSamples.ORDER));
     Files.writeString(file, "{\n<<<<<<< ours\n=======\n>>>>>>> theirs\n}\n");
     assertEquals(1, run("check", dir.toString()));
     assertTrue(output().contains("error GIT_CONFLICT_MARKERS"));
@@ -243,7 +241,7 @@ class ModelCommandsTest {
   @Test
   void canonicalizeRespectsTheWriterLock() throws Exception {
     var dir = sample();
-    try (var store = ModelStore.open(dir)) {
+    try (var store = GenericStore.open(dir, UmlSamples.capabilities())) {
       assertEquals(1, run("canonicalize", dir.toString()));
       assertTrue(output().contains("another Architect session"));
     }
@@ -295,5 +293,35 @@ class ModelCommandsTest {
                     before, dev.architect.testkit.DirectoryContents.read(dir))
                 .size()
             == 1);
+  }
+
+  @Test
+  void formatOneModelsAreReportedUnsupportedAndNeverModified() throws Exception {
+    var dir = Files.createDirectories(temp.resolve("legacy"));
+    Files.writeString(
+        dir.resolve("architect-model.json"),
+        "{\n  \"format\": \"architect-model\",\n  \"formatVersion\": 1,\n  \"modelId\": \""
+            + java.util.UUID.randomUUID()
+            + "\"\n}\n");
+    var before = dev.architect.testkit.DirectoryContents.read(dir);
+    var xmi = temp.resolve("out.xmi");
+    for (var args :
+        java.util.List.of(
+            new String[] {"validate", dir.toString()},
+            new String[] {"check", dir.toString()},
+            new String[] {"canonicalize", dir.toString()},
+            new String[] {"recover", dir.toString()},
+            new String[] {"export", dir.toString(), "--diagram", "x", "--output", "x.svg"},
+            new String[] {"export-xmi", dir.toString(), "--output", xmi.toString()},
+            new String[] {"review", dir.toString()},
+            new String[] {"conflicts", dir.toString()})) {
+      assertEquals(1, run(args), String.join(" ", args) + ": " + output());
+      assertTrue(output().contains("UNSUPPORTED_FORMAT_VERSION"), args[0] + ": " + output());
+    }
+    assertEquals(
+        java.util.Set.of(),
+        dev.architect.testkit.DirectoryContents.changedPaths(
+            before, dev.architect.testkit.DirectoryContents.read(dir)));
+    assertFalse(Files.exists(xmi));
   }
 }

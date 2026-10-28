@@ -1,0 +1,20 @@
+{
+  "code": "INFORMATION_ITEM_ABSTRACT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InformationItem"
+  ],
+  "rule": {
+    "eq": [
+      {
+        "prop": "isAbstract"
+      },
+      true
+    ]
+  },
+  "message": "the information item {name} is not abstract",
+  "fields": [
+    "isAbstract"
+  ]
+}

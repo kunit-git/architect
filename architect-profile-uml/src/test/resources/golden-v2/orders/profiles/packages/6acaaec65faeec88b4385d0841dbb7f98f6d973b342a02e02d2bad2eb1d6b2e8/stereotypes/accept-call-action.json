@@ -1,0 +1,25 @@
+{
+  "id": "AcceptCallAction",
+  "label": "Accept call action",
+  "specializes": [
+    "AcceptEventAction"
+  ],
+  "properties": [
+    {
+      "key": "isUnmarshall",
+      "label": "Unmarshall",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    }
+  ],
+  "contains": [
+    {
+      "role": "returnInformation",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.ProfileId;
 import java.util.*;
 
 /**

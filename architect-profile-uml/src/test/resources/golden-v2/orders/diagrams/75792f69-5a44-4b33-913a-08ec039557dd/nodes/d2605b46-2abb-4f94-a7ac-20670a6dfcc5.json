@@ -1,0 +1,13 @@
+{
+  "id": "d2605b46-2abb-4f94-a7ac-20670a6dfcc5",
+  "itemId": "01a47b6f-6639-4f17-aea4-a32d4e5859c8",
+  "presentation": "org.architect.uml:Class.box",
+  "x": 40,
+  "y": 260.25,
+  "width": 200,
+  "height": 60,
+  "style": {
+    "fillColor": "#fff4cc",
+    "lineColor": "#806000"
+  }
+}

@@ -1,9 +1,12 @@
 {
   "id": "91561fb0-1f7c-4874-9d65-d548aaa23754",
   "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
-  "kind": "InstanceSpecification",
-  "name": "line1",
-  "classifierId": "5b16fa04-0ad1-4502-b4fb-4924f5fe6d27",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:InstanceSpecification",
+  "properties": {
+    "classifier": [
+      "5b16fa04-0ad1-4502-b4fb-4924f5fe6d27"
+    ],
+    "name": "line1",
+    "visibility": "public"
+  }
 }

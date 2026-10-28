@@ -64,20 +64,22 @@ with `save_model`) writes your edits and the agent's together; nothing is commit
 ## Suggested prompts and workflows
 
 **Review a model (read-only)**: "Summarize the components in this model, which interfaces each
-provides and requires, and list validation problems." The agent uses `get_model_info`,
-`search_elements` (with `scopeId` and `inDocumentation` to narrow down), `get_elements` (which
-include derived `providedInterfaces`, `requiredInterfaces` and `connectorKind`),
-`get_relationships`, `find_usages`, `get_diagram` and `validate_model`. Nothing changes.
+provides and requires, and list validation problems." The agent reads the profile catalog in
+`get_model_info`, then uses `search_items` (optionally limited to `stereotypes` such as
+`org.architect.uml:Component`), `get_items`, `get_relationships` (interface realizations and
+usages show what a component provides and requires), `find_usages`, `get_diagram` and
+`validate_model`. Nothing changes.
 
 **Check an XMI file (read-only)**: "What would importing `library.xmi` into the Imports package
-change, and what would be lost?" The agent passes the file's text to `preview_xmi_import` and
-reads the counts, the planned creations and updates and the report; `export_xmi` returns the model
-as XMI. Nothing changes; the import itself is done in the desktop or with `architect import-xmi`.
+change, and what would be lost?" The agent passes the file's text to `preview_import` (format
+`uml-xmi`) and reads the counts, the planned creations and updates and the report;
+`export_model` returns the model as XMI. Nothing changes; the import itself is done in the
+desktop or with `architect import-xmi`.
 
 **Edit (read/write)**: "Add a Notifications component under Components that requires
 IOrders, add it to the 'Shop components' diagram and save." The agent previews a change set
 (`preview_change_set`), applies it with the current `expectedRevision` and an idempotency key
-(`apply_change_set`), checks `newDiagnostics`, and saves (`save_model`, with `dryRun` first in a
+(`apply_change_set`), checks `newFindings`, and saves (`save_model`, with `dryRun` first in a
 shared desktop session). Deletions always need a preview token, so the deleted scope is reviewed
 first.
 
@@ -87,6 +89,8 @@ first.
 | --- | --- |
 | Read-write stdio server exits with "locked" | The desktop or another server has the model open: attach through the desktop endpoint instead |
 | `STALE_REVISION` | Someone else edited meanwhile: the agent should re-read and rebuild its change set |
+| `STALE_ENVIRONMENT` | The model's profile version changed: re-read `get_model_info` and rebuild |
+| Server exits with `UNSUPPORTED_FORMAT_VERSION` | The model is in format 1, which Architect no longer opens |
 | `ACCESS_DENIED` | The client is read-only or was revoked; change its mode in the Agents view |
 | `EXTERNAL_CHANGE` on save | Files changed on disk (for example `git pull`): reload in the desktop, then save |
 | Unsaved agent edits lost | A stdio read-write server was stopped before `save_model` |

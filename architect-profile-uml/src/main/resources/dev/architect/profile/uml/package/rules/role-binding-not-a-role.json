@@ -1,0 +1,54 @@
+{
+  "code": "ROLE_BINDING_NOT_A_ROLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CollaborationUse"
+  ],
+  "rule": {
+    "all": {
+      "prop": "roleBindings"
+    },
+    "as": "b",
+    "satisfies": {
+      "or": [
+        {
+          "contains": [
+            {
+              "prop": "collaborationRole",
+              "of": {
+                "follow": "type"
+              }
+            },
+            {
+              "prop": "role",
+              "of": {
+                "var": "b"
+              }
+            }
+          ]
+        },
+        {
+          "contains": [
+            {
+              "children": {
+                "follow": "type"
+              },
+              "role": "ownedAttributes"
+            },
+            {
+              "follow": "role",
+              "of": {
+                "var": "b"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "message": "a role binding of {name} binds an element that is not a role of its collaboration",
+  "fields": [
+    "roleBindings"
+  ]
+}

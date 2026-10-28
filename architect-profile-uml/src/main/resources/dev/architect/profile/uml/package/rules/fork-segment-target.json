@@ -1,0 +1,47 @@
+{
+  "code": "FORK_SEGMENT_TARGET",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "isA": "Pseudostate",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              "fork"
+            ]
+          }
+        ]
+      },
+      {
+        "isA": "State",
+        "of": {
+          "follow": "target"
+        }
+      }
+    ]
+  },
+  "message": "a transition leaving a fork does not enter a state",
+  "fields": [
+    "target"
+  ]
+}

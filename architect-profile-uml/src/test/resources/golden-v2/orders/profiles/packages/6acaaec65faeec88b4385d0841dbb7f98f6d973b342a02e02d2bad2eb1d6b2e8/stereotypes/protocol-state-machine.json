@@ -1,0 +1,15 @@
+{
+  "id": "ProtocolStateMachine",
+  "label": "Protocol state machine",
+  "specializes": [
+    "StateMachine"
+  ],
+  "contains": [
+    {
+      "role": "conformance",
+      "targets": [
+        "ProtocolConformance"
+      ]
+    }
+  ]
+}

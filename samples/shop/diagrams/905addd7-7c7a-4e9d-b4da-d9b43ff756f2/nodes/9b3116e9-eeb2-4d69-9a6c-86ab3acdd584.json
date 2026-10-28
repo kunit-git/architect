@@ -1,10 +1,9 @@
 {
   "id": "9b3116e9-eeb2-4d69-9a6c-86ab3acdd584",
-  "elementId": "a3e01ce3-c785-4866-a2ca-47e6ef4cd512",
+  "itemId": "a3e01ce3-c785-4866-a2ca-47e6ef4cd512",
+  "presentation": "org.architect.uml:DecisionNode.diamond",
   "x": 105,
   "y": 260,
   "width": 30,
-  "height": 30,
-  "style": {},
-  "extensions": {}
+  "height": 30
 }

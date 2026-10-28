@@ -1,0 +1,31 @@
+{
+  "code": "TEMPLATE_SUBSTITUTION_OWNED_ACTUAL",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TemplateParameterSubstitution"
+  ],
+  "rule": {
+    "all": {
+      "children": {
+        "var": "self"
+      },
+      "role": "ownedActual"
+    },
+    "as": "c",
+    "satisfies": {
+      "eq": [
+        {
+          "var": "c"
+        },
+        {
+          "follow": "actual"
+        }
+      ]
+    }
+  },
+  "message": "the actual a substitution owns is not its actual",
+  "fields": [
+    "actual"
+  ]
+}

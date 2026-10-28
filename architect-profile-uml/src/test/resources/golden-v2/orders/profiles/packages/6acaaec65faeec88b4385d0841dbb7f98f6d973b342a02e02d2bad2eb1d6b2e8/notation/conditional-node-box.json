@@ -1,0 +1,31 @@
+{
+  "id": "ConditionalNode.box",
+  "for": "ConditionalNode",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 260,
+    "height": 160
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 50
+  },
+  "style": {
+    "fill": "none",
+    "border": "dashed"
+  },
+  "text": [
+    {
+      "template": "«conditional»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Conditional node {name}"
+}

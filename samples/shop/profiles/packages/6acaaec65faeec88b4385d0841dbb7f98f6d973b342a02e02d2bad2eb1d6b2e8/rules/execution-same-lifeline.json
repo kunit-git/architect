@@ -1,0 +1,92 @@
+{
+  "code": "EXECUTION_SAME_LIFELINE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ExecutionSpecification"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "present": {
+              "prop": "start"
+            }
+          },
+          {
+            "or": [
+              {
+                "eq": [
+                  {
+                    "owner": {
+                      "follow": "start"
+                    }
+                  },
+                  {
+                    "follow": "covered"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "receiver",
+                    "of": {
+                      "follow": "start"
+                    }
+                  },
+                  {
+                    "follow": "covered"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "present": {
+              "prop": "finish"
+            }
+          },
+          {
+            "or": [
+              {
+                "eq": [
+                  {
+                    "owner": {
+                      "follow": "finish"
+                    }
+                  },
+                  {
+                    "follow": "covered"
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "receiver",
+                    "of": {
+                      "follow": "finish"
+                    }
+                  },
+                  {
+                    "follow": "covered"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the start or finish of the execution specification is not a message of its lifeline",
+  "fields": [
+    "start"
+  ]
+}

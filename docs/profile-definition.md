@@ -127,8 +127,12 @@ manifests (`LOCK_INCONSISTENT`).
 ```
 
 **Properties** have a `key`, `label`, `type`, `multiplicity` (`1`, `0..1` default, `n..m`,
-`n..*`), `ordered` (default: true when multi-valued), `default`, `derived` and an editor `hint`
-(`multiline`). Types:
+`n..*`), `ordered` (default: true when multi-valued), `default`, `derived`, `derivation` and an editor
+`hint` (`multiline`). A derived property is never stored; its `derivation` names an installed
+derived-value capability the package declares (`UNDECLARED_CAPABILITY` otherwise) that computes it
+(for example `org.architect.uml.text` for a UML operation's signature). Templates, compartments,
+rules and forms read derived values like stored ones; without an implementation the value is
+absent. Types:
 
 | Type | JSON value | Notes |
 | --- | --- | --- |
@@ -149,16 +153,23 @@ linearization (most specific first; `INCONSISTENT_HIERARCHY` when none exists) a
 (`INHERITANCE_CYCLE`). For each property key the declaration of the most specific declarer wins; it
 must specialize every other declarer, otherwise the key is `AMBIGUOUS_PROPERTY` until a more
 specific stereotype redeclares it (likewise `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`).
-Declaration order never decides. A redeclaration keeps the cardinality kind, derivation and type
-kind (`INCOMPATIBLE_OVERRIDE`) and may only narrow: a multiplicity within the inherited one, a subset
+Declaration order never decides. A redeclaration keeps the cardinality kind and type
+kind (`INCOMPATIBLE_OVERRIDE`). It may make a stored value derived, but cannot make a derived value
+stored. It may only narrow: a multiplicity within the inherited one, a subset
 of enumeration literals, references to the same or more specific targets (`INVALID_NARROWING`). It
 may change the default. Forms list properties most general declarer first, each in declaration
 order; a redeclaration keeps the position of what it overrides.
 
 **Ownership.** Items form one acyclic storage tree. `contains` lists the containment roles a
 stereotype offers and which stereotypes each holds. An item stores `ownerRole` only when its
-owner offers more than one role for it (`OWNER_ROLE_REQUIRED`, `OWNER_ROLE_DERIVABLE`). A
-connection whose owner is one of its ends needs no containment role (ADR 0009).
+owner offers more than one role for it (`OWNER_ROLE_REQUIRED`, `OWNER_ROLE_DERIVABLE`); creating
+an item, by command or recipe, drops a role its owner does not need. A connection whose owner is
+one of its ends needs no containment role (ADR 0009). A role may have a `multiplicity` (default
+`0..*`), such as `"multiplicity": "1"` for a UML constraint's specification. An owner holding more
+items in a role than it allows is structural (`TOO_MANY_CHILDREN`), so an edit adding one is
+rejected; holding fewer than it requires is semantic (`MISSING_CHILD`), so an owner can be created
+before its parts. Items count in the role they are stored in, or in the only role their owner
+offers them.
 
 **Order scope** (`"owner"`, `"ownerRole"`, or `{"reference": key}` naming a single reference
 property such as a message's enclosing interaction) says where order keys are compared. Items of
@@ -195,10 +206,80 @@ spoke keeping its role and member ID.
   "accessibility": "Service {name}, tier {tier}" }
 ```
 
-Node shapes: `rectangle`, `rounded-rectangle`, `ellipse`, `diamond`, `hexagon`, `cylinder`, `note`.
+Node shapes: `rectangle`, `rounded-rectangle`, `ellipse`, `diamond`, `hexagon`, `cylinder`, `note`,
+`folder` (a tab at the top left), `box3d` (a box with depth), `actor` (a stick figure, text below),
+`bullseye` and `circle-cross` (round, drawn in the centred square), `cross` (an X), `frame` (a name
+tab at the top left; its text is left-aligned in the tab) and `lifeline` (a 40-unit head and a dashed
+tail to the bottom). Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
+style's `fill` may be `none`, so what lies behind the shape shows (frames). An empty text line takes
+no space. A text line with `"placement": "outside"` is drawn next to the shape, unclipped: below it,
+or, for a shape on its parent's border (a `boundary` nesting, §8), beyond that border, so a port's
+or pin's name stays readable outside its small square.
+
+A compartment either lists a multi-valued `property` or, with `children`, the items the stereotype
+owns in that containment role, in order (order keys, then ID), each rendered by its template over
+the child's properties; `hideEmpty` leaves out a compartment without members.
+
+`links` draw lines from a node to the views of the items it refers to: each names a multi-valued
+`property`, either references or identified structures whose single reference field is `to`, with
+an optional `label` (a template over the member's fields) at the line's middle and a `line` style.
+A member whose item has no view on the diagram draws nothing; one with several views draws a line
+to the nearest. The lines belong to the node: they are not views and are not selected apart from
+it. A UML collaboration use draws its role bindings this way, dashed and labelled with the role:
+
+```json
+"links": [{"property": "roleBindings", "to": "element", "label": "{role}", "line": "dashed"}]
+```
+
+A link with `"owner": true` instead of a `property` goes to the view of the item's owner, its
+`label` a template over the item's own properties. `sourceEnd` decorates a link at the node and
+`targetEnd` at the item it reaches, with the decorations of edges. A UML extension is drawn as its
+metaclass, a box whose filled triangle line goes to the stereotype that owns the extension:
+
+```json
+"links": [{"owner": true, "label": "{label}", "sourceEnd": "filled-triangle"}]
+```
+
+`icon` names a single text property whose value the node draws at its top-right corner, 16 units
+high and left of the `symbol` when there is one: SVG markup within the symbol subset below, or a
+`data:image/png;base64,` URI of a PNG at most 512 pixels a side. Any other value draws nothing, and
+nothing is fetched. UML derives `icon` from the icons of the stereotypes applied to an element
+(`INVALID_NOTATION` when `icon` is not a single text property).
+
+`variants` (node and edge) are alternative appearances: each has a `when` rule (the rule language
+with `self` bound to the item) and replaces the presentation's `shape`, `symbol`, `style` and
+`text` (nodes) or `line`, `sourceEnd`, `targetEnd` and `label` (edges) with those it states; the
+first variant that holds applies. A pseudostate is drawn by its kind; a message's arrow by its sort.
+
+`memberEnds` (edges of connections with an `ends` role) gives each line end a `label`, a template
+over the member's fields, and `decorations`: a list of `{when, at, decoration}` whose rule sees
+`self` (the connection) and `end` (the member); `at` is `end` (this member's line end) or
+`opposite` (the other one). At each line end the first decoration that holds replaces the
+presentation's own. UML draws a composite association's filled diamond opposite the end whose
+`aggregation` is `composite`:
+
+```json
+"memberEnds": {"label": "{name} {multiplicity}", "decorations": [
+  {"when": {"eq": [{"prop": "aggregation", "of": {"var": "end"}}, "composite"]}, "at": "opposite", "decoration": "filled-diamond"}]}
+```
+
+A connection without an `ends` role may show the member ends of a connection it refers to, as a
+UML link shows its association's ends: `of` names a single reference property of the item, and the
+line's source shows the member at position `sourceMember` (an integer property of the item, often
+derived; 1 when absent or out of range) and its target the first other member. The label and
+decorations are those above, with `self` bound to the referred connection. Without the reference
+the line ends show nothing (`INVALID_NOTATION` when `of` is not a single reference to one
+stereotype with an `ends` role, or `sourceMember` not a single integer property):
+
+```json
+"memberEnds": {"label": "{name}", "of": "association", "sourceMember": "sourceEnd", "decorations": [...]}
+```
+
+A rule that exceeds its budget in a condition does not hold, so a model never stops a diagram
+from drawing.
 Edges (`"kind": "edge"`) name their `source` and `target` roles (default: the first two), `line`
 (`solid`, `dashed`, `dotted`), `sourceEnd` and `targetEnd` (`none`, `arrow`, `open-arrow`,
-`triangle`, `diamond`, `filled-diamond`, `circle`), the `hub` shape for one or more than two ends,
+`triangle`, `filled-triangle`, `diamond`, `filled-diamond`, `circle`), the `hub` shape for one or more than two ends,
 a `label` and a `stroke` colour. Colours are lowercase `#rrggbb`; sizes are positive with at most
 two decimals.
 
@@ -256,21 +337,46 @@ introduces no value or structural error; the command engine's `RunRecipe` edit a
 accepted outcome, with its views, as one transaction. Palettes, keyboard creation and drag and drop all run recipes.
 
 `nesting` lets shapes of `child` be drawn inside shapes of `parent` (specializations included); a
-model nesting other shapes has the structural finding `NESTING_NOT_ALLOWED`. Only `ownsChild`
-gives nesting a semantic effect: dropping a child shape onto the parent shape makes the parent's
-item the owner in the same transaction (the parent must offer a containment role:
-`NESTING_NOT_CONTAINED`); dragging it out changes nothing semantic. A palette tool used on a shape
+model nesting other shapes has the structural finding `NESTING_NOT_ALLOWED`. Only `ownsChild` and
+`sets` give nesting a semantic effect, in the same transaction as the drop. `ownsChild` makes the
+parent's item the owner (the parent must offer a containment role: `NESTING_NOT_CONTAINED`);
+dragging the shape out changes nothing semantic. `sets` names a stored reference property of
+the child that the drop sets to the parent's item, or adds the parent's item to when the reference
+is many-valued (`INVALID_NESTING` when there is no such reference or it cannot refer to the
+parent). Dragging the shape out of that parent removes the parent's item from it, unless the new
+parent sets the same single reference. A UML activity node dropped into a class's lane is assigned
+to that class; its owner does not change. A rule with an effect is preferred over a visual-only one. A palette tool used on a shape
 draws the recipe's new shapes inside it when the nesting allows.
+
+With `"boundary": true` the child is drawn centred on the parent's border, at the point nearest its
+stored bounds: a UML port on its classifier, a pin on its action, a parameter node on its activity,
+an entry or exit point on its state machine or state. The stored bounds stay where the shape was
+dropped, so dragging it slides it along the border and it follows the border when the parent is
+resized. A boundary rule with `ownsChild` applies only to children the parent's item owns, so an
+initial pseudostate drawn in a state machine's frame is not moved onto it.
 
 Palette tools bind recipe inputs in order: each click on a shape binds the next input to the
 innermost shape whose item it accepts, and an input that only the diagram's owner can satisfy is
-bound to the owner without a click. Keyboard creation binds the inputs from the selected shapes in
-selection order.
+bound to the owner without a click. An input declared `"context": true` is bound with the first click.
+It first considers layout-provided context regions (innermost first), then shapes under the click,
+accepting an item no other input holds, or else the diagram's owner: the package a new class is
+drawn in, the operand a new message is drawn in. An operand band supplies context even without a
+stored operand view. When nothing fits, it is pointed at like any other input. Keyboard creation
+binds the inputs from the selected shapes in selection order.
+
+`frame` draws a frame around everything on the diagram, with a name tab at its top-left corner
+headed by `kind` and the diagram's name (`{"kind": "class"}` heads a diagram named Domain
+`class Domain`; an empty kind shows the name alone). The frame is not a view: it follows the
+content, cannot be selected, and bounds SVG and PNG exports. A diagram type whose owner is drawn
+as a frame view (a UML interaction on a sequence diagram) declares none.
 
 `layout` is `free` or a declared layout capability. A layout is a scene contract
 (`SceneLayout`): it receives the views with their stored geometry and returns where they are
-drawn, and drawing, hit testing, sizing and export all use that result. A layout that is not
-installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.
+drawn. It may also route the edges it owns (a sequence diagram's messages at their rows) and add
+marks to node views (activation bars). `contextRegions` exposes item IDs and absolute bounds for
+drawn regions that can bind recipe context inputs, in innermost-first order; these regions do not
+become selectable node views. Drawing, hit testing, sizing and export all use that result. A layout
+that is not installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.
 
 ## 9. Rules
 
@@ -300,6 +406,7 @@ yields exactly the single value `true`.
 | `{"follow": "key", "of": e}` | The items the references in `key` point to (dangling ones yield nothing) |
 | `{"referrers": "key", "of": e}` | Items whose property or field `key`, at any depth, refers to a member of `e` |
 | `{"owner": e}`, `{"ancestors": e}`, `{"children": e}` | The owner; all owners, nearest first; the owned items |
+| `{"children": e, "role": "guard"}` | The items owned in that containment role (stored, or the only role the owner offers them); the role must be declared in the visible closure (`UNKNOWN_ROLE`) |
 | `{"items": "S"}` | All items of stereotype `S` or its specializations, by ID |
 | `{"isA": "S", "of": e}` | Whether `e` is one item (or reference) of `S` or a specialization |
 | `{"count": e}`, `{"length": e}` | The number of members; the code-point length of one text |
@@ -336,17 +443,27 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
+| Semantics of definitions | `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
-| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `OWNERSHIP_CYCLE` |
+| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE` |
+| Model structure (category semantic) | `MISSING_CHILD` |
 | Diagrams and views (category structural) | `MISSING_ROOT`, `UNKNOWN_DIAGRAM_TYPE`, `DIAGRAM_OWNER_MISSING`, `DIAGRAM_OWNER_NOT_ALLOWED`, `VIEW_ITEM_MISSING`, `UNKNOWN_PRESENTATION`, `PRESENTATION_MISMATCH`, `PRESENTATION_NOT_ALLOWED`, `INVALID_PARENT`, `VIEW_CYCLE`, `NESTING_NOT_ALLOWED`, `NOT_A_CONNECTION`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `EDGE_ROLE`, `DUPLICATE_EDGE_END`, `ATTACHMENT_CYCLE` |
 | Constraint evaluation | the constraint's code, `RULE_LIMIT_EXCEEDED`, `CAPABILITY_UNAVAILABLE` |
 
 ## 11. Not yet in schema version 1
 
 Library content (`libraries/`, needed by SysML), profile upgrades and their diffs, `profile new`
-and `profile pack`, and installed layout, interchange and derived-value capabilities are later
-milestones (PLAN_PROFILE.md §13); the layout contract itself is in place. Adding them is a schema change that the compiler reports for older
+and `profile pack`, and interchange capabilities are later milestones (PLAN_PROFILE.md §13). Layout,
+constraint and derived-value capabilities are installed with the bundled UML profile (milestone 4).
+
+## 12. Bundled profiles
+
+Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML,
+milestone 4). `init --profile org.architect.uml` and the desktop's *New Profile Model…* create a
+model with the newest bundled version. A model pins a copy of the package, like any other. A copy
+of a reserved package inside a model is accepted only when its digest is that of a package this
+Architect bundles. Anything else is `UNKNOWN_BUNDLED_PACKAGE`, so nothing else can claim the
+namespace and a bundled package is never substituted. Adding them is a schema change that the compiler reports for older
 Architect versions as `UNSUPPORTED_SCHEMA_VERSION` or `UNKNOWN_KEY`, never by silently ignoring
 content.

@@ -1,26 +1,27 @@
 {
   "id": "126b17c7-de29-4f16-8049-e05250330eac",
   "ownerId": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
-  "kind": "Association",
-  "name": "",
-  "ends": [
-    {
-      "id": "1c11f1f8-736d-4544-bae4-afc08d1510f6",
-      "typeId": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
-      "name": "",
-      "multiplicity": "1",
-      "aggregation": "none",
-      "navigable": false
-    },
-    {
-      "id": "c93d9a86-0f53-4271-9757-ceb869bd51cb",
-      "typeId": "4e2f4143-dcdb-4cde-aad0-ac9bf512aa38",
-      "name": "",
-      "multiplicity": "1",
-      "aggregation": "none",
-      "navigable": false
-    }
-  ],
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Association",
+  "properties": {
+    "ends": [
+      {
+        "$id": "1c11f1f8-736d-4544-bae4-afc08d1510f6",
+        "aggregation": "none",
+        "multiplicity": "1",
+        "navigable": false
+      },
+      {
+        "$id": "c93d9a86-0f53-4271-9757-ceb869bd51cb",
+        "aggregation": "none",
+        "multiplicity": "1",
+        "navigable": false,
+        "type": "4e2f4143-dcdb-4cde-aad0-ac9bf512aa38"
+      }
+    ],
+    "isAbstract": false,
+    "isDerived": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "visibility": "public"
+  }
 }

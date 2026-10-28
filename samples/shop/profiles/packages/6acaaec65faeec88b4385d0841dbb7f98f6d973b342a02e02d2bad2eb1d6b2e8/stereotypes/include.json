@@ -1,0 +1,33 @@
+{
+  "id": "Include",
+  "label": "Include",
+  "specializes": [
+    "DirectedRelationship",
+    "NamedElement"
+  ],
+  "properties": [
+    {
+      "key": "addition",
+      "label": "Addition",
+      "type": {
+        "reference": [
+          "UseCase"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "includingCase",
+      "owner": [
+        "UseCase"
+      ]
+    },
+    {
+      "id": "addition",
+      "property": "addition"
+    }
+  ]
+}

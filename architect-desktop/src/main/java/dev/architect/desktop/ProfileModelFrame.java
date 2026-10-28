@@ -7,9 +7,8 @@ import java.nio.file.Path;
 import javax.swing.*;
 
 /**
- * Opens a window for a format-2 model ({@link ProfileModelPanel}). Format-1 UML models keep the
- * main window until the UML profile replaces it (profile milestone 4); each profile model gets its
- * own window and its own writer lock. Call on the event dispatch thread.
+ * Opens Architect windows ({@link ProfileModelPanel}): each model gets its own window and its own
+ * writer lock. Call on the event dispatch thread.
  */
 public final class ProfileModelFrame {
   private ProfileModelFrame() {}
@@ -48,6 +47,61 @@ public final class ProfileModelFrame {
       frame.dispose();
       return null;
     }
+    return frame;
+  }
+
+  /**
+   * A window with saved bounds and panel layout from {@code settings}, which it updates when it
+   * closes; {@code onScreen} tells whether saved bounds are still visible.
+   */
+  static JFrame create(
+      ProfileRuntime runtime,
+      UserSettings settings,
+      long watchSettleMillis,
+      java.util.function.Predicate<Rectangle> onScreen) {
+    var frame = new JFrame("Architect");
+    ApplicationBrand.applyTo(frame);
+    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+    var panel =
+        new ProfileModelPanel(
+            new ProfileModelWorkspace(runtime, watchSettleMillis),
+            new SwingDialogs(frame),
+            settings);
+    frame.setContentPane(panel);
+    frame.setJMenuBar(panel.menuBar());
+    panel.setTitleListener(
+        title -> {
+          frame.setTitle(title);
+          // macOS shows a dot in the close button for unsaved documents.
+          frame.getRootPane().putClientProperty("Window.documentModified", title.startsWith("*"));
+        });
+    Runnable exit =
+        () -> {
+          if (frame.getExtendedState() == Frame.NORMAL) settings.setWindowBounds(frame.getBounds());
+          settings.setWindowMaximized((frame.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0);
+          try {
+            settings.save();
+          } catch (java.io.IOException e) {
+            System.err.println("Could not save preferences: " + e.getMessage());
+          }
+          frame.dispose();
+        };
+    panel.setExitHandler(exit);
+    ApplicationQuit.register(frame, panel::prepareExit, exit);
+    frame.addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosing(WindowEvent e) {
+            if (panel.prepareExit()) exit.run();
+          }
+        });
+    var bounds = settings.windowBounds().filter(onScreen);
+    if (bounds.isPresent()) frame.setBounds(bounds.get());
+    else {
+      frame.setSize(1200, 760);
+      frame.setLocationByPlatform(true);
+    }
+    if (settings.windowMaximized()) frame.setExtendedState(Frame.MAXIMIZED_BOTH);
     return frame;
   }
 

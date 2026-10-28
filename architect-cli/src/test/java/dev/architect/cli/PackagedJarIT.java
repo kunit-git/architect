@@ -127,69 +127,6 @@ class PackagedJarIT {
     }
   }
 
-  /** P6-11: Git itself calls the release JAR as the repository-local field-level merge driver. */
-  @Test
-  void packagedMergeDriverMergesAdjacentFieldsThroughRealGit() throws Exception {
-    // Exercise both the native git-config argument and the shell that Git uses for the driver.
-    // Quotes, spaces and shell substitutions must remain literal parts of the JAR path.
-    var launchDir =
-        Files.createDirectories(
-            temp.resolve(windows() ? "driver's $literal `path`" : "driver's $literal `path` 日本語"));
-    var jar = Files.copy(Path.of("target/architect.jar"), launchDir.resolve("architect.jar"));
-    var repo = dev.architect.testkit.GitRepo.init(temp.resolve("repo"));
-    var model = repo.dir().resolve("model");
-    var line = dev.architect.testkit.SampleModels.LINE_ITEM;
-    try (var store =
-        dev.architect.storage.ModelStore.create(
-            model, dev.architect.testkit.SampleModels.MODEL, "Orders")) {
-      store.save(dev.architect.testkit.SampleModels.orders());
-    }
-    repo.commitAll("base");
-    repo.require("branch", "feature");
-    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Line"), line);
-    repo.commitAll("rename");
-    repo.require("checkout", "-q", "feature");
-    edit(
-        model,
-        e ->
-            dev.architect.model.ElementProperties.with(
-                e, "visibility", dev.architect.model.Visibility.PACKAGE),
-        line);
-    repo.commitAll("visibility");
-    repo.require("checkout", "-q", "main");
-
-    var setup = new ArrayList<>(List.of(javaExecutable(), "-jar", jar.toString(), "git-setup"));
-    setup.add(model.toString());
-    var p = new ProcessBuilder(setup).redirectErrorStream(true);
-    p.environment().putAll(repo.environment());
-    var process = p.start();
-    var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    assertTrue(process.waitFor(30, TimeUnit.SECONDS));
-    assertEquals(0, process.exitValue(), output);
-    assertTrue(output.contains("merge-driver %O %A %B %L %P"), output);
-    assertEquals("", repo.require("status", "--porcelain"), "nothing tracked was changed");
-
-    var merge = repo.run("merge", "--no-edit", "feature");
-    assertTrue(merge.ok(), merge.output());
-    var merged =
-        (dev.architect.model.UmlClass)
-            dev.architect.storage.ModelReader.load(model).snapshot().elements().get(line);
-    assertEquals("Line", merged.name());
-    assertEquals(dev.architect.model.Visibility.PACKAGE, merged.visibility());
-    assertEquals(List.of(), dev.architect.storage.ModelReader.load(model).diagnostics());
-
-    // A real conflict still stops Git and keeps the model read-only.
-    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Ours"), line);
-    repo.commitAll("ours");
-    repo.require("checkout", "-q", "feature");
-    edit(model, e -> dev.architect.model.ElementEdits.renamed(e, "Theirs"), line);
-    repo.commitAll("theirs");
-    repo.require("checkout", "-q", "main");
-    assertFalse(repo.run("merge", "--no-edit", "feature").ok());
-    assertFalse(dev.architect.storage.ModelReader.load(model).writable());
-    repo.require("merge", "--abort");
-  }
-
   /** PM2-12: Git calls the release JAR to merge format-2 records member by member. */
   @Test
   void packagedMergeDriverMergesProfileModelMembersThroughRealGit() throws Exception {
@@ -203,7 +140,9 @@ class PackagedJarIT {
     repo.commitAll("base");
     repo.require("branch", "feature");
     editItem(
-        model, billing, i -> i.with("name", new dev.architect.profiles.Value.Text("Invoicing")));
+        model,
+        billing,
+        i -> i.with("name", new dev.architect.model.generic.Value.Text("Invoicing")));
     repo.commitAll("rename");
     repo.require("checkout", "-q", "feature");
     editItem(model, billing, i -> port(i, 8443));
@@ -225,7 +164,7 @@ class PackagedJarIT {
     assertEquals(List.of(), load.diagnostics());
     var merged = load.snapshot().item(billing).orElseThrow();
     assertEquals(
-        new dev.architect.profiles.Value.Text("Invoicing"), merged.get("name").orElseThrow());
+        new dev.architect.model.generic.Value.Text("Invoicing"), merged.get("name").orElseThrow());
     assertEquals(
         port(dev.architect.testkit.ServicesModel.build().item(billing).orElseThrow(), 8443)
             .get("endpoints"),
@@ -243,37 +182,27 @@ class PackagedJarIT {
     repo.require("merge", "--abort");
   }
 
-  private static dev.architect.profiles.Item port(dev.architect.profiles.Item item, int port) {
-    var endpoints = (dev.architect.profiles.Value.Many) item.get("endpoints").orElseThrow();
+  private static dev.architect.model.generic.Item port(
+      dev.architect.model.generic.Item item, int port) {
+    var endpoints = (dev.architect.model.generic.Value.Many) item.get("endpoints").orElseThrow();
     var list = new ArrayList<>(endpoints.values());
     list.set(
         0,
-        ((dev.architect.profiles.Value.Struct) list.get(0))
-            .with("port", dev.architect.profiles.Value.Int.of(port)));
-    return item.with("endpoints", new dev.architect.profiles.Value.Many(list));
+        ((dev.architect.model.generic.Value.Struct) list.get(0))
+            .with("port", dev.architect.model.generic.Value.Int.of(port)));
+    return item.with("endpoints", new dev.architect.model.generic.Value.Many(list));
   }
 
   private static void editItem(
       Path model,
       java.util.UUID id,
-      java.util.function.UnaryOperator<dev.architect.profiles.Item> change)
+      java.util.function.UnaryOperator<dev.architect.model.generic.Item> change)
       throws Exception {
     try (var store =
         dev.architect.storage.GenericStore.open(
             model, dev.architect.profiles.Capabilities.none())) {
       var snapshot = store.snapshot();
       store.save(snapshot.edit().put(change.apply(snapshot.item(id).orElseThrow())).build());
-    }
-  }
-
-  private static void edit(
-      Path model,
-      java.util.function.UnaryOperator<dev.architect.model.Element> change,
-      java.util.UUID id)
-      throws Exception {
-    try (var store = dev.architect.storage.ModelStore.open(model)) {
-      var snapshot = store.snapshot();
-      store.save(snapshot.edit().put(change.apply(snapshot.elements().get(id))).build());
     }
   }
 
@@ -348,20 +277,20 @@ class PackagedJarIT {
                           "create",
                           "alias",
                           "p",
-                          "kind",
-                          "Package",
+                          "stereotype",
+                          "org.architect.uml:Package",
                           "ownerId",
                           modelId,
-                          "properties",
+                          "values",
                           Map.of("name", "Agentur")),
                       Map.of(
                           "op",
                           "create",
-                          "kind",
-                          "Class",
+                          "stereotype",
+                          "org.architect.uml:Class",
                           "ownerId",
                           "$p",
-                          "properties",
+                          "values",
                           Map.of("name", "Zähler"))),
                   "expectedRevision",
                   info.get("revision"),
@@ -375,8 +304,19 @@ class PackagedJarIT {
     assertEquals(before, Files.readString(model.resolve("architect-model.json")));
     var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
     while (true) {
-      try (var reopened = dev.architect.commands.ModelSession.open(model)) {
-        assertEquals(1, reopened.state().index().named("Zähler").size());
+      try (var reopened =
+          dev.architect.storage.GenericStore.open(
+              model, dev.architect.profile.uml.UmlSamples.capabilities())) {
+        assertEquals(
+            1,
+            reopened.snapshot().items().stream()
+                .filter(
+                    i ->
+                        i.get("name")
+                            .equals(
+                                java.util.Optional.of(
+                                    new dev.architect.model.generic.Value.Text("Zähler"))))
+                .count());
         break;
       } catch (dev.architect.storage.ModelLockedException e) {
         // The server process releases the lock as it exits.
@@ -520,6 +460,95 @@ class PackagedJarIT {
     assertTrue(
         Files.readString(svg).contains("<title>Service Audit, tier core</title>"),
         Files.readString(svg));
+  }
+
+  @Test
+  void packagedJarRunsTheBundledUmlProfileFromCliAndMcp() throws Exception {
+    var jar = artifact();
+    var model = temp.resolve(windows() ? "uml" : "modèle uml ✓");
+    var log = temp.resolve("uml-commands.txt");
+    run(
+        jar,
+        log,
+        List.of("init", model.toString(), "--profile", "org.architect.uml", "--name", "Shop"));
+    var writer = stdio(jar, model, "read-write");
+    try {
+      writer.initialize();
+      var info = call(writer, "get_model_info", Map.of());
+      assertEquals("org.architect.uml", ((Map<?, ?>) info.get("profile")).get("id"));
+      var modelId = ((Map<?, ?>) info.get("model")).get("id");
+      var applied =
+          call(
+              writer,
+              "apply_change_set",
+              Map.of(
+                  "operations",
+                  List.of(
+                      Map.of(
+                          "op", "create_diagram",
+                          "alias", "classes",
+                          "diagramType", "org.architect.uml:ClassDiagram",
+                          "ownerId", modelId,
+                          "name", "Orders"),
+                      Map.of(
+                          "op", "create",
+                          "alias", "order",
+                          "stereotype", "org.architect.uml:Class",
+                          "ownerId", modelId,
+                          "values", Map.of("name", "Order")),
+                      Map.of(
+                          "op", "create",
+                          "alias", "line",
+                          "stereotype", "org.architect.uml:Class",
+                          "ownerId", modelId,
+                          "values", Map.of("name", "LineItem")),
+                      Map.of(
+                          "op", "create",
+                          "stereotype", "org.architect.uml:Property",
+                          "ownerId", "$order",
+                          "values", Map.of("name", "number", "visibility", "private")),
+                      Map.of(
+                          "op", "add_node",
+                          "diagramId", "$classes",
+                          "itemId", "$order",
+                          "x", 20,
+                          "y", 20),
+                      Map.of(
+                          "op", "add_node",
+                          "diagramId", "$classes",
+                          "itemId", "$line",
+                          "x", 320,
+                          "y", 20)),
+                  "expectedRevision",
+                  info.get("revision"),
+                  "expectedEnvironment",
+                  info.get("environment"),
+                  "idempotencyKey",
+                  "packaged-uml-1"));
+      assertEquals("applied", applied.get("outcome"), applied.toString());
+      assertEquals("saved", call(writer, "save_model", Map.of()).get("outcome"));
+    } finally {
+      writer.closeGracefully();
+    }
+    var copy = temp.resolve("another installation").resolve("uml");
+    try (var walk = Files.walk(model)) {
+      for (var source : walk.toList()) {
+        var relative = model.relativize(source);
+        if (relative.startsWith(".architect-local")) continue;
+        var target = copy.resolve(relative.toString());
+        if (Files.isDirectory(source)) Files.createDirectories(target);
+        else Files.copy(source, target);
+      }
+    }
+    var svg = temp.resolve("orders.svg");
+    run(jar, log, List.of("validate", copy.toString()));
+    run(
+        jar,
+        log,
+        List.of("export", copy.toString(), "--diagram", "Orders", "--output", svg.toString()));
+    var text = Files.readString(svg);
+    assertTrue(text.contains(">- number</text>"), text);
+    assertTrue(text.contains(">Order</text>"), text);
   }
 
   /** Runs one headless command of the release JAR; it must succeed without loading AWT or Swing. */

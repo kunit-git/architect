@@ -1,0 +1,20 @@
+{
+  "id": "VariableAction",
+  "label": "Variable action",
+  "abstract": true,
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "variable",
+      "label": "Variable",
+      "type": {
+        "reference": [
+          "Variable"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

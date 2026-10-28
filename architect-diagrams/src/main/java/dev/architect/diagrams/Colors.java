@@ -3,7 +3,7 @@ package dev.architect.diagrams;
 import dev.architect.model.Style;
 
 /**
- * Notation default colors as {@code #rrggbb}, overridden per view by its explicit {@link Style}.
+ * Default diagram colors as {@code #rrggbb}, overridden per view by its explicit {@link Style}.
  * Diagrams are drawn on a light canvas in every desktop theme, so exports and screens match.
  */
 public final class Colors {
@@ -15,15 +15,6 @@ public final class Colors {
   public static final String TEXT = "#0f172a";
 
   private Colors() {}
-
-  public static String fill(DiagramScene.NodeShape node) {
-    if (node.style().fillColor() != null) return node.style().fillColor();
-    return switch (node.content().shape()) {
-      case PACKAGE -> PACKAGE_FILL;
-      case MISSING -> MISSING_FILL;
-      default -> CLASSIFIER_FILL;
-    };
-  }
 
   public static String line(Style style) {
     return style.lineColor() == null ? LINE : style.lineColor();

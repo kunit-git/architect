@@ -1,0 +1,7 @@
+{
+  "id": "LiteralNull",
+  "label": "Null literal",
+  "specializes": [
+    "LiteralSpecification"
+  ]
+}

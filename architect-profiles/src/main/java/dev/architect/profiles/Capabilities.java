@@ -3,15 +3,60 @@ package dev.architect.profiles;
 import java.util.*;
 
 /**
- * The capabilities installed in this Architect: reviewed Java services that profiles reference by
- * stable ID and contract version (ADR 0014 §1). Profiles cannot add capabilities; a profile that
- * requires one that is not installed, or not in that version, does not compile.
+ * What this Architect installs for profiles: the capabilities, reviewed Java services that profiles
+ * reference by stable ID and contract version (ADR 0014 §1), with the implementations behind them
+ * (constraint checks and derived-value services by capability ID), and the bundled profile packages
+ * that ship with it. Profiles cannot add capabilities; a profile that requires one that is not
+ * installed, or not in that version, does not compile. A capability may be installed without an
+ * implementation of one kind (a layout capability has neither); a constraint or derived property
+ * naming it then reports that it is unavailable.
+ *
+ * <p>Only bundled packages may use the reserved {@code org.architect} namespace. A model's copy of
+ * a reserved package is accepted when its digest is that of a bundled package, so a model pins the
+ * exact bundled content it was created with and nothing else can claim that namespace.
  */
-public record Capabilities(SortedMap<String, SortedSet<Integer>> installed) {
+public record Capabilities(
+    SortedMap<String, SortedSet<Integer>> installed,
+    Map<String, ConstraintCheck> checks,
+    Map<String, Derivation> derivations,
+    List<ProfilePackage> bundled) {
   public Capabilities {
     var copy = new TreeMap<String, SortedSet<Integer>>();
     installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
     installed = Collections.unmodifiableSortedMap(copy);
+    checks = Map.copyOf(checks);
+    derivations = Map.copyOf(derivations);
+    bundled = List.copyOf(bundled);
+    for (var p : bundled)
+      if (!p.bundled()) throw new IllegalArgumentException(p.key() + " is not a bundled package");
+  }
+
+  public Capabilities(
+      SortedMap<String, SortedSet<Integer>> installed,
+      Map<String, ConstraintCheck> checks,
+      Map<String, Derivation> derivations) {
+    this(installed, checks, derivations, List.of());
+  }
+
+  public Capabilities(SortedMap<String, SortedSet<Integer>> installed) {
+    this(installed, Map.of(), Map.of());
+  }
+
+  /** These capabilities with {@code p}, a package bundled with Architect, available offline. */
+  public Capabilities withBundled(ProfilePackage p) {
+    var all = new ArrayList<>(bundled);
+    all.add(p);
+    return new Capabilities(installed, checks, derivations, all);
+  }
+
+  /** The bundled packages as a repository. */
+  public Repository bundledRepository() {
+    return Repository.of(bundled);
+  }
+
+  /** True if {@code digest} is that of a bundled package. */
+  public boolean isBundled(String digest) {
+    return bundled.stream().anyMatch(p -> p.digest().equals(digest));
   }
 
   public static Capabilities none() {
@@ -22,6 +67,46 @@ public record Capabilities(SortedMap<String, SortedSet<Integer>> installed) {
     var map = new TreeMap<String, SortedSet<Integer>>();
     for (var r : refs) map.computeIfAbsent(r.id(), k -> new TreeSet<>()).add(r.version());
     return new Capabilities(map);
+  }
+
+  /** These capabilities and {@code ref}. */
+  public Capabilities with(ProfileManifest.CapabilityRef ref) {
+    var map = new TreeMap<>(installed);
+    var versions = new TreeSet<>(map.getOrDefault(ref.id(), new TreeSet<>()));
+    versions.add(ref.version());
+    map.put(ref.id(), versions);
+    return new Capabilities(map, checks, derivations, bundled);
+  }
+
+  /** These capabilities and {@code ref}, implemented by {@code check}. */
+  public Capabilities with(ProfileManifest.CapabilityRef ref, ConstraintCheck check) {
+    var next = with(ref);
+    var map = new HashMap<>(checks);
+    map.put(ref.id(), Objects.requireNonNull(check));
+    return new Capabilities(next.installed, map, derivations, bundled);
+  }
+
+  /** These capabilities and {@code ref}, implemented by {@code derivation}. */
+  public Capabilities with(ProfileManifest.CapabilityRef ref, Derivation derivation) {
+    var next = with(ref);
+    var map = new HashMap<>(derivations);
+    map.put(ref.id(), Objects.requireNonNull(derivation));
+    return new Capabilities(next.installed, checks, map, bundled);
+  }
+
+  /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
+  public Capabilities and(Capabilities other) {
+    var map = new TreeMap<String, SortedSet<Integer>>();
+    for (var source : List.of(installed, other.installed))
+      source.forEach((k, v) -> map.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
+    var allChecks = new HashMap<>(checks);
+    allChecks.putAll(other.checks);
+    var allDerivations = new HashMap<>(derivations);
+    allDerivations.putAll(other.derivations);
+    var packages = new ArrayList<>(bundled);
+    for (var p : other.bundled)
+      if (packages.stream().noneMatch(q -> q.digest().equals(p.digest()))) packages.add(p);
+    return new Capabilities(map, allChecks, allDerivations, packages);
   }
 
   public boolean knows(String id) {

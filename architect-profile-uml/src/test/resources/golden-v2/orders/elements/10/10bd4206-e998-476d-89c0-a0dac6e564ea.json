@@ -1,0 +1,18 @@
+{
+  "id": "10bd4206-e998-476d-89c0-a0dac6e564ea",
+  "ownerId": "e1c9bc18-e3ad-4767-aef3-327eb5fe3404",
+  "stereotype": "org.architect.uml:Port",
+  "properties": {
+    "isBehavior": false,
+    "isConjugated": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isService": true,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "api",
+    "type": "6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c",
+    "visibility": "public"
+  }
+}

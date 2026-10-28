@@ -1,9 +1,13 @@
 {
   "id": "be9b54b0-2367-4c49-bff9-e41f2ffcbd22",
   "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
-  "kind": "DataType",
-  "name": "Address",
-  "visibility": "public",
-  "documentation": "A postal address.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:DataType",
+  "properties": {
+    "documentation": "A postal address.",
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Address",
+    "visibility": "public"
+  }
 }

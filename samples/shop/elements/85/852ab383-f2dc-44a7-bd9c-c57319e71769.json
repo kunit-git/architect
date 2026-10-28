@@ -1,9 +1,8 @@
 {
   "id": "852ab383-f2dc-44a7-bd9c-c57319e71769",
   "ownerId": "65ae5a5b-bb22-4376-babc-7b0dc4d0a1ee",
-  "kind": "Slot",
-  "definingFeatureId": "a6a15a8f-c298-4d6f-99bc-12325d7d14e3",
-  "value": "42",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Slot",
+  "properties": {
+    "definingFeature": "a6a15a8f-c298-4d6f-99bc-12325d7d14e3"
+  }
 }

@@ -1,0 +1,54 @@
+{
+  "id": "Reception",
+  "label": "Reception",
+  "specializes": [
+    "BehavioralFeature"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": {
+        "enum": [
+          "public",
+          "protected",
+          "package",
+          "private"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "public"
+    },
+    {
+      "key": "signal",
+      "label": "Signal",
+      "type": {
+        "reference": [
+          "Signal"
+        ]
+      }
+    },
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedParameters",
+      "targets": [
+        "Parameter"
+      ]
+    }
+  ],
+  "orderScope": "ownerRole"
+}

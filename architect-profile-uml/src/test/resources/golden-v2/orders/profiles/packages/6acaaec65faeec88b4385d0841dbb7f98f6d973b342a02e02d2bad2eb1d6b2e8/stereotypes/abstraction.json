@@ -1,0 +1,16 @@
+{
+  "id": "Abstraction",
+  "label": "Abstraction",
+  "specializes": [
+    "Dependency"
+  ],
+  "contains": [
+    {
+      "role": "mapping",
+      "targets": [
+        "OpaqueExpression"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

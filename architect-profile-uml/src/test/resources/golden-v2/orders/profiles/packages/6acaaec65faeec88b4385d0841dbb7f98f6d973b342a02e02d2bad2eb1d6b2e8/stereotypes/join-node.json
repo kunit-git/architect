@@ -1,0 +1,25 @@
+{
+  "id": "JoinNode",
+  "label": "Join node",
+  "specializes": [
+    "ControlNode"
+  ],
+  "properties": [
+    {
+      "key": "isCombineDuplicate",
+      "label": "Combine duplicates",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    }
+  ],
+  "contains": [
+    {
+      "role": "joinSpec",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

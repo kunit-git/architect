@@ -42,7 +42,11 @@ class ArchitectTest {
         1,
         Architect.run(new String[] {"mcp", "--mode", "read-write", "--model", missing}, err, err));
     var model = temp.resolve("model");
-    try (var open = dev.architect.commands.ModelSession.create(model, "Locked")) {
+    dev.architect.profile.uml.UmlSamples.write(
+        model, dev.architect.profile.uml.UmlSamples.orders());
+    try (var open =
+        dev.architect.storage.GenericStore.open(
+            model, dev.architect.profile.uml.UmlSamples.capabilities())) {
       assertEquals(
           1,
           Architect.run(

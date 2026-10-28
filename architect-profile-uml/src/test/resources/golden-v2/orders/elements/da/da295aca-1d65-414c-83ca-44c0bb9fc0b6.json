@@ -1,0 +1,13 @@
+{
+  "id": "da295aca-1d65-414c-83ca-44c0bb9fc0b6",
+  "ownerId": "67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "stereotype": "org.architect.uml:Class",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "LineItem",
+    "visibility": "public"
+  }
+}

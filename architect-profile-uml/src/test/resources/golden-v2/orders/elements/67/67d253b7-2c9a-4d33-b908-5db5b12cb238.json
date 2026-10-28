@@ -1,0 +1,10 @@
+{
+  "id": "67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "ownerId": "3b30887b-2488-4251-857c-db00169f4b75",
+  "stereotype": "org.architect.uml:Package",
+  "properties": {
+    "documentation": "Order capture.",
+    "name": "Ordering",
+    "visibility": "public"
+  }
+}

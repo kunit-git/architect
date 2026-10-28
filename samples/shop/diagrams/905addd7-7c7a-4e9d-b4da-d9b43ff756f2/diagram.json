@@ -1,8 +1,9 @@
 {
   "id": "905addd7-7c7a-4e9d-b4da-d9b43ff756f2",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "ActivityDiagram",
+  "type": "org.architect.uml:ActivityDiagram",
   "name": "Place order flow",
-  "documentation": "Who does what when an order is placed.",
-  "extensions": {}
+  "extensions": {
+    "architect:documentation": "Who does what when an order is placed."
+  }
 }

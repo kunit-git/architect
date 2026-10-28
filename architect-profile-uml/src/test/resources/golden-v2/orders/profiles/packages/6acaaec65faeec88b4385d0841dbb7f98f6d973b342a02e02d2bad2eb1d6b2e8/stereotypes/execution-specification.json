@@ -1,0 +1,41 @@
+{
+  "id": "ExecutionSpecification",
+  "label": "Execution specification",
+  "abstract": true,
+  "specializes": [
+    "InteractionFragment"
+  ],
+  "orderScope": "owner",
+  "properties": [
+    {
+      "key": "covered",
+      "label": "Covered lifeline",
+      "type": {
+        "reference": [
+          "Lifeline"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "start",
+      "label": "Start",
+      "type": {
+        "reference": [
+          "Message"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "finish",
+      "label": "Finish",
+      "type": {
+        "reference": [
+          "Message"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

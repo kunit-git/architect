@@ -1,0 +1,30 @@
+{
+  "code": "REPRESENTATION_NOT_OWNED",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Classifier"
+  ],
+  "rule": {
+    "all": {
+      "follow": "representation"
+    },
+    "as": "r",
+    "satisfies": {
+      "eq": [
+        {
+          "owner": {
+            "var": "r"
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "the representation of {name} is not one of its collaboration uses",
+  "fields": [
+    "representation"
+  ]
+}

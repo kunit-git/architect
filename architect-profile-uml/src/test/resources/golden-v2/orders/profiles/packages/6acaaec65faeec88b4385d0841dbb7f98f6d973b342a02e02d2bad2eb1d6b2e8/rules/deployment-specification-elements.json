@@ -1,0 +1,10 @@
+{
+  "code": "DEPLOYMENT_SPECIFICATION_ELEMENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DeploymentSpecification"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the target of the configured deployment has deployed elements that are not components"
+}

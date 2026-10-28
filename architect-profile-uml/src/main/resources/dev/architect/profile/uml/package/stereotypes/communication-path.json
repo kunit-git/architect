@@ -1,0 +1,32 @@
+{
+  "id": "CommunicationPath",
+  "label": "Communication path",
+  "specializes": [
+    "NamedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "target",
+      "label": "Target",
+      "type": {
+        "reference": [
+          "Node"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "owner": [
+        "Node"
+      ]
+    },
+    {
+      "id": "target",
+      "property": "target"
+    }
+  ]
+}

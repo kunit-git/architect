@@ -1,0 +1,60 @@
+{
+  "code": "POWERTYPE_IN_GENERALIZATION_SET",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "GeneralizationSet"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "follow": "powertype"
+        }
+      },
+      {
+        "all": {
+          "follow": "generalization"
+        },
+        "as": "g",
+        "satisfies": {
+          "and": [
+            {
+              "not": {
+                "eq": [
+                  {
+                    "follow": "general",
+                    "of": {
+                      "var": "g"
+                    }
+                  },
+                  {
+                    "follow": "powertype"
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "eq": [
+                  {
+                    "owner": {
+                      "var": "g"
+                    }
+                  },
+                  {
+                    "follow": "powertype"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "the powertype of generalization set {name} is a general or specific of its generalizations",
+  "fields": [
+    "powertype"
+  ]
+}

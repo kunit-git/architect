@@ -1,0 +1,10 @@
+{
+  "code": "ACTIVITY_PARAMETER_NODE_MISSING",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Activity"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a parameter of the activity has no activity parameter node (an inout parameter two)"
+}

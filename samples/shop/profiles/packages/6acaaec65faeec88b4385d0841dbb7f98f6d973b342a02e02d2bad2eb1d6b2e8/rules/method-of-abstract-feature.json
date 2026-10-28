@@ -1,0 +1,25 @@
+{
+  "code": "METHOD_OF_ABSTRACT_FEATURE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Behavior"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "prop": "isAbstract",
+          "of": {
+            "follow": "specification"
+          }
+        },
+        true
+      ]
+    }
+  },
+  "message": "the behavior is a method of an abstract feature",
+  "fields": [
+    "specification"
+  ]
+}

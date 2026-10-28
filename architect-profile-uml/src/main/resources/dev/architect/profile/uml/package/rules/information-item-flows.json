@@ -1,0 +1,10 @@
+{
+  "code": "INFORMATION_ITEM_FLOWS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InformationItem"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "an information item it represents is conveyed between sources or targets that do not convey this item"
+}

@@ -2,11 +2,10 @@
   "id": "65e7ddc7-bf64-4253-bf9f-7cf5f8f4ee75",
   "ownerId": "ad09fcef-f8e2-4549-b542-478ec351c1fa",
   "order": "H",
-  "kind": "Message",
-  "name": "",
-  "messageSort": "createMessage",
-  "enclosingId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
-  "targetId": "bb2849c3-5390-47f6-8246-b88f3d7527a0",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Message",
+  "properties": {
+    "enclosing": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
+    "messageSort": "createMessage",
+    "receiver": "bb2849c3-5390-47f6-8246-b88f3d7527a0"
+  }
 }

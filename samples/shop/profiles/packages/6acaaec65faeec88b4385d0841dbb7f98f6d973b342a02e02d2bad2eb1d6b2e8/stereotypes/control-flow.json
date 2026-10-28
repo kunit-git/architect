@@ -1,0 +1,7 @@
+{
+  "id": "ControlFlow",
+  "label": "Control flow",
+  "specializes": [
+    "ActivityEdge"
+  ]
+}

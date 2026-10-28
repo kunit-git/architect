@@ -1,11 +1,18 @@
 {
   "id": "e12c50f2-8178-4eb5-bc5c-2fa1517b72d8",
   "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "kind": "Port",
-  "name": "orders",
-  "visibility": "public",
-  "typeId": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
-  "multiplicity": "1",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Port",
+  "properties": {
+    "isBehavior": false,
+    "isConjugated": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isService": true,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "orders",
+    "type": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
+    "visibility": "public"
+  }
 }

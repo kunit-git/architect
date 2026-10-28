@@ -43,5 +43,16 @@
       <version>2.0.17</version>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-interchange-uml</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-uml</artifactId>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

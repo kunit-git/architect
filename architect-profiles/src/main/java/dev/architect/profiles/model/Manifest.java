@@ -1,8 +1,8 @@
 package dev.architect.profiles.model;
 
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import dev.architect.profiles.ProfileEnvironment;
-import dev.architect.profiles.ProfileId;
-import dev.architect.profiles.Version;
 import java.util.Objects;
 import java.util.UUID;
 

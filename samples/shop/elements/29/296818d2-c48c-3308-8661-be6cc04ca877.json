@@ -1,0 +1,17 @@
+{
+  "id": "296818d2-c48c-3308-8661-be6cc04ca877",
+  "ownerId": "e2e63d15-c7af-4827-b2d0-1345edd1d226",
+  "stereotype": "org.architect.uml:OpaqueBehavior",
+  "ownerRole": "doActivity",
+  "properties": {
+    "body": [
+      "track parcel"
+    ],
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "isReentrant": true,
+    "visibility": "public"
+  }
+}

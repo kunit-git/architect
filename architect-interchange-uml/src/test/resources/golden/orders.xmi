@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">
+  <xmi:Documentation exporter="Architect"/>
+  <uml:Model xmi:id="_9372c470-eead-45ec-99c3-c74c2b3cb633" name="Orders">
+    <ownedComment xmi:type="uml:Comment" xmi:id="_9372c470-eead-45ec-99c3-c74c2b3cb633-comment" annotatedElement="_9372c470-eead-45ec-99c3-c74c2b3cb633">
+      <body>Sample model for Architect format version 1.
+It is used by golden-file tests.</body>
+    </ownedComment>
+    <packagedElement xmi:type="uml:Package" xmi:id="_3b30887b-2488-4251-857c-db00169f4b75" name="Sales" visibility="public">
+      <packagedElement xmi:type="uml:Package" xmi:id="_67d253b7-2c9a-4d33-b908-5db5b12cb238" name="Ordering" visibility="public">
+        <ownedComment xmi:type="uml:Comment" xmi:id="_67d253b7-2c9a-4d33-b908-5db5b12cb238-comment" annotatedElement="_67d253b7-2c9a-4d33-b908-5db5b12cb238">
+          <body>Order capture.</body>
+        </ownedComment>
+        <packagedElement xmi:type="uml:Class" xmi:id="_da295aca-1d65-414c-83ca-44c0bb9fc0b6" name="LineItem" visibility="public">
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_c4ee0849-a76f-42db-a821-e52646c02ecb" name="quantity" visibility="private" type="_366d56dc-e286-4f1e-84d2-f59e7eae7f55">
+            <defaultValue xmi:type="uml:LiteralInteger" xmi:id="_51db803d-c2d2-3f47-97b3-5703f92f5897" value="1"/>
+          </ownedAttribute>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Class" xmi:id="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" name="Order" visibility="public">
+          <ownedComment xmi:type="uml:Comment" xmi:id="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130-comment" annotatedElement="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130">
+            <body>A customer's "order".
+	Lines are owned by the order.
+Path: C:\orders</body>
+          </ownedComment>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_1dec8d3f-1000-4316-adef-d46946da3192" name="number" visibility="private" type="_69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1"/>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_07646eb6-d3e9-49a7-a1c5-859b54e43277" name="status" visibility="private" type="_69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1">
+            <defaultValue xmi:type="uml:LiteralString" xmi:id="_b219e079-d073-3f50-a987-4b81e96dc62a" value="NEW"/>
+          </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_dace71f5-cfc8-4c7d-aa17-9727684fbe37" name="total" visibility="private" type="_235c8cc1-4b5b-44de-af3c-c4a81441324c">
+            <ownedComment xmi:type="uml:Comment" xmi:id="_dace71f5-cfc8-4c7d-aa17-9727684fbe37-comment" annotatedElement="_dace71f5-cfc8-4c7d-aa17-9727684fbe37">
+              <body>Empty string default, distinct from no default.</body>
+            </ownedComment>
+            <defaultValue xmi:type="uml:OpaqueExpression" xmi:id="_311b7d3a-7838-3b83-9898-9fc0bfac94de">
+              <body></body>
+            </defaultValue>
+          </ownedAttribute>
+          <ownedAttribute xmi:type="uml:Property" xmi:id="_546e8a8c-c505-43e5-a8b5-30e8f5fa9a94" name="instances" visibility="protected" isStatic="true" type="_366d56dc-e286-4f1e-84d2-f59e7eae7f55">
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_546e8a8c-c505-43e5-a8b5-30e8f5fa9a94-lower" value="0"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_546e8a8c-c505-43e5-a8b5-30e8f5fa9a94-upper" value="1"/>
+            <defaultValue xmi:type="uml:LiteralInteger" xmi:id="_6dd5953c-2243-3e9c-8b62-4f0ba5529943" value="0"/>
+          </ownedAttribute>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="_565260df-b176-4b57-b3c3-0214753608b3" name="addLine" visibility="public">
+            <ownedParameter xmi:type="uml:Parameter" xmi:id="_ad23c57a-2007-4e85-a41b-cd2b65b78fea" name="product" direction="in" type="_69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1"/>
+            <ownedParameter xmi:type="uml:Parameter" xmi:id="_06fac36d-e6ac-4d6c-8222-6edcba6a2504" name="quantity" direction="in" type="_366d56dc-e286-4f1e-84d2-f59e7eae7f55">
+              <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_06fac36d-e6ac-4d6c-8222-6edcba6a2504-lower" value="1"/>
+              <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_06fac36d-e6ac-4d6c-8222-6edcba6a2504-upper" value="*"/>
+            </ownedParameter>
+            <ownedParameter xmi:type="uml:Parameter" xmi:id="_5f071e49-be06-3af9-8e5a-ea67072a8c4a" direction="return" type="_da295aca-1d65-414c-83ca-44c0bb9fc0b6"/>
+          </ownedOperation>
+          <ownedOperation xmi:type="uml:Operation" xmi:id="_f3588589-3cef-462e-8e32-3cd403c2184b" name="cancel" visibility="public"/>
+          <interfaceRealization xmi:type="uml:InterfaceRealization" xmi:id="_4b89b0ba-b86e-4a4f-a68d-426e93362581" client="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" supplier="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c" contract="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c"/>
+          <xmi:Extension extender="Architect">
+            <extension key="com.example:review">{
+  "reviewers": [
+    "Zoë",
+    "Ana"
+  ],
+  "status": "approved",
+  "ticket": 42
+}</extension>
+          </xmi:Extension>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Class" xmi:id="_01a47b6f-6639-4f17-aea4-a32d4e5859c8" name="PriorityOrder" visibility="public">
+          <generalization xmi:type="uml:Generalization" xmi:id="_2a1b7ac2-7557-4011-abcf-3e89d38140e0" general="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Dependency" xmi:id="_adb0c804-a548-45c4-a2bd-9439ac3355c8" client="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" supplier="_8119995b-3fb5-4504-8a14-d2976898c2fc"/>
+        <packagedElement xmi:type="uml:Association" xmi:id="_9caffd48-3d93-40b9-aa8e-4464916d3f07" name="lines" memberEnd="_1cdf4b21-5c65-4058-903e-4aae689f3441 _d84944b5-c732-4614-abb4-c3d839ccae20" navigableOwnedEnd="_d84944b5-c732-4614-abb4-c3d839ccae20">
+          <ownedEnd xmi:type="uml:Property" xmi:id="_1cdf4b21-5c65-4058-903e-4aae689f3441" name="order" type="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" association="_9caffd48-3d93-40b9-aa8e-4464916d3f07"/>
+          <ownedEnd xmi:type="uml:Property" xmi:id="_d84944b5-c732-4614-abb4-c3d839ccae20" name="lines" type="_da295aca-1d65-414c-83ca-44c0bb9fc0b6" association="_9caffd48-3d93-40b9-aa8e-4464916d3f07" aggregation="composite">
+            <lowerValue xmi:type="uml:LiteralInteger" xmi:id="_d84944b5-c732-4614-abb4-c3d839ccae20-lower" value="0"/>
+            <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_d84944b5-c732-4614-abb4-c3d839ccae20-upper" value="*"/>
+          </ownedEnd>
+        </packagedElement>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="_8119995b-3fb5-4504-8a14-d2976898c2fc" name="顧客" visibility="public" isAbstract="true">
+        <ownedComment xmi:type="uml:Comment" xmi:id="_8119995b-3fb5-4504-8a14-d2976898c2fc-comment" annotatedElement="_8119995b-3fb5-4504-8a14-d2976898c2fc">
+          <body>Customer (顧客).</body>
+        </ownedComment>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Interface" xmi:id="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c" name="Priced" visibility="public">
+        <ownedOperation xmi:type="uml:Operation" xmi:id="_12814a22-ff0f-481e-968c-847c77c1077d" name="total" visibility="public" isAbstract="true">
+          <ownedParameter xmi:type="uml:Parameter" xmi:id="_c2dece91-9902-3000-9f48-be55cdcb1c8b" direction="return" type="_235c8cc1-4b5b-44de-af3c-c4a81441324c"/>
+        </ownedOperation>
+      </packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="_0a41d20f-5bf7-498d-ac20-e3ff57debd59" name="Types" visibility="public">
+      <packagedElement xmi:type="uml:PrimitiveType" xmi:id="_235c8cc1-4b5b-44de-af3c-c4a81441324c" name="Decimal" visibility="public"/>
+      <packagedElement xmi:type="uml:PrimitiveType" xmi:id="_366d56dc-e286-4f1e-84d2-f59e7eae7f55" name="Integer" visibility="public"/>
+      <packagedElement xmi:type="uml:PrimitiveType" xmi:id="_69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1" name="String" visibility="public"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="_17d2cefe-4425-4773-8558-e6899fc17e37" name="Zahlungen 💳" visibility="public">
+      <ownedComment xmi:type="uml:Comment" xmi:id="_17d2cefe-4425-4773-8558-e6899fc17e37-comment" annotatedElement="_17d2cefe-4425-4773-8558-e6899fc17e37">
+        <body>Payments — 支払い</body>
+      </ownedComment>
+      <packagedElement xmi:type="uml:Component" xmi:id="_e1c9bc18-e3ad-4767-aef3-327eb5fe3404" name="OrderService" visibility="public">
+        <ownedAttribute xmi:type="uml:Port" xmi:id="_10bd4206-e998-476d-89c0-a0dac6e564ea" name="api" visibility="public" aggregation="composite" type="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c"/>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+</xmi:XMI>

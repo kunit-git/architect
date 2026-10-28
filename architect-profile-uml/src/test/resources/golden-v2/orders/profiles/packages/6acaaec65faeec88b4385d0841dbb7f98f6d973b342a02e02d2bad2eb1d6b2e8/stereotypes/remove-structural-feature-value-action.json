@@ -1,0 +1,25 @@
+{
+  "id": "RemoveStructuralFeatureValueAction",
+  "label": "Remove structural feature value action",
+  "specializes": [
+    "WriteStructuralFeatureAction"
+  ],
+  "properties": [
+    {
+      "key": "isRemoveDuplicates",
+      "label": "Remove duplicates",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "removeAt",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

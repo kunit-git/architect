@@ -1,0 +1,8 @@
+{
+  "id": "LiteralSpecification",
+  "label": "Literal",
+  "abstract": true,
+  "specializes": [
+    "ValueSpecification"
+  ]
+}

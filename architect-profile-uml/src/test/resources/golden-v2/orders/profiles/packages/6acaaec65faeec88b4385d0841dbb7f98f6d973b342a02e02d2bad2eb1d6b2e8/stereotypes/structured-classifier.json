@@ -1,0 +1,50 @@
+{
+  "id": "StructuredClassifier",
+  "label": "Structured classifier",
+  "abstract": true,
+  "specializes": [
+    "Classifier"
+  ],
+  "properties": [
+    {
+      "key": "part",
+      "label": "Parts",
+      "type": {
+        "reference": [
+          "Property"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "role",
+      "label": "Roles",
+      "type": {
+        "reference": [
+          "Property",
+          "Port",
+          "Parameter"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedAttributes",
+      "targets": [
+        "Property"
+      ]
+    },
+    {
+      "role": "ownedConnectors",
+      "targets": [
+        "Connector"
+      ]
+    }
+  ]
+}

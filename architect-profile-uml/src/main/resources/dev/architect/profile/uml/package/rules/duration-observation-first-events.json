@@ -1,0 +1,61 @@
+{
+  "code": "DURATION_OBSERVATION_FIRST_EVENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DurationObservation"
+  ],
+  "rule": {
+    "or": [
+      {
+        "and": [
+          {
+            "eq": [
+              {
+                "count": {
+                  "prop": "event"
+                }
+              },
+              2
+            ]
+          },
+          {
+            "eq": [
+              {
+                "count": {
+                  "prop": "firstEvent"
+                }
+              },
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "event"
+                }
+              },
+              2
+            ]
+          },
+          {
+            "not": {
+              "present": {
+                "prop": "firstEvent"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a duration observation of two events has two first-event flags, otherwise none",
+  "fields": [
+    "firstEvent"
+  ]
+}

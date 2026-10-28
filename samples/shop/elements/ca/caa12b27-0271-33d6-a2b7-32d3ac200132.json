@@ -1,0 +1,21 @@
+{
+  "id": "caa12b27-0271-33d6-a2b7-32d3ac200132",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "order": "V",
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "composite",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "orderService",
+    "type": "19f41423-e283-48ff-9189-a11c3e36abf2",
+    "visibility": "public"
+  }
+}

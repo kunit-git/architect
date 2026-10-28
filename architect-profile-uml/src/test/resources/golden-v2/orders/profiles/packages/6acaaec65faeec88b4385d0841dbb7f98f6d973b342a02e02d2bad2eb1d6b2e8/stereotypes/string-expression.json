@@ -1,0 +1,29 @@
+{
+  "id": "StringExpression",
+  "label": "String expression",
+  "specializes": [
+    "Expression",
+    "TemplateableElement"
+  ],
+  "properties": [
+    {
+      "key": "owningExpression",
+      "label": "Owning expression",
+      "type": {
+        "reference": [
+          "StringExpression"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "subExpressions",
+      "targets": [
+        "StringExpression"
+      ]
+    }
+  ]
+}

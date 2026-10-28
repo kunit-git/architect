@@ -1,0 +1,25 @@
+{
+  "id": "Package.folder",
+  "for": "Package",
+  "kind": "node",
+  "shape": "folder",
+  "size": {
+    "width": 200,
+    "height": 140
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 50
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Package {name}"
+}

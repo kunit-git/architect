@@ -1,0 +1,15 @@
+{
+  "id": "Actor",
+  "label": "Actor",
+  "specializes": [
+    "BehavioredClassifier"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

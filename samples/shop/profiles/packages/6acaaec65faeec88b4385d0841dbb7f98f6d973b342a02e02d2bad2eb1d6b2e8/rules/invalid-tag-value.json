@@ -1,0 +1,10 @@
+{
+  "code": "INVALID_TAG_VALUE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "StereotypeApplication"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a tagged value does not match its tag definition's type"
+}

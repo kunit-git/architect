@@ -3,9 +3,9 @@ package dev.architect.storage;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.Bounds;
+import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.*;
 import dev.architect.testkit.*;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +26,15 @@ class GenericStoreTest {
     return Path.of(
             GenericStoreTest.class.getResource("/golden-v2/services/architect-model.json").toURI())
         .getParent();
+  }
+
+  /** A copy of the frozen format-1 Orders model, which format 2 reports and never modifies. */
+  static Path formatOne(Path dir) throws Exception {
+    var source =
+        Path.of(GenericStoreTest.class.getResource("/format-1/orders/architect-model.json").toURI())
+            .getParent();
+    DirectoryContents.copy(source, dir);
+    return dir;
   }
 
   static Path write(Path dir, Snapshot snapshot) throws Exception {
@@ -281,7 +290,7 @@ class GenericStoreTest {
   @Test
   void aFormatOneModelIsReportedAndNeverModified() throws Exception {
     var dir = temp.resolve("v1");
-    GoldenFilesTest.writeOrders(dir);
+    formatOne(dir);
     var before = DirectoryContents.read(dir);
     var times = DirectoryContents.modificationTimes(dir);
     var load = GenericReader.load(dir);

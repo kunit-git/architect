@@ -1,0 +1,8 @@
+{
+  "id": "ParameterableElement",
+  "label": "Parameterable element",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ]
+}

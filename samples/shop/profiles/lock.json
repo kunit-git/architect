@@ -1,0 +1,29 @@
+{
+  "lockVersion": 1,
+  "root": {
+    "id": "org.architect.uml",
+    "version": "1.0.0"
+  },
+  "packages": [
+    {
+      "id": "org.architect.uml",
+      "version": "1.0.0",
+      "digest": "sha256:6acaaec65faeec88b4385d0841dbb7f98f6d973b342a02e02d2bad2eb1d6b2e8",
+      "dependencies": []
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "org.architect.uml.rules",
+      "version": 1
+    },
+    {
+      "id": "org.architect.uml.sequence",
+      "version": 1
+    },
+    {
+      "id": "org.architect.uml.text",
+      "version": 1
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "code": "CONNECTOR_TYPE_MISMATCH",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Connector"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a connector's ends do not match the ends of the association that types it"
+}

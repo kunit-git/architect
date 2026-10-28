@@ -1,0 +1,43 @@
+{
+  "id": "ObjectFlow",
+  "label": "Object flow",
+  "specializes": [
+    "ActivityEdge"
+  ],
+  "properties": [
+    {
+      "key": "isMulticast",
+      "label": "Multicast",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isMultireceive",
+      "label": "Multireceive",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "selection",
+      "label": "Selection",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "transformation",
+      "label": "Transformation",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

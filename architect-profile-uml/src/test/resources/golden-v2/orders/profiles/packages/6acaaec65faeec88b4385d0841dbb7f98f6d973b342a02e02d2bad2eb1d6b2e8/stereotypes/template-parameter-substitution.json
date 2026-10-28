@@ -1,0 +1,39 @@
+{
+  "id": "TemplateParameterSubstitution",
+  "label": "Template parameter substitution",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "formal",
+      "label": "Formal",
+      "type": {
+        "reference": [
+          "TemplateParameter"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "actual",
+      "label": "Actual",
+      "type": {
+        "reference": [
+          "ParameterableElement"
+        ]
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedActual",
+      "targets": [
+        "ParameterableElement"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

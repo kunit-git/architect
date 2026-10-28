@@ -1,0 +1,51 @@
+{
+  "code": "EXTERNAL_TRANSITION_FROM_ENTRY_POINT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "external"
+        ]
+      },
+      {
+        "not": {
+          "and": [
+            {
+              "isA": "Pseudostate",
+              "of": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            },
+            {
+              "eq": [
+                {
+                  "prop": "kind",
+                  "of": {
+                    "owner": {
+                      "var": "self"
+                    }
+                  }
+                },
+                "entryPoint"
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "an external transition leaves an entry point",
+  "fields": [
+    "kind"
+  ]
+}

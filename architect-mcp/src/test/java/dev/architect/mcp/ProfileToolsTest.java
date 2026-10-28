@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.Session;
-import dev.architect.profiles.Value;
+import dev.architect.model.generic.Value;
 import dev.architect.storage.GenericReader;
 import dev.architect.storage.GenericStore;
 import dev.architect.testkit.DirectoryContents;

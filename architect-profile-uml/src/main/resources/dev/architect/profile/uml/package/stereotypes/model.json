@@ -1,0 +1,14 @@
+{
+  "id": "Model",
+  "label": "Model",
+  "specializes": [
+    "Package"
+  ],
+  "properties": [
+    {
+      "key": "viewpoint",
+      "label": "Viewpoint",
+      "type": "text"
+    }
+  ]
+}

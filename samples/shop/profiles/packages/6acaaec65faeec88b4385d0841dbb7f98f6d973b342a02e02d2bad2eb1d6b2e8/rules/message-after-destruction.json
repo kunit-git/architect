@@ -1,0 +1,10 @@
+{
+  "code": "MESSAGE_AFTER_DESTRUCTION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Interaction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a lifeline takes part in a message after it is deleted"
+}

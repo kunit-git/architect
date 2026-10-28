@@ -1,0 +1,9 @@
+{
+  "id": "adb0c804-a548-45c4-a2bd-9439ac3355c8",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "stereotype": "org.architect.uml:Dependency",
+  "properties": {
+    "supplier": "8119995b-3fb5-4504-8a14-d2976898c2fc",
+    "visibility": "public"
+  }
+}

@@ -1,7 +1,9 @@
 package dev.architect.profiles;
 
 import dev.architect.model.OrderKey;
-import dev.architect.profiles.Value.Ref;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value.Ref;
 import java.util.*;
 
 /**
@@ -39,14 +41,13 @@ public final class Ordering {
     return scope.holder() == null ? Optional.empty() : Optional.of(scope);
   }
 
-  /** The item's containment role: the stored one, else the only role its owner offers for it. */
+  /** The item's containment role: the stored one, else its owner's default role for it. */
   public static String role(ProfileEnvironment env, ItemLookup model, Item item) {
     if (item.ownerRole() != null) return item.ownerRole();
     if (item.ownerId() == null) return null;
     var owner = model.stereotypeOf(item.ownerId());
     if (owner.isEmpty()) return null;
-    var roles = env.ownerRoles(owner.get(), item.stereotype());
-    return roles.size() == 1 ? roles.getFirst() : null;
+    return env.defaultRole(owner.get(), item.stereotype());
   }
 
   /** The members of {@code scope} in order. Scans the model; indexes answer this faster. */

@@ -1,0 +1,35 @@
+{
+  "id": "Slot",
+  "label": "Slot",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "definingFeature",
+      "label": "Attribute",
+      "type": {
+        "reference": [
+          "Property"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "values",
+      "targets": [
+        "ValueSpecification"
+      ]
+    }
+  ]
+}

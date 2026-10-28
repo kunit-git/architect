@@ -1,0 +1,10 @@
+{
+  "code": "PROFILE_NOT_APPLIED",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "StereotypeApplication"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the stereotype's profile is not applied to a package containing the element"
+}

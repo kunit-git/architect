@@ -1,8 +1,8 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.ModelState;
-import dev.architect.model.*;
-import dev.architect.validation.ModelValidator;
+import dev.architect.commands.generic.State;
+import dev.architect.model.Diagnostic;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -12,15 +12,17 @@ import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * The consolidated validation view: reading (storage) diagnostics of the model files and the
- * structural and semantic validation findings of the current state, in one table that follows every
- * edit. Severity and category are written out, not only colored, and can be filtered. Enter or a
- * double click navigates to the first affected element or diagram that still exists.
+ * The consolidated validation view: reading (storage) diagnostics of the model files and the value,
+ * structural and semantic findings of the profile's rules and the generic checks for the current
+ * state, in one table that follows every edit. Severity and category are written out, not only
+ * colored, and can be filtered. Enter or a double click navigates to the first affected element or
+ * diagram that still exists.
  */
 public final class ProblemsPanel extends JPanel {
   /** Where a finding comes from. */
   public enum Category {
     STORAGE("Storage"),
+    VALUE("Value"),
     STRUCTURAL("Structural"),
     SEMANTIC("Semantic");
 
@@ -44,9 +46,10 @@ public final class ProblemsPanel extends JPanel {
   private final JComboBox<String> severity =
       new JComboBox<>(new String[] {"Errors and warnings", "Errors only", "Warnings only"});
   private final JComboBox<String> category =
-      new JComboBox<>(new String[] {"All categories", "Storage", "Structural", "Semantic"});
+      new JComboBox<>(
+          new String[] {"All categories", "Storage", "Value", "Structural", "Semantic"});
   private final Consumer<UUID> navigate;
-  private ModelState state;
+  private State state;
   private List<Row> all = List.of();
 
   public ProblemsPanel(Consumer<UUID> navigate) {
@@ -121,10 +124,10 @@ public final class ProblemsPanel extends JPanel {
   }
 
   /**
-   * Shows the findings of {@code newState} (its validation diagnostics) together with {@code
-   * storage}, the reading diagnostics of the model files; null clears the view.
+   * Shows the findings of {@code newState} together with {@code storage}, the reading diagnostics
+   * of the model files; null clears the view.
    */
-  public void show(ModelState newState, List<Diagnostic> storage) {
+  public void show(State newState, List<Diagnostic> storage) {
     state = newState;
     if (newState == null) {
       all = List.of();
@@ -134,9 +137,15 @@ public final class ProblemsPanel extends JPanel {
     }
     var list = new ArrayList<Row>();
     for (var d : storage) list.add(new Row(d, Category.STORAGE));
-    for (var d : newState.diagnostics())
+    for (var f : newState.findings())
       list.add(
-          new Row(d, ModelValidator.isStructural(d) ? Category.STRUCTURAL : Category.SEMANTIC));
+          new Row(
+              f.diagnostic(),
+              switch (f.category()) {
+                case VALUE -> Category.VALUE;
+                case STRUCTURAL -> Category.STRUCTURAL;
+                case SEMANTIC -> Category.SEMANTIC;
+              }));
     all = List.copyOf(list);
     filter();
     long errors = all.stream().filter(r -> r.diagnostic().isError()).count();
@@ -180,14 +189,14 @@ public final class ProblemsPanel extends JPanel {
   }
 
   /**
-   * The tree item for an ID in a finding: the element or diagram itself, the association owning an
-   * end, or the diagram showing a view; null if none exists.
+   * The tree item for an ID in a finding: the item or diagram itself, the item owning a structured
+   * member, or the diagram showing a view; null if none exists.
    */
-  static UUID target(ModelState state, UUID id) {
+  static UUID target(State state, UUID id) {
     var snapshot = state.snapshot();
-    if (snapshot.elements().containsKey(id) || snapshot.diagrams().containsKey(id)) return id;
-    var association = state.index().associationOfEnd(id);
-    if (association.isPresent()) return association.get();
+    if (snapshot.contains(id) || snapshot.diagrams().containsKey(id)) return id;
+    for (var owner : new TreeSet<>(state.index().memberOwners(id)))
+      if (snapshot.contains(owner)) return owner;
     var node = snapshot.nodes().get(id);
     if (node != null && snapshot.diagrams().containsKey(node.diagramId())) return node.diagramId();
     var edge = snapshot.edges().get(id);
@@ -234,7 +243,7 @@ public final class ProblemsPanel extends JPanel {
           if (state == null) yield "";
           for (var id : d.ids()) {
             var target = target(state, id);
-            if (target != null) yield ModelActions.displayName(state, target);
+            if (target != null) yield Names.describe(state.snapshot(), target);
           }
           yield d.path() == null ? "" : d.path();
         }

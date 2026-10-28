@@ -1,8 +1,8 @@
 {
   "id": "c4e1fb34-7860-4863-a614-a5b0726f6119",
   "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "kind": "InterfaceRealization",
-  "contractId": "807c3e8e-d30c-4581-819a-b2b179dfd24c",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:InterfaceRealization",
+  "properties": {
+    "contract": "807c3e8e-d30c-4581-819a-b2b179dfd24c"
+  }
 }

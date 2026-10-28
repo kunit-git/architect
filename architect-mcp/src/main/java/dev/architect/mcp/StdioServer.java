@@ -1,6 +1,5 @@
 package dev.architect.mcp;
 
-import dev.architect.commands.ModelSession;
 import dev.architect.storage.ModelLockedException;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.server.McpSyncServer;
@@ -43,52 +42,23 @@ public final class StdioServer implements AutoCloseable {
    */
   public static StdioServer start(Path model, AccessMode mode, InputStream in, OutputStream out)
       throws IOException {
-    if (dev.architect.storage.GenericReader.formatVersion(model).orElse(1) == 2)
-      return startProfile(
-          model, mode, in, out, dev.architect.commands.generic.ProfileRuntime.standard());
-    ModelSession session = null;
-    ModelSource source;
-    if (mode == AccessMode.READ_WRITE) {
-      try {
-        session = ModelSession.open(model);
-      } catch (ModelLockedException e) {
-        throw new IOException(
-            "The model is open in another Architect process. To let an agent edit it there,"
-                + " enable agent access in that desktop window (Model › Agent access) and attach"
-                + " over HTTP; or close it, or use --mode read-only. ("
-                + e.getMessage()
-                + ")",
-            e);
-      }
-      source = ModelSource.live(session, "standalone-session");
-    } else {
-      source = ModelSource.diskSnapshot(model);
-      try {
-        source.state();
-      } catch (ToolError e) {
-        throw new IOException(e.getMessage(), e);
-      }
-    }
-    try {
-      var tools = new ModelTools(source, mode, new ActivityLog());
-      var client = new AgentClient("stdio", "stdio", mode);
-      var transport =
-          new StdioServerTransportProvider(McpJsonDefaults.getMapper(), in, out, MAX_MESSAGE);
-      var opened = session;
-      return new StdioServer(
-          ArchitectMcp.stdio(transport, tools, client),
-          session,
-          () -> opened != null && opened.isDirty(),
-          tools);
-    } catch (RuntimeException e) {
-      if (session != null) session.close();
-      throw e;
-    }
+    var version = dev.architect.storage.GenericReader.formatVersion(model);
+    if (version.isEmpty())
+      throw new IOException(model + " is not an Architect model folder (no readable manifest)");
+    if (version.getAsInt() != 2)
+      throw new IOException(
+          "UNSUPPORTED_FORMAT_VERSION: "
+              + model
+              + " uses native format "
+              + version.getAsInt()
+              + ", which this Architect does not serve; the folder was not changed");
+    return startProfile(
+        model, mode, in, out, dev.architect.commands.generic.ProfileRuntime.installed());
   }
 
   /**
-   * The same for a format-2 model: the profile tools over a live {@link
-   * dev.architect.commands.generic.Session} (read-write) or verified disk snapshots (read-only).
+   * The profile tools over a live {@link dev.architect.commands.generic.Session} (read-write) or
+   * verified disk snapshots (read-only).
    */
   public static StdioServer startProfile(
       Path model,
@@ -110,8 +80,9 @@ public final class StdioServer implements AutoCloseable {
                 dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT);
       } catch (ModelLockedException e) {
         throw new IOException(
-            "The model is open in another Architect process; close it there, or use --mode"
-                + " read-only. ("
+            "The model is open in another Architect process. To let an agent edit it there,"
+                + " enable agent access in that desktop window (Model › Agent Access) and attach"
+                + " over HTTP; or close it, or use --mode read-only. ("
                 + e.getMessage()
                 + ")",
             e);

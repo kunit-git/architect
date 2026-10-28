@@ -2,11 +2,15 @@
   "id": "77e0721d-6b16-4a81-aef2-f7968153212b",
   "ownerId": "be1edf03-81c3-4831-9f71-ed8fd9a9f11d",
   "order": "V",
-  "kind": "Parameter",
-  "name": "amount",
-  "direction": "in",
-  "typeId": "f0f17621-0b0f-4bff-8eb2-c1c31ceb7963",
-  "multiplicity": "1",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Parameter",
+  "properties": {
+    "direction": "in",
+    "isException": false,
+    "isOrdered": false,
+    "isStream": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "amount",
+    "type": "f0f17621-0b0f-4bff-8eb2-c1c31ceb7963"
+  }
 }

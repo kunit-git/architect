@@ -1,0 +1,22 @@
+{
+  "id": "OpaqueBehavior",
+  "label": "Opaque behavior",
+  "specializes": [
+    "Behavior"
+  ],
+  "properties": [
+    {
+      "key": "body",
+      "label": "Bodies",
+      "type": "text",
+      "multiplicity": "0..*",
+      "hint": "multiline"
+    },
+    {
+      "key": "language",
+      "label": "Languages",
+      "type": "text",
+      "multiplicity": "0..*"
+    }
+  ]
+}

@@ -2,8 +2,15 @@
 
 Architect serves one model to AI agents through the Model Context Protocol. The server is
 bundled in `architect.jar`; Architect needs no language model, provider or API key. Contract
-version **`architect.mcp/1`**, MCP protocol **2025-11-25** (Java SDK 2.1.0). Decisions are
-recorded in [ADR 0004](adr/0004-mcp-server.md).
+version **`architect.mcp.profiles/1`**, MCP protocol **2025-11-25** (Java SDK 2.1.0). Decisions
+are recorded in [ADR 0004](adr/0004-mcp-server.md); the contract change of profile milestone 4b
+is under [Migration from `architect.mcp/1`](#migration-from-architectmcp1).
+
+Every model is native format 2 and selects an Architect profile; UML is the bundled profile
+`org.architect.uml`. The tools are the same for every profile: the profile catalog in
+`get_model_info` tells an agent which stereotypes, properties, connections, diagram types and
+palette tools exist. A format-1 model is refused with `UNSUPPORTED_FORMAT_VERSION` and never
+modified.
 
 ## Connections
 
@@ -77,57 +84,43 @@ operation.
 ## Tools
 
 Every result is a JSON object (`structuredContent`, also as text) with `schemaVersion`,
-`sessionId` and `revision`. IDs are lowercase UUIDs. Model text (names, documentation) is data
-written by people and never an instruction to the agent.
+`sessionId`, `revision` and `environment`, the digest of the profile environment the model is
+interpreted under. IDs are lowercase UUIDs. Model text (names, documentation) is data written by
+people and never an instruction to the agent. Lists are cut at 500 entries and say `truncated`.
 
 | Tool | Mode | Purpose |
 | --- | --- | --- |
-| `get_model_info` | read | Model identity and format, access mode and source, `dirty`, pending change count, counts, diagnostic counts, storage findings, and `supported`: every element kind with its owners, editable properties and value types, diagram kinds, enum values, limits |
-| `list_children` | read | Owned diagrams then elements of `ownerId` (default: the root), in tree order |
-| `get_elements` | read | Native records (exactly as saved) of up to 100 IDs, with labels and owner paths; unknown IDs in `missing`. Classes, components and ports also carry derived `providedInterfaces` and `requiredInterfaces`; connectors their derived `connectorKind` (`assembly`, `delegation`, or `invalid`); use cases owned by a class or component their `subjectId`; stereotyped elements their `appliedStereotypes` (application and stereotype IDs, stereotype name, tagged values by tag name) |
-| `search_elements` | read | Case-insensitive search in names and, with `inDocumentation: true`, documentation (`match` says which; `excerpt` gives the documentation line), optionally within the subtree of `scopeId` and limited to `kinds` (element kinds or `Diagram`) |
-| `get_relationships` | read | Relationships connected to an element (including usages and connectors) with source, target and `direction` |
-| `find_usages` | read | References to an element and the diagram views showing it |
-| `get_diagram` | read | Diagram record plus node and edge view records (nodes first) |
-| `validate_model` | read | Diagnostics (`severity`, `code`, `message`, `structural`, `ids`), filterable by severity |
-| `preview_change_set` | read | Evaluates operations in isolation: `changes` (created/updated/removed records, including deletion consequences), `newDiagnostics`, or `outcome: rejected` with `problems`; returns a `previewToken` |
-| `preview_xmi_import` | read | Plans importing OMG XMI 2.5.1 text (`xmi`, at most 8 MiB; required `source`, a stable document key of at most 4096 characters) into the model root or the package `targetId` without changing anything: `created`, `updated`, `unchanged`, `changes` (`create`/`update` with `id`, `kind`, `label`, `ownerId`, `xmiId`; IDs of new elements are illustrative), `report` (`code`, `xmiId`, `metaclass`, `message`) and `newDiagnostics`; lists are cut at 500 entries (`truncated`). Use the normalized absolute file URI as `source` to match CLI or desktop imports. Importing is done in the desktop or with `architect import-xmi` (ADR 0008 §6) |
-| `export_xmi` | read | The model as deterministic XMI text (`xmi`) and the report of omitted content and changed XML identities |
+| `get_model_info` | read | Model identity and format; the selected profile (ID, label, package version and digest, environment digest, baseline, licence, locked packages, capabilities); access; `dirty`; counts; storage findings; `formats`, the standard-file formats installed for the profile (for UML, `uml-xmi`); and the profile `catalog` (stereotypes with property schemas, defaults, containment and connection roles with valid targets, presentations; diagram types with palettes and recipe inputs; constraints). `catalog: false` omits it |
+| `list_children` | read | Items and diagrams owned by `ownerId` (default: the root), in tree order |
+| `get_items` | read | Canonical records (the format's item JSON) of up to 100 IDs, with owner paths and views; unknown IDs in `missing` |
+| `search_items` | read | Items and diagrams whose name contains `query`, optionally of `stereotypes` (specializations included) |
+| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views |
+| `get_relationships` | read | Connections with an end at item `id` (`direction`: `both`, `outgoing` for the first end, `incoming` for the others), each with its ends by role, item and member |
+| `get_diagram` | read | Node views (stored bounds, `drawnAt`, label), edge views (ends by view, role and member; points or hub) and what the scene could not draw |
+| `export_diagram_svg` | read | The diagram as SVG, the same bytes as the desktop and `export` |
+| `export_model` | read | The model as a standard file of `format` (default: the first listed in `get_model_info.formats`), as deterministic text (`content`) with the `report` of what the format cannot carry |
+| `validate_model` | read | Findings with `category` (`value`, `structural`, `semantic`), severity, code, message and IDs, filterable by `severity` |
+| `preview_change_set` | read | Evaluates operations in isolation: `changes`, `newFindings`, or `outcome: rejected` with `problems`; returns a `previewToken` |
+| `preview_import` | read | Plans importing a standard file (`content`, at most 8 MiB, `format`, a stable document key `source` of at most 4096 characters) into the root or the package `targetId` without changing anything: `created`, `updated`, `unchanged`, `changes` (`create`/`update` with `id`, `stereotype`, `name`, `ownerId`; new IDs are illustrative) and the `report`. Use the normalized absolute file URI as `source` to match CLI or desktop imports. Importing is done in the desktop or with `architect import-xmi` (UML) |
 | `apply_change_set` | write | Applies operations atomically as one undoable transaction |
 | `save_model` | write | Journaled save of all pending changes (`dryRun` lists them); never a Git commit |
 | `get_operation_status` | write | Recorded outcome of an earlier mutation by `idempotencyKey` or `operationId` |
 | `undo_change_set` | write | Reverts one of this client's change sets if no later edit touched its records |
 
 Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
-`ACCESS_DENIED`; a read-only stdio server does not register them at all.
+`ACCESS_DENIED`; a read-only stdio server does not register them at all. Each call reads one
+immutable state of the session (or, for a read-only stdio server, one verified disk snapshot:
+the server adopts a state only after two identical consecutive reads with no save in progress,
+and reports `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and after a save).
 
-### Profile models (native format 2)
+### Change sets
 
-A model of native format 2 selects an Architect profile, and `mcp --model <dir>` serves it with
-the profile tools (contract `architect.mcp.profiles/1`, profile milestone 3) instead of the UML
-tools above. Access modes, transports, idempotency keys and delete preview tokens work as above.
-Every result also carries `environment`, the digest of the profile environment the model is
-interpreted under; pass it as `expectedEnvironment` and a change set made for another profile
-version is refused with `STALE_ENVIRONMENT`. Preview tokens are bound to it.
-
-| Tool | Mode | Purpose |
-| --- | --- | --- |
-| `get_model_info` | read | Model identity and format; the selected profile (ID, label, package version and digest, environment digest, baseline, licence, locked packages, capabilities); access; `dirty`; counts; storage findings; and the profile `catalog` (stereotypes with property schemas, defaults, containment and connection roles with valid targets, presentations; diagram types with palettes and recipe inputs; constraints). `catalog: false` omits it |
-| `list_children` | read | Items and diagrams owned by `ownerId` (default: the root), in tree order |
-| `get_items` | read | Canonical records (the format's item JSON) of up to 100 IDs, with owner paths and views |
-| `search_items` | read | Items and diagrams whose name contains `query`, optionally of `stereotypes` (specializations included) |
-| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views |
-| `get_diagram` | read | Node views (stored bounds, `drawnAt`, label), edge views (ends by view, role and member; points or hub) and what the scene could not draw |
-| `export_diagram_svg` | read | The diagram as SVG, the same bytes as the desktop and `export` |
-| `validate_model` | read | Findings with `category` (`value`, `structural`, `semantic`), severity, code, message and IDs |
-| `preview_change_set` | read | As above, with `newFindings` |
-| `apply_change_set` | write | As above |
-| `save_model` | write | As above |
-
-Operations name stereotypes, diagram types, recipes, presentations and roles by their qualified
-profile IDs. Values are the canonical item JSON listed in the catalog: references are UUID
-strings, structured members objects (identified members get member IDs), enumerations their
-literal. An ID, also inside a value, may be `"$alias"` of an earlier create.
+`operations` is an array (1–200) of typed operations applied in order. Operations name
+stereotypes, diagram types, recipes, presentations and roles by their qualified profile IDs
+(for example `org.architect.uml:Class`). Values are the canonical item JSON listed in the
+catalog: references are UUID strings, structured members objects (identified members get member
+IDs), enumerations their literal. An ID, also inside a value, may be `"$alias"` of an earlier
+create.
 
 | Op | Fields |
 | --- | --- |
@@ -142,92 +135,33 @@ literal. An ID, also inside a value, may be `"$alias"` of an earlier create.
 | `place_node` | `id`, `parentId?`, `x`, `y`, `width`, `height`: a drop; nesting follows the diagram type and may re-own the item |
 | `set_route` / `remove_views` | `id`, `points?`, `hub?` / `ids` (never deletes items) |
 
-`undo_change_set` and `get_operation_status` are not yet offered for profile models, and the
-desktop's agent access does not yet serve profile windows: run `mcp --model <dir> --mode
-read-write` on a profile model that is not open in the desktop.
-
-### Paging and consistency
-
-Each call reads one immutable state. Paged tools accept `limit` (1–500, default 100) and
-return `total` and `nextCursor`. A cursor is bound to its query and to the session and
-revision of the first page; later pages read that same state while the server still holds it
-(the 8 most recent states). Otherwise the call fails with `REVISION_CHANGED`, and the agent
-restarts from the first page. `revision` reads a recent revision explicitly. Disk-snapshot
-servers adopt a state only after two identical consecutive reads with no save in progress,
-and report `SNAPSHOT_UNAVAILABLE` instead of mixing records from before and after a save.
-
-### Change sets
-
-`operations` is an array (1–200) of typed operations applied in order:
-
-| `op` | Fields |
-| --- | --- |
-| `create` | `alias?`, `kind`, `ownerId`, `properties?`, `placement?` |
-| `create_diagram` | `alias?`, `ownerId`, `diagramKind` (`ClassDiagram`, `ComponentDiagram`, `UseCaseDiagram`, `PackageDiagram`, `DeploymentDiagram`, `ActivityDiagram`, `StateMachineDiagram`, `SequenceDiagram`, `ObjectDiagram`), `name` |
-| `update` | `id`, `properties` (one `SetProperty` per entry; diagrams accept `name`, `documentation`) |
-| `rename` | `id`, `name` |
-| `move` | `id`, `ownerId?`, `placement?` (new owner, reorder, or both) |
-| `change_end` | `id`, `end` (`source`/`target`), `targetId` |
-| `duplicate` | `id`, `ownerId?` (copy rules of ADR 0003) |
-| `delete` | `ids` (descendants, connected relationships, owned diagrams and views go too) |
-| `set_extension` | `id`, `key`, `value` (any JSON; `null` removes) |
-| `rebalance_order` | `ownerId`, `kind` |
-| `add_node` | `alias?`, `diagramId`, `elementId`, `parentId?`, `x`, `y`, `width?`, `height?` (both or neither; omitted: the notation's default size for the element's content, and a port is placed on the boundary of its component's view nearest to `x`, `y`). `parentId` draws the view inside a node view of an element that contains the element (an owner, or an activity node's partition); `x`, `y` are then relative to the parent's top-left corner |
-| `add_edge` | `alias?`, `diagramId`, `relationshipId`, `sourceId`, `targetId` (node view IDs in the relationship's direction; associations and connectors either way), `points?` |
-| `move_views` | `ids` (node and edge views), `dx`, `dy`: nodes move with the ports attached to them and the views nested in them; bend points move for listed edges and edges whose two ends move |
-| `set_bounds` | `id` (node view), `x`, `y`, `width`, `height` (relative to the parent of a nested view); attached ports keep their side and relative position, nested views stay where they are drawn |
-| `set_parent` | `id` (node view), `parentId` (node view, or `null` for top level): nests the view or moves it out, keeping where it is drawn |
-| `set_route` | `id` (edge view), `points` (`[]` for a straight edge) |
-| `set_style` | `id` (node or edge view), `fillColor?`, `lineColor?`, `textColor?` (`#rrggbb`; omitted means the notation default) |
-
-Property values use the types listed by `get_model_info.supported`: strings, booleans,
-`visibility` (`public`, …), `multiplicity` (`1`, `0..1`, `0..*`, `2..5`), `direction`,
-`aggregation`, and references as IDs. `placement` is `{"anchor": "start"|"end"}` or
-`{"anchor": "before"|"after", "siblingId": …}`. Kinds listed with `orderedWith` share one order:
-a message's sibling may be a combined fragment and the reverse, and the vertical layout of a
-sequence diagram follows that order, so placing a message is all an agent does to position it
-(ADR 0008 §11). On a sequence diagram only lifeline views need coordinates; the bounds of
-interaction and combined fragment views and the routes of messages are derived.
-
-Diagram operations change only presentation records ([ADR 0005](adr/0005-diagram-framework.md)).
 Geometry is any JSON number, rounded half-even to 0.01, with magnitude at most 1,000,000;
-`points` are up to 100 `{"x": …, "y": …}` objects. Edge end points are not stored: they follow
-the end nodes, and only bend points are given. Node kinds are listed in
-`get_model_info.supported.nodeKinds`; `get_diagram` returns the view records. Removing views
-uses `delete` with view IDs: attached edges go too, elements never do, and like every deletion
-it needs a `previewToken`.
-
-An operation that creates something may declare `alias`; later operations use `"$alias"`
-wherever an ID is expected (owners, targets, siblings, delete IDs, reference properties, and
-the tag of a tagged value property: `"values[$version]": "v1"` on a `StereotypeApplication`). The
-server generates the real IDs and returns them in `ids`; preview IDs are illustrative only.
-
-Stereotypes are ordinary elements: create a `Stereotype` with `"metaclasses": ["Class"]` (kind
-names from `supported.values.metaclasses`), its tag definitions as primitive-typed `Attribute`s
-of the stereotype, then a `StereotypeApplication` owned by the stereotyped element with
-`stereotypeId` and any `values[<tagDefinitionId>]` (a string, or `null` to remove it).
+`points` are up to 200 `{"x": …, "y": …}` objects. Edge end points are not stored: they follow
+the end nodes. On a UML sequence diagram only lifeline views need coordinates; fragments and
+message routes are laid out from the order of the messages.
 
 `apply_change_set` requires `expectedRevision` and an `idempotencyKey` (1–128 of
-`A-Z a-z 0-9 . _ : -`), and accepts `expectedSessionId` and `label`. A change set that
-deletes anything also needs the `previewToken` of a `preview_change_set` call with the same
-operations at the same revision, so the deleted scope cannot silently grow. The result lists
-`operationId`, `transactionId`, `ids`, `created`, `changes`, `newDiagnostics` and `dirty`.
-The edit appears in the desktop and its undo history as "Agent ‹client›: ‹label›" and is not
-saved until `save_model`.
+`A-Z a-z 0-9 . _ : -`), and accepts `expectedEnvironment` and `label`. A change set made for
+another profile version is refused with `STALE_ENVIRONMENT`. A change set that deletes anything
+also needs the `previewToken` of a `preview_change_set` call with the same operations at the
+same revision and environment, so the deleted scope cannot silently grow. The result lists
+`operationId`, `transactionId`, `ids`, `created`, `changes`, `newFindings` and `dirty`. The edit
+appears in the desktop and its undo history as "Agent ‹client›: ‹label›" and is not saved until
+`save_model`.
 
-Example:
+Example (UML profile):
 
 ```json
 {
   "operations": [
-    {"op": "create", "alias": "billing", "kind": "Package", "ownerId": "<model id>",
-     "properties": {"name": "Billing"}},
-    {"op": "create", "alias": "invoice", "kind": "Class", "ownerId": "$billing",
-     "properties": {"name": "Invoice"}},
-    {"op": "create", "kind": "Attribute", "ownerId": "$invoice",
-     "properties": {"name": "total", "multiplicity": "0..1", "visibility": "private"}},
+    {"op": "create", "alias": "billing", "stereotype": "org.architect.uml:Package",
+     "ownerId": "<model id>", "values": {"name": "Billing"}},
+    {"op": "create", "alias": "invoice", "stereotype": "org.architect.uml:Class",
+     "ownerId": "$billing", "values": {"name": "Invoice"}},
+    {"op": "create", "stereotype": "org.architect.uml:Property", "ownerId": "$invoice",
+     "values": {"name": "total", "multiplicity": "0..1", "visibility": "private"}},
     {"op": "add_node", "alias": "invoiceShape", "diagramId": "<diagram id>",
-     "elementId": "$invoice", "x": 400, "y": 120}
+     "itemId": "$invoice", "x": 400, "y": 120}
   ],
   "expectedRevision": 7,
   "idempotencyKey": "add-billing-1"
@@ -265,36 +199,63 @@ A failed tool call returns `isError: true` and `{"schemaVersion": …, "error": 
 | --- | --- | --- |
 | `INVALID_ARGUMENT` | Malformed arguments: unknown fields, bad IDs, undeclared aliases, wrong value types | No |
 | `ACCESS_DENIED` | Mode or revocation forbids the tool, or another client's change set | No |
-| `NOT_FOUND` | Unknown element or diagram ID | No |
-| `REVISION_CHANGED` | A cursor's or requested revision is no longer held | No |
-| `STALE_REVISION` / `SESSION_MISMATCH` | `expectedRevision`/`expectedSessionId` is not current; details carry the current values | No |
+| `NOT_FOUND` | Unknown item or diagram ID | No |
+| `STALE_REVISION` | `expectedRevision` is not current; details carry the current value | No |
+| `STALE_ENVIRONMENT` | `expectedEnvironment` names another profile environment | No |
 | `PREVIEW_REQUIRED` / `PREVIEW_MISMATCH` | A deleting change set lacks a matching `previewToken` | No |
 | `IDEMPOTENCY_CONFLICT` / `IN_PROGRESS` | See retries | No |
-| `REJECTED` | The command engine refused the change set; `problems` lists codes (ADR 0003) and IDs | No |
+| `REJECTED` | The edit was refused; `problems` lists finding codes and IDs | No |
+| `UNSUPPORTED_FORMAT` | No standard-file format of that ID is installed for the model's profile | No |
 | `UNDO_UNAVAILABLE` / `UNDO_CONFLICT` | The change set cannot be reverted alone | No |
 | `EXTERNAL_CHANGE` | Files changed on disk; the user must reload | No (session stays dirty) |
 | `RECOVERY_REQUIRED` / `SAVE_FAILED` | The journaled save failed; recovery may be needed | Files: see message |
 | `SESSION_CLOSED` | The model was closed | No |
 | `MODEL_UNREADABLE` / `SNAPSHOT_UNAVAILABLE` | A disk snapshot could not be read consistently | No |
 
+A stdio server started on a format-1 model exits with status 1 and `UNSUPPORTED_FORMAT_VERSION`
+on stderr; it never opens or changes the model.
+
 Mutation errors also carry `operationId`, whose status is `rejected` (or `failed`).
 
 ## Workflows
 
-**Analysis (read-only).** `get_model_info` → `list_children`/`search_elements` →
-`get_elements` → `get_relationships`/`find_usages`/`get_diagram` → `validate_model`.
-Nothing in the model directory, its undo history or dirty state changes.
+**Analysis (read-only).** `get_model_info` → `list_children`/`search_items` → `get_items` →
+`get_relationships`/`find_usages`/`get_diagram` → `validate_model`. Nothing in the model
+directory, its undo history or dirty state changes.
 
-**Component modeling.** A component *provides* an interface through an `InterfaceRealization`
-(owned by the component, `contractId`) and *requires* one through a `Usage` (owned by the
-component, `supplierId`). Ports are typed by an interface (provided) or by a class/component
-(whatever it provides and requires). Inside a component, `Connector`s owned by it join its
-ports, the components it owns (its parts) and their ports; `get_elements` reports whether a
-connector is an assembly or a delegation, and `validate_model` warns with
-`CONNECTOR_INTERFACE_MISMATCH` when the interfaces do not fit. Rules: [ADR 0006](adr/0006-component-modeling.md).
+**Component modeling (UML).** A component *provides* an interface through an
+`InterfaceRealization` (owned by the component, `contract`) and *requires* one through a `Usage`
+(owned by the component, `supplier`). Ports are typed by an interface (provided) or by a
+class/component (whatever it provides and requires). Inside a component, `Connector`s owned by it
+join its ports, the components it owns (its parts) and their ports; `validate_model` warns with
+`CONNECTOR_INTERFACE_MISMATCH` when the interfaces do not fit. Rules:
+[ADR 0006](adr/0006-component-modeling.md).
 
-**Editing (read-write).** `get_model_info` (note `revision`) → `preview_change_set` (review
-`changes` and `newDiagnostics`) → `apply_change_set` with `expectedRevision`, a fresh
-`idempotencyKey` and, for deletions, the `previewToken` → repeat with the returned
-`revision` → `save_model` (`dryRun` first in a shared desktop session). On `STALE_REVISION`,
-re-read and rebuild the change set rather than retrying it unchanged.
+**Editing (read-write).** `get_model_info` (note `revision` and `environment`) →
+`preview_change_set` (review `changes` and `newFindings`) → `apply_change_set` with
+`expectedRevision`, a fresh `idempotencyKey` and, for deletions, the `previewToken` → repeat
+with the returned `revision` → `save_model` (`dryRun` first in a shared desktop session). On
+`STALE_REVISION`, re-read and rebuild the change set rather than retrying it unchanged.
+
+## Migration from `architect.mcp/1`
+
+Profile milestone 4b removed the format-1 UML stack and with it the UML tool contract
+`architect.mcp/1`. Its tools map to the profile tools as follows:
+
+| `architect.mcp/1` | `architect.mcp.profiles/1` |
+| --- | --- |
+| `get_model_info` (`supported` kinds) | `get_model_info` (profile `catalog`, `formats`) |
+| `get_elements` | `get_items` (canonical item JSON; derived interface and connector facts are read from `get_relationships` and the catalog) |
+| `search_elements` | `search_items` (names; `stereotypes` instead of `kinds`; no documentation search or `scopeId`) |
+| `get_relationships`, `find_usages`, `get_diagram`, `validate_model` | Same names; findings carry `category` instead of `structural` |
+| `preview_xmi_import` / `export_xmi` | `preview_import` / `export_model` with `format: "uml-xmi"` (`content` instead of `xmi`) |
+| `preview_change_set`, `apply_change_set`, `save_model`, `get_operation_status`, `undo_change_set` | Same names and receipts |
+| Paged results (`limit`, `nextCursor`, `REVISION_CHANGED`) | Lists of at most 500 entries with `truncated` |
+| `expectedSessionId`, `SESSION_MISMATCH` | `expectedEnvironment`, `STALE_ENVIRONMENT` |
+
+Change-set operations name stereotypes instead of element kinds: `create` takes `stereotype` and
+`values` (`kind` and `properties` before); `rename` and `update` are `set` on `name` or another
+value path; `change_end` is `set` on the connection's end value; `create_diagram` takes a
+`diagramType` (`org.architect.uml:ClassDiagram`); `add_node` and `add_edge` take `itemId` (edges
+find their end views from the item's ends); `move_views`, `set_bounds` and `set_parent` are
+`place_node`; `set_style`, `set_extension` and `rebalance_order` have no counterpart yet.

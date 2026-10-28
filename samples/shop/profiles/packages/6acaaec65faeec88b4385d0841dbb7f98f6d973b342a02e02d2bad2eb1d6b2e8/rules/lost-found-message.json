@@ -1,0 +1,49 @@
+{
+  "code": "LOST_FOUND_MESSAGE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Message"
+  ],
+  "rule": {
+    "not": {
+      "and": [
+        {
+          "or": [
+            {
+              "isA": "Interaction",
+              "of": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            },
+            {
+              "isA": "InteractionOperand",
+              "of": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "not": {
+            "eq": [
+              {
+                "owner": {
+                  "var": "self"
+                }
+              },
+              {
+                "follow": "enclosing"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "message": "the found message {name} is not owned by the interaction or operand it appears in"
+}

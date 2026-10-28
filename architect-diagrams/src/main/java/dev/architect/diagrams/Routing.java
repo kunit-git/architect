@@ -102,33 +102,6 @@ public final class Routing {
     return clampInside(bounds, inside.plus(t * dx, t * dy));
   }
 
-  /** Clips to the actual terminate strokes; a fanned ray missing both aims at their crossing. */
-  public static Pt ontoCross(Rect bounds, Pt from, Pt end) {
-    double dx = end.x() - from.x(), dy = end.y() - from.y();
-    double length2 = dx * dx + dy * dy;
-    if (length2 == 0) return bounds.center();
-    double best = Double.POSITIVE_INFINITY;
-    for (var stroke : Symbols.cross(bounds)) {
-      var a = stroke.points().getFirst();
-      var b = stroke.points().getLast();
-      double ex = b.x() - a.x(), ey = b.y() - a.y();
-      double ax = a.x() - from.x(), ay = a.y() - from.y();
-      double denominator = dx * ey - dy * ex;
-      if (Math.abs(denominator) < 1e-9) {
-        if (Math.abs(ax * dy - ay * dx) >= 1e-9) continue;
-        // Collinear: the ray first touches the nearer end, or already lies on the stroke.
-        double ta = (ax * dx + ay * dy) / length2;
-        double tb = ((b.x() - from.x()) * dx + (b.y() - from.y()) * dy) / length2;
-        if (Math.max(ta, tb) >= 0) best = Math.min(best, Math.max(0, Math.min(ta, tb)));
-      } else {
-        double t = (ax * ey - ay * ex) / denominator;
-        double u = (ax * dy - ay * dx) / denominator;
-        if (t >= 0 && u >= 0 && u <= 1) best = Math.min(best, t);
-      }
-    }
-    return Double.isFinite(best) ? from.plus(best * dx, best * dy) : bounds.center();
-  }
-
   /**
    * Moves an end point derived for a node's bounding rectangle onto the ellipse inscribed in it (a
    * use case): the point where the line from {@code from} (the adjacent route point) through {@code
@@ -194,14 +167,6 @@ public final class Routing {
         new Pt(node.maxX() + size, node.y() + inset));
   }
 
-  /**
-   * Where an edge's middle label goes: above the middle of its route, higher when a symbol (an
-   * assembly's ball-and-socket) is drawn there.
-   */
-  public static Pt labelPoint(List<Pt> path, EdgeNotation notation) {
-    return midpoint(path).plus(0, notation.middle() == EdgeNotation.Middle.NONE ? -6 : -16);
-  }
-
   /** The point at the middle of a polyline's length, for the relationship label. */
   public static Pt midpoint(List<Pt> path) {
     double total = 0;
@@ -249,70 +214,5 @@ public final class Routing {
     double t = ((p.x() - a.x()) * dx + (p.y() - a.y()) * dy) / length2;
     t = Math.max(0, Math.min(1, t));
     return p.distance(new Pt(a.x() + dx * t, a.y() + dy * t));
-  }
-
-  /**
-   * The outline of an end decoration whose tip is {@code tip}, pointing away from {@code from}: an
-   * open arrow (3 points, a polyline), a triangle (3 points, closed) or a diamond (4 points,
-   * closed). Empty for {@link EdgeNotation.Decoration#NONE}.
-   */
-  public static List<Pt> decoration(EdgeNotation.Decoration decoration, Pt tip, Pt from) {
-    double dx = tip.x() - from.x(), dy = tip.y() - from.y();
-    double length = Math.hypot(dx, dy);
-    if (length == 0 || decoration == EdgeNotation.Decoration.NONE) return List.of();
-    double ux = dx / length, uy = dy / length;
-    double px = -uy, py = ux;
-    return switch (decoration) {
-      case OPEN_ARROW, HOLLOW_TRIANGLE, FILLED_ARROW -> {
-        double back = decoration == EdgeNotation.Decoration.FILLED_ARROW ? 10 : 12;
-        double half = decoration == EdgeNotation.Decoration.HOLLOW_TRIANGLE ? 7 : 5;
-        yield List.of(
-            new Pt(tip.x() - ux * back + px * half, tip.y() - uy * back + py * half),
-            tip,
-            new Pt(tip.x() - ux * back - px * half, tip.y() - uy * back - py * half));
-      }
-      case HOLLOW_DIAMOND, FILLED_DIAMOND -> {
-        double back = 8, half = 5;
-        yield List.of(
-            tip,
-            new Pt(tip.x() - ux * back + px * half, tip.y() - uy * back + py * half),
-            new Pt(tip.x() - ux * 2 * back, tip.y() - uy * 2 * back),
-            new Pt(tip.x() - ux * back - px * half, tip.y() - uy * back - py * half));
-      }
-      case NONE -> List.of();
-    };
-  }
-
-  /** A label line and the point it is centered on horizontally, at its baseline. */
-  public record Label(String text, Pt baseline) {}
-
-  /** Approximate half height of a label line, for keeping labels clear of lines and nodes. */
-  private static final double HALF_TEXT_HEIGHT = 6;
-
-  private static final double LABEL_GAP = 5;
-
-  /**
-   * Where the labels of one edge end go, given the end point and the next point of the route: the
-   * first label (an end name) on one side of the line and the second (a multiplicity) on the other,
-   * each moved along the line until its estimated text box clears the node and across the line
-   * until it clears the line. A single label goes on the first side.
-   */
-  public static List<Label> endLabels(List<String> labels, Pt end, Pt next) {
-    double dx = next.x() - end.x(), dy = next.y() - end.y();
-    double length = Math.hypot(dx, dy);
-    double ux = length == 0 ? 1 : dx / length, uy = length == 0 ? 0 : dy / length;
-    var out = new ArrayList<Label>();
-    for (int i = 0; i < Math.min(2, labels.size()); i++) {
-      var text = labels.get(i);
-      double halfWidth = Notation.textWidth(text) / 2;
-      // Half extents of the text box projected on the line and on its normal (-uy, ux).
-      double along = LABEL_GAP + Math.abs(ux) * halfWidth + Math.abs(uy) * HALF_TEXT_HEIGHT;
-      double aside = LABEL_GAP + Math.abs(uy) * halfWidth + Math.abs(ux) * HALF_TEXT_HEIGHT;
-      double side = i == 0 ? -1 : 1;
-      double cx = end.x() + ux * along - uy * aside * side;
-      double cy = end.y() + uy * along + ux * aside * side;
-      out.add(new Label(text, new Pt(cx, cy + HALF_TEXT_HEIGHT - 2)));
-    }
-    return out;
   }
 }

@@ -1,0 +1,38 @@
+{
+  "code": "NESTED_COMPONENT_PACKAGED_ELEMENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Component"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "contains": [
+          {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            },
+            "role": "nestedClassifiers"
+          },
+          {
+            "var": "self"
+          }
+        ]
+      },
+      {
+        "not": {
+          "present": {
+            "children": {
+              "var": "self"
+            },
+            "role": "packagedElements"
+          }
+        }
+      }
+    ]
+  },
+  "message": "component {name} is nested in a class and has packaged elements"
+}

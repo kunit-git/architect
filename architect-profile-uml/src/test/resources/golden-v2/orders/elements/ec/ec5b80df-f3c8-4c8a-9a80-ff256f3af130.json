@@ -1,0 +1,24 @@
+{
+  "id": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "ownerId": "67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "stereotype": "org.architect.uml:Class",
+  "properties": {
+    "documentation": "A customer's \"order\".\n\tLines are owned by the order.\nPath: C:\\orders",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Order",
+    "visibility": "public"
+  },
+  "extensions": {
+    "com.example:review": {
+      "reviewers": [
+        "Zoë",
+        "Ana"
+      ],
+      "status": "approved",
+      "ticket": 42
+    }
+  }
+}

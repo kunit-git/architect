@@ -1,0 +1,8 @@
+{
+  "id": "Connector.line",
+  "for": "Connector",
+  "kind": "edge",
+  "line": "solid",
+  "label": "{label}",
+  "accessibility": "Connector {name}"
+}

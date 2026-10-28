@@ -1,0 +1,39 @@
+{
+  "code": "PARAMETER_CONNECTOR_OUTSIDE_COLLABORATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Connector"
+  ],
+  "rule": {
+    "all": {
+      "prop": "ends"
+    },
+    "as": "e",
+    "satisfies": {
+      "implies": [
+        {
+          "isA": "Parameter",
+          "of": {
+            "follow": "role",
+            "of": {
+              "var": "e"
+            }
+          }
+        },
+        {
+          "isA": "Collaboration",
+          "of": {
+            "owner": {
+              "var": "self"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "message": "a connector attached to a parameter is not owned by a collaboration",
+  "fields": [
+    "ends"
+  ]
+}

@@ -1,9 +1,10 @@
 {
   "id": "eeb496e0-51d1-4cc6-a8c6-21a98c1b7619",
   "ownerId": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
-  "kind": "PackageImport",
-  "importedPackageId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
-  "visibility": "public",
-  "documentation": "Operations use domain types.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:PackageImport",
+  "properties": {
+    "documentation": "Operations use domain types.",
+    "importedPackage": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+    "visibility": "public"
+  }
 }

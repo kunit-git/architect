@@ -4,8 +4,15 @@ import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.diagrams.profile.ProfileSvg;
+import dev.architect.interchange.Formats;
+import dev.architect.interchange.ImportPlan;
+import dev.architect.interchange.InterchangeException;
+import dev.architect.interchange.ModelFormat;
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
+import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.storage.*;
 import java.awt.*;
@@ -30,15 +37,34 @@ import javax.swing.*;
  * temporary sample model built by {@link ProfilePreview}, and create a model selecting it. The
  * model pins the profile's packages, so it opens offline on another installation.
  */
-final class ProfileModelPanel extends JPanel {
+final class ProfileModelPanel extends JPanel implements ModelHost {
+  private static final Dimension MIN_DIAGRAMS = new Dimension(240, 160);
+
   private final ProfileModelWorkspace workspace;
   private final Dialogs dialogs;
+  private final UserSettings settings;
   private final ProfileModelTree tree = new ProfileModelTree();
   private final JTabbedPane tabs = new JTabbedPane();
   private final ProfileModelForm form;
-  private final DefaultListModel<Finding> problems = new DefaultListModel<>();
-  private final JList<Finding> problemList = new JList<>(problems);
+  private final JTabbedPane bottom = new JTabbedPane();
+  private final ProblemsPanel problemsPanel;
+  private final UsagesPanel usages;
+  private final SearchPanel search;
+  private final DocumentationPanel documentation;
+  private final AgentAccess agentAccess;
+  private final AgentPanel agents;
+  private final GitActions gitActions;
+  private final GitPanel gitPanel;
+  private final ReviewPanel review;
+  private final ModelClipboard clipboard;
   private final JLabel status = new JLabel(" ");
+  private final JPanel banner = new JPanel(new BorderLayout(8, 0));
+  private final JLabel bannerText = new JLabel();
+  private final JPanel bannerButtons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
+  private final JMenu recentMenu = new JMenu("Open Recent");
+  private final DockedPanel primaryDock;
+  private final DockedPanel secondaryDock;
+  private final DockedPanel bottomDock;
   private final Map<UUID, ProfileModelCanvas> canvases = new LinkedHashMap<>();
   private final Map<String, Action> actions = new LinkedHashMap<>();
   private Consumer<String> titleListener = t -> {};
@@ -46,37 +72,75 @@ final class ProfileModelPanel extends JPanel {
   private Path previewDirectory;
   private boolean syncing;
 
+  /**
+   * True when the user last selected on a diagram rather than in the tree: edit commands (copy,
+   * paste, delete, duplicate, …) then act on the diagram's selection.
+   */
+  private boolean diagramContext;
+
   ProfileModelPanel(ProfileModelWorkspace workspace, Dialogs dialogs) {
+    this(workspace, dialogs, UserSettings.inMemory());
+  }
+
+  ProfileModelPanel(ProfileModelWorkspace workspace, Dialogs dialogs, UserSettings settings) {
     super(new BorderLayout());
     this.workspace = workspace;
     this.dialogs = dialogs;
+    this.settings = settings;
     this.form = new ProfileModelForm(workspace, dialogs, this::rejected);
-    var right = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tabs, form);
-    right.setResizeWeight(0.75);
-    var main = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(tree), right);
-    main.setResizeWeight(0.2);
-    problemList.getAccessibleContext().setAccessibleName("Problems");
-    problemList.setCellRenderer(
-        (list, value, index, selected, focus) -> {
-          var l = new JLabel(problemText(value));
-          l.setOpaque(true);
-          l.setBackground(selected ? list.getSelectionBackground() : list.getBackground());
-          l.setForeground(selected ? list.getSelectionForeground() : list.getForeground());
-          return l;
-        });
-    problemList.addMouseListener(
-        new MouseAdapter() {
-          @Override
-          public void mouseClicked(MouseEvent e) {
-            if (e.getClickCount() == 2) navigateToProblem();
-          }
-        });
-    var problemsScroll = new JScrollPane(problemList);
-    problemsScroll.setPreferredSize(new Dimension(200, 110));
-    var center = new JSplitPane(JSplitPane.VERTICAL_SPLIT, main, problemsScroll);
-    center.setResizeWeight(0.85);
-    add(center, BorderLayout.CENTER);
+    problemsPanel = new ProblemsPanel(this::navigate);
+    usages = new UsagesPanel(this::navigate);
+    search = new SearchPanel(this::navigate, this::selectedTreeItem);
+    documentation = new DocumentationPanel(this);
+    agentAccess = new AgentAccess(workspace, 0);
+    agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
+    gitActions = new GitActions(this, this::setStatus);
+    gitPanel = new GitPanel(gitActions, this::navigate);
+    review = new ReviewPanel(gitActions, this::navigate);
+    clipboard = new ModelClipboard(this, this::setStatus);
+    bottom.addTab("Problems", problemsPanel);
+    bottom.addTab("Usages", usages);
+    bottom.addTab("Search", search);
+    bottom.addTab("Documentation", documentation);
+    bottom.addTab("Agents", agents);
+    bottom.addTab("Git", gitPanel);
+    bottom.addTab("Review", review);
+    bottom.setMnemonicAt(0, KeyEvent.VK_P);
+    bottom.setMnemonicAt(1, KeyEvent.VK_U);
+    bottom.setMnemonicAt(2, KeyEvent.VK_E);
+    bottom.setMnemonicAt(3, KeyEvent.VK_D);
+    bottom.setMnemonicAt(4, KeyEvent.VK_A);
+    bottom.setMnemonicAt(5, KeyEvent.VK_G);
+    bottom.setMnemonicAt(6, KeyEvent.VK_R);
+    // The diagrams take up window resizes; the panels around them keep their size.
+    tabs.setMinimumSize(MIN_DIAGRAMS);
+    var treeScroll = new JScrollPane(tree);
+    for (var panel : List.<JComponent>of(treeScroll, form, bottom))
+      panel.setMinimumSize(new Dimension());
+    var centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabs, bottom);
+    centerSplit.setResizeWeight(1);
+    var editorSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, centerSplit, form);
+    editorSplit.setResizeWeight(1);
+    var mainSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, treeScroll, editorSplit);
+    mainSplit.setResizeWeight(0);
+    for (var split : List.of(mainSplit, editorSplit, centerSplit))
+      split.setBorder(BorderFactory.createEmptyBorder());
+    primaryDock = new DockedPanel(mainSplit, true, "Primary Panel", "primary", 0.22, settings);
+    secondaryDock =
+        new DockedPanel(editorSplit, false, "Secondary Panel", "secondary", 0.3, settings);
+    bottomDock = new DockedPanel(centerSplit, false, "Bottom Panel", "bottom", 0.3, settings);
+
+    banner.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+    banner.setBackground(new Color(0xFEF3C7));
+    bannerButtons.setOpaque(false);
+    bannerText.getAccessibleContext().setAccessibleName("Notification");
+    banner.add(bannerText, BorderLayout.CENTER);
+    banner.add(bannerButtons, BorderLayout.EAST);
+    banner.setVisible(false);
+    add(banner, BorderLayout.NORTH);
+    add(mainSplit, BorderLayout.CENTER);
     status.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
+    status.getAccessibleContext().setAccessibleName("Status");
     add(status, BorderLayout.SOUTH);
     tree.addTreeSelectionListener(e -> treeSelected());
     tree.addMouseListener(
@@ -107,17 +171,108 @@ final class ProfileModelPanel extends JPanel {
 
           @Override
           public void workspaceChanged() {
+            hideBanner();
+            if (!workspace.isOpen()) {
+              canvases.clear();
+              tabs.removeAll();
+            }
             refresh();
+          }
+
+          @Override
+          public void externalChange(SortedSet<String> paths) {
+            showExternalChange(paths);
           }
         });
     defineActions();
+    // The tree's own transfer bindings would copy node text; use the model clipboard instead.
+    for (var name : List.of("cut", "copy", "paste")) {
+      var stroke = (KeyStroke) actions.get(name).getValue(Action.ACCELERATOR_KEY);
+      tree.getInputMap(WHEN_FOCUSED).put(stroke, "architect-" + name);
+      tree.getActionMap().put("architect-" + name, actions.get(name));
+    }
     refresh();
+  }
+
+  /**
+   * Restores the saved panel sizes and visibility, or proportional defaults; call once the window
+   * is shown.
+   */
+  void restoreLayout() {
+    var window = SwingUtilities.getWindowAncestor(this);
+    if (window != null) {
+      window.invalidate();
+      window.validate();
+    }
+    for (var dock : docks()) {
+      dock.restore();
+      validate();
+    }
+  }
+
+  /** The panel docks: primary (tree), secondary (properties) and bottom (views). */
+  List<DockedPanel> docks() {
+    return List.of(primaryDock, secondaryDock, bottomDock);
   }
 
   // ------------------------------------------------------------------ accessors for tests
 
-  ProfileModelWorkspace workspace() {
+  @Override
+  public ProfileModelWorkspace workspace() {
     return workspace;
+  }
+
+  @Override
+  public Dialogs dialogs() {
+    return dialogs;
+  }
+
+  ProblemsPanel problemsPanel() {
+    return problemsPanel;
+  }
+
+  UsagesPanel usages() {
+    return usages;
+  }
+
+  SearchPanel search() {
+    return search;
+  }
+
+  DocumentationPanel documentation() {
+    return documentation;
+  }
+
+  AgentAccess agentAccess() {
+    return agentAccess;
+  }
+
+  AgentPanel agents() {
+    return agents;
+  }
+
+  GitActions gitActions() {
+    return gitActions;
+  }
+
+  GitPanel git() {
+    return gitPanel;
+  }
+
+  ReviewPanel review() {
+    return review;
+  }
+
+  ModelClipboard clipboard() {
+    return clipboard;
+  }
+
+  JTabbedPane bottomTabs() {
+    return bottom;
+  }
+
+  String bannerText() {
+    return banner.isVisible() ? bannerText.getText() : "";
   }
 
   ProfileModelTree tree() {
@@ -136,8 +291,9 @@ final class ProfileModelPanel extends JPanel {
     return actions.get(name);
   }
 
+  /** Every finding of the current state, as the problems view lists them. */
   List<Finding> problems() {
-    return Collections.list(problems.elements());
+    return workspace.isOpen() ? workspace.state().findings() : List.of();
   }
 
   Optional<ProfileModelCanvas> activeCanvas() {
@@ -156,8 +312,60 @@ final class ProfileModelPanel extends JPanel {
     exitHandler = Objects.requireNonNull(handler);
   }
 
-  void setStatus(String text) {
+  @Override
+  public void setStatus(String text) {
     status.setText(text.isEmpty() ? " " : text);
+  }
+
+  @Override
+  public Optional<String> tryExecute(String label, List<? extends Edit> edits) {
+    if (!workspace.isOpen()) return Optional.of("No model is open");
+    try {
+      workspace.execute(label, edits);
+      return Optional.empty();
+    } catch (CommandException e) {
+      return Optional.of(
+          e.problems().stream()
+              .map(Diagnostic::message)
+              .reduce((a, b) -> a + "; " + b)
+              .orElse(e.getMessage()));
+    } catch (IllegalStateException e) {
+      return Optional.of(String.valueOf(e.getMessage()));
+    }
+  }
+
+  /** Selects an item or diagram in the tree, opening a diagram, and shows the tree. */
+  @Override
+  public void navigate(UUID id) {
+    if (!workspace.isOpen() || id == null) return;
+    var s = workspace.state().snapshot();
+    var node = s.nodes().get(id);
+    var edge = s.edges().get(id);
+    if (node != null || edge != null) {
+      var canvas = openDiagram(node != null ? node.diagramId() : edge.diagramId());
+      if (canvas != null) canvas.select(List.of(id));
+      return;
+    }
+    primaryDock.show();
+    if (s.diagrams().containsKey(id)) openDiagram(id);
+    if (tree.select(id)) tree.requestFocusInWindow();
+  }
+
+  /** The tree's selected item (not a diagram), or null. */
+  private UUID selectedTreeItem() {
+    var row = tree.selectedRow();
+    return row == null || row.diagram() ? null : row.id();
+  }
+
+  /** Shows the bottom panel with {@code view}'s tab selected. */
+  private void showBottom(Component view) {
+    bottomDock.show();
+    bottom.setSelectedComponent(view);
+  }
+
+  void showUsages(UUID id) {
+    usages.show(workspace.state(), id);
+    showBottom(usages);
   }
 
   private void rejected(Exception e) {
@@ -175,11 +383,24 @@ final class ProfileModelPanel extends JPanel {
   // ------------------------------------------------------------------ lifecycle
 
   /** Opens a format-2 model directory; closes the current one first. */
-  boolean open(Path dir) {
+  @Override
+  public boolean open(Path dir) {
     if (!closeModel()) return false;
-    if (GenericReader.formatVersion(dir).orElse(0) != 2) {
+    var version = GenericReader.formatVersion(dir);
+    if (version.isEmpty()
+        && !Files.isRegularFile(dir.resolve(ModelLayout.MANIFEST), LinkOption.NOFOLLOW_LINKS)) {
+      dialogs.error("Cannot open model", dir + " is not an Architect model folder.");
+      return false;
+    }
+    if (version.isPresent() && version.getAsInt() != 2) {
       dialogs.error(
-          "Cannot open model", dir + " is not a model of native format 2 (a profile model).");
+          "Cannot open model",
+          "UNSUPPORTED_FORMAT_VERSION: "
+              + dir
+              + " uses native format "
+              + version.getAsInt()
+              + ", which this Architect does not open. Models of format 1 were not migrated;"
+              + " the folder was not changed.");
       return false;
     }
     try {
@@ -190,24 +411,173 @@ final class ProfileModelPanel extends JPanel {
           "Another Architect window or process is editing this model.\n\n" + e.getMessage());
       return false;
     } catch (ModelNotWritableException e) {
-      dialogs.error(
-          "Cannot open model",
-          "The model cannot be edited:\n"
-              + String.join(
-                  "\n",
-                  e.diagnostics().stream()
-                      .filter(Diagnostic::isError)
-                      .map(Diagnostic::toString)
-                      .toList()));
-      return false;
+      return openNotWritable(dir, e);
     } catch (IOException | RuntimeException e) {
       dialogs.error("Cannot open model", String.valueOf(e.getMessage()));
       return false;
     }
     openFirstDiagram();
+    remember(dir);
+    gitPanel.show(workspace.state());
     var root = workspace.state().snapshot().environment().root();
     setStatus("Opened " + dir + " · profile " + root.id() + "@" + root.packageVersion());
     return true;
+  }
+
+  /**
+   * A model that cannot be edited: an interrupted save is offered for recovery, Git conflict
+   * markers for semantic resolution; other storage errors are listed.
+   */
+  private boolean openNotWritable(Path dir, ModelNotWritableException e) {
+    var recovery = e.diagnostics().stream().anyMatch(d -> d.code().equals("RECOVERY_PENDING"));
+    if (recovery) {
+      if (!dialogs.confirm(
+          "Interrupted save",
+          "The last save of this model was interrupted. Recover it now?\n\n"
+              + "Recovery completes the save if it reached its commit point, otherwise restores"
+              + " the files as they were before it. No model content is guessed.")) return false;
+      try {
+        var result = Session.recoverDirectory(dir);
+        if (!result.resolved()) {
+          dialogs.error(
+              "Recovery blocked",
+              "Files hold unexpected content, so nothing was changed:\n"
+                  + String.join("\n", result.problems()));
+          return false;
+        }
+        setStatus("Recovered interrupted save: " + result.outcomes());
+      } catch (IOException ex) {
+        dialogs.error("Recovery failed", String.valueOf(ex.getMessage()));
+        return false;
+      }
+      return open(dir);
+    }
+    if (e.diagnostics().stream().anyMatch(d -> d.code().equals("GIT_CONFLICT_MARKERS"))) {
+      int choice =
+          dialogs.choose(
+              "Unresolved Git conflicts",
+              "Model files contain Git conflict markers, so the model cannot be opened for"
+                  + " editing. Resolve the conflicts by item, with the values of base, ours and"
+                  + " theirs?",
+              List.of("Resolve conflicts…", "Cancel"));
+      if (choice != 0) return false;
+      var resolved = gitActions.resolve(dir);
+      if (resolved == null || !open(dir)) return false;
+      setStatus(resolved);
+      return true;
+    }
+    var errors = e.diagnostics().stream().filter(Diagnostic::isError).limit(10).toList();
+    dialogs.error(
+        "Model cannot be edited",
+        "The model has storage errors and cannot be opened for editing:\n"
+            + String.join("\n", errors.stream().map(Diagnostic::toString).toList())
+            + "\n\nRun 'java -jar architect.jar check <folder>' for the full report.");
+    return false;
+  }
+
+  /** Adds a model folder to the recent models (not previews). */
+  private void remember(Path dir) {
+    if (previewDirectory != null) return;
+    settings.addRecent(dir.toAbsolutePath().normalize());
+    try {
+      settings.save();
+    } catch (IOException e) {
+      // Preferences are a convenience.
+    }
+  }
+
+  private void fillRecent() {
+    recentMenu.removeAll();
+    var recent = settings.recentModels();
+    for (int i = 0; i < recent.size(); i++) {
+      var path = recent.get(i);
+      var item = new JMenuItem((i + 1) + "  " + path);
+      if (i < 9) item.setMnemonic(KeyEvent.VK_1 + i);
+      item.addActionListener(e -> openRecent(path));
+      recentMenu.add(item);
+    }
+    recentMenu.setEnabled(!recent.isEmpty());
+  }
+
+  /** Opens a recent model; a folder that is gone is removed from the list. */
+  boolean openRecent(Path path) {
+    if (!Files.isDirectory(path)) {
+      settings.removeRecent(path);
+      dialogs.error("Cannot open model", path + " no longer exists; it was removed from the list.");
+      return false;
+    }
+    return open(path);
+  }
+
+  /** Saves the current state as a new model in a folder the user chooses; the model stays open. */
+  @Override
+  public boolean saveCopy() {
+    if (!workspace.isOpen()) return false;
+    var dir = dialogs.chooseDirectory("Save a copy: choose an empty or new folder", "Save copy");
+    if (dir == null) return false;
+    try {
+      var result = workspace.saveCopy(dir);
+      setStatus("Saved a copy to " + dir + " (" + result.written().size() + " file(s))");
+      return true;
+    } catch (IOException | IllegalArgumentException e) {
+      dialogs.error("Cannot save a copy", String.valueOf(e.getMessage()));
+      return false;
+    }
+  }
+
+  // ------------------------------------------------------------------ external changes
+
+  private void showExternalChange(SortedSet<String> paths) {
+    if (!workspace.isOpen()) return;
+    var dirty = workspace.session().isDirty();
+    showBanner(
+        paths.size()
+            + " model file(s) changed on disk"
+            + (dirty ? "; you have unsaved edits." : "."),
+        dirty
+            ? List.of(
+                bannerAction("Merge into my edits", this::reload),
+                bannerAction("Discard my edits and reload", this::reloadDiscarding),
+                bannerAction("Dismiss", this::hideBanner))
+            : List.of(
+                bannerAction("Reload", this::reload), bannerAction("Dismiss", this::hideBanner)));
+  }
+
+  private Action bannerAction(String label, Runnable run) {
+    return new AbstractAction(label) {
+      @Override
+      public void actionPerformed(ActionEvent e) {
+        run.run();
+      }
+    };
+  }
+
+  private void showBanner(String text, List<Action> buttons) {
+    bannerText.setText(text);
+    bannerButtons.removeAll();
+    for (var a : buttons) bannerButtons.add(new JButton(a));
+    banner.setVisible(true);
+    revalidate();
+  }
+
+  private void hideBanner() {
+    banner.setVisible(false);
+    revalidate();
+  }
+
+  void reloadDiscarding() {
+    if (!workspace.isOpen()) return;
+    if (workspace.session().isDirty()
+        && !dialogs.confirm(
+            "Reload from disk", "Discard every unsaved edit and the undo history, and reload?"))
+      return;
+    try {
+      var result = workspace.reloadDiscardingChanges();
+      hideBanner();
+      setStatus("Reloaded from disk (" + result.changedPaths().size() + " changed file(s))");
+    } catch (IOException | IllegalStateException e) {
+      dialogs.error("Reload failed", String.valueOf(e.getMessage()));
+    }
   }
 
   /**
@@ -216,9 +586,7 @@ final class ProfileModelPanel extends JPanel {
    */
   boolean newModel() {
     if (!closeModel()) return false;
-    var profileDir = dialogs.chooseDirectory("New model: choose the profile folder", "Use profile");
-    if (profileDir == null) return false;
-    var loaded = load(profileDir);
+    var loaded = chooseProfile();
     if (loaded == null) return false;
     var dir = dialogs.chooseDirectory("New model: choose an empty or new folder", "Create");
     if (dir == null) return false;
@@ -258,8 +626,10 @@ final class ProfileModelPanel extends JPanel {
     return dir != null && open(dir);
   }
 
-  boolean save() {
+  @Override
+  public boolean save() {
     if (!workspace.isOpen()) return false;
+    if (!documentation.commitPendingEdit()) return false;
     try {
       var result = workspace.save();
       setStatus(
@@ -284,6 +654,7 @@ final class ProfileModelPanel extends JPanel {
   /** Closes the model, asking about unsaved changes; false if the user cancelled. */
   boolean closeModel() {
     if (!workspace.isOpen()) return true;
+    if (!documentation.commitPendingEdit()) return false;
     if (workspace.session().isDirty() && previewDirectory == null)
       switch (dialogs.unsaved(modelName())) {
         case SAVE -> {
@@ -316,7 +687,14 @@ final class ProfileModelPanel extends JPanel {
   }
 
   boolean prepareExit() {
-    return closeModel();
+    if (!closeModel()) return false;
+    for (var dock : docks()) dock.save();
+    try {
+      settings.save();
+    } catch (IOException e) {
+      // Preferences are a convenience.
+    }
+    return true;
   }
 
   void reload() {
@@ -324,8 +702,14 @@ final class ProfileModelPanel extends JPanel {
     try {
       var result = workspace.reload();
       switch (result.outcome()) {
-        case UNCHANGED -> setStatus("No changes on disk");
-        case RELOADED -> setStatus("Reloaded " + result.changedPaths().size() + " changed file(s)");
+        case UNCHANGED -> {
+          hideBanner();
+          setStatus("No changes on disk");
+        }
+        case RELOADED -> {
+          hideBanner();
+          setStatus("Reloaded " + result.changedPaths().size() + " changed file(s)");
+        }
         case CONFLICT ->
             dialogs.error(
                 "Cannot reload",
@@ -349,6 +733,39 @@ final class ProfileModelPanel extends JPanel {
   // ------------------------------------------------------------------ profiles
 
   /** Loads a profile folder; shows its problems and returns null when it does not compile. */
+  /**
+   * The profile of a new model: one of the profiles bundled with Architect (newest version of
+   * each), or a profile folder the user chooses; null when cancelled or the profile has errors.
+   */
+  private Profiles.Loaded chooseProfile() {
+    var capabilities = workspace.runtime().capabilities();
+    var bundled = new TreeMap<String, ProfilePackage>();
+    for (var p : capabilities.bundled())
+      bundled.merge(p.id().value(), p, (a, b) -> a.version().compareTo(b.version()) >= 0 ? a : b);
+    var options = new ArrayList<String>();
+    var packages = new ArrayList<>(bundled.values());
+    for (var p : packages) options.add(p.manifest().label() + " " + p.version() + " (bundled)");
+    options.add("Profile folder…");
+    int choice =
+        packages.isEmpty()
+            ? 0
+            : dialogs.choose("New model", "Which language does the new model use?", options);
+    if (choice < 0) return null;
+    if (choice < packages.size()) {
+      var loaded = Profiles.compile(packages.get(choice), Repository.empty(), capabilities);
+      if (!loaded.ok()) {
+        dialogs.showText(
+            "Profile has errors",
+            "The bundled profile cannot be used:",
+            String.join("\n", loaded.problems().stream().map(Diagnostic::toString).toList()));
+        return null;
+      }
+      return loaded;
+    }
+    var profileDir = dialogs.chooseDirectory("New model: choose the profile folder", "Use profile");
+    return profileDir == null ? null : load(profileDir);
+  }
+
   private Profiles.Loaded load(Path profileDir) {
     var loaded = Profiles.load(profileDir, List.of(), workspace.runtime().capabilities());
     if (!loaded.ok()) {
@@ -486,11 +903,7 @@ final class ProfileModelPanel extends JPanel {
     var env = s.environment();
     var item = s.item(owner).orElse(null);
     if (item == null) return List.of();
-    var targets = new HashSet<StereotypeId>();
-    for (var c : env.containments(item.stereotype())) targets.addAll(c.targets());
-    if (targets.isEmpty()) return List.of();
-    return env.concrete(targets).stream()
-        .filter(id -> !env.isConnection(id))
+    return env.creatable(item.stereotype()).stream()
         .sorted(Comparator.comparing((StereotypeId id) -> env.stereotype(id).orElseThrow().label()))
         .toList();
   }
@@ -506,16 +919,76 @@ final class ProfileModelPanel extends JPanel {
         .toList();
   }
 
+  /** A role key in words: {@code ownedRules} is "owned rules". */
+  static String words(String key) {
+    return key.replaceAll("([a-z])([A-Z])", "$1 $2").toLowerCase(java.util.Locale.ROOT);
+  }
+
   /** Creates an item of {@code stereotype} under {@code owner}, named after its label. */
   UUID createItem(UUID owner, StereotypeId stereotype) {
-    var env = workspace.state().snapshot().environment();
+    return createItem(owner, stereotype, null);
+  }
+
+  /**
+   * Creates an item of {@code stereotype} owned by {@code owner} in {@code role} (or none). The
+   * user first picks the target of each required reference and the end of a connection (a slot's
+   * attribute, an interval's bounds, an information flow's first conveyed item, a protocol
+   * conformance's general machine), and each required enumeration literal (an extension's
+   * metaclass); cancelling creates nothing.
+   */
+  UUID createItem(UUID owner, StereotypeId stereotype, String role) {
+    var s = workspace.state().snapshot();
+    var env = s.environment();
     var values = new HashMap<String, Value>();
     var label = env.stereotype(stereotype).orElseThrow().label();
     if (env.property(stereotype, "name")
         .filter(p -> !p.many() && p.type() == ValueType.Primitive.TEXT)
         .isPresent()) values.put("name", new Value.Text("New " + label));
+    var ends = new HashSet<String>();
+    for (var r : env.roles(stereotype)) if (r instanceof Role.Property e) ends.add(e.key());
+    for (var p : env.properties(stereotype)) {
+      if (p.derived() || (p.lower() < 1 && !ends.contains(p.key())) || p.defaultValue() != null)
+        continue;
+      if (p.type() instanceof ValueType.Enumeration e && !p.many()) {
+        var literals = new HashMap<UUID, String>();
+        var choices = new ArrayList<Dialogs.Choice>();
+        for (var literal : e.literals()) {
+          var id = UUID.nameUUIDFromBytes(literal.getBytes(StandardCharsets.UTF_8));
+          literals.put(id, literal);
+          choices.add(new Dialogs.Choice(id, literal, "", null));
+        }
+        var picked = dialogs.pick(p.label() + " of the new " + label, choices);
+        if (picked == null) return null;
+        values.put(p.key(), new Value.Literal(literals.get(picked)));
+        continue;
+      }
+      if (!(p.type() instanceof ValueType.Reference r)) continue;
+      var choices = new ArrayList<Dialogs.Choice>();
+      for (var candidate : s.items())
+        if (env.isAnyOf(candidate.stereotype(), r.targets()))
+          choices.add(
+              new Dialogs.Choice(
+                  candidate.id(),
+                  Names.kind(s, candidate.id()) + " " + Names.qualified(s, candidate.id()),
+                  "",
+                  null));
+      if (choices.isEmpty()) {
+        setStatus("No item can be the " + p.label().toLowerCase(Locale.ROOT) + " of a " + label);
+        return null;
+      }
+      choices.sort(Comparator.comparing(Dialogs.Choice::label));
+      var target = dialogs.pick(p.label() + " of the new " + label, choices);
+      if (target == null) return null;
+      values.put(
+          p.key(),
+          p.many() ? new Value.Many(List.of(new Value.Ref(target))) : new Value.Ref(target));
+    }
     try {
-      var id = workspace.execute(new CreateItem(stereotype, owner, values)).created().getFirst();
+      var id =
+          workspace
+              .execute(new CreateItem(null, stereotype, owner, role, values))
+              .created()
+              .getFirst();
       tree.select(id);
       return id;
     } catch (CommandException e) {
@@ -572,13 +1045,386 @@ final class ProfileModelPanel extends JPanel {
 
   /** The tree selection's ID, or the items of the active canvas's selection. */
   private List<UUID> selectedItems() {
-    if (tree.hasFocus() || activeCanvas().isEmpty() || activeCanvas().get().selection().isEmpty()) {
+    if (!diagramContext || activeCanvas().isEmpty() || activeCanvas().get().selection().isEmpty()) {
       var row = tree.selectedRow();
       return row == null || row.id().equals(workspace.state().snapshot().modelId())
           ? List.of()
           : List.of(row.id());
     }
     return activeCanvas().get().selectedItems();
+  }
+
+  // ------------------------------------------------------------------ editing
+
+  /** Copies (or cuts) the selected items, from the tree or the active diagram. */
+  void copySelection(boolean cut) {
+    if (!workspace.isOpen()) return;
+    var canvas = activeCanvas().orElse(null);
+    var fromDiagram = canvas != null && diagramContext && !canvas.selection().isEmpty();
+    var ids = fromDiagram ? canvas.selectedItems() : selectedItems();
+    var layout = new HashMap<UUID, dev.architect.diagrams.Rect>();
+    if (fromDiagram)
+      for (var view : canvas.selection())
+        canvas
+            .scene()
+            .node(view)
+            .ifPresent(
+                n -> layout.putIfAbsent(canvas.scene().item(view).orElseThrow().id(), n.bounds()));
+    if (!clipboard.copy(ids, layout, cut)) setStatus("Select items to " + (cut ? "cut" : "copy"));
+    updateActions();
+  }
+
+  /** Pastes into the selected item (or its owners), or onto the active diagram. */
+  void paste() {
+    if (!workspace.isOpen() || clipboard.isEmpty()) return;
+    var canvas = activeCanvas().orElse(null);
+    if (canvas != null && diagramContext && !clipboard.isCut()) {
+      var views = clipboard.pasteOnDiagram(canvas);
+      if (!views.isEmpty()) {
+        canvas.refresh();
+        canvas.select(views);
+      }
+      return;
+    }
+    var row = tree.selectedRow();
+    var target = row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
+    clipboard.paste(target);
+    updateActions();
+  }
+
+  void pasteAsViews() {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null || clipboard.isEmpty()) return;
+    var views = clipboard.pasteAsViews(canvas);
+    if (!views.isEmpty()) canvas.select(views);
+  }
+
+  /** Renames the selected item (its {@code name} property) or diagram. */
+  void renameSelection() {
+    if (!workspace.isOpen()) return;
+    var s = workspace.state().snapshot();
+    var row = tree.selectedRow();
+    UUID id = row != null ? row.id() : selectedItems().stream().findFirst().orElse(null);
+    if (id == null) return;
+    if (s.diagrams().containsKey(id)) {
+      var name = dialogs.askText("Rename diagram", "Name:", s.diagrams().get(id).name());
+      if (name == null || name.isBlank()) return;
+      run("Rename diagram", List.of(new RenameDiagram(id, name.strip())));
+      return;
+    }
+    var item = s.item(id).orElse(null);
+    if (item == null) return;
+    var property = s.environment().property(item.stereotype(), "name").orElse(null);
+    if (property == null || property.derived() || property.type() != ValueType.Primitive.TEXT) {
+      setStatus(Names.kind(s, id) + " items have no name");
+      return;
+    }
+    var current = item.get("name").orElse(null) instanceof Value.Text t ? t.value() : "";
+    var name = dialogs.askText("Rename " + Names.kind(s, id), "Name:", current);
+    if (name == null || name.equals(current)) return;
+    run("Rename", List.of(SetValue.of(id, "name", name.isEmpty() ? null : new Value.Text(name))));
+  }
+
+  void duplicateSelection() {
+    if (!workspace.isOpen()) return;
+    var snapshot = workspace.state().snapshot();
+    var ids =
+        selectedItems().stream()
+            .filter(id -> snapshot.contains(id) || snapshot.diagrams().containsKey(id))
+            .toList();
+    if (ids.isEmpty()) return;
+    try {
+      Edit edit =
+          ids.size() == 1 && snapshot.diagrams().containsKey(ids.getFirst())
+              ? new DuplicateDiagram(ids.getFirst(), null, null)
+              : new DuplicateItems(new LinkedHashSet<>(ids), null);
+      var result = workspace.execute(edit);
+      if (!result.created().isEmpty()) tree.select(result.created().getFirst());
+      setStatus("Duplicated " + ids.size() + " item(s)");
+    } catch (CommandException e) {
+      rejected(e);
+    }
+  }
+
+  /** Moves the selected item to an owner the user picks among those that may own it. */
+  void moveSelection() {
+    if (!workspace.isOpen()) return;
+    var s = workspace.state().snapshot();
+    var ids = selectedItems().stream().filter(s::contains).toList();
+    if (ids.isEmpty()) return;
+    var env = s.environment();
+    var choices = new ArrayList<Dialogs.Choice>();
+    for (var candidate : s.items()) {
+      if (ids.contains(candidate.id())) continue;
+      if (ids.stream().anyMatch(id -> within(s, candidate.id(), id))) continue;
+      boolean all =
+          ids.stream()
+              .allMatch(
+                  id ->
+                      !env.ownerRoles(candidate.stereotype(), s.item(id).orElseThrow().stereotype())
+                          .isEmpty());
+      if (!all) continue;
+      choices.add(
+          new Dialogs.Choice(
+              candidate.id(),
+              Names.kind(s, candidate.id()) + " " + Names.qualified(s, candidate.id()),
+              candidate.ownerId() == null ? "the model root" : "",
+              null));
+    }
+    choices.sort(Comparator.comparing(Dialogs.Choice::label));
+    if (choices.isEmpty()) {
+      setStatus("No other item may own the selection");
+      return;
+    }
+    var target = dialogs.pick("Move to", choices);
+    if (target == null) return;
+    var edits = new ArrayList<Edit>();
+    for (var id : ids) edits.add(new MoveItem(id, target));
+    run("Move", edits);
+  }
+
+  private static boolean within(Snapshot s, UUID id, UUID ancestor) {
+    var seen = new HashSet<UUID>();
+    for (var at = id;
+        at != null && seen.add(at);
+        at = s.item(at).map(i -> i.ownerId()).orElse(null)) if (at.equals(ancestor)) return true;
+    return false;
+  }
+
+  /** Moves the selected ordered item one place up ({@code -1}) or down ({@code 1}). */
+  void reorder(int direction) {
+    if (!workspace.isOpen()) return;
+    var state = workspace.state();
+    var s = state.snapshot();
+    var id = selectedItems().stream().findFirst().orElse(null);
+    var item = id == null ? null : s.item(id).orElse(null);
+    if (item == null) return;
+    var group = Ordering.scope(s.environment(), s, item).orElse(null);
+    if (group == null) {
+      setStatus(Names.kind(s, id) + " items are not ordered");
+      return;
+    }
+    var members = state.index().ordered(group);
+    int at = -1;
+    for (int i = 0; i < members.size(); i++) if (members.get(i).id().equals(id)) at = i;
+    int to = at + direction;
+    if (at < 0 || to < 0 || to >= members.size()) return;
+    var others = new ArrayList<>(members);
+    others.remove(at);
+    UUID after = to == 0 ? null : others.get(to - 1).id();
+    run(direction < 0 ? "Move up" : "Move down", List.of(new Reorder(id, after)));
+    tree.select(id);
+  }
+
+  void find() {
+    if (!workspace.isOpen()) return;
+    showBottom(search);
+    search.start();
+  }
+
+  void findUsages() {
+    var id = selectedItems().stream().findFirst().orElse(null);
+    if (id != null && workspace.state().snapshot().contains(id)) showUsages(id);
+  }
+
+  void selectAll() {
+    activeCanvas()
+        .ifPresent(
+            c -> {
+              var views = new ArrayList<UUID>();
+              c.scene().nodes().forEach(n -> views.add(n.id()));
+              c.scene().edges().forEach(e -> views.add(e.id()));
+              c.select(views);
+            });
+  }
+
+  /** How {@link #align} lines up the selected shapes. */
+  enum Align {
+    LEFT("Align Left"),
+    CENTER("Align Centers"),
+    RIGHT("Align Right"),
+    TOP("Align Tops"),
+    MIDDLE("Align Middles"),
+    BOTTOM("Align Bottoms");
+
+    final String label;
+
+    Align(String label) {
+      this.label = label;
+    }
+  }
+
+  /**
+   * Lines up the selected shapes that share the first one's parent with it, in one step; shapes in
+   * other containers are left alone.
+   */
+  void align(Align how) {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null) return;
+    var s = workspace.state().snapshot();
+    var nodes = canvas.selection().stream().map(s.nodes()::get).filter(Objects::nonNull).toList();
+    if (nodes.size() < 2) {
+      setStatus("Select two or more shapes to align");
+      return;
+    }
+    var first = nodes.getFirst();
+    var edits = new ArrayList<Edit>();
+    var a = first.bounds();
+    for (var n : nodes.subList(1, nodes.size())) {
+      if (!Objects.equals(n.parentId(), first.parentId())) continue;
+      var b = n.bounds();
+      double ax = a.x().doubleValue(), ay = a.y().doubleValue();
+      double aw = a.width().doubleValue(), ah = a.height().doubleValue();
+      double bw = b.width().doubleValue(), bh = b.height().doubleValue();
+      double x = b.x().doubleValue(), y = b.y().doubleValue();
+      switch (how) {
+        case LEFT -> x = ax;
+        case CENTER -> x = ax + (aw - bw) / 2;
+        case RIGHT -> x = ax + aw - bw;
+        case TOP -> y = ay;
+        case MIDDLE -> y = ay + (ah - bh) / 2;
+        case BOTTOM -> y = ay + ah - bh;
+      }
+      var moved = dev.architect.model.Bounds.of(x, y, bw, bh);
+      if (!moved.equals(b)) edits.add(new SetBounds(n.id(), n.parentId(), moved));
+    }
+    if (edits.isEmpty()) return;
+    run(how.label, edits);
+  }
+
+  /** Multiplies the zoom of the active diagram, or resets it for {@code 0}. */
+  void zoom(double factor) {
+    activeCanvas()
+        .ifPresent(
+            c -> {
+              c.setZoom(factor == 0 ? 1 : Math.max(0.1, Math.min(8, c.zoom() * factor)));
+              setStatus("Zoom " + Math.round(c.zoom() * 100) + "%");
+            });
+  }
+
+  void validateModel() {
+    if (!workspace.isOpen()) return;
+    var findings = workspace.state().findings();
+    long errors = findings.stream().filter(f -> f.diagnostic().isError()).count();
+    setStatus(errors + " error(s), " + (findings.size() - errors) + " warning(s)");
+    showBottom(problemsPanel);
+  }
+
+  void reviewChanges() {
+    if (!workspace.isOpen()) return;
+    showBottom(review);
+    review.compare();
+  }
+
+  /** Runs edits as one step, reporting a rejection in the status bar. */
+  private boolean run(String label, List<? extends Edit> edits) {
+    try {
+      workspace.execute(label, edits);
+      return true;
+    } catch (CommandException e) {
+      rejected(e);
+      return false;
+    }
+  }
+
+  // ------------------------------------------------------------------ standard files
+
+  /** The installed format to use: the only one, or the one the user chooses. */
+  private ModelFormat chooseFormat(String title) {
+    var formats = Formats.forModel(workspace.state().snapshot().environment());
+    if (formats.isEmpty()) {
+      dialogs.error(title, "No standard-file format is installed for this model's profile.");
+      return null;
+    }
+    if (formats.size() == 1) return formats.getFirst();
+    int choice =
+        dialogs.choose(title, "Which format?", formats.stream().map(ModelFormat::label).toList());
+    return choice < 0 ? null : formats.get(choice);
+  }
+
+  /** Writes the model in a standard-file format; derived output, the model does not change. */
+  void exportModel() {
+    if (!workspace.isOpen()) return;
+    var format = chooseFormat("Export model");
+    if (format == null) return;
+    var file =
+        dialogs.chooseSaveFile(
+            "Export model as " + format.label(), modelName(), "." + format.extension());
+    if (file == null) return;
+    var result = format.export(workspace.state().snapshot());
+    try {
+      Files.write(file, result.bytes());
+    } catch (IOException e) {
+      dialogs.error("Export failed", String.valueOf(e.getMessage()));
+      return;
+    }
+    if (!result.report().isEmpty())
+      dialogs.showText(
+          "Exported with omissions",
+          "The file does not carry:",
+          String.join("\n", result.report().stream().map(Object::toString).toList()));
+    setStatus("Exported the model to " + file + " (" + format.label() + ")");
+  }
+
+  /**
+   * Imports a standard file into the selected container (or the model root) after a review of what
+   * it creates, updates and leaves out; one undoable step.
+   */
+  void importFile() {
+    if (!workspace.isOpen()) return;
+    var format = chooseFormat("Import");
+    if (format == null) return;
+    var file = dialogs.chooseOpenFile("Import " + format.label(), "." + format.extension());
+    if (file == null) return;
+    var state = workspace.state();
+    var s = state.snapshot();
+    var row = tree.selectedRow();
+    var target =
+        row != null && !row.diagram() && format.acceptsImport(s, row.id()) ? row.id() : s.modelId();
+    ImportPlan plan;
+    try {
+      if (Files.size(file) > 256L * 1024 * 1024) {
+        dialogs.error("Cannot import", file + " is larger than 256 MB");
+        return;
+      }
+      plan =
+          format.plan(
+              s,
+              target,
+              Files.readAllBytes(file),
+              file.toAbsolutePath().normalize().toUri().toString(),
+              UUID::randomUUID);
+    } catch (IOException | InterchangeException | IllegalArgumentException e) {
+      dialogs.error("Cannot import", String.valueOf(e.getMessage()));
+      return;
+    }
+    if (!plan.changesModel() && plan.report().isEmpty()) {
+      setStatus("Nothing to import: the model already has the file's content");
+      return;
+    }
+    var panel =
+        new ImportReviewPanel(file.getFileName().toString(), Names.qualified(s, target), plan);
+    int button =
+        dialogs.showPanel("Import " + file.getFileName(), panel, List.of("Import", "Cancel"));
+    if (button != 0 || !plan.changesModel()) return;
+    try {
+      workspace
+          .session()
+          .execute(
+              "Import " + file.getFileName(),
+              state.revision(),
+              state.environment(),
+              List.of(plan.edit("Import")));
+      setStatus(
+          "Imported "
+              + file.getFileName()
+              + ": created "
+              + plan.created()
+              + ", updated "
+              + plan.updated());
+    } catch (CommandException e) {
+      rejected(e);
+    }
   }
 
   // ------------------------------------------------------------------ diagrams
@@ -599,6 +1445,7 @@ final class ProfileModelPanel extends JPanel {
         new ProfileModelCanvas.Listener() {
           @Override
           public void selectionChanged(ProfileModelCanvas c) {
+            if (!syncing) diagramContext = !c.selection().isEmpty();
             canvasSelected();
           }
 
@@ -653,7 +1500,7 @@ final class ProfileModelPanel extends JPanel {
     var s = workspace.state().snapshot();
     s.diagrams().values().stream()
         .sorted(
-            Comparator.comparing(dev.architect.profiles.model.Diagram::name)
+            Comparator.comparing(dev.architect.model.generic.Diagram::name)
                 .thenComparing(d -> d.id()))
         .findFirst()
         .ifPresent(d -> openDiagram(d.id()));
@@ -676,6 +1523,42 @@ final class ProfileModelPanel extends JPanel {
     }
   }
 
+  /** Writes the active diagram as PNG, drawn as on screen at 100%. */
+  void exportPng() {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null) return;
+    var diagram = canvas.scene().diagram();
+    var file = dialogs.chooseSaveFile("Export diagram as PNG", diagram.name(), ".png");
+    if (file == null) return;
+    var scene =
+        ProfileScene.of(workspace.state().snapshot(), diagram.id(), workspace.runtime().layouts());
+    // The SVG export's area, so both exports show the same frame and margins.
+    var e = scene.exportBounds();
+    int width = (int) Math.ceil(e.width());
+    int height = (int) Math.ceil(e.height());
+    var image =
+        new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+    var g = image.createGraphics();
+    try {
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      g.setRenderingHint(
+          RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+      g.setColor(Color.WHITE);
+      g.fillRect(0, 0, width, height);
+      g.translate(-e.x(), -e.y());
+      ProfileModelPainter.paint(g, scene, Set.of(), getFont());
+    } finally {
+      g.dispose();
+    }
+    try {
+      if (!javax.imageio.ImageIO.write(image, "png", file.toFile()))
+        throw new IOException("No PNG writer is available");
+      setStatus("Exported diagram '" + diagram.name() + "' to " + file);
+    } catch (IOException ex) {
+      dialogs.error("Export failed", String.valueOf(ex.getMessage()));
+    }
+  }
+
   // ------------------------------------------------------------------ refresh and selection
 
   private void refresh() {
@@ -686,8 +1569,13 @@ final class ProfileModelPanel extends JPanel {
         tree.setModel(
             new javax.swing.tree.DefaultTreeModel(
                 new javax.swing.tree.DefaultMutableTreeNode("No model")));
-        problems.clear();
         form.show(null);
+        problemsPanel.show(null, List.of());
+        usages.show(null, null);
+        search.show(null);
+        documentation.show(null, null);
+        review.show(null);
+        gitPanel.show(null);
       } else {
         tree.rebuild(state.snapshot(), state.index());
         for (var it = canvases.entrySet().iterator(); it.hasNext(); ) {
@@ -705,9 +1593,13 @@ final class ProfileModelPanel extends JPanel {
                 tabs.setTitleAt(i, state.snapshot().diagrams().get(e.getKey()).name());
           }
         }
-        problems.clear();
-        for (var f : state.findings()) problems.addElement(f);
         form.rebuild();
+        problemsPanel.show(state, workspace.session().storageDiagnostics());
+        if (usages.subject() != null) usages.show(state, usages.subject());
+        search.show(state);
+        documentation.show(state, documentationTarget());
+        review.show(state);
+        gitPanel.follow(state);
       }
     } finally {
       syncing = false;
@@ -716,13 +1608,26 @@ final class ProfileModelPanel extends JPanel {
     updateTitle();
   }
 
+  /** What the documentation view edits: the tree selection, item or diagram. */
+  private TreeRef documentationTarget() {
+    var row = tree.selectedRow();
+    return row == null ? null : new TreeRef(row.id(), row.diagram());
+  }
+
   private void treeSelected() {
     if (syncing) return;
     var row = tree.selectedRow();
+    if (workspace.isOpen()) documentation.show(workspace.state(), documentationTarget());
     if (row == null) return;
+    diagramContext = false;
     if (!row.diagram()) {
       form.show(row.id());
-      activeCanvas().ifPresent(c -> c.reveal(row.id()));
+      syncing = true;
+      try {
+        activeCanvas().ifPresent(c -> c.reveal(row.id()));
+      } finally {
+        syncing = false;
+      }
     }
     updateActions();
   }
@@ -740,28 +1645,9 @@ final class ProfileModelPanel extends JPanel {
         syncing = false;
       }
       form.show(items.getFirst());
+      documentation.show(workspace.state(), documentationTarget());
     }
     updateActions();
-  }
-
-  private void navigateToProblem() {
-    var f = problemList.getSelectedValue();
-    if (f == null || f.diagnostic().ids().isEmpty()) return;
-    var id = f.diagnostic().ids().getFirst();
-    var s = workspace.state().snapshot();
-    if (s.nodes().containsKey(id)) {
-      var canvas = openDiagram(s.nodes().get(id).diagramId());
-      canvas.select(List.of(id));
-    } else if (s.edges().containsKey(id)) {
-      var canvas = openDiagram(s.edges().get(id).diagramId());
-      canvas.select(List.of(id));
-    } else if (s.diagrams().containsKey(id)) openDiagram(id);
-    else tree.select(id);
-  }
-
-  private static String problemText(Finding f) {
-    var d = f.diagnostic();
-    return (d.isError() ? "Error " : "Warning ") + d.code() + ": " + d.message();
   }
 
   private void updateTitle() {
@@ -803,17 +1689,22 @@ final class ProfileModelPanel extends JPanel {
   }
 
   private void defineActions() {
-    define("new", "New Profile Model…", null, this::newModel);
-    define("open", "Open…", key(KeyEvent.VK_O, 0), this::openModel);
+    int shift = InputEvent.SHIFT_DOWN_MASK;
+    define("new", "New Model…", key(KeyEvent.VK_N, 0), this::newModel);
+    define("open", "Open Model…", key(KeyEvent.VK_O, 0), this::openModel);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
-    define("close", "Close", null, this::closeModel);
+    define("saveCopy", "Save a Copy…", null, this::saveCopy);
+    define("close", "Close Model", null, this::closeModel);
     define("reload", "Reload from Disk", null, this::reload);
+    define("import", "Import…", null, this::importFile);
+    define("exportModel", "Export Model…", null, this::exportModel);
     define("export", "Export Diagram as SVG…", null, this::exportSvg);
+    define("exportPng", "Export Diagram as PNG…", null, this::exportPng);
     define("info", "Profile Information…", null, this::profileInfo);
     define(
         "exit",
         "Close Window",
-        key(KeyEvent.VK_W, InputEvent.SHIFT_DOWN_MASK),
+        key(KeyEvent.VK_W, shift),
         () -> {
           if (prepareExit()) exitHandler.run();
         });
@@ -827,27 +1718,88 @@ final class ProfileModelPanel extends JPanel {
     define(
         "redo",
         "Redo",
-        key(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK),
+        key(KeyEvent.VK_Z, shift),
         () -> {
           if (workspace.isOpen()) workspace.redo();
         });
+    define("cut", "Cut", key(KeyEvent.VK_X, 0), () -> copySelection(true));
+    define("copy", "Copy", key(KeyEvent.VK_C, 0), () -> copySelection(false));
+    define("paste", "Paste", key(KeyEvent.VK_V, 0), this::paste);
+    define("pasteViews", "Paste as Views", key(KeyEvent.VK_V, shift), this::pasteAsViews);
+    define("rename", "Rename…", KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0), this::renameSelection);
+    define("duplicate", "Duplicate", key(KeyEvent.VK_D, 0), this::duplicateSelection);
     define("delete", "Delete from Model…", key(KeyEvent.VK_DELETE, 0), this::deleteSelection);
+    define("move", "Move to…", null, this::moveSelection);
+    define("moveUp", "Move Up", key(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), () -> reorder(-1));
+    define(
+        "moveDown", "Move Down", key(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK), () -> reorder(1));
+    define("find", "Find…", key(KeyEvent.VK_F, shift), this::find);
+    define("usages", "Find Usages", key(KeyEvent.VK_U, shift), this::findUsages);
     define(
         "remove",
         "Remove from Diagram",
         null,
         () -> activeCanvas().ifPresent(ProfileModelCanvas::removeSelectedViews));
+    define("selectAll", "Select All in Diagram", key(KeyEvent.VK_A, shift), this::selectAll);
+    for (var a : Align.values()) define("align" + a.name(), a.label, null, () -> align(a));
+    define("zoomIn", "Zoom In", key(KeyEvent.VK_EQUALS, 0), () -> zoom(1.25));
+    define("zoomOut", "Zoom Out", key(KeyEvent.VK_MINUS, 0), () -> zoom(0.8));
+    define("zoomReset", "Actual Size", key(KeyEvent.VK_0, 0), () -> zoom(0));
+    define("validateModel", "Validate", key(KeyEvent.VK_F7, 0), this::validateModel);
+    define("reviewChanges", "Review Changes", null, this::reviewChanges);
+    define("stage", "Stage Model Changes", null, gitActions::stageModelChanges);
+    define("commit", "Commit…", null, gitActions::commit);
+    define("resolve", "Resolve Git Conflicts…", null, gitActions::resolveOpenModel);
+    define(
+        "agentAccess",
+        "Agent Access…",
+        null,
+        () -> {
+          showBottom(agents);
+          if (!agentAccess.isEnabled()) agents.toggle();
+        });
     define("validate", "Validate Profile Folder…", null, this::validateProfile);
     define("preview", "Preview Profile Folder…", null, this::previewProfile);
   }
 
   private void updateActions() {
     boolean open = workspace.isOpen();
-    for (var name : List.of("save", "close", "reload", "info", "delete", "remove"))
-      actions.get(name).setEnabled(open);
+    boolean canvas = open && activeCanvas().isPresent();
+    for (var name :
+        List.of(
+            "save",
+            "saveCopy",
+            "close",
+            "reload",
+            "info",
+            "delete",
+            "remove",
+            "cut",
+            "copy",
+            "rename",
+            "duplicate",
+            "move",
+            "moveUp",
+            "moveDown",
+            "find",
+            "usages",
+            "validateModel",
+            "reviewChanges",
+            "stage",
+            "commit",
+            "resolve",
+            "agentAccess")) actions.get(name).setEnabled(open);
+    boolean formats =
+        open && !Formats.forModel(workspace.state().snapshot().environment()).isEmpty();
+    actions.get("import").setEnabled(formats);
+    actions.get("exportModel").setEnabled(formats);
+    actions.get("paste").setEnabled(open && !clipboard.isEmpty());
+    actions.get("pasteViews").setEnabled(canvas && !clipboard.isEmpty() && !clipboard.isCut());
     actions.get("undo").setEnabled(open && workspace.session().editor().canUndo());
     actions.get("redo").setEnabled(open && workspace.session().editor().canRedo());
-    actions.get("export").setEnabled(open && activeCanvas().isPresent());
+    for (var name : List.of("export", "exportPng", "selectAll", "zoomIn", "zoomOut", "zoomReset"))
+      actions.get(name).setEnabled(canvas);
+    for (var a : Align.values()) actions.get("align" + a.name()).setEnabled(canvas);
     if (open) {
       actions
           .get("undo")
@@ -865,21 +1817,54 @@ final class ProfileModelPanel extends JPanel {
   JMenuBar menuBar() {
     var bar = new JMenuBar();
     var file = new JMenu("File");
-    for (var name : List.of("new", "open", "save", "close", "reload"))
+    file.setMnemonic('F');
+    for (var name : List.of("new", "open")) file.add(new JMenuItem(actions.get(name)));
+    file.add(recentMenu);
+    file.addMenuListener(
+        new javax.swing.event.MenuListener() {
+          @Override
+          public void menuSelected(javax.swing.event.MenuEvent e) {
+            fillRecent();
+          }
+
+          @Override
+          public void menuDeselected(javax.swing.event.MenuEvent e) {}
+
+          @Override
+          public void menuCanceled(javax.swing.event.MenuEvent e) {}
+        });
+    fillRecent();
+    file.addSeparator();
+    for (var name : List.of("save", "saveCopy", "reload"))
       file.add(new JMenuItem(actions.get(name)));
     file.addSeparator();
-    file.add(new JMenuItem(actions.get("export")));
-    file.add(new JMenuItem(actions.get("info")));
+    for (var name : List.of("import", "exportModel", "export", "exportPng"))
+      file.add(new JMenuItem(actions.get(name)));
     file.addSeparator();
+    var profile = new JMenu("Profile");
+    for (var name : List.of("info", "validate", "preview"))
+      profile.add(new JMenuItem(actions.get(name)));
+    file.add(profile);
+    file.addSeparator();
+    file.add(new JMenuItem(actions.get("close")));
     file.add(new JMenuItem(actions.get("exit")));
     bar.add(file);
+
     var edit = new JMenu("Edit");
+    edit.setMnemonic('E');
     for (var name : List.of("undo", "redo")) edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
-    edit.add(new JMenuItem(actions.get("remove")));
-    edit.add(new JMenuItem(actions.get("delete")));
+    for (var name : List.of("cut", "copy", "paste", "pasteViews"))
+      edit.add(new JMenuItem(actions.get(name)));
+    edit.addSeparator();
+    for (var name : List.of("rename", "duplicate", "delete", "move", "moveUp", "moveDown"))
+      edit.add(new JMenuItem(actions.get(name)));
+    edit.addSeparator();
+    for (var name : List.of("find", "usages")) edit.add(new JMenuItem(actions.get(name)));
     bar.add(edit);
+
     var model = new JMenu("Model");
+    model.setMnemonic('M');
     model.addMenuListener(
         new javax.swing.event.MenuListener() {
           @Override
@@ -888,6 +1873,13 @@ final class ProfileModelPanel extends JPanel {
             for (var item : creationItems()) model.add(item);
             if (model.getMenuComponentCount() == 0)
               model.add(disabled("Select an item in the tree"));
+            model.addSeparator();
+            model.add(new JMenuItem(actions.get("validateModel")));
+            model.addSeparator();
+            for (var name : List.of("reviewChanges", "stage", "commit", "resolve"))
+              model.add(new JMenuItem(actions.get(name)));
+            model.addSeparator();
+            model.add(new JMenuItem(actions.get("agentAccess")));
           }
 
           @Override
@@ -897,7 +1889,9 @@ final class ProfileModelPanel extends JPanel {
           public void menuCanceled(javax.swing.event.MenuEvent e) {}
         });
     bar.add(model);
+
     var diagram = new JMenu("Diagram");
+    diagram.setMnemonic('D');
     diagram.addMenuListener(
         new javax.swing.event.MenuListener() {
           @Override
@@ -905,6 +1899,14 @@ final class ProfileModelPanel extends JPanel {
             diagram.removeAll();
             for (var item : diagramItems()) diagram.add(item);
             if (diagram.getMenuComponentCount() == 0) diagram.add(disabled("Open a diagram"));
+            diagram.addSeparator();
+            diagram.add(new JMenuItem(actions.get("selectAll")));
+            var align = new JMenu("Align");
+            for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
+            diagram.add(align);
+            diagram.addSeparator();
+            for (var name : List.of("zoomIn", "zoomOut", "zoomReset"))
+              diagram.add(new JMenuItem(actions.get(name)));
           }
 
           @Override
@@ -914,11 +1916,18 @@ final class ProfileModelPanel extends JPanel {
           public void menuCanceled(javax.swing.event.MenuEvent e) {}
         });
     bar.add(diagram);
-    var profile = new JMenu("Profile");
-    profile.add(new JMenuItem(actions.get("validate")));
-    profile.add(new JMenuItem(actions.get("preview")));
-    profile.add(new JMenuItem(actions.get("new")));
-    bar.add(profile);
+
+    var view = new JMenu("View");
+    view.setMnemonic('V');
+    for (var dock : docks()) view.add(new JCheckBoxMenuItem(dock.toggleAction()));
+    view.addSeparator();
+    for (int t = 0; t < bottom.getTabCount(); t++) {
+      var component = bottom.getComponentAt(t);
+      var item = new JMenuItem(bottom.getTitleAt(t));
+      item.addActionListener(e -> showBottom(component));
+      view.add(item);
+    }
+    bar.add(view);
     return bar;
   }
 
@@ -953,10 +1962,24 @@ final class ProfileModelPanel extends JPanel {
     var row = tree.selectedRow();
     var owner = row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
     var env = workspace.state().snapshot().environment();
+    var ownerItem = workspace.state().snapshot().item(owner).orElse(null);
     for (var stereotype : creatable(owner)) {
-      var item = new JMenuItem("New " + env.stereotype(stereotype).orElseThrow().label());
-      item.addActionListener(e -> createItem(owner, stereotype));
-      out.add(item);
+      var label = "New " + env.stereotype(stereotype).orElseThrow().label();
+      // An owner holding the stereotype in several roles gets one entry per role.
+      var roles =
+          ownerItem == null
+              ? List.<String>of()
+              : env.ownerRoles(ownerItem.stereotype(), stereotype);
+      if (roles.size() < 2) {
+        var item = new JMenuItem(label);
+        item.addActionListener(e -> createItem(owner, stereotype));
+        out.add(item);
+      } else
+        for (var role : roles) {
+          var item = new JMenuItem(label + " (" + words(role) + ")");
+          item.addActionListener(e -> createItem(owner, stereotype, role));
+          out.add(item);
+        }
     }
     for (var type : diagramTypes(owner)) {
       var item = new JMenuItem("New " + type.label() + " Diagram…");
@@ -982,6 +2005,12 @@ final class ProfileModelPanel extends JPanel {
     var menu = new JPopupMenu();
     for (var item : creationItems()) menu.add(item);
     if (menu.getComponentCount() > 0) menu.addSeparator();
+    for (var name : List.of("cut", "copy", "paste")) menu.add(new JMenuItem(actions.get(name)));
+    menu.addSeparator();
+    for (var name : List.of("rename", "duplicate", "move", "moveUp", "moveDown"))
+      menu.add(new JMenuItem(actions.get(name)));
+    menu.addSeparator();
+    menu.add(new JMenuItem(actions.get("usages")));
     menu.add(new JMenuItem(actions.get("delete")));
     menu.show(tree, e.getX(), e.getY());
   }

@@ -1,0 +1,16 @@
+{
+  "id": "ReadSelfAction",
+  "label": "Read self action",
+  "specializes": [
+    "Action"
+  ],
+  "contains": [
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MessageEnd",
+  "label": "Message end",
+  "abstract": true,
+  "specializes": [
+    "NamedElement"
+  ]
+}

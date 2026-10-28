@@ -1,0 +1,10 @@
+{
+  "code": "JOIN_SOURCES_NOT_ORTHOGONAL",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Pseudostate"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the transitions into the join do not leave different regions of an orthogonal state"
+}

@@ -1,10 +1,9 @@
 {
   "id": "7b2330d5-6f19-42f0-bbf6-ef9f676a0ad9",
-  "elementId": "6e85a9fb-b87b-4c7b-bbeb-9211e233db5d",
+  "itemId": "6e85a9fb-b87b-4c7b-bbeb-9211e233db5d",
+  "presentation": "org.architect.uml:Actor.figure",
   "x": 700,
   "y": 260,
   "width": 140,
-  "height": 90,
-  "style": {},
-  "extensions": {}
+  "height": 90
 }

@@ -1,0 +1,10 @@
+{
+  "code": "GATE_MATCHING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Gate"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the gate is not matched by one gate on the other side of its interaction use or combined fragment, or its name is not unique among its peers"
+}

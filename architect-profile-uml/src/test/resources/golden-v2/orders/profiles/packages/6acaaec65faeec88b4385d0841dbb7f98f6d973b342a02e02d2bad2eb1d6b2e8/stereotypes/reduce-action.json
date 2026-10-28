@@ -1,0 +1,42 @@
+{
+  "id": "ReduceAction",
+  "label": "Reduce action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "isOrdered",
+      "label": "Ordered",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "reducer",
+      "label": "Reducer",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "collection",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

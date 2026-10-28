@@ -1,0 +1,19 @@
+{
+  "id": "ActivityParameterNode",
+  "label": "Activity parameter node",
+  "specializes": [
+    "ObjectNode"
+  ],
+  "properties": [
+    {
+      "key": "parameter",
+      "label": "Parameter",
+      "type": {
+        "reference": [
+          "Parameter"
+        ]
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ExpansionNode",
+  "label": "Expansion node",
+  "specializes": [
+    "ObjectNode"
+  ],
+  "properties": [
+    {
+      "key": "regionAsInput",
+      "label": "Input of region",
+      "type": {
+        "reference": [
+          "ExpansionRegion"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "regionAsOutput",
+      "label": "Output of region",
+      "type": {
+        "reference": [
+          "ExpansionRegion"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

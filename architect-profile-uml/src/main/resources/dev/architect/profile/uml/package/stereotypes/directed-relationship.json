@@ -1,0 +1,8 @@
+{
+  "id": "DirectedRelationship",
+  "label": "Directed relationship",
+  "abstract": true,
+  "specializes": [
+    "Relationship"
+  ]
+}

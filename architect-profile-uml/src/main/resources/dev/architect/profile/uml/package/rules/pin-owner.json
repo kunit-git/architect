@@ -1,0 +1,17 @@
+{
+  "code": "PIN_OWNER",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Pin"
+  ],
+  "rule": {
+    "isA": "Action",
+    "of": {
+      "owner": {
+        "var": "self"
+      }
+    }
+  },
+  "message": "the pin {name} is not owned by an action"
+}

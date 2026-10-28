@@ -1,5 +1,8 @@
 package dev.architect.desktop;
 
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import java.awt.datatransfer.Transferable;

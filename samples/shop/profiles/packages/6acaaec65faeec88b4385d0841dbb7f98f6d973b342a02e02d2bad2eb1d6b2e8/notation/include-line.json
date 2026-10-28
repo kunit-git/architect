@@ -1,0 +1,9 @@
+{
+  "id": "Include.line",
+  "for": "Include",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Include"
+}

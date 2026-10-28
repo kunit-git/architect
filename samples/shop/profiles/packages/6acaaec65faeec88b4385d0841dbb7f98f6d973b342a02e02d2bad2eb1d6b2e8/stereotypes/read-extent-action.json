@@ -1,0 +1,28 @@
+{
+  "id": "ReadExtentAction",
+  "label": "Read extent action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "classifier",
+      "label": "Classifier",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

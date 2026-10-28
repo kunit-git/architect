@@ -1,0 +1,41 @@
+{
+  "id": "Artifact",
+  "label": "Artifact",
+  "specializes": [
+    "Classifier",
+    "DeployedArtifact"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "fileName",
+      "label": "File name",
+      "type": "text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedAttributes",
+      "targets": [
+        "Property"
+      ]
+    },
+    {
+      "role": "ownedOperations",
+      "targets": [
+        "Operation"
+      ]
+    },
+    {
+      "role": "nestedArtifacts",
+      "targets": [
+        "Artifact"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "code": "SELF_EXTEND",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Extend"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a use case extends itself"
+}

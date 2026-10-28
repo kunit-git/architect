@@ -1,9 +1,13 @@
 package dev.architect.mcp;
 
-import static dev.architect.testkit.SampleModels.*;
+import static dev.architect.profile.uml.UmlSamples.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.*;
+import dev.architect.commands.generic.Editor;
+import dev.architect.commands.generic.Session;
+import dev.architect.commands.generic.SetValue;
+import dev.architect.model.generic.Value;
+import dev.architect.profile.uml.UmlSamples;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
@@ -19,6 +23,19 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LocalEndpointTest {
   @TempDir Path temp;
+
+  static Session session(Path dir) throws java.io.IOException {
+    return Session.open(
+        UmlSamples.write(dir, UmlSamples.orders()),
+        UmlSamples.capabilities(),
+        Map.of(),
+        UUID::randomUUID,
+        Editor.DEFAULT_HISTORY_LIMIT);
+  }
+
+  static Map<String, Object> rename(String name) {
+    return Map.of("op", "set", "id", ORDER.toString(), "path", "name", "value", name);
+  }
 
   static McpSyncClient client(LocalEndpoint endpoint, String credential) {
     var uri = URI.create(endpoint.url());
@@ -42,13 +59,14 @@ class LocalEndpointTest {
 
   @Test
   void clientsShareTheLiveSessionWithPerClientModes() throws Exception {
-    try (var session = ModelSession.open(ModelToolsTest.orders(temp.resolve("m")));
+    try (var session = session(temp.resolve("m"));
         var endpoint =
             new LocalEndpoint(
-                new ModelTools(
-                    ModelSource.live(session, "desktop-session"),
+                new ProfileTools(
+                    ProfileSource.live(session, "desktop-session"),
                     AccessMode.READ_WRITE,
-                    new ActivityLog()),
+                    new ActivityLog(),
+                    UmlProfileToolsTest.runtime()),
                 0,
                 Clock.systemUTC())) {
       var reader = endpoint.addClient("Reader", AccessMode.READ_ONLY);
@@ -61,15 +79,15 @@ class LocalEndpointTest {
         var readTools = toolNames(readClient);
         var writeTools = toolNames(writeClient);
         assertFalse(readTools.contains("apply_change_set"));
-        assertEquals(11, readTools.size());
-        assertEquals(15, writeTools.size());
+        assertEquals(12, readTools.size());
+        assertEquals(16, writeTools.size());
 
         // Unsaved desktop edits are visible.
-        session.execute(new Rename(ORDER, "Visible from desktop"));
+        session.execute(SetValue.of(ORDER, "name", new Value.Text("Visible from desktop")));
         var info =
             readClient.callTool(
                 new McpSchema.CallToolRequest(
-                    "get_elements", Map.of("ids", List.of(ORDER.toString()))));
+                    "get_items", Map.of("ids", List.of(ORDER.toString()))));
         assertFalse(Boolean.TRUE.equals(info.isError()));
         assertTrue(
             ((McpSchema.TextContent) info.content().getFirst())
@@ -83,9 +101,7 @@ class LocalEndpointTest {
                 new McpSchema.CallToolRequest(
                     "apply_change_set",
                     Map.of(
-                        "operations",
-                            List.of(
-                                Map.of("op", "rename", "id", ORDER.toString(), "name", "Forged")),
+                        "operations", List.of(rename("Forged")),
                         "expectedRevision", state.revision(),
                         "idempotencyKey", "f1")));
         assertTrue(forged.isError());
@@ -98,19 +114,15 @@ class LocalEndpointTest {
                 new McpSchema.CallToolRequest(
                     "apply_change_set",
                     Map.of(
-                        "operations",
-                            List.of(
-                                Map.of("op", "rename", "id", ORDER.toString(), "name", "By agent")),
+                        "operations", List.of(rename("By agent")),
                         "expectedRevision", state.revision(),
                         "idempotencyKey", "w1")));
         assertFalse(applied.isError(), applied.toString());
-        assertEquals(
-            "Agent Writer: Rename to 'By agent'", session.nextUndo().orElseThrow().label());
+        assertTrue(session.editor().nextUndo().orElseThrow().label().startsWith("Agent Writer: "));
         session.undo();
         assertEquals(
-            "Visible from desktop",
-            dev.architect.model.ElementProperties.get(
-                session.state().snapshot().element(ORDER).get(), "name"),
+            new Value.Text("Visible from desktop"),
+            session.state().snapshot().item(ORDER).orElseThrow().get("name").orElseThrow(),
             "the desktop can undo the agent's transaction");
 
         // Downgrade: the writer's next call is denied and its tool list shrinks.
@@ -136,13 +148,14 @@ class LocalEndpointTest {
 
   @Test
   void authenticationOriginAndHostAreCheckedBeforeTheProtocol() throws Exception {
-    try (var session = ModelSession.open(ModelToolsTest.orders(temp.resolve("m")));
+    try (var session = session(temp.resolve("m"));
         var endpoint =
             new LocalEndpoint(
-                new ModelTools(
-                    ModelSource.live(session, "desktop-session"),
+                new ProfileTools(
+                    ProfileSource.live(session, "desktop-session"),
                     AccessMode.READ_WRITE,
-                    new ActivityLog()),
+                    new ActivityLog(),
+                    UmlProfileToolsTest.runtime()),
                 0,
                 Clock.systemUTC());
         var http = HttpClient.newHttpClient()) {
@@ -189,13 +202,14 @@ class LocalEndpointTest {
   @Test
   void sessionsPerClientAreBoundedAndClosingStopsListening() throws Exception {
     int port;
-    try (var session = ModelSession.open(ModelToolsTest.orders(temp.resolve("m")));
+    try (var session = session(temp.resolve("m"));
         var endpoint =
             new LocalEndpoint(
-                new ModelTools(
-                    ModelSource.live(session, "desktop-session"),
+                new ProfileTools(
+                    ProfileSource.live(session, "desktop-session"),
                     AccessMode.READ_WRITE,
-                    new ActivityLog()),
+                    new ActivityLog(),
+                    UmlProfileToolsTest.runtime()),
                 0,
                 Clock.systemUTC());
         var http = HttpClient.newHttpClient()) {

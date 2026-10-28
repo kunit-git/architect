@@ -1,0 +1,31 @@
+{
+  "code": "PARAMETER_NAME_REQUIRED",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "direction"
+            },
+            "return"
+          ]
+        }
+      },
+      {
+        "present": {
+          "prop": "name"
+        }
+      }
+    ]
+  },
+  "message": "a parameter other than the return parameter has a name",
+  "fields": [
+    "name"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "Actor.figure",
+  "for": "Actor",
+  "kind": "node",
+  "shape": "actor",
+  "size": {
+    "width": 60,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 30,
+    "height": 60
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Actor {name}"
+}

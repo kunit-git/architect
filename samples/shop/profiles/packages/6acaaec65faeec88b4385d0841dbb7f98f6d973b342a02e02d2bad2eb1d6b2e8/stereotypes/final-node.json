@@ -1,0 +1,8 @@
+{
+  "id": "FinalNode",
+  "label": "Final node",
+  "abstract": true,
+  "specializes": [
+    "ControlNode"
+  ]
+}

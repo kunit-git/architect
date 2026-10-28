@@ -1,10 +1,9 @@
 {
   "id": "f6e4062e-7b3c-465c-9225-976fcb1e59e4",
-  "elementId": "2fff8617-a2f3-487d-b56f-c09c99ebf23c",
+  "itemId": "2fff8617-a2f3-487d-b56f-c09c99ebf23c",
+  "presentation": "org.architect.uml:Pseudostate.mark",
   "x": 40,
   "y": 80,
   "width": 20,
-  "height": 20,
-  "style": {},
-  "extensions": {}
+  "height": 20
 }

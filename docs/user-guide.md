@@ -2,6 +2,7 @@
 
 Architect is a UML modeling application for class and component models that live in Git. This
 guide covers installation, launching, everyday editing, component modeling and working with Git.
+UML is a bundled Architect profile, and other modeling languages can be added as profiles (§8).
 What is supported (and what is not) is listed in the [release notes](release.md).
 
 ## 1. Install and launch
@@ -40,7 +41,7 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 
 | Command | Purpose |
 | --- | --- |
-| `init <dir> [--name <name>]` | Create a model (also writes `.gitattributes` and `.gitignore`) |
+| `init <dir> [--name <name>]` | Create a UML model (also writes `.gitattributes` and `.gitignore`) |
 | `init <dir> --profile <profile-dir> [--repository <dir>]... [--name <name>]` | Create a model whose language is an Architect profile (§8) |
 | `profile validate\|inspect\|preview <profile-dir> ...` | Check, describe or try out a profile folder (§8) |
 | `validate <dir>` | Storage and model diagnostics; fails on errors |
@@ -92,9 +93,14 @@ changed files.
   right click) or the **Element** menu; on a diagram from the palette or **New on diagram**.
   Every relationship is owned by the element it starts from, its source, and appears in the tree
   under it: a dependency under its client, a flow under its source action, a message under its
-  sending lifeline, a deployment under its artifact. Copying an element copies its outgoing
+  sending lifeline, a deployment under its artifact. A connector belongs to the component (or
+  class or collaboration) whose parts and ports it wires. Copying an element copies its outgoing
   relationships; deleting either end deletes a relationship
-  ([ADR 0009](adr/0009-relationships-owned-by-their-source.md)).
+  ([ADR 0009](adr/0009-relationships-owned-by-their-source.md)). The tree's **New** menu also
+  creates relationships whose other ends are single elements (a generalization, an include, an
+  extension, a protocol conformance): you pick each end first. Required values are asked for
+  before creating, such as an extension's metaclass or an information flow's first conveyed
+  item, source and target; cancelling creates nothing.
 - **Rename** with F2; edit properties in the form (Enter or leaving a field applies it; invalid
   values are explained and kept for correction).
 - **Documentation**: in the form, or in the Documentation view (Alt+7): Ctrl+Enter applies,
@@ -139,8 +145,8 @@ and resizing it leaves its contents where they are.
 - Dragging a shape onto a shape that contains its element nests it. Dragging a package,
   classifier, node, artifact or behavior onto the shape of another element that can own it (a
   package, component, class or node) also **moves it there in the model**, in the same undo step.
-  When the model forbids the move (for example a part wired by connectors to its component's
-  ports), the shape still moves, the element stays where it is and the status bar says why.
+  When the model forbids the move (for example a package into one of its own subpackages), the
+  shape still moves, the element stays where it is and the status bar says why.
   Actions, states and other activity, state machine and interaction content never change owner by
   dragging; dropping an action on another lane makes that lane's element execute it instead.
 - Dragging a shape out of every shape that contains it makes it free-standing again; its element
@@ -155,12 +161,54 @@ and resizing it leaves its contents where they are.
 ## 4a. Classes, data types and operations
 
 Classes, interfaces and **data types** own **attributes** and **operations** (**New › Attribute…**
-and **New › Operation…** in the tree; operations own **Parameters**). An attribute's, parameter's
-or operation result's **Type** may be a class, interface, component, primitive type or data type.
+and **New › Operation…** in the tree; operations own **Parameters**). An attribute's or parameter's
+**Type** may be a class, interface, component, primitive type or data type. An operation's result
+is its parameter with **Direction** *return* (it may be unnamed); its type and multiplicity are
+shown after the parameter list, `find(key : String) : Order [0..1]`, and the operation form shows
+the **Return type**.
 A data type (**New › Data type…** on a package, or the class diagram palette's *Data type*) is a
 value type such as *Money* or *Address*: drawn «dataType» with its attribute and operation
 compartments, like a class. The sample's *Domain* package has an *Address* data type. To use an
 operation as a step of an activity, see [§5e](#5e-activity-diagrams).
+
+Values are UML value specifications the element owns. An attribute's or parameter's **default
+value** is created under it in the tree: **New › Integer literal**, **String literal**, **Boolean
+literal**, **Real literal**, **Null literal**, or **Opaque expression** for any other text (its
+**Bodies**); the attribute is drawn `name : Type = value`. Guards, conditions and slot values work
+the same way. Every diagram's palette has *Comment* (a note) and *Constraint* (a note showing
+`{specification}`, created with an opaque expression to edit); in the tree, **New › Comment** and
+**New › Constraint** work on any element and namespace.
+
+The properties form has UML's flags. On attributes: **Derived** (drawn `/name`), **Read only**,
+**Derived union**, **Identifier**, **Ordered** and **Unique**, **Aggregation**, and the attributes
+it **redefines** or **subsets**; they are drawn as UML's property string, `{readOnly, subsets
+lines, ordered}`. On operations: **Query** (`{query}`), **Concurrency**, **Raised exceptions**,
+**Redefined operations**, and preconditions, postconditions and a body condition (**New ›
+Constraint (preconditions)** and so on). On parameters: **Exception**, **Stream** and **Effect**;
+**New › Parameter set** groups parameters. On classifiers: **Leaf**, **Final specialization** and
+**Redefined classifiers**. The problems view reports what UML forbids: specializing a final
+classifier, redefining a leaf or an element that is not inherited, a redefinition or subset whose
+type or multiplicity does not fit, two return parameters, a body condition on an operation that
+is not a query, and the rules of parameter effects, exceptions, streams and parameter sets.
+
+Other classification constructs, created in the tree:
+
+| Construct | Do |
+| --- | --- |
+| Generalization set | **New › Generalization set** on a package; pick its **Generalizations** (of one general), **Covering**, **Disjoint** and an optional **Powertype** |
+| Substitution, abstraction, realization | Palette *Substitution* («substitute»), *Abstraction* («abstraction», or the stereotype applied to it) and *Realization* (dashed line, hollow triangle) on class, component and package diagrams, or **New relationship** in the tree; an abstraction may own a **mapping** expression |
+| Template | **New › Redefinable template signature** on a class, then **New › Classifier template parameter** under it (it asks for a **Parametered element**: pick any class for now), then **New › Class (owned parametered element)** under the parameter, and make that class its **Parametered element** |
+| Bound element | **New › Template binding** on the bound class, picking the template's **Signature**, then **New › Template parameter substitution** for each parameter (**Formal** and **Actual**); its label reads `«bind» <T -> Integer>` |
+
+| Signal and reception | Palette *Signal* (drawn «signal» with its attributes) on class diagrams; **New › Reception** on an **Active** class or an interface, naming the **Signal**; its parameters match the signal's attributes, `«signal» Ping(n : Integer)` |
+| Nested classifier | **New › Class** (or interface, data type, signal…) on a class or interface; behaviors and use cases created under a class stay its owned behaviors and use cases |
+| Classifier behavior | A class's **Classifier behavior** is one of its own activities, state machines or interactions; a class with one or with receptions must be **Active** |
+| N-ary association | **New relationship › Association** from a class, then add **Ends** in the form (each a **Type**, name and multiplicity); only binary associations may be aggregations or compositions |
+| Qualifier | **New › Attribute** under the association (its qualifiers), then name it in an end's **Qualifiers** |
+| Association class | Palette *Association class* on class diagrams, between two classes; it has attributes and operations like a class |
+
+Template parameters, bindings, generalization sets, n-ary association diamonds and the
+association-class box are not drawn on diagrams yet (milestone 4d).
 
 ## 5. Component modeling
 
@@ -170,14 +218,24 @@ operation as a step of an activity, see [§5e](#5e-activity-diagrams).
 | A component requires an interface | **New relationship › Usage (required interface) to…**, or the palette's *Usage (requires)* |
 | A port | Palette *Port*, then click on a component shape (the port is created on its boundary); or select the component and choose **New port…** in the diagram context menu; or **New › Port…** in the tree |
 | What a port offers | Set its type: an interface (provided), or a class/component (whatever that type provides and requires) |
-| Parts | Components owned by a component (create them under it in the tree, or drag them inside) |
-| Connectors | Palette *Connector* between two shapes inside a component, or **New relationship › Connector to…** |
+| Parts | Palette *Part*, then click on a component (or class) shape, and set the part's **Type** (any classifier) and **Multiplicity**; or **New › Attribute…** under the component with **Aggregation** *composite*. One component type can be used for several parts |
+| A port on a part | Give the part's type the port; on the diagram, draw the port inside the part's shape |
+| Connectors | Palette *Connector* between two parts or ports inside a component; the connector belongs to that component. Its form lists the **Ends** (each a **Role**, an optional **Part with port** and **Multiplicity**), an optional **Association** typing it and **Contracts** |
+| A component realized by classifiers | Palette *Component realization* from the component to the classifier («realize») |
 
 Provided and required interfaces are derived: the property form shows them under **Provides**
-and **Requires** for classes, components and ports. A connector between the component's own
-port and a part (or a part's port) is a **delegation**; between two parts (or their ports) an
-**assembly**. Connectors outside one component's structure are refused with an explanation;
-interfaces that do not fit are reported as warnings (`CONNECTOR_INTERFACE_MISMATCH`).
+and **Requires** for classes, components and ports. A **conjugated** port (drawn `name : ~Type`)
+provides what its type requires and requires what it provides; ports may also be **Behavior**
+ports or not **Service** ports. A connector between the component's own port and a part (or a
+part's port) is a **delegation**; between two parts (or their ports) an **assembly**. A port of
+a part needs to know its part: when only one part has that port it is found automatically;
+when several parts share the type, the problems view asks you to set **Part with port**
+(`PART_WITH_PORT_AMBIGUOUS`). Connectors outside one component's structure are refused with an
+explanation; interfaces that do not fit are reported as warnings (`CONNECTOR_INTERFACE_MISMATCH`).
+A **collaboration** (palette *Collaboration*, a dashed ellipse) owns roles (attributes) joined by
+connectors; a **collaboration use** (**New › Collaboration use** under a classifier) names it and
+binds each of its roles to a part (**Role bindings**). The problems view reports unbound roles
+and connected roles whose parts are not connected.
 
 Ports stay on their component's boundary: dragging a port slides it along the edge, moving a
 component moves its ports, and resizing keeps each port on its side. Balls (provided) and
@@ -192,28 +250,35 @@ Create a **Use case diagram** from **New diagram** on a package (or the model). 
 
 | To model | Do |
 | --- | --- |
-| The system boundary (subject) | Show a component or class on the diagram; use cases drawn inside its shape belong to it (their **subject**). In the tree, move a use case under a component or class to change its subject |
+| The system boundary (subject) | Show a component or class on the diagram; use cases drawn inside its shape belong to it and name it as their **subject**. A use case may have several subjects, or one that does not own it: edit **Subjects** in its properties |
 | Who uses it | *Actor* (actors live in packages), then *Association* from the actor to the use case |
 | Shared steps | *Include* from the including use case to the included one |
-| Optional behavior | *Extend* from the extending use case to the extended one; then pick the **Extension point** and type a **Condition** in the property form |
+| Optional behavior | *Extend* from the extending use case to the extended one; then pick the **Extension point**; for a condition, **New › Constraint** on the extend in the tree and a value under it (an **Opaque expression** with the condition as its body) |
 | Extension points | **New › Extension point…** on a use case in the tree; they are listed in the use case's ellipse |
 
 Only the extended use case's own extension points can be chosen; retargeting an extend to
 another use case clears its extension point. Deleting an extension point keeps the extends that
 named it (their extension point becomes empty). The problems view reports include cycles and
-self-extension as errors (`INCLUDE_CYCLE`, `SELF_EXTEND`) and actors associated with anything but
-use cases, classes and components as warnings (`INVALID_ACTOR_ASSOCIATION`); none of them blocks
-editing. Design and limitations: [ADR 0008](adr/0008-broader-uml-and-interchange.md).
+self-extension as errors (`INCLUDE_CYCLE`, `SELF_EXTEND`), an extend's extension point of another
+use case (`EXTENSION_POINT_OUT_OF_SCOPE`), use cases in associations that are not binary or
+associated with a use case of the same subject (`USE_CASE_ASSOCIATION`), and, as warnings, actors
+in associations that are not binary or are with anything but use cases and classes that are not
+behaviors (`INVALID_ACTOR_ASSOCIATION`); none of them blocks editing. Design and limitations: [ADR 0008](adr/0008-broader-uml-and-interchange.md).
 
 ## 5b. Profiles and stereotypes
 
 A **profile** is a package of **stereotypes**; a stereotype extends element kinds (its
-**metaclasses**) and has **tag definitions**, the extra properties it adds.
+**extensions**) and has **tag definitions**, the extra properties it adds. A profile is
+**applied** to the packages whose elements use its stereotypes.
 
 | To | Do |
 | --- | --- |
 | Create a profile | **New › Profile…** on a package or the model |
-| Define a stereotype | **New › Stereotype…** on the profile; in the property form type its **Metaclasses**, for example `Class, Component` |
+| Define a stereotype | **New › Stereotype…** on the profile, then **New › Extension…** on the stereotype for each element kind it extends and pick the **Metaclass**, for example `Class`; an abstract kind such as `Classifier` covers all its kinds. The stereotype's form lists them under **Extends** |
+| Require a stereotype | Tick **Required** on the extension: every element of that kind in a package applying the profile must have the stereotype (`REQUIRED_STEREOTYPE_MISSING`) |
+| Specialize a stereotype | A **Generalization** from one stereotype to another; the special one inherits the general one's extensions and tags. Stereotypes only specialize stereotypes (`STEREOTYPE_GENERALIZATION`) |
+| Give a stereotype an icon | Add an **Icon** in the stereotype's form: a location (file or URL), its format, or the image content itself |
+| Apply the profile | **Profile application** from the package to the profile on a package diagram, or **New › Profile application** on the package in the tree; tick **Strict** for a strict application |
 | Add a tag | **New › Attribute…** on the stereotype; give it a primitive **Type** (`Boolean`, `Integer`, `Real` and `UnlimitedNatural` values are checked; other types take any text) |
 | Stereotype an element | **Apply stereotype…** in the element's context menu (only stereotypes that extend its kind and are not applied yet are offered) |
 | Set tagged values | Select the application (`«Entity»` under the element in the tree); tick **Tag ‹name›** and type the value; untick to remove it |
@@ -227,8 +292,11 @@ compartment; relationship labels get the keyword too. Applying and tagging never
 stereotyped element's own file, so they merge cleanly with other edits. Deleting a stereotype
 deletes its applications (the delete preview lists them); deleting a tag removes its values. The
 problems view reports a stereotype applied to the wrong kind (`STEREOTYPE_NOT_APPLICABLE`),
-applied twice (`DUPLICATE_STEREOTYPE_APPLICATION`) or a mistyped value (`INVALID_TAG_VALUE`);
-none of them blocks editing. The sample's *Persistence* profile applies «Entity» to `Order`.
+applied twice (`DUPLICATE_STEREOTYPE_APPLICATION`) or a mistyped value (`INVALID_TAG_VALUE`),
+warns about a stereotype whose profile no enclosing package applies (`PROFILE_NOT_APPLIED`) and
+about a stereotype named like a UML keyword (`STEREOTYPE_NAME_CLASH`); none of them blocks
+editing. The sample applies its *Persistence* profile to the model, and «Entity» to `Order`.
+Profile diagrams and icons on diagrams come with milestone 4d.
 Design and limitations: [ADR 0008 §5](adr/0008-broader-uml-and-interchange.md).
 
 ## 5c. Package diagrams
@@ -241,13 +309,18 @@ depend on each other.
 | Nest an element | Draw a package, class, interface or component inside a package's shape: it is created in that package |
 | Import a package | **Package import** from the importing package to the imported one, drawn «import»: its public names become visible to the importer and to whoever imports the importer |
 | Access a package | **Package access**, drawn «access»: a private import, visible to the importer only; switch between the two with **Visibility** (public or private) |
+| Import one element | **Element import** from the importing package to a class, interface, data type or other packageable element, drawn «import» (or «access» when private); set an **Alias** to use another name for it in the importer |
 | Merge a package | **Package merge** from the receiving package to the merged one, drawn «merge» |
 
-In the tree, **New relationship › Package import / Package merge** on a package or the model does
-the same. An import or merge is owned by its source package, so it moves and is deleted with it,
-and deleting the target deletes it too. The problems view warns about an import of the package
-itself, of an enclosing package or of the same package twice (`REDUNDANT_PACKAGE_IMPORT`) and
-reports merge cycles (`PACKAGE_MERGE_CYCLE`) and merges between a package and one it contains or is
+In the tree, **New relationship › Package import / Element import / Package merge** on a package
+or the model does the same; classes and other namespaces can import elements too. An import or
+merge is owned by its source package, so it moves and is deleted with it, and deleting the target
+deletes it too. A form's **Qualified name** shows an element's full name, such as
+`Shop::Domain::Order`. The problems view warns about an import of an enclosing package or of the
+same package twice (`REDUNDANT_PACKAGE_IMPORT`) and reports an import of the importer itself
+(`IMPORT_OF_IMPORTING_NAMESPACE`), an import of a private element (`ELEMENT_IMPORT_NOT_PUBLIC`) or
+of one of the importer's own members (`ELEMENT_IMPORT_OF_OWNED_MEMBER`), members of a namespace
+that cannot be told apart once imports are counted (`MEMBERS_NOT_DISTINGUISHABLE`), merge cycles (`PACKAGE_MERGE_CYCLE`) and merges between a package and one it contains or is
 contained in (`INVALID_PACKAGE_MERGE`); none of them blocks editing. The sample's *Shop packages*
 diagram shows Components importing Interfaces and accessing Domain. Merges are recorded and drawn;
 their result is not computed. Design and limitations:
@@ -263,6 +336,7 @@ the system runs.
 | Add hardware or a runtime | **Node**, **Device** («device») or **Execution environment** («executionEnvironment»), drawn as boxes; one drawn inside another node is nested in it |
 | Add a deployable file | **Artifact**, with an optional **File name** in the properties; artifacts belong to the diagram's package |
 | Deploy an artifact | Draw the artifact inside a node, or use **Deployment** from the artifact to the node, drawn «deploy» |
+| Configure a deployment | **Deployment specification** («deploymentSpec»), with a **Deployment location** and **Execution location** in its properties; in the tree, **New › Deployment specification** on a deployment makes it that deployment's configuration |
 | Say what an artifact implements | **Manifestation** from the artifact to a component, class, interface, primitive type or package, drawn «manifest» |
 | Connect nodes | **Communication path** between two nodes, devices or execution environments, optionally named (for example *JDBC*) |
 
@@ -272,8 +346,28 @@ with it; deleting the target node deletes it too. The problems view warns about
 an artifact deployed to the same node, or manifesting the same element, more than once
 (`REDUNDANT_DEPLOYMENT`, `REDUNDANT_MANIFESTATION`). The sample's *Shop deployment* diagram deploys
 `shop.jar`, which manifests the Shop component, to a JVM on the app server, which talks JDBC to
-the database server. Deployment is at the type level: there are no instance specifications or
-deployment specifications. Design and limitations:
+the database server.
+
+An artifact may own attributes, operations and nested artifacts (**New** on it in the tree). An
+instance of an artifact may be deployed, and a deployment may target a part of a node or an
+instance of a node; the problems view reports a deployed object that is not an instance of an
+artifact (`DEPLOYED_INSTANCE_ARTIFACT`), a target object that is not an instance of a node typing
+a part of a node (`DEPLOYMENT_TARGET_INSTANCE`), a target attribute that is not a part of a node
+(`DEPLOYMENT_TARGET_PART`), a part of a node not typed by a node (`NODE_PARTS`), and a deployment
+specification configuring a deployment to something other than an execution environment, or to
+one where elements other than components are deployed (`DEPLOYMENT_SPECIFICATION_TARGET`,
+`DEPLOYMENT_SPECIFICATION_ELEMENTS`).
+
+**Information flows.** **New › Information item** on a package names a kind of information, and
+its **Represented** classifiers what it stands for; it is abstract
+(`INFORMATION_ITEM_ABSTRACT`) and has no generalization (`INFORMATION_ITEM_FEATURES`). **New ›
+Information flow** on a package says that **Conveyed** classifiers flow from **Sources** to
+**Targets** (actors, nodes, use cases, artifacts, classes, components, ports, attributes,
+interfaces, packages, activity nodes and partitions, behaviors and objects), optionally realized
+by relationships, activity edges, connectors and messages. The problems view reports a flow whose
+sources and targets are not those of a realizing relationship (`INFORMATION_FLOW_REALIZATION`),
+and an item representing another item that flows where it does not
+(`INFORMATION_ITEM_FLOWS`). Flows and items are not drawn yet. Design and limitations:
 [ADR 0008 §8](adr/0008-broader-uml-and-interchange.md).
 
 ## 5e. Activity diagrams
@@ -302,10 +396,18 @@ element's lane on every diagram that shows both.
 | Add a step | **Action**; or an **Activity**, a step whose workflow is drawn inside it or on its own diagram; or a **Call behavior action** to invoke an activity from elsewhere (choose it as **Behavior** in the properties; drawn with a rake). Double-click an activity or a call behavior action to open the activity's diagram |
 | Call an operation | **Call operation action**, choosing the operation as **Operation** in the properties, or drag an operation of a class, interface or data type from the tree onto the diagram (or **Add to diagram**): it becomes a call to that operation, named after it, drawn with `(Owner::operation)` under the name |
 | Start and end | **Initial node** (filled circle), **Activity final node** (bullseye) or **Flow final node** (circle with a cross, ends one flow only) |
-| Branch and join again | **Decision node** and **Merge node** (diamonds); put conditions on the outgoing flows' **Guard**, drawn `[guard]` |
+| Branch and join again | **Decision node** and **Merge node** (diamonds); put a guard on each outgoing flow: **New › Opaque expression (guard)** (or a literal) on the flow in the tree, with the condition as its body, drawn `[guard]` |
 | Run in parallel | **Fork node** and **Join node** (bars) |
 | Show data | **Object node** or **Data store**, typed in the properties, connected by **Object flows** |
 | Connect | **Control flow** or **Object flow** between two actions, activities or other nodes of one activity, or two top-level ones (an activity drawn in a lane is top-level) |
+| Pass data in and out of an action | **Pins** tools on an action: **Input pin** and **Output pin** of an action, **Argument pin**, **Result pin** and **Target pin** of a call, **Value pin** (an argument with a fixed value), **Object pin** and **Value input pin** of the actions that read or write objects, **Link input pin** of a link action, **Loop variable** of a loop node; connect object flows to the pins. Pins are in order, and a call's argument and result pins match the called operation's or behavior's parameters in order |
+| Read, write or create data | **Actions** tools: read or change a structural feature or a variable (**Read feature**, **Add feature value**, **Remove feature value**, **Clear feature**, and the same for variables), create, destroy, read or reclassify objects, read self or a classifier's extent, test identity, yield a **Value**, reduce a collection, raise an exception, and start a classifier's or an object's behavior. Choose what the action works on (**Structural feature**, **Variable**, **Classifier** and so on) in its properties |
+| Work with links | **Create link**, **Create link object**, **Destroy link**, **Read link** and **Clear association** actions, choosing the **Association**; each **End data** stands for the association end at the same position, naming the input pin with that end's value (and qualifier values). **Read link object end** names the end by its number (1 for the first) |
+| Send and receive | **Send signal**, **Broadcast signal** and **Send object** actions; **Accept event** with its triggers in the tree, **Accept call** with a call event trigger, and **Reply** to the accepted call; **Unmarshall** an object into its attributes |
+| Branch, loop or sequence inside a node | **Structured nodes** tools: **Conditional node** (with a first **Clause**; each clause names its test and body nodes and its decider pin), **Loop node** (setup, test and body parts and a decider pin), **Sequence node** (its nodes run in the order of **Sequence** in its properties), **Expansion region** with **Expansion node**s (drawn in the region, a node is its input; make it an output in its properties) |
+| Pass data in and out of the activity | **Activity parameter node** on the activity: it creates a parameter of the activity with its node |
+| Group steps | **Structured activity node** (a dashed box owning the nodes drawn in it, with its own variables and pins); **Interruptible region** (a dashed box: nodes drawn in it are in the region, and a flow leaving it can be marked **Interrupts** in its properties) |
+| Handle an exception | In the tree, **New › Exception handler** on the protected action, naming the handler body, its exception input pin and the exception types |
 
 Control nodes are created without a name. In the tree, top-level nodes are created with **New ›
 Activity node ›** on a package, class, component or use case, and **New relationship › Control
@@ -317,15 +419,40 @@ functions: the problems view warns (`ACTION_NOT_A_FUNCTION`) until it is a call 
 calling one of its operations (also inherited ones, and those of interfaces it or its parts
 provide) or a call behavior action calling one of its activities; actions in an actor's lane
 need no function. The problems view also reports an
-initial node with incoming or a final node with outgoing flows, a second flow into a decision or
-fork or out of a merge or join, a control flow to an object node, an object flow with no object
-node at either end and a call behavior or call operation action that calls nothing. Deleting a
+initial node with incoming or a final node with outgoing flows, a second flow into a decision (besides its decision input flow) or
+fork or out of a merge or join, a control flow to an object node not of control type, and a call behavior or call operation action that calls nothing.
+It also reports (4c) every UML constraint of activities and of pins and calls:
+- **Activity parameter nodes.** Each parameter has one (two for an inout parameter), with the parameter's type, and the node's flows go the parameter's direction.
+- **Control nodes.**
+  - Decision, merge, fork and join nodes don't mix control and object flows.
+  - A decision node's input behavior has the parameters its flows need.
+  - An initial node has only control flows.
+  - Missing flows are warnings (`CONTROL_NODE_INCOMPLETE`).
+- **Object nodes and flows.** The object nodes a flow joins (through control nodes) have compatible types and upper bounds. An object node of control type is the only object node a control flow may reach.
+- **Groups.** Partitions and regions belong to the node's activity. A node isn't in a partition and also in one nested in it.
+- **Pins and calls.**
+  - Pin rules: a pin is not unique, and only the pins of a structured node have flows inside it.
+  - A call's pins don't exceed or mismatch its parameters. A missing pin is a warning (`ACTION_PIN_MISSING`), and so is a missing parameter node.
+  - A call operation action's operation belongs to its target pin's type.
+- **Other actions.**
+  - Each action's pins have the types, multiplicities and number it needs: a read's result has the feature's or variable's type, an accept event action's results match its signal, a send signal action's arguments the signal's attributes, a reply the operation's out parameters (`ACTION_PIN_MISMATCH`).
+  - A feature is visible to the action and a feature of its object pin's type, and a variable is in the action's scope.
+  - A link action's end data match its association's ends and pins.
+  - What an action works on but does not name yet (a feature, a variable, an association, a classifier, a signal) is a warning (`ACTION_REFERENCE_MISSING`), like a missing pin.
+- **Structured nodes.** A conditional node's clauses and a loop node's setup, test and body parts divide its nodes, deciders and body outputs come from them, and loop variables, their inputs and the results match. A sequence lists each of its nodes once. An expansion node is the input or the output of one region.
+- **Exception handlers.** The handler body has the exception input as its only input and no flows.
+
+An object flow drawn straight to an action warns: UML connects object flows to pins (`OBJECT_FLOW_AT_EXECUTABLE_NODE`). Deleting a
 called operation keeps the action and clears its **Operation**. The sample's *Place order flow*
 diagram shows the *Place order* use case's activity in the lanes of the *Customer* actor and the
 *Shop* component; *Reserve stock* calls `IInventory::reserve`, which the Shop's *Inventory* part
-provides. Partitions of models made before swimlanes still load and keep working, but are no
-longer created. There are no
-pins, parameter nodes or regions. Design and limitations:
+provides; *Confirm order* passes the placed order from its result pin to the *order* buffer.
+**Partitions**, groups other than lanes, are created in the tree on an activity (and nested in one
+another). A node or flow can be in several (**Partitions** in its properties). Dragging a node
+into a partition's shape adds it to that partition, and dragging it out removes it from that
+partition only. Pins are drawn inside their action's shape until 4d draws them on its border, and the other
+actions are drawn as rounded boxes until 4d gives accept and send actions their own shapes.
+Design and limitations:
 [ADR 0008 §9, §12 and §14](adr/0008-broader-uml-and-interchange.md).
 
 ## 5f. State machine diagrams
@@ -339,14 +466,29 @@ inside it.
 
 | To | Do |
 | --- | --- |
-| Add a state | **State**; its **Entry**, **Do activity** and **Exit** behaviors are listed in the shape as `entry / …`, `do / …` and `exit / …` |
+| Add a state | **State**; its entry, do and exit behaviors (**New › Opaque behavior (entry)**, **(do activity)** or **(exit)** on the state in the tree, then type the behavior as its body) are listed in the shape as `entry / …`, `do / …` and `exit / …` |
 | Nest states | Draw a **State** (or any vertex) inside a state: the state gets a region and becomes composite |
 | Run in parallel | **Region** inside a state or state machine (a dashed area); each region has its own states |
 | Start and end | **Initial pseudostate** (filled circle), **Final state** (bullseye) or **Terminate** (a cross) |
-| Branch | **Choice** (diamond) or **Junction** (small dot), with a **Guard** on each outgoing transition |
+| Branch | **Choice** (diamond) or **Junction** (small dot), with a guard on each outgoing transition |
 | Split and synchronize | **Fork** and **Join** (bars) between regions |
 | Resume where it left off | **Shallow history** (H) or **Deep history** (H*) |
-| Connect | **Transition** between two vertices; set its **Trigger**, **Guard** and **Effect**, drawn `trigger [guard] / effect` |
+| Enter and leave a part | **Entry point** (open circle) and **Exit point** (circle with a cross) on a state machine or a composite state |
+| Reuse a state machine | Set a state's **Submachine** (shown `name : Machine`) and add **Connection point references** naming the submachine's entry and exit points, to draw transitions into and out of it |
+| React without leaving | Set a transition's **Kind** to *internal* (it leaves and enters the same state and is listed in the state as `trigger / effect`) or *local* (from a composite state or an entry point into its own content); a trigger under the state's **Deferrable triggers** is listed as `trigger / defer`, its **State invariant** as `[condition]` |
+| Describe an interface's protocol | **Protocol state machine** on an interface (its *protocol*), a class or a component, with **Protocol transitions** drawn `[precondition] operation / [postcondition]`; a port may name one as its **Protocol** |
+| Connect | **Transition** between two vertices; its triggers (**New › Trigger** on the transition, choosing an event), its effect (**New › Opaque behavior**, with the effect as its body) and its guard (**New › Constraint (guard)**, then an opaque expression under the constraint) are items it owns, drawn `trigger [guard] / effect` |
+
+A trigger fires on an **event**, which a package owns (**New › Signal event**, **Call event**,
+**Change event**, **Time event** or **Any receive event** on the package). A transition shows a
+signal event by its signal's name, a call event by its operation's name, a change event as `when
+condition`, a time event as `after 5 s` (relative) or `at 12:00`, and an any receive event as
+`all`. Behaviors may also be activities or state machines, shown by name; a behavior that
+implements an operation names it as its **Specification**, and the operation lists it under
+**Methods**. The problems view reports a method whose parameters do not match its operation's, a
+method of an abstract operation or of an operation its class does not have, and a trigger with
+ports whose event is not a signal, call or any receive event. The sample's triggers are signal
+events of signals named *pay*, *ship* and so on, in the *Domain* package.
 
 A vertex drawn inside a region's shape belongs to that region; inside a state or state machine
 shape it belongs to its first region, which is created in the same step if there is none.
@@ -359,10 +501,18 @@ machines is refused (`TRANSITION_OUT_OF_SCOPE`); the problems view reports a sec
 pseudostate in a region, an initial pseudostate with incoming, several or guarded outgoing
 transitions, a final state with outgoing transitions, a second transition into a fork or out of a
 join or history pseudostate, a trigger on a transition leaving a pseudostate, a trigger or guard
-on a transition entering a join, and a state machine without a region. The sample's *Order
-lifecycle* diagram shows the life of an `Order`, with a composite *Shipping* state. There are no
-entry or exit points, submachine states or internal
-transitions. Design and limitations: [ADR 0008 §10](adr/0008-broader-uml-and-interchange.md).
+on a transition entering a join, and a state machine without a region. It also reports UML's other
+state machine rules: forks and joins between states in different regions of one orthogonal
+state, without guards on fork segments; entry and exit points only as connection points of state
+machines and composite states; connection point references only in submachine states, naming
+the submachine's points; transition kinds (an internal transition returns to its state, a local
+one leaves a composite state or an entry point, an external one never leaves an entry point);
+final states without regions, submachines or behaviors; at most one deep and one shallow history
+per region; and protocol state machines without history, state behaviors, effects or ordinary
+transitions, whose operations belong to their context. A fork, join, junction or choice with too
+few transitions is a warning. The sample's *Order lifecycle* diagram shows the life of an
+`Order`, with a composite *Shipping* state. Design and limitations: [ADR 0008
+§10](adr/0008-broader-uml-and-interchange.md).
 
 ## 5g. Sequence diagrams
 
@@ -379,7 +529,9 @@ drawn on that diagram belongs to it. On a sequence diagram owned by a package, d
 | Answer | **Reply message** (dashed) back to the caller; it closes the activation |
 | Send and go on | **Asynchronous message** (open arrowhead); change its **Sort** to an asynchronous signal in the properties |
 | Create or delete a participant | **Create message** to a lifeline (its head moves down to the message) or **Delete message** (a cross marks deletion; a conditional deletion lets surviving paths continue) |
-| Show alternatives, options or loops | **Alt**, **Opt**, **Loop**, **Par** or **Break fragment** where it belongs; add operands in the tree (**New › Interaction operand**) and set each operand's **Guard** |
+| Show alternatives, options or loops | **Alt**, **Opt**, **Loop**, **Par** or **Break fragment** where it belongs; add operands in the tree (**New › Interaction operand**) and give each operand a **Guard** (**New › Interaction constraint** on the operand, with its condition as the specification; a loop's guard may also have **minint** and **maxint**) |
+| Say what a message is | In its properties, its **Signature** (the operation it calls or replies to, or the signal it sends; the message is then named after it), its **Connector**, and its arguments (**New › …** value specifications on the message) |
+| Model more of an interaction | In the tree: **Gate**s on the interaction, an interaction use or a fragment (a message may leave or reach one); a message without a receiver is **lost**, and one created on the interaction or operand itself is **found**; **Interaction use** (`ref`, referring to another interaction, with arguments, gates and a return value), **Part decomposition**, **State invariant** on a lifeline, **Continuation**, **General ordering** between two message ends, and **Action** or **Behavior execution specification**s; a lifeline may **Represent** a part or parameter, with a **Selector** |
 
 Only the left-to-right position and the width of lifeline heads are yours to arrange. Everything
 vertical follows from the order of the messages: a message is drawn where you press, after the
@@ -396,12 +548,20 @@ lifeline of another interaction is refused (`MESSAGE_OUT_OF_SCOPE`); the problem
 fragment without operands, a second operand of an opt, loop, break, neg or assert fragment, a
 message to or from a lifeline before the message that creates it or after the one that deletes it
 on every path, a second create message, and a reply that answers no possible unanswered synchronous
-call. Alternatives are checked independently; parallel operands are not assumed to execute in their
+call. It also reports (4c) every UML constraint of interactions: a message's signature that does
+not fit its sort, name or arguments, arguments naming nothing the message may pass, unmatched or
+ambiguous gates, an interaction use not covering the lifelines it shares or not matching the
+referred interaction, a continuation out of place, a break fragment not covering every lifeline,
+a cycle of general orderings, an execution starting or finishing on another lifeline, loop bounds
+out of order, and a create or delete message without a receiver. What a fragment does not name yet
+is a warning (`INTERACTION_REFERENCE_MISSING`). Alternatives are checked independently; parallel operands are not assumed to execute in their
 display order. Two people
 inserting messages at the same place on different branches keep both, with a duplicate order key
 warning until one of them is moved up or down (or an agent rebalances the order). The sample's *Checkout* diagram shows the
-order service creating an order and confirming or deleting it in an alt fragment. There are no
-interaction uses (`ref`), lost or found messages, gates, state invariants or time constraints.
+order service creating an order and confirming or deleting it in an alt fragment. Gates, lost and
+found messages, interaction uses, state invariants, continuations, general orderings and
+execution specifications are edited in the tree and exchanged in XMI; 4d draws them on the
+diagram.
 Design and limitations: [ADR 0008 §11](adr/0008-broader-uml-and-interchange.md).
 
 ## 5h. XMI import and export
@@ -410,16 +570,15 @@ Architect reads and writes **OMG XMI 2.5.1** of UML 2.5.1 for everything in its 
 Diagrams are not part of the exchange, and no specific tool's dialect is promised: files from
 other tools are read as far as they follow the standard, and everything else is reported.
 
-**Export.** **File › Export model as XMI…** (or `architect export-xmi <dir> --output
+**Export.** **File › Export Model…** (or `architect export-xmi <dir> --output
 shop.xmi`) writes the whole model; the file is derived output, like an SVG export, and the same
 model always gives the same file. The desktop displays the full export report, including
 omitted values and renamed identities.
 
 **Import.** Select the package to import into (or nothing, for the model root) and choose **File
-› Import XMI…**. Nothing changes yet: Architect shows how many elements it would create and update,
+› Import…** and the XMI file. Nothing changes yet: Architect shows how many elements it would create and update,
 and a table of everything it would not import as it is, with a code, the XMI ID and what happens
-instead — for example `UNSUPPORTED_METACLASS` for a signal, `MULTIPLE_SUBJECTS` for a use case
-with two subjects, `RELOCATED` for a class nested in a class (it goes to the package), or
+instead — for example `UNSUPPORTED_METACLASS` for a signal, `RELOCATED` for a class nested in a class (it goes to the package), or
 `DIAGRAM_NOT_IMPORTED`. **Import** applies it as one step you can undo; **Cancel** leaves the model
 as it was. The content of the file's root model goes into the chosen package; a profile defined in
 the file comes with it, and its stereotype applications are applied.
@@ -442,11 +601,13 @@ An **object** is an instance of a class (or of an interface, component, actor, n
 `order42 : Order` with the values its attributes have. Create one with **New object of 'Order'…**
 on the class in the tree, with **New › Object…** on a package, or with the **Object** tool on an
 **object diagram** (**New diagram › Object diagram…** on a package). Leave the name empty for an
-anonymous object (`:Order`), and set or change its **Classifier** in the properties.
+anonymous object (`:Order`), and set or change its **Classifiers** in the properties. An object
+may have several classifiers (`c : Circle, Named`); its slots may then be for the attributes of
+any of them, and it may own a **specification** value (**New › … literal** on the object).
 
 | To | Do |
 | --- | --- |
-| Give an attribute a value | **New › Slot…** on the object: pick one of the classifier's attributes (inherited ones included) that has no value yet, then type the value; the object shows `attribute = value` |
+| Give an attribute a value | **New › Slot** on the object and pick its attribute (one of the classifier's, inherited ones included; the problems view reports any other), then add its values under the slot (**New › Integer literal**, **String literal**, …); the object shows `attribute = value`. Creating an item that must refer to another, such as a slot, an interval or an instance value, always asks for that item first |
 | Connect two objects | **Link** tool from one object to another, or **New relationship › Link to…** in the tree; when exactly one association fits the objects' classes, the link is an instance of it and shows its role names, navigability and aggregation |
 | Show an object in a sequence diagram | Drag the object from the tree onto the sequence diagram: a lifeline representing it is created, labelled with the object's name and class; it keeps following the object when the object is renamed or reclassified |
 
@@ -456,8 +617,8 @@ object's class does not have (for example after the class was changed), two slot
 attribute, a link whose objects do not fit its association, and a lifeline whose own type differs
 from the class of the object it represents. Deleting an attribute deletes its slots; deleting an
 object deletes its links and makes the lifelines that represented it plain lifelines again. The
-sample's *Order example* diagram shows an order with one line. Objects have one class each, slot
-values are plain text, and links without an association are not written to XMI. Design and
+sample's *Order example* diagram shows an order with one line. Links without an association are
+not written to XMI. Design and
 limitations: [ADR 0008 §13](adr/0008-broader-uml-and-interchange.md).
 
 ## 6. Working with Git
@@ -532,19 +693,20 @@ undone, never half applied. If a save fails while editing, editing is blocked un
 
 ## 8. Models with a custom profile
 
-A model can use a modeling language defined by an **Architect profile**: a folder of JSON files
-describing stereotypes, connections, properties, rules, notation and diagram types (see the
-[profile reference](profile-definition.md) and the example
-[samples/profiles/services](../samples/profiles/services)). Such models use native format 2; the
-UML model of the main window keeps format 1 until UML becomes a bundled profile.
+Every model selects the modeling language it is written in, an **Architect profile**: a folder
+of JSON files describing stereotypes, connections, properties, rules, notation and diagram types
+(see the [profile reference](profile-definition.md) and the example
+[samples/profiles/services](../samples/profiles/services)). UML is the bundled profile
+`org.architect.uml`, so everything in §4–§6 is UML on that profile; a custom profile gets the
+same window, tree, form, diagrams, problems, Git and agent support. All models use native format
+2 ([format-v2.md](format-v2.md)). Models of the earlier format 1 are reported as
+`UNSUPPORTED_FORMAT_VERSION` and never changed.
 
-- **Create:** **File › New profile model…** asks for the profile folder, reports its problems if
-  it has any, then for an empty folder and a name, and opens the new model with a first diagram in
-  its own window. `java -jar architect.jar init <dir> --profile <profile-dir>` does the same
-  headlessly. The model keeps a copy of the profile, so it opens on any machine without the
-  profile folder.
-- **Open:** opening a format-2 model (from **File › Open model…**, the recent list or `open <dir>`)
-  opens it in its own window; the model in the main window stays open.
+- **Create:** **File › New Model…** asks which language the model uses (a bundled profile, or a
+  **Profile folder…**, whose problems are reported first), then for an empty folder and a name,
+  and opens the new model with a first diagram. `java -jar architect.jar init <dir>` creates a
+  UML model and `init <dir> --profile <profile-dir>` one with a custom profile. The model keeps a
+  copy of the profile, so it opens on any machine without the profile folder.
 - **Draw:** the palette above a diagram lists the diagram type's tools. Click a tool, then click
   where the new shape goes, or the shapes a connection joins; the status bar says what to click
   next. A shape created on another shape that may hold it (a service on a team) is drawn inside
@@ -552,19 +714,19 @@ UML model of the main window keeps format 1 until UML becomes a bundled profile.
   move them, the corner handle to resize, a hub to move it; dropping a shape on another nests it
   where the diagram type allows, and where the profile says that nesting means ownership, the item
   moves there too. Drag items from the tree onto a diagram to show them; **Delete** removes the
-  selected views from the diagram, **Edit › Delete from model…** deletes items after showing what
+  selected views from the diagram, **Edit › Delete from Model…** deletes items after showing what
   goes with them.
 - **Properties:** the form beside the diagram is generated from the stereotype: text, numbers,
   choices, references offering only valid targets, lists with **Add**, **Remove** and arrows, and
   nested structures. A value the profile's rules refuse is not applied, and the reason is shown.
-- **Profile information:** **File › Profile information…** shows the profile, its versions,
+- **Profile information:** **File › Profile Information…** shows the profile, its versions,
   digests, packages, capabilities and diagnostics.
-- **Author a profile:** **Profile › Validate profile folder…** checks a folder; **Profile › Preview
-  profile folder…** opens a temporary sample model in which every palette tool has been run once
-  or twice, with a report of tools that could not run. The sample is deleted when you close it.
-  `profile preview <dir> --output <model> --svg <dir>` writes the same sample and its diagrams.
-- **Agents:** `mcp --model <dir>` serves a profile model with tools generated from its profile
-  ([MCP guide](mcp.md#profile-models-native-format-2)).
-
-Profile windows do not yet watch the files (use **File › Reload from disk**), host agent access,
-or show the Git panels; use the CLI for those.
+- **Author a profile:** **Profile › Validate Profile Folder…** checks a folder; **Profile ›
+  Preview Profile Folder…** opens a temporary sample model in which every palette tool has been
+  run once or twice, with a report of tools that could not run. The sample is deleted when you
+  close it. `profile preview <dir> --output <model> --svg <dir>` writes the same sample and its
+  diagrams.
+- **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
+  same tools ([MCP guide](mcp.md)).
+- **Standard files:** **File › Import…** and **File › Export Model…** use the formats installed
+  for the model's profile (for UML, OMG XMI, §5h); a profile without one has none.

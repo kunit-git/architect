@@ -1,0 +1,28 @@
+{
+  "id": "BehavioredClassifier",
+  "label": "Behaviored classifier",
+  "abstract": true,
+  "specializes": [
+    "Classifier"
+  ],
+  "contains": [
+    {
+      "role": "ownedBehaviors",
+      "targets": [
+        "Behavior"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "key": "classifierBehavior",
+      "label": "Classifier behavior",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

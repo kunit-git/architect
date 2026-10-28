@@ -1,10 +1,9 @@
 {
   "id": "7847c4f5-9b10-421a-9845-ab9c701cfa97",
-  "elementId": "230a8cac-55e3-4933-b715-93cb2c551a9f",
+  "itemId": "230a8cac-55e3-4933-b715-93cb2c551a9f",
+  "presentation": "org.architect.uml:ActivityFinalNode.bullseye",
   "x": 458,
   "y": 720,
   "width": 24,
-  "height": 24,
-  "style": {},
-  "extensions": {}
+  "height": 24
 }

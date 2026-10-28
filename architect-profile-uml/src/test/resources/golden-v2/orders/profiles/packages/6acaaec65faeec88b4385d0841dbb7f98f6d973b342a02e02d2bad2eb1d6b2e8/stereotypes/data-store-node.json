@@ -1,0 +1,7 @@
+{
+  "id": "DataStoreNode",
+  "label": "Data store node",
+  "specializes": [
+    "CentralBufferNode"
+  ]
+}

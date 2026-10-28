@@ -1,0 +1,108 @@
+{
+  "id": "Operation",
+  "label": "Operation",
+  "specializes": [
+    "TemplateableElement",
+    "ParameterableElement",
+    "BehavioralFeature"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": {
+        "enum": [
+          "public",
+          "protected",
+          "package",
+          "private"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "public"
+    },
+    {
+      "key": "isAbstract",
+      "label": "Abstract",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isStatic",
+      "label": "Static",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isQuery",
+      "label": "Query",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "redefinedOperation",
+      "label": "Redefined operations",
+      "type": {
+        "reference": [
+          "Operation"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "type",
+      "label": "Return type",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedParameters",
+      "targets": [
+        "Parameter"
+      ]
+    },
+    {
+      "role": "preconditions",
+      "targets": [
+        "Constraint"
+      ]
+    },
+    {
+      "role": "postconditions",
+      "targets": [
+        "Constraint"
+      ]
+    },
+    {
+      "role": "bodyCondition",
+      "targets": [
+        "Constraint"
+      ],
+      "multiplicity": "0..1"
+    }
+  ],
+  "orderScope": "ownerRole"
+}

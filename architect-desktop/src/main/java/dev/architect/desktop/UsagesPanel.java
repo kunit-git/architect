@@ -1,7 +1,8 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.ModelState;
-import dev.architect.model.*;
+import dev.architect.commands.generic.State;
+import dev.architect.profiles.Connections;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -10,15 +11,14 @@ import java.util.function.Consumer;
 import javax.swing.*;
 
 /**
- * Where an element is used: elements that reference it (types, relationship ends, generalizations,
- * connector ends), for an interface the classes, components and ports that provide or require it
- * (derived, including inherited and port interfaces), and the diagrams that show it. Enter or a
- * double click navigates to the usage.
+ * Where an item is used: items that reference it (types, targets, tagged values and other reference
+ * properties, with the property's path), connections it is an end of (owner-derived ends included),
+ * and the diagrams that show it. Enter or a double click navigates to the usage.
  */
 public final class UsagesPanel extends JPanel {
   private final DefaultListModel<Dialogs.Choice> items = new DefaultListModel<>();
   private final JList<Dialogs.Choice> list = new JList<>(items);
-  private final JLabel title = new JLabel("Select an element and choose Find usages");
+  private final JLabel title = new JLabel("Select an item and choose Find usages");
   private final Consumer<UUID> navigate;
   private UUID subject;
 
@@ -32,10 +32,8 @@ public final class UsagesPanel extends JPanel {
           public Component getListCellRendererComponent(
               JList<?> l, Object value, int index, boolean selected, boolean focus) {
             var c = (Dialogs.Choice) value;
-            super.getListCellRendererComponent(
+            return super.getListCellRendererComponent(
                 l, c.label() + "   —   " + c.detail(), index, selected, focus);
-            setIcon(c.icon());
-            return this;
           }
         });
     list.addMouseListener(
@@ -45,7 +43,7 @@ public final class UsagesPanel extends JPanel {
             if (e.getClickCount() == 2) openSelected();
           }
         });
-    ModelTreePanel.bind(list, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
+    Keys.bind(list, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
     add(title, BorderLayout.NORTH);
     add(new JScrollPane(list), BorderLayout.CENTER);
   }
@@ -58,98 +56,108 @@ public final class UsagesPanel extends JPanel {
     return title.getText();
   }
 
-  /** The element whose usages are shown, or null. */
+  /** The item whose usages are shown, or null. */
   public UUID subject() {
     return subject;
   }
 
   /** Lists the usages of {@code id} in {@code state}; refreshes when called again after edits. */
-  public void show(ModelState state, UUID id) {
+  public void show(State state, UUID id) {
     items.clear();
     subject = id;
     if (state == null || id == null) {
-      title.setText("Select an element and choose Find usages");
+      title.setText("Select an item and choose Find usages");
       return;
     }
-    var element = state.snapshot().elements().get(id);
-    if (element == null) {
-      title.setText("The element no longer exists");
+    var s = state.snapshot();
+    if (!s.contains(id)) {
+      title.setText("The item no longer exists");
       return;
     }
     for (var u : usages(state, id)) items.addElement(u);
     title.setText(
         items.size()
             + " usage(s) of "
-            + Labels.kind(element.kind()).toLowerCase(Locale.ROOT)
+            + Names.kind(s, id).toLowerCase(Locale.ROOT)
             + " '"
-            + element.label()
+            + Names.name(s, id)
             + "'");
   }
 
-  /** Incoming references by source, then diagrams showing the element, each sorted by label. */
-  static List<Dialogs.Choice> usages(ModelState state, UUID id) {
-    var snapshot = state.snapshot();
+  /** References by source, then connections, then diagrams showing the item; each by label. */
+  static List<Dialogs.Choice> usages(State state, UUID id) {
+    var s = state.snapshot();
+    var env = s.environment();
     var references = new ArrayList<Dialogs.Choice>();
+    var connections = new ArrayList<Dialogs.Choice>();
+    var listed = new HashSet<UUID>();
     for (var usage : state.index().incoming(id)) {
-      var source = snapshot.elements().get(usage.sourceId());
-      if (source == null) continue;
+      if (!s.contains(usage.source())) continue;
+      var property =
+          s.item(usage.source())
+              .flatMap(i -> env.property(i.stereotype(), usage.path().key()))
+              .map(p -> p.label())
+              .orElse(usage.path().toString());
+      var source = s.item(usage.source()).orElseThrow();
+      if (env.isConnection(source.stereotype())) {
+        listed.add(source.id());
+        connections.add(connection(state, source.id(), id));
+        continue;
+      }
       references.add(
           new Dialogs.Choice(
-              source.id(),
-              // Relationship summaries already name their kind.
-              (source.kind().isRelationship() ? "" : Labels.kind(source.kind()) + " ")
-                  + Labels.summary(state, source),
-              "refers to it as " + Labels.property(usage.field()).toLowerCase(Locale.ROOT),
-              Labels.icon(source.kind())));
+              usage.source(),
+              Names.kind(s, usage.source()) + " " + Names.qualified(s, usage.source()),
+              "refers to it as " + property.toLowerCase(Locale.ROOT),
+              null));
     }
-    var roles = new ArrayList<Dialogs.Choice>();
-    if (snapshot.elements().get(id) instanceof UmlInterface) {
-      var lookup = ComponentRules.lookup(snapshot, state.index());
-      for (var e : snapshot.elements().values()) {
-        if (!(e instanceof UmlClass || e instanceof UmlComponent || e instanceof UmlPort)) continue;
-        var interfaces = ComponentRules.interfaces(lookup, e.id());
-        var verbs = new ArrayList<String>();
-        if (interfaces.provided().contains(id)) verbs.add("provides it");
-        if (interfaces.required().contains(id)) verbs.add("requires it");
-        if (!verbs.isEmpty())
-          roles.add(
-              new Dialogs.Choice(
-                  e.id(),
-                  Labels.kind(e.kind()) + " " + Labels.summary(state, e),
-                  String.join(" and ", verbs),
-                  Labels.icon(e.kind())));
-      }
-    }
+    for (var end : state.index().ends(id))
+      if (listed.add(end.connection()) && s.contains(end.connection()))
+        connections.add(connection(state, end.connection(), id));
     var diagrams = new TreeMap<UUID, Integer>();
     for (var viewId : state.index().views(id)) {
-      var node = snapshot.nodes().get(viewId);
-      var edge = snapshot.edges().get(viewId);
+      var node = s.nodes().get(viewId);
+      var edge = s.edges().get(viewId);
       var diagramId = node != null ? node.diagramId() : edge != null ? edge.diagramId() : null;
-      if (diagramId != null && snapshot.diagrams().containsKey(diagramId))
+      if (diagramId != null && s.diagrams().containsKey(diagramId))
         diagrams.merge(diagramId, 1, Integer::sum);
     }
     var shown = new ArrayList<Dialogs.Choice>();
     diagrams.forEach(
-        (diagramId, count) -> {
-          var d = snapshot.diagrams().get(diagramId);
-          shown.add(
-              new Dialogs.Choice(
-                  diagramId,
-                  Labels.kind(d.kind()) + " " + d.name(),
-                  "shows it" + (count > 1 ? " " + count + " times" : ""),
-                  Labels.icon(d.kind())));
-        });
+        (diagramId, count) ->
+            shown.add(
+                new Dialogs.Choice(
+                    diagramId,
+                    "Diagram " + Names.qualified(s, diagramId),
+                    "shows it" + (count > 1 ? " " + count + " times" : ""),
+                    null)));
     Comparator<Dialogs.Choice> order =
         Comparator.comparing(Dialogs.Choice::label)
             .thenComparing(Dialogs.Choice::detail)
             .thenComparing(Dialogs.Choice::id);
     references.sort(order);
-    roles.sort(order);
+    connections.sort(order);
     shown.sort(order);
     var all = new ArrayList<>(references);
-    all.addAll(roles);
+    all.addAll(connections);
     all.addAll(shown);
     return all;
+  }
+
+  /** A connection the item takes part in, with the roles it plays. */
+  private static Dialogs.Choice connection(State state, UUID connection, UUID id) {
+    var s = state.snapshot();
+    var item = s.item(connection).orElseThrow();
+    var roles = new TreeSet<String>();
+    for (var e : Connections.ends(s.environment(), item))
+      if (id.equals(e.target())) roles.add(e.role());
+    var name = Names.name(s, connection);
+    var kind = Names.kind(s, connection);
+    return new Dialogs.Choice(
+        connection,
+        kind + (name.equals(kind) ? "" : " " + name),
+        roles.isEmpty() ? "refers to it" : "has it as " + String.join(" and ", roles),
+        null);
   }
 
   private void openSelected() {

@@ -1,0 +1,23 @@
+{
+  "code": "STEREOTYPE_OUTSIDE_PROFILE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Stereotype"
+  ],
+  "rule": {
+    "any": {
+      "ancestors": {
+        "var": "self"
+      }
+    },
+    "as": "a",
+    "satisfies": {
+      "isA": "Profile",
+      "of": {
+        "var": "a"
+      }
+    }
+  },
+  "message": "stereotype {name} is not in a profile"
+}

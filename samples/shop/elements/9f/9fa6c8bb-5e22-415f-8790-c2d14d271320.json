@@ -1,9 +1,15 @@
 {
   "id": "9fa6c8bb-5e22-415f-8790-c2d14d271320",
   "ownerId": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
-  "kind": "StateMachine",
-  "name": "Order lifecycle",
-  "visibility": "public",
-  "documentation": "From checkout to delivery.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:StateMachine",
+  "properties": {
+    "documentation": "From checkout to delivery.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "isReentrant": true,
+    "name": "Order lifecycle",
+    "visibility": "public"
+  }
 }

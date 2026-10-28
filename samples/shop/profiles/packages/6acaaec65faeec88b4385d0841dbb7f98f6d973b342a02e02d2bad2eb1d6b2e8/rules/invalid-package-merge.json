@@ -1,0 +1,43 @@
+{
+  "code": "INVALID_PACKAGE_MERGE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "PackageMerge"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "contains": [
+            {
+              "ancestors": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            },
+            {
+              "follow": "mergedPackage"
+            }
+          ]
+        },
+        {
+          "contains": [
+            {
+              "ancestors": {
+                "follow": "mergedPackage"
+              }
+            },
+            {
+              "owner": {
+                "var": "self"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "message": "a package cannot merge a package it contains or is contained in"
+}

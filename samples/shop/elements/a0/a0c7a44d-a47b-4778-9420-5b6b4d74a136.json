@@ -1,10 +1,11 @@
 {
   "id": "a0c7a44d-a47b-4778-9420-5b6b4d74a136",
-  "ownerId": "29835868-3445-4ced-9c8b-0a0b85830b3f",
-  "kind": "ObjectFlow",
-  "name": "",
-  "targetId": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
-  "guard": "",
-  "documentation": "",
-  "extensions": {}
+  "ownerId": "291859ce-da73-34b6-a4dc-93a21d6cb3cd",
+  "stereotype": "org.architect.uml:ObjectFlow",
+  "properties": {
+    "isLeaf": false,
+    "isMulticast": false,
+    "isMultireceive": false,
+    "target": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295"
+  }
 }

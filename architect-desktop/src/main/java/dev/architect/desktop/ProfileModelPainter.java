@@ -22,7 +22,8 @@ import javax.imageio.ImageIO;
  * snapshots and SVG exports agree. The caller sets the zoom and scroll transform.
  */
 final class ProfileModelPainter {
-  static final Color SELECTION = DiagramPainter.SELECTION;
+  static final Color SELECTION = new Color(0x2563EB);
+  static final float BASE_FONT_SIZE = 12f;
   static final double HANDLE = 7;
 
   private static final Map<Integer, BufferedImage> IMAGES =
@@ -41,7 +42,8 @@ final class ProfileModelPainter {
     g.setRenderingHint(
         RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-    var font = base.deriveFont(DiagramPainter.BASE_FONT_SIZE);
+    var font = base.deriveFont(BASE_FONT_SIZE);
+    scene.diagramFrame().ifPresent(frame -> frame.marks().forEach(m -> mark(g, m, font)));
     for (var node : scene.nodes()) {
       var clip = g.getClip();
       for (var m : node.marks()) {
@@ -53,6 +55,7 @@ final class ProfileModelPainter {
         } else mark(g, m, font);
       }
       g.setClip(clip);
+      for (var m : node.outside()) mark(g, m, font);
     }
     for (var edge : scene.edges()) for (var m : edge.marks()) mark(g, m, font);
     var stroke = g.getStroke();
@@ -118,7 +121,8 @@ final class ProfileModelPainter {
         switch (l.style()) {
           case BOLD -> font.deriveFont(Font.BOLD);
           case ITALIC -> font.deriveFont(Font.ITALIC);
-          case NORMAL -> font;
+          case BOLD_ITALIC -> font.deriveFont(Font.BOLD | Font.ITALIC);
+          case NORMAL, UNDERLINE -> font;
         };
     g.setFont(f);
     g.setColor(color(l.color() == null ? Colors.TEXT : l.color()));
@@ -130,6 +134,10 @@ final class ProfileModelPainter {
           case END -> l.baseline().x() - width;
         };
     g.drawString(l.text(), (float) x, (float) l.baseline().y());
+    if (l.style() == Notation.TextStyle.UNDERLINE) {
+      float y = (float) l.baseline().y() + 2;
+      g.draw(new java.awt.geom.Line2D.Float((float) x, y, (float) (x + width), y));
+    }
   }
 
   static Path2D path(List<Segment> segments) {
@@ -164,7 +172,7 @@ final class ProfileModelPainter {
   }
 
   static Color color(String hex) {
-    return DiagramPainter.color(hex);
+    return new Color(Integer.parseInt(hex.substring(1), 16));
   }
 
   private static BufferedImage image(byte[] png) {

@@ -1,11 +1,14 @@
 {
   "id": "13fc9454-e544-46aa-bb2e-70395accb895",
   "ownerId": "97d35f1c-b338-43e4-a9f8-4de5181a4368",
-  "kind": "Stereotype",
-  "name": "Entity",
-  "metaclasses": [
-    "Class"
-  ],
-  "documentation": "A persisted class.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Stereotype",
+  "properties": {
+    "documentation": "A persisted class.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Entity",
+    "visibility": "public"
+  }
 }

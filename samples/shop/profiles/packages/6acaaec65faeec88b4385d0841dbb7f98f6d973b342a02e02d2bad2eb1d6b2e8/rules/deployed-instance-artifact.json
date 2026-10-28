@@ -1,0 +1,41 @@
+{
+  "code": "DEPLOYED_INSTANCE_ARTIFACT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InstanceSpecification"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "select": {
+            "children": {
+              "var": "self"
+            }
+          },
+          "as": "d",
+          "where": {
+            "isA": "Deployment",
+            "of": {
+              "var": "d"
+            }
+          }
+        }
+      },
+      {
+        "any": {
+          "follow": "classifier"
+        },
+        "as": "c",
+        "satisfies": {
+          "isA": "Artifact",
+          "of": {
+            "var": "c"
+          }
+        }
+      }
+    ]
+  },
+  "message": "the object {label} is deployed but is not an instance of an artifact"
+}

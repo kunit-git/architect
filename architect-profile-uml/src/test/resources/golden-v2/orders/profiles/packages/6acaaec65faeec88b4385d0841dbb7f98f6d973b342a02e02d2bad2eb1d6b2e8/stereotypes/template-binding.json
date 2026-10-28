@@ -1,0 +1,35 @@
+{
+  "id": "TemplateBinding",
+  "label": "Template binding",
+  "specializes": [
+    "DirectedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "signature",
+      "label": "Signature",
+      "type": {
+        "reference": [
+          "TemplateSignature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "parameterSubstitutions",
+      "targets": [
+        "TemplateParameterSubstitution"
+      ]
+    }
+  ]
+}

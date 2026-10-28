@@ -1,0 +1,20 @@
+{
+  "id": "JoinNode.bar",
+  "for": "JoinNode",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 90,
+    "height": 8
+  },
+  "minimumSize": {
+    "width": 8,
+    "height": 6
+  },
+  "style": {
+    "fill": "#2b2b2b",
+    "stroke": "#2b2b2b"
+  },
+  "icon": "icon",
+  "accessibility": "Join node {name}"
+}

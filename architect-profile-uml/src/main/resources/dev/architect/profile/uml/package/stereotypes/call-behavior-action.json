@@ -1,0 +1,18 @@
+{
+  "id": "CallBehaviorAction",
+  "label": "Call behavior action",
+  "specializes": [
+    "CallAction"
+  ],
+  "properties": [
+    {
+      "key": "behavior",
+      "label": "Behavior",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      }
+    }
+  ]
+}

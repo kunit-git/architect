@@ -1,0 +1,40 @@
+{
+  "code": "GENERALIZATION_SET_GENERALS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "GeneralizationSet"
+  ],
+  "rule": {
+    "all": {
+      "follow": "generalization"
+    },
+    "as": "a",
+    "satisfies": {
+      "all": {
+        "follow": "generalization"
+      },
+      "as": "b",
+      "satisfies": {
+        "eq": [
+          {
+            "prop": "general",
+            "of": {
+              "var": "a"
+            }
+          },
+          {
+            "prop": "general",
+            "of": {
+              "var": "b"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "message": "the generalizations of generalization set {name} do not share one general",
+  "fields": [
+    "generalization"
+  ]
+}

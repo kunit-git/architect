@@ -21,7 +21,7 @@ public final class AgentPanel extends JPanel {
       DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
   private final AgentAccess access;
-  private final Workspace workspace;
+  private final ProfileModelWorkspace workspace;
   private final Dialogs dialogs;
   private final Consumer<String> status;
   private final JLabel state = new JLabel();
@@ -36,8 +36,11 @@ public final class AgentPanel extends JPanel {
   private final JTable clients = new JTable(clientModel);
   private final JTable activity = new JTable(activityModel);
 
-  public AgentPanel(
-      AgentAccess access, Workspace workspace, Dialogs dialogs, Consumer<String> status) {
+  AgentPanel(
+      AgentAccess access,
+      ProfileModelWorkspace workspace,
+      Dialogs dialogs,
+      Consumer<String> status) {
     super(new BorderLayout(0, 4));
     this.access = access;
     this.workspace = workspace;
@@ -109,14 +112,14 @@ public final class AgentPanel extends JPanel {
           }
         });
     workspace.addListener(
-        new Workspace.Listener() {
+        new ProfileModelWorkspace.Listener() {
           @Override
           public void workspaceChanged() {
             refresh();
           }
 
           @Override
-          public void modelChanged(dev.architect.commands.ModelChange change) {
+          public void modelChanged(dev.architect.commands.generic.Event event) {
             refresh();
           }
         });
@@ -267,7 +270,7 @@ public final class AgentPanel extends JPanel {
     revoke.setEnabled(client.filter(c -> !c.isRevoked()).isPresent());
     undo.setEnabled(
         open
-            && workspace.session().status() == dev.architect.commands.ModelSession.Status.OPEN
+            && workspace.session().status() == dev.architect.commands.generic.Session.Status.OPEN
             && selectedActivity().filter(e -> e.transactionId() != null).isPresent());
     // Session counts and last-request times change without a structural change.
     if (!clientModel.rows.isEmpty())

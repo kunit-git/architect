@@ -1,0 +1,60 @@
+{
+  "id": "Link.line",
+  "for": "Link",
+  "kind": "edge",
+  "line": "solid",
+  "label": "{label}",
+  "memberEnds": {
+    "label": "{name}",
+    "of": "association",
+    "sourceMember": "sourceEnd",
+    "decorations": [
+      {
+        "when": {
+          "eq": [
+            {
+              "prop": "aggregation",
+              "of": {
+                "var": "end"
+              }
+            },
+            "composite"
+          ]
+        },
+        "at": "opposite",
+        "decoration": "filled-diamond"
+      },
+      {
+        "when": {
+          "eq": [
+            {
+              "prop": "aggregation",
+              "of": {
+                "var": "end"
+              }
+            },
+            "shared"
+          ]
+        },
+        "at": "opposite",
+        "decoration": "diamond"
+      },
+      {
+        "when": {
+          "eq": [
+            {
+              "prop": "navigable",
+              "of": {
+                "var": "end"
+              }
+            },
+            true
+          ]
+        },
+        "at": "end",
+        "decoration": "open-arrow"
+      }
+    ]
+  },
+  "accessibility": "Link {name}"
+}

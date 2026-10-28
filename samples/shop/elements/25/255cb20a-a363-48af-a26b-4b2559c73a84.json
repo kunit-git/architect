@@ -1,10 +1,9 @@
 {
   "id": "255cb20a-a363-48af-a26b-4b2559c73a84",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "ForkNode",
-  "name": "",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:ForkNode",
+  "properties": {
+    "isLeaf": false,
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+  }
 }

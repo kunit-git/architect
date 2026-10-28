@@ -1,0 +1,8 @@
+{
+  "id": "WriteLinkAction",
+  "label": "Write link action",
+  "abstract": true,
+  "specializes": [
+    "LinkAction"
+  ]
+}

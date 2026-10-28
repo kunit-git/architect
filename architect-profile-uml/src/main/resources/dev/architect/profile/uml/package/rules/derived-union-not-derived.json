@@ -1,0 +1,32 @@
+{
+  "code": "DERIVED_UNION_NOT_DERIVED",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Property"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "contains": [
+          {
+            "prop": "isDerivedUnion"
+          },
+          true
+        ]
+      },
+      {
+        "contains": [
+          {
+            "prop": "isDerived"
+          },
+          true
+        ]
+      }
+    ]
+  },
+  "message": "derived union {name} is not derived",
+  "fields": [
+    "isDerived"
+  ]
+}

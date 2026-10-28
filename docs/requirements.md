@@ -3,6 +3,12 @@
 Status is implementation evidence, not an assertion that a whole plan phase is done.
 P0 IDs cover this prototype. MVP IDs define the proposed scope for subsequent phases.
 
+**Format-1 evidence (Phases 0–7).** Those rows name the tests of the format-1 UML stack as they
+were at the end of Phase 7. Profile milestone 4b removed that stack (format 1 is no longer read
+or written) and ported, replaced or retired its tests; where each family is now covered is listed
+in [profile-milestone-4.md](profile-milestone-4.md#format-1-tests-in-4b). The requirements
+themselves still hold for UML on the bundled profile; the PM rows below name current tests.
+
 ## Phase 0 functions
 
 | ID | Observable requirement | Automated evidence |

@@ -5,8 +5,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.architect.commands.CommandException;
 import dev.architect.commands.StaleRevisionException;
 import dev.architect.model.Point;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.*;
 import dev.architect.testkit.Ids;
 import dev.architect.testkit.TestProfiles;
@@ -171,7 +176,8 @@ class ServicesEditingTest {
     var s = editor.state().snapshot();
     assertTrue(s.item(dependency).isEmpty(), "the supplier's deletion cascades to the dependency");
     assertTrue(s.item(bus).isEmpty(), "a bus left with one member cannot exist");
-    assertEquals(new Many(List.of()), item(billing).get("consumes").orElseThrow(), "cleared");
+    assertTrue(
+        item(billing).get("consumes").isEmpty(), "cleared: a list without members is absent");
     assertTrue(s.item(audit).isPresent());
     editor.undo();
     assertEquals(

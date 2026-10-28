@@ -1,5 +1,6 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.Ids;
 import java.util.*;
 import java.util.function.Function;
 

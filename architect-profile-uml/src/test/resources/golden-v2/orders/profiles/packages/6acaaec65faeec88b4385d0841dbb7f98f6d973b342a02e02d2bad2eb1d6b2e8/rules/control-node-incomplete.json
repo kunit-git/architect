@@ -1,0 +1,125 @@
+{
+  "code": "CONTROL_NODE_INCOMPLETE",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "DecisionNode",
+    "ForkNode",
+    "MergeNode",
+    "JoinNode"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "or": [
+              {
+                "isA": "DecisionNode",
+                "of": {
+                  "var": "self"
+                }
+              },
+              {
+                "isA": "ForkNode",
+                "of": {
+                  "var": "self"
+                }
+              }
+            ]
+          },
+          {
+            "present": {
+              "select": {
+                "referrers": "target",
+                "of": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "or": [
+              {
+                "isA": "DecisionNode",
+                "of": {
+                  "var": "self"
+                }
+              },
+              {
+                "isA": "ForkNode",
+                "of": {
+                  "var": "self"
+                }
+              }
+            ]
+          },
+          {
+            "present": {
+              "select": {
+                "children": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "or": [
+              {
+                "isA": "MergeNode",
+                "of": {
+                  "var": "self"
+                }
+              },
+              {
+                "isA": "JoinNode",
+                "of": {
+                  "var": "self"
+                }
+              }
+            ]
+          },
+          {
+            "present": {
+              "select": {
+                "children": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a decision or fork node has no incoming or no outgoing flow, or a merge or join node no outgoing flow"
+}

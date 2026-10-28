@@ -1,0 +1,35 @@
+{
+  "code": "CREATE_OBJECT_CLASSIFIER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CreateObjectAction"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "contains": [
+            {
+              "prop": "isAbstract",
+              "of": {
+                "follow": "classifier"
+              }
+            },
+            true
+          ]
+        },
+        {
+          "isA": "AssociationClass",
+          "of": {
+            "follow": "classifier"
+          }
+        }
+      ]
+    }
+  },
+  "message": "the create object action {name} creates an abstract classifier or an association class",
+  "fields": [
+    "classifier"
+  ]
+}

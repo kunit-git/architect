@@ -1,5 +1,11 @@
 package dev.architect.profiles.model;
 
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import java.util.*;
 import java.util.function.Supplier;

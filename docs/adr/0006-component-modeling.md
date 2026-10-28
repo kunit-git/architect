@@ -3,6 +3,11 @@
 Status: proposed with the Phase 5 implementation; subject to owner review at the Phase 5 exit
 gate. Date: 2026-10-22.
 
+Superseded in part by milestone 4c step 6 ([profile-milestone-4.md](../profile-milestone-4.md#decisions-made-in-4c)):
+parts are properties of their component, connectors are owned by the component they wire and
+have UML connector ends with a part with port, and `INVALID_CONNECTOR` is gone. The derived
+interfaces and the notation below still apply.
+
 ## Context
 
 Phase 5 completes the MVP subset: components, ports, provided and required interfaces,

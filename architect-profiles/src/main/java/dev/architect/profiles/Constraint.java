@@ -1,6 +1,7 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Severity;
+import dev.architect.model.generic.StereotypeId;
 import java.util.*;
 
 /**

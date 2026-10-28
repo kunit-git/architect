@@ -1,11 +1,11 @@
 package dev.architect.storage;
 
-import dev.architect.model.ModelSnapshot;
+import dev.architect.profiles.model.Snapshot;
 import java.io.IOException;
 
 /**
- * Test access to the store's fault-injection checkpoints (see {@code JournalTest}). A copy of the
- * architect-commands test helper: the hook is package-private and test sources are not shared.
+ * Test access to the store's fault-injection checkpoints (see {@code JournalTest}): the hook is
+ * package-private and test sources are not shared.
  */
 public final class StoreFaults {
   private StoreFaults() {}
@@ -14,7 +14,7 @@ public final class StoreFaults {
   public static final class SimulatedCrash extends RuntimeException {}
 
   /** Saves, simulating a crash right after checkpoint {@code step} (for example "committed"). */
-  public static SaveResult saveCrashingAfter(ModelStore store, ModelSnapshot next, String step)
+  public static SaveResult saveCrashingAfter(GenericStore store, Snapshot next, String step)
       throws IOException {
     return store.save(
         next,

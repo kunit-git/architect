@@ -1,0 +1,34 @@
+{
+  "code": "STREAMING_EXCEPTION_PARAMETER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "not": {
+      "and": [
+        {
+          "contains": [
+            {
+              "prop": "isException"
+            },
+            true
+          ]
+        },
+        {
+          "contains": [
+            {
+              "prop": "isStream"
+            },
+            true
+          ]
+        }
+      ]
+    }
+  },
+  "message": "a parameter is not both an exception and a stream",
+  "fields": [
+    "isStream"
+  ]
+}

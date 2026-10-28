@@ -1,0 +1,19 @@
+{
+  "id": "SequenceNode",
+  "label": "Sequence node",
+  "specializes": [
+    "StructuredActivityNode"
+  ],
+  "properties": [
+    {
+      "key": "executableNode",
+      "label": "Sequence",
+      "type": {
+        "reference": [
+          "ExecutableNode"
+        ]
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
 import java.util.List;
 
 /**
@@ -27,8 +29,11 @@ public sealed interface Expr {
   /** The owners of {@code of}, nearest first, up to the root. */
   record Ancestors(Expr of) implements Expr {}
 
-  /** The items owned by {@code of}, in storage order. */
-  record Children(Expr of) implements Expr {}
+  /**
+   * The items owned by {@code of}, in storage order; with a {@code role}, only those owned in that
+   * containment role (stored, or the only role their owner offers them).
+   */
+  record Children(Expr of, String role) implements Expr {}
 
   /**
    * Incoming references: the items whose property {@code key} (at any depth) refers to a member of

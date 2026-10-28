@@ -1,0 +1,9 @@
+{
+  "id": "Realization.line",
+  "for": "Realization",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "triangle",
+  "label": "{label}",
+  "accessibility": "Realization {name}"
+}

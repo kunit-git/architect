@@ -2,9 +2,12 @@ package dev.architect.profiles;
 
 import dev.architect.model.Extensions;
 import dev.architect.model.OrderKey;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
-import dev.architect.profiles.Value.*;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;

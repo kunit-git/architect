@@ -1,5 +1,9 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Version;
 import java.util.*;
 
 /**

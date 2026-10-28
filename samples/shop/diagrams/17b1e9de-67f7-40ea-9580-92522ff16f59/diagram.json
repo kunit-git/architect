@@ -1,8 +1,9 @@
 {
   "id": "17b1e9de-67f7-40ea-9580-92522ff16f59",
   "ownerId": "cf32fdc3-7880-469c-ad8a-2eaab48696e4",
-  "kind": "DeploymentDiagram",
+  "type": "org.architect.uml:DeploymentDiagram",
   "name": "Shop deployment",
-  "documentation": "Where the shop runs.",
-  "extensions": {}
+  "extensions": {
+    "architect:documentation": "Where the shop runs."
+  }
 }

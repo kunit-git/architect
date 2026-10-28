@@ -1,7 +1,12 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
-import dev.architect.profiles.Value.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import java.util.*;
 
 /**
@@ -38,6 +43,8 @@ public final class Conformance {
           "OWNER_ROLE_REQUIRED",
           "OWNER_ROLE_DERIVABLE",
           "INVALID_OWNER_ROLE",
+          "TOO_MANY_CHILDREN",
+          "MISSING_CHILD",
           "OWNERSHIP_CYCLE",
           "ORDER_REQUIRED",
           "ORDER_NOT_ALLOWED",
@@ -96,6 +103,7 @@ public final class Conformance {
           item.stereotype() + " has no order scope");
     owner(item, out);
     roles(item, out);
+    children(item, out);
     out.sort(Finding.ORDER);
     return out;
   }
@@ -282,8 +290,15 @@ public final class Conformance {
     }
     var roles = env.ownerRoles(owner.get(), item.stereotype());
     if (item.ownerRole() == null) {
-      if (roles.size() > 1)
-        add(out, Category.STRUCTURAL, item, "OWNER_ROLE_REQUIRED", "", "owned as one of " + roles);
+      var defaults = env.defaultRoles(owner.get(), item.stereotype());
+      if (defaults.size() > 1)
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "OWNER_ROLE_REQUIRED",
+            "",
+            "owned as one of " + defaults);
     } else if (!roles.contains(item.ownerRole()))
       add(
           out,
@@ -300,6 +315,41 @@ public final class Conformance {
           "OWNER_ROLE_DERIVABLE",
           "",
           "the only role is " + roles.getFirst() + "; it is not stored");
+  }
+
+  /**
+   * Bounded containment roles: holding more items than a role allows is structural (the edit adding
+   * one is rejected); holding fewer than it requires is semantic, so an owner can be created before
+   * its required parts.
+   */
+  private void children(Item item, List<Finding> out) {
+    var bounded =
+        env.containments(item.stereotype()).stream().filter(Containment::bounded).toList();
+    if (bounded.isEmpty()) return;
+    var counts = new HashMap<String, Integer>();
+    for (var child : model.children(item.id())) {
+      var role = env.ownerRole(item, child);
+      if (role != null) counts.merge(role, 1, Integer::sum);
+    }
+    for (var c : bounded) {
+      int n = counts.getOrDefault(c.role(), 0);
+      if (c.upper() != -1 && n > c.upper())
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "TOO_MANY_CHILDREN",
+            c.role(),
+            n + " items in " + c.role() + ", which holds " + c.multiplicity());
+      else if (n < c.lower())
+        add(
+            out,
+            Category.SEMANTIC,
+            item,
+            "MISSING_CHILD",
+            c.role(),
+            c.role() + " holds " + c.multiplicity() + (n == 0 ? "; it is empty" : "; it has " + n));
+    }
   }
 
   private boolean ownerBound(StereotypeId stereotype) {

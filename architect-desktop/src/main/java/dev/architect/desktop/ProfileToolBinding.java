@@ -2,6 +2,7 @@ package dev.architect.desktop;
 
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.profile.ProfileScene;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.profiles.*;
 import java.util.*;
 
@@ -22,6 +23,7 @@ final class ProfileToolBinding {
   private final Map<String, UUID> inputs = new LinkedHashMap<>();
   private Pt at;
   private UUID parentView;
+  private UUID pointedView;
 
   ProfileToolBinding(ProfileEnvironment env, DiagramType type, DiagramType.Tool tool, UUID owner) {
     this.env = env;
@@ -53,13 +55,29 @@ final class ProfileToolBinding {
     return parentView;
   }
 
-  boolean complete() {
-    return next().isEmpty();
+  /** The node view the first click picked as an input (not as the context), or null. */
+  UUID pointedView() {
+    return pointedView;
   }
 
-  Optional<Recipe.Input> next() {
-    return recipe.inputs().stream().filter(i -> !inputs.containsKey(i.id())).findFirst();
+  boolean complete() {
+    return recipe.inputs().stream().allMatch(i -> inputs.containsKey(i.id()));
   }
+
+  /**
+   * The next input a click binds: inputs pointed at come first; a context input is bound with the
+   * first click and needs a click of its own only when nothing under that click and not the
+   * diagram's owner fits it.
+   */
+  Optional<Recipe.Input> next() {
+    var unbound = recipe.inputs().stream().filter(i -> !inputs.containsKey(i.id())).toList();
+    return unbound.stream()
+        .filter(i -> !i.context() || contextTried)
+        .findFirst()
+        .or(() -> unbound.stream().findFirst());
+  }
+
+  private boolean contextTried;
 
   /** What to tell the user now: which input the next click binds. */
   String prompt() {
@@ -75,14 +93,44 @@ final class ProfileToolBinding {
   boolean click(ProfileScene scene, Pt p) {
     var under = new ArrayList<UUID>();
     for (var view : scene.nodesAt(p)) scene.itemOf(view).ifPresent(under::add);
-    if (at == null) {
+    boolean first = at == null;
+    if (first) {
       at = p;
       parentView = parentFor(scene, p);
     }
+    var before = Set.copyOf(inputs.values());
+    boolean consumed = bindPointed(scene, under);
+    if (first && consumed) {
+      var picked =
+          inputs.values().stream().filter(id -> !before.contains(id)).findFirst().orElse(null);
+      pointedView =
+          scene.nodesAt(p).stream()
+              .filter(v -> scene.itemOf(v).filter(i -> i.equals(picked)).isPresent())
+              .findFirst()
+              .orElse(null);
+    }
+    if (first) {
+      bindContext(scene, scene.contextItemsAt(p));
+      // A context input nothing fitted is pointed at like any other, from the next click on.
+      if (!consumed) consumed = recipe.inputs().stream().anyMatch(i -> inputs.containsKey(i.id()));
+    }
+    if (!consumed && inputs.isEmpty()) {
+      at = null;
+      pointedView = null;
+      contextTried = false;
+    }
+    return consumed;
+  }
+
+  /**
+   * Binds the next pointed input from {@code under}, then owner defaults; true if one was bound.
+   */
+  private boolean bindPointed(ProfileScene scene, List<UUID> under) {
     boolean consumed = false;
     while (true) {
       var input = next();
       if (input.isEmpty()) return true;
+      if (input.get().context() && !contextTried) return consumed;
       var accepted = input.get().targets();
       if (!consumed) {
         var hit = under.stream().filter(id -> eligible(scene, id, accepted)).findFirst();
@@ -97,8 +145,24 @@ final class ProfileToolBinding {
         inputs.put(input.get().id(), diagramOwner);
         continue;
       }
-      if (!consumed && inputs.isEmpty()) at = null;
       return consumed;
+    }
+  }
+
+  /**
+   * Binds every context input to the innermost item under the first click that it accepts and no
+   * other input holds, or else to the diagram's owner when it accepts that.
+   */
+  private void bindContext(ProfileScene scene, List<UUID> under) {
+    contextTried = true;
+    for (var input : recipe.inputs()) {
+      if (!input.context() || inputs.containsKey(input.id())) continue;
+      var hit =
+          under.stream()
+              .filter(id -> !inputs.containsValue(id) && eligible(scene, id, input.targets()))
+              .findFirst();
+      if (hit.isPresent()) inputs.put(input.id(), hit.get());
+      else if (eligible(scene, diagramOwner, input.targets())) inputs.put(input.id(), diagramOwner);
     }
   }
 

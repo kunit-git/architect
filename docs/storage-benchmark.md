@@ -1,5 +1,11 @@
 # Storage benchmark results
 
+> **Format-1 baseline.** These results were measured on the format-1 UML implementation before
+> profile milestone 4b removed it. The benchmark now measures UML models on the profile runtime
+> (`UmlGenerator` in the architect-profile-uml test kit, shaped like the former
+> `ModelGenerator`), so the table is the baseline the [profile budgets](profile-performance.md)
+> compare against; rerun it on the same machine to compare.
+
 Java 25.0.4.1 (Eclipse Adoptium), Mac OS X 27.0.1 aarch64, 16 CPUs, max heap 4096 MiB, GC [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]. Seed 20261020.
 
 Timings are milliseconds as median / p95 / max over the stated iterations.
@@ -74,3 +80,10 @@ Element kinds: {Association=8000, Attribute=33332, Class=16666, Generalization=7
 - The fixture is written with plain unflushed writes; journaled creation is timed
   separately at 1k and 10k only (at ~7 ms per flushed file, 100k would take ~15 minutes).
 - One run on one machine: not a cross-platform or certified result.
+
+Run it with:
+
+```sh
+./mvnw -pl architect-profile-uml -am test -Djacoco.skip=true -Dtest=StorageBenchmark \
+  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
+```

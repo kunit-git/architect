@@ -1,6 +1,9 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.*;
+import dev.architect.commands.CommandException;
+import dev.architect.commands.generic.CommitResult;
+import dev.architect.commands.generic.Session;
+import dev.architect.commands.generic.Transaction;
 import dev.architect.mcp.*;
 import java.time.Clock;
 import java.util.*;
@@ -9,9 +12,9 @@ import javax.swing.SwingUtilities;
 
 /**
  * Agent access to the desktop's open model: the opt-in local MCP endpoint, its authorized clients
- * and their activity. Agents attach to the workspace's own {@link ModelSession}, so they see
- * unsaved edits and share the command queue and undo history; there is never a second writable
- * copy.
+ * and their activity. Agents attach to the workspace's own {@link Session}, so they see unsaved
+ * edits and share the command engine and undo history; there is never a second writable copy. They
+ * use the profile tools of the model's language.
  *
  * <p>The endpoint is scoped to one open model. Closing or switching the model stops it, which
  * invalidates every credential. Credentials exist only in memory and are shown once.
@@ -29,11 +32,11 @@ public final class AgentAccess implements AutoCloseable {
     default void activity(ActivityLog.Entry entry) {}
   }
 
-  private final Workspace workspace;
+  private final ProfileModelWorkspace workspace;
   private final int port;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private LocalEndpoint endpoint;
-  private ModelSession bound;
+  private Session bound;
   private final java.util.function.Consumer<LocalEndpoint> endpointListener =
       e -> onEdt(this::fireAccessChanged);
   private final java.util.function.Consumer<ActivityLog.Entry> activityListener =
@@ -42,14 +45,15 @@ public final class AgentAccess implements AutoCloseable {
   /**
    * @param port loopback port for the endpoint, or 0 for any free port
    */
-  public AgentAccess(Workspace workspace, int port) {
+  AgentAccess(ProfileModelWorkspace workspace, int port) {
     this.workspace = Objects.requireNonNull(workspace);
     this.port = port;
     workspace.addListener(
-        new Workspace.Listener() {
+        new ProfileModelWorkspace.Listener() {
           @Override
           public void workspaceChanged() {
-            if (endpoint != null && workspace.current().orElse(null) != bound) disable();
+            var current = workspace.isOpen() ? workspace.session() : null;
+            if (endpoint != null && current != bound) disable();
           }
         });
   }
@@ -75,8 +79,11 @@ public final class AgentAccess implements AutoCloseable {
     if (endpoint != null) return;
     var session = workspace.session();
     var tools =
-        new ModelTools(
-            ModelSource.live(session, "desktop-session"), AccessMode.READ_WRITE, new ActivityLog());
+        new ProfileTools(
+            ProfileSource.live(session, "desktop-session"),
+            AccessMode.READ_WRITE,
+            new ActivityLog(),
+            workspace.runtime());
     endpoint = new LocalEndpoint(tools, port, Clock.systemUTC());
     bound = session;
     endpoint.addListener(endpointListener);
@@ -129,7 +136,7 @@ public final class AgentAccess implements AutoCloseable {
 
   /**
    * Reverts an agent's transaction from the desktop, if no later edit touched the same records; see
-   * {@link ModelSession#undoTransaction}.
+   * {@link Session#undoTransaction}.
    *
    * @throws CommandException if it is no longer in the history or later edits conflict
    */
@@ -137,7 +144,7 @@ public final class AgentAccess implements AutoCloseable {
     if (entry.transactionId() == null)
       throw new IllegalArgumentException("This activity made no undoable change");
     var label =
-        workspace.session().history().stream()
+        workspace.session().editor().history().stream()
             .filter(t -> t.id().equals(entry.transactionId()))
             .findFirst()
             .map(Transaction::label)

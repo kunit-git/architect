@@ -1,5 +1,8 @@
 package dev.architect.profiles.model;
 
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.NodeView;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -12,7 +15,7 @@ import java.util.function.Consumer;
  */
 public record Delta(
     Change<Binding> binding,
-    SortedMap<UUID, Change<dev.architect.profiles.Item>> items,
+    SortedMap<UUID, Change<dev.architect.model.generic.Item>> items,
     SortedMap<UUID, Change<Diagram>> diagrams,
     SortedMap<UUID, Change<NodeView>> nodes,
     SortedMap<UUID, Change<EdgeView>> edges) {

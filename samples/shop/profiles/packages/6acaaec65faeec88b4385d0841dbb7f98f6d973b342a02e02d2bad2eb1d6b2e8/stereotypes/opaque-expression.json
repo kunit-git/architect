@@ -1,0 +1,42 @@
+{
+  "id": "OpaqueExpression",
+  "label": "Opaque expression",
+  "specializes": [
+    "ValueSpecification"
+  ],
+  "properties": [
+    {
+      "key": "body",
+      "label": "Bodies",
+      "type": "text",
+      "multiplicity": "0..*",
+      "hint": "multiline"
+    },
+    {
+      "key": "language",
+      "label": "Languages",
+      "type": "text",
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "behavior",
+      "label": "Behavior",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      }
+    },
+    {
+      "key": "result",
+      "label": "Result",
+      "type": {
+        "reference": [
+          "Parameter"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "RedefinableTemplateSignature",
+  "label": "Redefinable template signature",
+  "specializes": [
+    "RedefinableElement",
+    "TemplateSignature"
+  ],
+  "properties": [
+    {
+      "key": "extendedSignature",
+      "label": "Extended signatures",
+      "type": {
+        "reference": [
+          "RedefinableTemplateSignature"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "classifier",
+      "label": "Classifier",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

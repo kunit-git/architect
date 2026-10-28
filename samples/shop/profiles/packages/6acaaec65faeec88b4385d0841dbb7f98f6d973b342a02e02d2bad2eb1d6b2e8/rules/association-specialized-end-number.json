@@ -1,0 +1,10 @@
+{
+  "code": "ASSOCIATION_SPECIALIZED_END_NUMBER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Association"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "an association has another number of ends than an association it specializes"
+}

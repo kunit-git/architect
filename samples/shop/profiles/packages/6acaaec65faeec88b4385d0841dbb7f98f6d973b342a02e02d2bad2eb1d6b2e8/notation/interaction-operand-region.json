@@ -1,0 +1,26 @@
+{
+  "id": "InteractionOperand.region",
+  "for": "InteractionOperand",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 300,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 40,
+    "height": 20
+  },
+  "style": {
+    "fill": "none",
+    "stroke": "#7a7a7a",
+    "border": "dashed"
+  },
+  "text": [
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Operand {label}"
+}

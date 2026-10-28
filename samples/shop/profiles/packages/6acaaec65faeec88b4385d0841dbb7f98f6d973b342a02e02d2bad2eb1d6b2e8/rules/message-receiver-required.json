@@ -1,0 +1,41 @@
+{
+  "code": "MESSAGE_RECEIVER_REQUIRED",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Message"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "or": [
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "createMessage"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "deleteMessage"
+            ]
+          }
+        ]
+      },
+      {
+        "present": {
+          "prop": "receiver"
+        }
+      }
+    ]
+  },
+  "message": "the {messageSort} {name} has no receiver; only other messages may be lost",
+  "fields": [
+    "receiver"
+  ]
+}

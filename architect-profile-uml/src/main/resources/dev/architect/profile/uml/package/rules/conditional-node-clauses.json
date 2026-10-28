@@ -1,0 +1,10 @@
+{
+  "code": "CONDITIONAL_NODE_CLAUSES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ConditionalNode"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the clauses of the conditional node do not partition its executable nodes, a decider or body output is not an output of their nodes, the body outputs do not match the results, or clauses precede each other in a cycle"
+}

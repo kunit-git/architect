@@ -1,8 +1,12 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.JsonValue;
-import dev.architect.profiles.Value.*;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -86,7 +90,14 @@ public final class Recipes {
             values.put(e.getKey(), value(p, e.getValue(), inputs, created, ids));
           }
           var owner = c.owner() == null ? null : target(c.owner(), inputs, created);
-          var item = new Item(ids.get(), owner, c.ownerRole(), c.stereotype(), values);
+          var item =
+              new Item(
+                  ids.get(),
+                  owner,
+                  storedRole(
+                      env, model.with(created.values()), owner, c.stereotype(), c.ownerRole()),
+                  c.stereotype(),
+                  values);
           var key = Ordering.append(env, model.with(created.values()).with(List.of(item)), item);
           created.put(c.as(), key == null ? item : item.withOrder(key));
         }
@@ -149,5 +160,17 @@ public final class Recipes {
         fields.put(f.key(), withMemberIds(f, fields.get(f.key()), ids));
     }
     return new Struct(s.identified() ? ids.get() : null, fields);
+  }
+
+  /**
+   * The owner role to store: {@code role} unless it is the owner's only default role for the
+   * stereotype, so a recipe may name a role that only some of its owners need.
+   */
+  private static String storedRole(
+      ProfileEnvironment env, ItemLookup model, UUID owner, StereotypeId stereotype, String role) {
+    if (role == null || owner == null) return role;
+    var ownerStereotype = model.stereotypeOf(owner);
+    if (ownerStereotype.isEmpty()) return role;
+    return role.equals(env.defaultRole(ownerStereotype.get(), stereotype)) ? null : role;
   }
 }

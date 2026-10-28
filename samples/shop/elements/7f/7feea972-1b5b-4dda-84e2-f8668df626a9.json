@@ -1,8 +1,8 @@
 {
   "id": "7feea972-1b5b-4dda-84e2-f8668df626a9",
   "ownerId": "ba6f372b-499c-41bd-bb66-cbf6725d1987",
-  "kind": "Include",
-  "additionId": "cac3f9d6-a14f-461c-b37c-354808e10e9e",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Include",
+  "properties": {
+    "addition": "cac3f9d6-a14f-461c-b37c-354808e10e9e"
+  }
 }

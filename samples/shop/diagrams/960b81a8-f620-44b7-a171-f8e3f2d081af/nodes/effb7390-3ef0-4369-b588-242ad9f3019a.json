@@ -1,12 +1,12 @@
 {
   "id": "effb7390-3ef0-4369-b588-242ad9f3019a",
-  "elementId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "itemId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "presentation": "org.architect.uml:Component.box",
   "x": 40,
   "y": 40,
   "width": 640,
   "height": 340,
   "style": {
     "fillColor": "#f8fafc"
-  },
-  "extensions": {}
+  }
 }

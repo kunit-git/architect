@@ -1,5 +1,6 @@
 package dev.architect.desktop;
 
+import dev.architect.commands.ExternalChangeWatcher;
 import dev.architect.commands.generic.*;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.storage.SaveResult;
@@ -21,17 +22,31 @@ final class ProfileModelWorkspace implements AutoCloseable {
     /** The model's state changed (edit, undo, redo, reload or save). */
     default void modelChanged(Event event) {}
 
-    /** A model was opened or closed. */
+    /** A model was opened or closed, or the session status changed. */
     default void workspaceChanged() {}
+
+    /** The watcher verified that model files changed on disk since they were loaded or saved. */
+    default void externalChange(SortedSet<String> paths) {}
   }
 
   private final ProfileRuntime runtime;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private final Event.Listener sessionListener = e -> onEdt(() -> fire(e));
   private Session session;
+  private ExternalChangeWatcher watcher;
+  private final long watchSettleMillis;
 
   ProfileModelWorkspace(ProfileRuntime runtime) {
+    this(runtime, -1);
+  }
+
+  /**
+   * @param watchSettleMillis quiet period before verifying file events; negative disables the
+   *     watcher (saves verify the files regardless)
+   */
+  ProfileModelWorkspace(ProfileRuntime runtime, long watchSettleMillis) {
     this.runtime = Objects.requireNonNull(runtime);
+    this.watchSettleMillis = watchSettleMillis;
   }
 
   ProfileRuntime runtime() {
@@ -58,7 +73,8 @@ final class ProfileModelWorkspace implements AutoCloseable {
 
   void create(Path directory, String name, ProfileEnvironment environment) throws IOException {
     requireNoneOpen();
-    install(Session.create(directory, name, environment));
+    Session.create(directory, name, environment).close();
+    open(directory);
   }
 
   void open(Path directory) throws IOException {
@@ -75,7 +91,53 @@ final class ProfileModelWorkspace implements AutoCloseable {
   private void install(Session opened) {
     session = opened;
     session.editor().addListener(sessionListener);
+    if (watchSettleMillis >= 0) {
+      var watched = opened;
+      try {
+        watcher =
+            ExternalChangeWatcher.start(
+                opened.root(),
+                () -> {
+                  try {
+                    return watched.checkDisk();
+                  } catch (RuntimeException e) {
+                    return new TreeSet<>();
+                  }
+                },
+                paths -> onEdt(() -> fireExternal(watched, paths)),
+                watchSettleMillis);
+      } catch (IOException e) {
+        // File events are only hints; saves and explicit reloads still verify the files.
+        watcher = null;
+      }
+    }
     for (var l : listeners) l.workspaceChanged();
+  }
+
+  private void fireExternal(Session from, SortedSet<String> paths) {
+    if (session != from) return;
+    for (var l : listeners) l.externalChange(paths);
+  }
+
+  /** Saves the current state as a new model in an absent or empty directory. */
+  SaveResult saveCopy(Path target) throws IOException {
+    return session().saveCopy(target);
+  }
+
+  Reload reloadDiscardingChanges() throws IOException {
+    try {
+      return session().reloadDiscardingChanges();
+    } finally {
+      for (var l : listeners) l.workspaceChanged();
+    }
+  }
+
+  Reload recover() throws IOException {
+    try {
+      return session().recover();
+    } finally {
+      for (var l : listeners) l.workspaceChanged();
+    }
   }
 
   CommitResult execute(String label, List<? extends Edit> edits) {
@@ -112,6 +174,12 @@ final class ProfileModelWorkspace implements AutoCloseable {
     var closing = session;
     session = null;
     closing.editor().removeListener(sessionListener);
+    try {
+      if (watcher != null) watcher.close();
+    } catch (IOException e) {
+      // Stopping the watcher is best effort.
+    }
+    watcher = null;
     try {
       closing.close();
     } finally {

@@ -346,7 +346,10 @@ public final class Git {
   private UUID currentModelId() {
     try {
       var bytes = Files.readAllBytes(modelDir.resolve(ModelLayout.MANIFEST));
-      return RecordCodec.decodeManifest(StrictJson.parse(bytes)).modelId();
+      var json = StrictJson.parse(bytes);
+      return GenericCodec.formatVersion(json) == 2
+          ? GenericCodec.decodeManifest(json).modelId()
+          : null;
     } catch (IOException | FormatException | JsonSyntaxException e) {
       return null;
     }
@@ -355,12 +358,27 @@ public final class Git {
   // ---- revisions --------------------------------------------------------------------------
 
   /**
-   * Reads the model as stored in a commit, without touching the work tree or index. The files are
+   * Reads the format-2 model as stored in a commit, without touching the work tree or index, under
+   * the installed capabilities; its pinned profile packages come from the commit too. The files are
    * materialized in a temporary directory outside the model, read, and removed.
    *
    * @return the load result; its snapshot is null if the commit has no readable model there
    */
-  public LoadResult load(String revision) throws IOException {
+  public GenericLoad loadGeneric(String revision, dev.architect.profiles.Capabilities capabilities)
+      throws IOException {
+    return materialize(revision, root -> GenericReader.load(root, capabilities));
+  }
+
+  /** The format version of the model stored in a commit, empty when it has none. */
+  public OptionalInt formatVersion(String revision) throws IOException {
+    return materialize(revision, GenericReader::formatVersion);
+  }
+
+  private interface Reader<T> {
+    T read(Path root) throws IOException;
+  }
+
+  private <T> T materialize(String revision, Reader<T> reader) throws IOException {
     var commit = commitId(revision);
     if (commit == null) throw new GitException("Unknown revision: " + revision);
     var args = new ArrayList<>(List.of("ls-tree", "-r", "-z", "--full-tree", commit));
@@ -406,7 +424,7 @@ public final class Git {
           pos = eol + 1 + size + 1;
         }
       }
-      return ModelReader.load(root);
+      return reader.read(root);
     } finally {
       deleteTree(temp);
     }

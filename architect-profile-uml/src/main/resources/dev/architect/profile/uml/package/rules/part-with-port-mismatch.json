@@ -1,0 +1,10 @@
+{
+  "code": "PART_WITH_PORT_MISMATCH",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Connector"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a connector end's role is not a port of its part with port's type"
+}

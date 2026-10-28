@@ -3,9 +3,12 @@ package dev.architect.profiles;
 import static dev.architect.profiles.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.Connections.End;
 import dev.architect.profiles.Connections.Projection;
-import dev.architect.profiles.Value.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 

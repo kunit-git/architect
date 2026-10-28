@@ -1,0 +1,10 @@
+{
+  "code": "BEHAVIOR_SPECIFICATION_NOT_UNIQUE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Behavior"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "another behavior of the context has the same specification"
+}

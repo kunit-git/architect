@@ -1,0 +1,16 @@
+{
+  "id": "Node",
+  "label": "Node",
+  "specializes": [
+    "Class",
+    "DeploymentTarget"
+  ],
+  "contains": [
+    {
+      "role": "nestedNodes",
+      "targets": [
+        "Node"
+      ]
+    }
+  ]
+}

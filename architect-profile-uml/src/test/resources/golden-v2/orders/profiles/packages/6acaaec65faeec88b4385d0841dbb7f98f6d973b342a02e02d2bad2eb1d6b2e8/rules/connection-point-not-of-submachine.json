@@ -1,0 +1,10 @@
+{
+  "code": "CONNECTION_POINT_NOT_OF_SUBMACHINE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ConnectionPointReference"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "an entry or exit point of the connection point reference is not one of its state's submachine"
+}

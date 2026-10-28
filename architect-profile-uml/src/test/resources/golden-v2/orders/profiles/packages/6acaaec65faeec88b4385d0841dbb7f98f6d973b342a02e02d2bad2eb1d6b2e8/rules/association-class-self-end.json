@@ -1,0 +1,10 @@
+{
+  "code": "ASSOCIATION_CLASS_SELF_END",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AssociationClass"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "an association class is the type of one of its ends or a general of one"
+}

@@ -1,0 +1,51 @@
+{
+  "code": "CONDITIONAL_NODE_PINS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ConditionalNode"
+  ],
+  "rule": {
+    "and": [
+      {
+        "not": {
+          "present": {
+            "children": {
+              "var": "self"
+            },
+            "role": "structuredNodeInput"
+          }
+        }
+      },
+      {
+        "not": {
+          "any": {
+            "children": {
+              "var": "self"
+            },
+            "role": "structuredNodeOutput"
+          },
+          "as": "p",
+          "satisfies": {
+            "present": {
+              "select": {
+                "referrers": "target",
+                "of": {
+                  "var": "p"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "ActivityEdge",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "message": "the conditional node {name} has input pins, or flows entering its result pins"
+}

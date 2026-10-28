@@ -1,0 +1,48 @@
+{
+  "code": "OPAQUE_EXPRESSION_RESULT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OpaqueExpression"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "follow": "behavior"
+        }
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "follow": "behavior"
+                },
+                "role": "ownedParameters"
+              },
+              "as": "p",
+              "where": {
+                "contains": [
+                  {
+                    "prop": "direction",
+                    "of": {
+                      "var": "p"
+                    }
+                  },
+                  "return"
+                ]
+              }
+            }
+          },
+          1
+        ]
+      }
+    ]
+  },
+  "message": "the behavior of the opaque expression does not have exactly one return parameter",
+  "fields": [
+    "behavior"
+  ]
+}

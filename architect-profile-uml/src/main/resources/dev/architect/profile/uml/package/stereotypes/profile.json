@@ -1,0 +1,15 @@
+{
+  "id": "Profile",
+  "label": "Profile",
+  "specializes": [
+    "Package"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

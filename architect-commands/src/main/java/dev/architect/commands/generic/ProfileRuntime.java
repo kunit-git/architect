@@ -19,8 +19,33 @@ public record ProfileRuntime(
     Objects.requireNonNull(layouts);
   }
 
-  /** No capabilities yet; the free layout only (bundled language profiles add theirs). */
+  /** No capabilities and no bundled profiles; the free layout only. */
   public static ProfileRuntime standard() {
     return new ProfileRuntime(Capabilities.none(), Map.of(), Layouts.standard());
+  }
+
+  /** The constraint checks of the installed capabilities and the further ones given here. */
+  @Override
+  public Map<String, ConstraintCheck> checks() {
+    var all = new HashMap<>(capabilities.checks());
+    all.putAll(checks);
+    return Map.copyOf(all);
+  }
+
+  private static volatile ProfileRuntime installed;
+
+  /**
+   * Makes {@code runtime} what this process installs: the composition root (the CLI) calls this
+   * once at start-up, before the desktop or an MCP server opens a model, so every client compiles,
+   * validates and draws with the same capabilities and bundled profiles.
+   */
+  public static void install(ProfileRuntime runtime) {
+    installed = Objects.requireNonNull(runtime);
+  }
+
+  /** The installed runtime, or {@link #standard()} when the composition root installed none. */
+  public static ProfileRuntime installed() {
+    var r = installed;
+    return r == null ? standard() : r;
   }
 }

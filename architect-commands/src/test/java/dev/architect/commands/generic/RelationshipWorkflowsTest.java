@@ -4,8 +4,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.CommandException;
 import dev.architect.model.Bounds;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.*;
 import dev.architect.testkit.Ids;
 import dev.architect.testkit.TestProfiles;

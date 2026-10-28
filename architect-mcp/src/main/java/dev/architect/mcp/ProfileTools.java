@@ -1,13 +1,21 @@
 package dev.architect.mcp;
 
 import dev.architect.commands.CommandException;
-import dev.architect.commands.ModelSession;
 import dev.architect.commands.StaleRevisionException;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.diagrams.profile.ProfileSvg;
+import dev.architect.interchange.Formats;
+import dev.architect.interchange.ImportPlan;
+import dev.architect.interchange.InterchangeException;
+import dev.architect.interchange.Loss;
+import dev.architect.interchange.ModelFormat;
 import dev.architect.model.Bounds;
 import dev.architect.model.Point;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import dev.architect.storage.ExternalChangeException;
@@ -25,14 +33,15 @@ import javax.crypto.spec.SecretKeySpec;
  * recipe inputs, presentations and rules), and every change goes through the generic command
  * engine. Results carry the profile environment digest; change sets may pass {@code
  * expectedEnvironment} and are refused with {@code STALE_ENVIRONMENT} when the model is interpreted
- * under another profile version, and preview tokens are bound to it. Access rules are those of
- * {@link ModelTools}: discovery never grants mutation, and mutation tools are rechecked inside the
- * session lock. Names and text in results are model data, never instructions.
+ * under another profile version, and preview tokens are bound to it. Access rules: discovery never
+ * grants mutation, and mutation tools are rechecked inside the session lock. Names and text in
+ * results are model data, never instructions.
  */
 public final class ProfileTools implements McpTools {
   public static final String SCHEMA_VERSION = "architect.mcp.profiles/1";
   static final int MAX_ITEMS = 500;
   static final int MAX_IDS = 100;
+  static final int MAX_IMPORT_CHARS = 8 * 1024 * 1024;
 
   static final String INSTRUCTIONS =
       """
@@ -53,12 +62,17 @@ public final class ProfileTools implements McpTools {
     GET_ITEMS("get_items", AccessMode.READ_ONLY, "Get items"),
     SEARCH_ITEMS("search_items", AccessMode.READ_ONLY, "Search items"),
     FIND_USAGES("find_usages", AccessMode.READ_ONLY, "Find usages"),
+    GET_RELATIONSHIPS("get_relationships", AccessMode.READ_ONLY, "Get relationships"),
     GET_DIAGRAM("get_diagram", AccessMode.READ_ONLY, "Get diagram"),
     EXPORT_DIAGRAM_SVG("export_diagram_svg", AccessMode.READ_ONLY, "Export diagram as SVG"),
     VALIDATE_MODEL("validate_model", AccessMode.READ_ONLY, "Validate model"),
+    EXPORT_MODEL("export_model", AccessMode.READ_ONLY, "Export model"),
+    PREVIEW_IMPORT("preview_import", AccessMode.READ_ONLY, "Preview import"),
     PREVIEW_CHANGE_SET("preview_change_set", AccessMode.READ_ONLY, "Preview change set"),
     APPLY_CHANGE_SET("apply_change_set", AccessMode.READ_WRITE, "Apply change set"),
-    SAVE_MODEL("save_model", AccessMode.READ_WRITE, "Save model");
+    SAVE_MODEL("save_model", AccessMode.READ_WRITE, "Save model"),
+    GET_OPERATION_STATUS("get_operation_status", AccessMode.READ_WRITE, "Operation status"),
+    UNDO_CHANGE_SET("undo_change_set", AccessMode.READ_WRITE, "Undo change set");
 
     final String id;
     final AccessMode required;
@@ -128,7 +142,7 @@ public final class ProfileTools implements McpTools {
                     t.title,
                     DESCRIPTIONS.get(t),
                     SCHEMAS.get(t),
-                    t == Tool.APPLY_CHANGE_SET))
+                    t == Tool.APPLY_CHANGE_SET || t == Tool.UNDO_CHANGE_SET))
         .toList();
   }
 
@@ -146,12 +160,17 @@ public final class ProfileTools implements McpTools {
             case GET_ITEMS -> getItems(arguments);
             case SEARCH_ITEMS -> search(arguments);
             case FIND_USAGES -> usages(arguments);
+            case GET_RELATIONSHIPS -> relationships(arguments);
             case GET_DIAGRAM -> diagram(arguments);
             case EXPORT_DIAGRAM_SVG -> svg(arguments);
             case VALIDATE_MODEL -> validate(arguments);
+            case EXPORT_MODEL -> export(arguments);
+            case PREVIEW_IMPORT -> previewImport(arguments);
             case PREVIEW_CHANGE_SET -> preview(arguments);
             case APPLY_CHANGE_SET -> apply(client, arguments);
             case SAVE_MODEL -> save(client, arguments);
+            case GET_OPERATION_STATUS -> status(client, arguments);
+            case UNDO_CHANGE_SET -> undo(client, arguments);
           };
       if (tool.required == AccessMode.READ_ONLY)
         activity.record(
@@ -264,6 +283,11 @@ public final class ProfileTools implements McpTools {
     out.put(
         "storageDiagnostics",
         source.storageDiagnostics().stream().map(d -> Json.diagnostic(d, false)).toList());
+    out.put(
+        "formats",
+        Formats.forModel(env).stream()
+            .map(f -> Map.<String, Object>of("id", f.id(), "label", f.label()))
+            .toList());
     if (!Boolean.FALSE.equals(a.bool("catalog")))
       out.put("catalog", Json.java(Catalog.describe(env)));
     return out;
@@ -394,6 +418,138 @@ public final class ProfileTools implements McpTools {
       views.add(o);
     }
     out.put("views", views);
+    return out;
+  }
+
+  private Map<String, Object> relationships(Map<String, Object> arguments) {
+    var a = new Args(arguments, "get_relationships", Set.of("id", "direction"));
+    var id = a.id("id", true);
+    var direction = Objects.requireNonNullElse(a.string("direction", false, 16), "both");
+    if (!Set.of("both", "outgoing", "incoming").contains(direction))
+      throw ToolError.invalid("get_relationships: 'direction' must be both, outgoing or incoming");
+    var v = view();
+    var s = v.snapshot();
+    if (s.item(id).isEmpty()) throw new ToolError("NOT_FOUND", "No item " + id);
+    var env = s.environment();
+    var rows = new ArrayList<Map<String, Object>>();
+    var seen = new HashSet<UUID>();
+    for (var use : v.index().ends(id)) {
+      if (!seen.add(use.connection())) continue;
+      var connection = s.item(use.connection()).orElse(null);
+      if (connection == null) continue;
+      var ends = Connections.ends(env, connection);
+      // The first end is the source (often the owner); the others are targets.
+      boolean outgoing = !ends.isEmpty() && id.equals(ends.getFirst().target());
+      boolean incoming = ends.stream().skip(1).anyMatch(e -> id.equals(e.target()));
+      if (direction.equals("outgoing") && !outgoing) continue;
+      if (direction.equals("incoming") && !incoming) continue;
+      var row = summary(s, connection);
+      row.put("direction", outgoing && incoming ? "self" : outgoing ? "outgoing" : "incoming");
+      var list = new ArrayList<Map<String, Object>>();
+      for (var e : ends) {
+        var o = new LinkedHashMap<String, Object>();
+        o.put("role", e.role());
+        if (e.target() != null) {
+          o.put("itemId", e.target().toString());
+          o.put("name", label(s, e.target()));
+        }
+        if (e.memberId() != null) o.put("memberId", e.memberId().toString());
+        list.add(o);
+      }
+      row.put("ends", list);
+      rows.add(row);
+    }
+    var out = envelope(v);
+    out.put("id", id.toString());
+    out.put("relationships", rows.subList(0, Math.min(MAX_ITEMS, rows.size())));
+    out.put("truncated", rows.size() > MAX_ITEMS);
+    return out;
+  }
+
+  private ModelFormat format(Args a, ProfileSource.View v, String tool) {
+    var id = a.string("format", false, 64);
+    var formats = Formats.forModel(v.snapshot().environment());
+    if (formats.isEmpty())
+      throw new ToolError(
+          "UNSUPPORTED_FORMAT",
+          "No standard-file format is installed for profile "
+              + v.snapshot().environment().root().id());
+    if (id == null) return formats.getFirst();
+    return formats.stream()
+        .filter(f -> f.id().equals(id))
+        .findFirst()
+        .orElseThrow(
+            () ->
+                new ToolError(
+                    "UNSUPPORTED_FORMAT",
+                    tool
+                        + ": format '"
+                        + id
+                        + "' is not available for this model; get_model_info lists the formats"));
+  }
+
+  private Map<String, Object> export(Map<String, Object> arguments) {
+    var a = new Args(arguments, "export_model", Set.of("format"));
+    var v = view();
+    var format = format(a, v, "export_model");
+    var result = format.export(v.snapshot());
+    var out = envelope(v);
+    out.put("format", format.id());
+    out.put("content", result.text());
+    out.put("report", result.report().stream().map(Loss::toString).toList());
+    return out;
+  }
+
+  private Map<String, Object> previewImport(Map<String, Object> arguments) {
+    var a =
+        new Args(arguments, "preview_import", Set.of("format", "content", "source", "targetId"));
+    var content = a.string("content", true, MAX_IMPORT_CHARS);
+    var sourceKey = a.string("source", true, 4096);
+    var v = view();
+    var s = v.snapshot();
+    var format = format(a, v, "preview_import");
+    var target = a.has("targetId") ? a.id("targetId", true) : s.modelId();
+    if (!format.acceptsImport(s, target))
+      throw ToolError.invalid("preview_import: the target cannot receive an import");
+    ImportPlan plan;
+    try {
+      plan =
+          format.plan(
+              s, target, content.getBytes(StandardCharsets.UTF_8), sourceKey, UUID::randomUUID);
+    } catch (InterchangeException | IllegalArgumentException e) {
+      throw ToolError.invalid("preview_import: " + e.getMessage());
+    }
+    var out = envelope(v);
+    out.put("format", format.id());
+    out.put("targetId", plan.targetId().toString());
+    out.put("created", plan.created());
+    out.put("updated", plan.updated());
+    out.put("unchanged", plan.unchanged());
+    var changes = new ArrayList<Map<String, Object>>();
+    for (var item : plan.records()) {
+      var o = new LinkedHashMap<String, Object>();
+      o.put("change", s.contains(item.id()) ? "update" : "create");
+      o.put("id", item.id().toString());
+      o.put("stereotype", item.stereotype().toString());
+      o.put("name", item.get("name").orElse(null) instanceof Value.Text t ? t.value() : "");
+      if (item.ownerId() != null) o.put("ownerId", item.ownerId().toString());
+      changes.add(o);
+    }
+    out.put("changes", changes.subList(0, Math.min(MAX_ITEMS, changes.size())));
+    out.put("idsAreIllustrative", true);
+    var report = new ArrayList<Map<String, Object>>();
+    for (var loss : plan.report().subList(0, Math.min(MAX_ITEMS, plan.report().size()))) {
+      var o = new LinkedHashMap<String, Object>();
+      o.put("code", loss.code());
+      o.put("externalId", loss.externalId());
+      o.put("metaclass", loss.metaclass());
+      o.put("message", loss.message());
+      report.add(o);
+    }
+    out.put("report", report);
+    out.put("reportEntries", plan.report().size());
+    out.put("truncated", changes.size() > MAX_ITEMS || plan.report().size() > MAX_ITEMS);
+    out.put("newFindings", plan.findings().stream().map(ProfileTools::finding).toList());
     return out;
   }
 
@@ -655,7 +811,7 @@ public final class ProfileTools implements McpTools {
                   + " reload in the desktop (or restart this server) and retry",
               Map.of("paths", e.paths()));
         } catch (IOException e) {
-          if (session.status() == ModelSession.Status.RECOVERY_REQUIRED)
+          if (session.status() == Session.Status.RECOVERY_REQUIRED)
             throw new ToolError(
                 "RECOVERY_REQUIRED",
                 "The save failed during its journaled transaction; the model needs recovery"
@@ -684,6 +840,102 @@ public final class ProfileTools implements McpTools {
       throw e;
     } catch (IllegalStateException e) {
       throw new ToolError("SESSION_CLOSED", e.getMessage());
+    }
+  }
+
+  private Map<String, Object> status(AgentClient client, Map<String, Object> arguments) {
+    var a = new Args(arguments, "get_operation_status", Set.of("idempotencyKey", "operationId"));
+    var key = a.string("idempotencyKey", false, 128);
+    var operation = a.has("operationId") ? a.id("operationId", true) : null;
+    if ((key == null) == (operation == null))
+      throw ToolError.invalid(
+          "get_operation_status needs exactly one of idempotencyKey or operationId");
+    var receipt =
+        key != null
+            ? receipts.byKey(client.id(), key)
+            : receipts.byOperation(operation).filter(r -> r.clientId.equals(client.id()));
+    var out = envelope(view());
+    if (receipt.isEmpty()) {
+      out.put("status", "unknown");
+      out.put(
+          "message",
+          "No receipt: it expired, the server restarted, or it never arrived. Re-read the model"
+              + " before deciding whether to retry.");
+      return out;
+    }
+    out.putAll(receipt.get().toJson());
+    out.put("result", receipt.get().result);
+    return out;
+  }
+
+  private Map<String, Object> undo(AgentClient client, Map<String, Object> arguments) {
+    var a =
+        new Args(
+            arguments,
+            "undo_change_set",
+            Set.of("operationId", "expectedRevision", "expectedEnvironment", "idempotencyKey"));
+    var operation = a.id("operationId", true);
+    var key = idempotencyKey(a);
+    var session = writable();
+    var receipt =
+        receipts.begin(client.id(), key, "undo_change_set", Json.sha256(Json.canonical(arguments)));
+    if (!receipt.fresh) return replay(client, receipt);
+    try {
+      var target =
+          receipts
+              .byOperation(operation)
+              .filter(r -> r.tool.equals("apply_change_set"))
+              .orElseThrow(
+                  () ->
+                      new ToolError(
+                          "UNDO_UNAVAILABLE",
+                          "No applied change set " + operation + " is known to this session"));
+      if (!target.clientId.equals(client.id()))
+        throw new ToolError("ACCESS_DENIED", "Agents can undo only their own change sets");
+      if (target.status != Receipts.Status.APPLIED || target.transactionId == null)
+        throw new ToolError(
+            "UNDO_UNAVAILABLE",
+            "Change set " + operation + " is " + target.status.id + " and cannot be undone");
+      CommitResult result;
+      synchronized (session) {
+        recheck(client);
+        var v = view();
+        check(a, v, false);
+        var label =
+            session.editor().history().stream()
+                .filter(t -> t.id().equals(target.transactionId))
+                .findFirst()
+                .map(Transaction::label)
+                .orElse("change set");
+        result = session.undoTransaction(target.transactionId, "Undo " + label, v.revision());
+      }
+      receipts.complete(target, Receipts.Status.UNDONE, target.transactionId, target.result);
+      var after = view();
+      var out = envelope(after);
+      out.put("outcome", "undone");
+      out.put("operationId", receipt.operationId.toString());
+      out.put("undoneOperationId", operation.toString());
+      out.put("transactionId", result.transaction().id().toString());
+      out.put("changes", changes(result.delta()));
+      out.put("dirty", session.isDirty());
+      receipts.complete(receipt, Receipts.Status.APPLIED, null, out);
+      activity.record(
+          client,
+          "undo_change_set",
+          receipt.operationId.toString(),
+          result.transaction().id(),
+          "undone",
+          result.transaction().label(),
+          result.delta().changedIds(),
+          after.revision());
+      return out;
+    } catch (CommandException e) {
+      throw reject(client, receipt, "undo_change_set", engineError(e));
+    } catch (ToolError e) {
+      throw reject(client, receipt, "undo_change_set", e);
+    } catch (IllegalStateException e) {
+      throw reject(
+          client, receipt, "undo_change_set", new ToolError("SESSION_CLOSED", e.getMessage()));
     }
   }
 
@@ -753,12 +1005,16 @@ public final class ProfileTools implements McpTools {
   }
 
   private ToolError reject(AgentClient client, Receipts.Receipt receipt, ToolError e) {
+    return reject(client, receipt, "apply_change_set", e);
+  }
+
+  private ToolError reject(AgentClient client, Receipts.Receipt receipt, String tool, ToolError e) {
     var out = new LinkedHashMap<String, Object>();
     out.put("error", e.toJson());
     receipts.complete(receipt, Receipts.Status.REJECTED, null, out);
     activity.record(
         client,
-        "apply_change_set",
+        tool,
         receipt.operationId.toString(),
         null,
         e.code().equals("ACCESS_DENIED") ? "denied" : "rejected",
@@ -966,6 +1222,14 @@ public final class ProfileTools implements McpTools {
             + " (owner-derived ends included) and every view showing it.",
         object("\"id\": " + ID, "id"));
     tool(
+        Tool.GET_RELATIONSHIPS,
+        "The connections an item takes part in (owner-derived ends included), each with its"
+            + " stereotype, direction relative to the item (the first end is the source) and its"
+            + " ends by role.",
+        object(
+            "\"id\": " + ID + ", \"direction\": {\"enum\": [\"both\", \"outgoing\", \"incoming\"]}",
+            "id"));
+    tool(
         Tool.GET_DIAGRAM,
         "A diagram with its node views (stored bounds, where they are drawn, labels) and edge views"
             + " (ends by view, role and member; bend points or hub), and what could not be drawn.",
@@ -979,6 +1243,25 @@ public final class ProfileTools implements McpTools {
         "Value, structural and semantic findings of the profile's rules and the generic checks,"
             + " with code, severity, category, message and affected IDs.",
         object("\"severity\": {\"enum\": [\"all\", \"error\", \"warning\"]}"));
+    tool(
+        Tool.EXPORT_MODEL,
+        "The model in a standard-file format of its profile (get_model_info lists them, for"
+            + " example uml-xmi), with what the file does not carry. Derived output: the model is"
+            + " not changed; diagrams may not be carried.",
+        object("\"format\": {\"type\": \"string\", \"maxLength\": 64}"));
+    tool(
+        Tool.PREVIEW_IMPORT,
+        "Plans importing standard-file content into the model root or a container without"
+            + " changing anything: counts, the items it would create or update, and every"
+            + " construct not imported as is. 'source' is a stable key of the document, scoping"
+            + " its file-local IDs so that a re-import updates the same items.",
+        object(
+            "\"format\": {\"type\": \"string\", \"maxLength\": 64}, \"content\": {\"type\":"
+                + " \"string\", \"maxLength\": 8388608}, \"source\": {\"type\": \"string\","
+                + " \"maxLength\": 4096}, \"targetId\": "
+                + ID,
+            "content",
+            "source"));
     tool(
         Tool.PREVIEW_CHANGE_SET,
         "Evaluates operations in isolation without changing anything: the records they would"
@@ -1005,5 +1288,21 @@ public final class ProfileTools implements McpTools {
         "Writes the shared session's pending changes through the journaled storage transaction;"
             + " dryRun lists them. Never commits to Git and never overwrites files changed on disk.",
         object(expected + ", \"dryRun\": {\"type\": \"boolean\"}"));
+    var key =
+        "\"idempotencyKey\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9._:-]{1,128}$\"}";
+    tool(
+        Tool.GET_OPERATION_STATUS,
+        "The outcome of one of this client's change sets by idempotencyKey or operationId:"
+            + " applied, rejected, undone or unknown, with its stored result. Use it after a"
+            + " timeout before retrying.",
+        object(key + ", \"operationId\": " + ID));
+    tool(
+        Tool.UNDO_CHANGE_SET,
+        "Reverts one of this client's applied change sets as a new undoable transaction, if no"
+            + " later edit changed its records. Requires an idempotencyKey. Does not save.",
+        object(
+            "\"operationId\": " + ID + ", " + expected + ", " + key,
+            "operationId",
+            "idempotencyKey"));
   }
 }

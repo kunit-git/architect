@@ -1,0 +1,18 @@
+{
+  "id": "d09963fc-4633-3762-b685-d9d51cefb00c",
+  "ownerId": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
+  "order": "V",
+  "stereotype": "org.architect.uml:InputPin",
+  "ownerRole": "argument",
+  "properties": {
+    "isControl": false,
+    "isControlType": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isUnique": false,
+    "multiplicity": "1",
+    "name": "order",
+    "ordering": "FIFO",
+    "type": "1c4d343f-94a2-40cf-8ee3-de6268d35653"
+  }
+}

@@ -1,9 +1,10 @@
 {
   "id": "fb2a3f44-e81c-4da3-a4fc-9197b419da50",
   "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
-  "kind": "Package",
-  "name": "Requirements",
-  "visibility": "public",
-  "documentation": "Who uses the shop.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Package",
+  "properties": {
+    "documentation": "Who uses the shop.",
+    "name": "Requirements",
+    "visibility": "public"
+  }
 }

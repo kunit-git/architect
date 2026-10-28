@@ -1,6 +1,12 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.Ids;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
@@ -108,7 +114,8 @@ public final class Compiler {
             diagrams,
             entry,
             notations,
-            constraints);
+            constraints,
+            capabilities);
     return new Compiled(environment, problems);
   }
 
@@ -363,6 +370,8 @@ public final class Compiler {
       var p = own.get(i);
       var where = at + "/properties/" + i;
       checkType(s.source(), where + "/type", p.type());
+      if (p.derivation() != null)
+        declaredCapability(packageOf(s.source()), p.derivation(), where + "/derivation");
       for (var ancestor : linearization.get(s.id()).subList(1, linearization.get(s.id()).size()))
         for (var q : stereotypes.get(ancestor).properties())
           if (q.key().equals(p.key())) checkOverride(where, p, q, ancestor);
@@ -413,7 +422,9 @@ public final class Compiler {
   private void checkOverride(
       String where, PropertyDescriptor p, PropertyDescriptor q, StereotypeId ancestor) {
     var base = ancestor + "/" + q.key();
-    if (p.derived() != q.derived() || p.many() != q.many() || !sameKind(p.type(), q.type())) {
+    // A specialization may compute an inherited stored value, but cannot make a derived
+    // value writable. Its value type and multiplicity must still narrow the inherited ones.
+    if ((q.derived() && !p.derived()) || p.many() != q.many() || !sameKind(p.type(), q.type())) {
       error(
           "INCOMPATIBLE_OVERRIDE",
           where,
@@ -501,6 +512,49 @@ public final class Compiler {
 
   // ---------------------------------------------------------------- notation
 
+  /**
+   * A link follows a multi-valued reference, or a reference field {@code to} of a list of
+   * structures; its label is a template over the structure's fields.
+   */
+  private void checkLink(Notation n, Notation.Link link, String at, int i) {
+    var where = at + "/links/" + i;
+    if (link.owner()) {
+      if (link.to() != null)
+        error("INVALID_NOTATION", where + "/to", "a link to the owner has no field to follow");
+      checkTemplate(
+          link.label(),
+          properties.get(n.stereotype()).stream().map(PropertyDescriptor::key).toList(),
+          where + "/label");
+      return;
+    }
+    var p =
+        properties.get(n.stereotype()).stream()
+            .filter(d -> d.key().equals(link.property()))
+            .findFirst()
+            .orElse(null);
+    if (p == null || !p.many()) {
+      error("INVALID_NOTATION", where + "/property", link.property() + " is not multi-valued");
+      return;
+    }
+    if (p.type() instanceof ValueType.Structure st) {
+      var to = st.fields().stream().filter(f -> f.key().equals(link.to())).findFirst();
+      if (to.isEmpty() || !(to.get().type() instanceof ValueType.Reference) || to.get().many())
+        error(
+            "INVALID_NOTATION",
+            where + "/to",
+            link.to() + " is not a single reference field of " + link.property());
+      checkTemplate(
+          link.label(),
+          st.fields().stream().map(PropertyDescriptor::key).toList(),
+          where + "/label");
+    } else if (!(p.type() instanceof ValueType.Reference) || link.to() != null)
+      error(
+          "INVALID_NOTATION",
+          where + "/property",
+          link.property() + " is not a reference or a list of structures with a reference field");
+    else checkTemplate(link.label(), List.of(), where + "/label");
+  }
+
   private void checkNotation(Notation n) {
     var at = n.source() + "#";
     if (!known(n.stereotype(), n.source(), at + "/for")) return;
@@ -513,6 +567,21 @@ public final class Compiler {
         for (int i = 0; i < node.compartments().size(); i++) {
           var c = node.compartments().get(i);
           var where = at + "/compartments/" + i;
+          if (c.children() != null) {
+            var role =
+                containments.get(n.stereotype()).stream()
+                    .filter(r -> r.role().equals(c.children()))
+                    .findFirst();
+            if (role.isEmpty()) {
+              error(
+                  "INVALID_NOTATION",
+                  where + "/children",
+                  n.stereotype() + " has no containment role " + c.children());
+              continue;
+            }
+            checkTemplate(c.template(), keysOf(role.get().targets()), where + "/template");
+            continue;
+          }
           var p =
               properties.get(n.stereotype()).stream()
                   .filter(d -> d.key().equals(c.property()))
@@ -530,19 +599,24 @@ public final class Compiler {
                   : List.of("value");
           checkTemplate(c.template(), fields, where + "/template");
         }
-        if (node.symbol() != null) {
-          var p = packageOf(n.source());
-          if (!p.manifest().files().assets().contains(node.symbol()))
-            error("UNKNOWN_ASSET", at + "/symbol", node.symbol() + " is not an asset of " + p.id());
-          else if (node.symbol().toLowerCase(Locale.ROOT).endsWith(".svg")) {
-            var parsed = VectorSymbol.parse(p.bytes(node.symbol()).orElseThrow());
-            if (!parsed.ok())
-              problems.add(
-                  Diagnostic.error(
-                      "UNSUPPORTED_SYMBOL",
-                      at + "/symbol",
-                      node.symbol() + " cannot be drawn: " + parsed.problem()));
-          }
+        for (int i = 0; i < node.links().size(); i++) checkLink(n, node.links().get(i), at, i);
+        if (node.icon() != null) {
+          var icon =
+              properties.get(n.stereotype()).stream()
+                  .filter(d -> d.key().equals(node.icon()))
+                  .findFirst();
+          if (icon.isEmpty() || icon.get().many() || icon.get().type() != ValueType.Primitive.TEXT)
+            error("INVALID_NOTATION", at + "/icon", node.icon() + " is not a single text property");
+        }
+        checkSymbol(n, node.symbol(), at + "/symbol");
+        for (int i = 0; i < node.variants().size(); i++) {
+          var v = node.variants().get(i);
+          var where = at + "/variants/" + i;
+          checkExpr(v.when(), Set.of("self"), packageOf(n.source()), where + "/when");
+          checkSymbol(n, v.symbol(), where + "/symbol");
+          if (v.text() != null)
+            for (int j = 0; j < v.text().size(); j++)
+              checkTemplate(v.text().get(j).template(), keys, where + "/text/" + j + "/template");
         }
       }
       case Notation.Edge edge -> {
@@ -559,8 +633,104 @@ public final class Compiler {
                 at + "/" + (end.equals(edge.sourceRole()) ? "source" : "target"),
                 n.stereotype() + " has no role " + end);
         checkTemplate(edge.label(), keys, at + "/label");
+        var p = packageOf(n.source());
+        for (int i = 0; i < edge.variants().size(); i++) {
+          var v = edge.variants().get(i);
+          var where = at + "/variants/" + i;
+          checkExpr(v.when(), Set.of("self"), p, where + "/when");
+          checkTemplate(v.label(), keys, where + "/label");
+        }
+        if (edge.memberEnds() != null) {
+          var shown = n.stereotype();
+          var of = edge.memberEnds().of();
+          if (of != null) {
+            var ref =
+                properties.get(n.stereotype()).stream()
+                    .filter(d -> d.key().equals(of) && !d.many())
+                    .map(PropertyDescriptor::type)
+                    .filter(ValueType.Reference.class::isInstance)
+                    .map(ValueType.Reference.class::cast)
+                    .findFirst();
+            if (ref.isEmpty() || ref.get().targets().size() != 1) {
+              error(
+                  "INVALID_NOTATION",
+                  at + "/memberEnds/of",
+                  of + " is not a single reference to one stereotype");
+              return;
+            }
+            shown = ref.get().targets().iterator().next();
+            var position = edge.memberEnds().sourceMember();
+            if (position != null
+                && properties.get(n.stereotype()).stream()
+                    .noneMatch(
+                        d ->
+                            d.key().equals(position)
+                                && !d.many()
+                                && d.type() == ValueType.Primitive.INTEGER))
+              error(
+                  "INVALID_NOTATION",
+                  at + "/memberEnds/sourceMember",
+                  position + " is not a single integer property");
+          } else if (edge.memberEnds().sourceMember() != null)
+            error("INVALID_NOTATION", at + "/memberEnds/sourceMember", "sourceMember needs of");
+          var target = shown;
+          var ends =
+              roles.getOrDefault(shown, List.of()).stream()
+                  .filter(Role.Ends.class::isInstance)
+                  .map(Role.Ends.class::cast)
+                  .findFirst();
+          if (ends.isEmpty()) {
+            error(
+                "INVALID_NOTATION",
+                at + "/memberEnds",
+                shown + " has no role bound to member ends");
+            return;
+          }
+          var fields =
+              properties.get(target).stream()
+                  .filter(d -> d.key().equals(ends.get().key()))
+                  .findFirst()
+                  .map(PropertyDescriptor::type)
+                  .filter(ValueType.Structure.class::isInstance)
+                  .map(
+                      t ->
+                          ((ValueType.Structure) t)
+                              .fields().stream().map(PropertyDescriptor::key).toList())
+                  .orElse(List.of());
+          checkTemplate(edge.memberEnds().label(), fields, at + "/memberEnds/label");
+          var decorations = edge.memberEnds().decorations();
+          for (int i = 0; i < decorations.size(); i++)
+            checkExpr(
+                decorations.get(i).when(),
+                Set.of("self", "end"),
+                p,
+                at + "/memberEnds/decorations/" + i + "/when");
+        }
       }
     }
+  }
+
+  private void checkSymbol(Notation n, String symbol, String where) {
+    if (symbol == null) return;
+    var p = packageOf(n.source());
+    if (!p.manifest().files().assets().contains(symbol))
+      error("UNKNOWN_ASSET", where, symbol + " is not an asset of " + p.id());
+    else if (symbol.toLowerCase(Locale.ROOT).endsWith(".svg")) {
+      var parsed = VectorSymbol.parse(p.bytes(symbol).orElseThrow());
+      if (!parsed.ok())
+        problems.add(
+            Diagnostic.error(
+                "UNSUPPORTED_SYMBOL", where, symbol + " cannot be drawn: " + parsed.problem()));
+    }
+  }
+
+  /** Property keys of the stereotypes that are or specialize one of {@code targets}. */
+  private List<String> keysOf(Set<StereotypeId> targets) {
+    var keys = new TreeSet<String>();
+    for (var s : stereotypes.keySet())
+      if (targets.stream().anyMatch(t -> isA(s, t)))
+        for (var p : properties.get(s)) keys.add(p.key());
+    return List.copyOf(keys);
   }
 
   private void checkTemplate(String template, List<String> keys, String where) {
@@ -613,14 +783,30 @@ public final class Compiler {
     for (int i = 0; i < d.nesting().size(); i++) {
       var n = d.nesting().get(i);
       var where = at + "/nesting/" + i;
-      if (known(n.parent(), d.source(), where + "/parent")
-          && known(n.child(), d.source(), where + "/child")
-          && n.ownsChild()
-          && ownerRoles(n.parent(), n.child()).isEmpty())
+      if (!known(n.parent(), d.source(), where + "/parent")
+          || !known(n.child(), d.source(), where + "/child")) continue;
+      if (n.ownsChild() && ownerRoles(n.parent(), n.child()).isEmpty())
         error(
             "NESTING_NOT_CONTAINED",
             where,
             n.parent() + " has no containment role for " + n.child());
+      if (n.sets() != null) {
+        var property =
+            properties.get(n.child()).stream().filter(q -> q.key().equals(n.sets())).findFirst();
+        if (property.isEmpty()
+            || property.get().derived()
+            || !(property.get().type() instanceof ValueType.Reference ref))
+          error(
+              "INVALID_NESTING",
+              where + "/sets",
+              n.sets() + " is not a stored reference property of " + n.child());
+        else if (!ref.targets().isEmpty()
+            && ref.targets().stream().noneMatch(t -> isA(n.parent(), t)))
+          error(
+              "INVALID_NESTING",
+              where + "/sets",
+              n.sets() + " of " + n.child() + " cannot refer to " + n.parent());
+      }
     }
     if (!d.layout().equals(DiagramType.FREE_LAYOUT))
       declaredCapability(p, d.layout(), at + "/layout");
@@ -885,7 +1071,11 @@ public final class Compiler {
       }
       case Expr.Owner x -> checkExpr(x.of(), scope, p, where + "/owner");
       case Expr.Ancestors x -> checkExpr(x.of(), scope, p, where + "/ancestors");
-      case Expr.Children x -> checkExpr(x.of(), scope, p, where + "/children");
+      case Expr.Children x -> {
+        if (x.role() != null && !containmentRoles(p).contains(x.role()))
+          error("UNKNOWN_ROLE", where + "/role", "no containment role " + x.role());
+        checkExpr(x.of(), scope, p, where + "/children");
+      }
       case Expr.Items x ->
           known(x.stereotype(), p.key() + "/" + ProfileManifest.FILE, where + "/items");
       case Expr.IsA x -> {
@@ -950,6 +1140,17 @@ public final class Compiler {
             if (visibleFrom(p, s.id().namespace()))
               for (var d : s.properties()) collectKeys(d, referencesOnly, keys);
           return keys;
+        });
+  }
+
+  private Set<String> containmentRoles(ProfilePackage p) {
+    return keyCache.computeIfAbsent(
+        p.id() + "/contains",
+        k -> {
+          var roles = new HashSet<String>();
+          for (var s : stereotypes.values())
+            if (visibleFrom(p, s.id().namespace())) for (var c : s.contains()) roles.add(c.role());
+          return roles;
         });
   }
 

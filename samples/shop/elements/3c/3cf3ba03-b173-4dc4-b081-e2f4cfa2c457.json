@@ -1,9 +1,9 @@
 {
   "id": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
   "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
-  "kind": "Package",
-  "name": "Components",
-  "visibility": "public",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Package",
+  "properties": {
+    "name": "Components",
+    "visibility": "public"
+  }
 }

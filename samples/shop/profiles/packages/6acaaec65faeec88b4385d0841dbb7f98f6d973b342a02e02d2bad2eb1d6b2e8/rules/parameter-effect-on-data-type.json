@@ -1,0 +1,29 @@
+{
+  "code": "PARAMETER_EFFECT_ON_DATA_TYPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "effect"
+        }
+      },
+      {
+        "not": {
+          "isA": "DataType",
+          "of": {
+            "follow": "type"
+          }
+        }
+      }
+    ]
+  },
+  "message": "a parameter typed by a data type has no effect",
+  "fields": [
+    "effect"
+  ]
+}

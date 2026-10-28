@@ -1,0 +1,76 @@
+{
+  "code": "BRANCH_INCOMPLETE",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Pseudostate"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "or": [
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "var": "self"
+                }
+              },
+              "junction"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "var": "self"
+                }
+              },
+              "choice"
+            ]
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "present": {
+              "select": {
+                "referrers": "target",
+                "of": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "Transition",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          },
+          {
+            "present": {
+              "select": {
+                "children": {
+                  "var": "self"
+                }
+              },
+              "as": "f",
+              "where": {
+                "isA": "Transition",
+                "of": {
+                  "var": "f"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a junction or choice has at least one incoming and one outgoing transition"
+}

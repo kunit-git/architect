@@ -1,0 +1,10 @@
+{
+  "code": "MULTIPLE_CREATE_MESSAGES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Interaction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a lifeline is created more than once"
+}

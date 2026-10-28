@@ -1,0 +1,9 @@
+{
+  "id": "Abstraction.line",
+  "for": "Abstraction",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Abstraction {name}"
+}

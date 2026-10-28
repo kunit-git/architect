@@ -39,6 +39,11 @@ public final class UserSettings {
     return settings;
   }
 
+  /** Settings that are never stored (tests and windows opened without a settings folder). */
+  public static UserSettings inMemory() {
+    return new UserSettings(null);
+  }
+
   /** The platform configuration directory described in the class comment. */
   public static Path defaultDirectory() {
     var override = System.getProperty("architect.config.dir");
@@ -142,6 +147,7 @@ public final class UserSettings {
 
   /** Writes the settings atomically (temporary file, then rename). */
   public synchronized void save() throws IOException {
+    if (file == null) return;
     Files.createDirectories(file.getParent());
     var temp = Files.createTempFile(file.getParent(), FILE, ".tmp");
     try {

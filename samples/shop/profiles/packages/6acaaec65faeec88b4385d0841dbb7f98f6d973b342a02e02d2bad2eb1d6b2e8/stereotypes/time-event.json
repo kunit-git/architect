@@ -1,0 +1,25 @@
+{
+  "id": "TimeEvent",
+  "label": "Time event",
+  "specializes": [
+    "Event"
+  ],
+  "properties": [
+    {
+      "key": "isRelative",
+      "label": "Relative",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "when",
+      "targets": [
+        "TimeExpression"
+      ],
+      "multiplicity": "1"
+    }
+  ]
+}

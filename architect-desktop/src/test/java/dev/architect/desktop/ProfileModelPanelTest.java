@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.diagrams.Pt;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.storage.GenericReader;
 import dev.architect.testkit.DirectoryContents;
 import dev.architect.testkit.TestProfiles;

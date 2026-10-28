@@ -1,0 +1,79 @@
+{
+  "code": "ASSOCIATION_QUALIFIER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Association"
+  ],
+  "rule": {
+    "and": [
+      {
+        "all": {
+          "children": {
+            "var": "self"
+          },
+          "role": "qualifiers"
+        },
+        "as": "q",
+        "satisfies": {
+          "eq": [
+            {
+              "count": {
+                "select": {
+                  "prop": "ends"
+                },
+                "as": "e",
+                "where": {
+                  "contains": [
+                    {
+                      "prop": "qualifiers",
+                      "of": {
+                        "var": "e"
+                      }
+                    },
+                    {
+                      "var": "q"
+                    }
+                  ]
+                }
+              }
+            },
+            1
+          ]
+        }
+      },
+      {
+        "all": {
+          "prop": "ends"
+        },
+        "as": "e",
+        "satisfies": {
+          "all": {
+            "follow": "qualifiers",
+            "of": {
+              "var": "e"
+            }
+          },
+          "as": "q",
+          "satisfies": {
+            "contains": [
+              {
+                "children": {
+                  "var": "self"
+                },
+                "role": "qualifiers"
+              },
+              {
+                "var": "q"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "message": "each qualifier of association {name} is owned by it and qualifies exactly one end",
+  "fields": [
+    "ends"
+  ]
+}

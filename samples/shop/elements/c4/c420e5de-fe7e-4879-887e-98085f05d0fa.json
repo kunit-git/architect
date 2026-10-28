@@ -1,8 +1,10 @@
 {
   "id": "c420e5de-fe7e-4879-887e-98085f05d0fa",
   "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "kind": "Usage",
-  "supplierId": "1bfa2ee7-5535-439c-8e21-419e3ba1f49c",
-  "documentation": "Card payments.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Usage",
+  "properties": {
+    "documentation": "Card payments.",
+    "supplier": "1bfa2ee7-5535-439c-8e21-419e3ba1f49c",
+    "visibility": "public"
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "id": "DeployedArtifact",
+  "label": "Deployed artifact",
+  "abstract": true,
+  "specializes": [
+    "NamedElement"
+  ]
+}

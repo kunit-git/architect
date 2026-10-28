@@ -1,0 +1,19 @@
+{
+  "id": "BehaviorExecutionSpecification",
+  "label": "Behavior execution specification",
+  "specializes": [
+    "ExecutionSpecification"
+  ],
+  "properties": [
+    {
+      "key": "behavior",
+      "label": "Behavior",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

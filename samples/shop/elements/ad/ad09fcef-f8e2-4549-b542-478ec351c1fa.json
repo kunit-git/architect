@@ -1,9 +1,8 @@
 {
   "id": "ad09fcef-f8e2-4549-b542-478ec351c1fa",
   "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
-  "kind": "Lifeline",
-  "name": "",
-  "typeId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Lifeline",
+  "properties": {
+    "type": "19f41423-e283-48ff-9189-a11c3e36abf2"
+  }
 }

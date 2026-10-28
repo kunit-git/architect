@@ -1,0 +1,10 @@
+{
+  "code": "RECEPTION_SIGNAL_STRUCTURE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Reception"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a reception's parameters do not match its signal's attributes"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ConnectableElement",
+  "label": "Connectable element",
+  "abstract": true,
+  "specializes": [
+    "TypedElement",
+    "ParameterableElement"
+  ]
+}

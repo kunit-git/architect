@@ -1,0 +1,24 @@
+{
+  "id": "Lifeline.head",
+  "for": "Lifeline",
+  "kind": "node",
+  "shape": "lifeline",
+  "size": {
+    "width": 120,
+    "height": 320
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 60
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Lifeline {label}"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "Pin",
+  "label": "Pin",
+  "abstract": true,
+  "specializes": [
+    "ObjectNode",
+    "MultiplicityElement"
+  ],
+  "properties": [
+    {
+      "key": "isUnique",
+      "label": "Unique",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isControl",
+      "label": "Control",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "multiplicity",
+      "label": "Multiplicity",
+      "type": "text",
+      "multiplicity": "1",
+      "default": "1"
+    }
+  ],
+  "orderScope": "owner"
+}

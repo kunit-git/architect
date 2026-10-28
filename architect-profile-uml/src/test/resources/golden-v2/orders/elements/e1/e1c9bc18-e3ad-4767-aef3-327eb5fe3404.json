@@ -1,0 +1,14 @@
+{
+  "id": "e1c9bc18-e3ad-4767-aef3-327eb5fe3404",
+  "ownerId": "17d2cefe-4425-4773-8558-e6899fc17e37",
+  "stereotype": "org.architect.uml:Component",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isIndirectlyInstantiated": true,
+    "isLeaf": false,
+    "name": "OrderService",
+    "visibility": "public"
+  }
+}

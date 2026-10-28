@@ -1,13 +1,19 @@
 package dev.architect.diagrams.profile;
 
 import dev.architect.diagrams.Colors;
-import dev.architect.diagrams.Notation;
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
 import dev.architect.diagrams.Routing;
+import dev.architect.diagrams.TextMetrics;
 import dev.architect.model.Style;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.Value;
+import dev.architect.profiles.Appearance;
 import dev.architect.profiles.DiagramType;
-import dev.architect.profiles.Item;
+import dev.architect.profiles.IconImage;
 import dev.architect.profiles.Labels;
 import dev.architect.profiles.Notation.Shape;
 import dev.architect.profiles.VectorSymbol;
@@ -29,7 +35,7 @@ public final class ProfileScene {
   public static final double PADDING = 6;
 
   /** Distance between text baselines. */
-  public static final double LINE = Notation.LINE_HEIGHT;
+  public static final double LINE = TextMetrics.LINE_HEIGHT;
 
   /** Default fill of a node whose presentation and view set none. */
   public static final String NODE_FILL = Colors.CLASSIFIER_FILL;
@@ -53,9 +59,23 @@ public final class ProfileScene {
       Rect bounds,
       Shape shape,
       String accessibility,
-      List<Mark> marks) {
+      List<Mark> marks,
+      List<Mark> outside) {
     public NodeShape {
       marks = List.copyOf(marks);
+      outside = List.copyOf(outside);
+    }
+
+    public NodeShape(
+        UUID id,
+        UUID itemId,
+        UUID parentId,
+        String presentation,
+        Rect bounds,
+        Shape shape,
+        String accessibility,
+        List<Mark> marks) {
+      this(id, itemId, parentId, presentation, bounds, shape, accessibility, marks, List.of());
     }
 
     /** False when the presentation is not in the profile or the item is missing. */
@@ -99,6 +119,20 @@ public final class ProfileScene {
   /** A view the scene could not draw as stored, for example an edge whose end has no view. */
   public record Problem(String code, UUID view, String message) {}
 
+  /**
+   * The diagram frame of a diagram type that declares one: a rectangle around everything drawn with
+   * the heading in a name tab at its top-left corner. It is not a view, so it is neither selected
+   * nor moved; it follows the content.
+   */
+  public record Frame(Rect bounds, String heading, List<Mark> marks) {
+    public Frame {
+      marks = List.copyOf(marks);
+    }
+  }
+
+  /** Space between a diagram frame and the content it encloses. */
+  public static final double FRAME_MARGIN = 20;
+
   private final Snapshot snapshot;
   private final Diagram diagram;
   private final DiagramType type;
@@ -106,10 +140,14 @@ public final class ProfileScene {
   private final SceneLayout.Input input;
   private final Map<UUID, Rect> laidOut;
   private final Map<UUID, Pt> bendShifts;
+  private final Map<UUID, List<Pt>> routes;
+  private final Map<UUID, List<Mark>> decorations;
+  private final List<SceneLayout.ContextRegion> contextRegions;
   private final LinkedHashMap<UUID, NodeShape> nodes = new LinkedHashMap<>();
   private final LinkedHashMap<UUID, EdgeShape> edges = new LinkedHashMap<>();
   private final Map<UUID, List<UUID>> nested = new HashMap<>();
   private final List<Problem> problems = new ArrayList<>();
+  private final Frame frame;
 
   private ProfileScene(
       Snapshot snapshot,
@@ -127,13 +165,117 @@ public final class ProfileScene {
     this.layout = layout;
     this.input = input;
     this.laidOut = Map.copyOf(laidOut);
+    this.routes = Map.copyOf(layout.routes(input, this.laidOut));
+    this.decorations = Map.copyOf(layout.decorations(input, this.laidOut));
+    this.contextRegions = List.copyOf(layout.contextRegions(input, this.laidOut));
     problems.addAll(earlier);
     for (var n : input.nodes()) {
       nodes.put(n.id(), node(n, laidOut.get(n.id())));
       if (n.parentId() != null && input.stored().containsKey(n.parentId()))
         nested.computeIfAbsent(n.parentId(), k -> new ArrayList<>()).add(n.id());
     }
+    links();
     resolveEdges();
+    frame = frame();
+  }
+
+  /**
+   * Adds the lines of each node's {@link dev.architect.profiles.Notation.Link}s to its unclipped
+   * marks: a line to the nearest other view of each referenced item, labelled at its middle.
+   */
+  private void links() {
+    var env = snapshot.environment();
+    for (var node : List.copyOf(nodes.values())) {
+      if (!node.known()) continue;
+      var item = snapshot.item(node.itemId()).orElse(null);
+      if (item == null
+          || !(env.notation(node.presentation()).orElse(null)
+              instanceof dev.architect.profiles.Notation.Node notation)
+          || notation.links().isEmpty()) continue;
+      var view = snapshot.nodes().get(node.id());
+      var color = Colors.text(view.style());
+      var stroke = first(view.style().lineColor(), Colors.LINE);
+      var marks = new ArrayList<>(node.outside());
+      for (var link : Labels.links(env, snapshot, notation, item)) {
+        var target =
+            nodes.values().stream()
+                .filter(n -> n.itemId().equals(link.target()) && !n.id().equals(node.id()))
+                .min(
+                    Comparator.comparingDouble(
+                        (NodeShape n) -> n.bounds().center().distance(node.bounds().center())))
+                .orElse(null);
+        if (target == null) continue;
+        var path = new ArrayList<>(route(node.id(), target.id(), List.of()));
+        if (path.size() < 2) continue;
+        var mid = Routing.midpoint(path);
+        var decorations = new ArrayList<Mark>();
+        decorate(link.sourceEnd(), path, true, stroke, decorations);
+        decorate(link.targetEnd(), path, false, stroke, decorations);
+        marks.add(new Mark.Polyline(path, stroke, link.line()));
+        marks.addAll(decorations);
+        if (!link.label().isBlank()) {
+          marks.add(
+              new Mark.Label(
+                  link.label(),
+                  new Pt(mid.x() + 4, mid.y() - 4),
+                  Mark.Anchor.START,
+                  dev.architect.profiles.Notation.TextStyle.NORMAL,
+                  color));
+        }
+      }
+      nodes.put(
+          node.id(),
+          new NodeShape(
+              node.id(),
+              node.itemId(),
+              node.parentId(),
+              node.presentation(),
+              node.bounds(),
+              node.shape(),
+              node.accessibility(),
+              node.marks(),
+              marks));
+    }
+  }
+
+  private Frame frame() {
+    if (diagram == null || type == null || type.frameOf().isEmpty()) return null;
+    var heading = type.frameOf().get().heading(diagram.name());
+    double tab = TextMetrics.textWidth(heading) + 2 * PADDING + 8;
+    var content = nodes.isEmpty() && edges.isEmpty() ? new Rect(0, 0, 0, 0) : extent();
+    double top = Outlines.FRAME_TAB_HEIGHT + FRAME_MARGIN / 2;
+    var r =
+        new Rect(
+            content.x() - FRAME_MARGIN,
+            content.y() - FRAME_MARGIN - top,
+            Math.max(content.width() + 2 * FRAME_MARGIN, tab + FRAME_MARGIN),
+            content.height() + 2 * FRAME_MARGIN + top);
+    double th = Outlines.FRAME_TAB_HEIGHT;
+    var marks = new ArrayList<Mark>();
+    marks.add(
+        new Mark.Outline(
+            Outlines.shape(Shape.FRAME, r),
+            null,
+            Colors.LINE,
+            dev.architect.profiles.Notation.LineStyle.SOLID,
+            1));
+    marks.add(
+        new Mark.Polyline(
+            List.of(
+                new Pt(r.x(), r.y() + th),
+                new Pt(r.x() + tab - 6, r.y() + th),
+                new Pt(r.x() + tab, r.y() + th - 6),
+                new Pt(r.x() + tab, r.y())),
+            Colors.LINE,
+            null));
+    marks.add(
+        new Mark.Label(
+            heading,
+            new Pt(r.x() + PADDING, r.y() + BASELINE + 2),
+            Mark.Anchor.START,
+            dev.architect.profiles.Notation.TextStyle.BOLD,
+            Colors.TEXT));
+    return new Frame(r, heading, marks);
   }
 
   /** The scene of {@code diagramId} with only the free layout installed. */
@@ -190,21 +332,82 @@ public final class ProfileScene {
         roots.add(v);
       }
     }
-    var queue = new ArrayDeque<Map.Entry<NodeView, Pt>>();
-    for (var r : roots) queue.add(Map.entry(r, new Pt(0, 0)));
+    // Siblings are painted largest first, so a frame is behind the shapes drawn over it even when
+    // they are not nested in it; hit testing, in reverse paint order, finds the smaller shape.
+    Comparator<NodeView> behind =
+        Comparator.comparing(
+                (NodeView v) -> -v.bounds().width().multiply(v.bounds().height()).doubleValue())
+            .thenComparing(NodeView::id);
+    roots.sort(behind);
+    children.values().forEach(list -> list.sort(behind));
+    var queue = new ArrayDeque<Map.Entry<NodeView, Rect>>();
+    for (var r : roots) queue.add(Map.entry(r, new Rect(0, 0, 0, 0)));
     while (!queue.isEmpty()) {
       var next = queue.poll();
       var v = next.getKey();
-      var b = Rect.of(v.bounds()).translate(next.getValue().x(), next.getValue().y());
+      var parent = next.getValue();
+      var b = Rect.of(v.bounds()).translate(parent.x(), parent.y());
+      // A child on its parent's border is stored where it was dropped and drawn on the border, so
+      // dragging it slides it along the border and it follows the parent when that is resized.
+      if (v.parentId() != null && onBoundary(snapshot, type, byId.get(v.parentId()), v))
+        b = onBorder(parent, b);
       ordered.add(v);
       stored.put(v.id(), b);
-      for (var c : children.getOrDefault(v.id(), List.of()))
-        queue.add(Map.entry(c, new Pt(b.x(), b.y())));
+      for (var c : children.getOrDefault(v.id(), List.of())) queue.add(Map.entry(c, b));
     }
     var in = new SceneLayout.Input(snapshot, diagram, ordered, stored);
     var arranged = new LinkedHashMap<>(stored);
     arranged.putAll(layout.arrange(in));
     return new ProfileScene(snapshot, diagram, type, layout, in, arranged, Map.of(), problems);
+  }
+
+  /**
+   * True if {@code type} draws {@code child} on the border of {@code parent}. A boundary rule that
+   * makes the parent the owner applies only to a child the parent's item owns, so an entry point of
+   * a state machine sits on its frame while an initial state drawn in it does not.
+   */
+  private static boolean onBoundary(
+      Snapshot snapshot, DiagramType type, NodeView parent, NodeView child) {
+    if (type == null || parent == null) return false;
+    var p = snapshot.item(parent.itemId()).orElse(null);
+    var c = snapshot.item(child.itemId()).orElse(null);
+    if (p == null || c == null) return false;
+    var rule = snapshot.environment().nesting(type, p.stereotype(), c.stereotype()).orElse(null);
+    return rule != null && rule.boundary() && (!rule.ownsChild() || p.id().equals(c.ownerId()));
+  }
+
+  /** {@code child} moved so its centre is the point of {@code parent}'s border nearest to it. */
+  static Rect onBorder(Rect parent, Rect child) {
+    var c = child.center();
+    double x = Math.clamp(c.x(), parent.x(), parent.maxX());
+    double y = Math.clamp(c.y(), parent.y(), parent.maxY());
+    var side = side(parent, new Pt(x, y));
+    switch (side) {
+      case LEFT -> x = parent.x();
+      case RIGHT -> x = parent.maxX();
+      case TOP -> y = parent.y();
+      case BOTTOM -> y = parent.maxY();
+    }
+    return new Rect(x - child.width() / 2, y - child.height() / 2, child.width(), child.height());
+  }
+
+  private enum Side {
+    LEFT,
+    RIGHT,
+    TOP,
+    BOTTOM
+  }
+
+  /** The side of {@code r} nearest {@code p}; left, right, top, bottom on a tie. */
+  private static Side side(Rect r, Pt p) {
+    double left = Math.abs(p.x() - r.x());
+    double right = Math.abs(r.maxX() - p.x());
+    double top = Math.abs(p.y() - r.y());
+    double bottom = Math.abs(r.maxY() - p.y());
+    double min = Math.min(Math.min(left, right), Math.min(top, bottom));
+    if (min == left) return Side.LEFT;
+    if (min == right) return Side.RIGHT;
+    return min == top ? Side.TOP : Side.BOTTOM;
   }
 
   private static boolean cyclic(NodeView v, Map<UUID, NodeView> byId) {
@@ -245,38 +448,76 @@ public final class ProfileScene {
       return new NodeShape(
           view.id(), view.itemId(), view.parentId(), view.presentation(), r, null, reason, marks);
     }
+    notation =
+        (dev.architect.profiles.Notation.Node) Appearance.effective(env, snapshot, notation, item);
     var style = notation.style();
     var fill = first(view.style().fillColor(), style == null ? null : style.fill(), NODE_FILL);
+    if (dev.architect.profiles.Notation.NO_FILL.equals(fill)) fill = null;
     var stroke =
         first(view.style().lineColor(), style == null ? null : style.stroke(), Colors.LINE);
     var text = Colors.text(view.style());
     var border = style == null || style.border() == null ? null : style.border();
     marks.add(new Mark.Outline(Outlines.shape(notation.shape(), r), fill, stroke, border, 1));
     for (var detail : Outlines.details(notation.shape(), r))
-      marks.add(new Mark.Outline(detail, null, stroke, border, 1));
+      marks.add(
+          new Mark.Outline(
+              detail.path(),
+              detail.filled() ? stroke : null,
+              stroke,
+              detail.line() != null ? detail.line() : border,
+              1));
     var rendered = Labels.render(env, snapshot, notation, item);
     if (notation.symbol() != null) symbol(notation, r, stroke, marks);
+    var icon = notation.icon() == null ? null : icon(notation, item, r, stroke, marks);
     boolean centred =
         notation.compartments().isEmpty()
             && switch (notation.shape()) {
               case ELLIPSE, DIAMOND, HEXAGON -> true;
               default -> false;
             };
+    // An empty text line (a keyword line with no keywords) takes no space.
+    var shown = new ArrayList<Integer>();
+    var outsideLines = new ArrayList<Integer>();
+    for (int i = 0; i < rendered.lines().size(); i++)
+      if (!rendered.lines().get(i).isEmpty())
+        (notation.text().get(i).outside() ? outsideLines : shown).add(i);
     double y = r.y() + Outlines.top(notation.shape(), r) + PADDING;
-    if (centred) y = r.y() + (r.height() - rendered.lines().size() * LINE) / 2 - 2;
+    if (centred) y = r.y() + (r.height() - shown.size() * LINE) / 2 - 2;
+    boolean tabbed = Outlines.tabbed(notation.shape());
     double cx = r.center().x();
-    for (int i = 0; i < rendered.lines().size(); i++) {
-      var line = rendered.lines().get(i);
-      if (!line.isEmpty())
-        marks.add(
-            new Mark.Label(
-                line,
-                new Pt(cx, y + BASELINE),
-                Mark.Anchor.MIDDLE,
-                notation.text().get(i).style(),
-                text));
+    if (icon != null) {
+      for (int line = 0; line < shown.size(); line++) {
+        double width = TextMetrics.textWidth(rendered.lines().get(shown.get(line)));
+        double left = tabbed ? r.x() + PADDING : cx - width / 2;
+        double top = y + line * LINE;
+        if (left < icon.maxX()
+            && left + width > icon.x()
+            && top < icon.maxY()
+            && top + LINE > icon.y()) {
+          y = icon.maxY() + PADDING;
+          break;
+        }
+      }
+    }
+    for (var i : shown) {
+      marks.add(
+          tabbed
+              ? new Mark.Label(
+                  rendered.lines().get(i),
+                  new Pt(r.x() + PADDING, y + BASELINE - 2),
+                  Mark.Anchor.START,
+                  notation.text().get(i).style(),
+                  text)
+              : new Mark.Label(
+                  rendered.lines().get(i),
+                  new Pt(cx, y + BASELINE),
+                  Mark.Anchor.MIDDLE,
+                  notation.text().get(i).style(),
+                  text));
       y += LINE;
     }
+    if (tabbed) y = Math.max(y, r.y() + Outlines.FRAME_TAB_HEIGHT);
+    if (icon != null && !rendered.sections().isEmpty()) y = Math.max(y, icon.maxY());
     for (var section : rendered.sections()) {
       y += 2;
       marks.add(new Mark.Polyline(List.of(new Pt(r.x(), y), new Pt(r.maxX(), y)), stroke, null));
@@ -302,6 +543,17 @@ public final class ProfileScene {
         y += LINE;
       }
     }
+    marks.addAll(decorations.getOrDefault(view.id(), List.of()));
+    var outside = new ArrayList<Mark>();
+    if (!outsideLines.isEmpty()) {
+      var lines = new ArrayList<String>();
+      var styles = new ArrayList<dev.architect.profiles.Notation.TextStyle>();
+      for (var i : outsideLines) {
+        lines.add(rendered.lines().get(i));
+        styles.add(notation.text().get(i).style());
+      }
+      outside(view, r, lines, styles, text, outside);
+    }
     return new NodeShape(
         view.id(),
         view.itemId(),
@@ -310,7 +562,62 @@ public final class ProfileScene {
         r,
         notation.shape(),
         rendered.accessibility(),
-        marks);
+        marks,
+        outside);
+  }
+
+  /**
+   * Text drawn outside a node: beyond its parent's border when it sits on that border (left of a
+   * shape on the left side, above one on the top), else below it.
+   */
+  private void outside(
+      NodeView view,
+      Rect r,
+      List<String> lines,
+      List<dev.architect.profiles.Notation.TextStyle> styles,
+      String color,
+      List<Mark> out) {
+    var parent = view.parentId() == null ? null : laidOut.get(view.parentId());
+    var side =
+        parent != null && onBoundary(snapshot, type, snapshot.nodes().get(view.parentId()), view)
+            ? side(parent, r.center())
+            : Side.BOTTOM;
+    double gap = 3;
+    double height = lines.size() * LINE;
+    double top =
+        switch (side) {
+          case LEFT, RIGHT -> r.center().y() - height / 2;
+          case TOP -> r.y() - gap - height;
+          case BOTTOM -> r.maxY() + gap;
+        };
+    for (int i = 0; i < lines.size(); i++) {
+      double baseline = top + i * LINE + BASELINE;
+      var at =
+          switch (side) {
+            case LEFT ->
+                new Mark.Label(
+                    lines.get(i),
+                    new Pt(r.x() - gap, baseline),
+                    Mark.Anchor.END,
+                    styles.get(i),
+                    color);
+            case RIGHT ->
+                new Mark.Label(
+                    lines.get(i),
+                    new Pt(r.maxX() + gap, baseline),
+                    Mark.Anchor.START,
+                    styles.get(i),
+                    color);
+            case TOP, BOTTOM ->
+                new Mark.Label(
+                    lines.get(i),
+                    new Pt(r.center().x(), baseline),
+                    Mark.Anchor.MIDDLE,
+                    styles.get(i),
+                    color);
+          };
+      out.add(at);
+    }
   }
 
   /** Draws the symbol at the top-right corner. */
@@ -319,17 +626,52 @@ public final class ProfileScene {
     var bytes = snapshot.environment().asset(notation, notation.symbol()).orElse(null);
     if (bytes == null) return;
     double top = r.y() + Outlines.top(notation.shape(), r) + PADDING;
-    if (notation.symbol().toLowerCase(Locale.ROOT).endsWith(".png")) {
-      var box = new Rect(r.maxX() - PADDING - SYMBOL_HEIGHT, top, SYMBOL_HEIGHT, SYMBOL_HEIGHT);
+    boolean png = notation.symbol().toLowerCase(Locale.ROOT).endsWith(".png");
+    figure(bytes, png, r.maxX() - PADDING, top, stroke, marks);
+  }
+
+  /**
+   * Draws the item's icon, the text of the notation's {@code icon} property (SVG markup or a PNG
+   * data URI), at the top-right corner, left of the symbol when there is one. An icon that is not
+   * drawable by {@link IconImage} is not drawn. Returns the occupied header area.
+   */
+  private Rect icon(
+      dev.architect.profiles.Notation.Node notation,
+      Item item,
+      Rect r,
+      String stroke,
+      List<Mark> marks) {
+    if (!(snapshot.environment().value(snapshot, item, notation.icon()).orElse(null)
+        instanceof Value.Text t)) return null;
+    var icon = IconImage.parse(t.value()).orElse(null);
+    if (icon == null) return null;
+    double right = r.maxX() - PADDING - (notation.symbol() == null ? 0 : SYMBOL_WIDTH + PADDING);
+    double top = r.y() + Outlines.top(notation.shape(), r) + PADDING;
+    if (icon.png() != null) {
+      var box = new Rect(right - SYMBOL_HEIGHT, top, SYMBOL_HEIGHT, SYMBOL_HEIGHT);
+      marks.add(new Mark.Image(box, icon.png()));
+      return box;
+    }
+    return vector(icon.vector(), right, top, stroke, marks);
+  }
+
+  /** Draws a PNG or SVG figure {@link #SYMBOL_HEIGHT} high, its right edge at {@code right}. */
+  private static void figure(
+      byte[] bytes, boolean png, double right, double top, String stroke, List<Mark> marks) {
+    if (png) {
+      var box = new Rect(right - SYMBOL_HEIGHT, top, SYMBOL_HEIGHT, SYMBOL_HEIGHT);
       marks.add(new Mark.Image(box, bytes));
       return;
     }
     var parsed = VectorSymbol.parse(bytes);
     if (!parsed.ok()) return;
-    var s = parsed.symbol();
+    vector(parsed.symbol(), right, top, stroke, marks);
+  }
+
+  private static Rect vector(
+      VectorSymbol s, double right, double top, String stroke, List<Mark> marks) {
     double width = Math.min(SYMBOL_WIDTH, SYMBOL_HEIGHT * s.width() / s.height());
-    double x = r.maxX() - PADDING - width;
-    var placed = s.fit(x, top, width, SYMBOL_HEIGHT);
+    var placed = s.fit(right - width, top, width, SYMBOL_HEIGHT);
     for (var f : placed.figures())
       marks.add(
           new Mark.Outline(
@@ -338,6 +680,7 @@ public final class ProfileScene {
               current(f.stroke(), stroke),
               null,
               f.strokeWidth()));
+    return new Rect(right - width, top, width, SYMBOL_HEIGHT);
   }
 
   private static String current(String color, String stroke) {
@@ -387,6 +730,10 @@ public final class ProfileScene {
                 instanceof dev.architect.profiles.Notation.Edge n
             ? n
             : null;
+    if (notation != null && item != null)
+      notation =
+          (dev.architect.profiles.Notation.Edge)
+              Appearance.effective(env, snapshot, notation, item);
     if (notation == null || item == null)
       problems.add(
           new Problem(
@@ -445,16 +792,38 @@ public final class ProfileScene {
             && notation.sourceRole().equals(target.role());
     var shift = bendShifts.getOrDefault(view.id(), new Pt(0, 0));
     var bends = view.points().stream().map(p -> Pt.of(p).plus(shift.x(), shift.y())).toList();
-    var path = new ArrayList<>(route(source.viewId(), target.viewId(), bends));
+    var routed = routes.get(view.id());
+    var path =
+        new ArrayList<>(
+            routed != null && routed.size() >= 2
+                ? routed
+                : route(source.viewId(), target.viewId(), bends));
     var sourceEnd =
         notation == null ? null : reversed ? notation.targetEnd() : notation.sourceEnd();
     var targetEnd =
         notation == null ? null : reversed ? notation.sourceEnd() : notation.targetEnd();
+    Appearance.End sourceMember = null, targetMember = null;
+    if (notation != null && item != null && notation.memberEnds() != null) {
+      var lineEnds =
+          Appearance.lineEnds(env, snapshot, notation, item, source.memberId(), target.memberId());
+      // Members of a referred connection are in the item's source-target order, not the view's.
+      boolean swap = reversed && notation.memberEnds().of() != null;
+      sourceMember = lineEnds.get(swap ? 1 : 0);
+      targetMember = lineEnds.get(swap ? 0 : 1);
+      if (sourceMember.decoration() != null) sourceEnd = sourceMember.decoration();
+      if (targetMember.decoration() != null) targetEnd = targetMember.decoration();
+    }
+    var tips = List.of(path.getFirst(), path.getLast());
+    var nearTips = List.of(path.get(1), path.get(path.size() - 2));
     var decorations = new ArrayList<Mark>();
     if (sourceEnd != null) decorate(sourceEnd, path, true, stroke, decorations);
     if (targetEnd != null) decorate(targetEnd, path, false, stroke, decorations);
     marks.add(new Mark.Polyline(path, stroke, line));
     marks.addAll(decorations);
+    if (sourceMember != null)
+      endLabel(sourceMember.label(), tips.getFirst(), nearTips.getFirst(), text, marks);
+    if (targetMember != null)
+      endLabel(targetMember.label(), tips.getLast(), nearTips.getLast(), text, marks);
     if (!label.isEmpty())
       marks.add(
           new Mark.Label(
@@ -465,6 +834,26 @@ public final class ProfileScene {
               text));
     return new EdgeShape(
         view.id(), view.itemId(), view.presentation(), path, null, List.of(), accessibility, marks);
+  }
+
+  /**
+   * A member end's label (an association end's name and multiplicity), beside the line just off its
+   * tip, on the side away from the line's direction so two ends' labels do not collide.
+   */
+  private static void endLabel(String label, Pt tip, Pt from, String color, List<Mark> out) {
+    if (label == null || label.isBlank()) return;
+    double dx = from.x() - tip.x(), dy = from.y() - tip.y();
+    double length = Math.hypot(dx, dy);
+    if (length == 0) return;
+    double ux = dx / length, uy = dy / length;
+    var at = new Pt(tip.x() + ux * 18 - uy * 10, tip.y() + uy * 18 + ux * 10 + 4);
+    out.add(
+        new Mark.Label(
+            label.strip(),
+            at,
+            ux >= 0 ? Mark.Anchor.START : Mark.Anchor.END,
+            dev.architect.profiles.Notation.TextStyle.NORMAL,
+            color));
   }
 
   /** Adds an end decoration and pulls the line back to where the decoration starts. */
@@ -566,6 +955,11 @@ public final class ProfileScene {
     return List.copyOf(problems);
   }
 
+  /** The diagram frame, drawn behind every view, when the diagram type declares one. */
+  public Optional<Frame> diagramFrame() {
+    return Optional.ofNullable(frame);
+  }
+
   /** The node and edge views showing {@code itemId}, nodes first. */
   public List<UUID> viewsOf(UUID itemId) {
     var out = new ArrayList<UUID>();
@@ -606,6 +1000,16 @@ public final class ProfileScene {
     return out;
   }
 
+  /** Recipe context items at {@code p}: layout regions first, then the visible nodes. */
+  public List<UUID> contextItemsAt(Pt p) {
+    var out = new LinkedHashSet<UUID>();
+    for (var region : contextRegions)
+      if (region.bounds().contains(p) && snapshot.item(region.itemId()).isPresent())
+        out.add(region.itemId());
+    for (var view : nodesAt(p)) itemOf(view).ifPresent(out::add);
+    return List.copyOf(out);
+  }
+
   /** Views lying completely inside {@code area}. */
   public List<UUID> within(Rect area) {
     var out = new ArrayList<UUID>();
@@ -615,6 +1019,15 @@ public final class ProfileScene {
       if (points.stream().allMatch(area::contains)) out.add(e.id());
     }
     return out;
+  }
+
+  /** True if the node {@code viewId} is drawn on its parent's border (a boundary nesting). */
+  public boolean attached(UUID viewId) {
+    var view = snapshot.nodes().get(viewId);
+    return view != null
+        && view.parentId() != null
+        && nodes.containsKey(view.parentId())
+        && onBoundary(snapshot, type, snapshot.nodes().get(view.parentId()), view);
   }
 
   /** The parent view a node is nested in, if any. */
@@ -658,14 +1071,25 @@ public final class ProfileScene {
   /** The area every view and label covers. */
   public Rect extent() {
     Rect r = null;
-    for (var n : nodes.values()) r = union(r, n.bounds());
+    for (var n : nodes.values()) {
+      r = union(r, n.bounds());
+      for (var m : n.outside()) r = union(r, extent(m));
+    }
     for (var e : edges.values()) for (var m : e.marks()) r = union(r, extent(m));
     return r == null ? new Rect(0, 0, 0, 0) : r;
   }
 
-  /** The exported area: the extent with a margin, at least 100 by 100. */
+  /** The area drawn: the views and labels, and the diagram frame around them. */
+  public Rect drawnExtent() {
+    return frame == null ? extent() : extent().union(frame.bounds());
+  }
+
+  /**
+   * The exported area, the same for SVG and PNG: the diagram frame with a one-unit margin for its
+   * stroke, else the extent with a margin; at least 100 by 100.
+   */
   public Rect exportBounds() {
-    var e = extent().grow(20);
+    var e = frame == null ? extent().grow(20) : frame.bounds().grow(1);
     return new Rect(e.x(), e.y(), Math.max(100, e.width()), Math.max(100, e.height()));
   }
 
@@ -673,7 +1097,8 @@ public final class ProfileScene {
     return a == null ? b : b == null ? a : a.union(b);
   }
 
-  static Rect extent(Mark mark) {
+  /** The area one mark covers. */
+  public static Rect extent(Mark mark) {
     return switch (mark) {
       case Mark.Polyline p -> bounds(p.points());
       case Mark.Outline o -> {
@@ -696,7 +1121,7 @@ public final class ProfileScene {
         yield points.isEmpty() ? null : bounds(points);
       }
       case Mark.Label l -> {
-        double width = Notation.textWidth(l.text());
+        double width = TextMetrics.textWidth(l.text());
         double x =
             switch (l.anchor()) {
               case START -> l.baseline().x();

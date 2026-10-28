@@ -1,11 +1,9 @@
 {
   "id": "041e593b-a9cd-4ca0-9f5c-4eff5ef92099",
   "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
-  "kind": "State",
-  "name": "Shipping",
-  "entry": "",
-  "doActivity": "",
-  "exit": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:State",
+  "properties": {
+    "isLeaf": false,
+    "name": "Shipping"
+  }
 }

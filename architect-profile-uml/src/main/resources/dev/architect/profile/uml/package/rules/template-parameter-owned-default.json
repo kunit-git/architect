@@ -1,0 +1,31 @@
+{
+  "code": "TEMPLATE_PARAMETER_OWNED_DEFAULT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TemplateParameter"
+  ],
+  "rule": {
+    "all": {
+      "children": {
+        "var": "self"
+      },
+      "role": "ownedDefault"
+    },
+    "as": "c",
+    "satisfies": {
+      "eq": [
+        {
+          "var": "c"
+        },
+        {
+          "follow": "default"
+        }
+      ]
+    }
+  },
+  "message": "the default a template parameter owns is not its default",
+  "fields": [
+    "default"
+  ]
+}

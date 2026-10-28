@@ -1,0 +1,9 @@
+{
+  "id": "ProfileApplication.line",
+  "for": "ProfileApplication",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Profile application"
+}

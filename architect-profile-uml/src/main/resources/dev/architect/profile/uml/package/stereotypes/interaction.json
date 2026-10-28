@@ -1,0 +1,46 @@
+{
+  "id": "Interaction",
+  "label": "Interaction",
+  "specializes": [
+    "InteractionFragment",
+    "Behavior"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "lifelines",
+      "targets": [
+        "Lifeline"
+      ]
+    },
+    {
+      "role": "fragments",
+      "targets": [
+        "CombinedFragment",
+        "InteractionUse",
+        "StateInvariant",
+        "Continuation",
+        "ExecutionSpecification"
+      ]
+    },
+    {
+      "role": "formalGate",
+      "targets": [
+        "Gate"
+      ]
+    },
+    {
+      "role": "actions",
+      "targets": [
+        "Action"
+      ]
+    }
+  ]
+}

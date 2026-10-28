@@ -1,0 +1,69 @@
+{
+  "code": "REDUNDANT_PACKAGE_IMPORT",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "PackageImport"
+  ],
+  "rule": {
+    "not": {
+      "or": [
+        {
+          "contains": [
+            {
+              "ancestors": {
+                "owner": {
+                  "var": "self"
+                }
+              }
+            },
+            {
+              "follow": "importedPackage"
+            }
+          ]
+        },
+        {
+          "gt": [
+            {
+              "count": {
+                "select": {
+                  "children": {
+                    "owner": {
+                      "var": "self"
+                    }
+                  }
+                },
+                "as": "s",
+                "where": {
+                  "and": [
+                    {
+                      "isA": "PackageImport",
+                      "of": {
+                        "var": "s"
+                      }
+                    },
+                    {
+                      "eq": [
+                        {
+                          "follow": "importedPackage",
+                          "of": {
+                            "var": "s"
+                          }
+                        },
+                        {
+                          "follow": "importedPackage"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "message": "the import is redundant: of a package enclosing the importer, or repeated"
+}

@@ -1,6 +1,5 @@
 package dev.architect.mcp;
 
-import dev.architect.commands.ModelSession;
 import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.model.Diagnostic;
@@ -58,7 +57,7 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
 
     @Override
     public View view() {
-      if (session.status() == ModelSession.Status.CLOSED)
+      if (session.status() == Session.Status.CLOSED)
         throw new ToolError("SESSION_CLOSED", "The model was closed; reconnect to the open model");
       var s = session.state();
       return new View(s.sessionId(), s.revision(), s.snapshot(), s.index(), s.findings());

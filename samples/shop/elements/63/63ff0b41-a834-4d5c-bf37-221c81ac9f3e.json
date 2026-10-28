@@ -2,12 +2,14 @@
   "id": "63ff0b41-a834-4d5c-bf37-221c81ac9f3e",
   "ownerId": "be9b54b0-2367-4c49-bff9-e41f2ffcbd22",
   "order": "V",
-  "kind": "Operation",
-  "name": "format",
-  "visibility": "public",
-  "returnTypeId": "da215a2f-e950-48a3-ad19-563a10ecbc5f",
-  "isAbstract": false,
-  "isStatic": false,
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Operation",
+  "properties": {
+    "concurrency": "sequential",
+    "isAbstract": false,
+    "isLeaf": false,
+    "isQuery": false,
+    "isStatic": false,
+    "name": "format",
+    "visibility": "public"
+  }
 }

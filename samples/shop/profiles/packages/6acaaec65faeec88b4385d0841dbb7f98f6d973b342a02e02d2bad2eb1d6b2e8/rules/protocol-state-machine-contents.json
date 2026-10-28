@@ -1,0 +1,10 @@
+{
+  "code": "PROTOCOL_STATE_MACHINE_CONTENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ProtocolStateMachine"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the protocol state machine has a history pseudostate, a state with entry, exit or do behaviors, or a transition that is not a protocol transition"
+}

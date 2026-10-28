@@ -1,0 +1,24 @@
+{
+  "code": "CONSTRAINT_APPLIED_TO_SELF",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Constraint"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "follow": "constrainedElement"
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} constrains itself",
+  "fields": [
+    "constrainedElement"
+  ]
+}

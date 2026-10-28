@@ -1,0 +1,10 @@
+{
+  "code": "VARIABLE_OUT_OF_SCOPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "VariableAction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the variable is not in the scope of the action"
+}

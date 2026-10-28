@@ -1,0 +1,75 @@
+{
+  "code": "ACCEPT_EVENT_UNMARSHALL",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AcceptEventAction"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "contains": [
+              {
+                "prop": "isUnmarshall"
+              },
+              true
+            ]
+          },
+          {
+            "not": {
+              "isA": "AcceptCallAction",
+              "of": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "eq": [
+              {
+                "count": {
+                  "children": {
+                    "var": "self"
+                  },
+                  "role": "trigger"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "all": {
+              "children": {
+                "var": "self"
+              },
+              "role": "trigger"
+            },
+            "as": "t",
+            "satisfies": {
+              "or": [
+                {
+                  "isA": "SignalEvent",
+                  "of": {
+                    "follow": "event",
+                    "of": {
+                      "var": "t"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the accept event action {name} unmarshalls but does not have one signal event trigger",
+  "fields": [
+    "isUnmarshall"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "code": "STATE_NAME_REQUIRED",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "State"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "not": {
+          "isA": "FinalState",
+          "of": {
+            "var": "self"
+          }
+        }
+      },
+      {
+        "present": {
+          "prop": "name"
+        }
+      }
+    ]
+  },
+  "message": "a state other than a final state has a name",
+  "fields": [
+    "name"
+  ]
+}

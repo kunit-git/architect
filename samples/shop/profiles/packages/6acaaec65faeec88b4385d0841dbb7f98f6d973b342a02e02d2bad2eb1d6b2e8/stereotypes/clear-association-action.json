@@ -1,0 +1,28 @@
+{
+  "id": "ClearAssociationAction",
+  "label": "Clear association action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "association",
+      "label": "Association",
+      "type": {
+        "reference": [
+          "Association"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "object",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

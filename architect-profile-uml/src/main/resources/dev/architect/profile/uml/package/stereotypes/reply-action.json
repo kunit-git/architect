@@ -1,0 +1,34 @@
+{
+  "id": "ReplyAction",
+  "label": "Reply action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "replyToCall",
+      "label": "Reply to call",
+      "type": {
+        "reference": [
+          "Trigger"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "replyValue",
+      "targets": [
+        "InputPin"
+      ]
+    },
+    {
+      "role": "returnInformation",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,39 +1,42 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.*;
-import dev.architect.model.*;
+import dev.architect.commands.generic.DocumentDiagram;
+import dev.architect.commands.generic.Session;
+import dev.architect.commands.generic.SetValue;
+import dev.architect.commands.generic.State;
+import dev.architect.model.generic.Value;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
+import javax.swing.event.*;
 
 /**
- * A larger editor for the documentation of the selected element or diagram (Alt+7). Ctrl+Enter or
+ * A larger editor for the documentation of the selected item or diagram (Alt+7). Ctrl+Enter or
  * Apply sets it as one undoable command; Escape or Revert discards the draft. A draft survives
  * model changes and is committed before saving, closing or switching the selection, like the
  * property form's fields; text changed elsewhere (the form, an agent) replaces the editor's content
  * only when there is no draft.
  */
 public final class DocumentationPanel extends JPanel {
-  private final ModelActions actions;
+  private final ModelHost host;
   private final JLabel heading = new JLabel("Nothing selected");
   private final JTextArea area = new JTextArea(8, 40);
   private final JButton apply = new JButton("Apply");
   private final JButton revert = new JButton("Revert");
   private final JLabel problem = new JLabel(" ");
-  private ModelState state;
+  private State state;
   private TreeRef shown;
   private TreeRef selected;
   private boolean loading;
   private boolean dirty;
   private boolean committing;
 
-  public DocumentationPanel(ModelActions actions) {
+  public DocumentationPanel(ModelHost host) {
     super(new BorderLayout(2, 2));
-    this.actions = actions;
+    this.host = host;
     area.setLineWrap(true);
     area.setWrapStyleWord(true);
     area.getAccessibleContext().setAccessibleName("Documentation");
@@ -42,9 +45,8 @@ public final class DocumentationPanel extends JPanel {
     revert.setMnemonic('V');
     apply.addActionListener(e -> commitPendingEdit());
     revert.addActionListener(e -> revert());
-    ModelTreePanel.bind(
-        area, KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK, "architect-commit", this::commit);
-    ModelTreePanel.bind(area, KeyEvent.VK_ESCAPE, 0, "architect-revert", this::revert);
+    Keys.bind(area, KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK, "architect-commit", this::commit);
+    Keys.bind(area, KeyEvent.VK_ESCAPE, 0, "architect-revert", this::revert);
     area.getDocument()
         .addDocumentListener(
             new DocumentListener() {
@@ -89,7 +91,7 @@ public final class DocumentationPanel extends JPanel {
    * Shows the documentation of {@code ref} in {@code newState}; a draft for another item is
    * committed first. A rejected draft stays with its original item until applied or reverted.
    */
-  public void show(ModelState newState, TreeRef ref) {
+  public void show(State newState, TreeRef ref) {
     if (state == null || newState == null || !state.sessionId().equals(newState.sessionId())) {
       dirty = false;
       problem.setText(" ");
@@ -130,10 +132,17 @@ public final class DocumentationPanel extends JPanel {
     Optional<String> error;
     committing = true;
     try {
+      var text = area.getText();
       error =
-          actions.tryExecute(
+          host.tryExecute(
               "Set documentation",
-              List.of(new SetProperty(shown.id(), "documentation", area.getText())));
+              List.of(
+                  shown.diagram()
+                      ? new DocumentDiagram(shown.id(), text)
+                      : SetValue.of(
+                          shown.id(),
+                          "documentation",
+                          text.isEmpty() ? null : new Value.Text(text))));
     } finally {
       committing = false;
     }
@@ -180,31 +189,34 @@ public final class DocumentationPanel extends JPanel {
     }
   }
 
-  /** The stored documentation of an element or diagram, or null if it does not exist. */
+  /**
+   * The stored documentation of an item or diagram, or null if it does not exist or its stereotype
+   * has no documentation.
+   */
   private String current(TreeRef ref) {
     if (state == null) return null;
+    var s = state.snapshot();
     if (ref.diagram()) {
-      var d = state.snapshot().diagrams().get(ref.id());
+      var d = s.diagrams().get(ref.id());
       return d == null ? null : d.documentation();
     }
-    var e = state.snapshot().elements().get(ref.id());
-    return e == null ? null : e.documentation();
+    var item = s.item(ref.id()).orElse(null);
+    if (item == null || s.environment().property(item.stereotype(), "documentation").isEmpty())
+      return null;
+    return item.get("documentation").orElse(null) instanceof Value.Text t ? t.value() : "";
   }
 
   private void update() {
     boolean editable =
         shown != null
-            && actions.workspace().isOpen()
-            && actions.workspace().session().status() == ModelSession.Status.OPEN;
+            && host.workspace().isOpen()
+            && host.workspace().session().status() == Session.Status.OPEN;
     area.setEditable(editable);
     apply.setEnabled(editable && dirty);
     revert.setEnabled(dirty);
     if (shown == null) heading.setText(state == null ? "No model open" : "Nothing selected");
     else {
-      var name =
-          shown.diagram()
-              ? state.snapshot().diagrams().get(shown.id()).name()
-              : Labels.summary(state, state.snapshot().elements().get(shown.id()));
+      var name = Names.describe(state.snapshot(), shown.id());
       heading.setText(
           "Documentation of "
               + name

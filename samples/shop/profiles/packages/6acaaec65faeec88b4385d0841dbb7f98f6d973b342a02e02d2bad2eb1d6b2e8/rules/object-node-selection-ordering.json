@@ -1,0 +1,54 @@
+{
+  "code": "OBJECT_NODE_SELECTION_ORDERING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ObjectNode"
+  ],
+  "rule": {
+    "or": [
+      {
+        "and": [
+          {
+            "present": {
+              "prop": "selection"
+            }
+          },
+          {
+            "eq": [
+              {
+                "prop": "ordering"
+              },
+              "ordered"
+            ]
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "not": {
+              "present": {
+                "prop": "selection"
+              }
+            }
+          },
+          {
+            "not": {
+              "eq": [
+                {
+                  "prop": "ordering"
+                },
+                "ordered"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the object node {name} has a selection but is not ordered, or is ordered without a selection",
+  "fields": [
+    "ordering"
+  ]
+}

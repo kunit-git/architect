@@ -1,0 +1,10 @@
+{
+  "code": "GENERAL_ORDERING_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "GeneralOrdering"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the general orderings order an occurrence before itself"
+}

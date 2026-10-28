@@ -1,0 +1,10 @@
+{
+  "code": "REDEFINED_LEAF",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "RedefinableElement"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a redefined element is a leaf"
+}

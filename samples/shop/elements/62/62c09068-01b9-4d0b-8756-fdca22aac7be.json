@@ -2,8 +2,6 @@
   "id": "62c09068-01b9-4d0b-8756-fdca22aac7be",
   "ownerId": "5462580b-1814-4652-881e-0226f5bc7533",
   "order": "l",
-  "kind": "InteractionOperand",
-  "guard": "else",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:InteractionOperand",
+  "properties": {}
 }

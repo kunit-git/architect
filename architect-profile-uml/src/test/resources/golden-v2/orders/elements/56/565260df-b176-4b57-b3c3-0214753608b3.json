@@ -1,0 +1,15 @@
+{
+  "id": "565260df-b176-4b57-b3c3-0214753608b3",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "V",
+  "stereotype": "org.architect.uml:Operation",
+  "properties": {
+    "concurrency": "sequential",
+    "isAbstract": false,
+    "isLeaf": false,
+    "isQuery": false,
+    "isStatic": false,
+    "name": "addLine",
+    "visibility": "public"
+  }
+}

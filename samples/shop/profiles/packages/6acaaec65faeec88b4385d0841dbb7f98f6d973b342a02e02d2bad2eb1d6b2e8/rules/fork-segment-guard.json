@@ -1,0 +1,48 @@
+{
+  "code": "FORK_SEGMENT_GUARD",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "isA": "Pseudostate",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              "fork"
+            ]
+          }
+        ]
+      },
+      {
+        "not": {
+          "present": {
+            "children": {
+              "var": "self"
+            },
+            "role": "guard"
+          }
+        }
+      }
+    ]
+  },
+  "message": "a transition leaving a fork has a guard"
+}

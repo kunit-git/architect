@@ -1,0 +1,27 @@
+{
+  "id": "ParameterSet",
+  "label": "Parameter set",
+  "specializes": [
+    "NamedElement"
+  ],
+  "properties": [
+    {
+      "key": "parameter",
+      "label": "Parameters",
+      "type": {
+        "reference": [
+          "Parameter"
+        ]
+      },
+      "multiplicity": "1..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "conditions",
+      "targets": [
+        "Constraint"
+      ]
+    }
+  ]
+}

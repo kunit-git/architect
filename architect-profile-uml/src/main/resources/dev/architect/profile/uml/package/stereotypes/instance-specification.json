@@ -1,0 +1,49 @@
+{
+  "id": "InstanceSpecification",
+  "label": "Object",
+  "specializes": [
+    "DeploymentTarget",
+    "PackageableElement",
+    "DeployedArtifact"
+  ],
+  "properties": [
+    {
+      "key": "classifier",
+      "label": "Classifiers",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "DataType",
+          "Component",
+          "Actor",
+          "Node",
+          "Artifact"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "slots",
+      "targets": [
+        "Slot"
+      ]
+    },
+    {
+      "role": "specification",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

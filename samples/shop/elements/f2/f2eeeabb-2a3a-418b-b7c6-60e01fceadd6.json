@@ -1,8 +1,8 @@
 {
   "id": "f2eeeabb-2a3a-418b-b7c6-60e01fceadd6",
   "ownerId": "041e593b-a9cd-4ca0-9f5c-4eff5ef92099",
-  "kind": "Region",
-  "name": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Region",
+  "properties": {
+    "isLeaf": false
+  }
 }

@@ -1,0 +1,33 @@
+{
+  "id": "State.box",
+  "for": "State",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 140,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "behaviors",
+      "property": "behaviors",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "State {name}"
+}

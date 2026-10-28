@@ -1,0 +1,56 @@
+{
+  "code": "INVALID_JOIN_TRANSITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "isA": "Pseudostate",
+            "of": {
+              "follow": "target"
+            }
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "follow": "target"
+                }
+              },
+              "join"
+            ]
+          }
+        ]
+      },
+      {
+        "not": {
+          "or": [
+            {
+              "present": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "triggers"
+              }
+            },
+            {
+              "present": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "guard"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "a transition into a join has neither trigger nor guard"
+}

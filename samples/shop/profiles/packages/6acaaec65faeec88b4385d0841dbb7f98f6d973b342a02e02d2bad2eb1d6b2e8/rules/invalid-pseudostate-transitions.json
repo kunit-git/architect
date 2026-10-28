@@ -1,0 +1,100 @@
+{
+  "code": "INVALID_PSEUDOSTATE_TRANSITIONS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Pseudostate"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "eq": [
+              {
+                "prop": "kind"
+              },
+              "fork"
+            ]
+          },
+          {
+            "le": [
+              {
+                "count": {
+                  "select": {
+                    "referrers": "target",
+                    "of": {
+                      "var": "self"
+                    }
+                  },
+                  "as": "f",
+                  "where": {
+                    "isA": "Transition",
+                    "of": {
+                      "var": "f"
+                    }
+                  }
+                }
+              },
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "or": [
+              {
+                "eq": [
+                  {
+                    "prop": "kind"
+                  },
+                  "join"
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "prop": "kind"
+                  },
+                  "deepHistory"
+                ]
+              },
+              {
+                "eq": [
+                  {
+                    "prop": "kind"
+                  },
+                  "shallowHistory"
+                ]
+              }
+            ]
+          },
+          {
+            "le": [
+              {
+                "count": {
+                  "select": {
+                    "children": {
+                      "var": "self"
+                    }
+                  },
+                  "as": "f",
+                  "where": {
+                    "isA": "Transition",
+                    "of": {
+                      "var": "f"
+                    }
+                  }
+                }
+              },
+              1
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a fork has at most one incoming, a join or history pseudostate at most one outgoing transition"
+}

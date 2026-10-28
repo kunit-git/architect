@@ -1,10 +1,9 @@
 {
   "id": "2b9cf4e7-8e0e-4835-b593-3f81282c7154",
-  "elementId": "65ae5a5b-bb22-4376-babc-7b0dc4d0a1ee",
+  "itemId": "65ae5a5b-bb22-4376-babc-7b0dc4d0a1ee",
+  "presentation": "org.architect.uml:InstanceSpecification.box",
   "x": 40,
   "y": 40,
   "width": 160,
-  "height": 70,
-  "style": {},
-  "extensions": {}
+  "height": 70
 }

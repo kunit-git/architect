@@ -1,10 +1,14 @@
 {
   "id": "1c4d343f-94a2-40cf-8ee3-de6268d35653",
   "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
-  "kind": "Class",
-  "name": "Order",
-  "visibility": "public",
-  "isAbstract": false,
-  "documentation": "A placed order.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Class",
+  "properties": {
+    "documentation": "A placed order.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Order",
+    "visibility": "public"
+  }
 }

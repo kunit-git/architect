@@ -1,0 +1,10 @@
+{
+  "code": "FUNCTION_PARAMETER_TYPES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "FunctionBehavior"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a parameter of the function behavior is not typed by a data type whose attributes are all of data types"
+}

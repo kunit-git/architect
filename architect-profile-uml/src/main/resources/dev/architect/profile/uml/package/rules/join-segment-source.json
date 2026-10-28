@@ -1,0 +1,45 @@
+{
+  "code": "JOIN_SEGMENT_SOURCE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "isA": "Pseudostate",
+            "of": {
+              "follow": "target"
+            }
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind",
+                "of": {
+                  "follow": "target"
+                }
+              },
+              "join"
+            ]
+          }
+        ]
+      },
+      {
+        "isA": "State",
+        "of": {
+          "owner": {
+            "var": "self"
+          }
+        }
+      }
+    ]
+  },
+  "message": "a transition into a join does not leave a state",
+  "fields": [
+    "target"
+  ]
+}

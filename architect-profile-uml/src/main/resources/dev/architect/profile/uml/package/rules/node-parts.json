@@ -1,0 +1,53 @@
+{
+  "code": "NODE_PARTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Node"
+  ],
+  "rule": {
+    "all": {
+      "select": {
+        "children": {
+          "var": "self"
+        },
+        "role": "ownedAttributes"
+      },
+      "as": "a",
+      "where": {
+        "eq": [
+          {
+            "prop": "aggregation",
+            "of": {
+              "var": "a"
+            }
+          },
+          "composite"
+        ]
+      }
+    },
+    "as": "p",
+    "satisfies": {
+      "implies": [
+        {
+          "present": {
+            "prop": "type",
+            "of": {
+              "var": "p"
+            }
+          }
+        },
+        {
+          "isA": "Node",
+          "of": {
+            "follow": "type",
+            "of": {
+              "var": "p"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "message": "a part of node {name} is not typed by a node"
+}

@@ -1,0 +1,10 @@
+{
+  "code": "BEHAVIOR_SPECIFICATION_NOT_FEATURE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Behavior"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the behavior's specification is not a feature of its context"
+}

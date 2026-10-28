@@ -1,10 +1,9 @@
 {
   "id": "5960c44b-7ad4-4391-832a-dccf620a0be6",
-  "elementId": "8233e71d-d7b1-4216-b1aa-7dd8680159e9",
+  "itemId": "8233e71d-d7b1-4216-b1aa-7dd8680159e9",
+  "presentation": "org.architect.uml:InitialNode.dot",
   "x": 110,
   "y": 70,
   "width": 20,
-  "height": 20,
-  "style": {},
-  "extensions": {}
+  "height": 20
 }

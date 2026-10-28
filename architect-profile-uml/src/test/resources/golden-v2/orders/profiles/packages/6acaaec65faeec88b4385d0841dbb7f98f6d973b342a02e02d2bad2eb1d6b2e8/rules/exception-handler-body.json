@@ -1,0 +1,10 @@
+{
+  "code": "EXCEPTION_HANDLER_BODY",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ExceptionHandler"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the handler body of the exception handler does not have the exception input as its only input, does not have output pins matching its protected node, or has flows leaving it"
+}

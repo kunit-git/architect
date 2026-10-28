@@ -1,0 +1,10 @@
+{
+  "code": "ACTION_NOT_A_FUNCTION",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Action"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "{name} does not call an operation or activity of what executes it"
+}

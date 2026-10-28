@@ -1,11 +1,9 @@
 {
   "id": "30337772-0f72-4836-a232-ff3e475f23c8",
   "ownerId": "e79ce2a5-0d75-4d17-8f02-a27c02e2ddf3",
-  "kind": "State",
-  "name": "Paid",
-  "entry": "",
-  "doActivity": "",
-  "exit": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:State",
+  "properties": {
+    "isLeaf": false,
+    "name": "Paid"
+  }
 }

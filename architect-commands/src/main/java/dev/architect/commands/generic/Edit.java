@@ -27,7 +27,10 @@ public sealed interface Edit
         PlaceNode,
         SetRoute,
         RemoveViews,
-        ChangeProfile {
+        ChangeProfile,
+        ImportItems,
+        DocumentDiagram,
+        DuplicateDiagram {
   void execute(EditScope scope);
 
   /** A short human-readable description for undo menus and activity history. */

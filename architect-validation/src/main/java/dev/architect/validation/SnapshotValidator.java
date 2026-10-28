@@ -1,6 +1,10 @@
 package dev.architect.validation;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import java.util.*;
@@ -21,6 +25,7 @@ public final class SnapshotValidator {
   public static final Set<String> CODES =
       Set.of(
           "MISSING_ROOT",
+          "MULTIPLE_ROOTS",
           "UNKNOWN_DIAGRAM_TYPE",
           "DIAGRAM_OWNER_MISSING",
           "DIAGRAM_OWNER_NOT_ALLOWED",
@@ -71,6 +76,15 @@ public final class SnapshotValidator {
               "MISSING_ROOT",
               "the model has no root " + env.rootStereotype() + " with its ID",
               snapshot.modelId()));
+    for (var item : snapshot.items())
+      if (item.ownerId() == null
+          && !item.id().equals(snapshot.modelId())
+          && env.isA(item.stereotype(), env.rootStereotype()))
+        out.add(
+            structural(
+                "MULTIPLE_ROOTS",
+                "only the manifest's " + env.rootStereotype() + " may be a root",
+                item.id()));
     for (var d : sorted(snapshot.diagrams().values(), Diagram::id)) diagram(snapshot, d, out);
     for (var n : sorted(snapshot.nodes().values(), NodeView::id)) node(snapshot, n, out);
     for (var e : sorted(snapshot.edges().values(), EdgeView::id)) edge(snapshot, e, out);

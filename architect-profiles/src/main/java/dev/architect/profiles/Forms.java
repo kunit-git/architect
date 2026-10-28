@@ -1,6 +1,10 @@
 package dev.architect.profiles;
 
-import dev.architect.profiles.Value.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import java.util.*;
 import java.util.function.Supplier;
 

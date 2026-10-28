@@ -1,0 +1,17 @@
+{
+  "code": "LITERAL_OUTSIDE_ENUMERATION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "EnumerationLiteral"
+  ],
+  "rule": {
+    "isA": "Enumeration",
+    "of": {
+      "owner": {
+        "var": "self"
+      }
+    }
+  },
+  "message": "enumeration literal {name} is not owned by an enumeration"
+}

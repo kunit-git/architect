@@ -5,6 +5,13 @@ import dev.architect.model.Extensions;
 import dev.architect.model.Geometry;
 import dev.architect.model.Point;
 import dev.architect.model.Style;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import dev.architect.profiles.*;
@@ -26,7 +33,7 @@ public final class GenericCodec {
 
   public static JsonValue encode(Manifest manifest) {
     var o = new LinkedHashMap<String, JsonValue>();
-    o.put("format", str(RecordCodec.FORMAT));
+    o.put("format", str(ModelFiles.FORMAT));
     o.put("formatVersion", new JsonNumber(Integer.toString(manifest.formatVersion())));
     o.put("modelId", id(manifest.modelId()));
     var profile = new LinkedHashMap<String, JsonValue>();
@@ -42,9 +49,9 @@ public final class GenericCodec {
     var o = json instanceof JsonObject object ? object : null;
     if (o == null) throw new FormatException("INVALID_VALUE", "Manifest must be a JSON object");
     if (!(o.members().get("format") instanceof JsonString f)
-        || !f.value().equals(RecordCodec.FORMAT))
+        || !f.value().equals(ModelFiles.FORMAT))
       throw new FormatException(
-          "INVALID_VALUE", "Manifest \"format\" must be \"" + RecordCodec.FORMAT + "\"");
+          "INVALID_VALUE", "Manifest \"format\" must be \"" + ModelFiles.FORMAT + "\"");
     if (!(o.members().get("formatVersion") instanceof JsonNumber n)
         || !n.lexeme().matches("[1-9][0-9]{0,8}"))
       throw new FormatException(

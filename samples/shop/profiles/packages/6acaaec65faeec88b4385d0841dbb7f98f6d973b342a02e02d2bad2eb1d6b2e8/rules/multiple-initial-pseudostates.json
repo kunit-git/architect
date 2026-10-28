@@ -1,0 +1,59 @@
+{
+  "code": "MULTIPLE_INITIAL_PSEUDOSTATES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Pseudostate"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "initial"
+        ]
+      },
+      {
+        "le": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              "as": "s",
+              "where": {
+                "and": [
+                  {
+                    "isA": "Pseudostate",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "eq": [
+                      {
+                        "prop": "kind",
+                        "of": {
+                          "var": "s"
+                        }
+                      },
+                      "initial"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          1
+        ]
+      }
+    ]
+  },
+  "message": "a region has at most one initial pseudostate"
+}

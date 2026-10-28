@@ -1,0 +1,71 @@
+{
+  "code": "JOIN_INCOMPLETE",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Pseudostate"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "kind",
+            "of": {
+              "var": "self"
+            }
+          },
+          "join"
+        ]
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "count": {
+                  "select": {
+                    "referrers": "target",
+                    "of": {
+                      "var": "self"
+                    }
+                  },
+                  "as": "f",
+                  "where": {
+                    "isA": "Transition",
+                    "of": {
+                      "var": "f"
+                    }
+                  }
+                }
+              },
+              2
+            ]
+          },
+          {
+            "eq": [
+              {
+                "count": {
+                  "select": {
+                    "children": {
+                      "var": "self"
+                    }
+                  },
+                  "as": "f",
+                  "where": {
+                    "isA": "Transition",
+                    "of": {
+                      "var": "f"
+                    }
+                  }
+                }
+              },
+              1
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a join has at least two incoming and one outgoing transition"
+}

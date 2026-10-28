@@ -1,0 +1,37 @@
+{
+  "id": "InformationItem",
+  "label": "Information item",
+  "specializes": [
+    "Classifier"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "isAbstract",
+      "label": "Abstract",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    },
+    {
+      "key": "represented",
+      "label": "Represented",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "InformationItem",
+          "Signal",
+          "Component"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ]
+}

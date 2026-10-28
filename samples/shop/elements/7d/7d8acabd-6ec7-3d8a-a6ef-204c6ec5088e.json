@@ -1,0 +1,21 @@
+{
+  "id": "7d8acabd-6ec7-3d8a-a6ef-204c6ec5088e",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "order": "VVV",
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "composite",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "inventory",
+    "type": "294b99a7-415c-4812-a474-32adb2dbabdf",
+    "visibility": "public"
+  }
+}

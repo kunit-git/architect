@@ -1,10 +1,15 @@
 {
   "id": "cac3f9d6-a14f-461c-b37c-354808e10e9e",
   "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "kind": "UseCase",
-  "name": "Pay",
-  "visibility": "public",
-  "isAbstract": false,
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:UseCase",
+  "properties": {
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Pay",
+    "subject": [
+      "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+    ],
+    "visibility": "public"
+  }
 }

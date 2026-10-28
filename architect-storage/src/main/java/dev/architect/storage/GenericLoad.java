@@ -28,7 +28,7 @@ public record GenericLoad(
   /** Model-relative paths whose bytes differ from the canonical encoding of their record. */
   public List<String> nonCanonicalPaths() {
     return diagnostics.stream()
-        .filter(d -> d.code().equals(ModelReader.NON_CANONICAL))
+        .filter(d -> d.code().equals(ModelFiles.NON_CANONICAL))
         .map(Diagnostic::path)
         .toList();
   }

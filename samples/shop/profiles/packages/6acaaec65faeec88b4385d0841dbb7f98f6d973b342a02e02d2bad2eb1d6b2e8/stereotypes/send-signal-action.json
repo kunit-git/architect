@@ -1,0 +1,28 @@
+{
+  "id": "SendSignalAction",
+  "label": "Send signal action",
+  "specializes": [
+    "InvocationAction"
+  ],
+  "properties": [
+    {
+      "key": "signal",
+      "label": "Signal",
+      "type": {
+        "reference": [
+          "Signal"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "target",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

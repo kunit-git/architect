@@ -1,11 +1,18 @@
 import dev.architect.cli.Architect;
-import dev.architect.commands.ModelSession;
-import dev.architect.commands.Rename;
+import dev.architect.commands.generic.Editor;
+import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.commands.generic.Session;
+import dev.architect.commands.generic.SetValue;
+import dev.architect.diagrams.profile.Layouts;
 import dev.architect.mcp.AccessMode;
 import dev.architect.mcp.ActivityLog;
 import dev.architect.mcp.LocalEndpoint;
-import dev.architect.mcp.ModelSource;
-import dev.architect.mcp.ModelTools;
+import dev.architect.mcp.ProfileSource;
+import dev.architect.mcp.ProfileTools;
+import dev.architect.model.generic.Value;
+import dev.architect.profile.uml.UmlProfile;
+import dev.architect.profiles.Capabilities;
+import dev.architect.storage.GenericReader;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
@@ -23,7 +30,8 @@ import javax.swing.*;
 
 /**
  * Run with: java -cp architect.jar scripts/PackagedSmoke.java [--ui screenshot.png]. Checks the
- * MCP HTTP endpoint on a live session, then (with --ui) a keyboard-only editor workflow on a display.
+ * MCP HTTP endpoint on a live UML-profile session, then (with --ui) a keyboard-only editor workflow
+ * on a display.
  */
 class PackagedSmoke {
   static void check(boolean condition, String message) {
@@ -82,16 +90,32 @@ class PackagedSmoke {
     }));
   }
 
+  static final ProfileRuntime RUNTIME =
+      new ProfileRuntime(
+          UmlProfile.install(Capabilities.none()), Map.of(), UmlProfile.install(Layouts.standard()));
+
+  /** A new UML-profile model, created by the release JAR's {@code init}. */
+  static void init(Path dir, String name) {
+    var status = Architect.run(new String[] {"init", dir.toString(), "--name", name}, System.out, System.err);
+    check(status == 0, "init failed for " + dir);
+  }
+
+  static Session open(Path dir) throws Exception {
+    return Session.open(dir, RUNTIME.capabilities(), RUNTIME.checks(), java.util.UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+  }
+
   public static void main(String[] args) throws Exception {
     // Runs entirely against classes and service providers from the release JAR.
     var mcpModel = Files.createTempDirectory("architect-mcp-smoke").resolve("modèle");
-    try (var session = ModelSession.create(mcpModel, "Réservable");
+    init(mcpModel, "Réservable");
+    try (var session = open(mcpModel);
         var endpoint =
             new LocalEndpoint(
-                new ModelTools(
-                    ModelSource.live(session, "desktop-session"),
+                new ProfileTools(
+                    ProfileSource.live(session, "desktop-session"),
                     AccessMode.READ_WRITE,
-                    new ActivityLog()),
+                    new ActivityLog(),
+                    RUNTIME),
                 0,
                 java.time.Clock.systemUTC())) {
       var issued = endpoint.addClient("Smoke", AccessMode.READ_ONLY);
@@ -100,9 +124,9 @@ class PackagedSmoke {
         check(client.initialize().protocolVersion().equals("2025-11-25"), "Protocol negotiation failed");
         check(call(client, "get_model_info", Map.of()).contains("Réservable"), "Unicode model name missing");
         var root = session.state().snapshot().modelId();
-        session.execute(new Rename(root, "Shared session"));
+        session.execute(SetValue.of(root, "name", new Value.Text("Shared session")));
         check(
-            call(client, "get_elements", Map.of("ids", java.util.List.of(root.toString())))
+            call(client, "get_items", Map.of("ids", java.util.List.of(root.toString())))
                 .contains("Shared session"),
             "HTTP does not see the shared session");
         check(
@@ -117,7 +141,7 @@ class PackagedSmoke {
       var temp = Files.createTempDirectory("architect-smoke");
       var model = temp.resolve("modèle ✓");
       System.setProperty("architect.config.dir", temp.resolve("config").toString());
-      try (var created = ModelSession.create(model, "Smoke")) {}
+      init(model, "Smoke");
       try {
         Architect.main(new String[] {"open", model.toString()});
         await(() -> edt(() -> Frame.getFrames().length > 0 && Frame.getFrames()[0].isShowing()));
@@ -127,26 +151,25 @@ class PackagedSmoke {
         focusTree(frame);
         key(KeyEvent.VK_SHIFT, KeyEvent.VK_F10);                 // context menu
         await(() -> edt(() -> MenuSelectionManager.defaultManager().getSelectedPath().length > 0));
-        key(KeyEvent.VK_DOWN); key(KeyEvent.VK_RIGHT); key(KeyEvent.VK_ENTER); // New › Package…
-        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
-        key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("sales"); key(KeyEvent.VK_ENTER);
+        key(KeyEvent.VK_DOWN); key(KeyEvent.VK_ENTER);         // the first "New …" item
         await(() -> edt(frame::getTitle).startsWith("*Smoke"));
         focusTree(frame);
-        key(KeyEvent.VK_F2);                                      // inline rename
-        await(() -> edt(() -> find(frame, JTree.class, null).isEditing()));
+        key(KeyEvent.VK_F2);                                      // rename the new item
+        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
         key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("smoke"); key(KeyEvent.VK_ENTER);
-        await(() -> edt(() -> !find(frame, JTree.class, null).isEditing()));
+        await(() -> edt(() -> !(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog)));
         key(KeyEvent.VK_CONTROL, KeyEvent.VK_S);                  // save
         await(() -> !edt(frame::getTitle).startsWith("*"));
         if (args.length > 1) {
           var path = Path.of(args[1]); Files.createDirectories(path.toAbsolutePath().getParent());
           ImageIO.write(robot.createScreenCapture(edt(frame::getBounds)), "png", path.toFile());
         }
-        key(KeyEvent.VK_CONTROL, KeyEvent.VK_Q);                  // exit releases the model lock
+        key(KeyEvent.VK_CONTROL, KeyEvent.VK_SHIFT, KeyEvent.VK_W); // close the window
         await(() -> edt(() -> !frame.isDisplayable()));
-        try (var reopened = ModelSession.open(model)) {
-          check(reopened.state().index().named("smoke").size() == 1, "Renamed package was not saved");
-        }
+        var saved = GenericReader.load(model, RUNTIME.capabilities()).snapshot();
+        check(
+            saved.items().stream().anyMatch(i -> i.get("name").equals(java.util.Optional.of(new Value.Text("smoke")))),
+            "The renamed item was not saved");
       } finally { edt(() -> { for (var frame : Frame.getFrames()) frame.dispose(); return null; }); }
     }
     System.out.println("Packaged smoke passed" + (args.length > 0 ? " (including GUI)" : ""));

@@ -1,0 +1,16 @@
+{
+  "id": "ValuePin",
+  "label": "Value pin",
+  "specializes": [
+    "InputPin"
+  ],
+  "contains": [
+    {
+      "role": "value",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "1"
+    }
+  ]
+}

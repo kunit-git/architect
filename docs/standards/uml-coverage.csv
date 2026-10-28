@@ -1,0 +1,1632 @@
+id,outcome,evidence,note
+uml-prim:Boolean,library,PrimitiveType,4e ships the UML primitive types as a library; until then an XMI reference to it imports as a PrimitiveType of that name and exports as the same href
+uml-prim:Integer,library,PrimitiveType,4e ships the UML primitive types as a library; until then an XMI reference to it imports as a PrimitiveType of that name and exports as the same href
+uml-prim:Real,library,PrimitiveType,4e ships the UML primitive types as a library; until then an XMI reference to it imports as a PrimitiveType of that name and exports as the same href
+uml-prim:String,library,PrimitiveType,4e ships the UML primitive types as a library; until then an XMI reference to it imports as a PrimitiveType of that name and exports as the same href
+uml-prim:UnlimitedNatural,library,PrimitiveType,4e ships the UML primitive types as a library; until then an XMI reference to it imports as a PrimitiveType of that name and exports as the same href
+uml-std:Auxiliary,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:BuildComponent,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Call,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Create,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Derive,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Destroy,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Document,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Entity,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Executable,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:File,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Focus,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Framework,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Implement,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:ImplementationClass,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Instantiate,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Library,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Metaclass,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Metamodel,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:ModelLibrary,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Process,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Realization,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Refine,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Responsibility,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Script,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Send,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Service,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Source,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Specification,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Subsystem,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:SystemModel,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Trace,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Type,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml-std:Utility,library,Stereotype Extension,4e ships the UML standard profile as a library; until then a profile defines this stereotype as a Stereotype with an Extension
+uml:Abstraction,implemented,Abstraction,
+uml:Abstraction::mapping,implemented,Abstraction/mapping,
+uml:AcceptCallAction,implemented,AcceptCallAction,
+uml:AcceptCallAction::[result_pins],implemented,check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:AcceptCallAction::[trigger_call_event],implemented,rule:ACCEPT_CALL_TRIGGER,
+uml:AcceptCallAction::[unmarshall],implemented,rule:ACCEPT_CALL_TRIGGER,
+uml:AcceptCallAction::returnInformation,implemented,AcceptCallAction/returnInformation,
+uml:AcceptEventAction,implemented,AcceptEventAction,
+uml:AcceptEventAction::[conforming_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:AcceptEventAction::[no_input_pins],implemented,AcceptEventAction/result AcceptEventAction/trigger,it has no input pin roles
+uml:AcceptEventAction::[no_output_pins],implemented,rule:ACCEPT_EVENT_RESULTS,
+uml:AcceptEventAction::[one_output_pin],implemented,rule:ACCEPT_EVENT_RESULTS check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:AcceptEventAction::[unmarshall_signal_events],implemented,rule:ACCEPT_EVENT_UNMARSHALL check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:AcceptEventAction::isUnmarshall,implemented,AcceptEventAction.isUnmarshall,
+uml:AcceptEventAction::result,implemented,AcceptEventAction/result,
+uml:AcceptEventAction::trigger,implemented,AcceptEventAction/trigger,
+uml:Action,abstract,Action,
+uml:Action::allActions(),derived,,UmlActivities.allActions
+uml:Action::allOwnedNodes(),derived,,UmlActivities.allOwnedNodes
+uml:Action::containingBehavior(),derived,,UmlActivities.containingBehavior
+uml:Action::context,derived,Action.context,UmlActivities.context
+uml:Action::context(),derived,Action.context,UmlActivities.context
+uml:Action::input,derived,,its input pins in its pin roles (UmlActivities.input)
+uml:Action::isLocallyReentrant,implemented,Action.isLocallyReentrant,
+uml:Action::localPostcondition,implemented,Action/localPostcondition,
+uml:Action::localPrecondition,implemented,Action/localPrecondition,
+uml:Action::output,derived,,its output pins in its pin roles (UmlActivities.output)
+uml:ActionExecutionSpecification,implemented,ActionExecutionSpecification,
+uml:ActionExecutionSpecification::[action_referenced],implemented,check:ACTION_EXECUTION_ACTION,
+uml:ActionExecutionSpecification::action,implemented,ActionExecutionSpecification.action check:INTERACTION_REFERENCE_MISSING,a missing action is a warning
+uml:ActionInputPin,implemented,ActionInputPin,
+uml:ActionInputPin::[input_pin],implemented,check:ACTION_INPUT_PIN_ACTION,
+uml:ActionInputPin::[no_control_or_object_flow],implemented,check:ACTION_INPUT_PIN_ACTION,
+uml:ActionInputPin::[one_output_pin],implemented,check:ACTION_INPUT_PIN_ACTION,
+uml:ActionInputPin::fromAction,implemented,ActionInputPin/fromAction,
+uml:Activity,implemented,Activity,
+uml:Activity::[maximum_one_parameter_node],implemented,check:ACTIVITY_PARAMETER_NODES check:ACTIVITY_PARAMETER_NODE_MISSING,"more than one node is an error, none a warning"
+uml:Activity::[maximum_two_parameter_nodes],implemented,check:ACTIVITY_PARAMETER_NODES check:ACTIVITY_PARAMETER_NODE_MISSING,"more than two nodes is an error, fewer a warning"
+uml:Activity::edge,derived,,UB-R6: the flows its nodes own (UmlActivities.edges)
+uml:Activity::group,derived,Activity/partitions Activity/interruptibleRegions,"its partitions, interruptible regions and structured activity nodes"
+uml:Activity::isReadOnly,implemented,Activity.isReadOnly,
+uml:Activity::isSingleExecution,implemented,Activity.isSingleExecution,
+uml:Activity::node,implemented,Activity/nodes,
+uml:Activity::partition,implemented,Activity/partitions,
+uml:Activity::structuredNode,derived,Activity/nodes,its nodes that are structured activity nodes
+uml:Activity::variable,implemented,Activity/variables,
+uml:ActivityEdge,abstract,ActivityEdge,
+uml:ActivityEdge::[source_and_target],implemented,check:ACTIVITY_EDGE_OUT_OF_SCOPE,
+uml:ActivityEdge::activity,derived,,its source's activity (UmlActivities.containingActivity)
+uml:ActivityEdge::guard,implemented,ActivityEdge/guard,UB-S6
+uml:ActivityEdge::inGroup,derived,,UmlActivities.groups
+uml:ActivityEdge::inPartition,implemented,ActivityEdge.partition,
+uml:ActivityEdge::inStructuredNode,derived,,its source's structured activity node (UmlActivities.inStructuredNode)
+uml:ActivityEdge::interrupts,implemented,ActivityEdge.interrupts,
+uml:ActivityEdge::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:ActivityEdge::redefinedEdge,implemented,ActivityEdge.redefinedEdge,
+uml:ActivityEdge::source,implemented,ActivityEdge#source,
+uml:ActivityEdge::target,implemented,ControlFlow.target ObjectFlow.target,
+uml:ActivityEdge::weight,implemented,ActivityEdge/weight,
+uml:ActivityFinalNode,implemented,ActivityFinalNode,
+uml:ActivityGroup,abstract,ActivityGroup,
+uml:ActivityGroup::[nodes_and_edges],implemented,check:PARTITION_OUT_OF_SCOPE check:GROUP_OUT_OF_SCOPE,
+uml:ActivityGroup::[not_contained],implemented,check:NESTED_GROUP_OVERLAP,
+uml:ActivityGroup::containedEdge,derived,ActivityEdge.partition,UmlActivities.containedEdges
+uml:ActivityGroup::containedNode,derived,ActivityNode.partition ActivityNode.inInterruptibleRegion,UmlActivities.containedNodes
+uml:ActivityGroup::containingActivity(),derived,,UmlActivities.groupActivity
+uml:ActivityGroup::inActivity,derived,Activity/partitions Activity/interruptibleRegions,the owning activity
+uml:ActivityGroup::subgroup,derived,ActivityPartition/subpartitions,its subpartitions
+uml:ActivityGroup::superGroup,derived,,UmlActivities.superGroup
+uml:ActivityNode,abstract,ActivityNode,
+uml:ActivityNode::activity,derived,Activity/nodes,the owning activity
+uml:ActivityNode::containingActivity(),derived,,UmlActivities.containingActivity
+uml:ActivityNode::inGroup,derived,,UmlActivities.groups
+uml:ActivityNode::inInterruptibleRegion,implemented,ActivityNode.inInterruptibleRegion,
+uml:ActivityNode::inPartition,implemented,ActivityNode.partition,UB-S6 corrected: a node may be in several partitions
+uml:ActivityNode::inStructuredNode,derived,StructuredActivityNode/nodes,UmlActivities.inStructuredNode
+uml:ActivityNode::incoming,derived,ControlFlow.target ObjectFlow.target,UmlActivities.incoming
+uml:ActivityNode::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:ActivityNode::outgoing,derived,ActivityEdge#source,UB-R6: the flows the node owns (UmlActivities.outgoing)
+uml:ActivityNode::redefinedNode,implemented,ActivityNode.redefinedNode,
+uml:ActivityParameterNode,implemented,ActivityParameterNode,
+uml:ActivityParameterNode::[has_parameters],implemented,rule:ACTIVITY_PARAMETER_NODE_PARAMETER,
+uml:ActivityParameterNode::[no_edges],implemented,rule:ACTIVITY_PARAMETER_NODE_EDGES,
+uml:ActivityParameterNode::[no_incoming_edges],implemented,rule:ACTIVITY_PARAMETER_NODE_DIRECTION,
+uml:ActivityParameterNode::[no_outgoing_edges],implemented,rule:ACTIVITY_PARAMETER_NODE_DIRECTION,
+uml:ActivityParameterNode::[same_type],implemented,rule:ACTIVITY_PARAMETER_NODE_TYPE,
+uml:ActivityParameterNode::parameter,implemented,ActivityParameterNode.parameter,
+uml:ActivityPartition,implemented,ActivityPartition,
+uml:ActivityPartition::[dimension_not_contained],implemented,rule:PARTITION_DIMENSION_NESTED,
+uml:ActivityPartition::[represents_classifier],implemented,check:PARTITION_REPRESENTS,
+uml:ActivityPartition::[represents_property],implemented,check:PARTITION_REPRESENTS,
+uml:ActivityPartition::[represents_property_and_is_contained],implemented,check:PARTITION_REPRESENTS,
+uml:ActivityPartition::edge,derived,ActivityEdge.partition,UmlActivities.containedEdges
+uml:ActivityPartition::isDimension,implemented,ActivityPartition.isDimension,
+uml:ActivityPartition::isExternal,implemented,ActivityPartition.isExternal,
+uml:ActivityPartition::node,derived,ActivityNode.partition,UmlActivities.containedNodes
+uml:ActivityPartition::represents,implemented,ActivityPartition.represents,"a lane of an object, class, component or actor names it as the responsible element of its nodes (ADR 0008 §14)"
+uml:ActivityPartition::subpartition,implemented,ActivityPartition/subpartitions,
+uml:ActivityPartition::superPartition,derived,ActivityPartition/subpartitions,the owning partition
+uml:Actor,implemented,Actor,
+uml:Actor::[associations],implemented,rule:INVALID_ACTOR_ASSOCIATION,a warning
+uml:Actor::[must_have_name],implemented,Actor.name,the name is required
+uml:AddStructuralFeatureValueAction,implemented,AddStructuralFeatureValueAction,
+uml:AddStructuralFeatureValueAction::[insertAt_pin],implemented,rule:INSERT_AT_UNORDERED check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:AddStructuralFeatureValueAction::[required_value],implemented,check:ACTION_PIN_MISSING,a warning while the action is drawn
+uml:AddStructuralFeatureValueAction::insertAt,implemented,AddStructuralFeatureValueAction/insertAt,
+uml:AddStructuralFeatureValueAction::isReplaceAll,implemented,AddStructuralFeatureValueAction.isReplaceAll,
+uml:AddVariableValueAction,implemented,AddVariableValueAction,
+uml:AddVariableValueAction::[insertAt_pin],implemented,rule:INSERT_AT_UNORDERED check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:AddVariableValueAction::[required_value],implemented,check:ACTION_PIN_MISSING,a warning while the action is drawn
+uml:AddVariableValueAction::insertAt,implemented,AddVariableValueAction/insertAt,
+uml:AddVariableValueAction::isReplaceAll,implemented,AddVariableValueAction.isReplaceAll,
+uml:AggregationKind,implemented,Property.aggregation,association ends: Association.ends[].aggregation
+uml:AggregationKind::composite,implemented,Property.aggregation=composite,
+uml:AggregationKind::none,implemented,Property.aggregation=none,
+uml:AggregationKind::shared,implemented,Property.aggregation=shared,
+uml:AnyReceiveEvent,implemented,AnyReceiveEvent,
+uml:Artifact,implemented,Artifact,
+uml:Artifact::fileName,implemented,Artifact.fileName,
+uml:Artifact::manifestation,implemented,Manifestation#artifact,
+uml:Artifact::nestedArtifact,implemented,Artifact/nestedArtifacts,
+uml:Artifact::ownedAttribute,implemented,Artifact/ownedAttributes,
+uml:Artifact::ownedOperation,implemented,Artifact/ownedOperations,
+uml:Association,implemented,Association,
+uml:Association::[association_ends],implemented,Association.ends,every end is owned by its association; navigable marks the navigable owned ends
+uml:Association::[binary_associations],implemented,rule:ASSOCIATION_AGGREGATION_NOT_BINARY,
+uml:Association::[ends_must_be_typed],implemented,check:ASSOCIATION_END_UNTYPED,
+uml:Association::[specialized_end_number],implemented,check:ASSOCIATION_SPECIALIZED_END_NUMBER,
+uml:Association::[specialized_end_types],implemented,check:ASSOCIATION_SPECIALIZED_END_TYPES,
+uml:Association::endType,derived,Association.endType,"the end types, end 0 typed by the owner"
+uml:Association::endType(),derived,Association.endType,UmlStructure.endTypes
+uml:Association::isDerived,implemented,Association.isDerived,
+uml:Association::memberEnd,implemented,Association.ends,"two or more ends, in order"
+uml:Association::navigableOwnedEnd,implemented,Association.ends[].navigable,
+uml:Association::ownedEnd,implemented,Association.ends,every end is owned by its association
+uml:AssociationClass,implemented,AssociationClass,
+uml:AssociationClass::[cannot_be_defined],implemented,check:ASSOCIATION_CLASS_SELF_END,
+uml:AssociationClass::[disjoint_attributes_ends],implemented,StructuredClassifier/ownedAttributes Association.ends,"attributes are items and ends are structures of the association, so they are disjoint"
+uml:Behavior,abstract,Behavior,
+uml:Behavior::[feature_of_context_classifier],implemented,check:BEHAVIOR_SPECIFICATION_NOT_FEATURE,owned or inherited by the context
+uml:Behavior::[most_one_behavior],implemented,check:BEHAVIOR_SPECIFICATION_NOT_UNIQUE,
+uml:Behavior::[parameters_match],implemented,rule:BEHAVIOR_PARAMETERS_MISMATCH,
+uml:Behavior::behavioredClassifier(),derived,,UmlBehaviors.behavioredClassifier
+uml:Behavior::context,derived,Behavior.context,UmlBehaviors.context
+uml:Behavior::context(),derived,Behavior.context,UmlBehaviors.context
+uml:Behavior::inputParameters(),derived,,UmlBehaviors.inputParameters
+uml:Behavior::isReentrant,implemented,Behavior.isReentrant,
+uml:Behavior::outputParameters(),derived,,UmlBehaviors.outputParameters
+uml:Behavior::ownedParameter,implemented,Behavior/ownedParameters,
+uml:Behavior::ownedParameterSet,implemented,Behavior/ownedParameterSets,
+uml:Behavior::postcondition,implemented,Behavior/postconditions,owned rules in role postconditions; XMI writes them as owned rules
+uml:Behavior::precondition,implemented,Behavior/preconditions,owned rules in role preconditions; XMI writes them as owned rules
+uml:Behavior::redefinedBehavior,implemented,Behavior.redefinedBehavior,
+uml:Behavior::specification,implemented,Behavior.specification,
+uml:BehaviorExecutionSpecification,implemented,BehaviorExecutionSpecification,
+uml:BehaviorExecutionSpecification::behavior,implemented,BehaviorExecutionSpecification.behavior,
+uml:BehavioralFeature,abstract,BehavioralFeature,
+uml:BehavioralFeature::[abstract_no_method],implemented,rule:METHOD_OF_ABSTRACT_FEATURE,
+uml:BehavioralFeature::concurrency,implemented,BehavioralFeature.concurrency,
+uml:BehavioralFeature::inputParameters(),derived,,UmlClassification.inputParameters
+uml:BehavioralFeature::isAbstract,implemented,Operation.isAbstract,
+uml:BehavioralFeature::isDistinguishableFrom(),derived,,UmlClassification.isDistinguishableFrom: by parameter types when named alike
+uml:BehavioralFeature::method,derived,BehavioralFeature.method,the behaviors whose specification is the feature (UmlBehaviors.methods)
+uml:BehavioralFeature::outputParameters(),derived,,UmlClassification.outputParameters
+uml:BehavioralFeature::ownedParameter,implemented,Operation/ownedParameters,
+uml:BehavioralFeature::ownedParameterSet,implemented,BehavioralFeature/ownedParameterSets,
+uml:BehavioralFeature::raisedException,implemented,BehavioralFeature.raisedException,
+uml:BehavioredClassifier,abstract,BehavioredClassifier,
+uml:BehavioredClassifier::[class_behavior],implemented,rule:CLASSIFIER_BEHAVIOR_SPECIFICATION,
+uml:BehavioredClassifier::classifierBehavior,implemented,BehavioredClassifier.classifierBehavior rule:CLASSIFIER_BEHAVIOR_NOT_OWNED,
+uml:BehavioredClassifier::interfaceRealization,implemented,InterfaceRealization#implementingClassifier,owned by the realizing classifier (ADR 0009)
+uml:BehavioredClassifier::ownedBehavior,implemented,BehavioredClassifier/ownedBehaviors,
+uml:BroadcastSignalAction,implemented,BroadcastSignalAction,
+uml:BroadcastSignalAction::[no_onport],implemented,rule:INVOCATION_ON_PORT,
+uml:BroadcastSignalAction::[number_of_arguments],implemented,check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:BroadcastSignalAction::[type_ordering_multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:BroadcastSignalAction::signal,implemented,BroadcastSignalAction.signal check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:CallAction,abstract,CallAction,
+uml:CallAction::[argument_pins],implemented,check:CALL_PINS_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:CallAction::[result_pins],implemented,check:CALL_PINS_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:CallAction::[synchronous_call],implemented,rule:ASYNCHRONOUS_CALL_RESULT,
+uml:CallAction::inputParameters(),derived,,UmlActivities.inputParameters
+uml:CallAction::isSynchronous,implemented,CallAction.isSynchronous,
+uml:CallAction::outputParameters(),derived,,UmlActivities.outputParameters
+uml:CallAction::result,implemented,CallAction/result,
+uml:CallBehaviorAction,implemented,CallBehaviorAction,
+uml:CallBehaviorAction::[no_onport],implemented,rule:CALL_BEHAVIOR_ACTION_ON_PORT,
+uml:CallBehaviorAction::behavior,implemented,CallBehaviorAction.behavior,
+uml:CallBehaviorAction::inputParameters(),derived,,UmlActivities.inputParameters
+uml:CallBehaviorAction::outputParameters(),derived,,UmlActivities.outputParameters
+uml:CallConcurrencyKind,implemented,BehavioralFeature.concurrency,
+uml:CallConcurrencyKind::concurrent,implemented,BehavioralFeature.concurrency=concurrent,
+uml:CallConcurrencyKind::guarded,implemented,BehavioralFeature.concurrency=guarded,
+uml:CallConcurrencyKind::sequential,implemented,BehavioralFeature.concurrency=sequential,
+uml:CallEvent,implemented,CallEvent,
+uml:CallEvent::operation,implemented,CallEvent.operation,
+uml:CallOperationAction,implemented,CallOperationAction,
+uml:CallOperationAction::[type_target_pin],implemented,check:CALL_OPERATION_TARGET,
+uml:CallOperationAction::inputParameters(),derived,,UmlActivities.inputParameters
+uml:CallOperationAction::operation,implemented,CallOperationAction.operation,
+uml:CallOperationAction::outputParameters(),derived,,UmlActivities.outputParameters
+uml:CallOperationAction::target,implemented,CallOperationAction/target check:ACTION_PIN_MISSING,a missing target pin is a warning
+uml:CentralBufferNode,implemented,CentralBufferNode,
+uml:ChangeEvent,implemented,ChangeEvent,
+uml:ChangeEvent::changeExpression,implemented,ChangeEvent/changeExpression,
+uml:Class,implemented,Class,
+uml:Class::[passive_class],implemented,rule:PASSIVE_CLASS_BEHAVIOR,
+uml:Class::extension,derived,Extension.metaclass,"the extensions whose metaclass is this class; Architect's metaclasses are the profile's kinds, so the extension names the kind it extends"
+uml:Class::extension(),derived,Extension.metaclass,the extensions naming this metaclass
+uml:Class::isAbstract,implemented,Class.isAbstract Component.isAbstract Device.isAbstract ExecutionEnvironment.isAbstract Node.isAbstract,
+uml:Class::isActive,implemented,Class.isActive,
+uml:Class::nestedClassifier,implemented,Class/nestedClassifiers,behaviors and use cases keep their more specific roles
+uml:Class::ownedAttribute,implemented,Class/ownedAttributes,
+uml:Class::ownedOperation,implemented,Class/ownedOperations,
+uml:Class::ownedReception,implemented,Class/ownedReceptions,
+uml:Class::superClass,derived,Class.superClass,the generals that are classes
+uml:Class::superClass(),derived,Class.superClass,UmlStructure.superClasses
+uml:Classifier,abstract,Classifier,
+uml:Classifier::[maps_to_generalization_set],implemented,rule:POWERTYPE_IN_GENERALIZATION_SET,
+uml:Classifier::[no_cycles_in_generalization],implemented,rule:GENERALIZATION_CYCLE,
+uml:Classifier::[non_final_parents],implemented,rule:FINAL_GENERAL,
+uml:Classifier::[specialize_type],implemented,check:INVALID_GENERALIZATION,
+uml:Classifier::allAttributes(),derived,,UmlClassification.allAttributes
+uml:Classifier::allFeatures(),derived,,UmlClassification.allFeatures
+uml:Classifier::allParents(),derived,rule:GENERALIZATION_CYCLE,the closure over Generalization.general
+uml:Classifier::allRealizedInterfaces(),derived,,UmlClassification.allRealizedInterfaces
+uml:Classifier::allSlottableFeatures(),derived,,UmlClassification.allSlottableFeatures: all attributes and ports
+uml:Classifier::allUsedInterfaces(),derived,,UmlClassification.allUsedInterfaces
+uml:Classifier::attribute,derived,,the properties a classifier owns (UmlClassification.attributes)
+uml:Classifier::collaborationUse,implemented,Classifier/collaborationUses,
+uml:Classifier::conformsTo(),derived,,UmlClassification.conformsTo
+uml:Classifier::directlyRealizedInterfaces(),derived,,UmlClassification.directlyRealizedInterfaces
+uml:Classifier::directlyUsedInterfaces(),derived,,UmlClassification.directlyUsedInterfaces
+uml:Classifier::feature,derived,,the features a classifier owns (UmlClassification.features)
+uml:Classifier::general,derived,Generalization.general,the generals of the generalizations a classifier owns
+uml:Classifier::general(),derived,Generalization.general,the generals of the generalizations a classifier owns
+uml:Classifier::generalization,implemented,Generalization#specific,
+uml:Classifier::hasVisibilityOf(),derived,,UmlClassification.hasVisibilityOf: inherited members unless private
+uml:Classifier::inherit(),derived,,UmlClassification.inherit: members not redefined by an owned member
+uml:Classifier::inheritableMembers(),derived,,UmlClassification.inheritableMembers
+uml:Classifier::inheritedMember,derived,,UmlClassification.inheritedMembers
+uml:Classifier::inheritedMember(),derived,,UmlClassification.inheritedMembers
+uml:Classifier::isAbstract,implemented,Actor.isAbstract Artifact.isAbstract DataType.isAbstract Interface.isAbstract PrimitiveType.isAbstract UseCase.isAbstract,
+uml:Classifier::isFinalSpecialization,implemented,Classifier.isFinalSpecialization,
+uml:Classifier::isSubstitutableFor(),derived,,UmlClassification.isSubstitutableFor: a substitution of the classifier or a parent
+uml:Classifier::isTemplate(),derived,,UmlClassification.isTemplate
+uml:Classifier::maySpecializeType(),implemented,check:INVALID_GENERALIZATION,
+uml:Classifier::ownedTemplateSignature,implemented,TemplateableElement/ownedTemplateSignature rule:CLASSIFIER_SIGNATURE_NOT_REDEFINABLE,a redefinable template signature
+uml:Classifier::ownedUseCase,implemented,Class/ownedUseCases Component/ownedUseCases,
+uml:Classifier::parents(),derived,Generalization.general,the generals of the generalizations a classifier owns
+uml:Classifier::powertypeExtent,derived,GeneralizationSet.powertype,the generalization sets naming the classifier as powertype
+uml:Classifier::redefinedClassifier,implemented,Classifier.redefinedClassifier,
+uml:Classifier::representation,implemented,Classifier.representation rule:REPRESENTATION_NOT_OWNED,
+uml:Classifier::substitution,implemented,Classifier/substitutions,
+uml:Classifier::templateParameter,derived,ClassifierTemplateParameter.parameteredElement,the parameter naming the classifier (UmlClassification.templateParameter)
+uml:Classifier::useCase,derived,UseCase.subject,the use cases naming it as subject
+uml:ClassifierTemplateParameter,implemented,ClassifierTemplateParameter,
+uml:ClassifierTemplateParameter::[actual_is_classifier],implemented,rule:CLASSIFIER_ARGUMENT_NOT_CLASSIFIER,
+uml:ClassifierTemplateParameter::[constraining_classifiers_constrain_args],implemented,check:CLASSIFIER_ARGUMENT_NOT_CONSTRAINED,
+uml:ClassifierTemplateParameter::[constraining_classifiers_constrain_parametered_element],implemented,check:CLASSIFIER_ARGUMENT_NOT_CONSTRAINED,
+uml:ClassifierTemplateParameter::[has_constraining_classifier],implemented,rule:SUBSTITUTABLE_WITHOUT_CONSTRAINT,
+uml:ClassifierTemplateParameter::[matching_abstract],implemented,rule:ABSTRACT_CLASSIFIER_ARGUMENT,
+uml:ClassifierTemplateParameter::[parametered_element_no_features],implemented,rule:PARAMETERED_CLASSIFIER_WITH_FEATURES,
+uml:ClassifierTemplateParameter::allowSubstitutable,implemented,ClassifierTemplateParameter.allowSubstitutable,
+uml:ClassifierTemplateParameter::constrainingClassifier,implemented,ClassifierTemplateParameter.constrainingClassifier,
+uml:ClassifierTemplateParameter::parameteredElement,implemented,ClassifierTemplateParameter.parameteredElement,
+uml:Clause,implemented,Clause,
+uml:Clause::[body_output_pins],implemented,check:CONDITIONAL_NODE_CLAUSES,
+uml:Clause::[decider_output],implemented,check:CONDITIONAL_NODE_CLAUSES,
+uml:Clause::[test_and_body],implemented,rule:CLAUSE_TEST_AND_BODY,
+uml:Clause::body,implemented,Clause.body,
+uml:Clause::bodyOutput,implemented,Clause.bodyOutput,
+uml:Clause::decider,implemented,Clause.decider check:ACTION_REFERENCE_MISSING,a missing decider is a warning
+uml:Clause::predecessorClause,implemented,Clause.predecessorClause,
+uml:Clause::successorClause,derived,Clause.predecessorClause,UmlActivities.successorClauses: the clauses naming it as a predecessor
+uml:Clause::test,implemented,Clause.test check:ACTION_REFERENCE_MISSING,missing tests are a warning
+uml:ClearAssociationAction,implemented,ClearAssociationAction,
+uml:ClearAssociationAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ClearAssociationAction::[same_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:ClearAssociationAction::association,implemented,ClearAssociationAction.association check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ClearAssociationAction::object,implemented,ClearAssociationAction/object,
+uml:ClearStructuralFeatureAction,implemented,ClearStructuralFeatureAction,
+uml:ClearStructuralFeatureAction::[multiplicity_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ClearStructuralFeatureAction::[type_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ClearStructuralFeatureAction::result,implemented,ClearStructuralFeatureAction/result,
+uml:ClearVariableAction,implemented,ClearVariableAction,
+uml:Collaboration,implemented,Collaboration,
+uml:Collaboration::collaborationRole,implemented,Collaboration.collaborationRole,
+uml:CollaborationUse,implemented,CollaborationUse,
+uml:CollaborationUse::[client_elements],implemented,check:ROLE_BINDING_SCOPE,
+uml:CollaborationUse::[connectors],implemented,check:COLLABORATION_USE_CONNECTORS,
+uml:CollaborationUse::[every_role],implemented,rule:COLLABORATION_ROLE_UNBOUND rule:ROLE_BINDING_NOT_A_ROLE,
+uml:CollaborationUse::roleBinding,implemented,CollaborationUse.roleBindings,"a binding is a structure (role, element), written as a dependency in XMI"
+uml:CollaborationUse::type,implemented,CollaborationUse.type,
+uml:CombinedFragment,implemented,CombinedFragment,
+uml:CombinedFragment::[break],implemented,check:COMBINED_FRAGMENT_BREAK,
+uml:CombinedFragment::[consider_and_ignore],implemented,rule:CONSIDER_IGNORE_OPERATOR,
+uml:CombinedFragment::[opt_loop_break_neg],implemented,rule:INVALID_OPERAND_COUNT rule:COMBINED_FRAGMENT_WITHOUT_OPERAND,
+uml:CombinedFragment::cfragmentGate,implemented,CombinedFragment/cfragmentGate,
+uml:CombinedFragment::interactionOperator,implemented,CombinedFragment.interactionOperator,
+uml:CombinedFragment::operand,implemented,CombinedFragment/operands,
+uml:Comment,implemented,Comment,
+uml:Comment::annotatedElement,implemented,Comment.annotatedElement,
+uml:Comment::body,implemented,Comment.body,
+uml:CommunicationPath,implemented,CommunicationPath,
+uml:CommunicationPath::[association_ends],implemented,CommunicationPath#source CommunicationPath.target,both ends are nodes
+uml:Component,implemented,Component,
+uml:Component::[no_nested_classifiers],implemented,rule:COMPONENT_NESTED_CLASSIFIER,
+uml:Component::[no_packaged_elements],implemented,rule:NESTED_COMPONENT_PACKAGED_ELEMENTS,
+uml:Component::isIndirectlyInstantiated,implemented,Component.isIndirectlyInstantiated,
+uml:Component::packagedElement,implemented,Component/packagedElements,
+uml:Component::provided,derived,Component.provided,computed by org.architect.uml.text from realizations and ports
+uml:Component::provided(),derived,Component.provided,computed by org.architect.uml.text from realizations and ports
+uml:Component::realization,implemented,ComponentRealization#abstraction,owned by the realized component (ADR 0009)
+uml:Component::required,derived,Component.required,computed by org.architect.uml.text from usages and ports
+uml:Component::required(),derived,Component.required,computed by org.architect.uml.text from usages and ports
+uml:ComponentRealization,implemented,ComponentRealization,
+uml:ComponentRealization::abstraction,implemented,ComponentRealization#abstraction,
+uml:ComponentRealization::realizingClassifier,implemented,ComponentRealization#realizingClassifier,one realizing classifier per component realization
+uml:ConditionalNode,implemented,ConditionalNode,
+uml:ConditionalNode::[clause_no_predecessor],implemented,check:CONDITIONAL_NODE_CLAUSES,read as intended: no clause precedes itself (decision)
+uml:ConditionalNode::[executable_nodes],implemented,check:CONDITIONAL_NODE_CLAUSES,
+uml:ConditionalNode::[matching_output_pins],implemented,check:CONDITIONAL_NODE_CLAUSES,
+uml:ConditionalNode::[no_input_pins],implemented,rule:CONDITIONAL_NODE_PINS,
+uml:ConditionalNode::[one_clause_with_executable_node],implemented,check:CONDITIONAL_NODE_CLAUSES,
+uml:ConditionalNode::[result_no_incoming],implemented,rule:CONDITIONAL_NODE_PINS,
+uml:ConditionalNode::allActions(),derived,,UmlActivities.allActions: the node alone
+uml:ConditionalNode::clause,implemented,ConditionalNode/clause,
+uml:ConditionalNode::isAssured,implemented,ConditionalNode.isAssured,
+uml:ConditionalNode::isDeterminate,implemented,ConditionalNode.isDeterminate,
+uml:ConditionalNode::result,derived,StructuredActivityNode/structuredNodeOutput,"its structured node outputs, which UML redefines as its results"
+uml:ConnectableElement,abstract,ConnectableElement,
+uml:ConnectableElement::end,derived,Connector.ends[].role,UmlStructure.connectorEnds
+uml:ConnectableElement::end(),derived,Connector.ends[].role,UmlStructure.connectorEnds
+uml:ConnectableElement::templateParameter,derived,ConnectableElementTemplateParameter.parameteredElement,the parameter naming the element
+uml:ConnectableElementTemplateParameter,implemented,ConnectableElementTemplateParameter,
+uml:ConnectableElementTemplateParameter::parameteredElement,implemented,ConnectableElementTemplateParameter.parameteredElement,
+uml:ConnectionPointReference,implemented,ConnectionPointReference,
+uml:ConnectionPointReference::[entry_pseudostates],implemented,rule:CONNECTION_POINT_REFERENCE_KIND,
+uml:ConnectionPointReference::[exit_pseudostates],implemented,rule:CONNECTION_POINT_REFERENCE_KIND,
+uml:ConnectionPointReference::entry,implemented,ConnectionPointReference.entry,
+uml:ConnectionPointReference::exit,implemented,ConnectionPointReference.exit,
+uml:ConnectionPointReference::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:ConnectionPointReference::state,derived,State/connections,the owning state
+uml:Connector,implemented,Connector,
+uml:Connector::[roles],implemented,check:CONNECTOR_END_OUT_OF_SCOPE check:PART_WITH_PORT_AMBIGUOUS,an unambiguous part with port is inferred
+uml:Connector::[types],implemented,check:CONNECTOR_TYPE_MISMATCH,
+uml:Connector::contract,implemented,Connector.contract,
+uml:Connector::end,implemented,Connector.ends,
+uml:Connector::kind,derived,Connector.kind,computed by org.architect.uml.text from the ends
+uml:Connector::kind(),derived,Connector.kind,UmlStructure.kind
+uml:Connector::redefinedConnector,implemented,Connector.redefinedConnector,
+uml:Connector::type,implemented,Connector.type,
+uml:ConnectorEnd,implemented,Connector.ends,an identified structure of its connector
+uml:ConnectorEnd::[multiplicity],implemented,check:CONNECTOR_END_MULTIPLICITY,
+uml:ConnectorEnd::[part_with_port_empty],implemented,rule:CONNECTOR_BOUNDARY_PART_WITH_PORT,
+uml:ConnectorEnd::[role_and_part_with_port],implemented,check:PART_WITH_PORT_MISMATCH,
+uml:ConnectorEnd::[self_part_with_port],implemented,Connector.ends[].partWithPort,"the part with port is a property, which a port is not here"
+uml:ConnectorEnd::definingEnd,derived,Connector.type,UmlStructure.definingEnd: the association end at the same index
+uml:ConnectorEnd::definingEnd(),derived,Connector.type,UmlStructure.definingEnd
+uml:ConnectorEnd::partWithPort,implemented,Connector.ends[].partWithPort,
+uml:ConnectorEnd::role,implemented,Connector.ends[].role,
+uml:ConnectorKind,implemented,Connector.kind,
+uml:ConnectorKind::assembly,implemented,Connector.kind=assembly,
+uml:ConnectorKind::delegation,implemented,Connector.kind=delegation,
+uml:ConsiderIgnoreFragment,implemented,ConsiderIgnoreFragment,
+uml:ConsiderIgnoreFragment::[consider_or_ignore],implemented,ConsiderIgnoreFragment.interactionOperator=consider ConsiderIgnoreFragment.interactionOperator=ignore,its operator is consider or ignore
+uml:ConsiderIgnoreFragment::[type],implemented,ConsiderIgnoreFragment.message,it names operations and signals only
+uml:ConsiderIgnoreFragment::message,implemented,ConsiderIgnoreFragment.message,
+uml:Constraint,implemented,Constraint Namespace/ownedRules,
+uml:Constraint::[boolean_value],implemented,rule:CONSTRAINT_NOT_BOOLEAN,a literal specification must be a Boolean literal; other expressions are not evaluated
+uml:Constraint::[no_side_effects],scope,,not decidable on model content: Architect does not execute expressions
+uml:Constraint::[not_apply_to_self],implemented,rule:CONSTRAINT_APPLIED_TO_SELF,
+uml:Constraint::constrainedElement,implemented,Constraint.constrainedElement,
+uml:Constraint::context,derived,Constraint.context,"the owning namespace, computed by org.architect.uml.text"
+uml:Constraint::specification,implemented,Constraint/specification,"containment multiplicity 1 (generic MISSING_CHILD, TOO_MANY_CHILDREN)"
+uml:Continuation,implemented,Continuation,
+uml:Continuation::[first_or_last_interaction_fragment],implemented,check:CONTINUATION_PLACEMENT,
+uml:Continuation::[global],implemented,check:CONTINUATION_PLACEMENT,
+uml:Continuation::[same_name],implemented,check:CONTINUATION_PLACEMENT,continuations of one name in an interaction cover the same lifelines
+uml:Continuation::setting,implemented,Continuation.setting,
+uml:ControlFlow,implemented,ControlFlow,
+uml:ControlFlow::[object_nodes],implemented,rule:INVALID_CONTROL_FLOW,
+uml:ControlNode,abstract,ControlNode,
+uml:CreateLinkAction,implemented,CreateLinkAction,
+uml:CreateLinkAction::[association_not_abstract],implemented,rule:CREATE_LINK_ASSOCIATION,
+uml:CreateLinkAction::endData,implemented,CreateLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:CreateLinkObjectAction,implemented,CreateLinkObjectAction,
+uml:CreateLinkObjectAction::[association_class],implemented,rule:CREATE_LINK_ASSOCIATION,
+uml:CreateLinkObjectAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:CreateLinkObjectAction::[type_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:CreateLinkObjectAction::result,implemented,CreateLinkObjectAction/result,
+uml:CreateObjectAction,implemented,CreateObjectAction,
+uml:CreateObjectAction::[classifier_not_abstract],implemented,rule:CREATE_OBJECT_CLASSIFIER,
+uml:CreateObjectAction::[classifier_not_association_class],implemented,rule:CREATE_OBJECT_CLASSIFIER,
+uml:CreateObjectAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:CreateObjectAction::[same_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:CreateObjectAction::classifier,implemented,CreateObjectAction.classifier check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:CreateObjectAction::result,implemented,CreateObjectAction/result,
+uml:DataStoreNode,implemented,DataStoreNode,
+uml:DataType,implemented,DataType,
+uml:DataType::ownedAttribute,implemented,DataType/ownedAttributes,
+uml:DataType::ownedOperation,implemented,DataType/ownedOperations,
+uml:DecisionNode,implemented,DecisionNode,
+uml:DecisionNode::[decision_input_flow_incoming],implemented,rule:DECISION_INPUT_FLOW_NOT_INCOMING,
+uml:DecisionNode::[edges],implemented,rule:CONTROL_NODE_MIXED_FLOWS,
+uml:DecisionNode::[incoming_control_one_input_parameter],implemented,check:DECISION_INPUT_PARAMETERS,
+uml:DecisionNode::[incoming_object_one_input_parameter],implemented,check:DECISION_INPUT_PARAMETERS,
+uml:DecisionNode::[incoming_outgoing_edges],implemented,rule:INVALID_CONTROL_NODE_EDGES rule:CONTROL_NODE_INCOMPLETE,"a second incoming flow besides the decision input flow is an error, none or no outgoing flow a warning"
+uml:DecisionNode::[parameters],implemented,check:DECISION_INPUT_PARAMETERS,read as one return parameter: the OCL counts the parameters that are not return
+uml:DecisionNode::[two_input_parameters],implemented,check:DECISION_INPUT_PARAMETERS,
+uml:DecisionNode::[zero_input_parameters],implemented,check:DECISION_INPUT_PARAMETERS,
+uml:DecisionNode::decisionInput,implemented,DecisionNode.decisionInput,
+uml:DecisionNode::decisionInputFlow,implemented,DecisionNode.decisionInputFlow,
+uml:Dependency,implemented,Dependency,
+uml:Dependency::client,implemented,Dependency#client Usage#client,
+uml:Dependency::supplier,implemented,Dependency.supplier Usage.supplier,
+uml:DeployedArtifact,abstract,DeployedArtifact,
+uml:Deployment,implemented,Deployment,
+uml:Deployment::configuration,implemented,Deployment/configuration,
+uml:Deployment::deployedArtifact,implemented,Deployment#deployedArtifact,
+uml:Deployment::location,implemented,Deployment.location,
+uml:DeploymentSpecification,implemented,DeploymentSpecification,
+uml:DeploymentSpecification::[deployed_elements],implemented,check:DEPLOYMENT_SPECIFICATION_ELEMENTS,
+uml:DeploymentSpecification::[deployment_target],implemented,rule:DEPLOYMENT_SPECIFICATION_TARGET,
+uml:DeploymentSpecification::deployment,derived,Deployment/configuration,the deployment owning it
+uml:DeploymentSpecification::deploymentLocation,implemented,DeploymentSpecification.deploymentLocation,
+uml:DeploymentSpecification::executionLocation,implemented,DeploymentSpecification.executionLocation,
+uml:DeploymentTarget,abstract,DeploymentTarget,
+uml:DeploymentTarget::deployedElement,derived,,UmlDeployments.deployedElements
+uml:DeploymentTarget::deployedElement(),derived,,UmlDeployments.deployedElements
+uml:DeploymentTarget::deployment,derived,Deployment.location,a deployment is owned by its deployed artifact and names its target (UmlDeployments.deployments)
+uml:DestroyLinkAction,implemented,DestroyLinkAction,
+uml:DestroyLinkAction::endData,implemented,DestroyLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:DestroyObjectAction,implemented,DestroyObjectAction,
+uml:DestroyObjectAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:DestroyObjectAction::[no_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:DestroyObjectAction::isDestroyLinks,implemented,DestroyObjectAction.isDestroyLinks,
+uml:DestroyObjectAction::isDestroyOwnedObjects,implemented,DestroyObjectAction.isDestroyOwnedObjects,
+uml:DestroyObjectAction::target,implemented,DestroyObjectAction/target,
+uml:DestructionOccurrenceSpecification,derived,Message.messageSort=deleteMessage,the receive event of a delete message; messages are atomic (UB-R13)
+uml:DestructionOccurrenceSpecification::[no_occurrence_specifications_below],implemented,check:MESSAGE_AFTER_DESTRUCTION,
+uml:Device,implemented,Device,
+uml:DirectedRelationship,abstract,DirectedRelationship,
+uml:DirectedRelationship::source,derived,,the source role of a connection
+uml:DirectedRelationship::target,derived,,the target role of a connection
+uml:Duration,implemented,Duration,
+uml:Duration::[no_expr_requires_observation],implemented,rule:DURATION_WITHOUT_OBSERVATION,
+uml:Duration::expr,implemented,Duration/expr,
+uml:Duration::observation,implemented,Duration.observation,
+uml:DurationConstraint,implemented,DurationConstraint,
+uml:DurationConstraint::[first_event_multiplicity],implemented,rule:DURATION_CONSTRAINT_FIRST_EVENTS,
+uml:DurationConstraint::[has_one_or_two_constrainedElements],implemented,rule:DURATION_CONSTRAINT_ELEMENTS,
+uml:DurationConstraint::firstEvent,implemented,DurationConstraint.firstEvent,
+uml:DurationConstraint::specification,implemented,DurationConstraint/specification,
+uml:DurationInterval,implemented,DurationInterval,
+uml:DurationInterval::max,implemented,DurationInterval.max,
+uml:DurationInterval::min,implemented,DurationInterval.min,
+uml:DurationObservation,implemented,DurationObservation,
+uml:DurationObservation::[first_event_multiplicity],implemented,rule:DURATION_OBSERVATION_FIRST_EVENTS,
+uml:DurationObservation::event,implemented,DurationObservation.event,
+uml:DurationObservation::firstEvent,implemented,DurationObservation.firstEvent,
+uml:Element,abstract,Element,
+uml:Element::[has_owner],implemented,generic:MISSING_OWNER,
+uml:Element::[not_own_self],implemented,generic:OWNERSHIP_CYCLE,
+uml:Element::allOwnedElements(),derived,,the transitive closure of the storage tree
+uml:Element::mustBeOwned(),derived,generic:MISSING_OWNER,every item but the root Model is owned
+uml:Element::ownedComment,implemented,Element/ownedComments,Comment items; the documentation text of every element is the body of its own documentation comment (XMI ownedComment annotating the element)
+uml:Element::ownedElement,derived,,the items an item owns (storage tree)
+uml:Element::owner,derived,generic:MISSING_OWNER,the storage owner
+uml:ElementImport,implemented,ElementImport,
+uml:ElementImport::[imported_element_is_public],implemented,rule:ELEMENT_IMPORT_NOT_PUBLIC,
+uml:ElementImport::[visibility_public_or_private],implemented,ElementImport.visibility,
+uml:ElementImport::alias,implemented,ElementImport.alias,
+uml:ElementImport::getName(),derived,ElementImport.alias,"the alias, else the imported element's name (UmlNamespaces.namesOfMember)"
+uml:ElementImport::importedElement,implemented,ElementImport.importedElement,
+uml:ElementImport::importingNamespace,implemented,ElementImport#importingNamespace,
+uml:ElementImport::visibility,implemented,ElementImport.visibility,
+uml:EncapsulatedClassifier,abstract,EncapsulatedClassifier,
+uml:EncapsulatedClassifier::ownedPort,implemented,EncapsulatedClassifier/ownedPorts,
+uml:EncapsulatedClassifier::ownedPort(),derived,EncapsulatedClassifier/ownedPorts,the ports a classifier owns
+uml:Enumeration,implemented,Enumeration,
+uml:Enumeration::[immutable],implemented,rule:ENUMERATION_ATTRIBUTE_NOT_READ_ONLY,
+uml:Enumeration::ownedLiteral,implemented,Enumeration/ownedLiterals,
+uml:EnumerationLiteral,implemented,EnumerationLiteral,
+uml:EnumerationLiteral::classifier,derived,EnumerationLiteral.classifier,the owning enumeration computed by org.architect.uml.text
+uml:EnumerationLiteral::classifier(),derived,EnumerationLiteral.classifier,the owning enumeration computed by org.architect.uml.text
+uml:EnumerationLiteral::enumeration,implemented,Enumeration/ownedLiterals rule:LITERAL_OUTSIDE_ENUMERATION,
+uml:Event,abstract,,
+uml:ExceptionHandler,implemented,ExceptionHandler,
+uml:ExceptionHandler::[edge_source_target],implemented,check:EXCEPTION_HANDLER_BODY,
+uml:ExceptionHandler::[exception_input_type],implemented,check:EXCEPTION_HANDLER_TYPE,
+uml:ExceptionHandler::[handler_body_edges],implemented,rule:EXCEPTION_HANDLER_EDGES,
+uml:ExceptionHandler::[handler_body_owner],implemented,rule:EXCEPTION_HANDLER_BODY_OWNER,
+uml:ExceptionHandler::[one_input],implemented,check:EXCEPTION_HANDLER_BODY,
+uml:ExceptionHandler::[output_pins],implemented,check:EXCEPTION_HANDLER_BODY,
+uml:ExceptionHandler::exceptionInput,implemented,ExceptionHandler.exceptionInput,
+uml:ExceptionHandler::exceptionType,implemented,ExceptionHandler.exceptionType,
+uml:ExceptionHandler::handlerBody,implemented,ExceptionHandler.handlerBody,
+uml:ExceptionHandler::protectedNode,derived,ExecutableNode/handlers,the owning executable node
+uml:ExecutableNode,abstract,ExecutableNode,
+uml:ExecutableNode::handler,implemented,ExecutableNode/handlers,
+uml:ExecutionEnvironment,implemented,ExecutionEnvironment,
+uml:ExecutionOccurrenceSpecification,derived,ExecutionSpecification.start ExecutionSpecification.finish,an execution starts and finishes at message occurrences; messages are atomic (UB-R13)
+uml:ExecutionOccurrenceSpecification::execution,derived,ExecutionSpecification.start ExecutionSpecification.finish,the execution naming the message
+uml:ExecutionSpecification,abstract,,
+uml:ExecutionSpecification::[same_lifeline],implemented,rule:EXECUTION_SAME_LIFELINE,
+uml:ExecutionSpecification::finish,implemented,ExecutionSpecification.finish check:INTERACTION_REFERENCE_MISSING,the message whose occurrence on its lifeline finishes it; missing is a warning
+uml:ExecutionSpecification::start,implemented,ExecutionSpecification.start check:INTERACTION_REFERENCE_MISSING,the message whose occurrence on its lifeline starts it; missing is a warning
+uml:ExpansionKind,implemented,ExpansionRegion.mode,
+uml:ExpansionKind::iterative,implemented,ExpansionRegion.mode=iterative,
+uml:ExpansionKind::parallel,implemented,ExpansionRegion.mode=parallel,
+uml:ExpansionKind::stream,implemented,ExpansionRegion.mode=stream,
+uml:ExpansionNode,implemented,ExpansionNode,
+uml:ExpansionNode::[region_as_input_or_output],implemented,rule:EXPANSION_NODE_REGION,
+uml:ExpansionNode::regionAsInput,implemented,ExpansionNode.regionAsInput,
+uml:ExpansionNode::regionAsOutput,implemented,ExpansionNode.regionAsOutput,
+uml:ExpansionRegion,implemented,ExpansionRegion,
+uml:ExpansionRegion::inputElement,derived,ExpansionNode.regionAsInput,UmlActivities.expansionNodes: the nodes naming it as input; none is a warning (ACTION_PIN_MISSING)
+uml:ExpansionRegion::mode,implemented,ExpansionRegion.mode,
+uml:ExpansionRegion::outputElement,derived,ExpansionNode.regionAsOutput,UmlActivities.expansionNodes: the nodes naming it as output
+uml:Expression,implemented,Expression,
+uml:Expression::operand,implemented,Expression/operands,
+uml:Expression::symbol,implemented,Expression.symbol,
+uml:Extend,implemented,Extend,
+uml:Extend::[extension_points],implemented,check:EXTENSION_POINT_OUT_OF_SCOPE,
+uml:Extend::condition,implemented,Extend/condition,
+uml:Extend::extendedCase,implemented,Extend.extendedCase,
+uml:Extend::extension,implemented,Extend#extension,
+uml:Extend::extensionLocation,implemented,Extend.extensionLocation,
+uml:Extension,implemented,Extension,owned by its stereotype (UB-S3 decision); XMI writes it in the profile
+uml:Extension::[is_binary],derived,Extension.metaclass,an extension joins its stereotype and one metaclass
+uml:Extension::[non_owned_end],derived,Extension.metaclass,"the metaclass end is the base_ property XMI writes, typed by the UML metaclass"
+uml:Extension::isRequired,implemented,Extension.isRequired check:REQUIRED_STEREOTYPE_MISSING,
+uml:Extension::isRequired(),derived,Extension.isRequired,
+uml:Extension::metaclass,implemented,Extension.metaclass,an abstract metaclass extends its specializations
+uml:Extension::metaclass(),derived,Extension.metaclass,
+uml:Extension::metaclassEnd(),derived,Extension.metaclass,the base_ property XMI writes for the metaclass
+uml:Extension::ownedEnd,derived,Extension#stereotype,the stereotype end: the stereotype owning the extension
+uml:ExtensionEnd,derived,Extension#stereotype,an extension's stereotype end is its owning stereotype (UB-S3 decision); XMI writes it as an ExtensionEnd
+uml:ExtensionEnd::[aggregation],derived,Extension#stereotype,always composite
+uml:ExtensionEnd::[multiplicity],derived,Extension.isRequired,"0..1, or 1 when the extension is required"
+uml:ExtensionEnd::lower,derived,Extension.isRequired,"1 when required, else 0"
+uml:ExtensionEnd::lowerBound(),derived,Extension.isRequired,"1 when required, else 0"
+uml:ExtensionEnd::type,derived,Extension#stereotype,the owning stereotype
+uml:ExtensionPoint,implemented,ExtensionPoint,
+uml:ExtensionPoint::[must_have_name],implemented,ExtensionPoint.name,the name is required
+uml:ExtensionPoint::useCase,derived,UseCase/extensionPoints,the owning use case
+uml:Feature,abstract,Feature,
+uml:Feature::featuringClassifier,derived,,the classifier owning the feature (UmlClassification.redefinitionContext)
+uml:Feature::isStatic,implemented,Operation.isStatic Property.isStatic,
+uml:FinalNode,abstract,FinalNode,
+uml:FinalNode::[no_outgoing_edges],implemented,rule:FINAL_NODE_OUTGOING,
+uml:FinalState,implemented,FinalState,
+uml:FinalState::[cannot_reference_submachine],implemented,rule:FINAL_STATE_CONTENTS,
+uml:FinalState::[no_entry_behavior],implemented,rule:FINAL_STATE_CONTENTS,
+uml:FinalState::[no_exit_behavior],implemented,rule:FINAL_STATE_CONTENTS,
+uml:FinalState::[no_outgoing_transitions],implemented,rule:FINAL_STATE_OUTGOING,
+uml:FinalState::[no_regions],implemented,rule:FINAL_STATE_CONTENTS,
+uml:FinalState::[no_state_behavior],implemented,rule:FINAL_STATE_CONTENTS,
+uml:FinalState::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:FlowFinalNode,implemented,FlowFinalNode,
+uml:ForkNode,implemented,ForkNode,
+uml:ForkNode::[edges],implemented,rule:CONTROL_NODE_MIXED_FLOWS,
+uml:ForkNode::[one_incoming_edge],implemented,rule:INVALID_CONTROL_NODE_EDGES rule:CONTROL_NODE_INCOMPLETE,"more than one incoming flow is an error, none a warning"
+uml:FunctionBehavior,implemented,FunctionBehavior,
+uml:FunctionBehavior::[one_output_parameter],implemented,rule:FUNCTION_WITHOUT_OUTPUT,
+uml:FunctionBehavior::[types_of_parameters],implemented,check:FUNCTION_PARAMETER_TYPES,"data types of any kind, primitive types and enumerations included"
+uml:FunctionBehavior::hasAllDataTypeAttributes(),derived,,UmlBehaviors.hasAllDataTypeAttributes
+uml:Gate,implemented,Gate,
+uml:Gate::[actual_gate_distinguishable],implemented,check:GATE_MATCHING,
+uml:Gate::[actual_gate_matched],implemented,check:GATE_MATCHING,
+uml:Gate::[formal_gate_distinguishable],implemented,check:GATE_MATCHING,
+uml:Gate::[inside_cf_gate_distinguishable],implemented,check:GATE_MATCHING,
+uml:Gate::[inside_cf_matched],implemented,check:GATE_MATCHING,
+uml:Gate::[outside_cf_gate_distinguishable],implemented,check:GATE_MATCHING,
+uml:Gate::[outside_cf_matched],implemented,check:GATE_MATCHING,
+uml:Gate::getName(),derived,,UmlInteractions.getName
+uml:Gate::getOperand(),derived,,UmlInteractions.getOperand
+uml:Gate::isActual(),derived,,UmlInteractions.isActual
+uml:Gate::isDistinguishableFrom(),derived,,true
+uml:Gate::isFormal(),derived,,UmlInteractions.isFormal
+uml:Gate::isInsideCF(),derived,,UmlInteractions.isInsideCF
+uml:Gate::isOutsideCF(),derived,,UmlInteractions.isOutsideCF
+uml:Gate::matches(),derived,,UmlInteractions.matches
+uml:GeneralOrdering,implemented,GeneralOrdering,
+uml:GeneralOrdering::[irreflexive_transitive_closure],implemented,check:GENERAL_ORDERING_CYCLE rule:GENERAL_ORDERING_SELF,
+uml:GeneralOrdering::after,implemented,GeneralOrdering.after GeneralOrdering.afterEnd,an occurrence: a message and its end; messages are atomic (UB-R13)
+uml:GeneralOrdering::before,implemented,GeneralOrdering.before GeneralOrdering.beforeEnd,an occurrence: a message and its end; messages are atomic (UB-R13)
+uml:Generalization,implemented,Generalization,
+uml:Generalization::general,implemented,Generalization.general,
+uml:Generalization::generalizationSet,derived,GeneralizationSet.generalization,the sets naming the generalization
+uml:Generalization::isSubstitutable,implemented,Generalization.isSubstitutable,
+uml:Generalization::specific,implemented,Generalization#specific,
+uml:GeneralizationSet,implemented,GeneralizationSet Package/packagedElements,
+uml:GeneralizationSet::[generalization_same_classifier],implemented,rule:GENERALIZATION_SET_GENERALS,
+uml:GeneralizationSet::[maps_to_generalization_set],implemented,rule:POWERTYPE_IN_GENERALIZATION_SET,
+uml:GeneralizationSet::generalization,implemented,GeneralizationSet.generalization,
+uml:GeneralizationSet::isCovering,implemented,GeneralizationSet.isCovering,
+uml:GeneralizationSet::isDisjoint,implemented,GeneralizationSet.isDisjoint,
+uml:GeneralizationSet::powertype,implemented,GeneralizationSet.powertype,
+uml:Image,implemented,Stereotype.icons,a stereotype's icons are structures of it
+uml:Image::content,implemented,Stereotype.icons[].content,
+uml:Image::format,implemented,Stereotype.icons[].format,
+uml:Image::location,implemented,Stereotype.icons[].location,
+uml:Include,implemented,Include,
+uml:Include::addition,implemented,Include.addition,
+uml:Include::includingCase,implemented,Include#includingCase,
+uml:InformationFlow,implemented,InformationFlow,
+uml:InformationFlow::[convey_classifiers],implemented,InformationFlow.conveyed,typed by the kinds UML allows
+uml:InformationFlow::[must_conform],implemented,check:INFORMATION_FLOW_REALIZATION,UML gives it in prose only; checked for the realizing relationships
+uml:InformationFlow::[sources_and_targets_kind],implemented,InformationFlow.informationSource InformationFlow.informationTarget,"typed by the kinds UML allows; no object is classified by an association, as links stand for those"
+uml:InformationFlow::conveyed,implemented,InformationFlow.conveyed,
+uml:InformationFlow::informationSource,implemented,InformationFlow.informationSource,
+uml:InformationFlow::informationTarget,implemented,InformationFlow.informationTarget,
+uml:InformationFlow::realization,implemented,InformationFlow.realization,
+uml:InformationFlow::realizingActivityEdge,implemented,InformationFlow.realizingActivityEdge,
+uml:InformationFlow::realizingConnector,implemented,InformationFlow.realizingConnector,
+uml:InformationFlow::realizingMessage,implemented,InformationFlow.realizingMessage,
+uml:InformationItem,implemented,InformationItem,
+uml:InformationItem::[has_no],implemented,rule:INFORMATION_ITEM_FEATURES,an information item has no feature roles
+uml:InformationItem::[not_instantiable],implemented,rule:INFORMATION_ITEM_ABSTRACT,abstract by default
+uml:InformationItem::[sources_and_targets],implemented,check:INFORMATION_ITEM_FLOWS InformationItem.represented,
+uml:InformationItem::represented,implemented,InformationItem.represented,
+uml:InitialNode,implemented,InitialNode,
+uml:InitialNode::[control_edges],implemented,rule:INITIAL_NODE_OBJECT_FLOW,
+uml:InitialNode::[no_incoming_edges],implemented,rule:INITIAL_NODE_INCOMING,
+uml:InputPin,implemented,InputPin,
+uml:InputPin::[outgoing_edges_structured_only],implemented,rule:INPUT_PIN_OUTGOING check:PIN_FLOW_OUT_OF_NODE,
+uml:InstanceSpecification,implemented,InstanceSpecification Link,
+uml:InstanceSpecification::[defining_feature],implemented,rule:SLOT_FEATURE_NOT_IN_CLASSIFIER,
+uml:InstanceSpecification::[deployment_artifact],implemented,rule:DEPLOYED_INSTANCE_ARTIFACT,
+uml:InstanceSpecification::[deployment_target],implemented,rule:DEPLOYMENT_TARGET_INSTANCE,
+uml:InstanceSpecification::[structural_feature],implemented,rule:DUPLICATE_SLOT,
+uml:InstanceSpecification::classifier,implemented,InstanceSpecification.classifier Link.association,UB-S9: several classifiers; a link's association is its classifier
+uml:InstanceSpecification::slot,implemented,InstanceSpecification/slots,
+uml:InstanceSpecification::specification,implemented,InstanceSpecification/specification,
+uml:InstanceValue,implemented,InstanceValue,
+uml:InstanceValue::instance,implemented,InstanceValue.instance,
+uml:Interaction,implemented,Interaction,
+uml:Interaction::[not_contained],implemented,Interaction/fragments,an interaction is no fragment of another
+uml:Interaction::action,implemented,Interaction/actions,
+uml:Interaction::formalGate,implemented,Interaction/formalGate,
+uml:Interaction::fragment,implemented,Interaction/fragments,
+uml:Interaction::lifeline,implemented,Interaction/lifelines,
+uml:Interaction::message,derived,Message.enclosing,the messages it and its operands enclose (Uml.messages)
+uml:InteractionConstraint,implemented,InteractionConstraint,
+uml:InteractionConstraint::[dynamic_variables],scope,,not decidable on model content: Architect does not evaluate expressions
+uml:InteractionConstraint::[global_data],scope,,not decidable on model content: Architect does not evaluate expressions
+uml:InteractionConstraint::[maxint_greater_equal_minint],implemented,rule:INTERACTION_CONSTRAINT_BOUNDS,
+uml:InteractionConstraint::[maxint_positive],implemented,rule:INTERACTION_CONSTRAINT_BOUNDS,
+uml:InteractionConstraint::[minint_maxint],implemented,rule:INTERACTION_CONSTRAINT_BOUNDS,
+uml:InteractionConstraint::[minint_non_negative],implemented,rule:INTERACTION_CONSTRAINT_BOUNDS,
+uml:InteractionConstraint::maxint,implemented,InteractionConstraint/maxint,
+uml:InteractionConstraint::minint,implemented,InteractionConstraint/minint,
+uml:InteractionFragment,abstract,InteractionFragment,
+uml:InteractionFragment::covered,derived,InteractionUse.covered StateInvariant.covered Continuation.covered ExecutionSpecification.covered,stored for these; UmlInteractions.covered derives a message's and a combined fragment's
+uml:InteractionFragment::enclosingInteraction,derived,Interaction/fragments Message.enclosing,"its owner, or a message's enclosing (UmlInteractions.enclosing)"
+uml:InteractionFragment::enclosingOperand,derived,InteractionOperand/fragments Message.enclosing,"its owner, or a message's enclosing (UmlInteractions.enclosing)"
+uml:InteractionFragment::generalOrdering,implemented,InteractionFragment/generalOrdering,
+uml:InteractionOperand,implemented,InteractionOperand,
+uml:InteractionOperand::[guard_contain_references],scope,,not decidable on model content: Architect does not evaluate expressions
+uml:InteractionOperand::[guard_directly_prior],implemented,InteractionOperand/guard,the sequence layout draws the guard at the top of its operand
+uml:InteractionOperand::fragment,implemented,InteractionOperand/fragments,
+uml:InteractionOperand::guard,implemented,InteractionOperand/guard,UB-S8 corrected: an interaction constraint
+uml:InteractionOperatorKind,implemented,CombinedFragment.interactionOperator,
+uml:InteractionOperatorKind::alt,implemented,CombinedFragment.interactionOperator=alt,
+uml:InteractionOperatorKind::assert,implemented,CombinedFragment.interactionOperator=assert,
+uml:InteractionOperatorKind::break,implemented,CombinedFragment.interactionOperator=break,
+uml:InteractionOperatorKind::consider,implemented,CombinedFragment.interactionOperator=consider,
+uml:InteractionOperatorKind::critical,implemented,CombinedFragment.interactionOperator=critical,
+uml:InteractionOperatorKind::ignore,implemented,CombinedFragment.interactionOperator=ignore,
+uml:InteractionOperatorKind::loop,implemented,CombinedFragment.interactionOperator=loop,
+uml:InteractionOperatorKind::neg,implemented,CombinedFragment.interactionOperator=neg,
+uml:InteractionOperatorKind::opt,implemented,CombinedFragment.interactionOperator=opt,
+uml:InteractionOperatorKind::par,implemented,CombinedFragment.interactionOperator=par,
+uml:InteractionOperatorKind::seq,implemented,CombinedFragment.interactionOperator=seq,
+uml:InteractionOperatorKind::strict,implemented,CombinedFragment.interactionOperator=strict,
+uml:InteractionUse,implemented,InteractionUse,
+uml:InteractionUse::[all_lifelines],implemented,check:INTERACTION_USE_MISMATCH,
+uml:InteractionUse::[arguments_are_constants],implemented,check:INTERACTION_USE_MISMATCH,an opaque expression naming nothing it may pass is reported
+uml:InteractionUse::[arguments_correspond_to_parameters],implemented,check:INTERACTION_USE_MISMATCH,
+uml:InteractionUse::[gates_match],implemented,check:INTERACTION_USE_MISMATCH,
+uml:InteractionUse::[returnValueRecipient_coverage],implemented,check:INTERACTION_USE_MISMATCH,
+uml:InteractionUse::[returnValue_type_recipient_correspondence],implemented,check:INTERACTION_USE_MISMATCH,
+uml:InteractionUse::actualGate,implemented,InteractionUse/actualGate,
+uml:InteractionUse::argument,implemented,InteractionUse/argument,
+uml:InteractionUse::refersTo,implemented,InteractionUse.refersTo check:INTERACTION_REFERENCE_MISSING,missing is a warning
+uml:InteractionUse::returnValue,implemented,InteractionUse/returnValue,
+uml:InteractionUse::returnValueRecipient,implemented,InteractionUse.returnValueRecipient,
+uml:Interface,implemented,Interface,
+uml:Interface::[visibility],implemented,rule:INTERFACE_FEATURE_NOT_PUBLIC,
+uml:Interface::nestedClassifier,implemented,Interface/nestedClassifiers,
+uml:Interface::ownedAttribute,implemented,Interface/ownedAttributes,
+uml:Interface::ownedOperation,implemented,Interface/ownedOperations,
+uml:Interface::ownedReception,implemented,Interface/ownedReceptions,
+uml:Interface::protocol,implemented,Interface/protocol,
+uml:Interface::redefinedInterface,implemented,Interface.redefinedInterface,
+uml:InterfaceRealization,implemented,InterfaceRealization,
+uml:InterfaceRealization::contract,implemented,InterfaceRealization.contract,
+uml:InterfaceRealization::implementingClassifier,implemented,InterfaceRealization#implementingClassifier,
+uml:InterruptibleActivityRegion,implemented,InterruptibleActivityRegion,
+uml:InterruptibleActivityRegion::[interrupting_edges],implemented,check:INTERRUPTING_EDGE,
+uml:InterruptibleActivityRegion::interruptingEdge,derived,ActivityEdge.interrupts,the flows that interrupt it
+uml:InterruptibleActivityRegion::node,derived,ActivityNode.inInterruptibleRegion,UmlActivities.containedNodes
+uml:Interval,implemented,Interval,
+uml:Interval::max,implemented,Interval.max,
+uml:Interval::min,implemented,Interval.min,
+uml:IntervalConstraint,implemented,IntervalConstraint,
+uml:IntervalConstraint::specification,implemented,IntervalConstraint/specification,
+uml:InvocationAction,abstract,InvocationAction,
+uml:InvocationAction::argument,implemented,InvocationAction/argument,
+uml:InvocationAction::onPort,implemented,InvocationAction.onPort,
+uml:JoinNode,implemented,JoinNode,
+uml:JoinNode::[incoming_object_flow],implemented,rule:CONTROL_NODE_MIXED_FLOWS,
+uml:JoinNode::[one_outgoing_edge],implemented,rule:INVALID_CONTROL_NODE_EDGES rule:CONTROL_NODE_INCOMPLETE,"more than one outgoing flow is an error, none a warning"
+uml:JoinNode::isCombineDuplicate,implemented,JoinNode.isCombineDuplicate,
+uml:JoinNode::joinSpec,implemented,JoinNode/joinSpec,
+uml:Lifeline,implemented,Lifeline,
+uml:Lifeline::[interaction_uses_share_lifeline],implemented,check:LIFELINE_REPRESENTS,
+uml:Lifeline::[same_classifier],implemented,check:LIFELINE_REPRESENTS,
+uml:Lifeline::[selector_int_or_string],implemented,rule:LIFELINE_SELECTOR,
+uml:Lifeline::[selector_specified],implemented,rule:LIFELINE_SELECTOR check:LIFELINE_REPRESENTS,
+uml:Lifeline::coveredBy,derived,,UmlInteractions.coveredBy
+uml:Lifeline::decomposedAs,implemented,Lifeline.decomposedAs,
+uml:Lifeline::interaction,derived,Interaction/lifelines,its owner
+uml:Lifeline::represents,implemented,Lifeline.represents Lifeline.type Lifeline.instance,"what it represents, or its type or object (UB-R12)"
+uml:Lifeline::selector,implemented,Lifeline/selector,
+uml:LinkAction,abstract,,
+uml:LinkAction::[not_static],implemented,LinkAction.association,association ends are never static (UB-S1 decision)
+uml:LinkAction::[same_association],implemented,check:LINK_END_DATA check:ACTION_REFERENCE_MISSING,end data i stands for association end i; missing end data are a warning
+uml:LinkAction::[same_pins],implemented,check:LINK_END_DATA,
+uml:LinkAction::association(),derived,LinkAction.association,"stored, since end data name their ends by position"
+uml:LinkAction::endData,implemented,ReadLinkAction.endData CreateLinkAction.endData DestroyLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:LinkAction::inputValue,implemented,LinkAction/inputValue,
+uml:LinkEndCreationData,implemented,CreateLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:LinkEndCreationData::[insertAt_pin],implemented,rule:LINK_END_POSITION,"association ends are unordered, so end data have no insertAt pin"
+uml:LinkEndCreationData::allPins(),derived,CreateLinkAction.endData[].insertAt,"its value, qualifier value and insertAt pins (check:LINK_END_DATA)"
+uml:LinkEndCreationData::insertAt,implemented,CreateLinkAction.endData[].insertAt,
+uml:LinkEndCreationData::isReplaceAll,implemented,CreateLinkAction.endData[].isReplaceAll,
+uml:LinkEndData,implemented,ReadLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:LinkEndData::[end_object_input_pin],implemented,check:LINK_END_DATA,
+uml:LinkEndData::[multiplicity],implemented,check:LINK_END_DATA,
+uml:LinkEndData::[property_is_association_end],implemented,ReadLinkAction.endData CreateLinkAction.endData DestroyLinkAction.endData,"end data i names association end i, so its end is always an association end"
+uml:LinkEndData::[qualifiers],implemented,check:LINK_END_DATA,
+uml:LinkEndData::[same_type],implemented,check:LINK_END_DATA,
+uml:LinkEndData::allPins(),derived,ReadLinkAction.endData[].value,its value and qualifier value pins (check:LINK_END_DATA)
+uml:LinkEndData::end,derived,ReadLinkAction.endData LinkAction.association,"association end i of the action's association, by position"
+uml:LinkEndData::qualifier,implemented,ReadLinkAction.endData[].qualifiers,
+uml:LinkEndData::value,implemented,ReadLinkAction.endData[].value,
+uml:LinkEndDestructionData,implemented,DestroyLinkAction.endData,"a structure of the action, end data i standing for association end i (association ends are structures, UB-S1 decision)"
+uml:LinkEndDestructionData::[destroyAt_pin],implemented,rule:LINK_END_POSITION,"association ends are unordered, so end data have no destroyAt pin"
+uml:LinkEndDestructionData::allPins(),derived,DestroyLinkAction.endData[].destroyAt,"its value, qualifier value and destroyAt pins (check:LINK_END_DATA)"
+uml:LinkEndDestructionData::destroyAt,implemented,DestroyLinkAction.endData[].destroyAt,
+uml:LinkEndDestructionData::isDestroyDuplicates,implemented,DestroyLinkAction.endData[].isDestroyDuplicates,
+uml:LiteralBoolean,implemented,LiteralBoolean,
+uml:LiteralBoolean::booleanValue(),derived,LiteralBoolean.value,UmlValues.booleanValue
+uml:LiteralBoolean::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralBoolean::value,implemented,LiteralBoolean.value,
+uml:LiteralInteger,implemented,LiteralInteger,
+uml:LiteralInteger::integerValue(),derived,LiteralInteger.value,UmlValues.integerValue
+uml:LiteralInteger::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralInteger::value,implemented,LiteralInteger.value,
+uml:LiteralNull,implemented,LiteralNull,
+uml:LiteralNull::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralNull::isNull(),derived,,UmlValues.isNull
+uml:LiteralReal,implemented,LiteralReal,
+uml:LiteralReal::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralReal::realValue(),derived,LiteralReal.value,UmlValues.realValue
+uml:LiteralReal::value,implemented,LiteralReal.value,an exact decimal
+uml:LiteralSpecification,abstract,LiteralSpecification,
+uml:LiteralString,implemented,LiteralString,
+uml:LiteralString::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralString::stringValue(),derived,LiteralString.value,UmlValues.stringValue
+uml:LiteralString::value,implemented,LiteralString.value,
+uml:LiteralUnlimitedNatural,implemented,LiteralUnlimitedNatural,
+uml:LiteralUnlimitedNatural::isComputable(),derived,,UmlValues.isComputable
+uml:LiteralUnlimitedNatural::unlimitedValue(),derived,LiteralUnlimitedNatural.value,UmlValues.unlimitedValue (-1 for *)
+uml:LiteralUnlimitedNatural::value,implemented,LiteralUnlimitedNatural.value check:INVALID_UNLIMITED_NATURAL,digits or *
+uml:LoopNode,implemented,LoopNode,
+uml:LoopNode::[body_output_pins],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[executable_nodes],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[input_edges],implemented,rule:LOOP_NODE_PINS,
+uml:LoopNode::[loop_variable_outgoing],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[matching_loop_variables],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[matching_output_pins],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[matching_result_pins],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::[result_no_incoming],implemented,rule:LOOP_NODE_PINS,
+uml:LoopNode::[setup_test_and_body],implemented,check:LOOP_NODE_PARTS,
+uml:LoopNode::allActions(),derived,,UmlActivities.allActions: the node alone
+uml:LoopNode::bodyOutput,implemented,LoopNode.bodyOutput,
+uml:LoopNode::bodyPart,implemented,LoopNode.bodyPart,
+uml:LoopNode::decider,implemented,LoopNode.decider check:ACTION_REFERENCE_MISSING,a missing decider is a warning
+uml:LoopNode::isTestedFirst,implemented,LoopNode.isTestedFirst,
+uml:LoopNode::loopVariable,implemented,LoopNode/loopVariable,
+uml:LoopNode::loopVariableInput,derived,StructuredActivityNode/structuredNodeInput,"its structured node inputs, which UML redefines as its loop variable inputs"
+uml:LoopNode::result,derived,StructuredActivityNode/structuredNodeOutput,"its structured node outputs, which UML redefines as its results"
+uml:LoopNode::setupPart,implemented,LoopNode.setupPart,
+uml:LoopNode::sourceNodes(),derived,LoopNode/loopVariable,"UmlActivities.sourceNodes, with its loop variables"
+uml:LoopNode::test,implemented,LoopNode.test check:ACTION_REFERENCE_MISSING,missing tests are a warning
+uml:Manifestation,implemented,Manifestation,
+uml:Manifestation::utilizedElement,implemented,Manifestation.utilizedElement,
+uml:MergeNode,implemented,MergeNode,
+uml:MergeNode::[edges],implemented,rule:CONTROL_NODE_MIXED_FLOWS,
+uml:MergeNode::[one_outgoing_edge],implemented,rule:INVALID_CONTROL_NODE_EDGES rule:CONTROL_NODE_INCOMPLETE,"more than one outgoing flow is an error, none a warning"
+uml:Message,implemented,Message,
+uml:Message::[arguments],implemented,check:MESSAGE_SIGNATURE,an opaque expression naming nothing it may pass is reported
+uml:Message::[cannot_cross_boundaries],implemented,Message.enclosing,both ends are in the fragment it encloses; messages are atomic (UB-R13)
+uml:Message::[occurrence_specifications],implemented,check:MESSAGE_CONNECTOR,
+uml:Message::[sending_receiving_message_event],implemented,Message#sender Message#receiver,its events are on its sender and receiver by construction; messages are atomic (UB-R13)
+uml:Message::[signature_is_operation_reply],implemented,check:MESSAGE_SIGNATURE,
+uml:Message::[signature_is_operation_request],implemented,check:MESSAGE_SIGNATURE,
+uml:Message::[signature_is_signal],implemented,check:MESSAGE_SIGNATURE,
+uml:Message::[signature_refer_to],implemented,check:MESSAGE_SIGNATURE,
+uml:Message::argument,implemented,Message/argument,
+uml:Message::connector,implemented,Message.connector,
+uml:Message::interaction,derived,Message.enclosing,the interaction of what it encloses
+uml:Message::isDistinguishableFrom(),derived,,true
+uml:Message::messageKind,derived,Message#sender Message#receiver,"UmlInteractions.messageKind: lost without a receiver, found when its interaction or operand owns it"
+uml:Message::messageKind(),derived,Message#sender Message#receiver,UmlInteractions.messageKind
+uml:Message::messageSort,implemented,Message.messageSort,
+uml:Message::receiveEvent,derived,Message#receiver,its receiver: a lifeline (the derived occurrence) or a gate; messages are atomic (UB-R13)
+uml:Message::sendEvent,derived,Message#sender,its owner: a lifeline (the derived occurrence) or a gate; messages are atomic (UB-R13)
+uml:Message::signature,implemented,Message.signature,
+uml:MessageEnd,abstract,,
+uml:MessageEnd::enclosingFragment(),derived,Message.enclosing,UmlInteractions.enclosing
+uml:MessageEnd::isReceive(),derived,Message#sender Message#receiver,UmlInteractions.isSend
+uml:MessageEnd::isSend(),derived,Message#sender Message#receiver,UmlInteractions.isSend
+uml:MessageEnd::message,derived,Message#sender Message#receiver,UmlInteractions.gateMessage for a gate
+uml:MessageEnd::oppositeEnd(),derived,Message#sender Message#receiver,the other end of its message
+uml:MessageEvent,abstract,,
+uml:MessageKind,derived,Message#sender Message#receiver,UmlInteractions.messageKind
+uml:MessageKind::complete,derived,Message#sender Message#receiver,UmlInteractions.messageKind
+uml:MessageKind::found,derived,Message#sender Message#receiver,UmlInteractions.messageKind
+uml:MessageKind::lost,derived,Message#sender Message#receiver,UmlInteractions.messageKind
+uml:MessageKind::unknown,derived,Message#sender Message#receiver,a message without either end cannot be stored; XMI reports one (UNSUPPORTED_MESSAGE)
+uml:MessageOccurrenceSpecification,derived,Message#sender Message#receiver,"the send and receive events of a message on its lifelines, which XMI writes; messages are atomic (UB-R13)"
+uml:MessageSort,implemented,Message.messageSort,
+uml:MessageSort::asynchCall,implemented,Message.messageSort=asynchCall,
+uml:MessageSort::asynchSignal,implemented,Message.messageSort=asynchSignal,
+uml:MessageSort::createMessage,implemented,Message.messageSort=createMessage,
+uml:MessageSort::deleteMessage,implemented,Message.messageSort=deleteMessage,
+uml:MessageSort::reply,implemented,Message.messageSort=reply,
+uml:MessageSort::synchCall,implemented,Message.messageSort=synchCall,
+uml:Model,implemented,Model,
+uml:Model::viewpoint,implemented,Model.viewpoint,
+uml:MultiplicityElement,abstract,MultiplicityElement,
+uml:MultiplicityElement::[lower_ge_0],implemented,check:INVALID_MULTIPLICITY,
+uml:MultiplicityElement::[lower_is_integer],implemented,check:INVALID_MULTIPLICITY,
+uml:MultiplicityElement::[upper_ge_lower],implemented,check:INVALID_MULTIPLICITY,
+uml:MultiplicityElement::[upper_is_unlimitedNatural],implemented,check:INVALID_MULTIPLICITY,
+uml:MultiplicityElement::[value_specification_constant],implemented,check:INVALID_MULTIPLICITY,the native multiplicity text holds literal bounds only
+uml:MultiplicityElement::[value_specification_no_side_effects],implemented,check:INVALID_MULTIPLICITY,the native multiplicity text holds literal bounds only
+uml:MultiplicityElement::compatibleWith(),derived,,UmlClassification.compatibleWith
+uml:MultiplicityElement::includesMultiplicity(),derived,,UmlClassification.includesMultiplicity
+uml:MultiplicityElement::is(),derived,,UmlClassification.is
+uml:MultiplicityElement::isMultivalued(),derived,,UmlClassification.isMultivalued
+uml:MultiplicityElement::isOrdered,implemented,MultiplicityElement.isOrdered,
+uml:MultiplicityElement::isUnique,implemented,MultiplicityElement.isUnique,
+uml:MultiplicityElement::lower,derived,Parameter.multiplicity Port.multiplicity Property.multiplicity,the lower bound of the multiplicity text (UmlClassification.lower)
+uml:MultiplicityElement::lower(),derived,,UmlClassification.lower
+uml:MultiplicityElement::lowerBound(),derived,,UmlClassification.lower
+uml:MultiplicityElement::lowerValue,implemented,Association.ends[].multiplicity Parameter.multiplicity Port.multiplicity Property.multiplicity,native: the multiplicity text L..U holds both bounds (INVALID_MULTIPLICITY)
+uml:MultiplicityElement::upper,derived,Parameter.multiplicity Port.multiplicity Property.multiplicity,the upper bound of the multiplicity text (UmlClassification.upper)
+uml:MultiplicityElement::upper(),derived,,UmlClassification.upper
+uml:MultiplicityElement::upperBound(),derived,,UmlClassification.upper
+uml:MultiplicityElement::upperValue,implemented,Association.ends[].multiplicity Parameter.multiplicity Port.multiplicity Property.multiplicity,native: the multiplicity text L..U holds both bounds (INVALID_MULTIPLICITY)
+uml:NamedElement,abstract,NamedElement,
+uml:NamedElement::[has_no_qualified_name],derived,NamedElement.qualifiedName,empty when the element or an enclosing namespace is unnamed
+uml:NamedElement::[has_qualified_name],derived,NamedElement.qualifiedName,the names of the enclosing namespaces and the element
+uml:NamedElement::[visibility_needs_ownership],implemented,rule:VISIBILITY_WITHOUT_NAMESPACE,outside a namespace the default public stands for no visibility
+uml:NamedElement::allNamespaces(),derived,,UmlNamespaces.allNamespaces
+uml:NamedElement::allOwningPackages(),derived,,UmlNamespaces.allOwningPackages
+uml:NamedElement::clientDependency,derived,Dependency#client,the dependencies the element owns as their client (UmlNamespaces.clientDependencies)
+uml:NamedElement::clientDependency(),derived,Dependency#client,UmlNamespaces.clientDependencies
+uml:NamedElement::isDistinguishableFrom(),derived,,UmlClassification.isDistinguishableFrom: unrelated kinds or different names
+uml:NamedElement::name,implemented,Activity.name ActivityFinalNode.name ActivityPartition.name Actor.name Artifact.name Association.ends[].name Association.name CallBehaviorAction.name CallOperationAction.name CentralBufferNode.name Class.name CommunicationPath.name Component.name Connector.name ControlFlow.name DataStoreNode.name DataType.name DecisionNode.name Dependency.name Device.name ExecutionEnvironment.name ExtensionPoint.name FinalState.name FlowFinalNode.name ForkNode.name InitialNode.name InstanceSpecification.name Interaction.name Interface.name JoinNode.name Lifeline.name Link.name MergeNode.name Message.name Model.name Node.name ObjectFlow.name OpaqueAction.name Operation.name Package.name Parameter.name Port.name PrimitiveType.name Profile.name Property.name Pseudostate.name Region.name State.name StateMachine.name Stereotype.name Transition.name UseCase.name,
+uml:NamedElement::nameExpression,implemented,NamedElement/nameExpression,
+uml:NamedElement::namespace,derived,,the owner when it is a namespace
+uml:NamedElement::qualifiedName,derived,NamedElement.qualifiedName,
+uml:NamedElement::qualifiedName(),derived,NamedElement.qualifiedName,
+uml:NamedElement::separator(),derived,,"""::"" (UmlNamespaces.SEPARATOR)"
+uml:NamedElement::visibility,implemented,Activity.visibility Actor.visibility Artifact.visibility Class.visibility Component.visibility DataType.visibility Device.visibility ExecutionEnvironment.visibility Interaction.visibility Interface.visibility Node.visibility Operation.visibility Port.visibility PrimitiveType.visibility Property.visibility StateMachine.visibility UseCase.visibility,
+uml:Namespace,abstract,Namespace,
+uml:Namespace::[cannot_import_ownedMembers],implemented,rule:ELEMENT_IMPORT_OF_OWNED_MEMBER,
+uml:Namespace::[cannot_import_self],implemented,rule:IMPORT_OF_IMPORTING_NAMESPACE,
+uml:Namespace::[members_distinguishable],implemented,check:MEMBERS_NOT_DISTINGUISHABLE,owned siblings of one kind are DUPLICATE_NAME's
+uml:Namespace::elementImport,implemented,ElementImport#importingNamespace,
+uml:Namespace::excludeCollisions(),derived,,UmlNamespaces.excludeCollisions
+uml:Namespace::getNamesOfMember(),derived,,UmlNamespaces.namesOfMember
+uml:Namespace::importMembers(),derived,,UmlNamespaces.importMembers
+uml:Namespace::importedMember,derived,,UmlNamespaces.importedMembers
+uml:Namespace::importedMember(),derived,,UmlNamespaces.importedMembers
+uml:Namespace::member,derived,,"UmlNamespaces.members: owned, imported and inherited members"
+uml:Namespace::membersAreDistinguishable(),derived,check:MEMBERS_NOT_DISTINGUISHABLE,UmlNamespaces.membersAreDistinguishable
+uml:Namespace::ownedMember,derived,,the named elements a namespace owns (UmlClassification.ownedMembers)
+uml:Namespace::ownedRule,implemented,Namespace/ownedRules,
+uml:Namespace::packageImport,implemented,PackageImport#importingNamespace,
+uml:Node,implemented,Node,
+uml:Node::[internal_structure],implemented,rule:NODE_PARTS,the parts of a node are typed by nodes
+uml:Node::nestedNode,implemented,Node/nestedNodes,
+uml:ObjectFlow,implemented,ObjectFlow,
+uml:ObjectFlow::[compatible_types],implemented,check:OBJECT_FLOW_ENDS,through intervening control nodes
+uml:ObjectFlow::[input_and_output_parameter],implemented,check:OBJECT_FLOW_BEHAVIOR_PARAMETERS,
+uml:ObjectFlow::[is_multicast_or_is_multireceive],implemented,rule:OBJECT_FLOW_MULTICAST,
+uml:ObjectFlow::[no_executable_nodes],implemented,rule:OBJECT_FLOW_AT_EXECUTABLE_NODE,a warning: a flow drawn to an action is shorthand for one to a pin
+uml:ObjectFlow::[same_upper_bounds],implemented,check:OBJECT_FLOW_ENDS,through intervening control nodes
+uml:ObjectFlow::[selection_behavior],implemented,rule:OBJECT_FLOW_SELECTION_SOURCE,
+uml:ObjectFlow::[target],implemented,check:OBJECT_FLOW_ENDS,a constant integer weight against a constant integer upper bound
+uml:ObjectFlow::[transformation_behavior],implemented,check:OBJECT_FLOW_BEHAVIOR_PARAMETERS,
+uml:ObjectFlow::isMulticast,implemented,ObjectFlow.isMulticast,
+uml:ObjectFlow::isMultireceive,implemented,ObjectFlow.isMultireceive,
+uml:ObjectFlow::selection,implemented,ObjectFlow.selection,
+uml:ObjectFlow::transformation,implemented,ObjectFlow.transformation,
+uml:ObjectNode,abstract,ObjectNode,
+uml:ObjectNode::[input_output_parameter],implemented,check:OBJECT_NODE_SELECTION_PARAMETERS,
+uml:ObjectNode::[object_flow_edges],implemented,rule:OBJECT_NODE_CONTROL_FLOW rule:INVALID_CONTROL_FLOW,
+uml:ObjectNode::[selection_behavior],implemented,rule:OBJECT_NODE_SELECTION_ORDERING,
+uml:ObjectNode::inState,implemented,ObjectNode.inState,
+uml:ObjectNode::isControlType,implemented,ObjectNode.isControlType,
+uml:ObjectNode::ordering,implemented,ObjectNode.ordering,
+uml:ObjectNode::selection,implemented,ObjectNode.selection,
+uml:ObjectNode::upperBound,implemented,ObjectNode/upperBound,
+uml:ObjectNodeOrderingKind,implemented,ObjectNode.ordering,
+uml:ObjectNodeOrderingKind::FIFO,implemented,ObjectNode.ordering=FIFO,
+uml:ObjectNodeOrderingKind::LIFO,implemented,ObjectNode.ordering=LIFO,
+uml:ObjectNodeOrderingKind::ordered,implemented,ObjectNode.ordering=ordered,
+uml:ObjectNodeOrderingKind::unordered,implemented,ObjectNode.ordering=unordered,
+uml:Observation,abstract,Observation,
+uml:OccurrenceSpecification,derived,Message#sender Message#receiver,the events of messages; messages are atomic (UB-R13)
+uml:OccurrenceSpecification::covered,derived,Message#sender Message#receiver,the sending or receiving lifeline
+uml:OccurrenceSpecification::toAfter,derived,GeneralOrdering.before,UmlInteractions.generalOrderings
+uml:OccurrenceSpecification::toBefore,derived,GeneralOrdering.after,UmlInteractions.generalOrderings
+uml:OpaqueAction,implemented,OpaqueAction,
+uml:OpaqueAction::[language_body_size],implemented,rule:OPAQUE_ACTION_LANGUAGES,
+uml:OpaqueAction::body,implemented,OpaqueAction.body,
+uml:OpaqueAction::inputValue,implemented,OpaqueAction/inputValue,
+uml:OpaqueAction::language,implemented,OpaqueAction.language,
+uml:OpaqueAction::outputValue,implemented,OpaqueAction/outputValue,
+uml:OpaqueBehavior,implemented,OpaqueBehavior,
+uml:OpaqueBehavior::body,implemented,OpaqueBehavior.body,
+uml:OpaqueBehavior::language,implemented,OpaqueBehavior.language,
+uml:OpaqueExpression,implemented,OpaqueExpression,
+uml:OpaqueExpression::[language_body_size],implemented,rule:OPAQUE_EXPRESSION_LANGUAGES,
+uml:OpaqueExpression::[one_return_result_parameter],implemented,rule:OPAQUE_EXPRESSION_RESULT,
+uml:OpaqueExpression::[only_in_or_return_parameters],implemented,rule:OPAQUE_EXPRESSION_PARAMETERS,
+uml:OpaqueExpression::behavior,implemented,OpaqueExpression.behavior,
+uml:OpaqueExpression::body,implemented,OpaqueExpression.body,
+uml:OpaqueExpression::isIntegral(),derived,,"UmlValues.isIntegral: false, as UML's body; opaque expressions are not evaluated"
+uml:OpaqueExpression::isNonNegative(),derived,,"UmlValues.isNonNegative: false, as UML's body"
+uml:OpaqueExpression::isPositive(),derived,,"UmlValues.isPositive: false, as UML's body"
+uml:OpaqueExpression::language,implemented,OpaqueExpression.language,
+uml:OpaqueExpression::result,derived,OpaqueExpression.result,UmlBehaviors.result
+uml:OpaqueExpression::result(),derived,OpaqueExpression.result,UmlBehaviors.result
+uml:OpaqueExpression::value(),derived,,"UmlValues.integerValue: none, as opaque expressions are not evaluated"
+uml:Operation,implemented,Operation,
+uml:Operation::[at_most_one_return],implemented,rule:MULTIPLE_RETURN_PARAMETERS,
+uml:Operation::[only_body_for_query],implemented,rule:BODY_CONDITION_WITHOUT_QUERY,
+uml:Operation::bodyCondition,implemented,Operation/bodyCondition,XMI: an owned rule the operation names as bodyCondition
+uml:Operation::class,derived,,the owning class
+uml:Operation::datatype,derived,,the owning data type
+uml:Operation::interface,derived,,the owning interface
+uml:Operation::isConsistentWith(),derived,,"UmlClassification.isConsistentWith: parameters match in number, direction, type and multiplicity"
+uml:Operation::isOrdered,derived,Parameter.direction=return,of the return parameter (UmlClassification.returnResult)
+uml:Operation::isOrdered(),derived,Parameter.direction=return,of the return parameter
+uml:Operation::isQuery,implemented,Operation.isQuery,
+uml:Operation::isUnique,derived,Parameter.direction=return,of the return parameter
+uml:Operation::isUnique(),derived,Parameter.direction=return,of the return parameter
+uml:Operation::lower,derived,Parameter.direction=return,of the return parameter
+uml:Operation::lower(),derived,Parameter.direction=return,of the return parameter
+uml:Operation::ownedParameter,implemented,Operation/ownedParameters,
+uml:Operation::postcondition,implemented,Operation/postconditions,XMI: owned rules the operation names as postconditions
+uml:Operation::precondition,implemented,Operation/preconditions,XMI: owned rules the operation names as preconditions
+uml:Operation::raisedException,implemented,BehavioralFeature.raisedException,
+uml:Operation::redefinedOperation,implemented,Operation.redefinedOperation,
+uml:Operation::returnResult(),derived,,UmlClassification.returnResult
+uml:Operation::templateParameter,derived,OperationTemplateParameter.parameteredElement,the parameter naming the operation
+uml:Operation::type,derived,Operation.type,the type of the return parameter (UmlClassification.type)
+uml:Operation::type(),derived,Operation.type,UmlClassification.type
+uml:Operation::upper,derived,Parameter.direction=return,of the return parameter
+uml:Operation::upper(),derived,Parameter.direction=return,of the return parameter
+uml:OperationTemplateParameter,implemented,OperationTemplateParameter,
+uml:OperationTemplateParameter::[match_default_signature],implemented,check:OPERATION_DEFAULT_SIGNATURE,
+uml:OperationTemplateParameter::parameteredElement,implemented,OperationTemplateParameter.parameteredElement,
+uml:OutputPin,implemented,OutputPin,
+uml:OutputPin::[incoming_edges_structured_only],implemented,rule:OUTPUT_PIN_INCOMING check:PIN_FLOW_OUT_OF_NODE,
+uml:Package,implemented,Package,
+uml:Package::URI,implemented,Package.uri,a profile's URI is its XMI namespace
+uml:Package::[elements_public_or_private],implemented,rule:PACKAGED_ELEMENT_VISIBILITY,
+uml:Package::allApplicableStereotypes(),derived,,UmlNamespaces.allApplicableStereotypes
+uml:Package::containingProfile(),derived,,UmlNamespaces.containingProfile
+uml:Package::makesVisible(),derived,,UmlNamespaces.makesVisible
+uml:Package::mustBeOwned(),derived,,false (UmlNamespaces.mustBeOwned)
+uml:Package::nestedPackage,derived,,UmlNamespaces.nestedPackages
+uml:Package::nestedPackage(),derived,,UmlNamespaces.nestedPackages
+uml:Package::nestingPackage,derived,,UmlNamespaces.nestingPackage
+uml:Package::ownedStereotype,derived,,UmlNamespaces.ownedStereotypes
+uml:Package::ownedStereotype(),derived,,UmlNamespaces.ownedStereotypes
+uml:Package::ownedType,derived,,UmlNamespaces.ownedTypes
+uml:Package::ownedType(),derived,,UmlNamespaces.ownedTypes
+uml:Package::packageMerge,implemented,PackageMerge#receivingPackage,
+uml:Package::packagedElement,implemented,Package/packagedElements,
+uml:Package::profileApplication,implemented,ProfileApplication#applyingPackage,
+uml:Package::visibleMembers(),derived,,UmlNamespaces.visibleMembers
+uml:PackageImport,implemented,PackageImport,
+uml:PackageImport::[public_or_private],implemented,PackageImport.visibility,
+uml:PackageImport::importedPackage,implemented,PackageImport.importedPackage,
+uml:PackageImport::importingNamespace,implemented,PackageImport#importingNamespace,
+uml:PackageImport::visibility,implemented,PackageImport.visibility,
+uml:PackageMerge,implemented,PackageMerge,
+uml:PackageMerge::mergedPackage,implemented,PackageMerge.mergedPackage,
+uml:PackageMerge::receivingPackage,implemented,PackageMerge#receivingPackage,
+uml:PackageableElement,abstract,PackageableElement,
+uml:PackageableElement::[namespace_needs_visibility],implemented,PackageableElement.visibility,"always set: multiplicity 1, default public"
+uml:PackageableElement::visibility,implemented,InstanceSpecification.visibility Model.visibility Package.visibility Profile.visibility,
+uml:Parameter,implemented,Parameter,
+uml:Parameter::[connector_end],implemented,rule:PARAMETER_CONNECTOR_OUTSIDE_COLLABORATION,
+uml:Parameter::[in_and_out],implemented,rule:PARAMETER_EFFECT_DIRECTION,
+uml:Parameter::[not_exception],implemented,rule:EXCEPTION_INPUT_PARAMETER,
+uml:Parameter::[object_effect],implemented,rule:PARAMETER_EFFECT_ON_DATA_TYPE,
+uml:Parameter::[reentrant_behaviors],implemented,rule:STREAM_PARAMETER_OF_REENTRANT_BEHAVIOR,
+uml:Parameter::[stream_and_exception],implemented,rule:STREAMING_EXCEPTION_PARAMETER,
+uml:Parameter::default,derived,Parameter.default,the default value as text
+uml:Parameter::default(),derived,Parameter.default,
+uml:Parameter::defaultValue,implemented,Parameter/defaultValue,
+uml:Parameter::direction,implemented,Parameter.direction,
+uml:Parameter::effect,implemented,Parameter.effect,
+uml:Parameter::isException,implemented,Parameter.isException,
+uml:Parameter::isStream,implemented,Parameter.isStream,
+uml:Parameter::operation,derived,,the owning operation
+uml:Parameter::parameterSet,derived,ParameterSet.parameter,the sets naming the parameter
+uml:ParameterDirectionKind,implemented,Parameter.direction,
+uml:ParameterDirectionKind::in,implemented,Parameter.direction=in,
+uml:ParameterDirectionKind::inout,implemented,Parameter.direction=inout,
+uml:ParameterDirectionKind::out,implemented,Parameter.direction=out,
+uml:ParameterDirectionKind::return,implemented,Parameter.direction=return,an operation's return type is its return parameter's
+uml:ParameterEffectKind,implemented,Parameter.effect,
+uml:ParameterEffectKind::create,implemented,Parameter.effect=create,
+uml:ParameterEffectKind::delete,implemented,Parameter.effect=delete,
+uml:ParameterEffectKind::read,implemented,Parameter.effect=read,
+uml:ParameterEffectKind::update,implemented,Parameter.effect=update,
+uml:ParameterSet,implemented,ParameterSet,
+uml:ParameterSet::[input],implemented,rule:PARAMETER_SET_STREAMING,
+uml:ParameterSet::[same_parameterized_entity],implemented,rule:PARAMETER_SET_OF_OTHER_FEATURE,
+uml:ParameterSet::[two_parameter_sets],implemented,check:DUPLICATE_PARAMETER_SET,
+uml:ParameterSet::condition,implemented,ParameterSet/conditions,
+uml:ParameterSet::parameter,implemented,ParameterSet.parameter,
+uml:ParameterableElement,abstract,ParameterableElement,
+uml:ParameterableElement::isCompatibleWith(),derived,,UmlClassification.isCompatibleWith: any classifier for a classifier
+uml:ParameterableElement::isTemplateParameter(),derived,,UmlClassification.isTemplateParameter
+uml:ParameterableElement::owningTemplateParameter,derived,TemplateParameter/ownedParameteredElement,the owner when owned in that role
+uml:ParameterableElement::templateParameter,derived,TemplateParameter.parameteredElement,the parameter naming the element (UmlClassification.templateParameter)
+uml:PartDecomposition,implemented,PartDecomposition Lifeline.decomposedAs,
+uml:PartDecomposition::[assume],scope,,"UML states it as an assumption about decompositions, without OCL; Architect does not check it"
+uml:PartDecomposition::[commutativity_of_decomposition],scope,,"UML states it as an assumption about decompositions, without OCL; Architect does not check it"
+uml:PartDecomposition::[parts_of_internal_structures],implemented,check:PART_DECOMPOSITION_PART,
+uml:Pin,abstract,,
+uml:Pin::[control_pins],implemented,rule:PIN_CONTROL_TYPE,
+uml:Pin::[not_unique],implemented,rule:PIN_UNIQUE,a pin is not unique by default
+uml:Pin::isControl,implemented,Pin.isControl,
+uml:Port,implemented,Port,
+uml:Port::[default_value],implemented,Port,a port is not a property here and has no default value
+uml:Port::[encapsulated_owner],implemented,EncapsulatedClassifier/ownedPorts,
+uml:Port::[port_aggregation],implemented,EncapsulatedClassifier/ownedPorts,ports are composite: they are owned in ownedPorts
+uml:Port::basicProvided(),derived,Port.type,the interfaces the port's type provides (Uml.interfaces)
+uml:Port::basicRequired(),derived,Port.type,the interfaces the port's type requires (Uml.interfaces)
+uml:Port::isBehavior,implemented,Port.isBehavior,
+uml:Port::isConjugated,implemented,Port.isConjugated,
+uml:Port::isService,implemented,Port.isService,
+uml:Port::protocol,implemented,Port.protocol,
+uml:Port::provided,derived,Port.provided,computed by org.architect.uml.text
+uml:Port::provided(),derived,Port.provided,the basic required interfaces when conjugated
+uml:Port::redefinedPort,implemented,Port.redefinedPort,
+uml:Port::required,derived,Port.required,computed by org.architect.uml.text
+uml:Port::required(),derived,Port.required,the basic provided interfaces when conjugated
+uml:PrimitiveType,implemented,PrimitiveType,
+uml:Profile,implemented,Profile,
+uml:Profile::[metaclass_reference_not_specialized],derived,Extension.metaclass,"metaclasses are named, not model elements, so nothing in a profile specializes one"
+uml:Profile::[references_same_metamodel],derived,Extension.metaclass,every extension names a UML metaclass
+uml:Profile::metaclassReference,derived,Extension.metaclass,the metaclasses the profile's stereotypes extend; XMI writes an element import of each
+uml:Profile::metamodelReference,derived,Extension.metaclass,none: a profile references UML metaclasses one by one (metaclassReference)
+uml:ProfileApplication,implemented,ProfileApplication,check:PROFILE_NOT_APPLIED reports stereotypes of unapplied profiles
+uml:ProfileApplication::appliedProfile,implemented,ProfileApplication.appliedProfile,
+uml:ProfileApplication::applyingPackage,implemented,ProfileApplication#applyingPackage,
+uml:ProfileApplication::isStrict,implemented,ProfileApplication.isStrict,
+uml:Property,implemented,Property,
+uml:Property::[binding_to_attribute],implemented,check:TEMPLATE_ARGUMENT_INCOMPATIBLE,
+uml:Property::[deployment_target],implemented,rule:DEPLOYMENT_TARGET_PART,
+uml:Property::[derived_union_is_derived],implemented,rule:DERIVED_UNION_NOT_DERIVED,
+uml:Property::[derived_union_is_read_only],implemented,rule:DERIVED_UNION_NOT_READ_ONLY,
+uml:Property::[multiplicity_of_composite],implemented,check:COMPOSITE_END_MULTIPLICITY,
+uml:Property::[qualified_is_association_end],implemented,Association.ends[].qualifiers,only association ends have qualifiers
+uml:Property::[redefined_property_inherited],implemented,check:REDEFINITION_OUT_OF_CONTEXT,
+uml:Property::[subsetted_property_names],implemented,rule:SUBSETTED_PROPERTY_NAME,
+uml:Property::[subsetting_context_conforms],implemented,check:SUBSETTING_OUT_OF_CONTEXT,
+uml:Property::[subsetting_rules],implemented,check:SUBSETTING_INCONSISTENT,
+uml:Property::[type_of_opposite_end],implemented,Association.ends,"every end is owned by its association, so the constraint holds"
+uml:Property::aggregation,implemented,Association.ends[].aggregation,
+uml:Property::association,implemented,Association.ends,an association end is a member of its association's ends (UB-S1 decision)
+uml:Property::associationEnd,implemented,Association.ends[].qualifiers,the end that names a qualifier
+uml:Property::class,derived,,the owning class
+uml:Property::datatype,derived,,the owning data type
+uml:Property::defaultValue,implemented,Property/defaultValue,UB-S9
+uml:Property::interface,derived,,the owning interface
+uml:Property::isAttribute(),derived,,UmlClassification.isAttribute
+uml:Property::isCompatibleWith(),derived,,UmlClassification.isCompatibleWith
+uml:Property::isComposite,derived,Property.aggregation=composite,
+uml:Property::isComposite(),derived,Property.aggregation=composite,
+uml:Property::isConsistentWith(),derived,,"UmlClassification.isConsistentWith: type, multiplicity and composition"
+uml:Property::isDerived,implemented,Property.isDerived,shown as / before the name
+uml:Property::isDerivedUnion,implemented,Property.isDerivedUnion,
+uml:Property::isID,implemented,Property.isID,
+uml:Property::isNavigable(),implemented,Association.ends[].navigable,
+uml:Property::opposite,derived,Association.ends,UmlStructure.opposite: the other end of a binary association
+uml:Property::opposite(),derived,Association.ends,UmlStructure.opposite
+uml:Property::owningAssociation,implemented,Association.ends,an association end is a member of its association's ends (UB-S1 decision)
+uml:Property::qualifier,implemented,Association/qualifiers Association.ends[].qualifiers rule:ASSOCIATION_QUALIFIER,qualifiers are owned by the association and named by their end
+uml:Property::redefinedProperty,implemented,Property.redefinedProperty,
+uml:Property::subsettedProperty,implemented,Property.subsettedProperty,
+uml:Property::subsettingContext(),derived,,UmlClassification.subsettingContext
+uml:ProtocolConformance,implemented,ProtocolConformance,
+uml:ProtocolConformance::generalMachine,implemented,ProtocolConformance.generalMachine,
+uml:ProtocolConformance::specificMachine,implemented,ProtocolConformance#specificMachine,the owning protocol state machine
+uml:ProtocolStateMachine,implemented,ProtocolStateMachine,
+uml:ProtocolStateMachine::[classifier_context],implemented,rule:PROTOCOL_STATE_MACHINE_CONTEXT,an interface's protocol has the interface as its context
+uml:ProtocolStateMachine::[deep_or_shallow_history],implemented,check:PROTOCOL_STATE_MACHINE_CONTENTS,
+uml:ProtocolStateMachine::[entry_exit_do],implemented,check:PROTOCOL_STATE_MACHINE_CONTENTS,
+uml:ProtocolStateMachine::[protocol_transitions],implemented,check:PROTOCOL_STATE_MACHINE_CONTENTS,
+uml:ProtocolStateMachine::conformance,implemented,ProtocolStateMachine/conformance,
+uml:ProtocolTransition,implemented,ProtocolTransition,
+uml:ProtocolTransition::[associated_actions],implemented,rule:PROTOCOL_TRANSITION_EFFECT,
+uml:ProtocolTransition::[belongs_to_psm],implemented,check:PROTOCOL_TRANSITION_OUTSIDE_PROTOCOL,
+uml:ProtocolTransition::[refers_to_operation],implemented,check:PROTOCOL_TRANSITION_OPERATION,
+uml:ProtocolTransition::postCondition,implemented,ProtocolTransition/postCondition,
+uml:ProtocolTransition::preCondition,implemented,Transition/guard,"the transition's guard, as UML's preCondition redefines it"
+uml:ProtocolTransition::referred,derived,ProtocolTransition.referred,UmlStateMachines.referred
+uml:ProtocolTransition::referred(),derived,ProtocolTransition.referred,UmlStateMachines.referred
+uml:Pseudostate,implemented,Pseudostate,
+uml:Pseudostate::[choice_vertex],implemented,rule:BRANCH_INCOMPLETE,a warning
+uml:Pseudostate::[fork_vertex],implemented,rule:FORK_INCOMPLETE rule:INVALID_PSEUDOSTATE_TRANSITIONS,"more than one incoming transition is an error, fewer than required a warning"
+uml:Pseudostate::[history_vertices],implemented,rule:INVALID_PSEUDOSTATE_TRANSITIONS,
+uml:Pseudostate::[initial_vertex],implemented,rule:INVALID_INITIAL_PSEUDOSTATE,
+uml:Pseudostate::[join_vertex],implemented,rule:JOIN_INCOMPLETE rule:INVALID_PSEUDOSTATE_TRANSITIONS,"more than one outgoing transition is an error, fewer than required a warning"
+uml:Pseudostate::[junction_vertex],implemented,rule:BRANCH_INCOMPLETE,a warning
+uml:Pseudostate::[outgoing_from_initial],implemented,rule:INVALID_INITIAL_PSEUDOSTATE rule:TRIGGER_ON_PSEUDOSTATE_TRANSITION,
+uml:Pseudostate::[transitions_incoming],implemented,check:JOIN_SOURCES_NOT_ORTHOGONAL,
+uml:Pseudostate::[transitions_outgoing],implemented,check:FORK_TARGETS_NOT_ORTHOGONAL,
+uml:Pseudostate::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:Pseudostate::kind,implemented,Pseudostate.kind,
+uml:Pseudostate::state,derived,State/connectionPoints,the owning state of a connection point
+uml:Pseudostate::stateMachine,derived,StateMachine/connectionPoints,the owning state machine of a connection point
+uml:PseudostateKind,implemented,Pseudostate.kind,
+uml:PseudostateKind::choice,implemented,Pseudostate.kind=choice,
+uml:PseudostateKind::deepHistory,implemented,Pseudostate.kind=deepHistory,
+uml:PseudostateKind::entryPoint,implemented,Pseudostate.kind=entryPoint,
+uml:PseudostateKind::exitPoint,implemented,Pseudostate.kind=exitPoint,
+uml:PseudostateKind::fork,implemented,Pseudostate.kind=fork,
+uml:PseudostateKind::initial,implemented,Pseudostate.kind=initial,
+uml:PseudostateKind::join,implemented,Pseudostate.kind=join,
+uml:PseudostateKind::junction,implemented,Pseudostate.kind=junction,
+uml:PseudostateKind::shallowHistory,implemented,Pseudostate.kind=shallowHistory,
+uml:PseudostateKind::terminate,implemented,Pseudostate.kind=terminate,
+uml:QualifierValue,implemented,ReadLinkAction.endData[].qualifiers,a structure of its end data
+uml:QualifierValue::[multiplicity_of_qualifier],implemented,check:LINK_END_DATA,
+uml:QualifierValue::[qualifier_attribute],implemented,check:LINK_END_DATA,
+uml:QualifierValue::[type_of_qualifier],implemented,check:LINK_END_DATA,
+uml:QualifierValue::qualifier,implemented,ReadLinkAction.endData[].qualifiers[].qualifier,
+uml:QualifierValue::value,implemented,ReadLinkAction.endData[].qualifiers[].value,
+uml:RaiseExceptionAction,implemented,RaiseExceptionAction,
+uml:RaiseExceptionAction::exception,implemented,RaiseExceptionAction/exception,
+uml:ReadExtentAction,implemented,ReadExtentAction,
+uml:ReadExtentAction::[multiplicity_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadExtentAction::[type_is_classifier],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadExtentAction::classifier,implemented,ReadExtentAction.classifier check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ReadExtentAction::result,implemented,ReadExtentAction/result,
+uml:ReadIsClassifiedObjectAction,implemented,ReadIsClassifiedObjectAction,
+uml:ReadIsClassifiedObjectAction::[boolean_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadIsClassifiedObjectAction::[multiplicity_of_input],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadIsClassifiedObjectAction::[multiplicity_of_output],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadIsClassifiedObjectAction::[no_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadIsClassifiedObjectAction::classifier,implemented,ReadIsClassifiedObjectAction.classifier check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ReadIsClassifiedObjectAction::isDirect,implemented,ReadIsClassifiedObjectAction.isDirect,
+uml:ReadIsClassifiedObjectAction::object,implemented,ReadIsClassifiedObjectAction/object,
+uml:ReadIsClassifiedObjectAction::result,implemented,ReadIsClassifiedObjectAction/result,
+uml:ReadLinkAction,implemented,ReadLinkAction,
+uml:ReadLinkAction::[compatible_multiplicity],implemented,check:LINK_END_DATA,
+uml:ReadLinkAction::[navigable_open_end],implemented,check:LINK_END_DATA,
+uml:ReadLinkAction::[one_open_end],implemented,check:LINK_END_DATA,
+uml:ReadLinkAction::[type_and_ordering],implemented,check:LINK_END_DATA,
+uml:ReadLinkAction::[visibility],implemented,ReadLinkAction.endData,"association ends have no visibility of their own, so every end is public"
+uml:ReadLinkAction::openEnd(),derived,ReadLinkAction.endData[].value,the ends whose end data has no value pin (check:LINK_END_DATA)
+uml:ReadLinkAction::result,implemented,ReadLinkAction/result,
+uml:ReadLinkObjectEndAction,implemented,ReadLinkObjectEndAction,
+uml:ReadLinkObjectEndAction::[association_of_association],implemented,rule:READ_LINK_OBJECT_END_ASSOCIATION,
+uml:ReadLinkObjectEndAction::[ends_of_association],implemented,ReadLinkObjectEndAction.association,association ends are never static (UB-S1 decision)
+uml:ReadLinkObjectEndAction::[multiplicity_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndAction::[multiplicity_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndAction::[property],implemented,ReadLinkObjectEndAction.association ReadLinkObjectEndAction.end check:LINK_END_DATA,the end is named by its association and number
+uml:ReadLinkObjectEndAction::[type_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndAction::[type_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndAction::end,implemented,ReadLinkObjectEndAction.association ReadLinkObjectEndAction.end,"the end by its association and number, from 1 (association ends are structures, UB-S1 decision)"
+uml:ReadLinkObjectEndAction::object,implemented,ReadLinkObjectEndAction/object,
+uml:ReadLinkObjectEndAction::result,implemented,ReadLinkObjectEndAction/result,
+uml:ReadLinkObjectEndQualifierAction,implemented,ReadLinkObjectEndQualifierAction,
+uml:ReadLinkObjectEndQualifierAction::[association_of_association],implemented,check:LINK_END_DATA,
+uml:ReadLinkObjectEndQualifierAction::[ends_of_association],implemented,ReadLinkObjectEndQualifierAction.qualifier,association ends are never static (UB-S1 decision)
+uml:ReadLinkObjectEndQualifierAction::[multiplicity_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndQualifierAction::[multiplicity_of_qualifier],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndQualifierAction::[multiplicity_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndQualifierAction::[qualifier_attribute],implemented,check:LINK_END_DATA,
+uml:ReadLinkObjectEndQualifierAction::[same_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndQualifierAction::[type_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadLinkObjectEndQualifierAction::object,implemented,ReadLinkObjectEndQualifierAction/object,
+uml:ReadLinkObjectEndQualifierAction::qualifier,implemented,ReadLinkObjectEndQualifierAction.qualifier check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ReadLinkObjectEndQualifierAction::result,implemented,ReadLinkObjectEndQualifierAction/result,
+uml:ReadSelfAction,implemented,ReadSelfAction,
+uml:ReadSelfAction::[contained],implemented,check:READ_SELF_CONTEXT,
+uml:ReadSelfAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadSelfAction::[not_static],implemented,check:READ_SELF_CONTEXT,
+uml:ReadSelfAction::[type],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadSelfAction::result,implemented,ReadSelfAction/result,
+uml:ReadStructuralFeatureAction,implemented,ReadStructuralFeatureAction,
+uml:ReadStructuralFeatureAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadStructuralFeatureAction::[type_and_ordering],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadStructuralFeatureAction::result,implemented,ReadStructuralFeatureAction/result,
+uml:ReadVariableAction,implemented,ReadVariableAction,
+uml:ReadVariableAction::[compatible_multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadVariableAction::[type_and_ordering],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReadVariableAction::result,implemented,ReadVariableAction/result,
+uml:Realization,implemented,Realization,
+uml:Reception,implemented,Reception,
+uml:Reception::[same_name_as_signal],implemented,rule:RECEPTION_SIGNAL_NAME,
+uml:Reception::[same_structure_as_signal],implemented,check:RECEPTION_SIGNAL_STRUCTURE,
+uml:Reception::signal,implemented,Reception.signal,
+uml:ReclassifyObjectAction,implemented,ReclassifyObjectAction,
+uml:ReclassifyObjectAction::[classifier_not_abstract],implemented,rule:RECLASSIFY_ABSTRACT,
+uml:ReclassifyObjectAction::[input_pin],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReclassifyObjectAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ReclassifyObjectAction::isReplaceAll,implemented,ReclassifyObjectAction.isReplaceAll,
+uml:ReclassifyObjectAction::newClassifier,implemented,ReclassifyObjectAction.newClassifier,
+uml:ReclassifyObjectAction::object,implemented,ReclassifyObjectAction/object,
+uml:ReclassifyObjectAction::oldClassifier,implemented,ReclassifyObjectAction.oldClassifier,
+uml:RedefinableElement,abstract,RedefinableElement,
+uml:RedefinableElement::[non_leaf_redefinition],implemented,check:REDEFINED_LEAF,
+uml:RedefinableElement::[redefinition_consistent],implemented,check:REDEFINITION_INCONSISTENT,
+uml:RedefinableElement::[redefinition_context_valid],implemented,check:REDEFINITION_OUT_OF_CONTEXT,
+uml:RedefinableElement::isConsistentWith(),derived,,UmlClassification.isConsistentWith
+uml:RedefinableElement::isLeaf,implemented,RedefinableElement.isLeaf,
+uml:RedefinableElement::isRedefinitionContextValid(),derived,,UmlClassification.isRedefinitionContextValid
+uml:RedefinableElement::redefinedElement,derived,Classifier.redefinedClassifier Property.redefinedProperty Operation.redefinedOperation,the union of the redefined… references (UmlClassification.redefinedElements)
+uml:RedefinableElement::redefinitionContext,derived,,the nearest owning classifier (UmlClassification.redefinitionContext)
+uml:RedefinableTemplateSignature,implemented,RedefinableTemplateSignature,
+uml:RedefinableTemplateSignature::[redefines_parents],implemented,check:EXTENDED_SIGNATURE_MISSING,
+uml:RedefinableTemplateSignature::classifier,derived,RedefinableTemplateSignature.classifier,
+uml:RedefinableTemplateSignature::extendedSignature,implemented,RedefinableTemplateSignature.extendedSignature,
+uml:RedefinableTemplateSignature::inheritedParameter,derived,,UmlClassification.inheritedParameters
+uml:RedefinableTemplateSignature::inheritedParameter(),derived,,UmlClassification.inheritedParameters
+uml:RedefinableTemplateSignature::isConsistentWith(),derived,,UmlClassification.isConsistentWith: another redefinable template signature
+uml:ReduceAction,implemented,ReduceAction,
+uml:ReduceAction::[input_type_is_collection],implemented,check:REDUCER_PARAMETERS,UML gives no OCL; a multivalued collection pin conforms to the reducer's inputs
+uml:ReduceAction::[output_types_are_compatible],implemented,check:REDUCER_PARAMETERS,
+uml:ReduceAction::[reducer_inputs_output],implemented,check:REDUCER_PARAMETERS,
+uml:ReduceAction::collection,implemented,ReduceAction/collection,
+uml:ReduceAction::isOrdered,implemented,ReduceAction.isOrdered,
+uml:ReduceAction::reducer,implemented,ReduceAction.reducer check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ReduceAction::result,implemented,ReduceAction/result,
+uml:Region,implemented,Region,
+uml:Region::[deep_history_vertex],implemented,rule:REGION_HISTORY_VERTICES,
+uml:Region::[initial_vertex],implemented,rule:MULTIPLE_INITIAL_PSEUDOSTATES,
+uml:Region::[owned],implemented,StateMachine/regions State/regions,an item has one owner
+uml:Region::[shallow_history_vertex],implemented,rule:REGION_HISTORY_VERTICES,
+uml:Region::belongsToPSM(),derived,,UmlStateMachines.belongsToPSM
+uml:Region::containingStateMachine(),derived,,UmlStateMachines.containingStateMachine
+uml:Region::extendedRegion,implemented,Region.extendedRegion,
+uml:Region::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:Region::isRedefinitionContextValid(),derived,,UmlClassification.isRedefinitionContextValid: the redefined region is of a machine the region's machine extends
+uml:Region::redefinitionContext,derived,,UmlStateMachines.redefinitionContext
+uml:Region::redefinitionContext(),derived,,UmlStateMachines.redefinitionContext
+uml:Region::state,derived,State/regions,the owning state
+uml:Region::stateMachine,derived,StateMachine/regions,the owning state machine
+uml:Region::subvertex,implemented,Region/subvertices,
+uml:Region::transition,derived,,UB-R6: transitions are owned by their source vertex (UmlStateMachines.transitions)
+uml:Relationship,abstract,Relationship,
+uml:Relationship::relatedElement,derived,,the ends of a connection (generic connection roles)
+uml:RemoveStructuralFeatureValueAction,implemented,RemoveStructuralFeatureValueAction,
+uml:RemoveStructuralFeatureValueAction::[removeAt_and_value],implemented,rule:REMOVE_AT_AND_VALUE check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:RemoveStructuralFeatureValueAction::isRemoveDuplicates,implemented,RemoveStructuralFeatureValueAction.isRemoveDuplicates,
+uml:RemoveStructuralFeatureValueAction::removeAt,implemented,RemoveStructuralFeatureValueAction/removeAt,
+uml:RemoveVariableValueAction,implemented,RemoveVariableValueAction,
+uml:RemoveVariableValueAction::[removeAt_and_value],implemented,rule:REMOVE_AT_AND_VALUE check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:RemoveVariableValueAction::isRemoveDuplicates,implemented,RemoveVariableValueAction.isRemoveDuplicates,
+uml:RemoveVariableValueAction::removeAt,implemented,RemoveVariableValueAction/removeAt,
+uml:ReplyAction,implemented,ReplyAction,
+uml:ReplyAction::[event_on_reply_to_call_trigger],implemented,rule:REPLY_TO_CALL_EVENT,
+uml:ReplyAction::[pins_match_parameter],implemented,check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:ReplyAction::replyToCall,implemented,ReplyAction.replyToCall check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:ReplyAction::replyValue,implemented,ReplyAction/replyValue,
+uml:ReplyAction::returnInformation,implemented,ReplyAction/returnInformation,
+uml:SendObjectAction,implemented,SendObjectAction,
+uml:SendObjectAction::[type_target_pin],implemented,check:ACTION_PIN_MISMATCH,
+uml:SendObjectAction::request,derived,InvocationAction/argument rule:SEND_OBJECT_REQUEST,"its one argument pin, which UML redefines as the request"
+uml:SendObjectAction::target,implemented,SendObjectAction/target,
+uml:SendSignalAction,implemented,SendSignalAction,
+uml:SendSignalAction::[number_order],implemented,check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:SendSignalAction::[type_ordering_multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:SendSignalAction::[type_target_pin],implemented,check:ACTION_PIN_MISMATCH,
+uml:SendSignalAction::signal,implemented,SendSignalAction.signal check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:SendSignalAction::target,implemented,SendSignalAction/target,
+uml:SequenceNode,implemented,SequenceNode,
+uml:SequenceNode::executableNode,implemented,SequenceNode.executableNode StructuredActivityNode/nodes rule:SEQUENCE_NODE_ORDER,"the nodes it owns, in the order it lists them"
+uml:Signal,implemented,Signal,
+uml:Signal::ownedAttribute,implemented,Signal/ownedAttributes,
+uml:SignalEvent,implemented,SignalEvent,
+uml:SignalEvent::signal,implemented,SignalEvent.signal,
+uml:Slot,implemented,Slot,
+uml:Slot::definingFeature,implemented,Slot.definingFeature,
+uml:Slot::owningInstance,derived,,the owning instance specification
+uml:Slot::value,implemented,Slot/values,UB-S9: ordered value specifications
+uml:StartClassifierBehaviorAction,implemented,StartClassifierBehaviorAction,
+uml:StartClassifierBehaviorAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:StartClassifierBehaviorAction::[type_has_classifier],implemented,check:ACTION_PIN_MISMATCH,
+uml:StartClassifierBehaviorAction::object,implemented,StartClassifierBehaviorAction/object,
+uml:StartObjectBehaviorAction,implemented,StartObjectBehaviorAction,
+uml:StartObjectBehaviorAction::[multiplicity_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:StartObjectBehaviorAction::[no_onport],implemented,rule:INVOCATION_ON_PORT,
+uml:StartObjectBehaviorAction::[type_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:StartObjectBehaviorAction::behavior(),derived,StartObjectBehaviorAction/object,UmlActivities.called: its object pin's behavior or classifier behavior
+uml:StartObjectBehaviorAction::inputParameters(),derived,,UmlActivities.inputParameters
+uml:StartObjectBehaviorAction::object,implemented,StartObjectBehaviorAction/object,
+uml:StartObjectBehaviorAction::outputParameters(),derived,,UmlActivities.outputParameters
+uml:State,implemented,State,
+uml:State::[composite_states],implemented,rule:CONNECTION_POINTS_OF_SIMPLE_STATE,
+uml:State::[destinations_or_sources_of_transitions],implemented,check:CONNECTION_POINT_NOT_OF_SUBMACHINE,
+uml:State::[entry_or_exit],implemented,rule:CONNECTION_POINT_KIND,
+uml:State::[submachine_or_regions],implemented,rule:SUBMACHINE_STATE_WITH_REGIONS,
+uml:State::[submachine_states],implemented,rule:CONNECTIONS_OF_NON_SUBMACHINE_STATE,
+uml:State::connection,implemented,State/connections,
+uml:State::connectionPoint,implemented,State/connectionPoints,
+uml:State::containingStateMachine(),derived,,UmlStateMachines.containingStateMachine
+uml:State::deferrableTrigger,implemented,State/deferrableTriggers,
+uml:State::doActivity,implemented,State/doActivity,a behavior in role doActivity
+uml:State::entry,implemented,State/entry,a behavior in role entry
+uml:State::exit,implemented,State/exit,a behavior in role exit
+uml:State::isComposite,derived,State.isComposite,UmlStateMachines.isComposite
+uml:State::isComposite(),derived,State.isComposite,UmlStateMachines.isComposite
+uml:State::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:State::isOrthogonal,derived,State.isOrthogonal,UmlStateMachines.isOrthogonal
+uml:State::isOrthogonal(),derived,State.isOrthogonal,UmlStateMachines.isOrthogonal
+uml:State::isSimple,derived,State.isSimple,UmlStateMachines.isSimple
+uml:State::isSimple(),derived,State.isSimple,UmlStateMachines.isSimple
+uml:State::isSubmachineState,derived,State.isSubmachineState,UmlStateMachines.isSubmachineState
+uml:State::isSubmachineState(),derived,State.isSubmachineState,UmlStateMachines.isSubmachineState
+uml:State::region,implemented,State/regions,
+uml:State::stateInvariant,implemented,State/stateInvariant,
+uml:State::submachine,implemented,State.submachine,
+uml:StateInvariant,implemented,StateInvariant,
+uml:StateInvariant::covered,implemented,StateInvariant.covered check:INTERACTION_REFERENCE_MISSING,missing is a warning
+uml:StateInvariant::invariant,implemented,StateInvariant/invariant,
+uml:StateMachine,implemented,StateMachine,
+uml:StateMachine::LCA(),derived,,UmlStateMachines.lca
+uml:StateMachine::LCAState(),derived,,UmlStateMachines.lcaState
+uml:StateMachine::[classifier_context],implemented,Behavior.context,"the context is a behaviored classifier, never an interface"
+uml:StateMachine::[connection_points],implemented,rule:CONNECTION_POINT_KIND,
+uml:StateMachine::[context_classifier],implemented,check:BEHAVIOR_SPECIFICATION_NOT_FEATURE,
+uml:StateMachine::[method],implemented,rule:STATE_MACHINE_METHOD_CONNECTION_POINTS,
+uml:StateMachine::ancestor(),derived,,UmlStateMachines.ancestor
+uml:StateMachine::connectionPoint,implemented,StateMachine/connectionPoints,
+uml:StateMachine::extendedStateMachine,implemented,Behavior.redefinedBehavior,a state machine's redefined behaviors are the machines it extends (XMI extendedStateMachine)
+uml:StateMachine::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:StateMachine::isRedefinitionContextValid(),derived,,UmlClassification.isRedefinitionContextValid
+uml:StateMachine::region,implemented,StateMachine/regions,
+uml:StateMachine::submachineState,derived,,UmlStateMachines.submachineStates
+uml:Stereotype,implemented,Stereotype,
+uml:Stereotype::[associationEndOwnership],derived,Association.ends,"association ends are owned by their association (UB-S1), so the condition holds"
+uml:Stereotype::[base_property_multiplicity_multiple_extension],derived,Extension.metaclass,base_ properties are implied by extensions; XMI writes them 0..1 when a stereotype has several
+uml:Stereotype::[base_property_multiplicity_single_extension],derived,Extension.metaclass,base_ properties are implied by extensions; XMI writes one of multiplicity 1 for a single extension
+uml:Stereotype::[base_property_upper_bound],derived,Extension.metaclass,XMI writes base_ properties with upper bound 1
+uml:Stereotype::[binaryAssociationsOnly],implemented,rule:STEREOTYPE_ASSOCIATION_NOT_BINARY,
+uml:Stereotype::[generalize],implemented,rule:STEREOTYPE_GENERALIZATION,
+uml:Stereotype::[name_not_clash],implemented,check:STEREOTYPE_NAME_CLASH,
+uml:Stereotype::containingProfile(),derived,rule:STEREOTYPE_OUTSIDE_PROFILE,the nearest owning profile
+uml:Stereotype::icon,implemented,Stereotype.icons,
+uml:Stereotype::profile,derived,rule:STEREOTYPE_OUTSIDE_PROFILE,the nearest owning profile
+uml:Stereotype::profile(),derived,rule:STEREOTYPE_OUTSIDE_PROFILE,UmlNamespaces.containingProfile
+uml:StringExpression,implemented,StringExpression,
+uml:StringExpression::[operands],implemented,rule:STRING_EXPRESSION_OPERANDS,
+uml:StringExpression::[subexpressions],implemented,rule:STRING_EXPRESSION_SUBEXPRESSIONS,
+uml:StringExpression::owningExpression,derived,StringExpression.owningExpression,computed by org.architect.uml.text
+uml:StringExpression::stringValue(),derived,StringExpression.label,UmlValues.stringValue: the operands or subexpressions joined
+uml:StringExpression::subExpression,implemented,StringExpression/subExpressions,
+uml:StructuralFeature,abstract,StructuralFeature,
+uml:StructuralFeature::isReadOnly,implemented,StructuralFeature.isReadOnly,
+uml:StructuralFeatureAction,abstract,,
+uml:StructuralFeatureAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:StructuralFeatureAction::[not_static],implemented,rule:STRUCTURAL_FEATURE_STATIC,
+uml:StructuralFeatureAction::[object_type],implemented,check:STRUCTURAL_FEATURE_NOT_ACCESSIBLE,
+uml:StructuralFeatureAction::[one_featuring_classifier],implemented,check:STRUCTURAL_FEATURE_NOT_ACCESSIBLE,
+uml:StructuralFeatureAction::[visibility],implemented,check:STRUCTURAL_FEATURE_NOT_ACCESSIBLE,
+uml:StructuralFeatureAction::object,implemented,StructuralFeatureAction/object,
+uml:StructuralFeatureAction::structuralFeature,implemented,StructuralFeatureAction.structuralFeature check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:StructuredActivityNode,implemented,StructuredActivityNode,
+uml:StructuredActivityNode::[edges],derived,,the flows among its nodes (UmlActivities.containedEdges)
+uml:StructuredActivityNode::[input_pin_edges],implemented,check:PIN_FLOW_OUT_OF_NODE,
+uml:StructuredActivityNode::[output_pin_edges],implemented,check:PIN_FLOW_OUT_OF_NODE,
+uml:StructuredActivityNode::activity,derived,Activity/nodes,the owning activity
+uml:StructuredActivityNode::allActions(),derived,,UmlActivities.allActions
+uml:StructuredActivityNode::allOwnedNodes(),derived,,UmlActivities.allOwnedNodes
+uml:StructuredActivityNode::containingActivity(),derived,,UmlActivities.containingActivity
+uml:StructuredActivityNode::edge,derived,,UB-R6: the flows among its nodes (UmlActivities.containedEdges)
+uml:StructuredActivityNode::mustIsolate,implemented,StructuredActivityNode.mustIsolate,
+uml:StructuredActivityNode::node,implemented,StructuredActivityNode/nodes,
+uml:StructuredActivityNode::sourceNodes(),derived,,UmlActivities.sourceNodes
+uml:StructuredActivityNode::structuredNodeInput,implemented,StructuredActivityNode/structuredNodeInput,
+uml:StructuredActivityNode::structuredNodeOutput,implemented,StructuredActivityNode/structuredNodeOutput,
+uml:StructuredActivityNode::targetNodes(),derived,,UmlActivities.targetNodes
+uml:StructuredActivityNode::variable,implemented,StructuredActivityNode/variables,
+uml:StructuredClassifier,abstract,StructuredClassifier,
+uml:StructuredClassifier::allRoles(),derived,,"UmlStructure.allRoles: the connectable features, inherited ones included"
+uml:StructuredClassifier::ownedAttribute,implemented,StructuredClassifier/ownedAttributes,
+uml:StructuredClassifier::ownedConnector,implemented,StructuredClassifier/ownedConnectors,
+uml:StructuredClassifier::part,derived,StructuredClassifier.part,the composite owned attributes
+uml:StructuredClassifier::part(),derived,StructuredClassifier.part,UmlStructure.parts
+uml:StructuredClassifier::role,derived,StructuredClassifier.role,UmlStructure.roles
+uml:Substitution,implemented,Substitution,
+uml:Substitution::contract,implemented,Substitution.supplier,the supplier is the contract (UML contract subsets supplier); XMI writes both
+uml:Substitution::substitutingClassifier,implemented,Substitution#substitutingClassifier,
+uml:TemplateBinding,implemented,TemplateBinding,
+uml:TemplateBinding::[one_parameter_substitution],implemented,rule:DUPLICATE_TEMPLATE_SUBSTITUTION,
+uml:TemplateBinding::[parameter_substitution_formal],implemented,check:TEMPLATE_SUBSTITUTION_FORMAL,
+uml:TemplateBinding::boundElement,implemented,TemplateableElement/templateBindings,the owner
+uml:TemplateBinding::parameterSubstitution,implemented,TemplateBinding/parameterSubstitutions,
+uml:TemplateBinding::signature,implemented,TemplateBinding.signature,
+uml:TemplateParameter,implemented,TemplateParameter,
+uml:TemplateParameter::[must_be_compatible],implemented,check:TEMPLATE_ARGUMENT_INCOMPATIBLE,
+uml:TemplateParameter::default,implemented,TemplateParameter.default,
+uml:TemplateParameter::ownedDefault,implemented,TemplateParameter/ownedDefault rule:TEMPLATE_PARAMETER_OWNED_DEFAULT,
+uml:TemplateParameter::ownedParameteredElement,implemented,TemplateParameter/ownedParameteredElement rule:TEMPLATE_PARAMETER_OWNED_ELEMENT,
+uml:TemplateParameter::parameteredElement,implemented,TemplateParameter.parameteredElement,
+uml:TemplateParameter::signature,implemented,TemplateSignature/ownedParameters,the owner
+uml:TemplateParameterSubstitution,implemented,TemplateParameterSubstitution,
+uml:TemplateParameterSubstitution::[must_be_compatible],implemented,check:TEMPLATE_ARGUMENT_INCOMPATIBLE,
+uml:TemplateParameterSubstitution::actual,implemented,TemplateParameterSubstitution.actual,
+uml:TemplateParameterSubstitution::formal,implemented,TemplateParameterSubstitution.formal,
+uml:TemplateParameterSubstitution::ownedActual,implemented,TemplateParameterSubstitution/ownedActual rule:TEMPLATE_SUBSTITUTION_OWNED_ACTUAL,
+uml:TemplateParameterSubstitution::templateBinding,implemented,TemplateBinding/parameterSubstitutions,the owner
+uml:TemplateSignature,implemented,TemplateSignature,
+uml:TemplateSignature::[own_elements],implemented,rule:TEMPLATE_PARAMETER_ELEMENT_OUTSIDE,
+uml:TemplateSignature::[unique_parameters],implemented,rule:DUPLICATE_TEMPLATE_PARAMETER,
+uml:TemplateSignature::ownedParameter,implemented,TemplateSignature/ownedParameters,
+uml:TemplateSignature::parameter,derived,TemplateSignature/ownedParameters,owned and inherited parameters (UmlClassification.signatureParameters)
+uml:TemplateSignature::template,implemented,TemplateableElement/ownedTemplateSignature,the owner
+uml:TemplateableElement,abstract,TemplateableElement,
+uml:TemplateableElement::isTemplate(),derived,,UmlClassification.isTemplate
+uml:TemplateableElement::ownedTemplateSignature,implemented,TemplateableElement/ownedTemplateSignature,
+uml:TemplateableElement::parameterableElements(),derived,,UmlClassification.parameterableElements
+uml:TemplateableElement::templateBinding,implemented,TemplateableElement/templateBindings,
+uml:TestIdentityAction,implemented,TestIdentityAction,
+uml:TestIdentityAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:TestIdentityAction::[no_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:TestIdentityAction::[result_is_boolean],implemented,check:ACTION_PIN_MISMATCH,
+uml:TestIdentityAction::first,implemented,TestIdentityAction/first,
+uml:TestIdentityAction::result,implemented,TestIdentityAction/result,
+uml:TestIdentityAction::second,implemented,TestIdentityAction/second,
+uml:TimeConstraint,implemented,TimeConstraint,
+uml:TimeConstraint::[has_one_constrainedElement],implemented,rule:TIME_CONSTRAINT_ELEMENTS,
+uml:TimeConstraint::firstEvent,implemented,TimeConstraint.firstEvent,
+uml:TimeConstraint::specification,implemented,TimeConstraint/specification,
+uml:TimeEvent,implemented,TimeEvent,
+uml:TimeEvent::[when_non_negative],implemented,check:TIME_EVENT_NEGATIVE,of a literal time
+uml:TimeEvent::isRelative,implemented,TimeEvent.isRelative,
+uml:TimeEvent::when,implemented,TimeEvent/when,
+uml:TimeExpression,implemented,TimeExpression,
+uml:TimeExpression::[no_expr_requires_observation],implemented,rule:TIME_EXPRESSION_WITHOUT_OBSERVATION,
+uml:TimeExpression::expr,implemented,TimeExpression/expr,
+uml:TimeExpression::observation,implemented,TimeExpression.observation,
+uml:TimeInterval,implemented,TimeInterval,
+uml:TimeInterval::max,implemented,TimeInterval.max,
+uml:TimeInterval::min,implemented,TimeInterval.min,
+uml:TimeObservation,implemented,TimeObservation,
+uml:TimeObservation::event,implemented,TimeObservation.event,
+uml:TimeObservation::firstEvent,implemented,TimeObservation.firstEvent,
+uml:Transition,implemented,Transition,
+uml:Transition::[fork_segment_guards],implemented,rule:FORK_SEGMENT_GUARD rule:TRIGGER_ON_PSEUDOSTATE_TRANSITION,
+uml:Transition::[fork_segment_state],implemented,rule:FORK_SEGMENT_TARGET,
+uml:Transition::[initial_transition],implemented,rule:TRIGGER_ON_PSEUDOSTATE_TRANSITION,no transition leaving a pseudostate has a trigger (UML outgoing_from_initial)
+uml:Transition::[join_segment_guards],implemented,rule:INVALID_JOIN_TRANSITION,
+uml:Transition::[join_segment_state],implemented,rule:JOIN_SEGMENT_SOURCE,
+uml:Transition::[outgoing_pseudostates],implemented,rule:TRIGGER_ON_PSEUDOSTATE_TRANSITION,
+uml:Transition::[state_is_external],implemented,rule:EXTERNAL_TRANSITION_FROM_ENTRY_POINT,
+uml:Transition::[state_is_internal],implemented,rule:INTERNAL_TRANSITION_NOT_SELF,
+uml:Transition::[state_is_local],implemented,rule:LOCAL_TRANSITION_SOURCE,
+uml:Transition::[transition_vertices],implemented,check:TRANSITION_OUT_OF_SCOPE,
+uml:Transition::container,derived,,UB-R6: the innermost region enclosing source and target (UmlStateMachines.transitionContainer)
+uml:Transition::containingStateMachine(),derived,,UmlStateMachines.containingStateMachine
+uml:Transition::effect,implemented,Transition/effect,
+uml:Transition::guard,implemented,Transition/guard,UB-S7: a constraint in role guard; XMI writes it as an owned rule
+uml:Transition::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:Transition::kind,implemented,Transition.kind,
+uml:Transition::redefinedTransition,implemented,Transition.redefinedTransition,
+uml:Transition::redefinitionContext,derived,,UmlStateMachines.redefinitionContext
+uml:Transition::redefinitionContext(),derived,,UmlStateMachines.redefinitionContext
+uml:Transition::source,implemented,Transition#source,
+uml:Transition::target,implemented,Transition.target,
+uml:Transition::trigger,implemented,Transition/triggers,
+uml:TransitionKind,implemented,Transition.kind,
+uml:TransitionKind::external,implemented,Transition.kind=external,
+uml:TransitionKind::internal,implemented,Transition.kind=internal,
+uml:TransitionKind::local,implemented,Transition.kind=local,
+uml:Trigger,implemented,Trigger,
+uml:Trigger::[trigger_with_ports],implemented,rule:TRIGGER_PORTS_NOT_MESSAGE_EVENT,
+uml:Trigger::event,implemented,Trigger.event,
+uml:Trigger::port,implemented,Trigger.port,
+uml:Type,abstract,Type,
+uml:Type::conformsTo(),derived,,UmlClassification.conformsTo: the type or a general of it
+uml:Type::package,derived,,the owning package
+uml:TypedElement,abstract,TypedElement,
+uml:TypedElement::type,implemented,Association.ends[].type CentralBufferNode.type DataStoreNode.type Parameter.type Port.type Property.type,
+uml:UnmarshallAction,implemented,UnmarshallAction,
+uml:UnmarshallAction::[multiplicity_of_object],implemented,check:ACTION_PIN_MISMATCH,
+uml:UnmarshallAction::[number_of_result],implemented,check:ACTION_PIN_MISMATCH check:ACTION_PIN_MISSING,missing pins are a warning
+uml:UnmarshallAction::[object_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:UnmarshallAction::[structural_feature],implemented,check:ACTION_PIN_MISMATCH,
+uml:UnmarshallAction::[type_ordering_and_multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:UnmarshallAction::object,implemented,UnmarshallAction/object,
+uml:UnmarshallAction::result,implemented,UnmarshallAction/result,
+uml:UnmarshallAction::unmarshallType,implemented,UnmarshallAction.unmarshallType check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:Usage,implemented,Usage,
+uml:UseCase,implemented,UseCase,
+uml:UseCase::[binary_associations],implemented,check:USE_CASE_ASSOCIATION,
+uml:UseCase::[cannot_include_self],implemented,rule:INCLUDE_CYCLE,
+uml:UseCase::[must_have_name],implemented,UseCase.name,the name is required
+uml:UseCase::[no_association_to_use_case],implemented,check:USE_CASE_ASSOCIATION,use cases sharing a subject are not associated
+uml:UseCase::allIncludedUseCases(),derived,,UmlUseCases.allIncludedUseCases
+uml:UseCase::extend,implemented,Extend#extension,
+uml:UseCase::extensionPoint,implemented,UseCase/extensionPoints,
+uml:UseCase::include,implemented,Include#includingCase,
+uml:UseCase::subject,implemented,UseCase.subject,owning a use case does not make a classifier its subject
+uml:ValuePin,implemented,ValuePin,
+uml:ValuePin::[compatible_type],implemented,check:VALUE_PIN_TYPE,
+uml:ValuePin::[no_incoming_edges],implemented,rule:VALUE_PIN_INCOMING,
+uml:ValuePin::value,implemented,ValuePin/value,
+uml:ValueSpecification,abstract,ValueSpecification,
+uml:ValueSpecification::booleanValue(),derived,,UmlValues.booleanValue
+uml:ValueSpecification::integerValue(),derived,,UmlValues.integerValue
+uml:ValueSpecification::isCompatibleWith(),derived,,UmlClassification.isCompatibleWith: of the kind and a conforming type
+uml:ValueSpecification::isComputable(),derived,,UmlValues.isComputable: literals
+uml:ValueSpecification::isNull(),derived,,UmlValues.isNull
+uml:ValueSpecification::realValue(),derived,,UmlValues.realValue
+uml:ValueSpecification::stringValue(),derived,,UmlValues.stringValue
+uml:ValueSpecification::unlimitedValue(),derived,,UmlValues.unlimitedValue
+uml:ValueSpecificationAction,implemented,ValueSpecificationAction,
+uml:ValueSpecificationAction::[compatible_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:ValueSpecificationAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:ValueSpecificationAction::result,implemented,ValueSpecificationAction/result,
+uml:ValueSpecificationAction::value,implemented,ValueSpecificationAction/value,
+uml:Variable,implemented,Variable,
+uml:Variable::activityScope,derived,Activity/variables,UmlActivities.activityScope
+uml:Variable::isAccessibleBy(),derived,,UmlActivities.isAccessibleBy
+uml:Variable::scope,derived,StructuredActivityNode/variables,UmlActivities.scope
+uml:VariableAction,abstract,,
+uml:VariableAction::[scope_of_variable],implemented,check:VARIABLE_OUT_OF_SCOPE,
+uml:VariableAction::variable,implemented,VariableAction.variable check:ACTION_REFERENCE_MISSING,a missing one is a warning
+uml:Vertex,abstract,Vertex,
+uml:Vertex::container,derived,,the owning region (UmlStateMachines.container)
+uml:Vertex::containingStateMachine(),derived,,UmlStateMachines.containingStateMachine
+uml:Vertex::incoming,derived,Transition.target,UmlStateMachines.incoming
+uml:Vertex::incoming(),derived,Transition.target,UmlStateMachines.incoming
+uml:Vertex::isConsistentWith(),derived,,UmlClassification.isConsistentWith (of the redefined kind)
+uml:Vertex::isContainedInRegion(),derived,,UmlStateMachines.isContainedInRegion
+uml:Vertex::isContainedInState(),derived,,UmlStateMachines.isContainedInState
+uml:Vertex::outgoing,derived,Transition#source,UB-R6: the transitions the vertex owns (UmlStateMachines.outgoing)
+uml:Vertex::outgoing(),derived,Transition#source,UmlStateMachines.outgoing
+uml:Vertex::redefinedVertex,implemented,Vertex.redefinedVertex,
+uml:Vertex::redefinitionContext,derived,,UmlStateMachines.redefinitionContext
+uml:Vertex::redefinitionContext(),derived,,UmlStateMachines.redefinitionContext
+uml:VisibilityKind,implemented,PackageableElement.visibility,
+uml:VisibilityKind::package,implemented,PackageableElement.visibility=package,
+uml:VisibilityKind::private,implemented,PackageableElement.visibility=private,
+uml:VisibilityKind::protected,implemented,PackageableElement.visibility=protected,
+uml:VisibilityKind::public,implemented,PackageableElement.visibility=public,
+uml:WriteLinkAction,abstract,,
+uml:WriteLinkAction::[allow_access],implemented,LinkAction.association,"association ends have no visibility of their own, so every end is public"
+uml:WriteStructuralFeatureAction,abstract,,
+uml:WriteStructuralFeatureAction::[multiplicity_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteStructuralFeatureAction::[multiplicity_of_value],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteStructuralFeatureAction::[type_of_result],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteStructuralFeatureAction::[type_of_value],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteStructuralFeatureAction::result,implemented,WriteStructuralFeatureAction/result,
+uml:WriteStructuralFeatureAction::value,implemented,WriteStructuralFeatureAction/value,
+uml:WriteVariableAction,abstract,,
+uml:WriteVariableAction::[multiplicity],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteVariableAction::[value_type],implemented,check:ACTION_PIN_MISMATCH,
+uml:WriteVariableAction::value,implemented,WriteVariableAction/value,

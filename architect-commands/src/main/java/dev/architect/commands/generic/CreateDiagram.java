@@ -1,7 +1,7 @@
 package dev.architect.commands.generic;
 
-import dev.architect.profiles.DiagramTypeId;
-import dev.architect.profiles.model.Diagram;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.DiagramTypeId;
 import java.util.*;
 
 /** Creates a diagram of a profile diagram type, owned by an item the type permits. */

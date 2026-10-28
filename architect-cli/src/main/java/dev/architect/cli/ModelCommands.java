@@ -1,9 +1,7 @@
 package dev.architect.cli;
 
-import dev.architect.diagrams.*;
-import dev.architect.model.*;
+import dev.architect.model.Diagnostic;
 import dev.architect.storage.*;
-import dev.architect.validation.ModelValidator;
 import dev.architect.validation.SnapshotValidator;
 import java.io.*;
 import java.nio.file.*;
@@ -15,27 +13,22 @@ final class ModelCommands {
   static final int FAILED = 1;
 
   /** The profile capabilities and layouts this Architect installs (the composition root). */
-  static final dev.architect.commands.generic.ProfileRuntime RUNTIME =
-      dev.architect.commands.generic.ProfileRuntime.standard();
+  static final dev.architect.commands.generic.ProfileRuntime RUNTIME = Installation.RUNTIME;
 
   private ModelCommands() {}
 
+  /** The profile a model gets when {@code init} names none: the bundled UML profile. */
+  static final String DEFAULT_PROFILE = "org.architect.uml";
+
   static int init(Path dir, String name, PrintStream out, PrintStream err) {
-    var modelName = name != null ? name : fileName(dir);
-    try (var store = ModelStore.create(dir, UUID.randomUUID(), modelName)) {
-      out.println(
-          "Created model '" + modelName + "' (" + store.snapshot().modelId() + ") in " + dir);
-      return OK;
-    } catch (IllegalArgumentException | IOException e) {
-      err.println("Cannot create model: " + e.getMessage());
-      return FAILED;
-    }
+    return initProfile(dir, name, Path.of(DEFAULT_PROFILE), List.of(), out, err);
   }
 
   /**
    * Creates a format-2 model selecting the profile in {@code profileDir}, its dependencies resolved
-   * offline from {@code repositories}; the model pins a copy of every package, so it opens without
-   * the profile folder.
+   * offline from {@code repositories}, or, when {@code profileDir} is not a folder but the ID of a
+   * bundled profile ({@code org.architect.uml}), the newest bundled version of it. The model pins a
+   * copy of every package, so it opens without the profile folder.
    */
   static int initProfile(
       Path dir,
@@ -44,8 +37,7 @@ final class ModelCommands {
       List<Path> repositories,
       PrintStream out,
       PrintStream err) {
-    var loaded =
-        dev.architect.profiles.Profiles.load(profileDir, repositories, RUNTIME.capabilities());
+    var loaded = load(profileDir, repositories);
     loaded.problems().forEach(err::println);
     if (!loaded.ok()) {
       err.println(
@@ -77,53 +69,45 @@ final class ModelCommands {
     }
   }
 
+  /** The profile in a folder, or the newest bundled profile with that ID. */
+  static dev.architect.profiles.Profiles.Loaded load(Path profile, List<Path> repositories) {
+    if (!java.nio.file.Files.isDirectory(profile)) {
+      try {
+        var id = new dev.architect.model.generic.ProfileId(profile.toString());
+        var bundled = dev.architect.profiles.Profiles.newestBundled(id, RUNTIME.capabilities());
+        if (bundled.isPresent())
+          return dev.architect.profiles.Profiles.compile(
+              bundled.get(),
+              dev.architect.profiles.Repository.scan(repositories).repository(),
+              RUNTIME.capabilities());
+      } catch (IllegalArgumentException e) {
+        // Not a profile ID: report the missing folder below.
+      }
+    }
+    return dev.architect.profiles.Profiles.load(profile, repositories, RUNTIME.capabilities());
+  }
+
   /** Storage diagnostics plus structural/semantic validation. Fails on any error. */
   static int validate(Path dir, PrintStream out) {
-    if (isProfileModel(dir)) {
-      var load = GenericReader.load(dir, RUNTIME.capabilities());
-      var diagnostics = new ArrayList<>(load.diagnostics());
-      if (load.snapshot() != null)
-        for (var f : new SnapshotValidator(RUNTIME.checks()).all(load.snapshot()))
-          diagnostics.add(located(load.snapshot(), f.diagnostic()));
-      diagnostics.sort(Diagnostic.ORDER);
-      return report(diagnostics, out, d -> d.isError());
-    }
-    var load = ModelReader.load(dir);
+    var load = GenericReader.load(dir, RUNTIME.capabilities());
     var diagnostics = new ArrayList<>(load.diagnostics());
-    if (load.snapshot() != null) diagnostics.addAll(ModelValidator.validate(load.snapshot()));
+    if (load.snapshot() != null)
+      for (var f : new SnapshotValidator(RUNTIME.checks()).all(load.snapshot()))
+        diagnostics.add(located(load.snapshot(), f.diagnostic()));
     diagnostics.sort(Diagnostic.ORDER);
     return report(diagnostics, out, d -> d.isError());
   }
 
   /** Format check: layout, schema and canonical bytes. Fails on errors and non-canonical files. */
   static int check(Path dir, PrintStream out) {
-    if (isProfileModel(dir)) {
-      var load = GenericReader.load(dir, RUNTIME.capabilities());
-      return report(
-          load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelReader.NON_CANONICAL));
-    }
-    var load = ModelReader.load(dir);
+    var load = GenericReader.load(dir, RUNTIME.capabilities());
     return report(
-        load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelReader.NON_CANONICAL));
+        load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelFiles.NON_CANONICAL));
   }
 
   static int canonicalize(Path dir, PrintStream out, PrintStream err) {
-    if (isProfileModel(dir)) {
-      try (var store = GenericStore.open(dir, RUNTIME.capabilities())) {
-        var result = store.canonicalize();
-        result.written().forEach(path -> out.println("rewrote " + path));
-        out.println(result.written().size() + " file(s) rewritten");
-        return OK;
-      } catch (ModelNotWritableException e) {
-        e.diagnostics().stream().filter(Diagnostic::isError).forEach(err::println);
-        err.println("Cannot canonicalize a model with storage errors; fix them first.");
-        return FAILED;
-      } catch (IOException e) {
-        err.println(e.getMessage());
-        return FAILED;
-      }
-    }
-    try (var store = ModelStore.open(dir)) {
+    if (!formatTwo(dir, err)) return FAILED;
+    try (var store = GenericStore.open(dir, RUNTIME.capabilities())) {
       var result = store.canonicalize();
       result.written().forEach(path -> out.println("rewrote " + path));
       out.println(result.written().size() + " file(s) rewritten");
@@ -139,6 +123,7 @@ final class ModelCommands {
   }
 
   static int recover(Path dir, PrintStream out, PrintStream err) {
+    if (!formatTwo(dir, err)) return FAILED;
     try {
       var result = Journal.recover(dir);
       if (result.outcomes().isEmpty()) out.println("No interrupted save found.");
@@ -158,43 +143,10 @@ final class ModelCommands {
    * changed; a model with reading errors is not exported.
    */
   static int export(Path dir, String diagram, Path output, PrintStream out, PrintStream err) {
-    if (isProfileModel(dir)) return exportProfile(dir, diagram, output, out, err);
-    var load = ModelReader.load(dir);
-    var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
-    if (load.snapshot() == null || !errors.isEmpty()) {
-      errors.forEach(err::println);
-      err.println("Cannot export: the model has storage errors; run 'validate' for details.");
-      return FAILED;
-    }
-    var snapshot = load.snapshot();
-    var matches = new ArrayList<Diagram>();
-    for (var d : snapshot.diagrams().values())
-      if (d.id().toString().equals(diagram) || d.name().equals(diagram)) matches.add(d);
-    matches.sort(Comparator.comparing(Diagram::id));
-    if (matches.size() != 1) {
-      err.println(
-          matches.isEmpty()
-              ? "No diagram has the ID or name '" + diagram + "'. Diagrams:"
-              : "Several diagrams are named '" + diagram + "'; use an ID:");
-      var listed = matches.isEmpty() ? new ArrayList<>(snapshot.diagrams().values()) : matches;
-      listed.sort(Comparator.comparing(Diagram::name).thenComparing(Diagram::id));
-      for (var d : listed) err.println("  " + d.id() + "  " + d.name());
-      return FAILED;
-    }
-    var scene = DiagramScene.of(snapshot, matches.getFirst().id());
-    try {
-      var parent = output.toAbsolutePath().getParent();
-      if (parent != null) Files.createDirectories(parent);
-      Files.writeString(output, SvgExport.write(scene), java.nio.charset.StandardCharsets.UTF_8);
-    } catch (IOException e) {
-      err.println("Cannot write " + output + ": " + e.getMessage());
-      return FAILED;
-    }
-    out.println("Exported diagram '" + matches.getFirst().name() + "' to " + output);
-    return OK;
+    return exportProfile(dir, diagram, output, out, err);
   }
 
-  /** {@link #export} for a format-2 model: the profile's notation drawn by the shared scene. */
+  /** The profile's notation drawn by the shared scene. */
   private static int exportProfile(
       Path dir, String diagram, Path output, PrintStream out, PrintStream err) {
     var load = GenericReader.load(dir, RUNTIME.capabilities());
@@ -205,10 +157,10 @@ final class ModelCommands {
       return FAILED;
     }
     var snapshot = load.snapshot();
-    var matches = new ArrayList<dev.architect.profiles.model.Diagram>();
+    var matches = new ArrayList<dev.architect.model.generic.Diagram>();
     for (var d : snapshot.diagrams().values())
       if (d.id().toString().equals(diagram) || d.name().equals(diagram)) matches.add(d);
-    matches.sort(Comparator.comparing(dev.architect.profiles.model.Diagram::id));
+    matches.sort(Comparator.comparing(dev.architect.model.generic.Diagram::id));
     if (matches.size() != 1) {
       err.println(
           matches.isEmpty()
@@ -216,8 +168,8 @@ final class ModelCommands {
               : "Several diagrams are named '" + diagram + "'; use an ID:");
       var listed = matches.isEmpty() ? new ArrayList<>(snapshot.diagrams().values()) : matches;
       listed.sort(
-          Comparator.comparing(dev.architect.profiles.model.Diagram::name)
-              .thenComparing(dev.architect.profiles.model.Diagram::id));
+          Comparator.comparing(dev.architect.model.generic.Diagram::name)
+              .thenComparing(dev.architect.model.generic.Diagram::id));
       for (var d : listed) err.println("  " + d.id() + "  " + d.name());
       return FAILED;
     }
@@ -258,12 +210,23 @@ final class ModelCommands {
   }
 
   /**
-   * True for a model of format version 2, which selects a profile; it is read by the generic reader
-   * and validated by its profile (profile milestone 2). Other versions keep the format-1 path,
-   * which reports versions it does not support.
+   * False (after explaining) for a model of another native format version: format 1 is reported
+   * {@code UNSUPPORTED_FORMAT_VERSION} and never modified. A folder without a readable manifest
+   * passes, so the command reports what the reader finds.
    */
-  static boolean isProfileModel(Path dir) {
-    return GenericReader.formatVersion(dir).orElse(1) == 2;
+  static boolean formatTwo(Path dir, PrintStream err) {
+    var version = GenericReader.formatVersion(dir);
+    if (version.isEmpty() || version.getAsInt() == 2) return true;
+    err.println(unsupported(dir, version.getAsInt()));
+    return false;
+  }
+
+  static String unsupported(Path dir, int version) {
+    return "error UNSUPPORTED_FORMAT_VERSION: "
+        + dir
+        + " uses native format "
+        + version
+        + ", which this Architect does not read; the folder was not changed";
   }
 
   /** A profile finding placed at its record file, with the value path after {@code #}. */

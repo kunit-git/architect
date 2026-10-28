@@ -1,0 +1,49 @@
+{
+  "id": "ElementImport",
+  "label": "Element import",
+  "specializes": [
+    "DirectedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "importedElement",
+      "label": "Imported element",
+      "type": {
+        "reference": [
+          "PackageableElement"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "alias",
+      "label": "Alias",
+      "type": "text"
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": {
+        "enum": [
+          "public",
+          "private"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "public"
+    }
+  ],
+  "roles": [
+    {
+      "id": "importingNamespace",
+      "owner": [
+        "Namespace"
+      ]
+    },
+    {
+      "id": "importedElement",
+      "property": "importedElement"
+    }
+  ]
+}

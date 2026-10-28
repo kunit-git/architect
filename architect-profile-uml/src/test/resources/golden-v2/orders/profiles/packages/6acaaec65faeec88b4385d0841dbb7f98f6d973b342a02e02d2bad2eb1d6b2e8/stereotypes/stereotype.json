@@ -1,0 +1,59 @@
+{
+  "id": "Stereotype",
+  "label": "Stereotype (UML)",
+  "specializes": [
+    "Class"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "metaclasses",
+      "label": "Extends",
+      "type": "text",
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "icons",
+      "label": "Icons",
+      "type": {
+        "structure": "Image",
+        "identified": true,
+        "fields": [
+          {
+            "key": "content",
+            "label": "Content",
+            "type": "text",
+            "hint": "multiline"
+          },
+          {
+            "key": "format",
+            "label": "Format",
+            "type": "text"
+          },
+          {
+            "key": "location",
+            "label": "Location",
+            "type": "text"
+          }
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedAttributes",
+      "targets": [
+        "Property"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "ClearStructuralFeatureAction",
+  "label": "Clear structural feature action",
+  "specializes": [
+    "StructuralFeatureAction"
+  ],
+  "contains": [
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

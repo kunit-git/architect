@@ -1,9 +1,19 @@
 {
   "id": "ea29ebf5-b608-4c95-8d8c-ab3c9cde8c28",
-  "ownerId": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3",
-  "kind": "Connector",
-  "name": "",
-  "targetId": "e12c50f2-8178-4eb5-bc5c-2fa1517b72d8",
-  "documentation": "",
-  "extensions": {}
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "stereotype": "org.architect.uml:Connector",
+  "properties": {
+    "ends": [
+      {
+        "$id": "419c1708-6fe0-3546-99aa-96509e497eeb",
+        "role": "e38cb5f5-65f1-4334-b07c-6a39e0e193d3"
+      },
+      {
+        "$id": "fd42f714-7815-35e1-98f6-345705d13b43",
+        "partWithPort": "caa12b27-0271-33d6-a2b7-32d3ac200132",
+        "role": "e12c50f2-8178-4eb5-bc5c-2fa1517b72d8"
+      }
+    ],
+    "isLeaf": false
+  }
 }

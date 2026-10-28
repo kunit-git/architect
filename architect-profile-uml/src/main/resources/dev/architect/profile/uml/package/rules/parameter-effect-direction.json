@@ -1,0 +1,88 @@
+{
+  "code": "PARAMETER_EFFECT_DIRECTION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "contains": [
+              {
+                "prop": "effect"
+              },
+              "delete"
+            ]
+          },
+          {
+            "or": [
+              {
+                "contains": [
+                  {
+                    "prop": "direction"
+                  },
+                  "in"
+                ]
+              },
+              {
+                "contains": [
+                  {
+                    "prop": "direction"
+                  },
+                  "inout"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "contains": [
+              {
+                "prop": "effect"
+              },
+              "create"
+            ]
+          },
+          {
+            "or": [
+              {
+                "contains": [
+                  {
+                    "prop": "direction"
+                  },
+                  "out"
+                ]
+              },
+              {
+                "contains": [
+                  {
+                    "prop": "direction"
+                  },
+                  "inout"
+                ]
+              },
+              {
+                "contains": [
+                  {
+                    "prop": "direction"
+                  },
+                  "return"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "message": "only in and inout parameters may delete, and only out, inout and return parameters may create",
+  "fields": [
+    "effect"
+  ]
+}

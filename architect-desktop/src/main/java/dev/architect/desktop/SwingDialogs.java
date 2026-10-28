@@ -251,8 +251,8 @@ public final class SwingDialogs implements Dialogs {
               e -> dispose(),
               KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
               JComponent.WHEN_IN_FOCUSED_WINDOW);
-      ModelTreePanel.bind(filter, KeyEvent.VK_DOWN, 0, "architect-next", () -> step(1));
-      ModelTreePanel.bind(filter, KeyEvent.VK_UP, 0, "architect-previous", () -> step(-1));
+      Keys.bind(filter, KeyEvent.VK_DOWN, 0, "architect-next", () -> step(1));
+      Keys.bind(filter, KeyEvent.VK_UP, 0, "architect-previous", () -> step(-1));
       filter
           .getDocument()
           .addDocumentListener(

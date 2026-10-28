@@ -1,0 +1,34 @@
+{
+  "code": "CONSTRAINT_NOT_BOOLEAN",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Constraint"
+  ],
+  "rule": {
+    "all": {
+      "children": {
+        "var": "self"
+      },
+      "role": "specification"
+    },
+    "as": "s",
+    "satisfies": {
+      "implies": [
+        {
+          "isA": "LiteralSpecification",
+          "of": {
+            "var": "s"
+          }
+        },
+        {
+          "isA": "LiteralBoolean",
+          "of": {
+            "var": "s"
+          }
+        }
+      ]
+    }
+  },
+  "message": "the specification of constraint {name} is a literal that is not a Boolean"
+}

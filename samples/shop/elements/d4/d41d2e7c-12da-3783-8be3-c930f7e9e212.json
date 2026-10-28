@@ -1,0 +1,8 @@
+{
+  "id": "d41d2e7c-12da-3783-8be3-c930f7e9e212",
+  "ownerId": "62c09068-01b9-4d0b-8756-fdca22aac7be",
+  "stereotype": "org.architect.uml:InteractionConstraint",
+  "properties": {
+    "visibility": "public"
+  }
+}

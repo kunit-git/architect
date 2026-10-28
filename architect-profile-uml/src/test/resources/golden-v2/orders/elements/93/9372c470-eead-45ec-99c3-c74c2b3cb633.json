@@ -1,0 +1,9 @@
+{
+  "id": "9372c470-eead-45ec-99c3-c74c2b3cb633",
+  "stereotype": "org.architect.uml:Model",
+  "properties": {
+    "documentation": "Sample model for Architect format version 1.\nIt is used by golden-file tests.",
+    "name": "Orders",
+    "visibility": "public"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "ComponentRealization",
+  "label": "Component realization",
+  "specializes": [
+    "Realization"
+  ],
+  "properties": [
+    {
+      "key": "supplier",
+      "label": "Realizing classifier",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "PrimitiveType",
+          "DataType",
+          "Component",
+          "Actor",
+          "UseCase",
+          "Node",
+          "Artifact",
+          "Activity",
+          "StateMachine",
+          "Interaction",
+          "Signal",
+          "Collaboration"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "abstraction",
+      "owner": [
+        "Component"
+      ]
+    },
+    {
+      "id": "realizingClassifier",
+      "property": "supplier"
+    }
+  ]
+}

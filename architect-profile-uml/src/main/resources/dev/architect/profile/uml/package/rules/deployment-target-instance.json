@@ -1,0 +1,86 @@
+{
+  "code": "DEPLOYMENT_TARGET_INSTANCE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InstanceSpecification"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "select": {
+            "referrers": "location",
+            "of": {
+              "var": "self"
+            }
+          },
+          "as": "d",
+          "where": {
+            "isA": "Deployment",
+            "of": {
+              "var": "d"
+            }
+          }
+        }
+      },
+      {
+        "any": {
+          "follow": "classifier"
+        },
+        "as": "c",
+        "satisfies": {
+          "and": [
+            {
+              "isA": "Node",
+              "of": {
+                "var": "c"
+              }
+            },
+            {
+              "present": {
+                "select": {
+                  "referrers": "type",
+                  "of": {
+                    "var": "c"
+                  }
+                },
+                "as": "p",
+                "where": {
+                  "and": [
+                    {
+                      "isA": "Property",
+                      "of": {
+                        "var": "p"
+                      }
+                    },
+                    {
+                      "isA": "Node",
+                      "of": {
+                        "owner": {
+                          "var": "p"
+                        }
+                      }
+                    },
+                    {
+                      "eq": [
+                        {
+                          "prop": "aggregation",
+                          "of": {
+                            "var": "p"
+                          }
+                        },
+                        "composite"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "the object {label} is a deployment target but is not an instance of a node that types a part of a node"
+}

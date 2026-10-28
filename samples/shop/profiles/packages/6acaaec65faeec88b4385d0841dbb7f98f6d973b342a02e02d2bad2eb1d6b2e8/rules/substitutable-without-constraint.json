@@ -1,0 +1,29 @@
+{
+  "code": "SUBSTITUTABLE_WITHOUT_CONSTRAINT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ClassifierTemplateParameter"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "contains": [
+          {
+            "prop": "allowSubstitutable"
+          },
+          true
+        ]
+      },
+      {
+        "present": {
+          "follow": "constrainingClassifier"
+        }
+      }
+    ]
+  },
+  "message": "a classifier template parameter that allows substitutable arguments has constraining classifiers",
+  "fields": [
+    "constrainingClassifier"
+  ]
+}

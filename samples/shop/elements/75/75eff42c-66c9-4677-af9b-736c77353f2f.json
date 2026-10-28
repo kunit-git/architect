@@ -1,9 +1,19 @@
 {
   "id": "75eff42c-66c9-4677-af9b-736c77353f2f",
-  "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "kind": "Connector",
-  "name": "stock",
-  "targetId": "294b99a7-415c-4812-a474-32adb2dbabdf",
-  "documentation": "",
-  "extensions": {}
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "stereotype": "org.architect.uml:Connector",
+  "properties": {
+    "ends": [
+      {
+        "$id": "3fc73858-ece7-378d-98a4-b1c264fb5df4",
+        "role": "caa12b27-0271-33d6-a2b7-32d3ac200132"
+      },
+      {
+        "$id": "585a3b91-908c-3c1a-9e5f-c7b7f121ea7e",
+        "role": "7d8acabd-6ec7-3d8a-a6ef-204c6ec5088e"
+      }
+    ],
+    "isLeaf": false,
+    "name": "stock"
+  }
 }

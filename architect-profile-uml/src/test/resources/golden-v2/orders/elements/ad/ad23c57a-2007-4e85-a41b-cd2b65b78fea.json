@@ -1,0 +1,16 @@
+{
+  "id": "ad23c57a-2007-4e85-a41b-cd2b65b78fea",
+  "ownerId": "565260df-b176-4b57-b3c3-0214753608b3",
+  "order": "V",
+  "stereotype": "org.architect.uml:Parameter",
+  "properties": {
+    "direction": "in",
+    "isException": false,
+    "isOrdered": false,
+    "isStream": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "product",
+    "type": "69e8a1f9-7a00-4a75-a8bf-6c46e2e529e1"
+  }
+}

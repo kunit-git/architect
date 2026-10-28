@@ -1,0 +1,26 @@
+{
+  "id": "Variable",
+  "label": "Variable",
+  "specializes": [
+    "ConnectableElement",
+    "MultiplicityElement"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      }
+    },
+    {
+      "key": "multiplicity",
+      "label": "Multiplicity",
+      "type": "text",
+      "multiplicity": "1",
+      "default": "1"
+    }
+  ]
+}

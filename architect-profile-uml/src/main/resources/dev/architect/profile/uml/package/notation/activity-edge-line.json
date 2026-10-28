@@ -1,0 +1,9 @@
+{
+  "id": "ActivityEdge.line",
+  "for": "ActivityEdge",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Flow {name}"
+}

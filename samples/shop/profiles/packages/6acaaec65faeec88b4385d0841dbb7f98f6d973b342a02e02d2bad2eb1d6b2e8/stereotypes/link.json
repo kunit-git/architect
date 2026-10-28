@@ -1,0 +1,48 @@
+{
+  "id": "Link",
+  "label": "Link",
+  "specializes": [
+    "NamedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "association",
+      "label": "Association",
+      "type": {
+        "reference": [
+          "Association"
+        ]
+      }
+    },
+    {
+      "key": "target",
+      "label": "Target",
+      "type": {
+        "reference": [
+          "InstanceSpecification"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "sourceEnd",
+      "label": "Source end",
+      "type": "integer",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "owner": [
+        "InstanceSpecification"
+      ]
+    },
+    {
+      "id": "target",
+      "property": "target"
+    }
+  ]
+}

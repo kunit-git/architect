@@ -2,11 +2,9 @@ package dev.architect.desktop;
 
 import dev.architect.git.*;
 import dev.architect.git.Resolution.Side;
-import dev.architect.model.Diagnostic;
 import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
-import dev.architect.storage.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.charset.StandardCharsets;
@@ -23,8 +21,8 @@ import javax.swing.table.AbstractTableModel;
  * Nothing is written by the panel itself: the surrounding dialog applies, saves a draft or cancels.
  */
 public final class ConflictPanel extends JPanel {
-  private final ConflictSession session;
-  private final List<Conflict> conflicts;
+  private final GenericConflictSession session;
+  private final List<GenericMerge.Conflict> conflicts;
   private final Map<String, Resolution> decisions = new TreeMap<>();
   private final Dialogs dialogs;
   private final Rows rows = new Rows();
@@ -37,14 +35,15 @@ public final class ConflictPanel extends JPanel {
   private final JButton theirs = new JButton("Use theirs");
   private final JButton base = new JButton("Use base");
   private final JButton value = new JButton("Enter value…");
-  private MergeResult.Resolved preview;
+  private GenericMerge.Resolved preview;
   private String problem;
 
-  public ConflictPanel(ConflictSession session, Map<String, Resolution> draft, Dialogs dialogs) {
+  public ConflictPanel(
+      GenericConflictSession session, Map<String, Resolution> draft, Dialogs dialogs) {
     super(new BorderLayout(6, 6));
     this.session = session;
     this.dialogs = dialogs;
-    this.conflicts = session.result().conflicts();
+    this.conflicts = session.result().decisions();
     for (var e : draft.entrySet())
       if (session.result().conflict(e.getKey()).isPresent())
         decisions.put(e.getKey(), e.getValue());
@@ -125,7 +124,7 @@ public final class ConflictPanel extends JPanel {
     return table;
   }
 
-  public ConflictSession session() {
+  public GenericConflictSession session() {
     return session;
   }
 
@@ -140,7 +139,7 @@ public final class ConflictPanel extends JPanel {
   }
 
   /** The validated result once every conflict is decided, else empty. */
-  public Optional<MergeResult.Resolved> preview() {
+  public Optional<GenericMerge.Resolved> preview() {
     return Optional.ofNullable(preview);
   }
 
@@ -170,7 +169,7 @@ public final class ConflictPanel extends JPanel {
 
   /** Decides every conflict still undecided for one side. */
   public void decideRemaining(Side side) {
-    for (var c : conflicts) decisions.putIfAbsent(c.id(), Resolution.of(side));
+    for (var c : conflicts) decisions.putIfAbsent(c.key(), Resolution.of(side));
     changed();
   }
 
@@ -182,7 +181,8 @@ public final class ConflictPanel extends JPanel {
     if (!c.acceptsValue()) {
       dialogs.error(
           "Enter value",
-          "This conflict concerns the whole record; choose ours, theirs or base instead.");
+          "This conflict concerns the whole record or an order; choose ours, theirs or base"
+              + " instead.");
       return;
     }
     var initial = c.ours() == null ? "" : text(c.ours());
@@ -207,11 +207,11 @@ public final class ConflictPanel extends JPanel {
   }
 
   private void record(int row, Resolution resolution) {
-    decisions.put(conflicts.get(row).id(), resolution);
+    decisions.put(conflicts.get(row).key(), resolution);
     changed();
     for (int i = 1; i <= conflicts.size(); i++) {
       int next = (row + i) % conflicts.size();
-      if (!decisions.containsKey(conflicts.get(next).id())) {
+      if (!decisions.containsKey(conflicts.get(next).key())) {
         table.setRowSelectionInterval(next, next);
         return;
       }
@@ -235,22 +235,24 @@ public final class ConflictPanel extends JPanel {
     }
     try {
       preview = session.result().resolve(decisions);
-    } catch (MergeResult.ResolutionException e) {
+    } catch (GenericMerge.ResolutionException e) {
       problem = e.getMessage();
       summary.setText("Cannot merge: " + problem);
       return;
     }
     var introduced = new HashSet<>(preview.introduced());
-    for (var d : preview.diagnostics())
-      findings.addElement((introduced.contains(d) ? "[merge] " : "") + d);
-    long errors = preview.diagnostics().stream().filter(Diagnostic::isError).count();
+    for (var f : preview.findings())
+      findings.addElement((introduced.contains(f) ? "[merge] " : "") + f.diagnostic());
+    long errors = preview.findings().stream().filter(f -> f.blocking()).count();
     summary.setText(
         errors == 0
-            ? "The merged model is valid (" + preview.diagnostics().size() + " warning(s))"
+            ? "The merged model can be applied ("
+                + preview.findings().size()
+                + " finding(s), none blocking)"
             : errors
-                + " validation error(s), "
+                + " blocking error(s), "
                 + preview.introduced().size()
-                + " finding(s) introduced by the merge");
+                + " introduced by the merge");
   }
 
   private void showDetails() {
@@ -266,17 +268,25 @@ public final class ConflictPanel extends JPanel {
     var out = new StringBuilder();
     out.append(c.label()).append(c.field() == null ? "" : " — " + c.field()).append('\n');
     out.append(c.kind().explanation()).append("\n\n");
-    out.append("Base:   ").append(c.baseText()).append('\n');
-    out.append("Ours:   ").append(c.oursText()).append('\n');
-    out.append("Theirs: ").append(c.theirsText()).append("\n\n");
-    out.append("Affected: ");
-    var names = new ArrayList<String>();
-    for (var id : c.affected()) names.add(session.result().name(id));
-    out.append(String.join("; ", names)).append('\n');
-    var decision = decisions.get(c.id());
+    out.append("Base:   ").append(text(c, Side.BASE)).append('\n');
+    out.append("Ours:   ").append(text(c, Side.OURS)).append('\n');
+    out.append("Theirs: ").append(text(c, Side.THEIRS)).append("\n\n");
+    var decision = decisions.get(c.key());
     out.append("Decision: ").append(decision == null ? "none yet" : describe(decision));
     details.setText(out.toString());
     details.setCaretPosition(0);
+  }
+
+  /** One side's value, with known IDs by name. */
+  private String text(GenericMerge.Conflict c, Side side) {
+    var r = session.result();
+    var snapshot =
+        switch (side) {
+          case BASE -> r.base();
+          case OURS -> r.ours();
+          case THEIRS -> r.theirs();
+        };
+    return GenericConflictSession.text(snapshot, c.value(side));
   }
 
   static String describe(Resolution r) {
@@ -313,11 +323,11 @@ public final class ConflictPanel extends JPanel {
         case 0 -> c.label();
         case 1 -> c.field() == null ? "(whole record)" : c.field();
         case 2 -> c.kind().name().toLowerCase(Locale.ROOT).replace('_', ' ');
-        case 3 -> c.baseText();
-        case 4 -> c.oursText();
-        case 5 -> c.theirsText();
+        case 3 -> text(c, Side.BASE);
+        case 4 -> text(c, Side.OURS);
+        case 5 -> text(c, Side.THEIRS);
         default -> {
-          var d = decisions.get(c.id());
+          var d = decisions.get(c.key());
           yield d == null ? "—" : describe(d);
         }
       };

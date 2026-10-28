@@ -2,13 +2,20 @@
   "id": "dd59bbbe-bcbf-4e05-8828-63cf772f3f05",
   "ownerId": "13fc9454-e544-46aa-bb2e-70395accb895",
   "order": "l",
-  "kind": "Attribute",
-  "name": "audited",
-  "visibility": "public",
-  "typeId": "3bf1cdc1-3b19-486a-a70b-7e7491c61bef",
-  "multiplicity": "1",
-  "isStatic": false,
-  "defaultValue": "false",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "none",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "audited",
+    "type": "3bf1cdc1-3b19-486a-a70b-7e7491c61bef",
+    "visibility": "public"
+  }
 }

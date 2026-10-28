@@ -1,0 +1,24 @@
+{
+  "id": "TimeConstraint",
+  "label": "Time constraint",
+  "specializes": [
+    "IntervalConstraint"
+  ],
+  "properties": [
+    {
+      "key": "firstEvent",
+      "label": "First event",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "contains": [
+    {
+      "role": "specification",
+      "targets": [
+        "TimeInterval"
+      ],
+      "multiplicity": "1"
+    }
+  ]
+}

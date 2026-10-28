@@ -1,6 +1,8 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;

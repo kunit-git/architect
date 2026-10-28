@@ -1,0 +1,28 @@
+{
+  "id": "Collaboration",
+  "label": "Collaboration",
+  "specializes": [
+    "StructuredClassifier",
+    "BehavioredClassifier"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "collaborationRole",
+      "label": "Collaboration roles",
+      "type": {
+        "reference": [
+          "Property",
+          "Port",
+          "Parameter"
+        ]
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

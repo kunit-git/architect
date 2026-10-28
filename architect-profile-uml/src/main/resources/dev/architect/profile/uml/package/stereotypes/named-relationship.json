@@ -1,0 +1,9 @@
+{
+  "id": "NamedRelationship",
+  "label": "Named relationship",
+  "abstract": true,
+  "specializes": [
+    "Relationship",
+    "NamedElement"
+  ]
+}

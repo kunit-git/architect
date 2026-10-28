@@ -1,0 +1,10 @@
+{
+  "code": "ACTIVITY_PARAMETER_NODES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Activity"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a parameter of the activity does not have one activity parameter node (two for an inout parameter, at most one with incoming and one with outgoing flows)"
+}

@@ -1,9 +1,9 @@
 package dev.architect.storage;
 
-import dev.architect.model.ModelSnapshot;
+import dev.architect.profiles.model.Snapshot;
 import java.io.IOException;
 
-/** Test access to the store's fault-injection checkpoints (see {@code JournalTest}). */
+/** Test access to the store's fault-injection checkpoints (see {@code GenericJournalTest}). */
 public final class StoreFaults {
   private StoreFaults() {}
 
@@ -11,18 +11,7 @@ public final class StoreFaults {
   public static final class SimulatedCrash extends RuntimeException {}
 
   /** Saves, simulating a crash right after checkpoint {@code step} (for example "committed"). */
-  public static SaveResult saveCrashingAfter(ModelStore store, ModelSnapshot next, String step)
-      throws IOException {
-    return store.save(
-        next,
-        current -> {
-          if (current.equals(step)) throw new SimulatedCrash();
-        });
-  }
-
-  /** The same for a format-2 store. */
-  public static SaveResult saveCrashingAfter(
-      GenericStore store, dev.architect.profiles.model.Snapshot next, String step)
+  public static SaveResult saveCrashingAfter(GenericStore store, Snapshot next, String step)
       throws IOException {
     return store.save(
         next,

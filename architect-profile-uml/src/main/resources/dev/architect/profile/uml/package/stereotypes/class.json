@@ -1,0 +1,72 @@
+{
+  "id": "Class",
+  "label": "Class",
+  "specializes": [
+    "BehavioredClassifier",
+    "EncapsulatedClassifier"
+  ],
+  "contains": [
+    {
+      "role": "ownedOperations",
+      "targets": [
+        "Operation"
+      ]
+    },
+    {
+      "role": "ownedUseCases",
+      "targets": [
+        "UseCase"
+      ]
+    },
+    {
+      "role": "nodes",
+      "targets": [
+        "ActivityNode"
+      ]
+    },
+    {
+      "role": "ownedReceptions",
+      "targets": [
+        "Reception"
+      ]
+    },
+    {
+      "role": "nestedClassifiers",
+      "targets": [
+        "Class",
+        "Interface",
+        "DataType",
+        "Signal",
+        "Collaboration",
+        "Actor",
+        "Artifact"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "key": "isActive",
+      "label": "Active",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "superClass",
+      "label": "Superclasses",
+      "type": {
+        "reference": [
+          "Class"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

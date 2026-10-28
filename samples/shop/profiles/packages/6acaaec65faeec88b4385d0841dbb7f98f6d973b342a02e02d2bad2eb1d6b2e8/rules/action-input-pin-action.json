@@ -1,0 +1,10 @@
+{
+  "code": "ACTION_INPUT_PIN_ACTION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActionInputPin"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the action of the action input pin does not have one output pin, has inputs that are not action input pins, or has flows"
+}

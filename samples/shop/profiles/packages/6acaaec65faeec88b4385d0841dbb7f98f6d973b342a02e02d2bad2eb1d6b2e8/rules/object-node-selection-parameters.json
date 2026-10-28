@@ -1,0 +1,10 @@
+{
+  "code": "OBJECT_NODE_SELECTION_PARAMETERS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ObjectNode"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the selection of the object node does not have one input and one output parameter of a type the node conforms to"
+}

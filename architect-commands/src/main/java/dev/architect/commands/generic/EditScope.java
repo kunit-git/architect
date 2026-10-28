@@ -1,7 +1,13 @@
 package dev.architect.commands.generic;
 
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.*;
 import java.util.*;
 import java.util.function.Supplier;

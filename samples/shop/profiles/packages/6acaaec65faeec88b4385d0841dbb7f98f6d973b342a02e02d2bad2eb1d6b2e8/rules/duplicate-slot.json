@@ -1,0 +1,49 @@
+{
+  "code": "DUPLICATE_SLOT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Slot"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "Slot",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "definingFeature",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "definingFeature"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "an attribute has at most one slot in an object"
+}

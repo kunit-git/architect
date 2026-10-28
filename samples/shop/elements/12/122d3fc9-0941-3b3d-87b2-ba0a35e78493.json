@@ -1,0 +1,21 @@
+{
+  "id": "122d3fc9-0941-3b3d-87b2-ba0a35e78493",
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "order": "VV",
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "composite",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": false,
+    "isUnique": true,
+    "multiplicity": "1",
+    "name": "paymentGateway",
+    "type": "ce99fb21-bc56-4b28-97d8-727ad6efc2e0",
+    "visibility": "public"
+  }
+}

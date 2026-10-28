@@ -1,0 +1,10 @@
+{
+  "code": "TRANSITION_OUT_OF_SCOPE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Transition"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the transition's target is not a vertex of its state machine"
+}

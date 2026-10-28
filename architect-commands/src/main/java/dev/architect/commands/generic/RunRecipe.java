@@ -13,8 +13,9 @@ import java.util.*;
  * order keys, and every placement becomes a view on {@code diagram}: nodes at {@code at} (each
  * further node offset diagonally), lines between views of the connection's endpoints. With a {@code
  * parent} node view, {@code at} is relative to it and nodes the diagram type lets it hold are
- * nested in it; others are placed at the same spot at the top level. A recipe whose plan would
- * introduce a blocking finding is rejected with those findings.
+ * nested in it, with the nesting rule's {@code sets} assignment when the recipe left that reference
+ * unset; others are placed at the same spot at the top level. A recipe whose plan would introduce a
+ * blocking finding is rejected with those findings.
  */
 public record RunRecipe(
     UUID diagram, String recipe, Map<String, UUID> inputs, Point at, UUID parent) implements Edit {
@@ -66,9 +67,11 @@ public record RunRecipe(
         var offset = STEP.multiply(BigDecimal.valueOf(placed++));
         var size = AddNode.size(notation);
         var created = scope.require(placement.item());
-        boolean nested =
-            hostItem != null
-                && env.nesting(type, hostItem.stereotype(), created.stereotype()).isPresent();
+        var rule =
+            hostItem == null
+                ? Optional.<DiagramType.Nesting>empty()
+                : env.nesting(type, hostItem.stereotype(), created.stereotype());
+        boolean nested = rule.isPresent();
         var x = at.x().add(offset);
         var y = at.y().add(offset);
         if (host != null && !nested) {
@@ -76,7 +79,7 @@ public record RunRecipe(
           y = y.add(origin.y());
         }
         var node =
-            new dev.architect.profiles.model.NodeView(
+            new dev.architect.model.generic.NodeView(
                 scope.newId(),
                 diagram,
                 placement.item(),
@@ -87,6 +90,8 @@ public record RunRecipe(
                 null);
         scope.put(node);
         scope.created(node.id());
+        if (nested && rule.get().sets() != null && !created.values().containsKey(rule.get().sets()))
+          Support.assign(scope, created.id(), rule.get().sets(), hostItem.id());
       }
     }
   }

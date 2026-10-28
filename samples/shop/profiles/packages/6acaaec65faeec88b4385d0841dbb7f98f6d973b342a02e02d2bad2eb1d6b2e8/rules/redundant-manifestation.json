@@ -1,0 +1,49 @@
+{
+  "code": "REDUNDANT_MANIFESTATION",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Manifestation"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "Manifestation",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "utilizedElement",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "utilizedElement"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "the artifact manifests that element more than once"
+}

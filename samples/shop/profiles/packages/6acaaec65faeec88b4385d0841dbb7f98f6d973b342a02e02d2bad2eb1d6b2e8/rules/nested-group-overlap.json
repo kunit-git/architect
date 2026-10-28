@@ -1,0 +1,11 @@
+{
+  "code": "NESTED_GROUP_OVERLAP",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActivityNode",
+    "ActivityEdge"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the node or flow is in a partition and in one of its enclosing or nested partitions"
+}

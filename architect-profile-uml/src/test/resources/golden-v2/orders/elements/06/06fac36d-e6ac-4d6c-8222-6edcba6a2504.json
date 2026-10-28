@@ -1,0 +1,16 @@
+{
+  "id": "06fac36d-e6ac-4d6c-8222-6edcba6a2504",
+  "ownerId": "565260df-b176-4b57-b3c3-0214753608b3",
+  "order": "l",
+  "stereotype": "org.architect.uml:Parameter",
+  "properties": {
+    "direction": "in",
+    "isException": false,
+    "isOrdered": false,
+    "isStream": false,
+    "isUnique": true,
+    "multiplicity": "1..*",
+    "name": "quantity",
+    "type": "366d56dc-e286-4f1e-84d2-f59e7eae7f55"
+  }
+}

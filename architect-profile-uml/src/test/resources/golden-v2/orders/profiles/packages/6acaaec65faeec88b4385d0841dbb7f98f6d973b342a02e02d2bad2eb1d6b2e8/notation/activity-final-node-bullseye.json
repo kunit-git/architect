@@ -1,0 +1,19 @@
+{
+  "id": "ActivityFinalNode.bullseye",
+  "for": "ActivityFinalNode",
+  "kind": "node",
+  "shape": "bullseye",
+  "size": {
+    "width": 24,
+    "height": 24
+  },
+  "minimumSize": {
+    "width": 16,
+    "height": 16
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "icon": "icon",
+  "accessibility": "Activity final node"
+}

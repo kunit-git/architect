@@ -1,9 +1,17 @@
 {
   "id": "20cf9825-5eb6-42a8-bf55-9056143b5963",
-  "elementId": "75eff42c-66c9-4677-af9b-736c77353f2f",
-  "sourceId": "e7999779-b1e1-4676-9f8d-3c3199efef64",
-  "targetId": "f6516fd3-8912-4de4-aec4-b567a8be269f",
-  "points": [],
-  "style": {},
-  "extensions": {}
+  "itemId": "75eff42c-66c9-4677-af9b-736c77353f2f",
+  "presentation": "org.architect.uml:Connector.line",
+  "ends": [
+    {
+      "viewId": "e7999779-b1e1-4676-9f8d-3c3199efef64",
+      "role": "end",
+      "memberId": "3fc73858-ece7-378d-98a4-b1c264fb5df4"
+    },
+    {
+      "viewId": "f6516fd3-8912-4de4-aec4-b567a8be269f",
+      "role": "end",
+      "memberId": "585a3b91-908c-3c1a-9e5f-c7b7f121ea7e"
+    }
+  ]
 }

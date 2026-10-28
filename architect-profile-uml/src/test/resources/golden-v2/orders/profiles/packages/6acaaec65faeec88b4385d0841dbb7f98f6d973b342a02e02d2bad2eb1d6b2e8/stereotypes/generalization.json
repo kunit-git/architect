@@ -1,0 +1,39 @@
+{
+  "id": "Generalization",
+  "label": "Generalization",
+  "specializes": [
+    "DirectedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "general",
+      "label": "General",
+      "type": {
+        "reference": [
+          "Classifier"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "isSubstitutable",
+      "label": "Substitutable",
+      "type": "boolean",
+      "multiplicity": "0..1",
+      "default": true
+    }
+  ],
+  "roles": [
+    {
+      "id": "specific",
+      "owner": [
+        "Classifier"
+      ]
+    },
+    {
+      "id": "general",
+      "property": "general"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "b19c3984-cf44-35c6-8f34-10baacb0c94b",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "stereotype": "org.architect.uml:Signal",
+  "properties": {
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "delivered",
+    "visibility": "public"
+  }
+}

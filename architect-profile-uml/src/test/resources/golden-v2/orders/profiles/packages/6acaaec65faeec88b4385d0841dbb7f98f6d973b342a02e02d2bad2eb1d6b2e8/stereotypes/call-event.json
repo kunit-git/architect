@@ -1,0 +1,20 @@
+{
+  "id": "CallEvent",
+  "label": "Call event",
+  "specializes": [
+    "MessageEvent"
+  ],
+  "properties": [
+    {
+      "key": "operation",
+      "label": "Operation",
+      "type": {
+        "reference": [
+          "Operation"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 {
   "id": "7db94c97-f83c-44aa-a285-a865cba3db28",
   "ownerId": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
-  "kind": "Interface",
-  "name": "IInventory",
-  "visibility": "public",
-  "documentation": "Stock levels.",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Interface",
+  "properties": {
+    "documentation": "Stock levels.",
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "IInventory",
+    "visibility": "public"
+  }
 }

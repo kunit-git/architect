@@ -1,5 +1,6 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import java.util.*;
@@ -20,10 +21,19 @@ public record Recipe(String id, String label, List<Input> inputs, List<Step> ste
     steps = List.copyOf(steps);
   }
 
-  /** An existing element the client supplies, for example the owner or a connection's target. */
-  public record Input(String id, String label, Set<StereotypeId> targets) {
+  /**
+   * An existing element the client supplies, for example the owner or a connection's target. A
+   * {@code context} input is not pointed at separately: a palette tool binds it to the innermost
+   * shape under its first click that the input accepts, or else to the diagram's owner (the package
+   * a new class is drawn in, the operand a message is drawn in).
+   */
+  public record Input(String id, String label, Set<StereotypeId> targets, boolean context) {
     public Input {
       targets = Collections.unmodifiableSortedSet(new TreeSet<>(targets));
+    }
+
+    public Input(String id, String label, Set<StereotypeId> targets) {
+      this(id, label, targets, false);
     }
   }
 

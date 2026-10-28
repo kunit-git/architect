@@ -1,11 +1,13 @@
 {
   "id": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "CallOperationAction",
-  "name": "Reserve stock",
-  "operationId": "50de0ff9-4a26-449e-9002-9e08fdf4e62d",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CallOperationAction",
+  "properties": {
+    "isLeaf": false,
+    "isLocallyReentrant": false,
+    "isSynchronous": true,
+    "name": "Reserve stock",
+    "operation": "50de0ff9-4a26-449e-9002-9e08fdf4e62d",
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+  }
 }

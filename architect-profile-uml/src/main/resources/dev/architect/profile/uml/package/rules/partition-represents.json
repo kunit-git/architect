@@ -1,0 +1,10 @@
+{
+  "code": "PARTITION_REPRESENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActivityPartition"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "what the partition represents is not part of what its enclosing partition represents"
+}

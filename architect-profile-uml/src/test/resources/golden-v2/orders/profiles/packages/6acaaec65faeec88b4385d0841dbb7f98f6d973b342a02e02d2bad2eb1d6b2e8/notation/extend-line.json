@@ -1,0 +1,9 @@
+{
+  "id": "Extend.line",
+  "for": "Extend",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Extend"
+}

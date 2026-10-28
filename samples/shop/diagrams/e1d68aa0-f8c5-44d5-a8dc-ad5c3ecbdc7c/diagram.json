@@ -1,8 +1,9 @@
 {
   "id": "e1d68aa0-f8c5-44d5-a8dc-ad5c3ecbdc7c",
   "ownerId": "9fa6c8bb-5e22-415f-8790-c2d14d271320",
-  "kind": "StateMachineDiagram",
+  "type": "org.architect.uml:StateMachineDiagram",
   "name": "Order lifecycle",
-  "documentation": "The states an order goes through.",
-  "extensions": {}
+  "extensions": {
+    "architect:documentation": "The states an order goes through."
+  }
 }

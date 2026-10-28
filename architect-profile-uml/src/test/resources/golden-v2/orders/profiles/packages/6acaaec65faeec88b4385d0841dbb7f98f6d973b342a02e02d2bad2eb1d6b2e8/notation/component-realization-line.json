@@ -1,0 +1,9 @@
+{
+  "id": "ComponentRealization.line",
+  "for": "ComponentRealization",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "triangle",
+  "label": "{label}",
+  "accessibility": "Component realization {name}"
+}

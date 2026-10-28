@@ -1,0 +1,30 @@
+{
+  "id": "9caffd48-3d93-40b9-aa8e-4464916d3f07",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "stereotype": "org.architect.uml:Association",
+  "properties": {
+    "ends": [
+      {
+        "$id": "1cdf4b21-5c65-4058-903e-4aae689f3441",
+        "aggregation": "none",
+        "multiplicity": "1",
+        "name": "order",
+        "navigable": false
+      },
+      {
+        "$id": "d84944b5-c732-4614-abb4-c3d839ccae20",
+        "aggregation": "composite",
+        "multiplicity": "0..*",
+        "name": "lines",
+        "navigable": true,
+        "type": "da295aca-1d65-414c-83ca-44c0bb9fc0b6"
+      }
+    ],
+    "isAbstract": false,
+    "isDerived": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "lines",
+    "visibility": "public"
+  }
+}

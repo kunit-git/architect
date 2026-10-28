@@ -32,13 +32,53 @@ public final class Profiles {
     if (read.profilePackage() == null) return new Loaded(null, null, problems);
     var scan = Repository.scan(repositories);
     problems.addAll(scan.problems());
-    return compile(read.profilePackage(), scan.repository(), capabilities, problems);
+    return compile(
+        read.profilePackage(),
+        withBundled(scan.repository(), capabilities),
+        capabilities,
+        problems);
   }
 
-  /** Resolves and compiles {@code root} against {@code repository}. */
+  /**
+   * Resolves and compiles {@code root} against {@code repository} and the bundled packages of
+   * {@code capabilities}.
+   */
   public static Loaded compile(
       ProfilePackage root, Repository repository, Capabilities capabilities) {
-    return compile(root, repository, capabilities, new ArrayList<>());
+    return compile(root, withBundled(repository, capabilities), capabilities, new ArrayList<>());
+  }
+
+  /** A bundled package by ID and version, compiled: what a new model selecting it uses. */
+  public static Loaded bundled(
+      dev.architect.model.generic.ProfileId id,
+      dev.architect.model.generic.Version version,
+      Capabilities capabilities) {
+    var p = capabilities.bundledRepository().find(id, version);
+    if (p.isEmpty())
+      return new Loaded(
+          null,
+          null,
+          List.of(
+              Diagnostic.error(
+                  "MISSING_PACKAGE",
+                  id + "@" + version,
+                  "no bundled profile " + id + "@" + version)));
+    return compile(p.get(), Repository.empty(), capabilities);
+  }
+
+  /** The newest bundled package of {@code id}, if Architect ships one. */
+  public static Optional<ProfilePackage> newestBundled(
+      dev.architect.model.generic.ProfileId id, Capabilities capabilities) {
+    var versions = capabilities.bundledRepository().versions(id);
+    return versions.isEmpty() ? Optional.empty() : Optional.of(versions.getLast());
+  }
+
+  /** {@code repository} with the bundled packages; a folder never replaces a bundled package. */
+  private static Repository withBundled(Repository repository, Capabilities capabilities) {
+    if (capabilities.bundled().isEmpty()) return repository;
+    var all = new ArrayList<>(capabilities.bundled());
+    all.addAll(repository.all());
+    return Repository.of(all);
   }
 
   private static Loaded compile(

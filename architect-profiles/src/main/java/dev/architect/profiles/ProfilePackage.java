@@ -1,6 +1,9 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Ids;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;

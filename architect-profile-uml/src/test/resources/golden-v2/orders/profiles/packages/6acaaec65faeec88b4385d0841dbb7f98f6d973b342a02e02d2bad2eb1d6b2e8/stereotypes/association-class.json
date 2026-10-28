@@ -1,0 +1,8 @@
+{
+  "id": "AssociationClass",
+  "label": "Association class",
+  "specializes": [
+    "Class",
+    "Association"
+  ]
+}

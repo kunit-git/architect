@@ -2,8 +2,9 @@ package dev.architect.cli;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.interchange.XmiExport;
+import dev.architect.interchange.uml.UmlXmi;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profile.uml.UmlSamples;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
 import java.io.*;
@@ -12,7 +13,7 @@ import java.nio.file.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
-/** {@code export-xmi} and {@code import-xmi} (P7-63). */
+/** {@code export-xmi} and {@code import-xmi} on UML-profile models (P7-63). */
 class InterchangeCommandsTest {
   @TempDir Path temp;
   final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -27,12 +28,12 @@ class InterchangeCommandsTest {
     return bytes.toString(StandardCharsets.UTF_8);
   }
 
-  Path shop() throws IOException {
-    var dir = temp.resolve("shop ✓");
-    try (var store = ModelStore.create(dir, ShopModel.MODEL, "Shop")) {
-      store.save(ShopModel.snapshot());
-    }
-    return dir;
+  Path shop() {
+    return UmlSamples.write(temp.resolve("shop ✓"), UmlSamples.shop());
+  }
+
+  int init(Path dir) {
+    return run("init", dir.toString(), "--name", "Target", "--profile", "org.architect.uml");
   }
 
   @Test
@@ -42,7 +43,7 @@ class InterchangeCommandsTest {
     var xmi = temp.resolve("out dir").resolve("shop.xmi");
     assertEquals(0, run("export-xmi", dir.toString(), "--output", xmi.toString()), output());
     assertTrue(output().contains("not exported: DIAGRAMS_NOT_EXPORTED"), output());
-    assertArrayEquals(XmiExport.write(ShopModel.snapshot()).bytes(), Files.readAllBytes(xmi));
+    assertArrayEquals(UmlXmi.INSTANCE.export(UmlSamples.shop()).bytes(), Files.readAllBytes(xmi));
     assertEquals(before.keySet(), DirectoryContents.read(dir).keySet());
     assertEquals(2, run("export-xmi", dir.toString()));
   }
@@ -51,9 +52,9 @@ class InterchangeCommandsTest {
   void aDryRunReportsAndChangesNothingThenTheImportSavesAndARepeatChangesNothing()
       throws Exception {
     var xmi = temp.resolve("shop.xmi");
-    Files.write(xmi, XmiExport.write(ShopModel.snapshot()).bytes());
+    Files.write(xmi, UmlXmi.INSTANCE.export(UmlSamples.shop()).bytes());
     var target = temp.resolve("target");
-    assertEquals(0, run("init", target.toString(), "--name", "Target"));
+    assertEquals(0, init(target), output());
     var before = DirectoryContents.read(target);
 
     assertEquals(0, run("import-xmi", target.toString(), xmi.toString(), "--dry-run"), output());
@@ -62,7 +63,7 @@ class InterchangeCommandsTest {
     assertEquals(before.keySet(), DirectoryContents.read(target).keySet());
 
     assertEquals(0, run("import-xmi", target.toString(), xmi.toString()), output());
-    int created = ShopModel.snapshot().elements().size() - 1;
+    int created = UmlSamples.shop().items().size() - 1;
     assertTrue(output().contains("Created " + created + ", updated 0"), output());
     assertEquals(0, run("validate", target.toString()), output());
     var after = DirectoryContents.read(target);
@@ -82,7 +83,7 @@ class InterchangeCommandsTest {
   @Test
   void independentFilesWithTheSameLocalIdImportSeparately() throws Exception {
     var dir = temp.resolve("target");
-    assertEquals(0, run("init", dir.toString(), "--name", "Target"));
+    assertEquals(0, init(dir), output());
     var one = temp.resolve("one.xmi");
     var two = temp.resolve("two.xmi");
     var xml =
@@ -99,7 +100,7 @@ class InterchangeCommandsTest {
     }
     assertEquals(0, run("import-xmi", dir.toString(), one.toString()), output());
     assertTrue(output().contains("Created 0, updated 0, unchanged 1"), output());
-    assertEquals(3, ModelReader.load(dir).snapshot().elements().size());
+    assertEquals(3, GenericReader.load(dir, UmlSamples.capabilities()).snapshot().items().size());
   }
 
   @Test

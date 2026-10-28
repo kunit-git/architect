@@ -1,0 +1,16 @@
+{
+  "id": "ActionInputPin",
+  "label": "Action input pin",
+  "specializes": [
+    "InputPin"
+  ],
+  "contains": [
+    {
+      "role": "fromAction",
+      "targets": [
+        "Action"
+      ],
+      "multiplicity": "1"
+    }
+  ]
+}

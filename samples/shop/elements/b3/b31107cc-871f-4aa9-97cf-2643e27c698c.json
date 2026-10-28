@@ -1,9 +1,19 @@
 {
   "id": "b31107cc-871f-4aa9-97cf-2643e27c698c",
-  "ownerId": "19f41423-e283-48ff-9189-a11c3e36abf2",
-  "kind": "Connector",
-  "name": "payments",
-  "targetId": "ce99fb21-bc56-4b28-97d8-727ad6efc2e0",
-  "documentation": "",
-  "extensions": {}
+  "ownerId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
+  "stereotype": "org.architect.uml:Connector",
+  "properties": {
+    "ends": [
+      {
+        "$id": "e0629734-3b11-3e24-90a0-db93aec63ec5",
+        "role": "caa12b27-0271-33d6-a2b7-32d3ac200132"
+      },
+      {
+        "$id": "61531b0a-f173-3a3c-b301-af62766416dd",
+        "role": "122d3fc9-0941-3b3d-87b2-ba0a35e78493"
+      }
+    ],
+    "isLeaf": false,
+    "name": "payments"
+  }
 }

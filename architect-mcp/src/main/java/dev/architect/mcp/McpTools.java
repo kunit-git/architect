@@ -3,10 +3,10 @@ package dev.architect.mcp;
 import java.util.*;
 
 /**
- * A transport-independent set of Architect MCP tools: the UML tools of a format-1 model ({@link
- * ModelTools}) or the profile-driven tools of a format-2 model ({@link ProfileTools}). {@link
- * ArchitectMcp} binds either to stdio or HTTP with the same access rules: tools a client may not
- * use are not listed, and {@link #call} refuses them again with {@code ACCESS_DENIED}.
+ * A transport-independent set of Architect MCP tools, the profile-driven tools of a model ({@link
+ * ProfileTools}). {@link ArchitectMcp} binds either to stdio or HTTP with the same access rules:
+ * tools a client may not use are not listed, and {@link #call} refuses them again with {@code
+ * ACCESS_DENIED}.
  */
 public interface McpTools {
   /**

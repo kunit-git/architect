@@ -1,0 +1,31 @@
+{
+  "id": "NamedElement",
+  "label": "Named element",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "key": "qualifiedName",
+      "label": "Qualified name",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "nameExpression",
+      "targets": [
+        "StringExpression"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

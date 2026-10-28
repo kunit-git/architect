@@ -1,6 +1,8 @@
 package dev.architect.storage;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.EdgeView;
+import dev.architect.model.generic.NodeView;
 import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
@@ -213,8 +215,17 @@ public final class GenericReader {
         failed = true;
         continue;
       }
-      var loaded = ProfilePackage.of(files, false, dirPath);
+      // A copy of a reserved (org.architect) package is accepted only as the exact content of a
+      // package this Architect bundles; anything else claiming the namespace is refused.
+      var loaded = ProfilePackage.of(files, capabilities.isBundled("sha256:" + dir), dirPath);
       diagnostics.addAll(at(dirPath, loaded.problems()));
+      if (loaded.problems().stream().anyMatch(d -> d.code().equals("RESERVED_NAMESPACE")))
+        diagnostics.add(
+            Diagnostic.error(
+                "UNKNOWN_BUNDLED_PACKAGE",
+                dirPath,
+                "The model pins a package in the reserved namespace that this Architect does not"
+                    + " bundle; it is neither substituted nor interpreted"));
       if (!loaded.ok()) {
         failed = true;
         continue;
@@ -437,16 +448,16 @@ public final class GenericReader {
     if (Arrays.equals(actual, canonical)) return;
     diagnostics.add(
         Diagnostic.warning(
-            ModelReader.NON_CANONICAL,
+            ModelFiles.NON_CANONICAL,
             path,
-            "Not canonical: " + ModelReader.firstDifference(actual, canonical)));
+            "Not canonical: " + ModelFiles.firstDifference(actual, canonical)));
   }
 
   private JsonValue parse(String path, byte[] bytes) {
     try {
       return StrictJson.parse(bytes);
     } catch (JsonSyntaxException e) {
-      if (ModelReader.hasConflictMarkers(bytes))
+      if (ModelFiles.hasConflictMarkers(bytes))
         diagnostics.add(
             Diagnostic.error(
                 "GIT_CONFLICT_MARKERS",

@@ -1,6 +1,8 @@
 package dev.architect.profiles;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
 import java.util.*;
 
 /**
@@ -14,14 +16,20 @@ public final class Validation {
   private final ProfileEnvironment env;
   private final Map<String, ConstraintCheck> checks;
 
+  /** Validates with the constraint checks the environment was compiled with. */
   public Validation(ProfileEnvironment env) {
     this(env, Map.of());
   }
 
-  /** {@code checks} are the installed constraint capabilities, by capability ID. */
+  /**
+   * {@code checks} are constraint capabilities by capability ID, in addition to those the
+   * environment was compiled with; a check given here replaces one with the same ID.
+   */
   public Validation(ProfileEnvironment env, Map<String, ConstraintCheck> checks) {
     this.env = env;
-    this.checks = Map.copyOf(checks);
+    var all = new HashMap<>(env.capabilities().checks());
+    all.putAll(checks);
+    this.checks = Map.copyOf(all);
   }
 
   /** Every item of the model, ownership cycles and order keys repeated within a group. */
@@ -116,7 +124,7 @@ public final class Validation {
                   new Diagnostic(
                       c.severity(),
                       c.code(),
-                      Labels.message(model, c.message(), item),
+                      Labels.message(env, model, c.message(), item),
                       path,
                       List.of(item.id()))));
       } catch (Evaluator.LimitExceeded e) {

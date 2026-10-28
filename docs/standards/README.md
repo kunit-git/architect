@@ -18,13 +18,13 @@ them); they are fetched into `target/standards` and verified.
 
 ```sh
 python3 scripts/standards.py fetch                 # downloads and verifies every pinned artifact
-./mvnw -pl architect-interchange -am test -Dtest=NativeInventoryTest -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw -pl architect-interchange-uml -am test -Dtest=NativeInventoryTest -Dsurefire.failIfNoSpecifiedTests=false
 python3 scripts/standards.py inventory --check     # fails if a committed inventory is stale
 python3 scripts/standards.py inventory             # regenerates after a deliberate change
 ```
 
-`NativeInventoryTest` keeps [uml-native.csv](uml-native.csv) (every native kind, its UML
-metaclass and its editable properties) equal to the code; regenerate it with
+`NativeInventoryTest` keeps [uml-native.csv](uml-native.csv) (every concrete kind of the UML
+profile, its UML metaclass and its stored properties) equal to the profile; regenerate it with
 `-Darchitect.updateInventory=true`. The script joins it with the UML metamodel, so the
 inventory's `native` and `status` columns follow the code. The output depends only on the pinned
 artifacts and that file (Python standard library only, sorted output).
@@ -41,7 +41,23 @@ One CSV per standard in [inventory/](inventory/), one row per construct, sorted 
 | `classification` | `abstract`, `derived`, `union`, `read-only`, `stored`, `concrete`, `library`, `notation`, `interchange` |
 | `multiplicity`, `type` | Property multiplicity and type; a metaclass's supertypes |
 | `native` | Native kinds or fields that implement the row today |
-| `status` | `open` (no implementation evidence), `partial` (a native counterpart exists; full coverage not shown), `abstract` (needs no concrete creation path), `decision` (a native field needing a mapping or extension decision), `artifact-defect` (the published artifact is inconsistent) |
+| `status` | `open` (no implementation evidence), `partial` (a native counterpart exists; full coverage not shown), `abstract` (needs no concrete creation path), `decision` (a native field needing a mapping or extension decision), `artifact-defect` (the published artifact is inconsistent); for UML metamodel rows, the outcome of the coverage map below |
+
+### UML coverage map (milestone 4c)
+
+[uml-coverage.csv](uml-coverage.csv) is reviewed by hand, not generated. It has one row for every
+UML `metaclass`, `property`, `enumeration`, `literal`, `primitive`, `stereotype`, `constraint`
+and `query` row, with an `outcome`, the profile `evidence` and a `note`; `scripts/standards.py`
+copies the outcome into the inventory's `status`. Outcomes: `implemented` (evidence required),
+`derived` (computed from what the evidence or note names), `abstract`, `library` (standard
+library content, milestone 4e), `scope` (outside the confirmed scope, with the reason) and
+`open`. Evidence tokens: `S` a stereotype, `S.key` a property, `S.key[].field` a structure field,
+`S.key=literal` an enumeration literal, `S/role` a containment role, `S#role` a connection role,
+`rule:CODE` a declarative constraint and `check:CODE` a capability check. `UmlCoverageTest`
+(architect-profile-uml) fails the build when a row is unmapped, a token names nothing in the
+compiled profile, or the number of `open` rows differs from its ratchet, which may only fall.
+A native text standing for a value specification or behavior is recorded as `open` with the
+UB-S row it belongs to, not as `implemented`.
 
 The milestone columns of PLAN_PROFILE.md §9.1 (`descriptor/service → creation/editing path →
 validation → notation/view → import/export → positive and negative fixtures`) are added as each

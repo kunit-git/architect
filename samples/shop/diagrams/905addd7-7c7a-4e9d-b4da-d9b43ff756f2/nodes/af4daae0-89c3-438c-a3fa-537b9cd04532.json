@@ -1,10 +1,9 @@
 {
   "id": "af4daae0-89c3-438c-a3fa-537b9cd04532",
-  "elementId": "50b6b4e3-93d4-41f3-b811-56fcfc6ba88f",
+  "itemId": "50b6b4e3-93d4-41f3-b811-56fcfc6ba88f",
+  "presentation": "org.architect.uml:Action.box",
   "x": 70,
   "y": 120,
   "width": 100,
-  "height": 40,
-  "style": {},
-  "extensions": {}
+  "height": 40
 }

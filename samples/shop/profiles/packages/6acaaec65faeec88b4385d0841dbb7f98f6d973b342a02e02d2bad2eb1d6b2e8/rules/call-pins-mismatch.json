@@ -1,0 +1,10 @@
+{
+  "code": "CALL_PINS_MISMATCH",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CallAction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the argument or result pins of the call action do not match the called behavior's or operation's parameters"
+}

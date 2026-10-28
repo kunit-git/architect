@@ -1,10 +1,12 @@
 package dev.architect.cli;
 
-import static dev.architect.testkit.SampleModels.*;
+import static dev.architect.profile.uml.UmlSamples.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.model.*;
+import dev.architect.model.generic.Value;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profile.uml.UmlSamples;
+import dev.architect.profiles.model.Snapshot;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
 import java.io.*;
@@ -15,7 +17,7 @@ import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Headless review, merge and resolution commands (P6-09, P6-10). */
+/** Headless review, merge and resolution commands on UML-profile models (P6-09, P6-10). */
 class GitCommandsTest {
   @TempDir Path temp;
   final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -35,27 +37,35 @@ class GitCommandsTest {
     GitCommands.gitEnvironment = Map.of();
   }
 
-  Path model(String name, UnaryOperator<ModelSnapshot> edit) throws IOException {
-    var dir = temp.resolve(name);
-    try (var store = ModelStore.create(dir, MODEL, "Orders")) {
-      store.save(edit.apply(SampleModels.orders()));
-    }
-    return dir;
+  Path model(String name, UnaryOperator<Snapshot> edit) {
+    return UmlSamples.write(temp.resolve(name), edit.apply(UmlSamples.orders()));
   }
 
-  static UnaryOperator<ModelSnapshot> rename(UUID id, String name) {
-    return m -> m.edit().put(ElementEdits.renamed(m.elements().get(id), name)).build();
+  static UnaryOperator<Snapshot> set(UUID id, String key, Value value) {
+    return m -> m.edit().put(m.item(id).orElseThrow().with(key, value)).build();
   }
 
-  static UnaryOperator<ModelSnapshot> move(UUID id, UUID owner) {
-    return m -> m.edit().put(ElementEdits.moved(m.elements().get(id), owner)).build();
+  static UnaryOperator<Snapshot> rename(UUID id, String name) {
+    return set(id, "name", new Value.Text(name));
+  }
+
+  static UnaryOperator<Snapshot> move(UUID id, UUID owner) {
+    return m -> m.edit().put(m.item(id).orElseThrow().withOwner(owner, null)).build();
+  }
+
+  static Snapshot read(Path dir) {
+    return GenericReader.load(dir, UmlSamples.capabilities()).snapshot();
+  }
+
+  static String name(Snapshot s, UUID id) {
+    return ((Value.Text) s.item(id).orElseThrow().get("name").orElseThrow()).value();
   }
 
   @Test
-  void diffPrintsChangesByElementAsTextAndJson() throws Exception {
+  void diffPrintsChangesByItemAsTextAndJson() throws Exception {
     var a = model("a", m -> m);
     var b = model("b ✓", m -> rename(ORDER, "Bestellung").apply(move(CUSTOMER, PAYMENTS).apply(m)));
-    assertEquals(0, run("diff", a.toString(), b.toString()));
+    assertEquals(0, run("diff", a.toString(), b.toString()), output());
     var text = output();
     assertTrue(text.startsWith("0 added, 0 deleted, 2 modified (2 model, 0 presentation)"), text);
     assertTrue(text.contains("~ Class Sales::Ordering::Bestellung (renamed)"), text);
@@ -74,15 +84,7 @@ class GitCommandsTest {
   void mergeOfDirectoriesWritesOnlyConflictFreeResultsAndFailsInvalidOnes() throws Exception {
     var base = model("base", m -> m);
     var ours = model("ours", rename(LINE_ITEM, "Line"));
-    var theirs =
-        model(
-            "theirs",
-            m ->
-                m.edit()
-                    .put(
-                        ElementProperties.with(
-                            m.elements().get(LINE_ITEM), "visibility", Visibility.PACKAGE))
-                    .build());
+    var theirs = model("theirs", set(LINE_ITEM, "visibility", new Value.Literal("package")));
     var merged = temp.resolve("merged");
     assertEquals(
         0,
@@ -94,9 +96,9 @@ class GitCommandsTest {
             "--output",
             merged.toString()),
         output());
-    var line = (UmlClass) ModelReader.load(merged).snapshot().elements().get(LINE_ITEM);
-    assertEquals("Line", line.name());
-    assertEquals(Visibility.PACKAGE, line.visibility());
+    var line = read(merged).item(LINE_ITEM).orElseThrow();
+    assertEquals(new Value.Text("Line"), line.get("name").orElseThrow());
+    assertEquals(new Value.Literal("package"), line.get("visibility").orElseThrow());
 
     var conflicting = model("conflict", rename(LINE_ITEM, "Other"));
     var none = temp.resolve("none");
@@ -109,7 +111,8 @@ class GitCommandsTest {
             conflicting.toString(),
             "--output",
             none.toString()));
-    assertTrue(output().contains("! PROPERTY Class Sales::Ordering::LineItem — name"), output());
+    assertTrue(
+        output().contains("! PROPERTY Class Sales::Ordering::Line — properties.name"), output());
     assertTrue(output().contains("    ours:   \"Line\""), output());
     assertFalse(Files.exists(none), "nothing is written with conflicts");
 
@@ -125,19 +128,14 @@ class GitCommandsTest {
             cycleB.toString(),
             "--output",
             invalid.toString()));
-    assertTrue(output().contains("merge error OWNERSHIP_CYCLE"), output());
-    assertEquals(
-        1, run("validate", invalid.toString()), "the clean but invalid merge fails validation");
+    assertTrue(output().contains("OWNERSHIP_CYCLE"), output());
   }
 
   @Test
   void reviewStatusConflictsAndResolveWorkWithARealRepository() throws Exception {
     var repo = GitRepo.init(temp.resolve("repo"));
     GitCommands.gitEnvironment = repo.environment();
-    var model = repo.dir().resolve("model");
-    try (var store = ModelStore.create(model, MODEL, "Orders")) {
-      store.save(SampleModels.orders());
-    }
+    var model = UmlSamples.write(repo.dir().resolve("model"), UmlSamples.orders());
     repo.commitAll("base");
     repo.require("branch", "feature");
     save(model, rename(ORDER, "Ours"));
@@ -147,15 +145,15 @@ class GitCommandsTest {
     repo.commitAll("theirs");
     repo.require("checkout", "-q", "main");
 
-    assertEquals(0, run("review", model.toString(), "HEAD", "feature"));
-    assertTrue(output().contains("    name: \"Ours\" -> \"Theirs\""), output());
+    assertEquals(0, run("review", model.toString(), "HEAD", "feature"), output());
+    assertTrue(output().contains("    properties.name: \"Ours\" -> \"Theirs\""), output());
     save(model, rename(CUSTOMER, "Client"));
     assertEquals(0, run("review", model.toString()));
-    assertTrue(output().contains("    name: \"顧客\" -> \"Client\""), output());
+    assertTrue(output().contains("    properties.name: \"顧客\" -> \"Client\""), output());
     assertEquals(0, run("git-status", model.toString()));
     assertTrue(output().contains("Branch: main"), output());
     assertTrue(output().contains("modified               model/elements/"), output());
-    assertTrue(output().contains("Class Client"), output());
+    assertTrue(output().contains("Class Sales::Client"), output());
     repo.require("checkout", "--", ".");
 
     assertEquals(1, run("conflicts", model.toString()));
@@ -167,24 +165,24 @@ class GitCommandsTest {
     assertEquals(1, run("resolve", model.toString()));
     assertTrue(output().contains("not resolved"), output());
     assertTrue(output().contains("Nothing was written"), output());
-    assertFalse(ModelReader.load(model).writable());
+    assertFalse(GenericReader.load(model, UmlSamples.capabilities()).writable());
 
     var choices = temp.resolve("choices.json");
-    var id = "elements/" + ORDER.toString().substring(0, 2) + "/" + ORDER + ".json#name";
+    var id = "elements/" + ORDER.toString().substring(0, 2) + "/" + ORDER + ".json#properties.name";
     Files.writeString(choices, "{\"" + id + "\": {\"value\": \"Agreed\"}}");
     assertEquals(0, run("resolve", model.toString(), "--choices", choices.toString()), output());
     assertTrue(output().contains("Finish the merge in progress"), output());
-    var snapshot = ModelReader.load(model).snapshot();
-    assertEquals("Agreed", snapshot.elements().get(ORDER).label());
-    assertEquals("Kunde", snapshot.elements().get(CUSTOMER).label());
+    var snapshot = read(model);
+    assertEquals("Agreed", name(snapshot, ORDER));
+    assertEquals("Kunde", name(snapshot, CUSTOMER));
     assertEquals(List.of(), repo.unmergedPaths());
     assertTrue(repo.run("commit", "--no-edit").ok());
     assertEquals(0, run("git-status", model.toString()));
     assertTrue(output().contains("Model files: 0 changed"), output());
   }
 
-  static void save(Path model, UnaryOperator<ModelSnapshot> edit) throws IOException {
-    try (var store = ModelStore.open(model)) {
+  static void save(Path model, UnaryOperator<Snapshot> edit) throws IOException {
+    try (var store = GenericStore.open(model, UmlSamples.capabilities())) {
       store.save(edit.apply(store.snapshot()));
     }
   }

@@ -1,0 +1,40 @@
+{
+  "id": "Deployment",
+  "label": "Deployment",
+  "specializes": [
+    "DirectedRelationship"
+  ],
+  "properties": [
+    {
+      "key": "location",
+      "label": "Location",
+      "type": {
+        "reference": [
+          "DeploymentTarget"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "deployedArtifact",
+      "owner": [
+        "DeployedArtifact"
+      ]
+    },
+    {
+      "id": "location",
+      "property": "location"
+    }
+  ],
+  "contains": [
+    {
+      "role": "configuration",
+      "targets": [
+        "DeploymentSpecification"
+      ]
+    }
+  ]
+}

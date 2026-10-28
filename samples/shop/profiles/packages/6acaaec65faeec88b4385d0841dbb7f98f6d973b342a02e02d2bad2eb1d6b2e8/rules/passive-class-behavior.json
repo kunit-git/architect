@@ -1,0 +1,47 @@
+{
+  "code": "PASSIVE_CLASS_BEHAVIOR",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Class"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "isActive"
+            },
+            true
+          ]
+        }
+      },
+      {
+        "and": [
+          {
+            "not": {
+              "present": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "ownedReceptions"
+              }
+            }
+          },
+          {
+            "not": {
+              "present": {
+                "follow": "classifierBehavior"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "class {name} has receptions or a classifier behavior but is not active",
+  "fields": [
+    "isActive"
+  ]
+}

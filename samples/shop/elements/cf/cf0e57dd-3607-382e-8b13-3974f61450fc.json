@@ -1,0 +1,10 @@
+{
+  "id": "cf0e57dd-3607-382e-8b13-3974f61450fc",
+  "ownerId": "13fc9454-e544-46aa-bb2e-70395accb895",
+  "stereotype": "org.architect.uml:Extension",
+  "properties": {
+    "isRequired": false,
+    "metaclass": "Class",
+    "visibility": "public"
+  }
+}

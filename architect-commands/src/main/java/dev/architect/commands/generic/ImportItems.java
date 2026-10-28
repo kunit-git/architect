@@ -1,0 +1,82 @@
+package dev.architect.commands.generic;
+
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value;
+import java.util.*;
+
+/**
+ * Writes complete item records prepared outside the editor, such as a reviewed standard-file import
+ * (PLAN_PROFILE.md §10): each record either creates an item under an unused ID or replaces the
+ * existing item of the same stereotype with that ID. The transaction is checked like any other, so
+ * records that would add blocking problems reject the whole import and leave the model unchanged.
+ * Edge views of a replaced connection are re-attached or removed when its ends changed.
+ */
+public record ImportItems(String description, List<Item> records) implements Edit {
+  public ImportItems {
+    Objects.requireNonNull(description);
+    records = List.copyOf(records);
+  }
+
+  @Override
+  public void execute(EditScope scope) {
+    var seen = new HashSet<UUID>();
+    var connections = new ArrayList<UUID>();
+    for (var item : records) {
+      if (!seen.add(item.id()))
+        throw Reject.of(
+            Reject.DUPLICATE_ID, "The import names item " + item.id() + " twice", item.id());
+      scope.concrete(item.stereotype());
+      if (item.id().equals(scope.snapshot().modelId()) || item.ownerId() == null)
+        throw Reject.of(
+            Reject.ROOT_IMMUTABLE, "An import cannot replace the model root", item.id());
+      var existing = scope.item(item.id());
+      if (existing.isPresent()) {
+        if (!existing.get().stereotype().equals(item.stereotype()))
+          throw Reject.of(
+              Reject.INVALID_VALUE,
+              "Item "
+                  + item.id()
+                  + " is a "
+                  + existing.get().stereotype()
+                  + ", not a "
+                  + item.stereotype(),
+              item.id());
+        scope.put(item);
+        if (scope.env().isConnection(item.stereotype())) connections.add(item.id());
+      } else {
+        if (scope.inUse(item.id()))
+          throw Reject.of(Reject.DUPLICATE_ID, "ID " + item.id() + " is in use", item.id());
+        for (var member : memberIds(item))
+          if (scope.inUse(member))
+            throw Reject.of(Reject.DUPLICATE_ID, "ID " + member + " is in use", item.id(), member);
+        scope.put(item);
+        scope.created(item.id());
+      }
+    }
+    for (var c : connections) Support.repairEdges(scope, c);
+  }
+
+  private static List<UUID> memberIds(Item item) {
+    var out = new ArrayList<UUID>();
+    for (var v : item.values().values()) collect(v, out);
+    return out;
+  }
+
+  private static void collect(Value v, List<UUID> out) {
+    switch (v) {
+      case Value.Struct s -> {
+        if (s.memberId() != null) out.add(s.memberId());
+        for (var f : s.fields().values()) collect(f, out);
+      }
+      case Value.Many m -> {
+        for (var e : m.values()) collect(e, out);
+      }
+      default -> {}
+    }
+  }
+
+  @Override
+  public String label() {
+    return description;
+  }
+}

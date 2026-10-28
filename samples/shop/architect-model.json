@@ -1,5 +1,10 @@
 {
   "format": "architect-model",
-  "formatVersion": 1,
-  "modelId": "209d72b0-80a4-400b-9179-3a8bb5322cef"
+  "formatVersion": 2,
+  "modelId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
+  "profile": {
+    "id": "org.architect.uml",
+    "version": "1.0.0",
+    "digest": "sha256:6acaaec65faeec88b4385d0841dbb7f98f6d973b342a02e02d2bad2eb1d6b2e8"
+  }
 }

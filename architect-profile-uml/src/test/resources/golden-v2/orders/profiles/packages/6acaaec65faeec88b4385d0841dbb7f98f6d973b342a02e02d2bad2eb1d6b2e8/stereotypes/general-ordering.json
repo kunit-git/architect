@@ -1,0 +1,53 @@
+{
+  "id": "GeneralOrdering",
+  "label": "General ordering",
+  "specializes": [
+    "NamedElement"
+  ],
+  "properties": [
+    {
+      "key": "before",
+      "label": "Before",
+      "type": {
+        "reference": [
+          "Message"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "beforeEnd",
+      "label": "Before at",
+      "type": {
+        "enum": [
+          "send",
+          "receive"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "receive"
+    },
+    {
+      "key": "after",
+      "label": "After",
+      "type": {
+        "reference": [
+          "Message"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "afterEnd",
+      "label": "After at",
+      "type": {
+        "enum": [
+          "send",
+          "receive"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "send"
+    }
+  ]
+}

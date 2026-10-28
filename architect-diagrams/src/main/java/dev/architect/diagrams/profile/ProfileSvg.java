@@ -1,7 +1,7 @@
 package dev.architect.diagrams.profile;
 
-import static dev.architect.diagrams.SvgExport.escape;
-import static dev.architect.diagrams.SvgExport.num;
+import static dev.architect.diagrams.Svg.escape;
+import static dev.architect.diagrams.Svg.num;
 
 import dev.architect.diagrams.Colors;
 import dev.architect.profiles.Notation;
@@ -47,6 +47,15 @@ public final class ProfileSvg {
         .append("\" fill=\"")
         .append(Colors.CANVAS)
         .append("\"/>\n");
+    scene
+        .diagramFrame()
+        .ifPresent(
+            frame -> {
+              svg.append("  <g role=\"img\">\n");
+              svg.append("    <title>").append(escape(frame.heading())).append("</title>\n");
+              for (var m : frame.marks()) mark(svg, m, "    ");
+              svg.append("  </g>\n");
+            });
     for (var node : scene.nodes()) {
       var b = node.bounds();
       svg.append("  <g id=\"").append(node.id()).append("\" role=\"img\">\n");
@@ -72,6 +81,7 @@ public final class ProfileSvg {
         for (var l : labels) mark(svg, l, "      ");
         svg.append("    </g>\n");
       }
+      for (var m : node.outside()) mark(svg, m, "    ");
       svg.append("  </g>\n");
     }
     for (var edge : scene.edges()) {
@@ -112,8 +122,11 @@ public final class ProfileSvg {
             .append('"');
         if (l.anchor() != Mark.Anchor.START)
           svg.append(" text-anchor=\"").append(l.anchor().svg()).append('"');
-        if (l.style() == Notation.TextStyle.BOLD) svg.append(" font-weight=\"bold\"");
-        if (l.style() == Notation.TextStyle.ITALIC) svg.append(" font-style=\"italic\"");
+        if (l.style() == Notation.TextStyle.BOLD || l.style() == Notation.TextStyle.BOLD_ITALIC)
+          svg.append(" font-weight=\"bold\"");
+        if (l.style() == Notation.TextStyle.ITALIC || l.style() == Notation.TextStyle.BOLD_ITALIC)
+          svg.append(" font-style=\"italic\"");
+        if (l.style() == Notation.TextStyle.UNDERLINE) svg.append(" text-decoration=\"underline\"");
         svg.append(" fill=\"")
             .append(l.color() == null ? Colors.TEXT : l.color())
             .append("\">")

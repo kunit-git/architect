@@ -1,0 +1,282 @@
+{
+  "code": "CONTROL_NODE_MIXED_FLOWS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DecisionNode",
+    "ForkNode",
+    "MergeNode",
+    "JoinNode"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "not": {
+              "isA": "JoinNode",
+              "of": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "or": [
+              {
+                "and": [
+                  {
+                    "all": {
+                      "select": {
+                        "select": {
+                          "referrers": "target",
+                          "of": {
+                            "var": "self"
+                          }
+                        },
+                        "as": "f",
+                        "where": {
+                          "isA": "ActivityEdge",
+                          "of": {
+                            "var": "f"
+                          }
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "not": {
+                          "eq": [
+                            {
+                              "var": "f"
+                            },
+                            {
+                              "follow": "decisionInputFlow"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ControlFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  },
+                  {
+                    "all": {
+                      "select": {
+                        "children": {
+                          "var": "self"
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "isA": "ActivityEdge",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ControlFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "all": {
+                      "select": {
+                        "select": {
+                          "referrers": "target",
+                          "of": {
+                            "var": "self"
+                          }
+                        },
+                        "as": "f",
+                        "where": {
+                          "isA": "ActivityEdge",
+                          "of": {
+                            "var": "f"
+                          }
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "not": {
+                          "eq": [
+                            {
+                              "var": "f"
+                            },
+                            {
+                              "follow": "decisionInputFlow"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ObjectFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  },
+                  {
+                    "all": {
+                      "select": {
+                        "children": {
+                          "var": "self"
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "isA": "ActivityEdge",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ObjectFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "isA": "JoinNode",
+            "of": {
+              "var": "self"
+            }
+          },
+          {
+            "or": [
+              {
+                "and": [
+                  {
+                    "any": {
+                      "select": {
+                        "referrers": "target",
+                        "of": {
+                          "var": "self"
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "isA": "ActivityEdge",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ObjectFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  },
+                  {
+                    "all": {
+                      "select": {
+                        "children": {
+                          "var": "self"
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "isA": "ActivityEdge",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ObjectFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "not": {
+                      "any": {
+                        "select": {
+                          "referrers": "target",
+                          "of": {
+                            "var": "self"
+                          }
+                        },
+                        "as": "f",
+                        "where": {
+                          "isA": "ActivityEdge",
+                          "of": {
+                            "var": "f"
+                          }
+                        }
+                      },
+                      "as": "f",
+                      "satisfies": {
+                        "isA": "ObjectFlow",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "all": {
+                      "select": {
+                        "children": {
+                          "var": "self"
+                        }
+                      },
+                      "as": "f",
+                      "where": {
+                        "isA": "ActivityEdge",
+                        "of": {
+                          "var": "f"
+                        }
+                      }
+                    },
+                    "as": "f",
+                    "satisfies": {
+                      "isA": "ControlFlow",
+                      "of": {
+                        "var": "f"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the control node mixes control and object flows, or a join node has an outgoing flow of the wrong kind"
+}

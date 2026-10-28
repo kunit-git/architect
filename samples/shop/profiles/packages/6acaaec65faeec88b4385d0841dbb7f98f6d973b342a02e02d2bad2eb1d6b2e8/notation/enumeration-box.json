@@ -1,0 +1,53 @@
+{
+  "id": "Enumeration.box",
+  "for": "Enumeration",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 160,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "«enumeration»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "literals",
+      "children": "ownedLiterals",
+      "template": "{name}"
+    },
+    {
+      "id": "attributes",
+      "children": "ownedAttributes",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "operations",
+      "children": "ownedOperations",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "taggedValues",
+      "property": "taggedValues",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Enumeration {name}"
+}

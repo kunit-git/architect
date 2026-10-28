@@ -1,0 +1,18 @@
+{
+  "id": "cee8f3f4-a3a1-3a72-a96e-707a17dd84c7",
+  "ownerId": "2e029c77-4c53-4e30-93ef-bbe9bd7abdcc",
+  "order": "G",
+  "stereotype": "org.architect.uml:InputPin",
+  "ownerRole": "target",
+  "properties": {
+    "isControl": false,
+    "isControlType": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isUnique": false,
+    "multiplicity": "1",
+    "name": "inventory",
+    "ordering": "FIFO",
+    "type": "7db94c97-f83c-44aa-a285-a865cba3db28"
+  }
+}

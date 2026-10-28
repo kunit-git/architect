@@ -1,0 +1,19 @@
+{
+  "id": "StructuralFeature",
+  "label": "Structural feature",
+  "abstract": true,
+  "specializes": [
+    "MultiplicityElement",
+    "TypedElement",
+    "Feature"
+  ],
+  "properties": [
+    {
+      "key": "isReadOnly",
+      "label": "Read only",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

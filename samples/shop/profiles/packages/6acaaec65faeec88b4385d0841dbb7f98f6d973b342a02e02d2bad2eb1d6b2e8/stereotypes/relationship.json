@@ -1,0 +1,17 @@
+{
+  "id": "Relationship",
+  "label": "Relationship",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

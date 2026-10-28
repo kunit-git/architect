@@ -1,11 +1,13 @@
 package dev.architect.cli;
 
 import dev.architect.git.*;
-import dev.architect.model.*;
+import dev.architect.model.Diagnostic;
 import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.model.Names;
 import dev.architect.storage.*;
+import dev.architect.validation.SnapshotValidator;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -28,14 +30,14 @@ final class GitCommands {
 
   /** Semantic differences between two model directories. Exit 0 always when both are readable. */
   static int diff(Path before, Path after, boolean json, PrintStream out, PrintStream err) {
-    var a = read(before, "old", err);
-    var b = read(after, "new", err);
+    var a = readGeneric(before, "old", err);
+    var b = readGeneric(after, "new", err);
     if (a == null || b == null) return FAILED;
     if (!a.modelId().equals(b.modelId())) {
       err.println("The directories hold different models (model IDs differ).");
       return FAILED;
     }
-    print(SemanticDiff.between(a, b), json, out);
+    print(GenericDiff.between(a, b), json, out);
     return OK;
   }
 
@@ -45,15 +47,14 @@ final class GitCommands {
    */
   static int review(
       Path dir, String from, String to, boolean json, PrintStream out, PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return FAILED;
     try {
       var git = Git.open(dir, gitEnvironment);
-      var a = revision(git, from == null ? "HEAD" : from, err);
+      var a = genericRevision(git, from == null ? "HEAD" : from, err);
       if (a == null) return FAILED;
-      ModelSnapshot b;
-      if (to == null) b = read(dir, "work tree", err);
-      else b = revision(git, to, err);
+      var b = to == null ? readGeneric(dir, "work tree", err) : genericRevision(git, to, err);
       if (b == null) return FAILED;
-      print(SemanticDiff.between(a, b), json, out);
+      print(GenericDiff.between(a, b), json, out);
       return OK;
     } catch (IOException e) {
       err.println(e.getMessage());
@@ -61,7 +62,7 @@ final class GitCommands {
     }
   }
 
-  private static void print(SemanticDiff diff, boolean json, PrintStream out) {
+  private static void print(GenericDiff diff, boolean json, PrintStream out) {
     if (json) out.print(new String(StrictJson.write(diff.toJson()), StandardCharsets.UTF_8));
     else diff.lines().forEach(out::println);
   }
@@ -74,26 +75,35 @@ final class GitCommands {
    */
   static int merge(
       Path base, Path ours, Path theirs, Path output, PrintStream out, PrintStream err) {
-    var b = read(base, "base", err);
-    var o = read(ours, "ours", err);
-    var t = read(theirs, "theirs", err);
+    return mergeGeneric(base, ours, theirs, output, out, err);
+  }
+
+  private static int mergeGeneric(
+      Path base, Path ours, Path theirs, Path output, PrintStream out, PrintStream err) {
+    var b = readGeneric(base, "base", err);
+    var o = readGeneric(ours, "ours", err);
+    var t = readGeneric(theirs, "theirs", err);
     if (b == null || o == null || t == null) return FAILED;
-    MergeResult result;
+    GenericMerge.Result result;
     try {
-      result = SemanticMerge.merge(b, o, t);
+      result = GenericMerge.merge(b, o, t, new SnapshotValidator(Installation.RUNTIME.checks()));
     } catch (IllegalArgumentException e) {
       err.println(e.getMessage());
       return FAILED;
     }
-    if (result.hasConflicts()) {
-      result.lines().forEach(out::println);
+    if (!result.decisions().isEmpty()) {
+      GenericConflictSession.lines(result).forEach(out::println);
       err.println("Not merged: resolve the conflicts (nothing was written).");
       return FAILED;
     }
-    var merged = result.merged();
-    try (var store =
-        ModelStore.create(output, merged.snapshot().modelId(), rootName(merged.snapshot()))) {
-      store.save(merged.snapshot());
+    GenericMerge.Resolved merged;
+    try {
+      merged = result.resolve(Map.of());
+    } catch (GenericMerge.ResolutionException e) {
+      throw new IllegalStateException(e);
+    }
+    try (var store = GenericStore.create(output, merged.snapshot())) {
+      // Created with the merged content.
     } catch (IOException | IllegalArgumentException e) {
       err.println("Cannot write " + output + ": " + e.getMessage());
       return FAILED;
@@ -101,23 +111,20 @@ final class GitCommands {
     return reportResolved(merged, "Merged into " + output, out);
   }
 
-  private static int reportResolved(MergeResult.Resolved merged, String done, PrintStream out) {
+  private static int reportResolved(GenericMerge.Resolved merged, String done, PrintStream out) {
     out.println(done);
     var introduced = new HashSet<>(merged.introduced());
-    for (var d : merged.diagnostics()) out.println((introduced.contains(d) ? "merge " : "") + d);
-    long errors = merged.diagnostics().stream().filter(Diagnostic::isError).count();
+    for (var f : merged.findings())
+      out.println((introduced.contains(f) ? "merge " : "") + f.diagnostic());
+    long errors = merged.findings().stream().filter(f -> f.diagnostic().isError()).count();
     out.println(
         errors
             + " error(s), "
-            + (merged.diagnostics().size() - errors)
+            + (merged.findings().size() - errors)
             + " warning(s); "
             + merged.introduced().size()
             + " introduced by the merge");
     return merged.valid() ? OK : FAILED;
-  }
-
-  private static String rootName(ModelSnapshot snapshot) {
-    return snapshot.elements().get(snapshot.modelId()).label();
   }
 
   // ---- Git merge driver -------------------------------------------------------------------
@@ -212,8 +219,8 @@ final class GitCommands {
       out.println("Branch: " + status.state().summary());
       if (status.state().inputs() != null)
         status.state().inputs().explanation().forEach(out::println);
-      var current = ModelReader.load(dir).snapshot();
       out.println("Model files: " + status.modelFiles().size() + " changed");
+      var current = GenericReader.load(dir, Installation.RUNTIME.capabilities()).snapshot();
       for (var f : status.modelFiles()) out.println("  " + line(f, current));
       out.println("Other files: " + status.otherFiles().size() + " changed");
       for (var f : status.otherFiles()) out.println("  " + line(f, null));
@@ -228,23 +235,38 @@ final class GitCommands {
     }
   }
 
-  private static String line(RepositoryStatus.FileStatus f, ModelSnapshot current) {
+  private static String line(
+      RepositoryStatus.FileStatus f, dev.architect.profiles.model.Snapshot current) {
     var what = f.description() + (f.staged() ? ", staged" : "");
     var label = "";
     if (f.record() != null && current != null) {
-      var value = f.record().value(current);
-      if (value instanceof Element e) label = "  " + e.kind().jsonName() + " " + e.label();
-      else if (value instanceof Diagram d) label = "  diagram " + d.name();
-    }
+      var id = f.record().id();
+      switch (f.record().type()) {
+        case ELEMENT -> {
+          if (current.contains(id))
+            label = "  " + Names.kind(current, id) + " " + Names.qualified(current, id);
+        }
+        case DIAGRAM -> {
+          if (current.diagrams().containsKey(id)) label = "  diagram " + Names.name(current, id);
+        }
+        default -> {}
+      }
+    } else if (f.modelPath() != null && f.modelPath().startsWith(GenericLayout.PROFILES + "/"))
+      label = "  profile";
     return String.format("%-22s %s%s", what, f.path(), label);
   }
 
   static int conflicts(Path dir, PrintStream out, PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return FAILED;
     try {
-      var session = ConflictSession.start(Git.open(dir, gitEnvironment));
+      var session =
+          GenericConflictSession.start(
+              Git.open(dir, gitEnvironment),
+              Installation.RUNTIME.capabilities(),
+              Installation.RUNTIME.checks());
       session.inputs().explanation().forEach(out::println);
-      session.result().lines().forEach(out::println);
-      return session.result().hasConflicts() ? FAILED : OK;
+      session.lines().forEach(out::println);
+      return session.result().decisions().isEmpty() ? OK : FAILED;
     } catch (IOException e) {
       err.println(e.getMessage());
       return FAILED;
@@ -257,14 +279,38 @@ final class GitCommands {
    */
   static int resolve(
       Path dir, String take, Path choices, boolean allowInvalid, PrintStream out, PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return FAILED;
+    return resolveGeneric(dir, take, choices, allowInvalid, out, err);
+  }
+
+  private static int resolveGeneric(
+      Path dir, String take, Path choices, boolean allowInvalid, PrintStream out, PrintStream err) {
     try {
-      var session = ConflictSession.start(Git.open(dir, gitEnvironment));
+      var session =
+          GenericConflictSession.start(
+              Git.open(dir, gitEnvironment),
+              Installation.RUNTIME.capabilities(),
+              Installation.RUNTIME.checks());
       var resolutions = new HashMap<String, Resolution>();
       if (choices != null) resolutions.putAll(readChoices(choices));
+      if (session.result().profileConflict()) {
+        var profile = resolutions.get(GenericLayout.LOCK);
+        if (profile == null && take != null) profile = Resolution.of(Resolution.Side.parse(take));
+        if (profile == null || profile.side() == null) {
+          session.lines().forEach(out::println);
+          err.println(
+              "Choose the profile version first (\""
+                  + GenericLayout.LOCK
+                  + "\": \"ours\" or \"theirs\" in --choices, or --take); nothing was written.");
+          return FAILED;
+        }
+        resolutions.remove(GenericLayout.LOCK);
+        session = session.withProfile(profile.side());
+      }
       if (take != null) {
         var side = Resolution.Side.parse(take);
-        for (var c : session.result().conflicts())
-          resolutions.putIfAbsent(c.id(), Resolution.of(side));
+        for (var c : session.result().decisions())
+          resolutions.putIfAbsent(c.key(), Resolution.of(side));
       }
       var applied = session.apply(resolutions, allowInvalid);
       int status =
@@ -274,7 +320,7 @@ final class GitCommands {
                   + applied.written().size()
                   + ", deleted "
                   + applied.deleted().size()
-                  + " record file(s); staged "
+                  + " file(s); staged "
                   + applied.staged().size()
                   + " path(s). Previous files: "
                   + applied.backup(),
@@ -284,12 +330,12 @@ final class GitCommands {
               + session.inputs().operation().label().toLowerCase(Locale.ROOT)
               + " with your Git client (commit, or --continue).");
       return status == OK || allowInvalid ? OK : status;
-    } catch (MergeResult.ResolutionException e) {
+    } catch (GenericMerge.ResolutionException e) {
       err.println(e.getMessage());
       err.println("Nothing was written.");
       return FAILED;
-    } catch (ConflictSession.InvalidResultException e) {
-      for (var d : e.resolved().diagnostics()) if (d.isError()) err.println(d);
+    } catch (GenericConflictSession.InvalidResultException e) {
+      for (var f : e.resolved().findings()) if (f.blocking()) err.println(f.diagnostic());
       err.println(e.getMessage() + "; nothing was written. Use --allow-invalid to keep it anyway.");
       return FAILED;
     } catch (IOException | IllegalArgumentException e) {
@@ -320,8 +366,10 @@ final class GitCommands {
 
   // ---- helpers ----------------------------------------------------------------------------
 
-  private static ModelSnapshot read(Path dir, String role, PrintStream err) {
-    var load = ModelReader.load(dir);
+  private static dev.architect.profiles.model.Snapshot readGeneric(
+      Path dir, String role, PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return null;
+    var load = GenericReader.load(dir, Installation.RUNTIME.capabilities());
     var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
     if (load.snapshot() == null || !errors.isEmpty()) {
       errors.forEach(err::println);
@@ -331,9 +379,9 @@ final class GitCommands {
     return load.snapshot();
   }
 
-  private static ModelSnapshot revision(Git git, String revision, PrintStream err)
-      throws IOException {
-    var load = git.load(revision);
+  private static dev.architect.profiles.model.Snapshot genericRevision(
+      Git git, String revision, PrintStream err) throws IOException {
+    var load = git.loadGeneric(revision, Installation.RUNTIME.capabilities());
     var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
     if (load.snapshot() == null || !errors.isEmpty()) {
       errors.forEach(err::println);

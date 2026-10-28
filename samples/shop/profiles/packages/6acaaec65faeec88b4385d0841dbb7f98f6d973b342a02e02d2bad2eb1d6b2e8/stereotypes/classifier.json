@@ -1,0 +1,61 @@
+{
+  "id": "Classifier",
+  "label": "Classifier",
+  "abstract": true,
+  "specializes": [
+    "Namespace",
+    "Type",
+    "TemplateableElement",
+    "RedefinableElement"
+  ],
+  "properties": [
+    {
+      "key": "isAbstract",
+      "label": "Abstract",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isFinalSpecialization",
+      "label": "Final specialization",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "redefinedClassifier",
+      "label": "Redefined classifiers",
+      "type": {
+        "reference": [
+          "Classifier"
+        ]
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "representation",
+      "label": "Representation",
+      "type": {
+        "reference": [
+          "CollaborationUse"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "substitutions",
+      "targets": [
+        "Substitution"
+      ]
+    },
+    {
+      "role": "collaborationUses",
+      "targets": [
+        "CollaborationUse"
+      ]
+    }
+  ]
+}

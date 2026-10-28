@@ -1,0 +1,7 @@
+{
+  "id": "ExecutionEnvironment",
+  "label": "Execution environment",
+  "specializes": [
+    "Node"
+  ]
+}

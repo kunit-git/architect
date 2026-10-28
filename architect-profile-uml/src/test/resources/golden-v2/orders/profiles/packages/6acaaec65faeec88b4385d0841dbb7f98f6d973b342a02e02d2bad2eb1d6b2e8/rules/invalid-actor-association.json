@@ -1,0 +1,222 @@
+{
+  "code": "INVALID_ACTOR_ASSOCIATION",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Association"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "or": [
+          {
+            "isA": "Actor",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "any": {
+              "follow": "type",
+              "of": {
+                "prop": "ends"
+              }
+            },
+            "as": "t",
+            "satisfies": {
+              "isA": "Actor",
+              "of": {
+                "var": "t"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "eq": [
+              {
+                "count": {
+                  "prop": "ends"
+                }
+              },
+              2
+            ]
+          },
+          {
+            "or": [
+              {
+                "or": [
+                  {
+                    "isA": "UseCase",
+                    "of": {
+                      "owner": {
+                        "var": "self"
+                      }
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "isA": "Class",
+                        "of": {
+                          "owner": {
+                            "var": "self"
+                          }
+                        }
+                      },
+                      {
+                        "not": {
+                          "isA": "Behavior",
+                          "of": {
+                            "owner": {
+                              "var": "self"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": {
+                  "follow": "type",
+                  "of": {
+                    "prop": "ends"
+                  }
+                },
+                "as": "t",
+                "satisfies": {
+                  "or": [
+                    {
+                      "isA": "UseCase",
+                      "of": {
+                        "var": "t"
+                      }
+                    },
+                    {
+                      "and": [
+                        {
+                          "isA": "Class",
+                          "of": {
+                            "var": "t"
+                          }
+                        },
+                        {
+                          "not": {
+                            "isA": "Behavior",
+                            "of": {
+                              "var": "t"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "isA": "Actor",
+                "of": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              {
+                "or": [
+                  {
+                    "isA": "UseCase",
+                    "of": {
+                      "owner": {
+                        "var": "self"
+                      }
+                    }
+                  },
+                  {
+                    "and": [
+                      {
+                        "isA": "Class",
+                        "of": {
+                          "owner": {
+                            "var": "self"
+                          }
+                        }
+                      },
+                      {
+                        "not": {
+                          "isA": "Behavior",
+                          "of": {
+                            "owner": {
+                              "var": "self"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "all": {
+              "follow": "type",
+              "of": {
+                "prop": "ends"
+              }
+            },
+            "as": "t",
+            "satisfies": {
+              "or": [
+                {
+                  "isA": "Actor",
+                  "of": {
+                    "var": "t"
+                  }
+                },
+                {
+                  "or": [
+                    {
+                      "isA": "UseCase",
+                      "of": {
+                        "var": "t"
+                      }
+                    },
+                    {
+                      "and": [
+                        {
+                          "isA": "Class",
+                          "of": {
+                            "var": "t"
+                          }
+                        },
+                        {
+                          "not": {
+                            "isA": "Behavior",
+                            "of": {
+                              "var": "t"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "an actor may only take part in binary associations with use cases and with classes that are not behaviors"
+}

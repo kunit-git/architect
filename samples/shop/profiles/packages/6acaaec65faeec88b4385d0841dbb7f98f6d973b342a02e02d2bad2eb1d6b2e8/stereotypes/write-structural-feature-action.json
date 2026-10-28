@@ -1,0 +1,24 @@
+{
+  "id": "WriteStructuralFeatureAction",
+  "label": "Write structural feature action",
+  "abstract": true,
+  "specializes": [
+    "StructuralFeatureAction"
+  ],
+  "contains": [
+    {
+      "role": "value",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "code": "OPAQUE_ACTION_LANGUAGES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OpaqueAction"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "language"
+        }
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "prop": "body"
+            }
+          },
+          {
+            "count": {
+              "prop": "language"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "the opaque action {name} has languages but not one body per language",
+  "fields": [
+    "language"
+  ]
+}

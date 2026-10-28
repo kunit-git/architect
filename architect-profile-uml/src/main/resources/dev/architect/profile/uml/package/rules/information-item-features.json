@@ -1,0 +1,27 @@
+{
+  "code": "INFORMATION_ITEM_FEATURES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InformationItem"
+  ],
+  "rule": {
+    "not": {
+      "present": {
+        "select": {
+          "children": {
+            "var": "self"
+          }
+        },
+        "as": "g",
+        "where": {
+          "isA": "Generalization",
+          "of": {
+            "var": "g"
+          }
+        }
+      }
+    }
+  },
+  "message": "the information item {name} has a generalization"
+}

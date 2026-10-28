@@ -1,0 +1,46 @@
+{
+  "code": "DURATION_WITHOUT_OBSERVATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Duration"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "not": {
+          "present": {
+            "children": {
+              "var": "self"
+            },
+            "role": "expr"
+          }
+        }
+      },
+      {
+        "and": [
+          {
+            "eq": [
+              {
+                "count": {
+                  "follow": "observation"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "isA": "DurationObservation",
+            "of": {
+              "follow": "observation"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a duration without an expression has one duration observation",
+  "fields": [
+    "observation"
+  ]
+}

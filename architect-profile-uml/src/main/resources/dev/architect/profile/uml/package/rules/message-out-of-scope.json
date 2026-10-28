@@ -1,0 +1,10 @@
+{
+  "code": "MESSAGE_OUT_OF_SCOPE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Message"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the message's lifelines are not lifelines of its interaction"
+}

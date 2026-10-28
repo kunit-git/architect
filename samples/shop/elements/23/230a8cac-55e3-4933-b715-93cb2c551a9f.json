@@ -1,10 +1,9 @@
 {
   "id": "230a8cac-55e3-4933-b715-93cb2c551a9f",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "ActivityFinalNode",
-  "name": "",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:ActivityFinalNode",
+  "properties": {
+    "isLeaf": false,
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+  }
 }

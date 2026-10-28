@@ -30,8 +30,9 @@ final class GenericMergeDriver {
       try {
         if (!(StrictJson.parse(bytes) instanceof JsonObject o)) continue;
         var m = o.members();
-        if (m.containsKey("stereotype") || m.containsKey("itemId") || m.containsKey("type"))
-          return true;
+        if (m.containsKey("stereotype") || m.containsKey("itemId")) return true;
+        // A format-2 diagram type is qualified by its profile; a format-1 type is a bare word.
+        if (m.get("type") instanceof JsonString type && type.value().contains(":")) return true;
         if (m.get("formatVersion") instanceof JsonNumber n && !n.lexeme().equals("1")) return true;
       } catch (JsonSyntaxException e) {
         // Not decidable from this side.

@@ -1,6 +1,8 @@
 package dev.architect.storage;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.json.JsonSyntaxException;
+import dev.architect.model.json.StrictJson;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.model.*;
 import java.io.IOException;
@@ -47,8 +49,8 @@ public final class GenericStore implements AutoCloseable {
         throw new FileAlreadyExistsException(root.toString(), null, "Directory is not empty");
     }
     Files.writeString(
-        root.resolve(".gitattributes"), ModelStore.GITATTRIBUTES, StandardCharsets.UTF_8);
-    Files.writeString(root.resolve(".gitignore"), ModelStore.GITIGNORE, StandardCharsets.UTF_8);
+        root.resolve(".gitattributes"), ModelFiles.GITATTRIBUTES, StandardCharsets.UTF_8);
+    Files.writeString(root.resolve(".gitignore"), ModelFiles.GITIGNORE, StandardCharsets.UTF_8);
     var lock = ModelLock.acquire(root);
     var store = new GenericStore(root, lock, null, Map.of(), List.of());
     try {
@@ -99,6 +101,7 @@ public final class GenericStore implements AutoCloseable {
       var target = GenericRecords.all(content);
       var operations = new ArrayList<Journal.Operation>();
       for (var entry : target.entrySet()) {
+        readable(entry.getKey(), entry.getValue());
         var file = ModelLayout.resolve(root, entry.getKey());
         SafePaths.check(root, file);
         var hash = Journal.hashOrNull(file);
@@ -200,12 +203,28 @@ public final class GenericStore implements AutoCloseable {
     return result;
   }
 
+  /**
+   * Refuses a record the reader would refuse (over {@link ModelLayout#MAX_RECORD_BYTES}, or nested
+   * deeper than JSON parsing allows) before anything is written, so a save never leaves a model
+   * that cannot be opened again. Package copies are checked when they are installed.
+   */
+  private static void readable(String path, byte[] bytes) throws IOException {
+    if (bytes == null || path.startsWith(GenericLayout.PROFILES + "/")) return;
+    if (bytes.length > ModelLayout.MAX_RECORD_BYTES)
+      throw new IOException("Record exceeds 1 MiB: " + path);
+    try {
+      StrictJson.parse(bytes);
+    } catch (JsonSyntaxException e) {
+      throw new IOException("Record cannot be read back: " + path + ": " + e.getMessage(), e);
+    }
+  }
+
   /** Rewrites files reported as non-canonical with their canonical bytes. */
   public synchronized SaveResult canonicalize() throws IOException {
     checkOpen();
     var nonCanonical = new HashSet<String>();
     for (var d : diagnostics)
-      if (d.code().equals(ModelReader.NON_CANONICAL)) nonCanonical.add(d.path());
+      if (d.code().equals(ModelFiles.NON_CANONICAL)) nonCanonical.add(d.path());
     var changes = new TreeMap<String, byte[]>();
     GenericRecords.all(snapshot)
         .forEach(
@@ -214,13 +233,14 @@ public final class GenericStore implements AutoCloseable {
             });
     var result = write(changes, Journal.Hook.NONE);
     diagnostics =
-        diagnostics.stream().filter(d -> !d.code().equals(ModelReader.NON_CANONICAL)).toList();
+        diagnostics.stream().filter(d -> !d.code().equals(ModelFiles.NON_CANONICAL)).toList();
     return result;
   }
 
   private SaveResult write(SortedMap<String, byte[]> changes, Journal.Hook hook)
       throws IOException {
     if (changes.isEmpty()) return new SaveResult(List.of(), List.of());
+    for (var change : changes.entrySet()) readable(change.getKey(), change.getValue());
     var conflicts = new ArrayList<String>();
     // Record bytes are meaningful only under the binding this store loaded. An external
     // upgrade must be reconciled even when this save does not write either binding file.

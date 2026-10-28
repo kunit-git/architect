@@ -1,0 +1,29 @@
+{
+  "id": "DecisionNode",
+  "label": "Decision node",
+  "specializes": [
+    "ControlNode"
+  ],
+  "properties": [
+    {
+      "key": "decisionInput",
+      "label": "Decision input",
+      "type": {
+        "reference": [
+          "Behavior"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "decisionInputFlow",
+      "label": "Decision input flow",
+      "type": {
+        "reference": [
+          "ObjectFlow"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

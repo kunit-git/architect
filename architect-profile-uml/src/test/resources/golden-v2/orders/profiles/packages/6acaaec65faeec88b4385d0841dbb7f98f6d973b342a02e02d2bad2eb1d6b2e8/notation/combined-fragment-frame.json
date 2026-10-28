@@ -1,0 +1,25 @@
+{
+  "id": "CombinedFragment.frame",
+  "for": "CombinedFragment",
+  "kind": "node",
+  "shape": "frame",
+  "size": {
+    "width": 300,
+    "height": 120
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "style": {
+    "fill": "none"
+  },
+  "text": [
+    {
+      "template": "{interactionOperator}",
+      "style": "bold"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Combined fragment {interactionOperator}"
+}

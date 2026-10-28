@@ -1,0 +1,12 @@
+{
+  "id": "235c8cc1-4b5b-44de-af3c-c4a81441324c",
+  "ownerId": "0a41d20f-5bf7-498d-ac20-e3ff57debd59",
+  "stereotype": "org.architect.uml:PrimitiveType",
+  "properties": {
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Decimal",
+    "visibility": "public"
+  }
+}

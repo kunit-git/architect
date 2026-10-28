@@ -1,0 +1,165 @@
+{
+  "id": "Pseudostate.mark",
+  "for": "Pseudostate",
+  "kind": "node",
+  "shape": "ellipse",
+  "size": {
+    "width": 20,
+    "height": 20
+  },
+  "minimumSize": {
+    "width": 12,
+    "height": 12
+  },
+  "style": {
+    "fill": "#2b2b2b",
+    "stroke": "#2b2b2b"
+  },
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "choice"
+        ]
+      },
+      "shape": "diamond",
+      "style": {
+        "fill": "#ffffff"
+      }
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "junction"
+        ]
+      },
+      "shape": "ellipse"
+    },
+    {
+      "when": {
+        "or": [
+          {
+            "eq": [
+              {
+                "prop": "kind"
+              },
+              "fork"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "kind"
+              },
+              "join"
+            ]
+          }
+        ]
+      },
+      "shape": "rectangle"
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "shallowHistory"
+        ]
+      },
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ffffff"
+      },
+      "text": [
+        {
+          "template": "H"
+        }
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "deepHistory"
+        ]
+      },
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ffffff"
+      },
+      "text": [
+        {
+          "template": "H*"
+        }
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "terminate"
+        ]
+      },
+      "shape": "cross",
+      "style": {
+        "fill": "#ffffff"
+      }
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "entryPoint"
+        ]
+      },
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ffffff"
+      },
+      "text": [
+        {
+          "template": "{name}",
+          "placement": "outside"
+        }
+      ]
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "exitPoint"
+        ]
+      },
+      "shape": "ellipse",
+      "style": {
+        "fill": "#ffffff"
+      },
+      "text": [
+        {
+          "template": "X"
+        },
+        {
+          "template": "{name}",
+          "placement": "outside"
+        }
+      ]
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Pseudostate {kind} {name}"
+}

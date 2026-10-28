@@ -1,0 +1,49 @@
+{
+  "code": "DUPLICATE_STEREOTYPE_APPLICATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "StereotypeApplication"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "StereotypeApplication",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "stereotype",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "stereotype"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "the stereotype is applied more than once to one element"
+}

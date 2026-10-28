@@ -1,0 +1,36 @@
+{
+  "id": "OpaqueAction",
+  "label": "Action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "body",
+      "label": "Bodies",
+      "type": "text",
+      "multiplicity": "0..*",
+      "hint": "multiline"
+    },
+    {
+      "key": "language",
+      "label": "Languages",
+      "type": "text",
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "inputValue",
+      "targets": [
+        "InputPin"
+      ]
+    },
+    {
+      "role": "outputValue",
+      "targets": [
+        "OutputPin"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "code": "COMBINED_FRAGMENT_BREAK",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CombinedFragment"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the break fragment does not cover all lifelines of its enclosing interaction or operand"
+}

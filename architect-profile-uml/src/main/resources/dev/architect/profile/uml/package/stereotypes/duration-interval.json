@@ -1,0 +1,29 @@
+{
+  "id": "DurationInterval",
+  "label": "Duration interval",
+  "specializes": [
+    "Interval"
+  ],
+  "properties": [
+    {
+      "key": "min",
+      "label": "Minimum",
+      "type": {
+        "reference": [
+          "Duration"
+        ]
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "max",
+      "label": "Maximum",
+      "type": {
+        "reference": [
+          "Duration"
+        ]
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

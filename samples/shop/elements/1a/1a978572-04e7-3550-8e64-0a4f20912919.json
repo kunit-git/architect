@@ -1,0 +1,8 @@
+{
+  "id": "1a978572-04e7-3550-8e64-0a4f20912919",
+  "ownerId": "4c517855-97cd-4b79-859c-58ef99907fd3",
+  "stereotype": "org.architect.uml:Trigger",
+  "properties": {
+    "event": "fedcd3d8-12ca-3465-8472-5815426dcdfd"
+  }
+}

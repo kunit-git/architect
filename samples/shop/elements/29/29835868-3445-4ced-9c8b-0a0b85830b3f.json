@@ -1,11 +1,13 @@
 {
   "id": "29835868-3445-4ced-9c8b-0a0b85830b3f",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "CallOperationAction",
-  "name": "Confirm order",
-  "operationId": "81b2d72f-3d57-48a0-9c7a-12dfe6cba105",
-  "partitionId": null,
-  "responsibleId": "3cdc10bb-80af-4350-9ef8-1187c27c091a",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CallOperationAction",
+  "properties": {
+    "isLeaf": false,
+    "isLocallyReentrant": false,
+    "isSynchronous": true,
+    "name": "Confirm order",
+    "operation": "81b2d72f-3d57-48a0-9c7a-12dfe6cba105",
+    "responsible": "3cdc10bb-80af-4350-9ef8-1187c27c091a"
+  }
 }

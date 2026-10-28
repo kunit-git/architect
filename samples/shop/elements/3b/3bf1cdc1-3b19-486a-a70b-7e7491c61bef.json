@@ -1,9 +1,12 @@
 {
   "id": "3bf1cdc1-3b19-486a-a70b-7e7491c61bef",
   "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
-  "kind": "PrimitiveType",
-  "name": "Boolean",
-  "visibility": "public",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:PrimitiveType",
+  "properties": {
+    "isAbstract": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Boolean",
+    "visibility": "public"
+  }
 }

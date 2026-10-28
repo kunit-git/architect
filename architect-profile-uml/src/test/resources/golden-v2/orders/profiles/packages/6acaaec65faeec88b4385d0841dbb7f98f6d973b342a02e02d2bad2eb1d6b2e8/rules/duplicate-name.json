@@ -1,0 +1,10 @@
+{
+  "code": "DUPLICATE_NAME",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "NamedElement"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "siblings of one kind share the name {name}"
+}

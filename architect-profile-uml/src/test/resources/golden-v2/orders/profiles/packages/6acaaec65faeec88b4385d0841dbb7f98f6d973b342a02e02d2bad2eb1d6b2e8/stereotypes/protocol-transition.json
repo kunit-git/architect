@@ -1,0 +1,30 @@
+{
+  "id": "ProtocolTransition",
+  "label": "Protocol transition",
+  "specializes": [
+    "Transition"
+  ],
+  "properties": [
+    {
+      "key": "referred",
+      "label": "Referred operations",
+      "type": {
+        "reference": [
+          "Operation"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "postCondition",
+      "targets": [
+        "Constraint"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

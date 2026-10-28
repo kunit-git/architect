@@ -1,0 +1,10 @@
+{
+  "code": "REPLY_WITHOUT_CALL",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Interaction"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a reply answers no unanswered synchronous call"
+}

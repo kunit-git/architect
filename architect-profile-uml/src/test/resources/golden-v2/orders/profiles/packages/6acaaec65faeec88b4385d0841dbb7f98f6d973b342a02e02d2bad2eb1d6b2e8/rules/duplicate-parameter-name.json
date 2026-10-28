@@ -1,0 +1,10 @@
+{
+  "code": "DUPLICATE_PARAMETER_NAME",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Parameter"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "parameters of one operation have distinct names: {name}"
+}

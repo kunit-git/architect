@@ -5,9 +5,9 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * The decision for one {@link Conflict}: keep one revision's value, or (for a field conflict) a new
- * value. For a diagram deleted on one side and changed on the other, a side means that side's
- * diagram with all of its views.
+ * The decision for one {@link GenericMerge.Conflict}: keep one revision's value, or (for a field
+ * conflict) a new value. For a diagram deleted on one side and changed on the other, a side means
+ * that side's diagram with all of its views.
  */
 public record Resolution(Side side, JsonValue value) {
   public enum Side {

@@ -1,0 +1,15 @@
+{
+  "id": "TemplateSignature",
+  "label": "Template signature",
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "ownedParameters",
+      "targets": [
+        "TemplateParameter"
+      ]
+    }
+  ]
+}

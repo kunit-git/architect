@@ -1,10 +1,9 @@
 {
   "id": "f039c83f-66b1-4d0c-8487-39dde6dd8f86",
-  "elementId": "bb2849c3-5390-47f6-8246-b88f3d7527a0",
+  "itemId": "bb2849c3-5390-47f6-8246-b88f3d7527a0",
+  "presentation": "org.architect.uml:Lifeline.head",
   "x": 390,
   "y": 60,
   "width": 120,
-  "height": 40,
-  "style": {},
-  "extensions": {}
+  "height": 40
 }

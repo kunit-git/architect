@@ -1,8 +1,9 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.ModelState;
+import dev.architect.commands.generic.State;
 import dev.architect.git.*;
 import dev.architect.git.RepositoryStatus.FileStatus;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -31,7 +32,7 @@ public final class GitPanel extends JPanel {
   private final JButton unstage = new JButton("Unstage");
   private final JButton commit = new JButton("Commit…");
   private final JButton resolve = new JButton("Resolve conflicts…");
-  private ModelState state;
+  private State state;
   private RepositoryStatus status;
 
   public GitPanel(GitActions git, Consumer<UUID> navigate) {
@@ -122,13 +123,13 @@ public final class GitPanel extends JPanel {
   }
 
   /** Remembers the model state used to name elements, then reads the repository again. */
-  public void show(ModelState newState) {
+  public void show(State newState) {
     state = newState;
     refresh();
   }
 
   /** Follows an edit: names in the list come from the current state; files did not change. */
-  public void follow(ModelState newState) {
+  public void follow(State newState) {
     state = newState;
     rows.fireTableDataChanged();
   }
@@ -197,7 +198,11 @@ public final class GitPanel extends JPanel {
   }
 
   private UUID target(FileStatus f) {
-    if (f.record() == null || state == null) return null;
+    if (state == null) return null;
+    if (f.record() == null)
+      return f.modelPath() != null && f.modelPath().startsWith("profiles/")
+          ? state.snapshot().modelId()
+          : null;
     var ref = f.record();
     var id =
         switch (ref.type()) {
@@ -211,10 +216,14 @@ public final class GitPanel extends JPanel {
   private String item(Row r) {
     var f = r.file();
     if (!r.model()) return "(outside the model)";
-    if (f.record() == null) return "(model support file)";
+    if (f.record() == null)
+      return f.modelPath() != null && f.modelPath().startsWith("profiles/")
+          ? "(profile)"
+          : "(model support file)";
     var target = target(f);
     if (target == null) return "(deleted) " + f.record().type().name().toLowerCase(Locale.ROOT);
-    var name = ModelActions.displayName(state, target);
+    var name = Names.describe(state.snapshot(), target);
+    if (f.record() == null) return name;
     return switch (f.record().type()) {
       case NODE, EDGE -> "view on " + name;
       default -> name;

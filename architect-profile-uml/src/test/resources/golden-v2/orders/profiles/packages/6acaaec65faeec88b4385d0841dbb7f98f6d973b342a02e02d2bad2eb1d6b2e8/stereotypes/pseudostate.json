@@ -1,0 +1,29 @@
+{
+  "id": "Pseudostate",
+  "label": "Pseudostate",
+  "specializes": [
+    "Vertex"
+  ],
+  "properties": [
+    {
+      "key": "kind",
+      "label": "Kind",
+      "type": {
+        "enum": [
+          "initial",
+          "deepHistory",
+          "shallowHistory",
+          "join",
+          "fork",
+          "junction",
+          "choice",
+          "entryPoint",
+          "exitPoint",
+          "terminate"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "initial"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "Lifeline",
+  "label": "Lifeline",
+  "specializes": [
+    "NamedElement"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Class",
+          "Interface",
+          "Component",
+          "Actor",
+          "Node",
+          "Artifact"
+        ]
+      }
+    },
+    {
+      "key": "instance",
+      "label": "Represents",
+      "type": {
+        "reference": [
+          "InstanceSpecification"
+        ]
+      }
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "represents",
+      "label": "Represents",
+      "type": {
+        "reference": [
+          "Property",
+          "Parameter"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "decomposedAs",
+      "label": "Decomposed as",
+      "type": {
+        "reference": [
+          "PartDecomposition"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "selector",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

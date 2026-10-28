@@ -1,0 +1,22 @@
+{
+  "code": "TIME_CONSTRAINT_ELEMENTS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TimeConstraint"
+  ],
+  "rule": {
+    "eq": [
+      {
+        "count": {
+          "prop": "constrainedElement"
+        }
+      },
+      1
+    ]
+  },
+  "message": "time constraint {name} constrains one element",
+  "fields": [
+    "constrainedElement"
+  ]
+}

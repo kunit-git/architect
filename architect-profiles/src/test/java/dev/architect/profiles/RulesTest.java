@@ -4,7 +4,9 @@ import static dev.architect.profiles.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.Diagnostic;
-import dev.architect.profiles.Value.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value.*;
 import java.math.BigDecimal;
 import java.util.*;
 import org.junit.jupiter.api.Test;

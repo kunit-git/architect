@@ -1,0 +1,31 @@
+{
+  "id": "StructuredActivityNode.box",
+  "for": "StructuredActivityNode",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 260,
+    "height": 160
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 50
+  },
+  "style": {
+    "fill": "none",
+    "border": "dashed"
+  },
+  "text": [
+    {
+      "template": "«structured»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Structured activity node {name}"
+}

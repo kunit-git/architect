@@ -1,0 +1,13 @@
+{
+  "id": "0f772943-f463-3982-8280-2111a2584efe",
+  "ownerId": "3bad4a62-caf0-3767-84c3-b25518f37f44",
+  "order": "V",
+  "stereotype": "org.architect.uml:OpaqueExpression",
+  "ownerRole": "specification",
+  "properties": {
+    "body": [
+      "result = ok"
+    ],
+    "visibility": "public"
+  }
+}

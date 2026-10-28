@@ -1,8 +1,6 @@
 package dev.architect.commands.generic;
 
 import dev.architect.commands.CommandException;
-import dev.architect.commands.ModelSession;
-import dev.architect.commands.ReloadResult;
 import dev.architect.model.Diagnostic;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
@@ -14,19 +12,26 @@ import java.util.function.Supplier;
 
 /**
  * An editable format-2 model directory: an {@link Editor} bound to a locked {@link GenericStore},
- * with the lock, dirty-state, save, external-change and recovery behaviour of {@link ModelSession}.
+ * with the lock, dirty-state, save, external-change and recovery behaviour of an editable model.
  * The profile binding is part of the content: a save after a profile change writes the package
  * copies, lock and manifest with the records in one journaled transaction; a reload or recovery
  * that changes the binding validates the reconciled records under the resulting environment and
  * reports their blocking findings instead of adopting them.
  */
 public final class Session implements AutoCloseable {
+  public enum Status {
+    OPEN,
+    /** A save failed; only {@link #recover()}, {@link #saveCopy} and {@link #close()} work. */
+    RECOVERY_REQUIRED,
+    CLOSED
+  }
+
   private final Path root;
   private final Capabilities capabilities;
   private final Editor editor;
   private GenericStore store;
   private Snapshot clean;
-  private ModelSession.Status status = ModelSession.Status.OPEN;
+  private Status status = Status.OPEN;
 
   /** How the store writes; replaced only by fault-injection tests. */
   interface Saver {
@@ -117,7 +122,7 @@ public final class Session implements AutoCloseable {
     return root;
   }
 
-  public synchronized ModelSession.Status status() {
+  public synchronized Status status() {
     return status;
   }
 
@@ -159,6 +164,13 @@ public final class Session implements AutoCloseable {
     return editor.undo();
   }
 
+  /** Reverts one specific transaction; see {@link Editor#undoTransaction}. */
+  public synchronized CommitResult undoTransaction(
+      UUID transactionId, String label, Long expectedRevision) {
+    requireOpen();
+    return editor.undoTransaction(transactionId, label, expectedRevision);
+  }
+
   public synchronized Optional<CommitResult> redo() {
     requireOpen();
     return editor.redo();
@@ -186,7 +198,7 @@ public final class Session implements AutoCloseable {
       editor.markSaved();
       return result;
     } catch (IOException | RuntimeException e) {
-      if (store.isRecoveryRequired()) status = ModelSession.Status.RECOVERY_REQUIRED;
+      if (store.isRecoveryRequired()) status = Status.RECOVERY_REQUIRED;
       throw e;
     }
   }
@@ -204,7 +216,10 @@ public final class Session implements AutoCloseable {
     return store.changedOnDisk(GenericReader.load(root, capabilities));
   }
 
-  /** Reconciles external changes record by record; see {@link ModelSession#reload()}. */
+  /**
+   * Reconciles external changes record by record; unchanged records are adopted, records changed on
+   * both sides conflict.
+   */
   public synchronized Reload reload() throws IOException {
     requireOpen();
     return reconcile(false);
@@ -216,7 +231,7 @@ public final class Session implements AutoCloseable {
     if (store.isRecoveryRequired())
       throw new IllegalStateException("Recover the interrupted save first");
     var result = reconcile(true);
-    if (result.outcome() != ReloadResult.Outcome.BLOCKED) status = ModelSession.Status.OPEN;
+    if (result.outcome() != Reload.Outcome.BLOCKED) status = Status.OPEN;
     return result;
   }
 
@@ -236,15 +251,14 @@ public final class Session implements AutoCloseable {
                   "The directory now holds a different model; close and open it instead")));
     var current = editor.state().snapshot();
     if (changed.isEmpty() && !discardLocal)
-      return new Reload(
-          ReloadResult.Outcome.UNCHANGED, changed, new TreeSet<>(), List.of(), Delta.EMPTY);
+      return new Reload(Reload.Outcome.UNCHANGED, changed, new TreeSet<>(), List.of(), Delta.EMPTY);
     Snapshot next;
     if (discardLocal) next = disk.snapshot();
     else {
       var merge = ThreeWay.merge(clean, current, disk.snapshot());
       if (!merge.clean())
         return new Reload(
-            ReloadResult.Outcome.CONFLICT, changed, merge.conflicts(), List.of(), Delta.EMPTY);
+            Reload.Outcome.CONFLICT, changed, merge.conflicts(), List.of(), Delta.EMPTY);
       next = merge.merged();
       var introduced = introduced(disk.snapshot(), next);
       if (!introduced.isEmpty()) return blocked(changed, introduced);
@@ -254,7 +268,7 @@ public final class Session implements AutoCloseable {
     var applied = Delta.between(current, next);
     editor.reload(
         next, disk.snapshot(), discardLocal ? "Reload from disk" : "Reload external changes");
-    return new Reload(ReloadResult.Outcome.RELOADED, changed, new TreeSet<>(), List.of(), applied);
+    return new Reload(Reload.Outcome.RELOADED, changed, new TreeSet<>(), List.of(), applied);
   }
 
   /** Blocking findings of a reconciled state that neither the disk nor memory had alone. */
@@ -268,8 +282,7 @@ public final class Session implements AutoCloseable {
   }
 
   private static Reload blocked(SortedSet<String> changed, List<Diagnostic> diagnostics) {
-    return new Reload(
-        ReloadResult.Outcome.BLOCKED, changed, new TreeSet<>(), diagnostics, Delta.EMPTY);
+    return new Reload(Reload.Outcome.BLOCKED, changed, new TreeSet<>(), diagnostics, Delta.EMPTY);
   }
 
   /**
@@ -278,7 +291,7 @@ public final class Session implements AutoCloseable {
    */
   public synchronized Reload recover() throws IOException {
     editor.checkNotNotifying();
-    if (status != ModelSession.Status.RECOVERY_REQUIRED)
+    if (status != Status.RECOVERY_REQUIRED)
       throw new IllegalStateException("The session does not need recovery");
     if (store != null && store.isRecoveryRequired()) {
       store.close();
@@ -299,16 +312,12 @@ public final class Session implements AutoCloseable {
     var merge = ThreeWay.merge(clean, current, disk);
     if (!merge.clean())
       return new Reload(
-          ReloadResult.Outcome.CONFLICT,
-          new TreeSet<>(),
-          merge.conflicts(),
-          List.of(),
-          Delta.EMPTY);
+          Reload.Outcome.CONFLICT, new TreeSet<>(), merge.conflicts(), List.of(), Delta.EMPTY);
     clean = disk;
     editor.reload(merge.merged(), disk, "Recover interrupted save");
-    status = ModelSession.Status.OPEN;
+    status = Status.OPEN;
     return new Reload(
-        ReloadResult.Outcome.RELOADED,
+        Reload.Outcome.RELOADED,
         new TreeSet<>(),
         new TreeSet<>(),
         List.of(),
@@ -317,22 +326,20 @@ public final class Session implements AutoCloseable {
 
   @Override
   public synchronized void close() throws IOException {
-    if (status == ModelSession.Status.CLOSED) return;
+    if (status == Status.CLOSED) return;
     editor.checkNotNotifying();
-    status = ModelSession.Status.CLOSED;
+    status = Status.CLOSED;
     if (store != null) store.close();
   }
 
   private void requireOpen() {
-    if (status == ModelSession.Status.CLOSED)
-      throw new IllegalStateException("The session is closed");
-    if (status == ModelSession.Status.RECOVERY_REQUIRED)
+    if (status == Status.CLOSED) throw new IllegalStateException("The session is closed");
+    if (status == Status.RECOVERY_REQUIRED)
       throw new IllegalStateException("A save failed; recover the session before editing");
   }
 
   private void requireStore() {
-    if (status == ModelSession.Status.CLOSED)
-      throw new IllegalStateException("The session is closed");
+    if (status == Status.CLOSED) throw new IllegalStateException("The session is closed");
     if (store == null)
       throw new IllegalStateException("The interrupted save is not recovered; call recover()");
   }

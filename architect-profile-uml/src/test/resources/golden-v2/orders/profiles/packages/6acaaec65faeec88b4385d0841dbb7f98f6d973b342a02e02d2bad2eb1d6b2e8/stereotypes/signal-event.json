@@ -1,0 +1,20 @@
+{
+  "id": "SignalEvent",
+  "label": "Signal event",
+  "specializes": [
+    "MessageEvent"
+  ],
+  "properties": [
+    {
+      "key": "signal",
+      "label": "Signal",
+      "type": {
+        "reference": [
+          "Signal"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

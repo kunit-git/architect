@@ -1,0 +1,25 @@
+{
+  "id": "InstanceSpecification.lane",
+  "for": "InstanceSpecification",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 240,
+    "height": 320
+  },
+  "minimumSize": {
+    "width": 100,
+    "height": 100
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}",
+      "style": "bold"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Lane of object {label}"
+}

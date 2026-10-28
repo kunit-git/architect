@@ -1,0 +1,10 @@
+{
+  "code": "ROLE_BINDING_SCOPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CollaborationUse"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the bound elements are not in one classifier or the roles not in one collaboration"
+}

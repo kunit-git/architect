@@ -2,8 +2,9 @@ package dev.architect.commands.generic;
 
 import dev.architect.model.Bounds;
 import dev.architect.model.Point;
+import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.profiles.*;
-import dev.architect.profiles.model.NodeView;
 import java.math.BigDecimal;
 import java.util.*;
 

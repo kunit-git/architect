@@ -1,0 +1,10 @@
+{
+  "code": "REQUIRED_STEREOTYPE_MISSING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a required extension of an applied profile extends the element, but its stereotype is not applied"
+}

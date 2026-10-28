@@ -1,0 +1,10 @@
+{
+  "code": "SUBSETTING_OUT_OF_CONTEXT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Property"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a subsetted property does not belong to the subsetting property's context or a general of it"
+}

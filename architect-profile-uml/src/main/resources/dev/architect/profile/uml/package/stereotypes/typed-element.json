@@ -1,0 +1,8 @@
+{
+  "id": "TypedElement",
+  "label": "Typed element",
+  "abstract": true,
+  "specializes": [
+    "NamedElement"
+  ]
+}

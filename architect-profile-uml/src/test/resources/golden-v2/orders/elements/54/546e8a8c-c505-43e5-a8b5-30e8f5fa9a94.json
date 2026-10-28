@@ -1,0 +1,21 @@
+{
+  "id": "546e8a8c-c505-43e5-a8b5-30e8f5fa9a94",
+  "ownerId": "ec5b80df-f3c8-4c8a-9a80-ff256f3af130",
+  "order": "t",
+  "stereotype": "org.architect.uml:Property",
+  "properties": {
+    "aggregation": "none",
+    "isDerived": false,
+    "isDerivedUnion": false,
+    "isID": false,
+    "isLeaf": false,
+    "isOrdered": false,
+    "isReadOnly": false,
+    "isStatic": true,
+    "isUnique": true,
+    "multiplicity": "0..1",
+    "name": "instances",
+    "type": "366d56dc-e286-4f1e-84d2-f59e7eae7f55",
+    "visibility": "protected"
+  }
+}

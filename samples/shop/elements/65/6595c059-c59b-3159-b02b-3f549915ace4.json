@@ -1,0 +1,9 @@
+{
+  "id": "6595c059-c59b-3159-b02b-3f549915ace4",
+  "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
+  "stereotype": "org.architect.uml:ProfileApplication",
+  "properties": {
+    "appliedProfile": "97d35f1c-b338-43e4-a9f8-4de5181a4368",
+    "isStrict": false
+  }
+}

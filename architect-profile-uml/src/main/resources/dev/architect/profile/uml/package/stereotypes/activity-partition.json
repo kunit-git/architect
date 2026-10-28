@@ -1,0 +1,47 @@
+{
+  "id": "ActivityPartition",
+  "label": "Activity partition",
+  "specializes": [
+    "ActivityGroup"
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "isDimension",
+      "label": "Dimension",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isExternal",
+      "label": "External",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "represents",
+      "label": "Represents",
+      "type": {
+        "reference": [
+          "Element"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "subpartitions",
+      "targets": [
+        "ActivityPartition"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "71c0d059-0396-383a-a11c-fbf7e28e8afa",
+  "ownerId": "b3482d7d-1cce-40ac-ad0a-1f888a1c3e90",
+  "stereotype": "org.architect.uml:SignalEvent",
+  "properties": {
+    "signal": "696149c4-e891-3f00-9b81-55235220a7e4",
+    "visibility": "public"
+  }
+}

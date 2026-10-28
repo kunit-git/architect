@@ -1,10 +1,9 @@
 {
   "id": "3f325c3b-e6c5-4e29-b734-89dd39adae24",
   "ownerId": "4068b421-66fc-45f4-9c49-6b5d3dba89de",
-  "kind": "MergeNode",
-  "name": "",
-  "partitionId": null,
-  "responsibleId": "6493ef80-0eb6-4ffc-b660-458af286cc7d",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:MergeNode",
+  "properties": {
+    "isLeaf": false,
+    "responsible": "6493ef80-0eb6-4ffc-b660-458af286cc7d"
+  }
 }

@@ -1,0 +1,28 @@
+{
+  "code": "INITIAL_NODE_INCOMING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InitialNode"
+  ],
+  "rule": {
+    "not": {
+      "present": {
+        "select": {
+          "referrers": "target",
+          "of": {
+            "var": "self"
+          }
+        },
+        "as": "f",
+        "where": {
+          "isA": "ActivityEdge",
+          "of": {
+            "var": "f"
+          }
+        }
+      }
+    }
+  },
+  "message": "an initial node has no incoming flows"
+}

@@ -3,8 +3,10 @@ package dev.architect.profiles;
 import static dev.architect.profiles.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.model.json.StrictJson;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.ValueType.ReferencePolicy;
 import dev.architect.profiles.Values.Removal;
 import java.math.BigDecimal;

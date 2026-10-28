@@ -1,11 +1,9 @@
 {
   "id": "e2e63d15-c7af-4827-b2d0-1345edd1d226",
   "ownerId": "f2eeeabb-2a3a-418b-b7c6-60e01fceadd6",
-  "kind": "State",
-  "name": "In transit",
-  "entry": "",
-  "doActivity": "track parcel",
-  "exit": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:State",
+  "properties": {
+    "isLeaf": false,
+    "name": "In transit"
+  }
 }

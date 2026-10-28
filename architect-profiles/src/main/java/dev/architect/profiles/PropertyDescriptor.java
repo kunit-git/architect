@@ -1,11 +1,13 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.Value;
 import java.util.Objects;
 
 /**
  * A property of a stereotype or a field of a structured type. {@code upper} of -1 means unbounded;
  * a property with {@code upper != 1} holds a {@link Value.Many}. A derived property is computed and
- * never stored. {@code hint} is an optional editor hint ({@code multiline}).
+ * never stored; its value comes from the installed derived-value capability named by {@code
+ * derivation}, or it has none. {@code hint} is an optional editor hint ({@code multiline}).
  */
 public record PropertyDescriptor(
     String key,
@@ -16,13 +18,29 @@ public record PropertyDescriptor(
     boolean ordered,
     Value defaultValue,
     boolean derived,
-    String hint) {
+    String hint,
+    String derivation) {
   public PropertyDescriptor {
     Objects.requireNonNull(key);
     Objects.requireNonNull(label);
     Objects.requireNonNull(type);
     if (lower < 0 || (upper != -1 && upper < Math.max(lower, 1)))
       throw new IllegalArgumentException("Invalid multiplicity of " + key);
+    if (derivation != null && !derived)
+      throw new IllegalArgumentException(key + " has a derivation but is not derived");
+  }
+
+  public PropertyDescriptor(
+      String key,
+      String label,
+      ValueType type,
+      int lower,
+      int upper,
+      boolean ordered,
+      Value defaultValue,
+      boolean derived,
+      String hint) {
+    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, null);
   }
 
   public boolean many() {

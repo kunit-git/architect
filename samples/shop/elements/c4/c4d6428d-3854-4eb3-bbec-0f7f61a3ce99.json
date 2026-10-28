@@ -1,11 +1,9 @@
 {
   "id": "c4d6428d-3854-4eb3-bbec-0f7f61a3ce99",
   "ownerId": "f2eeeabb-2a3a-418b-b7c6-60e01fceadd6",
-  "kind": "State",
-  "name": "Packing",
-  "entry": "",
-  "doActivity": "",
-  "exit": "",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:State",
+  "properties": {
+    "isLeaf": false,
+    "name": "Packing"
+  }
 }

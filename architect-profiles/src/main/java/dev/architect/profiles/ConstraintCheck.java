@@ -1,5 +1,7 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
 import java.util.List;
 
 /**

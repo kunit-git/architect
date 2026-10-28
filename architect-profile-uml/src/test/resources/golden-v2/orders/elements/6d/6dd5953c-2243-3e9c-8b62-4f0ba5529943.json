@@ -1,0 +1,10 @@
+{
+  "id": "6dd5953c-2243-3e9c-8b62-4f0ba5529943",
+  "ownerId": "546e8a8c-c505-43e5-a8b5-30e8f5fa9a94",
+  "order": "V",
+  "stereotype": "org.architect.uml:LiteralInteger",
+  "properties": {
+    "value": 0,
+    "visibility": "public"
+  }
+}

@@ -1,10 +1,9 @@
 {
   "id": "ac282745-403f-4ea7-9336-504a8dd1f2ca",
-  "elementId": "bba540ad-a8b3-4439-847d-067df1af1072",
+  "itemId": "bba540ad-a8b3-4439-847d-067df1af1072",
+  "presentation": "org.architect.uml:Artifact.box",
   "x": 110,
   "y": 300,
   "width": 120,
-  "height": 60,
-  "style": {},
-  "extensions": {}
+  "height": 60
 }

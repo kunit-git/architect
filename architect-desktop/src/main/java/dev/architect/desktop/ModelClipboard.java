@@ -1,8 +1,10 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.*;
-import dev.architect.diagrams.*;
-import dev.architect.model.*;
+import dev.architect.commands.generic.*;
+import dev.architect.diagrams.Rect;
+import dev.architect.model.Point;
+import dev.architect.model.generic.Item;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.util.*;
@@ -10,42 +12,42 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Copy, cut and paste of model elements within one editing session (ADR 0006). The clipboard holds
- * element IDs, and their names as plain text on the system clipboard for other applications.
+ * Copy, cut and paste of items within one editing session. The clipboard holds item IDs, and their
+ * names as plain text on the system clipboard for other applications.
  *
  * <ul>
- *   <li>Paste after Copy duplicates the elements (with {@link Duplicate}'s copy rules) into the
+ *   <li>Paste after Copy duplicates the items (with {@link DuplicateItems}' copy rules) into the
  *       target if it may own them, otherwise into its nearest owner that may; paste after Cut moves
- *       them there. On a diagram, Paste duplicates them into the owner palette creation would use
- *       and shows the copies at the copied layout, offset by {@value #OFFSET}; Paste as views shows
- *       the same elements instead.
+ *       them there. On a diagram, Paste duplicates them into the diagram's owner (or its nearest
+ *       owner that may own them) and shows the copies at the copied layout, offset by {@value
+ *       #OFFSET}; Paste as views shows the same items instead.
  *   <li>Each paste is one transaction, so one undo step; a rejected paste changes nothing.
- *   <li>The clipboard is cleared when another model is opened; elements deleted since copying are
+ *   <li>The clipboard is cleared when another model is opened; items deleted since copying are
  *       skipped.
  * </ul>
  */
 final class ModelClipboard {
   static final double OFFSET = 20;
 
-  private final ModelActions actions;
+  private final ModelHost host;
   private final Consumer<String> status;
   private UUID session;
   private List<UUID> ids = List.of();
   private boolean cut;
 
-  /** Diagram layout of the copied elements (from a diagram copy), by element. */
+  /** Diagram layout of the copied items (from a diagram copy), by item. */
   private Map<UUID, Rect> layout = Map.of();
 
-  ModelClipboard(ModelActions actions, Consumer<String> status) {
-    this.actions = actions;
+  ModelClipboard(ModelHost host, Consumer<String> status) {
+    this.host = host;
     this.status = status;
   }
 
-  /** The copied element IDs that still exist in the open model. */
+  /** The copied item IDs that still exist in the open model. */
   List<UUID> contents() {
-    var state = actions.workspace().state();
+    var state = host.workspace().state();
     if (state == null || !Objects.equals(state.sessionId(), session)) return List.of();
-    return ids.stream().filter(state.snapshot().elements()::containsKey).toList();
+    return ids.stream().filter(state.snapshot()::contains).toList();
   }
 
   boolean isCut() {
@@ -57,18 +59,19 @@ final class ModelClipboard {
   }
 
   /**
-   * Copies elements (not the model root); {@code layout} gives their shapes when copied from a
+   * Copies items (not the model root); {@code layout} gives their shapes when copied from a
    * diagram.
    */
-  boolean copy(Collection<UUID> elementIds, Map<UUID, Rect> layout, boolean cut) {
-    var state = actions.workspace().state();
+  boolean copy(Collection<UUID> itemIds, Map<UUID, Rect> layout, boolean cut) {
+    var state = host.workspace().state();
     if (state == null) return false;
+    var s = state.snapshot();
     var kept = new ArrayList<UUID>();
-    for (var id : new LinkedHashSet<>(elementIds)) {
-      var e = state.snapshot().elements().get(id);
-      if (e != null && e.ownerId() != null) kept.add(id);
+    for (var id : new LinkedHashSet<>(itemIds)) {
+      var item = s.item(id).orElse(null);
+      if (item != null && item.ownerId() != null) kept.add(id);
     }
-    // Copying an element copies what it owns, so owned elements are not listed twice.
+    // Copying an item copies what it owns, so owned items are not listed twice.
     kept.removeIf(id -> kept.stream().anyMatch(o -> !o.equals(id) && within(state, id, o)));
     if (kept.isEmpty()) return false;
     session = state.sessionId();
@@ -76,7 +79,7 @@ final class ModelClipboard {
     this.cut = cut;
     this.layout = Map.copyOf(layout);
     var text = new StringBuilder();
-    for (var id : ids) text.append(Labels.ref(state, id)).append('\n');
+    for (var id : ids) text.append(Names.qualified(s, id)).append('\n');
     try {
       if (!GraphicsEnvironment.isHeadless())
         Toolkit.getDefaultToolkit()
@@ -88,125 +91,178 @@ final class ModelClipboard {
     status.accept(
         (cut ? "Cut " : "Copied ")
             + ids.size()
-            + " element(s)"
-            + (cut ? "; paste to move them" : "; paste to duplicate them"));
+            + " item(s)"
+            + (cut ? "; paste them into their new owner" : ""));
     return true;
   }
 
-  private static boolean within(ModelState state, UUID id, UUID ancestor) {
-    return ModelSearch.isWithin(state.snapshot(), id, ancestor);
+  private static boolean within(State state, UUID id, UUID ancestor) {
+    var s = state.snapshot();
+    var seen = new HashSet<UUID>();
+    for (var at = s.item(id).map(Item::ownerId).orElse(null);
+        at != null && seen.add(at);
+        at = s.item(at).map(Item::ownerId).orElse(null)) if (at.equals(ancestor)) return true;
+    return false;
   }
 
-  /** The nearest of {@code target} and its owners that may own every element of {@code kinds}. */
-  static UUID ownerFor(ModelState state, UUID target, Collection<ElementKind> kinds) {
+  /** The nearest of {@code target} and its owners that may own every one of {@code items}. */
+  static UUID ownerFor(State state, UUID target, Collection<UUID> items) {
+    var s = state.snapshot();
+    var env = s.environment();
     var seen = new HashSet<UUID>();
-    for (var current = state.snapshot().elements().get(target);
+    for (var current = s.item(target).orElse(null);
         current != null && seen.add(current.id());
-        current =
-            current.ownerId() == null ? null : state.snapshot().elements().get(current.ownerId())) {
+        current = current.ownerId() == null ? null : s.item(current.ownerId()).orElse(null)) {
       var owner = current;
-      if (kinds.stream().allMatch(k -> UmlRules.canOwn(owner.kind(), k))) return owner.id();
+      if (items.stream()
+          .map(id -> s.item(id).orElseThrow().stereotype())
+          .allMatch(st -> !env.ownerRoles(owner.stereotype(), st).isEmpty())) return owner.id();
     }
     return null;
   }
 
   /** Pastes into the tree: duplicates (or, after Cut, moves) into {@code target} or its owners. */
   boolean paste(UUID target) {
-    var state = actions.workspace().state();
+    var state = host.workspace().state();
     var contents = contents();
     if (state == null || contents.isEmpty() || target == null) return false;
-    var kinds = contents.stream().map(id -> state.snapshot().elements().get(id).kind()).toList();
-    var owner = ownerFor(state, target, kinds);
+    var s = state.snapshot();
+    var owner = ownerFor(state, target, contents);
     if (owner == null) {
-      actions
-          .dialogs()
+      host.dialogs()
           .error(
               "Cannot paste",
               "Neither '"
-                  + Labels.ref(state, target)
+                  + Names.qualified(s, target)
                   + "' nor its owners can own "
-                  + kinds.stream().distinct().map(Labels::kind).toList()
+                  + contents.stream().map(id -> Names.kind(s, id)).distinct().toList()
                   + ".");
       return false;
     }
-    var commands = new ArrayList<Command>();
-    for (var id : contents)
-      commands.add(cut ? new Move(id, owner, null) : new Duplicate(id, owner));
-    var ok =
-        actions.execute(
-            cut ? "Cannot move" : "Cannot paste",
-            (cut ? "Move " : "Paste ")
-                + contents.size()
-                + " element(s) into '"
-                + Labels.ref(state, owner)
-                + "'",
-            commands);
-    if (ok) {
-      status.accept(
-          (cut ? "Moved " : "Pasted ")
-              + contents.size()
-              + " element(s) into '"
-              + Labels.ref(actions.workspace().state(), owner)
-              + "'");
-      if (cut) ids = List.of();
+    var edits = new ArrayList<Edit>();
+    if (cut) for (var id : contents) edits.add(new MoveItem(id, owner));
+    else edits.add(new DuplicateItems(new LinkedHashSet<>(contents), owner));
+    var label =
+        (cut ? "Move " : "Paste ")
+            + contents.size()
+            + " item(s) into '"
+            + Names.qualified(s, owner)
+            + "'";
+    var error = host.tryExecute(label, edits);
+    if (error.isPresent()) {
+      host.dialogs().error(cut ? "Cannot move" : "Cannot paste", error.get());
+      return false;
     }
-    return ok;
+    status.accept(
+        (cut ? "Moved " : "Pasted ")
+            + contents.size()
+            + " item(s) into '"
+            + Names.qualified(host.workspace().state().snapshot(), owner)
+            + "'");
+    if (cut) ids = List.of();
+    return true;
   }
 
   /**
-   * Pastes copies onto a diagram: duplicates node-kind elements into the owner palette creation
-   * would use and adds views of the copies, at the copied layout offset by {@value #OFFSET} (or in
-   * free space near {@code at}). Returns the new views.
+   * Pastes copies onto a diagram: duplicates the items that have a shape on it into its owner (or
+   * the nearest owner that may own them) and adds shapes of the copies, at the copied layout offset
+   * by {@value #OFFSET} (or right of everything drawn). Returns the new views.
    */
-  List<UUID> pasteOnDiagram(UUID diagramId, Pt at) {
-    var state = actions.workspace().state();
-    var diagram = state == null ? null : state.snapshot().diagrams().get(diagramId);
+  List<UUID> pasteOnDiagram(ProfileModelCanvas canvas) {
+    var state = host.workspace().state();
+    var diagram = state == null ? null : state.snapshot().diagrams().get(canvas.diagramId());
     var contents = contents();
     if (diagram == null || contents.isEmpty()) return List.of();
     if (cut) {
-      status.accept("Paste cut elements in the tree to move them");
+      status.accept("Paste cut items in the tree to move them");
       return List.of();
     }
-    var scene = DiagramScene.of(state.snapshot(), state.index(), diagramId);
-    var occupied = new ArrayList<Rect>();
-    scene.nodes().forEach(n -> occupied.add(n.bounds()));
-    var commands = new ArrayList<Command>();
+    var s = state.snapshot();
+    var env = s.environment();
+    var type = canvas.scene().type();
+    var shapes =
+        contents.stream()
+            .filter(
+                id ->
+                    !env.isConnection(s.item(id).orElseThrow().stereotype())
+                        && AddNode.defaultPresentation(
+                                env, type, s.item(id).orElseThrow().stereotype())
+                            .isPresent())
+            .toList();
+    if (shapes.isEmpty()) {
+      status.accept("Nothing to paste on this diagram: it has no shape for the copied items");
+      return List.of();
+    }
+    var owner = ownerFor(state, diagram.ownerId(), shapes);
+    if (owner == null) {
+      host.dialogs()
+          .error("Cannot paste", "The diagram's owner and its owners cannot own the copied items.");
+      return List.of();
+    }
+    var copies = new LinkedHashMap<UUID, UUID>();
+    for (var id : shapes) copies.put(id, UUID.randomUUID());
+    var edits = new ArrayList<Edit>();
+    edits.add(new DuplicateItems(new LinkedHashSet<>(shapes), owner, copies));
     var views = new ArrayList<UUID>();
-    var position = at;
-    for (var id : contents) {
-      var e = state.snapshot().elements().get(id);
-      if (!UmlRules.NODE_ELEMENTS.contains(e.kind()) || e.kind() == ElementKind.PORT) continue;
-      var owner = DiagramActions.ownerFor(state, diagram, e.kind());
-      var copyId = UUID.randomUUID();
+    var position = canvas.freePosition();
+    for (var id : shapes) {
       var nodeId = UUID.randomUUID();
-      commands.add(new Duplicate(id, owner, copyId));
       var copied = layout.get(id);
-      Rect bounds;
-      if (copied != null) bounds = copied.translate(OFFSET, OFFSET);
+      if (copied != null)
+        edits.add(
+            new AddNode(
+                nodeId,
+                diagram.id(),
+                copies.get(id),
+                null,
+                null,
+                copied.translate(OFFSET, OFFSET).toBounds()));
       else {
-        var size =
-            Notation.defaultSize(Notation.node(state.snapshot(), state.index(), e, diagram.kind()));
-        var free = Arrange.freePosition(position, size, occupied);
-        bounds = new Rect(free.x(), free.y(), size.width(), size.height());
-        position = new Pt(bounds.maxX() + Arrange.GAP, bounds.y());
+        edits.add(
+            new AddNode(
+                nodeId,
+                diagram.id(),
+                copies.get(id),
+                null,
+                null,
+                null,
+                Point.of(position.x(), position.y())));
+        position = new dev.architect.diagrams.Pt(position.x() + 160, position.y());
       }
-      occupied.add(bounds);
-      commands.add(new AddNode(nodeId, diagramId, copyId, bounds.toBounds()));
       views.add(nodeId);
     }
-    if (commands.isEmpty()) {
-      status.accept("Nothing to paste on a diagram: only shapes (not members or ports) are pasted");
+    var error = host.tryExecute("Paste " + views.size() + " item(s) on diagram", edits);
+    if (error.isPresent()) {
+      host.dialogs().error("Cannot paste", error.get());
       return List.of();
     }
-    var ok =
-        actions.execute(
-            "Cannot paste", "Paste " + views.size() + " element(s) on diagram", commands);
-    if (!ok) return List.of();
     // Paste again offsets again, so repeated pastes do not stack exactly.
     var shifted = new HashMap<UUID, Rect>();
     layout.forEach((k, v) -> shifted.put(k, v.translate(OFFSET, OFFSET)));
     layout = Map.copyOf(shifted);
     status.accept("Pasted " + views.size() + " copy(ies) on the diagram");
+    return views;
+  }
+
+  /**
+   * Shows the copied items themselves on the diagram (Paste as views); items it already shows are
+   * selected instead. Returns their views.
+   */
+  List<UUID> pasteAsViews(ProfileModelCanvas canvas) {
+    var contents = contents();
+    if (contents.isEmpty()) return List.of();
+    var views = new ArrayList<UUID>();
+    var position = canvas.freePosition();
+    for (var id : contents) {
+      var shown = canvas.scene().viewsOf(id);
+      if (shown.isEmpty()) {
+        canvas.show(id, position);
+        shown = canvas.scene().viewsOf(id);
+        position = new dev.architect.diagrams.Pt(position.x() + 160, position.y());
+      }
+      if (!shown.isEmpty()) views.add(shown.getFirst());
+    }
+    canvas.select(views);
     return views;
   }
 }

@@ -1,0 +1,43 @@
+{
+  "code": "GENERAL_ORDERING_SELF",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "GeneralOrdering"
+  ],
+  "rule": {
+    "not": {
+      "and": [
+        {
+          "present": {
+            "prop": "before"
+          }
+        },
+        {
+          "eq": [
+            {
+              "follow": "before"
+            },
+            {
+              "follow": "after"
+            }
+          ]
+        },
+        {
+          "eq": [
+            {
+              "prop": "beforeEnd"
+            },
+            {
+              "prop": "afterEnd"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "message": "the general ordering orders an occurrence before itself",
+  "fields": [
+    "after"
+  ]
+}

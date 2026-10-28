@@ -1,5 +1,6 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import dev.architect.model.json.StrictJson;
@@ -69,6 +70,7 @@ public final class Catalog {
       var co = new LinkedHashMap<String, JsonValue>();
       co.put("role", str(c.role()));
       co.put("targets", ids(c.targets()));
+      if (c.bounded()) co.put("multiplicity", str(c.multiplicity()));
       contains.add(new JsonObject(co));
     }
     o.put("contains", arr(contains));
@@ -193,6 +195,7 @@ public final class Catalog {
       for (var c : env.containments(s.id()))
         out.append("    contains ")
             .append(c.role())
+            .append(c.bounded() ? " [" + c.multiplicity() + "]" : "")
             .append(": ")
             .append(joinIds(c.targets()))
             .append('\n');

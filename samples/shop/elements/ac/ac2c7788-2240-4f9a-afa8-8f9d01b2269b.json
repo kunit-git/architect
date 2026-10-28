@@ -1,9 +1,9 @@
 {
   "id": "ac2c7788-2240-4f9a-afa8-8f9d01b2269b",
   "ownerId": "209d72b0-80a4-400b-9179-3a8bb5322cef",
-  "kind": "Package",
-  "name": "Interfaces",
-  "visibility": "public",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Package",
+  "properties": {
+    "name": "Interfaces",
+    "visibility": "public"
+  }
 }

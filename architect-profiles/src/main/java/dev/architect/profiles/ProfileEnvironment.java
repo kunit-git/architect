@@ -1,5 +1,11 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.Ids;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
 import java.util.*;
 
 /**
@@ -22,6 +28,7 @@ public final class ProfileEnvironment {
   private final List<DiagramTypeId> entryDiagrams;
   private final SortedMap<String, Notation> notations;
   private final List<Constraint> constraints;
+  private final Capabilities capabilities;
 
   ProfileEnvironment(
       ProfileLock lock,
@@ -35,7 +42,8 @@ public final class ProfileEnvironment {
       SortedMap<DiagramTypeId, DiagramType> diagramTypes,
       List<DiagramTypeId> entryDiagrams,
       SortedMap<String, Notation> notations,
-      List<Constraint> constraints) {
+      List<Constraint> constraints,
+      Capabilities capabilities) {
     this.lock = lock;
     this.packages = List.copyOf(packages);
     this.stereotypes = Collections.unmodifiableSortedMap(stereotypes);
@@ -48,6 +56,34 @@ public final class ProfileEnvironment {
     this.entryDiagrams = List.copyOf(entryDiagrams);
     this.notations = Collections.unmodifiableSortedMap(notations);
     this.constraints = List.copyOf(constraints);
+    this.capabilities = capabilities;
+  }
+
+  /**
+   * The capabilities this environment was compiled with, including their implementations; they are
+   * not part of the digest, which identifies only the locked capability versions.
+   */
+  public Capabilities capabilities() {
+    return capabilities;
+  }
+
+  /**
+   * The value of {@code key} of {@code item}: its stored value, or for a derived property the value
+   * its derivation computes; empty when there is none or the derivation has no implementation here.
+   */
+  public Optional<Value> value(ItemLookup model, Item item, String key) {
+    var stored = item.values().get(key);
+    if (stored != null) return Optional.of(stored);
+    return property(item.stereotype(), key)
+        .filter(PropertyDescriptor::derived)
+        .map(p -> derive(model, item, p));
+  }
+
+  /** The derived value of {@code property} of {@code item}, or null. */
+  public Value derive(ItemLookup model, Item item, PropertyDescriptor property) {
+    if (property.derivation() == null) return null;
+    var derivation = capabilities.derivations().get(property.derivation());
+    return derivation == null ? null : derivation.derive(this, model, item, property);
   }
 
   public ProfileLock lock() {
@@ -130,6 +166,36 @@ public final class ProfileEnvironment {
     return !roles(id).isEmpty();
   }
 
+  /**
+   * True if every end of the connection is its owner or a reference property, so it can be created
+   * like any other item, under its owner, with its other ends picked (an extension, a protocol
+   * conformance). Connections with lists of ends are drawn.
+   */
+  public boolean hasReferenceEnds(StereotypeId id) {
+    return isConnection(id) && roles(id).stream().noneMatch(r -> r instanceof Role.Ends);
+  }
+
+  /**
+   * The concrete stereotypes the model tree creates under an item of {@code owner}, by ID: those
+   * its containment roles hold that are not connections, and the connections with {@link
+   * #hasReferenceEnds reference ends} it owns as their owner end.
+   */
+  public List<StereotypeId> creatable(StereotypeId owner) {
+    var held = new HashSet<StereotypeId>();
+    for (var c : containments(owner)) held.addAll(c.targets());
+    return stereotypes.values().stream()
+        .filter(s -> !s.isAbstract())
+        .map(Stereotype::id)
+        .filter(
+            id ->
+                isConnection(id)
+                    ? hasReferenceEnds(id)
+                        && roles(id).stream()
+                            .anyMatch(r -> r instanceof Role.Owner o && isAnyOf(owner, o.targets()))
+                    : !held.isEmpty() && isAnyOf(id, held))
+        .toList();
+  }
+
   /** The containment roles the stereotype offers, inherited ones included. */
   public List<Containment> containments(StereotypeId id) {
     return containments.getOrDefault(id, List.of());
@@ -141,6 +207,51 @@ public final class ProfileEnvironment {
         .filter(c -> isAnyOf(child, c.targets()))
         .map(Containment::role)
         .toList();
+  }
+
+  /**
+   * The roles an item of {@code child} without a stored role may be held in: those of {@link
+   * #ownerRoles} for which no other role names a strictly more specific kind of the child, so a
+   * class holds an activity among its owned behaviors rather than its nested classifiers. A stored
+   * role may still be any of {@link #ownerRoles}.
+   */
+  public List<String> defaultRoles(StereotypeId owner, StereotypeId child) {
+    var matching = new LinkedHashMap<String, Set<StereotypeId>>();
+    for (var c : containments(owner)) {
+      var kinds = new HashSet<StereotypeId>();
+      for (var t : c.targets()) if (isA(child, t)) kinds.add(t);
+      var matched = Set.copyOf(kinds);
+      kinds.removeIf(k -> matched.stream().anyMatch(o -> !o.equals(k) && isA(o, k)));
+      if (!kinds.isEmpty()) matching.put(c.role(), kinds);
+    }
+    return matching.entrySet().stream()
+        .filter(
+            e ->
+                matching.values().stream()
+                    .noneMatch(
+                        other ->
+                            other.stream()
+                                .allMatch(
+                                    o ->
+                                        e.getValue().stream()
+                                            .allMatch(k -> !k.equals(o) && isA(o, k)))))
+        .map(Map.Entry::getKey)
+        .toList();
+  }
+
+  /** The role an item of {@code child} is held in when none is stored, or null when ambiguous. */
+  public String defaultRole(StereotypeId owner, StereotypeId child) {
+    var roles = defaultRoles(owner, child);
+    return roles.size() == 1 ? roles.getFirst() : null;
+  }
+
+  /**
+   * The containment role {@code owner} holds {@code child} in: the stored {@code ownerRole}, else
+   * its {@link #defaultRole}.
+   */
+  public String ownerRole(Item owner, Item child) {
+    if (child.ownerRole() != null) return child.ownerRole();
+    return defaultRole(owner.stereotype(), child.stereotype());
   }
 
   /**
@@ -213,7 +324,7 @@ public final class ProfileEnvironment {
             .filter(n -> isA(parent, n.parent()) && isA(child, n.child()))
             .toList();
     return matches.stream()
-        .filter(DiagramType.Nesting::ownsChild)
+        .filter(DiagramType.Nesting::semantic)
         .findFirst()
         .or(() -> matches.stream().findFirst());
   }

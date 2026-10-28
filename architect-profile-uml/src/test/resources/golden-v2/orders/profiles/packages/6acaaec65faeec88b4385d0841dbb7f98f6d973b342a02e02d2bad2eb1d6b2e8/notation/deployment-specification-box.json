@@ -1,0 +1,37 @@
+{
+  "id": "DeploymentSpecification.box",
+  "for": "DeploymentSpecification",
+  "kind": "node",
+  "shape": "rectangle",
+  "symbol": "assets/artifact.svg",
+  "size": {
+    "width": 160,
+    "height": 70
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "«deploymentSpec»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "taggedValues",
+      "property": "taggedValues",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Deployment specification {name}"
+}

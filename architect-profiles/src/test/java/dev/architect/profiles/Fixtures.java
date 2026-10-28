@@ -3,9 +3,13 @@ package dev.architect.profiles;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
-import dev.architect.profiles.Value.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.*;

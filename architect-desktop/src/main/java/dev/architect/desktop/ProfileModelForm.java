@@ -2,8 +2,11 @@ package dev.architect.desktop;
 
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.Snapshot;
 import java.awt.*;
 import java.math.BigDecimal;

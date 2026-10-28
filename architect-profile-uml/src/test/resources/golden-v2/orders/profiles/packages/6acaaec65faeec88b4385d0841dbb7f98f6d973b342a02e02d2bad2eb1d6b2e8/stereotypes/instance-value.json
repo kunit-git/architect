@@ -1,0 +1,20 @@
+{
+  "id": "InstanceValue",
+  "label": "Instance value",
+  "specializes": [
+    "ValueSpecification"
+  ],
+  "properties": [
+    {
+      "key": "instance",
+      "label": "Instance",
+      "type": {
+        "reference": [
+          "InstanceSpecification"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

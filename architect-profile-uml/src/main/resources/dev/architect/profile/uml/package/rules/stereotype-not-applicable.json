@@ -1,0 +1,10 @@
+{
+  "code": "STEREOTYPE_NOT_APPLICABLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "StereotypeApplication"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the stereotype does not extend this kind of element"
+}

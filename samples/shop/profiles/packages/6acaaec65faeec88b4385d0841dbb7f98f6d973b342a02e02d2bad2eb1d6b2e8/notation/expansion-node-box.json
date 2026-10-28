@@ -1,0 +1,24 @@
+{
+  "id": "ExpansionNode.box",
+  "for": "ExpansionNode",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 48,
+    "height": 16
+  },
+  "minimumSize": {
+    "width": 24,
+    "height": 12
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Expansion node {name}"
+}

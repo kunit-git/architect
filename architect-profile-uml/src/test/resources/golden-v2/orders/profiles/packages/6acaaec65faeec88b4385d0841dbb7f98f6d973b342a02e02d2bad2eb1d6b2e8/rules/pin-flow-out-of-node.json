@@ -1,0 +1,10 @@
+{
+  "code": "PIN_FLOW_OUT_OF_NODE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Pin"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "a flow of the pin of a structured activity node leaves the node from its input or enters it at its output"
+}

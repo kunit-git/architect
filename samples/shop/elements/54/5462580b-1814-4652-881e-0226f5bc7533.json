@@ -2,8 +2,8 @@
   "id": "5462580b-1814-4652-881e-0226f5bc7533",
   "ownerId": "fb7d271d-f317-4f75-831c-127f13ad2eb3",
   "order": "i",
-  "kind": "CombinedFragment",
-  "interactionOperator": "alt",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:CombinedFragment",
+  "properties": {
+    "interactionOperator": "alt"
+  }
 }

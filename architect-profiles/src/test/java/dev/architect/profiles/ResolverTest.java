@@ -3,6 +3,8 @@ package dev.architect.profiles;
 import static dev.architect.profiles.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Value;
 import dev.architect.model.json.StrictJson;
 import java.util.*;
 import org.junit.jupiter.api.Test;

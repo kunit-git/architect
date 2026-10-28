@@ -121,13 +121,14 @@ models (`%APPDATA%\Architect`, `~/Library/Application Support/Architect` or
 
 ## Native models (headless)
 
-A model is a directory of canonical JSON records designed for Git: one file per element,
-diagram and diagram view, named by UUID. The normative rules are in
-[docs/format-v1.md](docs/format-v1.md) (format version 1, draft until the Phase 1 exit
-gate is accepted).
+A model is a directory of canonical JSON records designed for Git: one file per item,
+diagram and diagram view, named by UUID, plus a pinned copy of the Architect profile that defines
+its language (UML is the bundled profile `org.architect.uml`). The normative rules are in
+[docs/format-v2.md](docs/format-v2.md); models of the earlier
+[format 1](docs/format-v1.md) are reported as `UNSUPPORTED_FORMAT_VERSION` and never changed.
 
 ```sh
-java -jar architect.jar init my-model --name "Shop"   # new model with .gitattributes/.gitignore
+java -jar architect.jar init my-model --name "Shop"   # new UML model with .gitattributes/.gitignore
 java -jar architect.jar validate my-model             # storage + structural diagnostics
 java -jar architect.jar check my-model                # layout, schema and canonical bytes
 java -jar architect.jar canonicalize my-model         # rewrite non-canonical files (journaled)
@@ -139,21 +140,20 @@ Exit codes: `0` success, `1` diagnostics or operation failure, `2` usage error. 
 commands never load the desktop toolkit and never commit to Git. Use `check` and
 `validate` in CI after merges: a clean Git merge can still produce, for example, a
 containment cycle. Models are edited in the desktop editor or through the headless Java API
-(`ModelSession` in `architect-commands`, see below).
-A sample model is in
-[architect-storage/src/test/resources/golden/orders](architect-storage/src/test/resources/golden/orders).
+(`Session` in `architect-commands`, see below). A sample model is in [samples/shop](samples/shop).
 
 ## Editing API (headless)
 
-`ModelSession` opens a model directory with its writer lock and edits it through typed
-commands (`CreateElement`, `Rename`, `SetProperty`, `Move`, `ChangeEnd`, `Duplicate`,
-`Delete`, and for diagrams `AddNode`, `AddEdge`, `MoveViews`, `SetBounds`, `SetRoute`,
-`SetStyle`, …). Each `execute` call is one atomic, undoable transaction; a transaction that
-fails or would add a structural error changes nothing. `save()` writes only changed records
-through the journaled storage transaction and never commits to Git; it refuses to overwrite
-files changed on disk, which `reload()` merges record by record with unsaved edits. Rules,
-copy/delete semantics and recovery are in [ADR 0003](docs/adr/0003-domain-model-and-command-engine.md);
-an example is in [docs/phase-2.md](docs/phase-2.md).
+`dev.architect.commands.generic.Session` opens a model directory with its writer lock and edits
+it through typed edits (`CreateItem`, `SetValue`, `MoveItem`, `CreateConnection`,
+`DuplicateItems`, `DeleteItems`, and for diagrams `CreateDiagram`, `AddNode`, `AddEdge`,
+`PlaceNode`, `SetBounds`, `SetRoute`, `RunRecipe`, …) that work for every profile. Each `execute`
+call is one atomic, undoable transaction; a transaction that fails or would add a structural
+finding changes nothing. `save()` writes only changed records through the journaled storage
+transaction and never commits to Git; it refuses to overwrite files changed on disk, which
+`reload()` merges record by record with unsaved edits. Rules, copy/delete semantics and recovery
+are in [ADR 0003](docs/adr/0003-domain-model-and-command-engine.md) and
+[ADR 0014](docs/adr/0014-language-runtime-services.md).
 
 ## MCP server for AI agents
 
@@ -210,25 +210,21 @@ The diagram benchmark (drag frames and commits on a 200-shape diagram) is opt-in
   -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
 ```
 
-The storage benchmark is opt-in and writes `architect-git/target/storage-benchmark.md`:
+The storage and edit benchmarks measure UML models on the profile runtime, are opt-in too, and
+write `architect-profile-uml/target/storage-benchmark.md` and `edit-benchmark.md`
+([last results](docs/storage-benchmark.md), [edit](docs/edit-benchmark.md)):
 
 ```sh
-./mvnw -pl architect-git -am test -Djacoco.skip=true -Dtest=StorageBenchmark \
-  -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
-```
-
-The edit benchmark is opt-in too and writes `architect-commands/target/edit-benchmark.md`
-([last results](docs/edit-benchmark.md)):
-
-```sh
-./mvnw -pl architect-commands -am test -Djacoco.skip=true -Dtest=EditBenchmark \
+./mvnw -pl architect-profile-uml -am test -Djacoco.skip=true -Dtest='StorageBenchmark,EditBenchmark' \
   -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.benchmark=true
 ```
 
 Regenerate golden files only for a deliberate format change, then review the diff:
-`./mvnw -pl architect-storage -am test -Dtest=GoldenFilesTest -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.updateGolden=$PWD/architect-storage/src/test/resources/golden/orders`.
-The Git scenario suite needs `git` on the `PATH`; it isolates itself from user and system
-Git configuration.
+`./mvnw -pl architect-storage -am test -Dtest=GenericStoreTest -Dsurefire.failIfNoSpecifiedTests=false -Darchitect.updateGoldenV2=$PWD/architect-storage/src/test/resources/golden-v2/services`
+(the XMI goldens: `-Dtest=XmiGoldenTest -Darchitect.updateXmi=…` in `architect-interchange-uml`).
+The Git tests need `git` on the `PATH`; they isolate themselves from user and system Git
+configuration. `ModuleBoundariesTest` (architect-cli) fails the build when a generic module
+depends on a language module or declares UML records.
 
 JUnit tests are beside their modules. `*Test` runs in Surefire and `*IT` runs after
 packaging in Failsafe. Keep tests isolated and deterministic; cover requirements and

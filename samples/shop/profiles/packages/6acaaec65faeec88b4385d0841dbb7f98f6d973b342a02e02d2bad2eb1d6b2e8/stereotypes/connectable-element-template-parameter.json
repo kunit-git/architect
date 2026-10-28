@@ -1,0 +1,45 @@
+{
+  "id": "ConnectableElementTemplateParameter",
+  "label": "Connectable element template parameter",
+  "specializes": [
+    "TemplateParameter"
+  ],
+  "properties": [
+    {
+      "key": "parameteredElement",
+      "label": "Parametered element",
+      "type": {
+        "reference": [
+          "ConnectableElement"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "default",
+      "label": "Default",
+      "type": {
+        "reference": [
+          "ConnectableElement"
+        ]
+      }
+    }
+  ],
+  "contains": [
+    {
+      "role": "ownedParameteredElement",
+      "targets": [
+        "ConnectableElement"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "ownedDefault",
+      "targets": [
+        "ConnectableElement"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

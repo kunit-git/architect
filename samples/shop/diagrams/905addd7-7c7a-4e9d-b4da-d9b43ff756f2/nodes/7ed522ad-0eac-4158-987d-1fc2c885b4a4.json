@@ -1,10 +1,9 @@
 {
   "id": "7ed522ad-0eac-4158-987d-1fc2c885b4a4",
-  "elementId": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
+  "itemId": "9ea885d8-3e02-4793-a32f-7ed6e9ce9295",
+  "presentation": "org.architect.uml:CentralBufferNode.box",
   "x": 410,
   "y": 640,
   "width": 120,
-  "height": 50,
-  "style": {},
-  "extensions": {}
+  "height": 50
 }

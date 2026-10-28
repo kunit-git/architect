@@ -1,0 +1,7 @@
+{
+  "id": "FinalState",
+  "label": "Final state",
+  "specializes": [
+    "State"
+  ]
+}

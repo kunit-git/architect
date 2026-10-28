@@ -7,8 +7,9 @@
 `fetch` downloads every artifact listed in docs/standards/artifacts.json into the cache
 (default target/standards), verifying size and SHA-256; files already present with the right
 checksum are not downloaded again. `inventory` regenerates docs/standards/inventory/*.csv from
-the cached artifacts and docs/standards/uml-native.csv (written by the interchange module's
-NativeInventoryTest). With --check it writes nothing and exits 1 if a committed file differs.
+the cached artifacts, docs/standards/uml-native.csv (written by the UML interchange module's
+NativeInventoryTest) and the reviewed coverage map docs/standards/uml-coverage.csv. With
+--check it writes nothing and exits 1 if a committed file differs.
 
 The generated rows are the machine-readable seed of each inventory (PLAN_PROFILE.md §9.1):
 metaclasses, properties, query operations, constraints, enumerations, library packages and view
@@ -63,17 +64,17 @@ UML_CLAUSES = {
 # A value of None marks a native representation without a UML property of that name; those rows
 # are reported as native-only so that each one gets an explicit mapping or extension decision.
 UML_PROPERTY_ALIASES = {
+    # native UML-profile property: UML property it stands for, or None for a native representation
     "documentation": "ownedComment",
     "multiplicity": "lowerValue",
-    "returnTypeId": "type",
-    "partitionId": "inPartition",
-    "pseudostateKind": "kind",
-    "instanceId": "represents",
-    "extensionPointId": "extensionLocation",
-    "associationId": "classifier",
-    "responsibleId": None,
-    "enclosingId": None,
-    "stereotypeId": None,
+    "returnType": "type",
+    "partition": "inPartition",
+    "instance": "represents",
+    "association": "classifier",
+    "receiver": None,
+    "responsible": None,
+    "enclosing": None,
+    "stereotype": None,
     "metaclasses": None,
 }
 
@@ -300,7 +301,7 @@ def uml_inventory(cache):
             else:
                 prop = record["property"]
                 base = prop.split(".")[-1] if prop.startswith("ends[") else prop
-                uml = UML_PROPERTY_ALIASES.get(base, base[:-2] if base.endswith("Id") else base)
+                uml = UML_PROPERTY_ALIASES.get(base, base)
                 if prop.startswith("ends["):
                     owner = declaring("Property", uml) if uml else None
                 else:
@@ -352,6 +353,16 @@ def uml_inventory(cache):
     for name, native, status in INTERCHANGE["UML"]:
         rows.append(row(f"uml-interchange:{name}", "UML 2.5.1", "", "", "interchange", name,
                         "", "interchange", "", "", native, status))
+
+    # The reviewed coverage map (milestone 4c) decides the status of the rows it lists;
+    # UmlCoverageTest checks that it lists every metamodel row and that its evidence exists.
+    coverage = STANDARDS / "uml-coverage.csv"
+    if coverage.exists():
+        with open(coverage, encoding="utf-8", newline="") as f:
+            outcomes = {record["id"]: record["outcome"] for record in csv.DictReader(f)}
+        for r in rows:
+            if r["id"] in outcomes:
+                r["status"] = outcomes[r["id"]]
     return rows
 
 

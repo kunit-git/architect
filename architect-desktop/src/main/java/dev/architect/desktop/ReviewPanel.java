@@ -1,8 +1,8 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.ModelState;
-import dev.architect.git.*;
-import dev.architect.model.*;
+import dev.architect.commands.generic.State;
+import dev.architect.git.GenericDiff;
+import dev.architect.profiles.model.Snapshot;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -13,9 +13,9 @@ import javax.swing.table.AbstractTableModel;
 
 /**
  * Semantic review of the open model against a Git revision (HEAD by default): added, deleted and
- * modified elements with their changed properties, moves, renames and reorders, then presentation
- * changes. It compares the current in-memory state, so unsaved edits are included, and follows
- * every edit. Enter or a double click shows the changed element or diagram.
+ * modified items with their changed values, moves, renames and reorders, then presentation changes
+ * and the profile version. It compares the current in-memory state, so unsaved edits are included,
+ * and follows every edit. Enter or a double click shows the changed element or diagram.
  */
 public final class ReviewPanel extends JPanel {
   private final GitActions git;
@@ -26,10 +26,10 @@ public final class ReviewPanel extends JPanel {
   private final Rows rows = new Rows();
   private final JTable table = new JTable(rows);
   private final JTextArea details = new JTextArea(5, 40);
-  private ModelState state;
+  private State state;
   private String baseRevision;
-  private ModelSnapshot base;
-  private SemanticDiff diff;
+  private Snapshot base;
+  private GenericDiff diff;
 
   public ReviewPanel(GitActions git, Consumer<UUID> navigate) {
     super(new BorderLayout(2, 2));
@@ -53,7 +53,7 @@ public final class ReviewPanel extends JPanel {
             if (e.getClickCount() == 2) openSelected();
           }
         });
-    ModelTreePanel.bind(table, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
+    Keys.bind(table, KeyEvent.VK_ENTER, 0, "architect-open", this::openSelected);
     compare.setMnemonic(KeyEvent.VK_C);
     compare.addActionListener(e -> compare());
     revision.addActionListener(e -> compare());
@@ -91,12 +91,12 @@ public final class ReviewPanel extends JPanel {
   }
 
   /** The review shown, or null. */
-  public SemanticDiff diff() {
+  public GenericDiff diff() {
     return diff;
   }
 
   /** Follows the current state; the base revision is read again only when it changes. */
-  public void show(ModelState newState) {
+  public void show(State newState) {
     if (newState == null || state == null || !newState.sessionId().equals(state.sessionId())) {
       base = null;
       baseRevision = null;
@@ -122,7 +122,7 @@ public final class ReviewPanel extends JPanel {
       return;
     }
     try {
-      var load = repository.get().load(baseRevision);
+      var load = repository.get().loadGeneric(baseRevision, git.runtime().capabilities());
       if (load.snapshot() == null
           || !load.snapshot().modelId().equals(state.snapshot().modelId())) {
         summary.setText("Revision " + baseRevision + " does not contain this model.");
@@ -139,7 +139,7 @@ public final class ReviewPanel extends JPanel {
       diff = null;
       summary.setText("No model open");
     } else if (base != null) {
-      diff = SemanticDiff.between(base, state.snapshot());
+      diff = GenericDiff.between(base, state.snapshot());
       summary.setText("Since " + baseRevision + ": " + diff.summary());
     } else {
       diff = null;
@@ -159,7 +159,7 @@ public final class ReviewPanel extends JPanel {
     out.append(kind(c)).append(' ').append(c.recordKind()).append(' ').append(c.label());
     for (var f : c.fields())
       out.append('\n')
-          .append(f.field())
+          .append(f.path())
           .append(": ")
           .append(f.beforeText())
           .append(" → ")
@@ -168,7 +168,7 @@ public final class ReviewPanel extends JPanel {
     details.setCaretPosition(0);
   }
 
-  private static String kind(SemanticDiff.Change c) {
+  private static String kind(GenericDiff.Change c) {
     return switch (c.kind()) {
       case ADDED -> "Added";
       case DELETED -> "Deleted";
@@ -180,7 +180,7 @@ public final class ReviewPanel extends JPanel {
   public void openSelected() {
     int row = table.getSelectedRow();
     if (diff == null || row < 0 || state == null) return;
-    var target = diff.changes().get(row).navigationTarget();
+    var target = diff.changes().get(row).target();
     if (target != null && (target = ProblemsPanel.target(state, target)) != null)
       navigate.accept(target);
   }
@@ -214,7 +214,8 @@ public final class ReviewPanel extends JPanel {
           if (c.renamed()) notes.add("renamed");
           if (c.reordered()) notes.add("reordered");
           for (var f : c.fields())
-            if (!List.of("ownerId", "name", "order").contains(f.field())) notes.add(f.field());
+            if (!List.of("ownerId", "properties.name", "order").contains(f.path()))
+              notes.add(f.path());
           yield String.join(", ", notes);
         }
       };

@@ -1,0 +1,35 @@
+{
+  "id": "Collaboration.ellipse",
+  "for": "Collaboration",
+  "kind": "node",
+  "shape": "ellipse",
+  "size": {
+    "width": 160,
+    "height": 70
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "roles",
+      "children": "ownedAttributes",
+      "template": "{label}",
+      "hideEmpty": true
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Collaboration {name}",
+  "style": {
+    "border": "dashed"
+  }
+}

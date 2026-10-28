@@ -1,0 +1,25 @@
+{
+  "id": "AddStructuralFeatureValueAction",
+  "label": "Add structural feature value action",
+  "specializes": [
+    "WriteStructuralFeatureAction"
+  ],
+  "properties": [
+    {
+      "key": "isReplaceAll",
+      "label": "Replace all",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "insertAt",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

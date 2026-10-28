@@ -1,0 +1,27 @@
+{
+  "code": "TRIGGER_PORTS_NOT_MESSAGE_EVENT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Trigger"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "port"
+        }
+      },
+      {
+        "isA": "MessageEvent",
+        "of": {
+          "follow": "event"
+        }
+      }
+    ]
+  },
+  "message": "a trigger with ports is not for a message event",
+  "fields": [
+    "port"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "ReadLinkObjectEndAction",
+  "label": "Read link object end action",
+  "specializes": [
+    "Action"
+  ],
+  "properties": [
+    {
+      "key": "association",
+      "label": "Association",
+      "type": {
+        "reference": [
+          "Association"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "end",
+      "label": "End number",
+      "type": "integer",
+      "multiplicity": "0..1"
+    }
+  ],
+  "contains": [
+    {
+      "role": "object",
+      "targets": [
+        "InputPin"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "result",
+      "targets": [
+        "OutputPin"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

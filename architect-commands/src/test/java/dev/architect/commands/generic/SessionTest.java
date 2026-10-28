@@ -2,12 +2,13 @@ package dev.architect.commands.generic;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.ModelSession;
-import dev.architect.commands.ReloadResult;
 import dev.architect.model.Bounds;
+import dev.architect.model.generic.DiagramTypeId;
+import dev.architect.model.generic.StereotypeId;
+import dev.architect.model.generic.Value;
+import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profiles.*;
-import dev.architect.profiles.Value.*;
 import dev.architect.profiles.model.*;
 import dev.architect.storage.*;
 import dev.architect.testkit.*;
@@ -203,7 +204,7 @@ class SessionTest {
       writeExternally(dir, model, external);
       assertEquals(2, session.checkDisk().size());
       var reload = session.reload();
-      assertEquals(ReloadResult.Outcome.RELOADED, reload.outcome());
+      assertEquals(Reload.Outcome.RELOADED, reload.outcome());
       var s = session.state().snapshot();
       assertEquals(
           new Text("Ours"), s.item(ServicesModel.LEDGER).orElseThrow().get("name").orElseThrow());
@@ -224,10 +225,10 @@ class SessionTest {
       writeExternally(dir, external, conflicting);
       var before = session.state();
       var conflict = session.reload();
-      assertEquals(ReloadResult.Outcome.CONFLICT, conflict.outcome());
+      assertEquals(Reload.Outcome.CONFLICT, conflict.outcome());
       assertEquals(new TreeSet<>(Set.of(ServicesModel.LEDGER)), conflict.conflicts());
       assertSame(before, session.state());
-      assertEquals(ReloadResult.Outcome.RELOADED, session.reloadDiscardingChanges().outcome());
+      assertEquals(Reload.Outcome.RELOADED, session.reloadDiscardingChanges().outcome());
       assertEquals(
           new Text("Theirs too"),
           session
@@ -281,10 +282,10 @@ class SessionTest {
           DirectoryContents.changedPaths(diskBeforeSave, DirectoryContents.read(dir)).isEmpty());
       assertTrue(GenericReader.load(dir).writable(), "the old-schema edit was not written");
       assertTrue(session.isDirty(), "a refused save keeps pending edits");
-      assertEquals(ModelSession.Status.OPEN, session.status());
+      assertEquals(Session.Status.OPEN, session.status());
       var reload = session.reload();
       assertEquals(
-          ReloadResult.Outcome.BLOCKED, reload.outcome(), "our value is unknown in their version");
+          Reload.Outcome.BLOCKED, reload.outcome(), "our value is unknown in their version");
       assertEquals(
           List.of("UNKNOWN_PROPERTY"),
           reload.diagnostics().stream().map(d -> d.code()).distinct().toList());
@@ -316,9 +317,9 @@ class SessionTest {
                 SetValue.of(ServicesModel.LEDGER, "name", new Text("Upgraded"))));
         session.saver = (store, snapshot) -> StoreFaults.saveCrashingAfter(store, snapshot, step);
         assertThrows(StoreFaults.SimulatedCrash.class, session::save);
-        assertEquals(ModelSession.Status.RECOVERY_REQUIRED, session.status());
+        assertEquals(Session.Status.RECOVERY_REQUIRED, session.status());
         var recovered = session.recover();
-        assertEquals(ReloadResult.Outcome.RELOADED, recovered.outcome());
+        assertEquals(Reload.Outcome.RELOADED, recovered.outcome());
         assertEquals(patch.digest(), session.state().environment());
         var disk = GenericReader.load(copy);
         assertEquals(List.of(), disk.diagnostics());
@@ -359,7 +360,12 @@ class SessionTest {
   @Test
   void openingAFormatOneModelFailsWithoutModifyingIt() throws Exception {
     var dir = temp.resolve("v1");
-    try (var v1 = ModelSession.create(dir, "Old")) {}
+    Files.createDirectories(dir);
+    Files.writeString(
+        dir.resolve(ModelLayout.MANIFEST),
+        "{\n  \"format\": \"architect-model\",\n  \"formatVersion\": 1,\n  \"modelId\": \""
+            + UUID.randomUUID()
+            + "\"\n}\n");
     var before = DirectoryContents.read(dir);
     var e = assertThrows(ModelNotWritableException.class, () -> Session.open(dir));
     assertEquals(GenericReader.UNSUPPORTED_FORMAT_VERSION, e.diagnostics().getFirst().code());

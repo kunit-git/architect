@@ -1,12 +1,10 @@
 {
   "id": "4c517855-97cd-4b79-859c-58ef99907fd3",
   "ownerId": "0ed5cd70-ffbc-416b-a47b-86398b825b79",
-  "kind": "Transition",
-  "name": "",
-  "targetId": "30337772-0f72-4836-a232-ff3e475f23c8",
-  "trigger": "pay",
-  "guard": "total > 0",
-  "effect": "send receipt",
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Transition",
+  "properties": {
+    "isLeaf": false,
+    "kind": "external",
+    "target": "30337772-0f72-4836-a232-ff3e475f23c8"
+  }
 }

@@ -1,0 +1,24 @@
+{
+  "id": "MultiplicityElement",
+  "label": "Multiplicity element",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "isOrdered",
+      "label": "Ordered",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isUnique",
+      "label": "Unique",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    }
+  ]
+}

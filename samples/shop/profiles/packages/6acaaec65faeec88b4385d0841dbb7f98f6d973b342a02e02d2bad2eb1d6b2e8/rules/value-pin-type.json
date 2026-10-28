@@ -1,0 +1,10 @@
+{
+  "code": "VALUE_PIN_TYPE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ValuePin"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the value of the value pin does not conform to its type"
+}

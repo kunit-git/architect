@@ -1,0 +1,23 @@
+{
+  "id": "InteractionConstraint",
+  "label": "Interaction constraint",
+  "specializes": [
+    "Constraint"
+  ],
+  "contains": [
+    {
+      "role": "minint",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "maxint",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

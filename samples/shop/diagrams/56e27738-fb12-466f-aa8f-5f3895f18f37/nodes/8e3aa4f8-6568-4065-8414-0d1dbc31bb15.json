@@ -1,10 +1,9 @@
 {
   "id": "8e3aa4f8-6568-4065-8414-0d1dbc31bb15",
-  "elementId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
+  "itemId": "3cf3ba03-b173-4dc4-b081-e2f4cfa2c457",
+  "presentation": "org.architect.uml:Package.folder",
   "x": 40,
   "y": 40,
   "width": 180,
-  "height": 90,
-  "style": {},
-  "extensions": {}
+  "height": 90
 }

@@ -2,12 +2,14 @@
   "id": "be1edf03-81c3-4831-9f71-ed8fd9a9f11d",
   "ownerId": "1bfa2ee7-5535-439c-8e21-419e3ba1f49c",
   "order": "V",
-  "kind": "Operation",
-  "name": "authorize",
-  "visibility": "public",
-  "returnTypeId": "3bf1cdc1-3b19-486a-a70b-7e7491c61bef",
-  "isAbstract": false,
-  "isStatic": false,
-  "documentation": "",
-  "extensions": {}
+  "stereotype": "org.architect.uml:Operation",
+  "properties": {
+    "concurrency": "sequential",
+    "isAbstract": false,
+    "isLeaf": false,
+    "isQuery": false,
+    "isStatic": false,
+    "name": "authorize",
+    "visibility": "public"
+  }
 }

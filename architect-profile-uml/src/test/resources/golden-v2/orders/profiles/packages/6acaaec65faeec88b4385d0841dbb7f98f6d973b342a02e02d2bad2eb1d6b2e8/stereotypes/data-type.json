@@ -1,0 +1,29 @@
+{
+  "id": "DataType",
+  "label": "Data type",
+  "specializes": [
+    "Classifier"
+  ],
+  "contains": [
+    {
+      "role": "ownedAttributes",
+      "targets": [
+        "Property"
+      ]
+    },
+    {
+      "role": "ownedOperations",
+      "targets": [
+        "Operation"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

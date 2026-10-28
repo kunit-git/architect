@@ -1,0 +1,19 @@
+{
+  "id": "ActionExecutionSpecification",
+  "label": "Action execution specification",
+  "specializes": [
+    "ExecutionSpecification"
+  ],
+  "properties": [
+    {
+      "key": "action",
+      "label": "Action",
+      "type": {
+        "reference": [
+          "Action"
+        ]
+      },
+      "multiplicity": "0..1"
+    }
+  ]
+}

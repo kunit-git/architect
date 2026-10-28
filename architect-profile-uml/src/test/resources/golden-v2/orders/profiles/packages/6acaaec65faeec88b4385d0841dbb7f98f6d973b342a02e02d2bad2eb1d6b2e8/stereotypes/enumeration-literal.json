@@ -1,0 +1,22 @@
+{
+  "id": "EnumerationLiteral",
+  "label": "Enumeration literal",
+  "specializes": [
+    "InstanceSpecification"
+  ],
+  "orderScope": "owner",
+  "properties": [
+    {
+      "key": "classifier",
+      "label": "Classifier",
+      "type": {
+        "reference": [
+          "Enumeration"
+        ]
+      },
+      "multiplicity": "1..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ]
+}

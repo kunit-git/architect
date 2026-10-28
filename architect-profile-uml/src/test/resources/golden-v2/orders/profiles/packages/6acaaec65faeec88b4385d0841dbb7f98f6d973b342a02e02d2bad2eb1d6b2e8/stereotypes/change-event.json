@@ -1,0 +1,16 @@
+{
+  "id": "ChangeEvent",
+  "label": "Change event",
+  "specializes": [
+    "Event"
+  ],
+  "contains": [
+    {
+      "role": "changeExpression",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "1"
+    }
+  ]
+}

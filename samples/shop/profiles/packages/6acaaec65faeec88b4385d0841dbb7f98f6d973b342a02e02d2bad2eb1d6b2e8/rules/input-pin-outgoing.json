@@ -1,0 +1,37 @@
+{
+  "code": "INPUT_PIN_OUTGOING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "InputPin"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "select": {
+            "children": {
+              "var": "self"
+            }
+          },
+          "as": "f",
+          "where": {
+            "isA": "ActivityEdge",
+            "of": {
+              "var": "f"
+            }
+          }
+        }
+      },
+      {
+        "isA": "StructuredActivityNode",
+        "of": {
+          "owner": {
+            "var": "self"
+          }
+        }
+      }
+    ]
+  },
+  "message": "the input pin {name} has outgoing flows but is not a pin of a structured activity node"
+}

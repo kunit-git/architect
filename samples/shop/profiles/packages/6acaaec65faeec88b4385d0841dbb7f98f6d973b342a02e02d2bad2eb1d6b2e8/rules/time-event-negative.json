@@ -1,0 +1,10 @@
+{
+  "code": "TIME_EVENT_NEGATIVE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TimeEvent"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the time of the time event is negative"
+}

@@ -1,0 +1,10 @@
+{
+  "code": "USE_CASE_ASSOCIATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "UseCase"
+  ],
+  "capability": "org.architect.uml.rules",
+  "message": "the use case takes part in an association that is not binary, or is associated with a use case of the same subjects"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "EncapsulatedClassifier",
+  "label": "Encapsulated classifier",
+  "abstract": true,
+  "specializes": [
+    "StructuredClassifier"
+  ],
+  "contains": [
+    {
+      "role": "ownedPorts",
+      "targets": [
+        "Port"
+      ]
+    }
+  ]
+}

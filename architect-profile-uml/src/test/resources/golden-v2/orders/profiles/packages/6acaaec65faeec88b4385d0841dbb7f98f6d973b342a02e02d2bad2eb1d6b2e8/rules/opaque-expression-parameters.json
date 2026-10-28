@@ -1,0 +1,47 @@
+{
+  "code": "OPAQUE_EXPRESSION_PARAMETERS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OpaqueExpression"
+  ],
+  "rule": {
+    "all": {
+      "children": {
+        "follow": "behavior"
+      },
+      "role": "ownedParameters"
+    },
+    "as": "p",
+    "satisfies": {
+      "or": [
+        {
+          "contains": [
+            {
+              "prop": "direction",
+              "of": {
+                "var": "p"
+              }
+            },
+            "in"
+          ]
+        },
+        {
+          "contains": [
+            {
+              "prop": "direction",
+              "of": {
+                "var": "p"
+              }
+            },
+            "return"
+          ]
+        }
+      ]
+    }
+  },
+  "message": "the behavior of the opaque expression has a parameter other than in and return",
+  "fields": [
+    "behavior"
+  ]
+}
