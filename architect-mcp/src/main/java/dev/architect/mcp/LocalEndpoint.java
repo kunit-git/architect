@@ -42,7 +42,7 @@ public final class LocalEndpoint implements AutoCloseable {
 
   private final Server server = new Server();
   private final ServerConnector connector = new ServerConnector(server);
-  private final ModelTools tools;
+  private final McpTools tools;
   private final McpSyncServer mcp;
   private final Clock clock;
   private final Map<String, AgentClient> byCredentialHash = new ConcurrentHashMap<>();
@@ -57,7 +57,7 @@ public final class LocalEndpoint implements AutoCloseable {
    *
    * @param port the loopback port, or 0 for any free port
    */
-  public LocalEndpoint(ModelTools tools, int port, Clock clock) throws Exception {
+  public LocalEndpoint(McpTools tools, int port, Clock clock) throws Exception {
     this.tools = Objects.requireNonNull(tools);
     this.clock = Objects.requireNonNull(clock);
     connector.setHost("127.0.0.1");
@@ -99,7 +99,7 @@ public final class LocalEndpoint implements AutoCloseable {
     return context.get(ArchitectMcp.CLIENT) instanceof AgentClient c ? c : null;
   }
 
-  public ModelTools tools() {
+  public McpTools tools() {
     return tools;
   }
 

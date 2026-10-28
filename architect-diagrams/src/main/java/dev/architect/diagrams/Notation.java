@@ -839,7 +839,7 @@ public final class Notation {
   }
 
   /** Estimated width: wide (CJK) characters count as {@link #WIDE_CHAR_WIDTH}. */
-  static double textWidth(String text) {
+  public static double textWidth(String text) {
     return text.codePoints().mapToDouble(cp -> isWide(cp) ? WIDE_CHAR_WIDTH : CHAR_WIDTH).sum();
   }
 

@@ -411,4 +411,136 @@ class PackagedJarIT {
       process.destroyForcibly();
     }
   }
+
+  /**
+   * Profile milestone 3 exit: the independent custom profile end to end from the release JAR. A
+   * model created with the profile is edited by an MCP agent, then a copy of the model alone (no
+   * profile folder) validates and exports headlessly, as on another installation.
+   */
+  @Test
+  void packagedJarRunsACustomProfileEndToEndFromCliAndMcp() throws Exception {
+    var jar = artifact();
+    var services =
+        java.nio.file.Path.of("..", "samples", "profiles", "services").toAbsolutePath().normalize();
+    var model = temp.resolve(windows() ? "landscape" : "paysage ✓");
+    var log = temp.resolve("profile-commands.txt");
+    var preview = temp.resolve("preview");
+    var previewSvg = temp.resolve("preview-svg");
+    run(
+        jar,
+        log,
+        List.of("init", model.toString(), "--profile", services.toString(), "--name", "Landscape"));
+    run(
+        jar,
+        log,
+        List.of(
+            "profile",
+            "preview",
+            services.toString(),
+            "--output",
+            preview.toString(),
+            "--svg",
+            previewSvg.toString()));
+    assertTrue(Files.readString(previewSvg.resolve("Service-map.svg")).contains("<svg"));
+
+    var writer = stdio(jar, model, "read-write");
+    try {
+      writer.initialize();
+      var info = call(writer, "get_model_info", Map.of());
+      assertEquals("com.example.services", ((Map<?, ?>) info.get("profile")).get("id"));
+      var modelId = ((Map<?, ?>) info.get("model")).get("id");
+      var applied =
+          call(
+              writer,
+              "apply_change_set",
+              Map.of(
+                  "operations",
+                  List.of(
+                      Map.of(
+                          "op", "create_diagram",
+                          "alias", "map",
+                          "diagramType", "com.example.services:ServiceMap",
+                          "ownerId", modelId,
+                          "name", "Service map"),
+                      Map.of(
+                          "op", "create",
+                          "alias", "team",
+                          "stereotype", "com.example.services:Team",
+                          "ownerId", modelId,
+                          "values", Map.of("name", "Payments")),
+                      Map.of(
+                          "op", "create",
+                          "alias", "audit",
+                          "stereotype", "com.example.services:Service",
+                          "ownerId", "$team",
+                          "values", Map.of("name", "Audit", "onCall", "$team")),
+                      Map.of(
+                          "op", "add_node",
+                          "alias", "frame",
+                          "diagramId", "$map",
+                          "itemId", "$team",
+                          "x", 20,
+                          "y", 20),
+                      Map.of(
+                          "op", "add_node",
+                          "diagramId", "$map",
+                          "itemId", "$audit",
+                          "parentId", "$frame",
+                          "x", 20,
+                          "y", 40)),
+                  "expectedRevision",
+                  info.get("revision"),
+                  "expectedEnvironment",
+                  info.get("environment"),
+                  "idempotencyKey",
+                  "packaged-profile-1"));
+      assertEquals("applied", applied.get("outcome"));
+      assertEquals("saved", call(writer, "save_model", Map.of()).get("outcome"));
+    } finally {
+      writer.closeGracefully();
+    }
+
+    var copy = temp.resolve("another installation").resolve("landscape");
+    // save_model returned, so the files are complete; local state (lock, journal) stays behind.
+    try (var walk = Files.walk(model)) {
+      for (var source : walk.toList()) {
+        var relative = model.relativize(source);
+        if (relative.startsWith(".architect-local")) continue;
+        var target = copy.resolve(relative.toString());
+        if (Files.isDirectory(source)) Files.createDirectories(target);
+        else Files.copy(source, target);
+      }
+    }
+    var svg = temp.resolve("map.svg");
+    run(jar, log, List.of("validate", copy.toString()));
+    run(
+        jar,
+        log,
+        List.of("export", copy.toString(), "--diagram", "Service map", "--output", svg.toString()));
+    assertTrue(
+        Files.readString(svg).contains("<title>Service Audit, tier core</title>"),
+        Files.readString(svg));
+  }
+
+  /** Runs one headless command of the release JAR; it must succeed without loading AWT or Swing. */
+  private void run(Path jar, Path log, List<String> command) throws Exception {
+    var args =
+        new ArrayList<>(List.of(javaExecutable(), "-Xlog:class+load=info", "-jar", jar.toString()));
+    args.addAll(command);
+    var p =
+        new ProcessBuilder(args)
+            .directory(temp.toFile())
+            .redirectErrorStream(true)
+            .redirectOutput(log.toFile())
+            .start();
+    try {
+      assertTrue(p.waitFor(60, TimeUnit.SECONDS));
+      var output = Files.readString(log, StandardCharsets.ISO_8859_1);
+      assertEquals(0, p.exitValue(), command + "\n" + output);
+      assertFalse(output.contains("javax.swing."), "model commands must not load Swing");
+      assertFalse(output.contains("java.awt.Toolkit"), "model commands must not load AWT");
+    } finally {
+      p.destroyForcibly();
+    }
+  }
 }

@@ -19,7 +19,18 @@ public final class DesktopApplication {
    * @param model a model directory to open, or null
    */
   public static void launch(Path model) {
-    SwingUtilities.invokeLater(() -> open(model));
+    SwingUtilities.invokeLater(
+        () -> {
+          if (model != null
+              && java.nio.file.Files.isDirectory(model)
+              && dev.architect.storage.GenericReader.formatVersion(model).orElse(1) == 2) {
+            // A profile model gets its own window; the UML window opens only if it fails.
+            if (ProfileModelFrame.open(
+                    model, dev.architect.commands.generic.ProfileRuntime.standard())
+                != null) return;
+            open(null);
+          } else open(model);
+        });
   }
 
   static JFrame open(Path model) {
@@ -56,17 +67,7 @@ public final class DesktopApplication {
             if (panel.prepareExit()) exit.run();
           }
         });
-    // macOS's application-menu Quit (Cmd+Q) otherwise exits without closing the window.
-    if (Desktop.isDesktopSupported()
-        && Desktop.getDesktop().isSupported(Desktop.Action.APP_QUIT_HANDLER))
-      Desktop.getDesktop()
-          .setQuitHandler(
-              (event, response) -> {
-                if (panel.prepareExit()) {
-                  exit.run();
-                  response.performQuit();
-                } else response.cancelQuit();
-              });
+    ApplicationQuit.register(frame, panel::prepareExit, exit);
     var bounds = settings.windowBounds().filter(DesktopApplication::onScreen);
     if (bounds.isPresent()) frame.setBounds(bounds.get());
     else {

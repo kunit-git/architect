@@ -11,11 +11,13 @@ import java.util.*;
  * Runs a creation recipe of the diagram's type (PLAN_PROFILE.md §5.1, §8.2) as part of the
  * transaction: the profile's {@link Recipes} plan the items with their defaults, member IDs and
  * order keys, and every placement becomes a view on {@code diagram}: nodes at {@code at} (each
- * further node offset diagonally), lines between views of the connection's endpoints. A recipe
- * whose plan would introduce a blocking finding is rejected with those findings.
+ * further node offset diagonally), lines between views of the connection's endpoints. With a {@code
+ * parent} node view, {@code at} is relative to it and nodes the diagram type lets it hold are
+ * nested in it; others are placed at the same spot at the top level. A recipe whose plan would
+ * introduce a blocking finding is rejected with those findings.
  */
-public record RunRecipe(UUID diagram, String recipe, Map<String, UUID> inputs, Point at)
-    implements Edit {
+public record RunRecipe(
+    UUID diagram, String recipe, Map<String, UUID> inputs, Point at, UUID parent) implements Edit {
   static final BigDecimal STEP = BigDecimal.valueOf(24);
 
   public RunRecipe {
@@ -23,6 +25,10 @@ public record RunRecipe(UUID diagram, String recipe, Map<String, UUID> inputs, P
     Objects.requireNonNull(recipe);
     inputs = Map.copyOf(inputs);
     at = at == null ? Point.of(0, 0) : at;
+  }
+
+  public RunRecipe(UUID diagram, String recipe, Map<String, UUID> inputs, Point at) {
+    this(diagram, recipe, inputs, at, null);
   }
 
   @Override
@@ -34,6 +40,11 @@ public record RunRecipe(UUID diagram, String recipe, Map<String, UUID> inputs, P
             .orElseThrow(() -> Reject.of(Reject.UNKNOWN_DIAGRAM_TYPE, d.type() + " is unknown"));
     if (type.recipe(recipe).isEmpty())
       throw Reject.of(Reject.UNKNOWN_RECIPE, type.label() + " has no recipe " + recipe);
+    var host = parent == null ? null : scope.snapshot().nodes().get(parent);
+    if (parent != null && (host == null || !host.diagramId().equals(diagram)))
+      throw Reject.of(Reject.NOT_FOUND, "No node view " + parent + " on this diagram", parent);
+    var hostItem = host == null ? null : scope.require(host.itemId());
+    var origin = host == null ? Point.of(0, 0) : Support.absolute(scope.snapshot(), parent);
     var outcome =
         Recipes.run(env, new Validation(env), type, recipe, inputs, scope.snapshot(), scope::newId);
     if (!outcome.accepted())
@@ -54,16 +65,24 @@ public record RunRecipe(UUID diagram, String recipe, Map<String, UUID> inputs, P
         var notation = (Notation.Node) env.notation(placement.presentation()).orElseThrow();
         var offset = STEP.multiply(BigDecimal.valueOf(placed++));
         var size = AddNode.size(notation);
-        var bounds =
-            new Bounds(at.x().add(offset), at.y().add(offset), size.width(), size.height());
+        var created = scope.require(placement.item());
+        boolean nested =
+            hostItem != null
+                && env.nesting(type, hostItem.stereotype(), created.stereotype()).isPresent();
+        var x = at.x().add(offset);
+        var y = at.y().add(offset);
+        if (host != null && !nested) {
+          x = x.add(origin.x());
+          y = y.add(origin.y());
+        }
         var node =
             new dev.architect.profiles.model.NodeView(
                 scope.newId(),
                 diagram,
                 placement.item(),
                 placement.presentation(),
-                null,
-                bounds,
+                nested ? parent : null,
+                new Bounds(x, y, size.width(), size.height()),
                 null,
                 null);
         scope.put(node);

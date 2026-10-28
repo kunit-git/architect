@@ -24,6 +24,7 @@ public sealed interface Edit
         AddNode,
         AddEdge,
         SetBounds,
+        PlaceNode,
         SetRoute,
         RemoveViews,
         ChangeProfile {

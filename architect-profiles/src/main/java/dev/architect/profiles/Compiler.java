@@ -534,6 +534,15 @@ public final class Compiler {
           var p = packageOf(n.source());
           if (!p.manifest().files().assets().contains(node.symbol()))
             error("UNKNOWN_ASSET", at + "/symbol", node.symbol() + " is not an asset of " + p.id());
+          else if (node.symbol().toLowerCase(Locale.ROOT).endsWith(".svg")) {
+            var parsed = VectorSymbol.parse(p.bytes(node.symbol()).orElseThrow());
+            if (!parsed.ok())
+              problems.add(
+                  Diagnostic.error(
+                      "UNSUPPORTED_SYMBOL",
+                      at + "/symbol",
+                      node.symbol() + " cannot be drawn: " + parsed.problem()));
+          }
         }
       }
       case Notation.Edge edge -> {

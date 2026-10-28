@@ -41,6 +41,8 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 | Command | Purpose |
 | --- | --- |
 | `init <dir> [--name <name>]` | Create a model (also writes `.gitattributes` and `.gitignore`) |
+| `init <dir> --profile <profile-dir> [--repository <dir>]... [--name <name>]` | Create a model whose language is an Architect profile (§8) |
+| `profile validate\|inspect\|preview <profile-dir> ...` | Check, describe or try out a profile folder (§8) |
 | `validate <dir>` | Storage and model diagnostics; fails on errors |
 | `check <dir>` | File layout, schema and canonical bytes; fails on errors or non-canonical files |
 | `canonicalize <dir>` | Rewrite non-canonical files (journaled) |
@@ -527,3 +529,42 @@ Saves are journaled. If Architect or the computer stops during a save, the next 
 recover (or run `java -jar architect.jar recover my-model`): the save is either completed or
 undone, never half applied. If a save fails while editing, editing is blocked until you recover;
 **Save a copy…** keeps your unsaved work in another directory.
+
+## 8. Models with a custom profile
+
+A model can use a modeling language defined by an **Architect profile**: a folder of JSON files
+describing stereotypes, connections, properties, rules, notation and diagram types (see the
+[profile reference](profile-definition.md) and the example
+[samples/profiles/services](../samples/profiles/services)). Such models use native format 2; the
+UML model of the main window keeps format 1 until UML becomes a bundled profile.
+
+- **Create:** **File › New profile model…** asks for the profile folder, reports its problems if
+  it has any, then for an empty folder and a name, and opens the new model with a first diagram in
+  its own window. `java -jar architect.jar init <dir> --profile <profile-dir>` does the same
+  headlessly. The model keeps a copy of the profile, so it opens on any machine without the
+  profile folder.
+- **Open:** opening a format-2 model (from **File › Open model…**, the recent list or `open <dir>`)
+  opens it in its own window; the model in the main window stays open.
+- **Draw:** the palette above a diagram lists the diagram type's tools. Click a tool, then click
+  where the new shape goes, or the shapes a connection joins; the status bar says what to click
+  next. A shape created on another shape that may hold it (a service on a team) is drawn inside
+  it. **Diagram › Add …** does the same from the selected shapes, from the keyboard. Drag shapes to
+  move them, the corner handle to resize, a hub to move it; dropping a shape on another nests it
+  where the diagram type allows, and where the profile says that nesting means ownership, the item
+  moves there too. Drag items from the tree onto a diagram to show them; **Delete** removes the
+  selected views from the diagram, **Edit › Delete from model…** deletes items after showing what
+  goes with them.
+- **Properties:** the form beside the diagram is generated from the stereotype: text, numbers,
+  choices, references offering only valid targets, lists with **Add**, **Remove** and arrows, and
+  nested structures. A value the profile's rules refuse is not applied, and the reason is shown.
+- **Profile information:** **File › Profile information…** shows the profile, its versions,
+  digests, packages, capabilities and diagnostics.
+- **Author a profile:** **Profile › Validate profile folder…** checks a folder; **Profile › Preview
+  profile folder…** opens a temporary sample model in which every palette tool has been run once
+  or twice, with a report of tools that could not run. The sample is deleted when you close it.
+  `profile preview <dir> --output <model> --svg <dir>` writes the same sample and its diagrams.
+- **Agents:** `mcp --model <dir>` serves a profile model with tools generated from its profile
+  ([MCP guide](mcp.md#profile-models-native-format-2)).
+
+Profile windows do not yet watch the files (use **File › Reload from disk**), host agent access,
+or show the Git panels; use the CLI for those.

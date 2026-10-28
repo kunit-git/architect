@@ -22,12 +22,18 @@ public final class StdioServer implements AutoCloseable {
   static final int MAX_MESSAGE = 1 << 20;
 
   private final McpSyncServer server;
-  private final ModelSession session;
-  private final ModelTools tools;
+  private final AutoCloseable session;
+  private final java.util.function.BooleanSupplier dirty;
+  private final McpTools tools;
 
-  private StdioServer(McpSyncServer server, ModelSession session, ModelTools tools) {
+  private StdioServer(
+      McpSyncServer server,
+      AutoCloseable session,
+      java.util.function.BooleanSupplier dirty,
+      McpTools tools) {
     this.server = server;
     this.session = session;
+    this.dirty = dirty;
     this.tools = tools;
   }
 
@@ -37,6 +43,9 @@ public final class StdioServer implements AutoCloseable {
    */
   public static StdioServer start(Path model, AccessMode mode, InputStream in, OutputStream out)
       throws IOException {
+    if (dev.architect.storage.GenericReader.formatVersion(model).orElse(1) == 2)
+      return startProfile(
+          model, mode, in, out, dev.architect.commands.generic.ProfileRuntime.standard());
     ModelSession session = null;
     ModelSource source;
     if (mode == AccessMode.READ_WRITE) {
@@ -65,14 +74,75 @@ public final class StdioServer implements AutoCloseable {
       var client = new AgentClient("stdio", "stdio", mode);
       var transport =
           new StdioServerTransportProvider(McpJsonDefaults.getMapper(), in, out, MAX_MESSAGE);
-      return new StdioServer(ArchitectMcp.stdio(transport, tools, client), session, tools);
+      var opened = session;
+      return new StdioServer(
+          ArchitectMcp.stdio(transport, tools, client),
+          session,
+          () -> opened != null && opened.isDirty(),
+          tools);
     } catch (RuntimeException e) {
       if (session != null) session.close();
       throw e;
     }
   }
 
-  ModelTools tools() {
+  /**
+   * The same for a format-2 model: the profile tools over a live {@link
+   * dev.architect.commands.generic.Session} (read-write) or verified disk snapshots (read-only).
+   */
+  public static StdioServer startProfile(
+      Path model,
+      AccessMode mode,
+      InputStream in,
+      OutputStream out,
+      dev.architect.commands.generic.ProfileRuntime runtime)
+      throws IOException {
+    dev.architect.commands.generic.Session session = null;
+    ProfileSource source;
+    if (mode == AccessMode.READ_WRITE) {
+      try {
+        session =
+            dev.architect.commands.generic.Session.open(
+                model,
+                runtime.capabilities(),
+                runtime.checks(),
+                java.util.UUID::randomUUID,
+                dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT);
+      } catch (ModelLockedException e) {
+        throw new IOException(
+            "The model is open in another Architect process; close it there, or use --mode"
+                + " read-only. ("
+                + e.getMessage()
+                + ")",
+            e);
+      }
+      source = ProfileSource.live(session, "standalone-session");
+    } else {
+      source = ProfileSource.disk(model, runtime);
+      try {
+        source.view();
+      } catch (ToolError e) {
+        throw new IOException(e.getMessage(), e);
+      }
+    }
+    try {
+      var tools = new ProfileTools(source, mode, new ActivityLog(), runtime);
+      var client = new AgentClient("stdio", "stdio", mode);
+      var transport =
+          new StdioServerTransportProvider(McpJsonDefaults.getMapper(), in, out, MAX_MESSAGE);
+      var opened = session;
+      return new StdioServer(
+          ArchitectMcp.stdio(transport, tools, client),
+          session,
+          () -> opened != null && opened.isDirty(),
+          tools);
+    } catch (RuntimeException e) {
+      if (session != null) session.close();
+      throw e;
+    }
+  }
+
+  McpTools tools() {
     return tools;
   }
 
@@ -82,7 +152,15 @@ public final class StdioServer implements AutoCloseable {
     try {
       server.close();
     } finally {
-      if (session != null) session.close();
+      if (session != null) {
+        try {
+          session.close();
+        } catch (IOException | RuntimeException e) {
+          throw e;
+        } catch (Exception e) {
+          throw new IOException(e);
+        }
+      }
     }
   }
 
@@ -104,7 +182,7 @@ public final class StdioServer implements AutoCloseable {
             new Thread(
                 () -> {
                   try {
-                    if (server.session != null && server.session.isDirty())
+                    if (server.dirty.getAsBoolean())
                       err.println("Architect MCP server stopped with unsaved changes (discarded)");
                     server.close();
                   } catch (IOException | RuntimeException e) {

@@ -18,6 +18,8 @@ everything a schema cannot.
 ```sh
 java -jar architect.jar profile validate <dir> [--repository <dir>]...
 java -jar architect.jar profile inspect <dir> [--repository <dir>]... [--json]
+java -jar architect.jar profile preview <dir> [--repository <dir>]... [--output <model-dir>] [--svg <dir>]
+java -jar architect.jar init <model-dir> --profile <dir> [--repository <dir>]... [--name <name>]
 ```
 
 `validate` reads the package, resolves its dependencies from the repository folders (a folder
@@ -28,8 +30,16 @@ inherited properties, containment roles, connection roles and presentations; dia
 palettes; constraints; and the lock with each package's digest. `--json` prints the same as
 canonical JSON. Both are headless and never initialize AWT or Swing.
 
-Models selecting a profile, the desktop palette and MCP discovery arrive in profile milestones 2
-and 3; they use the same loader (`Profiles`), environment and catalog.
+`preview` builds a sample model with a diagram of each entry type and runs every palette tool
+(shape tools twice, so connection tools find two endpoints) with inputs bound to items the sample
+already has, through the same recipe edit as the desktop and MCP. It prints what each tool did
+(`ran`, `rejected` with the profile's findings, `skipped` when no item fits an input), the scenes'
+drawing problems and the sample's findings, and can write the sample model and one SVG per
+diagram; it exits 1 unless every tool ran. `init --profile` creates a model selecting the profile;
+the model pins a copy of every package, so it opens without the profile folder. The desktop offers
+the same as *Validate profile folder…*, *Preview profile folder…* (a temporary model deleted on
+close) and *New profile model…*; MCP describes the selected profile with the same catalog. All of
+them use the same loader (`Profiles`), environment and catalog.
 
 ## 2. Package layout
 
@@ -197,7 +207,22 @@ Templates substitute `{key}` with a property's display text (a reference shows i
 multi-valued property, its template over the member's fields or `{value}`. Placeholders must name
 properties of the stereotype (`UNKNOWN_PROPERTY`). A presentation applies to its stereotype and
 its specializations; the most specific is listed first. A `symbol` is an asset of the same package:
-SVG without scripts, event handlers, entities, `foreignObject` or external references, or PNG.
+SVG without scripts, event handlers, entities, `foreignObject` or external references, or PNG. It
+is drawn at the node's top-right corner, 16 units high. An SVG symbol may use only `svg` (with a
+`viewBox`, or a `width` and `height`), `g`, `path` (all commands, arcs included), `rect` (with
+corner radii), `circle`, `ellipse`, `line`, `polyline` and `polygon`, painted with the `fill`,
+`stroke` and `stroke-width` attributes (`#rgb`, `#rrggbb`, a few colour names, `none` or
+`currentColor`, which is the presentation's line colour); `title`, `desc` and `metadata` are
+ignored. Anything else (transforms, `style`, text, gradients, masks) is `UNSUPPORTED_SYMBOL`, so a
+symbol never looks different on screen and in an export.
+
+The scene draws a node's text lines centred from the top (centred vertically in ellipses,
+diamonds and hexagons without compartments), then each compartment under a separator, with its
+label and one line per member; text is clipped to the node. A line runs from its source role's
+view to its target role's view through its bend points, ends on the outline of ellipses, diamonds
+and hexagons, and carries its label above its middle; a connection with one or more than two ends
+is a hub with one spoke per end and its label below. Each view's accessibility label is its
+`accessibility` template, else the stereotype label and first text line.
 
 ## 8. Diagram types and recipes
 
@@ -230,9 +255,22 @@ and member IDs, and validates the model with them added. The outcome is accepted
 introduces no value or structural error; the command engine's `RunRecipe` edit applies an
 accepted outcome, with its views, as one transaction. Palettes, keyboard creation and drag and drop all run recipes.
 
-`nesting` lets shapes of `child` be drawn inside shapes of `parent`; only `ownsChild` gives that a
-semantic effect (the parent becomes the owner, which must offer a containment role:
-`NESTING_NOT_CONTAINED`). `layout` is `free` or a declared layout capability.
+`nesting` lets shapes of `child` be drawn inside shapes of `parent` (specializations included); a
+model nesting other shapes has the structural finding `NESTING_NOT_ALLOWED`. Only `ownsChild`
+gives nesting a semantic effect: dropping a child shape onto the parent shape makes the parent's
+item the owner in the same transaction (the parent must offer a containment role:
+`NESTING_NOT_CONTAINED`); dragging it out changes nothing semantic. A palette tool used on a shape
+draws the recipe's new shapes inside it when the nesting allows.
+
+Palette tools bind recipe inputs in order: each click on a shape binds the next input to the
+innermost shape whose item it accepts, and an input that only the diagram's owner can satisfy is
+bound to the owner without a click. Keyboard creation binds the inputs from the selected shapes in
+selection order.
+
+`layout` is `free` or a declared layout capability. A layout is a scene contract
+(`SceneLayout`): it receives the views with their stored geometry and returns where they are
+drawn, and drawing, hit testing, sizing and export all use that result. A layout that is not
+installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.
 
 ## 9. Rules
 
@@ -298,16 +336,17 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED` |
+| Semantics of definitions | `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
 | Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `OWNERSHIP_CYCLE` |
+| Diagrams and views (category structural) | `MISSING_ROOT`, `UNKNOWN_DIAGRAM_TYPE`, `DIAGRAM_OWNER_MISSING`, `DIAGRAM_OWNER_NOT_ALLOWED`, `VIEW_ITEM_MISSING`, `UNKNOWN_PRESENTATION`, `PRESENTATION_MISMATCH`, `PRESENTATION_NOT_ALLOWED`, `INVALID_PARENT`, `VIEW_CYCLE`, `NESTING_NOT_ALLOWED`, `NOT_A_CONNECTION`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `EDGE_ROLE`, `DUPLICATE_EDGE_END`, `ATTACHMENT_CYCLE` |
 | Constraint evaluation | the constraint's code, `RULE_LIMIT_EXCEEDED`, `CAPABILITY_UNAVAILABLE` |
 
 ## 11. Not yet in schema version 1
 
 Library content (`libraries/`, needed by SysML), profile upgrades and their diffs, `profile new`
-and `profile pack`, and specialized layout, interchange and derived-value capabilities are later
-milestones (PLAN_PROFILE.md §13). Adding them is a schema change that the compiler reports for older
+and `profile pack`, and installed layout, interchange and derived-value capabilities are later
+milestones (PLAN_PROFILE.md §13); the layout contract itself is in place. Adding them is a schema change that the compiler reports for older
 Architect versions as `UNSUPPORTED_SCHEMA_VERSION` or `UNKNOWN_KEY`, never by silently ignoring
 content.

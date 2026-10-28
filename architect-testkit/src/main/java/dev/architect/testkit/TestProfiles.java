@@ -32,6 +32,32 @@ public final class TestProfiles {
     return loaded.environment();
   }
 
+  /** The files of the services sample profile by package path. */
+  public static SortedMap<String, byte[]> servicesFiles() {
+    var files = new TreeMap<String, byte[]>();
+    var dir = servicesDir();
+    try (var walk = Files.walk(dir)) {
+      for (var p : walk.filter(Files::isRegularFile).toList())
+        files.put(dir.relativize(p).toString().replace('\\', '/'), Files.readAllBytes(p));
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    return files;
+  }
+
+  /**
+   * A variant of the services profile: {@code edit} rewrites file texts (by path), compiled with
+   * the given installed capabilities.
+   */
+  public static ProfileEnvironment services(
+      UnaryOperator<Map<String, String>> edit, Capabilities capabilities) {
+    var texts = new TreeMap<String, String>();
+    servicesFiles().forEach((k, v) -> texts.put(k, new String(v, StandardCharsets.UTF_8)));
+    var files = new TreeMap<String, byte[]>();
+    edit.apply(texts).forEach((k, v) -> files.put(k, v.getBytes(StandardCharsets.UTF_8)));
+    return compile(files, capabilities);
+  }
+
   public static Path servicesDir() {
     for (var dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
       var candidate = dir.resolve("samples").resolve("profiles").resolve("services");
@@ -92,7 +118,11 @@ public final class TestProfiles {
   }
 
   private static ProfileEnvironment compile(Map<String, byte[]> files) {
-    var loaded = Profiles.compile(pack(files), Repository.empty(), Capabilities.none());
+    return compile(files, Capabilities.none());
+  }
+
+  private static ProfileEnvironment compile(Map<String, byte[]> files, Capabilities capabilities) {
+    var loaded = Profiles.compile(pack(files), Repository.empty(), capabilities);
     var errors = loaded.problems().stream().filter(Diagnostic::isError).toList();
     if (!loaded.ok() || !errors.isEmpty()) throw new AssertionError(loaded.problems());
     return loaded.environment();

@@ -395,4 +395,36 @@ class ModelActionsTest {
       Files.write(file, change.getValue());
     }
   }
+
+  @Test
+  void aProfileModelOpensInItsOwnWindowAndTheUmlModelStaysOpen() throws Exception {
+    var uml = temp.resolve("uml");
+    var profileModel = temp.resolve("landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            profileModel, dev.architect.testkit.ServicesModel.build())) {}
+    var opened = new ArrayList<Path>();
+    actions.setProfileWindows(
+        new ModelActions.ProfileWindows() {
+          @Override
+          public boolean open(Path dir) {
+            opened.add(dir);
+            return true;
+          }
+
+          @Override
+          public void newModel() {}
+
+          @Override
+          public void preview() {}
+        });
+    Edt.run(
+        () -> {
+          workspace.create(uml, "Shop");
+          assertTrue(actions.openPath(profileModel));
+          assertEquals(List.of(profileModel), opened);
+          assertTrue(workspace.isOpen(), "the UML model was not closed");
+          assertEquals(1, settings.recentModels().size(), "remembered as a recent model");
+        });
+  }
 }

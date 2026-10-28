@@ -201,6 +201,23 @@ public final class ProfileEnvironment {
     return Optional.ofNullable(diagramTypes.get(id));
   }
 
+  /**
+   * The nesting rule of {@code type} that lets shapes of {@code child} be drawn inside shapes of
+   * {@code parent}, if any; inherited stereotypes match, and a rule that makes the parent the
+   * child's owner is preferred, in declaration order otherwise.
+   */
+  public Optional<DiagramType.Nesting> nesting(
+      DiagramType type, StereotypeId parent, StereotypeId child) {
+    var matches =
+        type.nesting().stream()
+            .filter(n -> isA(parent, n.parent()) && isA(child, n.child()))
+            .toList();
+    return matches.stream()
+        .filter(DiagramType.Nesting::ownsChild)
+        .findFirst()
+        .or(() -> matches.stream().findFirst());
+  }
+
   /** The diagram types offered for new diagrams. */
   public List<DiagramTypeId> entryDiagrams() {
     return entryDiagrams;

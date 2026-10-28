@@ -25,6 +25,39 @@ public final class ModelActions {
   private Consumer<UUID> selector = id -> {};
   private BooleanSupplier commitPendingEdits = () -> true;
   private Function<Path, String> conflictResolver = dir -> null;
+  private ProfileWindows profileWindows = ProfileWindows.FRAMES;
+
+  /**
+   * Where format-2 (profile) models open: in their own {@link ProfileModelFrame} windows, beside
+   * this window's format-1 UML model (profile milestone 3).
+   */
+  public interface ProfileWindows {
+    ProfileWindows FRAMES =
+        new ProfileWindows() {
+          @Override
+          public boolean open(Path dir) {
+            return ProfileModelFrame.open(
+                    dir, dev.architect.commands.generic.ProfileRuntime.standard())
+                != null;
+          }
+
+          @Override
+          public void newModel() {
+            ProfileModelFrame.newModel(dev.architect.commands.generic.ProfileRuntime.standard());
+          }
+
+          @Override
+          public void preview() {
+            ProfileModelFrame.preview(dev.architect.commands.generic.ProfileRuntime.standard());
+          }
+        };
+
+    boolean open(Path dir);
+
+    void newModel();
+
+    void preview();
+  }
 
   public ModelActions(
       Workspace workspace, UserSettings settings, Dialogs dialogs, Consumer<String> status) {
@@ -54,6 +87,20 @@ public final class ModelActions {
 
   public Workspace workspace() {
     return workspace;
+  }
+
+  public void setProfileWindows(ProfileWindows windows) {
+    this.profileWindows = Objects.requireNonNull(windows);
+  }
+
+  /** Asks for a profile folder and creates a model selecting it, in a profile window. */
+  public void newProfileModel() {
+    profileWindows.newModel();
+  }
+
+  /** Previews a draft profile folder in a temporary sample model, in a profile window. */
+  public void previewProfile() {
+    profileWindows.preview();
   }
 
   public Dialogs dialogs() {
@@ -87,8 +134,17 @@ public final class ModelActions {
     return dir != null && openPath(dir);
   }
 
-  /** Opens a model directory, offering recovery of an interrupted save. Closes the current one. */
+  /**
+   * Opens a model directory, offering recovery of an interrupted save. Closes the current one. A
+   * format-2 (profile) model opens in its own window instead, and the current model stays open.
+   */
   public boolean openPath(Path dir) {
+    if (Files.isDirectory(dir) && GenericReader.formatVersion(dir).orElse(1) == 2) {
+      if (!profileWindows.open(dir)) return false;
+      remember(dir);
+      status.accept("Opened profile model " + dir + " in its own window");
+      return true;
+    }
     if (!closeModel()) return false;
     if (!Files.isDirectory(dir)) {
       dialogs.error("Cannot open model", "The folder does not exist: " + dir);

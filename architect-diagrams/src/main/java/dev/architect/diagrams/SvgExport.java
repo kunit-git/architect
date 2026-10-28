@@ -311,13 +311,13 @@ public final class SvgExport {
   }
 
   /** Two decimals, half-even, without trailing zeros or negative zero. */
-  static String num(double value) {
+  public static String num(double value) {
     var d = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_EVEN).stripTrailingZeros();
     if (d.signum() == 0) return "0";
     return d.scale() < 0 ? d.setScale(0).toPlainString() : d.toPlainString();
   }
 
-  static String escape(String text) {
+  public static String escape(String text) {
     var out = new StringBuilder(text.length());
     for (int i = 0; i < text.length(); i++) {
       char c = text.charAt(i);

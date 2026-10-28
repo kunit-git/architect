@@ -1,0 +1,197 @@
+package dev.architect.diagrams.profile;
+
+import static dev.architect.testkit.ServicesModel.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.architect.diagrams.Pt;
+import dev.architect.diagrams.Rect;
+import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.Notation;
+import dev.architect.profiles.ProfileManifest;
+import dev.architect.testkit.ServicesModel;
+import dev.architect.testkit.TestProfiles;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The scene of a file-defined profile diagram comes from notation descriptors alone: shapes, text
+ * templates, compartments, a packaged symbol, nesting, a decorated line and a hub, with hit testing
+ * and an SVG export of the same marks (PLAN_PROFILE.md §8.1).
+ */
+class ProfileSceneTest {
+  @Test
+  void nodesAreDrawnFromTheirPresentationsWithNestingMadeAbsolute() {
+    var scene = ProfileScene.of(ServicesModel.build(), MAP);
+    assertEquals(List.of(), scene.problems());
+    var team = scene.node(PAYMENTS_NODE).orElseThrow();
+    var billing = scene.node(BILLING_NODE).orElseThrow();
+    assertEquals(new Rect(20, 20, 420, 220), team.bounds());
+    assertEquals(new Rect(40, 60, 160, 90), billing.bounds(), "relative to the team frame");
+    assertEquals(Optional.of(PAYMENTS_NODE), scene.parent(BILLING_NODE));
+    assertEquals(Notation.Shape.ROUNDED_RECTANGLE, billing.shape());
+    assertEquals("Service Billing, tier core", billing.accessibility());
+    assertEquals(
+        List.of("«core»", "Billing", "Endpoints", "http :8080/bills", "grpc :9090"),
+        labels(billing.marks()));
+    var outline = (Mark.Outline) billing.marks().getFirst();
+    assertEquals("#e8f1fb", outline.fill());
+    assertEquals("#2f6db5", outline.stroke());
+    var paintOrder = scene.nodes().stream().map(ProfileScene.NodeShape::id).toList();
+    assertTrue(paintOrder.indexOf(PAYMENTS_NODE) < paintOrder.indexOf(BILLING_NODE));
+  }
+
+  @Test
+  void aPackagedSymbolIsDrawnAsOutlinesInTheNode() {
+    var gateway = ProfileScene.of(ServicesModel.build(), MAP).node(GATEWAY_NODE).orElseThrow();
+    var outlines =
+        gateway.marks().stream()
+            .filter(Mark.Outline.class::isInstance)
+            .map(Mark.Outline.class::cast)
+            .toList();
+    assertEquals(2, outlines.size(), "the box and the cloud figure");
+    assertEquals(Notation.LineStyle.DASHED, outlines.getFirst().line());
+    var cloud = ProfileScene.extent(outlines.get(1));
+    assertTrue(gateway.bounds().contains(cloud), "the symbol stays inside the node");
+    assertTrue(cloud.x() > gateway.bounds().center().x(), "at the top-right corner");
+    assertEquals(List.of("Card gateway", "by Acme"), labels(gateway.marks()));
+  }
+
+  @Test
+  void linesAndHubsEndOnTheirViewsWithDecorationsAndLabels() {
+    var scene = ProfileScene.of(ServicesModel.build(), MAP);
+    var dependency = scene.edge(DEPENDENCY_EDGE).orElseThrow();
+    var billing = scene.node(BILLING_NODE).orElseThrow().bounds();
+    var ledger = scene.node(LEDGER_NODE).orElseThrow().bounds();
+    var path = dependency.path();
+    assertEquals(new Pt(220, 85.5), path.get(1), "through the stored bend point");
+    assertEquals(billing.maxX(), path.getFirst().x(), 0.01);
+    assertEquals(ledger.x(), path.getLast().x(), 0.01, "an open arrow does not shorten the line");
+    var line = (Mark.Polyline) dependency.marks().getFirst();
+    assertEquals(Notation.LineStyle.DASHED, line.line());
+    var arrow = (Mark.Outline) dependency.marks().get(1);
+    assertNull(arrow.fill(), "an open arrow is not filled");
+    assertEquals(List.of("grpc"), labels(dependency.marks()));
+    assertEquals("Depends on, grpc", dependency.accessibility());
+
+    var bus = scene.edge(EVENTS_HUB).orElseThrow();
+    assertEquals(new Pt(230, 260), bus.hub());
+    assertEquals(2, bus.spokes().size());
+    for (var spoke : bus.spokes()) assertEquals(2, spoke.size());
+    assertTrue(
+        bus.marks().stream()
+            .filter(Mark.Polyline.class::isInstance)
+            .allMatch(m -> ((Mark.Polyline) m).stroke().equals("#8a3ffc")));
+    assertEquals(List.of("Billing events"), labels(bus.marks()));
+  }
+
+  @Test
+  void hitTestingFindsEdgesFirstThenTheInnermostNode() {
+    var scene = ProfileScene.of(ServicesModel.build(), MAP);
+    assertEquals(Optional.of(BILLING_NODE), scene.hit(new Pt(60, 70), 3));
+    assertEquals(Optional.of(PAYMENTS_NODE), scene.hit(new Pt(30, 30), 3));
+    assertEquals(Optional.of(EVENTS_HUB), scene.hit(new Pt(230, 260), 3));
+    var mid = scene.edge(DEPENDENCY_EDGE).orElseThrow().path().get(1);
+    assertEquals(Optional.of(DEPENDENCY_EDGE), scene.hit(mid, 3));
+    assertEquals(Optional.empty(), scene.hit(new Pt(900, 900), 3));
+    assertEquals(List.of(BILLING_NODE, PAYMENTS_NODE), scene.nodesAt(new Pt(60, 70)));
+    assertEquals(
+        Set.of(PAYMENTS_NODE, BILLING_NODE, LEDGER_NODE),
+        scene.descendants(List.of(PAYMENTS_NODE)));
+  }
+
+  @Test
+  void aDragPreviewMovesNestedViewsAndReroutesTheirLines() {
+    var scene = ProfileScene.of(ServicesModel.build(), MAP);
+    var moved = scene.moved(List.of(PAYMENTS_NODE), 100, 50);
+    assertEquals(new Rect(140, 110, 160, 90), moved.node(BILLING_NODE).orElseThrow().bounds());
+    var start = moved.edge(DEPENDENCY_EDGE).orElseThrow().path().getFirst();
+    assertEquals(300, start.x(), 0.01, "the line leaves the moved node");
+    assertEquals(new Rect(20, 20, 160, 90), scene.stored(PAYMENTS_NODE, new Rect(40, 40, 160, 90)));
+  }
+
+  @Test
+  void theSvgExportIsDeterministicWellFormedAndTitledForScreenReaders() throws Exception {
+    var svg = ProfileSvg.write(ProfileScene.of(ServicesModel.build(), MAP));
+    assertEquals(svg, ProfileSvg.write(ProfileScene.of(ServicesModel.build(), MAP)));
+    var factory = DocumentBuilderFactory.newInstance();
+    factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+    var doc =
+        factory
+            .newDocumentBuilder()
+            .parse(new ByteArrayInputStream(svg.getBytes(StandardCharsets.UTF_8)));
+    assertEquals("svg", doc.getDocumentElement().getTagName());
+    assertTrue(svg.contains("<title>Service map</title>"));
+    assertTrue(svg.contains("<title>Service Billing, tier core</title>"));
+    assertTrue(svg.contains("<title>Event bus Billing events</title>"));
+    assertTrue(svg.contains("stroke-dasharray=\"6 4\""));
+    assertTrue(svg.contains(">http :8080/bills</text>"));
+    assertTrue(svg.contains("font-style=\"italic\" fill=\"#0f172a\">«core»</text>"));
+  }
+
+  @Test
+  void aSpecializedLayoutDecidesWhereEverythingIsDrawnAndHit() {
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace(
+                          "\"rootStereotype\"",
+                          "\"capabilities\": [{\"id\": \"test.stack\", \"version\": 1}],\n  \"rootStereotype\""));
+              files.put(
+                  "diagrams/service-map.json",
+                  files
+                      .get("diagrams/service-map.json")
+                      .replace("\"layout\": \"free\"", "\"layout\": \"test.stack\""));
+              return files;
+            },
+            Capabilities.of(new ProfileManifest.CapabilityRef("test.stack", 1)));
+    var model = ServicesModel.build(env);
+    var unavailable = ProfileScene.of(model, MAP);
+    assertEquals(
+        List.of("LAYOUT_UNAVAILABLE"),
+        unavailable.problems().stream().map(ProfileScene.Problem::code).toList());
+    assertEquals(new Rect(40, 60, 160, 90), unavailable.node(BILLING_NODE).orElseThrow().bounds());
+
+    SceneLayout stack =
+        new SceneLayout() {
+          @Override
+          public Map<UUID, Rect> arrange(Input input) {
+            var out = new LinkedHashMap<UUID, Rect>();
+            double y = 0;
+            for (var n : input.nodes()) {
+              var r = input.stored().get(n.id());
+              out.put(n.id(), new Rect(0, y, r.width(), r.height()));
+              y += r.height() + 10;
+            }
+            return out;
+          }
+
+          @Override
+          public boolean movable(Input input, UUID view) {
+            return false;
+          }
+        };
+    var scene = ProfileScene.of(model, MAP, Layouts.standard().with("test.stack", stack));
+    assertEquals(List.of(), scene.problems());
+    var billing = scene.node(BILLING_NODE).orElseThrow().bounds();
+    assertEquals(0, billing.x());
+    assertEquals(Optional.of(BILLING_NODE), scene.hit(billing.center(), 1));
+    assertFalse(scene.movable(BILLING_NODE));
+    var svg = ProfileSvg.write(scene);
+    assertTrue(
+        svg.contains("<rect x=\"0\" y=\"" + dev.architect.diagrams.SvgExport.num(billing.y())));
+  }
+
+  private static List<String> labels(List<Mark> marks) {
+    return marks.stream()
+        .filter(Mark.Label.class::isInstance)
+        .map(m -> ((Mark.Label) m).text())
+        .toList();
+  }
+}

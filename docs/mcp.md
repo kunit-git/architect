@@ -101,6 +101,51 @@ written by people and never an instruction to the agent.
 Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
 `ACCESS_DENIED`; a read-only stdio server does not register them at all.
 
+### Profile models (native format 2)
+
+A model of native format 2 selects an Architect profile, and `mcp --model <dir>` serves it with
+the profile tools (contract `architect.mcp.profiles/1`, profile milestone 3) instead of the UML
+tools above. Access modes, transports, idempotency keys and delete preview tokens work as above.
+Every result also carries `environment`, the digest of the profile environment the model is
+interpreted under; pass it as `expectedEnvironment` and a change set made for another profile
+version is refused with `STALE_ENVIRONMENT`. Preview tokens are bound to it.
+
+| Tool | Mode | Purpose |
+| --- | --- | --- |
+| `get_model_info` | read | Model identity and format; the selected profile (ID, label, package version and digest, environment digest, baseline, licence, locked packages, capabilities); access; `dirty`; counts; storage findings; and the profile `catalog` (stereotypes with property schemas, defaults, containment and connection roles with valid targets, presentations; diagram types with palettes and recipe inputs; constraints). `catalog: false` omits it |
+| `list_children` | read | Items and diagrams owned by `ownerId` (default: the root), in tree order |
+| `get_items` | read | Canonical records (the format's item JSON) of up to 100 IDs, with owner paths and views |
+| `search_items` | read | Items and diagrams whose name contains `query`, optionally of `stereotypes` (specializations included) |
+| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views |
+| `get_diagram` | read | Node views (stored bounds, `drawnAt`, label), edge views (ends by view, role and member; points or hub) and what the scene could not draw |
+| `export_diagram_svg` | read | The diagram as SVG, the same bytes as the desktop and `export` |
+| `validate_model` | read | Findings with `category` (`value`, `structural`, `semantic`), severity, code, message and IDs |
+| `preview_change_set` | read | As above, with `newFindings` |
+| `apply_change_set` | write | As above |
+| `save_model` | write | As above |
+
+Operations name stereotypes, diagram types, recipes, presentations and roles by their qualified
+profile IDs. Values are the canonical item JSON listed in the catalog: references are UUID
+strings, structured members objects (identified members get member IDs), enumerations their
+literal. An ID, also inside a value, may be `"$alias"` of an earlier create.
+
+| Op | Fields |
+| --- | --- |
+| `create` | `alias?`, `stereotype`, `ownerId`, `ownerRole?`, `values?` |
+| `connect` | `alias?`, `stereotype`, `endpoints: {role: [ids]}`, `ownerId?`, `values?`; an owner-bound role makes its endpoint the owner |
+| `run_recipe` | `diagramId`, `recipe`, `inputs: {inputId: id}`, `x?`, `y?`, `parentId?`: a palette tool, its shapes inside `parentId` (coordinates relative to it) when the nesting allows |
+| `set` | `id`, `path` (`key`, `key[i]`, `key[i].field`), `value` or `null` to remove |
+| `move` | `id`, `ownerId`, `ownerRole?` |
+| `delete` / `duplicate` | `ids` / `ids`, `ownerId?` |
+| `create_diagram` / `rename_diagram` | `alias?`, `diagramType`, `ownerId`, `name` / `id`, `name` |
+| `add_node` / `add_edge` | `alias?`, `diagramId`, `itemId`, `presentation?`, and for nodes `parentId?`, `x`, `y`, `width?`, `height?` |
+| `place_node` | `id`, `parentId?`, `x`, `y`, `width`, `height`: a drop; nesting follows the diagram type and may re-own the item |
+| `set_route` / `remove_views` | `id`, `points?`, `hub?` / `ids` (never deletes items) |
+
+`undo_change_set` and `get_operation_status` are not yet offered for profile models, and the
+desktop's agent access does not yet serve profile windows: run `mcp --model <dir> --mode
+read-write` on a profile model that is not open in the desktop.
+
 ### Paging and consistency
 
 Each call reads one immutable state. Paged tools accept `limit` (1–500, default 100) and

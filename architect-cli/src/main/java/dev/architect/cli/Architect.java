@@ -12,7 +12,10 @@ public final class Architect {
 
         (no command)                     open the desktop editor
         open <dir>                       open the desktop editor with a model directory
-        init <dir> [--name <name>]       create a new native model in an absent or empty directory
+        init <dir> [--name <name>] [--profile <dir> [--repository <dir>]...]
+                                         create a new native model in an absent or empty
+                                         directory; with --profile, a format-2 model selecting
+                                         that profile, pinned inside the model
         validate <dir>                   report storage and model diagnostics; exit 1 on errors
         check <dir>                      check layout, schema and canonical bytes; exit 1 on
                                          errors or non-canonical files
@@ -60,8 +63,13 @@ public final class Architect {
                                          print the compiled profile: stereotypes with inherited
                                          properties and roles, diagram types and palettes,
                                          constraints, and the lock with every package digest
+        profile preview <dir> [--repository <dir>]... [--output <model-dir>] [--svg <dir>]
+                                         build a sample model with every palette tool of a
+                                         draft profile and report what each did; optionally
+                                         write the sample model and its diagrams as SVG
         mcp --model <dir> [--mode read-only|read-write]
-                                         serve the model to one MCP agent over stdio (default
+                                         serve the model (native format 1 or 2) to one MCP
+                                         agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
                                          read-write: takes the model lock, edits need save_model)
         --help | --version
@@ -79,7 +87,9 @@ public final class Architect {
 
   public static int run(String[] args, PrintStream out, PrintStream err) {
     if (Arrays.equals(args, new String[] {"--version"})) {
-      out.println("Architect 0.1.0-SNAPSHOT (Phase 7; native format 1; MCP 2025-11-25; Java 25+)");
+      out.println(
+          "Architect 0.1.0-SNAPSHOT (Phase 7, profile milestone 3; native formats 1 and 2;"
+              + " MCP 2025-11-25; Java 25+)");
       return 0;
     }
     if (Arrays.equals(args, new String[] {"--help"})) {
@@ -101,12 +111,9 @@ public final class Architect {
         default -> {}
       }
     if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
-    if (args.length == 2
-        || (args.length == 4 && args[0].equals("init") && args[2].equals("--name")))
+    if (args.length > 0 && args[0].equals("init")) return init(args, out, err);
+    if (args.length == 2)
       switch (args[0]) {
-        case "init" -> {
-          return ModelCommands.init(Path.of(args[1]), args.length == 4 ? args[3] : null, out, err);
-        }
         case "validate" -> {
           return ModelCommands.validate(Path.of(args[1]), out);
         }
@@ -126,6 +133,36 @@ public final class Architect {
       return USAGE;
     }
     return gui(null, err);
+  }
+
+  /** {@code init <dir> [--name <name>] [--profile <dir> [--repository <dir>]...]}, any order. */
+  private static int init(String[] args, PrintStream out, PrintStream err) {
+    String dir = null, name = null, profile = null;
+    var repositories = new ArrayList<Path>();
+    for (int i = 1; i < args.length; i++) {
+      switch (args[i]) {
+        case "--name" -> {
+          if (name != null || i + 1 >= args.length) return gitUsage(args[0], err);
+          name = args[++i];
+        }
+        case "--profile" -> {
+          if (profile != null || i + 1 >= args.length) return gitUsage(args[0], err);
+          profile = args[++i];
+        }
+        case "--repository" -> {
+          if (i + 1 >= args.length) return gitUsage(args[0], err);
+          repositories.add(Path.of(args[++i]));
+        }
+        default -> {
+          if (args[i].startsWith("--") || dir != null) return gitUsage(args[0], err);
+          dir = args[i];
+        }
+      }
+    }
+    if (dir == null || (profile == null && !repositories.isEmpty())) return gitUsage(args[0], err);
+    return profile == null
+        ? ModelCommands.init(Path.of(dir), name, out, err)
+        : ModelCommands.initProfile(Path.of(dir), name, Path.of(profile), repositories, out, err);
   }
 
   /** {@code mcp --model <dir> [--mode m]} in either order; stdout is reserved for the protocol. */
@@ -231,11 +268,13 @@ public final class Architect {
    * {@code --json} is for {@code inspect} only.
    */
   private static int profile(String[] args, PrintStream out, PrintStream err) {
-    if (args.length < 2 || !(args[1].equals("validate") || args[1].equals("inspect")))
+    if (args.length < 2
+        || !(args[1].equals("validate") || args[1].equals("inspect") || args[1].equals("preview")))
       return profileUsage(err);
     var positional = new ArrayList<String>();
     var repositories = new ArrayList<Path>();
     boolean json = false;
+    Path output = null, svg = null;
     for (int i = 2; i < args.length; i++) {
       switch (args[i]) {
         case "--repository" -> {
@@ -243,8 +282,20 @@ public final class Architect {
           repositories.add(Path.of(args[++i]));
         }
         case "--json" -> {
-          if (json || args[1].equals("validate")) return profileUsage(err);
+          if (json || !args[1].equals("inspect")) return profileUsage(err);
           json = true;
+        }
+        case "--output", "--svg" -> {
+          if (!args[1].equals("preview") || i + 1 >= args.length) return profileUsage(err);
+          var given = Path.of(args[i + 1]);
+          if (args[i].equals("--output")) {
+            if (output != null) return profileUsage(err);
+            output = given;
+          } else {
+            if (svg != null) return profileUsage(err);
+            svg = given;
+          }
+          i++;
         }
         default -> {
           if (args[i].startsWith("--")) return profileUsage(err);
@@ -254,15 +305,17 @@ public final class Architect {
     }
     if (positional.size() != 1) return profileUsage(err);
     var dir = Path.of(positional.getFirst());
-    return args[1].equals("validate")
-        ? ProfileCommands.validate(dir, repositories, out)
-        : ProfileCommands.inspect(dir, repositories, json, out, err);
+    return switch (args[1]) {
+      case "validate" -> ProfileCommands.validate(dir, repositories, out);
+      case "inspect" -> ProfileCommands.inspect(dir, repositories, json, out, err);
+      default -> ProfileCommands.preview(dir, repositories, output, svg, out, err);
+    };
   }
 
   private static int profileUsage(PrintStream err) {
     err.println(
-        "Usage: java -jar architect.jar profile validate|inspect <dir> [--repository <dir>]..."
-            + " [--json]");
+        "Usage: java -jar architect.jar profile validate|inspect|preview <dir> [--repository"
+            + " <dir>]... [--json] [--output <model-dir>] [--svg <dir>]");
     return USAGE;
   }
 

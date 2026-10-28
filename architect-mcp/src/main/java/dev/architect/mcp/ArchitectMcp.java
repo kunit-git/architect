@@ -38,11 +38,11 @@ public final class ArchitectMcp {
 
   /** A stdio server for one client whose mode is fixed at launch. */
   public static McpSyncServer stdio(
-      McpServerTransportProvider transport, ModelTools tools, AgentClient client) {
-    var visible = tools.visibleTools(client.mode());
+      McpServerTransportProvider transport, McpTools tools, AgentClient client) {
+    var visible = tools.specs(client.mode());
     return McpServer.sync(transport)
         .serverInfo("architect", ModelTools.SERVER_VERSION)
-        .instructions(INSTRUCTIONS)
+        .instructions(tools.instructions())
         .capabilities(McpSchema.ServerCapabilities.builder().tools(false).build())
         .tools(specifications(tools, visible, exchange -> client))
         .build();
@@ -54,32 +54,30 @@ public final class ArchitectMcp {
    */
   public static McpSyncServer http(
       McpStreamableServerTransportProvider transport,
-      ModelTools tools,
+      McpTools tools,
       Function<McpTransportContext, AgentClient> clients) {
     return McpServer.sync(transport)
         .serverInfo("architect", ModelTools.SERVER_VERSION)
-        .instructions(INSTRUCTIONS)
+        .instructions(tools.instructions())
         .capabilities(McpSchema.ServerCapabilities.builder().tools(false).build())
         .addToolFilter(
             (context, tool) -> {
               var client = clients.apply(context);
               return client != null
                   && !client.isRevoked()
-                  && ModelTools.Tool.find(tool.name())
-                      .map(t -> tools.visibleTools(client.mode()).contains(t))
-                      .orElse(false);
+                  && tools.specs(client.mode()).stream().anyMatch(s -> s.id().equals(tool.name()));
             })
         .tools(
             specifications(
                 tools,
-                tools.visibleTools(tools.maximum()),
+                tools.specs(tools.maximum()),
                 exchange -> clients.apply(exchange.transportContext())))
         .build();
   }
 
   private static List<McpServerFeatures.SyncToolSpecification> specifications(
-      ModelTools tools,
-      List<ModelTools.Tool> visible,
+      McpTools tools,
+      List<McpTools.Spec> visible,
       Function<McpSyncServerExchange, AgentClient> client) {
     var out = new ArrayList<McpServerFeatures.SyncToolSpecification>();
     for (var tool : visible)
@@ -127,22 +125,28 @@ public final class ArchitectMcp {
     }
   }
 
-  static McpSchema.Tool definition(ModelTools.Tool tool) {
-    var readOnly = tool.required() == AccessMode.READ_ONLY;
+  static McpSchema.Tool definition(McpTools.Spec spec) {
+    var readOnly = spec.required() == AccessMode.READ_ONLY;
     return McpSchema.Tool.builder()
-        .name(tool.id())
-        .title(TITLES.get(tool))
-        .description(DESCRIPTIONS.get(tool))
-        .inputSchema(McpJsonDefaults.getMapper(), SCHEMAS.get(tool))
+        .name(spec.id())
+        .title(spec.title())
+        .description(spec.description())
+        .inputSchema(McpJsonDefaults.getMapper(), spec.schema())
         .annotations(
             new McpSchema.ToolAnnotations(
-                TITLES.get(tool),
-                readOnly,
-                tool == ModelTools.Tool.APPLY_CHANGE_SET || tool == ModelTools.Tool.UNDO_CHANGE_SET,
-                !readOnly,
-                false,
-                null))
+                spec.title(), readOnly, spec.destructive(), !readOnly, false, null))
         .build();
+  }
+
+  /** The published definition of a UML tool. */
+  static McpTools.Spec spec(ModelTools.Tool tool) {
+    return new McpTools.Spec(
+        tool.id(),
+        tool.required(),
+        TITLES.get(tool),
+        DESCRIPTIONS.get(tool),
+        SCHEMAS.get(tool),
+        tool == ModelTools.Tool.APPLY_CHANGE_SET || tool == ModelTools.Tool.UNDO_CHANGE_SET);
   }
 
   private static final String PAGE =

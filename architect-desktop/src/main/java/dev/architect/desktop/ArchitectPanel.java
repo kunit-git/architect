@@ -922,6 +922,8 @@ public final class ArchitectPanel extends JPanel {
     int shift = InputEvent.SHIFT_DOWN_MASK;
     define("New model…", KeyEvent.VK_N, key(KeyEvent.VK_N, cmd | shift), actions::newModel);
     define("Open model…", KeyEvent.VK_O, key(KeyEvent.VK_O, cmd), actions::openModel);
+    define("New profile model…", KeyEvent.VK_P, null, actions::newProfileModel);
+    define("Preview profile folder…", KeyEvent.VK_V, null, actions::previewProfile);
     define("Save", KeyEvent.VK_S, key(KeyEvent.VK_S, cmd), actions::save);
     define("Save a copy…", KeyEvent.VK_A, null, actions::saveCopy);
     define("Import XMI…", KeyEvent.VK_I, null, () -> actions.importXmi(importTarget()));
@@ -1382,6 +1384,8 @@ public final class ArchitectPanel extends JPanel {
     file.setMnemonic('F');
     file.add(registry.get("New model…"));
     file.add(registry.get("Open model…"));
+    file.add(registry.get("New profile model…"));
+    file.add(registry.get("Preview profile folder…"));
     recentMenu.setMnemonic('E');
     file.add(recentMenu);
     file.addMenuListener(

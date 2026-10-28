@@ -368,6 +368,24 @@ Status page: [profile-milestone-2.md](profile-milestone-2.md). Format:
 | PM2-12 | Semantic merge: independent property and member changes combine; members merge by ID; competing values, moves, reorderings, delete/edit and profile versions conflict; records are reinterpreted under the resulting profile and the merged model is validated (cycles, missing ends, duplicate order keys); the Git driver merges format-2 files canonically and conflicts on competing lock changes | git `GenericMergeTest` |
 | PM2-13 | Headless `validate` and `check` read format-2 models with their pinned profile and report profile findings at the record file and value path | cli `ModelCommandsTest.validateAndCheckReadProfileModelsWithTheirPinnedProfile` |
 
+## Profile milestone 3 functions
+
+Status page: [profile-milestone-3.md](profile-milestone-3.md). Tests are under `src/test/java` of
+the named module.
+
+| ID | Observable requirement | Automated evidence |
+| --- | --- | --- |
+| PM3-01 | A diagram of a file-defined profile is drawn from its notation descriptors alone: shapes and styles, text templates, compartments, packaged symbols, nesting, decorated and labelled lines, hubs with spokes; what cannot be drawn is reported, not guessed | diagrams `ProfileSceneTest` |
+| PM3-02 | The desktop canvas, the CLI export and the MCP export draw the same marks; the SVG is deterministic, well-formed and titled with each view's accessibility label | diagrams `ProfileSceneTest.theSvgExportIsDeterministic…`; cli `ProfileModelCommandsTest.exportDrawsAProfileDiagram…`; mcp `ProfileToolsTest.discoveryDescribes…` |
+| PM3-03 | A diagram type's layout decides where views are drawn, hit and exported; an uninstalled layout falls back to the stored geometry with `LAYOUT_UNAVAILABLE` | diagrams `ProfileSceneTest.aSpecializedLayoutDecides…` |
+| PM3-04 | Static SVG symbols are drawn as outlines; a symbol using unsupported SVG fails profile validation with `UNSUPPORTED_SYMBOL` | profiles `VectorSymbolTest`; desktop `ProfileModelPanelTest.aBrokenProfileIsReported…` |
+| PM3-05 | Nesting follows the diagram type's rules: other nesting is refused and reported (`NESTING_NOT_ALLOWED`); a drop onto a shape whose rule owns its child re-owns the item in the same undoable transaction; leaving a frame changes no ownership; palette tools used on a frame draw their shapes inside it | commands `ProfileDiagramEditingTest` |
+| PM3-06 | The desktop creates a model selecting a profile folder, offers creation menus, palettes and property forms generated from the profile, binds palette tool inputs from clicks or the selection, and rejects edits the profile's rules refuse with their findings | desktop `ProfileModelPanelTest.aCustomProfileModelIsBuilt…` |
+| PM3-07 | A model created with a profile reopens, validates and exports from a copy without the profile folder (another installation) | desktop `ProfileModelPanelTest.aCustomProfileModelIsBuilt…`; cli `PackagedJarIT.packagedJarRunsACustomProfileEndToEnd…` |
+| PM3-08 | A draft profile folder is validated and previewed in a sample model in which every palette tool runs through the same recipes as the desktop and MCP; tools that cannot run are reported | commands `ProfileDiagramEditingTest.theDraftPreview…`, `aToolThatCannotBeBound…`; desktop `ProfileModelPanelTest.aDraftProfile…`; cli `ProfileModelCommandsTest.previewBuilds…` |
+| PM3-09 | MCP describes the selected profile's catalog and edits format-2 models with typed operations on profile IDs and canonical values; results carry the environment digest; stale environments, invalid values and unpreviewed deletions are refused; read-only servers never list or run mutations | mcp `ProfileToolsTest` |
+| PM3-10 | Headless `init --profile`, `export`, `canonicalize`, `profile preview` and `mcp` work on format-2 models from the release JAR without loading AWT or Swing | cli `ProfileModelCommandsTest`, `PackagedJarIT.packagedJarRunsACustomProfileEndToEnd…` |
+
 ## Proposed MVP support matrix
 
 Nothing in this table claims complete UML conformance. Every construct below is implemented

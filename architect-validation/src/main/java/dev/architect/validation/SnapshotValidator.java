@@ -30,6 +30,7 @@ public final class SnapshotValidator {
           "PRESENTATION_NOT_ALLOWED",
           "INVALID_PARENT",
           "VIEW_CYCLE",
+          "NESTING_NOT_ALLOWED",
           "NOT_A_CONNECTION",
           "EDGE_ENDPOINT_MISSING",
           "EDGE_ENDPOINT_MISMATCH",
@@ -118,8 +119,29 @@ public final class SnapshotValidator {
             out.add(structural("VIEW_CYCLE", "the view is nested in itself", n.id()));
             break;
           }
+        nesting(s, n, parent, item.get(), out);
       }
     }
+  }
+
+  /** A view may be drawn inside another only as its diagram type's nesting rules allow. */
+  private static void nesting(
+      Snapshot s, NodeView n, NodeView parent, Item item, List<Finding> out) {
+    var env = s.environment();
+    var diagram = s.diagrams().get(n.diagramId());
+    var type = diagram == null ? Optional.<DiagramType>empty() : env.diagramType(diagram.type());
+    var parentItem = s.item(parent.itemId());
+    if (type.isEmpty() || parentItem.isEmpty()) return;
+    if (env.nesting(type.get(), parentItem.get().stereotype(), item.stereotype()).isEmpty())
+      out.add(
+          structural(
+              "NESTING_NOT_ALLOWED",
+              type.get().label()
+                  + " diagrams do not draw "
+                  + item.stereotype()
+                  + " inside "
+                  + parentItem.get().stereotype(),
+              n.id()));
   }
 
   /** Checks a view's presentation; returns it when it is usable for the item. */

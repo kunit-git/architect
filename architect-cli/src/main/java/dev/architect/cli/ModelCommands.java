@@ -14,6 +14,10 @@ final class ModelCommands {
   static final int OK = 0;
   static final int FAILED = 1;
 
+  /** The profile capabilities and layouts this Architect installs (the composition root). */
+  static final dev.architect.commands.generic.ProfileRuntime RUNTIME =
+      dev.architect.commands.generic.ProfileRuntime.standard();
+
   private ModelCommands() {}
 
   static int init(Path dir, String name, PrintStream out, PrintStream err) {
@@ -28,13 +32,58 @@ final class ModelCommands {
     }
   }
 
+  /**
+   * Creates a format-2 model selecting the profile in {@code profileDir}, its dependencies resolved
+   * offline from {@code repositories}; the model pins a copy of every package, so it opens without
+   * the profile folder.
+   */
+  static int initProfile(
+      Path dir,
+      String name,
+      Path profileDir,
+      List<Path> repositories,
+      PrintStream out,
+      PrintStream err) {
+    var loaded =
+        dev.architect.profiles.Profiles.load(profileDir, repositories, RUNTIME.capabilities());
+    loaded.problems().forEach(err::println);
+    if (!loaded.ok()) {
+      err.println(
+          "Cannot create model: the profile has errors; run 'profile validate' for details.");
+      return FAILED;
+    }
+    var modelName = name != null ? name : fileName(dir);
+    try (var session =
+        dev.architect.commands.generic.Session.create(dir, modelName, loaded.environment())) {
+      var root = loaded.environment().root();
+      out.println(
+          "Created model '"
+              + modelName
+              + "' ("
+              + session.state().snapshot().modelId()
+              + ") selecting "
+              + root.id()
+              + "@"
+              + root.packageVersion()
+              + " in "
+              + dir);
+      return OK;
+    } catch (dev.architect.commands.CommandException e) {
+      e.problems().forEach(err::println);
+      return FAILED;
+    } catch (IllegalArgumentException | IOException e) {
+      err.println("Cannot create model: " + e.getMessage());
+      return FAILED;
+    }
+  }
+
   /** Storage diagnostics plus structural/semantic validation. Fails on any error. */
   static int validate(Path dir, PrintStream out) {
     if (isProfileModel(dir)) {
-      var load = GenericReader.load(dir);
+      var load = GenericReader.load(dir, RUNTIME.capabilities());
       var diagnostics = new ArrayList<>(load.diagnostics());
       if (load.snapshot() != null)
-        for (var f : new SnapshotValidator().all(load.snapshot()))
+        for (var f : new SnapshotValidator(RUNTIME.checks()).all(load.snapshot()))
           diagnostics.add(located(load.snapshot(), f.diagnostic()));
       diagnostics.sort(Diagnostic.ORDER);
       return report(diagnostics, out, d -> d.isError());
@@ -49,7 +98,7 @@ final class ModelCommands {
   /** Format check: layout, schema and canonical bytes. Fails on errors and non-canonical files. */
   static int check(Path dir, PrintStream out) {
     if (isProfileModel(dir)) {
-      var load = GenericReader.load(dir);
+      var load = GenericReader.load(dir, RUNTIME.capabilities());
       return report(
           load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelReader.NON_CANONICAL));
     }
@@ -59,6 +108,21 @@ final class ModelCommands {
   }
 
   static int canonicalize(Path dir, PrintStream out, PrintStream err) {
+    if (isProfileModel(dir)) {
+      try (var store = GenericStore.open(dir, RUNTIME.capabilities())) {
+        var result = store.canonicalize();
+        result.written().forEach(path -> out.println("rewrote " + path));
+        out.println(result.written().size() + " file(s) rewritten");
+        return OK;
+      } catch (ModelNotWritableException e) {
+        e.diagnostics().stream().filter(Diagnostic::isError).forEach(err::println);
+        err.println("Cannot canonicalize a model with storage errors; fix them first.");
+        return FAILED;
+      } catch (IOException e) {
+        err.println(e.getMessage());
+        return FAILED;
+      }
+    }
     try (var store = ModelStore.open(dir)) {
       var result = store.canonicalize();
       result.written().forEach(path -> out.println("rewrote " + path));
@@ -94,6 +158,7 @@ final class ModelCommands {
    * changed; a model with reading errors is not exported.
    */
   static int export(Path dir, String diagram, Path output, PrintStream out, PrintStream err) {
+    if (isProfileModel(dir)) return exportProfile(dir, diagram, output, out, err);
     var load = ModelReader.load(dir);
     var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
     if (load.snapshot() == null || !errors.isEmpty()) {
@@ -127,6 +192,57 @@ final class ModelCommands {
     }
     out.println("Exported diagram '" + matches.getFirst().name() + "' to " + output);
     return OK;
+  }
+
+  /** {@link #export} for a format-2 model: the profile's notation drawn by the shared scene. */
+  private static int exportProfile(
+      Path dir, String diagram, Path output, PrintStream out, PrintStream err) {
+    var load = GenericReader.load(dir, RUNTIME.capabilities());
+    var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
+    if (load.snapshot() == null || !errors.isEmpty()) {
+      errors.forEach(err::println);
+      err.println("Cannot export: the model has storage errors; run 'validate' for details.");
+      return FAILED;
+    }
+    var snapshot = load.snapshot();
+    var matches = new ArrayList<dev.architect.profiles.model.Diagram>();
+    for (var d : snapshot.diagrams().values())
+      if (d.id().toString().equals(diagram) || d.name().equals(diagram)) matches.add(d);
+    matches.sort(Comparator.comparing(dev.architect.profiles.model.Diagram::id));
+    if (matches.size() != 1) {
+      err.println(
+          matches.isEmpty()
+              ? "No diagram has the ID or name '" + diagram + "'. Diagrams:"
+              : "Several diagrams are named '" + diagram + "'; use an ID:");
+      var listed = matches.isEmpty() ? new ArrayList<>(snapshot.diagrams().values()) : matches;
+      listed.sort(
+          Comparator.comparing(dev.architect.profiles.model.Diagram::name)
+              .thenComparing(dev.architect.profiles.model.Diagram::id));
+      for (var d : listed) err.println("  " + d.id() + "  " + d.name());
+      return FAILED;
+    }
+    var scene =
+        dev.architect.diagrams.profile.ProfileScene.of(
+            snapshot, matches.getFirst().id(), RUNTIME.layouts());
+    scene
+        .problems()
+        .forEach(p -> err.println("warning " + p.code() + " " + p.view() + ": " + p.message()));
+    if (!writeSvg(output, dev.architect.diagrams.profile.ProfileSvg.write(scene), err))
+      return FAILED;
+    out.println("Exported diagram '" + matches.getFirst().name() + "' to " + output);
+    return OK;
+  }
+
+  static boolean writeSvg(Path output, String svg, PrintStream err) {
+    try {
+      var parent = output.toAbsolutePath().getParent();
+      if (parent != null) Files.createDirectories(parent);
+      Files.writeString(output, svg, java.nio.charset.StandardCharsets.UTF_8);
+      return true;
+    } catch (IOException e) {
+      err.println("Cannot write " + output + ": " + e.getMessage());
+      return false;
+    }
   }
 
   private static int report(

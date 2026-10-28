@@ -31,7 +31,10 @@ open questions are in [docs/profile-milestone-0.md](docs/profile-milestone-0.md)
 format 2 with the profile pinned inside the model, descriptor-driven commands, transactions,
 validation and semantic Git merge) is in [docs/profile-milestone-2.md](docs/profile-milestone-2.md)
 and [docs/format-v2.md](docs/format-v2.md), with the sample model
-[samples/services-landscape](samples/services-landscape).
+[samples/services-landscape](samples/services-landscape). Milestone 3 (profile-driven desktop
+window, palettes, forms and notation; shared SVG export; `init --profile` and `profile preview`;
+MCP tools generated from the selected profile) is in
+[docs/profile-milestone-3.md](docs/profile-milestone-3.md).
 
 **Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
 modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the

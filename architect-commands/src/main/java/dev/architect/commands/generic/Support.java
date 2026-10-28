@@ -45,6 +45,20 @@ final class Support {
     return false;
   }
 
+  /** The absolute top-left corner of a node view, adding up the bounds of its parents. */
+  static dev.architect.model.Point absolute(Snapshot s, UUID view) {
+    var x = java.math.BigDecimal.ZERO;
+    var y = java.math.BigDecimal.ZERO;
+    var seen = new HashSet<UUID>();
+    for (var n = s.nodes().get(view);
+        n != null && seen.add(n.id());
+        n = n.parentId() == null ? null : s.nodes().get(n.parentId())) {
+      x = x.add(n.bounds().x());
+      y = y.add(n.bounds().y());
+    }
+    return new dev.architect.model.Point(x, y);
+  }
+
   /** The item a node or edge view shows, or null. */
   static UUID shown(Snapshot s, UUID view) {
     var n = s.nodes().get(view);

@@ -25,7 +25,7 @@ import javax.crypto.spec.SecretKeySpec;
  * lock), one undo history, the same validation and the same canonical files. Names and
  * documentation in results are model data, never instructions.
  */
-public final class ModelTools {
+public final class ModelTools implements McpTools {
   public static final String SCHEMA_VERSION = "architect.mcp/1";
   public static final String SERVER_VERSION = "0.1.0";
   static final int DEFAULT_PAGE = 100;
@@ -102,12 +102,24 @@ public final class ModelTools {
     return source;
   }
 
+  @Override
   public AccessMode maximum() {
     return maximum;
   }
 
+  @Override
   public ActivityLog activity() {
     return activity;
+  }
+
+  @Override
+  public List<Spec> specs(AccessMode mode) {
+    return visibleTools(mode).stream().map(ArchitectMcp::spec).toList();
+  }
+
+  @Override
+  public String instructions() {
+    return ArchitectMcp.INSTRUCTIONS;
   }
 
   /** The tools a client with {@code mode} is shown. */
@@ -126,6 +138,7 @@ public final class ModelTools {
    * @throws ToolError with a stable code; {@code ACCESS_DENIED} when the client's grant (or this
    *     server) does not allow the tool, whether or not it was listed to the client
    */
+  @Override
   public Map<String, Object> call(AgentClient client, String name, Map<String, Object> arguments) {
     var tool =
         Tool.find(name)
