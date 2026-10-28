@@ -1,0 +1,10 @@
+{
+  "format": "architect-model",
+  "formatVersion": 2,
+  "modelId": "81552f4b-1e99-4a21-879d-c708f83a1e12",
+  "profile": {
+    "id": "com.example.services",
+    "version": "1.0.0",
+    "digest": "sha256:72bf7772d29eaacf38abb4b960a9134139c5eb2ce7c3d5b13917f538a8fa39f7"
+  }
+}

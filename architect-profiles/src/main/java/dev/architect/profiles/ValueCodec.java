@@ -1,5 +1,7 @@
 package dev.architect.profiles;
 
+import dev.architect.model.Extensions;
+import dev.architect.model.OrderKey;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import dev.architect.profiles.Value.*;
@@ -19,12 +21,19 @@ public final class ValueCodec {
   private static final Pattern INTEGER = Pattern.compile("-?(0|[1-9][0-9]*)");
   private static final Pattern DECIMAL = Pattern.compile("-?(0|[1-9][0-9]*)(\\.[0-9]+)?");
 
+  private static final Set<String> ITEM_FIELDS =
+      Set.of("id", "ownerId", "order", "stereotype", "ownerRole", "properties", "extensions");
+
   /** The key of a structured member's ID. */
   public static final String MEMBER_ID = "$id";
 
   private ValueCodec() {}
 
-  /** Canonical JSON of an item: fixed core fields, then properties by key (code point order). */
+  /**
+   * Canonical JSON of an item (ADR 0013 §3): {@code id}, {@code ownerId}, {@code order}, {@code
+   * stereotype}, {@code ownerRole}, then properties by key (code point order) and, when present,
+   * extensions. Absent optional fields are absent keys.
+   */
   public static JsonObject encode(ProfileEnvironment env, Item item) {
     var properties = new TreeMap<String, JsonValue>(JsonValue.CODE_POINT_ORDER);
     for (var p : env.properties(item.stereotype()))
@@ -32,9 +41,12 @@ public final class ValueCodec {
     var out = new LinkedHashMap<String, JsonValue>();
     out.put("id", new JsonString(item.id().toString()));
     if (item.ownerId() != null) out.put("ownerId", new JsonString(item.ownerId().toString()));
+    if (item.order() != null) out.put("order", new JsonString(item.order().value()));
     out.put("stereotype", new JsonString(item.stereotype().toString()));
     if (item.ownerRole() != null) out.put("ownerRole", new JsonString(item.ownerRole()));
     out.put("properties", new JsonObject(properties));
+    if (!item.extensions().isEmpty())
+      out.put("extensions", new JsonObject(item.extensions().values()));
     return new JsonObject(out);
   }
 
@@ -69,28 +81,53 @@ public final class ValueCodec {
   public static Item decode(ProfileEnvironment env, JsonValue json) {
     if (!(json instanceof JsonObject o)) throw new ValueFormatException("", "expected an object");
     for (var key : o.members().keySet())
-      if (!Set.of("id", "ownerId", "stereotype", "ownerRole", "properties").contains(key))
-        throw new ValueFormatException(key, "unknown field");
+      if (!ITEM_FIELDS.contains(key))
+        throw new ValueFormatException("UNKNOWN_FIELD", key, "unknown field");
     var stereotype = StereotypeId.parse(text(o.members().get("stereotype"), "stereotype"));
     if (env.stereotype(stereotype).isEmpty())
-      throw new ValueFormatException("stereotype", "unknown " + stereotype);
+      throw new ValueFormatException("UNKNOWN_STEREOTYPE", "stereotype", "unknown " + stereotype);
     var values = new TreeMap<String, Value>();
     if (!(o.members().get("properties") instanceof JsonObject properties))
       throw new ValueFormatException("properties", "expected an object");
     for (var e : properties.members().entrySet()) {
       var p =
           env.property(stereotype, e.getKey())
-              .orElseThrow(() -> new ValueFormatException(e.getKey(), "unknown property"));
+              .orElseThrow(
+                  () ->
+                      new ValueFormatException("UNKNOWN_PROPERTY", e.getKey(), "unknown property"));
       values.put(e.getKey(), decode(p, e.getValue(), e.getKey()));
     }
     var owner = o.members().get("ownerId");
     var role = o.members().get("ownerRole");
+    var order = o.members().get("order");
     return new Item(
         uuid(text(o.members().get("id"), "id"), "id"),
         owner == null ? null : uuid(text(owner, "ownerId"), "ownerId"),
         role == null ? null : text(role, "ownerRole"),
+        order == null ? null : orderKey(text(order, "order")),
         stereotype,
-        values);
+        values,
+        extensions(o.members().get("extensions")));
+  }
+
+  private static OrderKey orderKey(String text) {
+    try {
+      return new OrderKey(text);
+    } catch (IllegalArgumentException e) {
+      throw new ValueFormatException("order", e.getMessage());
+    }
+  }
+
+  /** Extensions of a record; an empty object is not canonical and is rejected like a null. */
+  public static Extensions extensions(JsonValue json) {
+    if (json == null) return Extensions.NONE;
+    if (!(json instanceof JsonObject o) || o.members().isEmpty())
+      throw new ValueFormatException("extensions", "expected a non-empty object");
+    try {
+      return Extensions.of(o.members());
+    } catch (IllegalArgumentException e) {
+      throw new ValueFormatException("extensions", e.getMessage());
+    }
   }
 
   public static Value decode(PropertyDescriptor p, JsonValue json, String at) {
@@ -143,7 +180,9 @@ public final class ValueCodec {
           var f =
               s.field(e.getKey())
                   .orElseThrow(
-                      () -> new ValueFormatException(at + "." + e.getKey(), "unknown field"));
+                      () ->
+                          new ValueFormatException(
+                              "UNKNOWN_FIELD", at + "." + e.getKey(), "unknown field"));
           fields.put(e.getKey(), decode(f, e.getValue(), at + "." + e.getKey()));
         }
         yield new Struct(member, fields);

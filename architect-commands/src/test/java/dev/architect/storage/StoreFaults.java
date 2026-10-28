@@ -19,4 +19,15 @@ public final class StoreFaults {
           if (current.equals(step)) throw new SimulatedCrash();
         });
   }
+
+  /** The same for a format-2 store. */
+  public static SaveResult saveCrashingAfter(
+      GenericStore store, dev.architect.profiles.model.Snapshot next, String step)
+      throws IOException {
+    return store.save(
+        next,
+        current -> {
+          if (current.equals(step)) throw new SimulatedCrash();
+        });
+  }
 }

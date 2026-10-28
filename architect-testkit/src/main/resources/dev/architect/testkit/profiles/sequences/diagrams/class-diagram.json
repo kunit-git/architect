@@ -1,0 +1,94 @@
+{
+  "id": "ClassDiagram",
+  "label": "Class diagram",
+  "owners": [
+    "Model"
+  ],
+  "presentations": [
+    "Class.box",
+    "Association.line",
+    "Generalization.line"
+  ],
+  "palette": [
+    {
+      "label": "Classes",
+      "tools": [
+        {
+          "id": "class",
+          "label": "Class",
+          "recipe": "newClass"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "newClass",
+      "label": "New class",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Model",
+          "targets": [
+            "Model"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Class",
+          "as": "class",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Class"
+          }
+        },
+        {
+          "place": "class",
+          "presentation": "Class.box"
+        }
+      ]
+    },
+    {
+      "id": "generalize",
+      "label": "Generalization",
+      "inputs": [
+        {
+          "id": "specific",
+          "label": "Specific",
+          "targets": [
+            "Class"
+          ]
+        },
+        {
+          "id": "general",
+          "label": "General",
+          "targets": [
+            "Class"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Generalization",
+          "as": "g",
+          "owner": {
+            "$input": "specific"
+          },
+          "set": {
+            "general": {
+              "$input": "general"
+            }
+          }
+        },
+        {
+          "place": "g",
+          "presentation": "Generalization.line"
+        }
+      ]
+    }
+  ],
+  "layout": "free"
+}

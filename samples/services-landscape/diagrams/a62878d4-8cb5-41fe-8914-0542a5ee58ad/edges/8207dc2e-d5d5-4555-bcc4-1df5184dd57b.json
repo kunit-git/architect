@@ -1,0 +1,24 @@
+{
+  "id": "8207dc2e-d5d5-4555-bcc4-1df5184dd57b",
+  "itemId": "8b45d924-a7c0-40cd-aaeb-05211b8fdee2",
+  "presentation": "com.example.services:Bus.hub",
+  "ends": [
+    {
+      "viewId": "a2370c83-34f8-485b-b0c9-0c7b4a1ab04f",
+      "role": "member",
+      "memberId": "0fb90482-5594-4542-bf85-6a853d5ac220"
+    },
+    {
+      "viewId": "ad7b6178-cac4-4a7c-b82c-43bfa2caf301",
+      "role": "member",
+      "memberId": "a3c3400c-87bd-4327-bd3e-37096044f42a"
+    }
+  ],
+  "hub": {
+    "x": 230,
+    "y": 260
+  },
+  "style": {
+    "lineColor": "#8a3ffc"
+  }
+}

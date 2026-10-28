@@ -1,0 +1,8 @@
+{
+  "id": "Association.line",
+  "for": "Association",
+  "kind": "edge",
+  "line": "solid",
+  "hub": "diamond",
+  "accessibility": "Association"
+}

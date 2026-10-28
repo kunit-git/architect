@@ -1,0 +1,20 @@
+{
+  "code": "DUPLICATE_PORT",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Service"
+  ],
+  "rule": {
+    "unique": {
+      "prop": "port",
+      "of": {
+        "prop": "endpoints"
+      }
+    }
+  },
+  "message": "{name} uses a port twice",
+  "fields": [
+    "endpoints"
+  ]
+}

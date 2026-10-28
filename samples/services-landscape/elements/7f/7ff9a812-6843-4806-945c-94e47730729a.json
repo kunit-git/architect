@@ -1,0 +1,9 @@
+{
+  "id": "7ff9a812-6843-4806-945c-94e47730729a",
+  "ownerId": "81552f4b-1e99-4a21-879d-c708f83a1e12",
+  "stereotype": "com.example.services:Topic",
+  "properties": {
+    "name": "Invoices",
+    "retentionDays": 30
+  }
+}

@@ -1,0 +1,109 @@
+package dev.architect.testkit;
+
+import dev.architect.model.Diagnostic;
+import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.function.UnaryOperator;
+
+/**
+ * Compiled profile environments for tests of the generic model: the independent services sample of
+ * {@code samples/profiles/services}, and {@code com.example.sequences}, a test profile shipped as
+ * testkit resources that mirrors the UML relationship workflows the generic engine preserves
+ * (source-owned generalizations and messages, owner-first association ends, messages ordered by
+ * their enclosing fragment and copied and deleted with it).
+ */
+public final class TestProfiles {
+  public static final String SEQUENCES = "com.example.sequences";
+  public static final String SERVICES = "com.example.services";
+  private static final String RESOURCES = "/dev/architect/testkit/profiles/sequences/";
+
+  private TestProfiles() {}
+
+  /** The services sample profile, which must compile without problems. */
+  public static ProfileEnvironment services() {
+    var loaded = Profiles.load(servicesDir(), List.of(), Capabilities.none());
+    if (!loaded.problems().isEmpty()) throw new AssertionError(loaded.problems());
+    return loaded.environment();
+  }
+
+  public static Path servicesDir() {
+    for (var dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
+      var candidate = dir.resolve("samples").resolve("profiles").resolve("services");
+      if (Files.isRegularFile(candidate.resolve(ProfileManifest.FILE))) return candidate;
+    }
+    throw new IllegalStateException(
+        "samples/profiles/services not found above the working directory");
+  }
+
+  /** The sequences test profile, version 1.0.0. */
+  public static ProfileEnvironment sequences() {
+    return compile(sequencesFiles());
+  }
+
+  /** The files of the sequences profile by package path, for building variants. */
+  public static SortedMap<String, byte[]> sequencesFiles() {
+    var files = new TreeMap<String, byte[]>();
+    var manifest = resource(ProfileManifest.FILE);
+    files.put(ProfileManifest.FILE, manifest);
+    try {
+      var json = (JsonValue.JsonObject) StrictJson.parse(manifest);
+      var listed = (JsonValue.JsonObject) json.members().get("files");
+      for (var group : listed.members().values())
+        for (var path : ((JsonValue.JsonArray) group).elements()) {
+          var name = ((JsonValue.JsonString) path).value();
+          files.put(name, resource(name));
+        }
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+    return files;
+  }
+
+  /**
+   * A variant of the sequences profile: {@code edit} rewrites file texts (by path), and the
+   * manifest's package version becomes {@code version}.
+   */
+  public static ProfileEnvironment sequences(
+      String version, UnaryOperator<Map<String, String>> edit) {
+    var texts = new TreeMap<String, String>();
+    sequencesFiles().forEach((k, v) -> texts.put(k, new String(v, StandardCharsets.UTF_8)));
+    texts.put(
+        ProfileManifest.FILE,
+        texts
+            .get(ProfileManifest.FILE)
+            .replace("\"packageVersion\": \"1.0.0\"", "\"packageVersion\": \"" + version + "\""));
+    var edited = edit.apply(texts);
+    var files = new TreeMap<String, byte[]>();
+    edited.forEach((k, v) -> files.put(k, v.getBytes(StandardCharsets.UTF_8)));
+    return compile(files);
+  }
+
+  /** The package of {@code files}, read like a model's package copy. */
+  public static ProfilePackage pack(Map<String, byte[]> files) {
+    var loaded = ProfilePackage.of(files, false, "test");
+    if (!loaded.ok()) throw new AssertionError(loaded.problems());
+    return loaded.profilePackage();
+  }
+
+  private static ProfileEnvironment compile(Map<String, byte[]> files) {
+    var loaded = Profiles.compile(pack(files), Repository.empty(), Capabilities.none());
+    var errors = loaded.problems().stream().filter(Diagnostic::isError).toList();
+    if (!loaded.ok() || !errors.isEmpty()) throw new AssertionError(loaded.problems());
+    return loaded.environment();
+  }
+
+  private static byte[] resource(String path) {
+    try (var in = TestProfiles.class.getResourceAsStream(RESOURCES + path)) {
+      if (in == null) throw new IllegalStateException("Missing test profile file " + path);
+      return in.readAllBytes();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "8b45d924-a7c0-40cd-aaeb-05211b8fdee2",
+  "ownerId": "81552f4b-1e99-4a21-879d-c708f83a1e12",
+  "stereotype": "com.example.services:Bus",
+  "properties": {
+    "members": [
+      {
+        "$id": "0fb90482-5594-4542-bf85-6a853d5ac220",
+        "role": "publisher",
+        "service": "291f2793-56ab-4e55-924b-7db8c6064518"
+      },
+      {
+        "$id": "a3c3400c-87bd-4327-bd3e-37096044f42a",
+        "role": "subscriber",
+        "service": "55ff9dde-4792-4741-8a37-aac5aa128b95"
+      }
+    ],
+    "name": "Billing events"
+  }
+}

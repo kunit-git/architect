@@ -1,0 +1,64 @@
+{
+  "id": "Message",
+  "label": "Message",
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "receiver",
+      "label": "Receiver",
+      "multiplicity": "1",
+      "type": {
+        "reference": [
+          "Lifeline"
+        ],
+        "onDelete": "cascade"
+      }
+    },
+    {
+      "key": "enclosing",
+      "label": "Enclosing fragment",
+      "multiplicity": "1",
+      "type": {
+        "reference": [
+          "Interaction",
+          "Operand"
+        ],
+        "onDelete": "cascade",
+        "onCopy": "copy"
+      }
+    },
+    {
+      "key": "sort",
+      "label": "Sort",
+      "multiplicity": "1",
+      "type": {
+        "enum": [
+          "synchCall",
+          "asynchCall",
+          "reply"
+        ]
+      },
+      "default": "synchCall"
+    }
+  ],
+  "roles": [
+    {
+      "id": "sender",
+      "owner": [
+        "Lifeline"
+      ]
+    },
+    {
+      "id": "receiver",
+      "property": "receiver"
+    }
+  ],
+  "orderScope": {
+    "reference": "enclosing"
+  }
+}

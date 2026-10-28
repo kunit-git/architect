@@ -1,0 +1,10 @@
+{
+  "id": "Bus.hub",
+  "for": "Bus",
+  "kind": "edge",
+  "hub": "ellipse",
+  "line": "solid",
+  "stroke": "#8a3ffc",
+  "label": "{name}",
+  "accessibility": "Event bus {name}"
+}

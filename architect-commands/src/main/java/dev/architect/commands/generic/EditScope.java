@@ -1,0 +1,200 @@
+package dev.architect.commands.generic;
+
+import dev.architect.profiles.*;
+import dev.architect.profiles.Value.*;
+import dev.architect.profiles.model.*;
+import java.util.*;
+import java.util.function.Supplier;
+
+/**
+ * The working copy of one transaction. Edits read the current content (including earlier edits of
+ * the same transaction) and record changes here; nothing reaches the model until the whole
+ * transaction is accepted. The current snapshot and its index are materialized on demand and kept
+ * until the next change.
+ */
+public final class EditScope {
+  private final State base;
+  private final Supplier<UUID> ids;
+  private final Snapshot.Builder builder;
+  private final List<UUID> created = new ArrayList<>();
+  private final Set<UUID> issued = new HashSet<>();
+  private final Set<UUID> members = new HashSet<>();
+  private boolean changed;
+  private Snapshot current;
+  private Index index;
+
+  EditScope(State base, Supplier<UUID> ids) {
+    this.base = base;
+    this.ids = ids;
+    this.builder = base.snapshot().edit();
+    this.current = base.snapshot();
+    this.index = base.index();
+  }
+
+  /** The committed state this transaction started from. */
+  public State base() {
+    return base;
+  }
+
+  /** The content with this transaction's changes so far. */
+  public Snapshot snapshot() {
+    if (current == null) current = builder.build();
+    return current;
+  }
+
+  /** The index of {@link #snapshot()}. */
+  public Index index() {
+    if (index == null) index = Index.of(snapshot());
+    return index;
+  }
+
+  public ProfileEnvironment env() {
+    return snapshot().environment();
+  }
+
+  public Optional<Item> item(UUID id) {
+    return snapshot().item(id);
+  }
+
+  /** The item, or a {@code NOT_FOUND} rejection. */
+  public Item require(UUID id) {
+    return item(id).orElseThrow(() -> Reject.of(Reject.NOT_FOUND, "No item " + id, id));
+  }
+
+  public Diagram requireDiagram(UUID id) {
+    var d = snapshot().diagrams().get(id);
+    if (d == null) throw Reject.of(Reject.NOT_FOUND, "No diagram " + id, id);
+    return d;
+  }
+
+  /** A fresh ID not used by any record or structured member, nor issued in this transaction. */
+  public UUID newId() {
+    for (int attempt = 0; attempt < 100; attempt++) {
+      var id = ids.get();
+      if (!inUse(id) && issued.add(id)) return id;
+    }
+    throw new IllegalStateException("The ID generator keeps returning IDs that are in use");
+  }
+
+  /**
+   * True if a record or structured member of the base state has this ID, or this transaction issued
+   * it or stored a member with it. Constant time: IDs freed by a deletion in this transaction are
+   * not reused.
+   */
+  public boolean inUse(UUID id) {
+    return base.snapshot().contains(id)
+        || !base.index().memberOwners(id).isEmpty()
+        || issued.contains(id)
+        || members.contains(id);
+  }
+
+  /** Reserves a caller-chosen ID, rejecting one that is in use. */
+  UUID claim(UUID id) {
+    if (id == null) return newId();
+    if (inUse(id)) throw Reject.of(Reject.DUPLICATE_ID, "The ID " + id + " is in use", id);
+    issued.add(id);
+    return id;
+  }
+
+  public void put(Item item) {
+    builder.put(item);
+    for (var v : item.values().values()) collectMembers(v);
+    touch();
+  }
+
+  private void collectMembers(Value value) {
+    if (value instanceof Many m) m.values().forEach(this::collectMembers);
+    else if (value instanceof Struct s) {
+      if (s.memberId() != null) members.add(s.memberId());
+      s.fields().values().forEach(this::collectMembers);
+    }
+  }
+
+  public void put(Diagram diagram) {
+    builder.put(diagram);
+    touch();
+  }
+
+  public void put(NodeView node) {
+    builder.put(node);
+    touch();
+  }
+
+  public void put(EdgeView edge) {
+    builder.put(edge);
+    touch();
+  }
+
+  public void removeItem(UUID id) {
+    builder.removeItem(id);
+    touch();
+  }
+
+  public void removeDiagram(UUID id) {
+    builder.removeDiagram(id);
+    touch();
+  }
+
+  public void removeView(UUID id) {
+    builder.removeView(id);
+    touch();
+  }
+
+  public void binding(Binding binding) {
+    builder.binding(binding);
+    touch();
+  }
+
+  private void touch() {
+    changed = true;
+    current = null;
+    index = null;
+  }
+
+  void created(UUID id) {
+    created.add(id);
+  }
+
+  List<UUID> createdIds() {
+    return List.copyOf(created);
+  }
+
+  Delta delta() {
+    return changed ? Delta.between(base.snapshot(), snapshot()) : Delta.EMPTY;
+  }
+
+  /**
+   * {@code value} for property {@code p} with fresh member IDs for identified structures that have
+   * none, and the declared defaults of absent structure fields.
+   */
+  public Value withMemberIds(PropertyDescriptor p, Value value) {
+    return Values.withMemberIds(p, value, this::newId);
+  }
+
+  /** The declared defaults of {@code stereotype}'s properties, with member IDs. */
+  public SortedMap<String, Value> defaults(StereotypeId stereotype) {
+    var out = new TreeMap<String, Value>();
+    for (var p : env().properties(stereotype))
+      if (p.defaultValue() != null && !p.derived())
+        out.put(p.key(), withMemberIds(p, p.defaultValue()));
+    return out;
+  }
+
+  /** The descriptor of {@code key}, or an {@code UNKNOWN_PROPERTY} rejection. */
+  public PropertyDescriptor property(StereotypeId stereotype, String key) {
+    return env()
+        .property(stereotype, key)
+        .orElseThrow(
+            () -> Reject.of(Reject.UNKNOWN_PROPERTY, key + " is not a property of " + stereotype));
+  }
+
+  /** The stereotype, or a rejection when it is unknown or abstract. */
+  public Stereotype concrete(StereotypeId id) {
+    var s =
+        env()
+            .stereotype(id)
+            .orElseThrow(() -> Reject.of(Reject.UNKNOWN_STEREOTYPE, id + " is not in the profile"));
+    if (s.isAbstract()) throw Reject.of(Reject.ABSTRACT_STEREOTYPE, id + " is abstract");
+    return s;
+  }
+}

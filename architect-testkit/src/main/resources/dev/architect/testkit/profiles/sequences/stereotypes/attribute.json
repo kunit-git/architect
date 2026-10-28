@@ -1,0 +1,20 @@
+{
+  "id": "Attribute",
+  "label": "Attribute",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Class"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ],
+  "orderScope": "owner"
+}

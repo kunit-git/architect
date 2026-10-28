@@ -11,5 +11,9 @@
       <groupId>dev.architect</groupId>
       <artifactId>architect-model</artifactId>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profiles</artifactId>
+    </dependency>
   </dependencies>
 </project>

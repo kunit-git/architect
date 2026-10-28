@@ -13,6 +13,10 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-profiles</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-validation</artifactId>
     </dependency>
     <dependency>

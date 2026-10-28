@@ -1,0 +1,8 @@
+{
+  "id": "c41cceb2-d41c-4229-86ea-103c74f2f7b9",
+  "ownerId": "81552f4b-1e99-4a21-879d-c708f83a1e12",
+  "stereotype": "com.example.services:Team",
+  "properties": {
+    "name": "Platform"
+  }
+}

@@ -4,6 +4,7 @@ import dev.architect.diagrams.*;
 import dev.architect.model.*;
 import dev.architect.storage.*;
 import dev.architect.validation.ModelValidator;
+import dev.architect.validation.SnapshotValidator;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -29,6 +30,15 @@ final class ModelCommands {
 
   /** Storage diagnostics plus structural/semantic validation. Fails on any error. */
   static int validate(Path dir, PrintStream out) {
+    if (isProfileModel(dir)) {
+      var load = GenericReader.load(dir);
+      var diagnostics = new ArrayList<>(load.diagnostics());
+      if (load.snapshot() != null)
+        for (var f : new SnapshotValidator().all(load.snapshot()))
+          diagnostics.add(located(load.snapshot(), f.diagnostic()));
+      diagnostics.sort(Diagnostic.ORDER);
+      return report(diagnostics, out, d -> d.isError());
+    }
     var load = ModelReader.load(dir);
     var diagnostics = new ArrayList<>(load.diagnostics());
     if (load.snapshot() != null) diagnostics.addAll(ModelValidator.validate(load.snapshot()));
@@ -38,6 +48,11 @@ final class ModelCommands {
 
   /** Format check: layout, schema and canonical bytes. Fails on errors and non-canonical files. */
   static int check(Path dir, PrintStream out) {
+    if (isProfileModel(dir)) {
+      var load = GenericReader.load(dir);
+      return report(
+          load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelReader.NON_CANONICAL));
+    }
     var load = ModelReader.load(dir);
     return report(
         load.diagnostics(), out, d -> d.isError() || d.code().equals(ModelReader.NON_CANONICAL));
@@ -124,6 +139,32 @@ final class ModelCommands {
     long failing = diagnostics.stream().filter(fails).count();
     out.println(errors + " error(s), " + warnings + " warning(s)");
     return failing == 0 ? OK : FAILED;
+  }
+
+  /**
+   * True for a model of format version 2, which selects a profile; it is read by the generic reader
+   * and validated by its profile (profile milestone 2). Other versions keep the format-1 path,
+   * which reports versions it does not support.
+   */
+  static boolean isProfileModel(Path dir) {
+    return GenericReader.formatVersion(dir).orElse(1) == 2;
+  }
+
+  /** A profile finding placed at its record file, with the value path after {@code #}. */
+  private static Diagnostic located(dev.architect.profiles.model.Snapshot s, Diagnostic d) {
+    String file = null;
+    var id = d.ids().isEmpty() ? null : d.ids().getFirst();
+    if (id != null) {
+      if (s.itemMap().containsKey(id)) file = ModelLayout.element(id);
+      else if (s.diagrams().containsKey(id)) file = ModelLayout.diagram(id);
+      else if (s.nodes().containsKey(id))
+        file = ModelLayout.node(s.nodes().get(id).diagramId(), id);
+      else if (s.edges().containsKey(id))
+        file = ModelLayout.edge(s.edges().get(id).diagramId(), id);
+    }
+    var at = d.path() == null || d.path().isEmpty() ? "" : "#" + d.path();
+    return new Diagnostic(
+        d.severity(), d.code(), d.message(), file == null ? null : file + at, d.ids());
   }
 
   private static String fileName(Path dir) {

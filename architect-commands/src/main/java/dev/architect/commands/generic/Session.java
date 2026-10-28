@@ -1,0 +1,339 @@
+package dev.architect.commands.generic;
+
+import dev.architect.commands.CommandException;
+import dev.architect.commands.ModelSession;
+import dev.architect.commands.ReloadResult;
+import dev.architect.model.Diagnostic;
+import dev.architect.profiles.*;
+import dev.architect.profiles.model.*;
+import dev.architect.storage.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.function.Supplier;
+
+/**
+ * An editable format-2 model directory: an {@link Editor} bound to a locked {@link GenericStore},
+ * with the lock, dirty-state, save, external-change and recovery behaviour of {@link ModelSession}.
+ * The profile binding is part of the content: a save after a profile change writes the package
+ * copies, lock and manifest with the records in one journaled transaction; a reload or recovery
+ * that changes the binding validates the reconciled records under the resulting environment and
+ * reports their blocking findings instead of adopting them.
+ */
+public final class Session implements AutoCloseable {
+  private final Path root;
+  private final Capabilities capabilities;
+  private final Editor editor;
+  private GenericStore store;
+  private Snapshot clean;
+  private ModelSession.Status status = ModelSession.Status.OPEN;
+
+  /** How the store writes; replaced only by fault-injection tests. */
+  interface Saver {
+    SaveResult save(GenericStore store, Snapshot snapshot) throws IOException;
+  }
+
+  Saver saver = GenericStore::save;
+
+  private Session(
+      GenericStore store,
+      Capabilities capabilities,
+      Map<String, ConstraintCheck> checks,
+      Supplier<UUID> ids,
+      int historyLimit) {
+    this.root = store.root();
+    this.store = store;
+    this.capabilities = capabilities;
+    this.clean = store.snapshot();
+    this.editor = new Editor(clean, ids, historyLimit, checks);
+  }
+
+  /**
+   * Creates a model selecting {@code environment}'s root profile in an absent or empty directory.
+   */
+  public static Session create(Path root, String name, ProfileEnvironment environment)
+      throws IOException {
+    return create(root, UUID.randomUUID(), name, environment, UUID::randomUUID);
+  }
+
+  public static Session create(
+      Path root, UUID modelId, String name, ProfileEnvironment environment, Supplier<UUID> ids)
+      throws IOException {
+    var initial = Snapshot.create(modelId, name, environment, ids);
+    var problems = new dev.architect.validation.SnapshotValidator().structural(initial);
+    if (!problems.isEmpty())
+      throw new CommandException(problems.stream().map(Finding::diagnostic).toList());
+    var store = GenericStore.create(root, initial);
+    return from(store, Capabilities.none(), Map.of(), ids, Editor.DEFAULT_HISTORY_LIMIT);
+  }
+
+  /**
+   * Opens a model for editing.
+   *
+   * @throws ModelLockedException if another session holds the lock
+   * @throws ModelNotWritableException if the model has storage or profile errors, is of another
+   *     format version, or has an interrupted save
+   */
+  public static Session open(Path root) throws IOException {
+    return open(
+        root, Capabilities.none(), Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+  }
+
+  public static Session open(
+      Path root,
+      Capabilities capabilities,
+      Map<String, ConstraintCheck> checks,
+      Supplier<UUID> ids,
+      int historyLimit)
+      throws IOException {
+    return from(GenericStore.open(root, capabilities), capabilities, checks, ids, historyLimit);
+  }
+
+  private static Session from(
+      GenericStore store,
+      Capabilities capabilities,
+      Map<String, ConstraintCheck> checks,
+      Supplier<UUID> ids,
+      int historyLimit)
+      throws IOException {
+    try {
+      return new Session(store, capabilities, checks, ids, historyLimit);
+    } catch (RuntimeException | Error failure) {
+      try {
+        store.close();
+      } catch (IOException closeFailure) {
+        failure.addSuppressed(closeFailure);
+      }
+      throw failure;
+    }
+  }
+
+  /** Completes or rolls back interrupted saves of a model that is not open. */
+  public static RecoveryResult recoverDirectory(Path root) throws IOException {
+    return Journal.recover(root);
+  }
+
+  public Path root() {
+    return root;
+  }
+
+  public synchronized ModelSession.Status status() {
+    return status;
+  }
+
+  public synchronized List<Diagnostic> storageDiagnostics() {
+    requireStore();
+    return store.diagnostics();
+  }
+
+  public Editor editor() {
+    return editor;
+  }
+
+  public State state() {
+    return editor.state();
+  }
+
+  public synchronized CommitResult execute(Edit edit) {
+    requireOpen();
+    return editor.execute(edit);
+  }
+
+  public synchronized CommitResult execute(String label, List<? extends Edit> edits) {
+    requireOpen();
+    return editor.execute(label, edits);
+  }
+
+  public synchronized CommitResult execute(
+      String label, Long expectedRevision, String expectedEnvironment, List<? extends Edit> edits) {
+    requireOpen();
+    return editor.execute(label, expectedRevision, expectedEnvironment, edits);
+  }
+
+  public Preview preview(List<? extends Edit> edits) {
+    return editor.preview(edits);
+  }
+
+  public synchronized Optional<CommitResult> undo() {
+    requireOpen();
+    return editor.undo();
+  }
+
+  public synchronized Optional<CommitResult> redo() {
+    requireOpen();
+    return editor.redo();
+  }
+
+  public boolean isDirty() {
+    return editor.isDirty();
+  }
+
+  public Delta pendingChanges() {
+    return editor.pendingChanges();
+  }
+
+  /**
+   * Saves the current state, writing only changed files; an unchanged model writes nothing and an
+   * ordinary edit never rewrites the lock or the package copies.
+   */
+  public synchronized SaveResult save() throws IOException {
+    requireOpen();
+    editor.checkNotNotifying();
+    var snapshot = editor.state().snapshot();
+    try {
+      var result = saver.save(store, snapshot);
+      clean = snapshot;
+      editor.markSaved();
+      return result;
+    } catch (IOException | RuntimeException e) {
+      if (store.isRecoveryRequired()) status = ModelSession.Status.RECOVERY_REQUIRED;
+      throw e;
+    }
+  }
+
+  /** Writes the current state as a new model in an absent or empty directory. */
+  public SaveResult saveCopy(Path target) throws IOException {
+    var snapshot = editor.state().snapshot();
+    try (var copy = GenericStore.create(target, snapshot)) {
+      return new SaveResult(new ArrayList<>(GenericRecords.all(snapshot).keySet()), List.of());
+    }
+  }
+
+  public synchronized SortedSet<String> checkDisk() {
+    requireStore();
+    return store.changedOnDisk(GenericReader.load(root, capabilities));
+  }
+
+  /** Reconciles external changes record by record; see {@link ModelSession#reload()}. */
+  public synchronized Reload reload() throws IOException {
+    requireOpen();
+    return reconcile(false);
+  }
+
+  /** Replaces the in-memory state with the disk content, discarding unsaved edits and history. */
+  public synchronized Reload reloadDiscardingChanges() throws IOException {
+    requireStore();
+    if (store.isRecoveryRequired())
+      throw new IllegalStateException("Recover the interrupted save first");
+    var result = reconcile(true);
+    if (result.outcome() != ReloadResult.Outcome.BLOCKED) status = ModelSession.Status.OPEN;
+    return result;
+  }
+
+  private Reload reconcile(boolean discardLocal) throws IOException {
+    editor.checkNotNotifying();
+    var disk = GenericReader.load(root, capabilities);
+    var changed = store.changedOnDisk(disk);
+    if (!disk.writable())
+      return blocked(changed, disk.diagnostics().stream().filter(Diagnostic::isError).toList());
+    if (!disk.snapshot().modelId().equals(editor.state().snapshot().modelId()))
+      return blocked(
+          changed,
+          List.of(
+              Diagnostic.error(
+                  "MODEL_REPLACED",
+                  ModelLayout.MANIFEST,
+                  "The directory now holds a different model; close and open it instead")));
+    var current = editor.state().snapshot();
+    if (changed.isEmpty() && !discardLocal)
+      return new Reload(
+          ReloadResult.Outcome.UNCHANGED, changed, new TreeSet<>(), List.of(), Delta.EMPTY);
+    Snapshot next;
+    if (discardLocal) next = disk.snapshot();
+    else {
+      var merge = ThreeWay.merge(clean, current, disk.snapshot());
+      if (!merge.clean())
+        return new Reload(
+            ReloadResult.Outcome.CONFLICT, changed, merge.conflicts(), List.of(), Delta.EMPTY);
+      next = merge.merged();
+      var introduced = introduced(disk.snapshot(), next);
+      if (!introduced.isEmpty()) return blocked(changed, introduced);
+    }
+    store.adopt(disk);
+    clean = disk.snapshot();
+    var applied = Delta.between(current, next);
+    editor.reload(
+        next, disk.snapshot(), discardLocal ? "Reload from disk" : "Reload external changes");
+    return new Reload(ReloadResult.Outcome.RELOADED, changed, new TreeSet<>(), List.of(), applied);
+  }
+
+  /** Blocking findings of a reconciled state that neither the disk nor memory had alone. */
+  private List<Diagnostic> introduced(Snapshot disk, Snapshot merged) {
+    var validator = new dev.architect.validation.SnapshotValidator();
+    var before = new ArrayList<>(validator.structural(disk));
+    before.addAll(editor.state().structuralFindings());
+    return Validation.introduced(before, validator.structural(merged)).stream()
+        .map(Finding::diagnostic)
+        .toList();
+  }
+
+  private static Reload blocked(SortedSet<String> changed, List<Diagnostic> diagnostics) {
+    return new Reload(
+        ReloadResult.Outcome.BLOCKED, changed, new TreeSet<>(), diagnostics, Delta.EMPTY);
+  }
+
+  /**
+   * After a failed save: completes or rolls back the journaled transaction, which covers profile
+   * files and records alike, reopens the files and reconciles the unsaved edits with the result.
+   */
+  public synchronized Reload recover() throws IOException {
+    editor.checkNotNotifying();
+    if (status != ModelSession.Status.RECOVERY_REQUIRED)
+      throw new IllegalStateException("The session does not need recovery");
+    if (store != null && store.isRecoveryRequired()) {
+      store.close();
+      store = null;
+    }
+    if (store == null) {
+      var journal = Journal.recover(root);
+      if (!journal.resolved())
+        return blocked(
+            new TreeSet<>(),
+            journal.problems().stream()
+                .map(p -> Diagnostic.error("RECOVERY_BLOCKED", null, p))
+                .toList());
+      store = GenericStore.open(root, capabilities);
+    }
+    var disk = store.snapshot();
+    var current = editor.state().snapshot();
+    var merge = ThreeWay.merge(clean, current, disk);
+    if (!merge.clean())
+      return new Reload(
+          ReloadResult.Outcome.CONFLICT,
+          new TreeSet<>(),
+          merge.conflicts(),
+          List.of(),
+          Delta.EMPTY);
+    clean = disk;
+    editor.reload(merge.merged(), disk, "Recover interrupted save");
+    status = ModelSession.Status.OPEN;
+    return new Reload(
+        ReloadResult.Outcome.RELOADED,
+        new TreeSet<>(),
+        new TreeSet<>(),
+        List.of(),
+        Delta.between(current, merge.merged()));
+  }
+
+  @Override
+  public synchronized void close() throws IOException {
+    if (status == ModelSession.Status.CLOSED) return;
+    editor.checkNotNotifying();
+    status = ModelSession.Status.CLOSED;
+    if (store != null) store.close();
+  }
+
+  private void requireOpen() {
+    if (status == ModelSession.Status.CLOSED)
+      throw new IllegalStateException("The session is closed");
+    if (status == ModelSession.Status.RECOVERY_REQUIRED)
+      throw new IllegalStateException("A save failed; recover the session before editing");
+  }
+
+  private void requireStore() {
+    if (status == ModelSession.Status.CLOSED)
+      throw new IllegalStateException("The session is closed");
+    if (store == null)
+      throw new IllegalStateException("The interrupted save is not recovered; call recover()");
+  }
+}

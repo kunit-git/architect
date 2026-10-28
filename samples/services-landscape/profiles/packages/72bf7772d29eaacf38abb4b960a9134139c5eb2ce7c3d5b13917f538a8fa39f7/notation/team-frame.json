@@ -1,0 +1,25 @@
+{
+  "id": "Team.frame",
+  "for": "Team",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 360,
+    "height": 240
+  },
+  "minimumSize": {
+    "width": 200,
+    "height": 120
+  },
+  "style": {
+    "stroke": "#555555",
+    "border": "solid"
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "Team {name}"
+}

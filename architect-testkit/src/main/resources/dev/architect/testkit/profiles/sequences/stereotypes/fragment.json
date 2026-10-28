@@ -1,0 +1,29 @@
+{
+  "id": "CombinedFragment",
+  "label": "Combined fragment",
+  "properties": [
+    {
+      "key": "operator",
+      "label": "Operator",
+      "multiplicity": "1",
+      "type": {
+        "enum": [
+          "alt",
+          "opt",
+          "loop",
+          "par"
+        ]
+      },
+      "default": "alt"
+    }
+  ],
+  "contains": [
+    {
+      "role": "operands",
+      "targets": [
+        "Operand"
+      ]
+    }
+  ],
+  "orderScope": "owner"
+}

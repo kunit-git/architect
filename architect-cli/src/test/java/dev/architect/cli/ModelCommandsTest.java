@@ -262,4 +262,38 @@ class ModelCommandsTest {
     for (var command : new String[] {"init", "validate", "check", "canonicalize", "recover"})
       assertTrue(output().contains(command + " <dir>"), command);
   }
+
+  @Test
+  void validateAndCheckReadProfileModelsWithTheirPinnedProfile() throws Exception {
+    var dir = temp.resolve("services");
+    try (var store = GenericStore.create(dir, dev.architect.testkit.ServicesModel.build())) {}
+    var before = dev.architect.testkit.DirectoryContents.read(dir);
+    assertEquals(0, run("validate", dir.toString()), output());
+    assertTrue(output().contains("SERVICE_WITHOUT_ON_CALL"), "profile rules run: " + output());
+    assertTrue(output().contains("0 error(s)"), output());
+    assertEquals(0, run("check", dir.toString()), output());
+    // A structural rule of the profile fails validation, located at the item's file and value path.
+    var ledger =
+        ModelLayout.resolve(dir, ModelLayout.element(dev.architect.testkit.ServicesModel.LEDGER));
+    var json = Files.readString(ledger);
+    var endpoints =
+        "\"endpoints\": [{\"$id\": \"11111111-1111-4111-8111-111111111111\", \"port\": 1,"
+            + " \"protocol\": \"http\"}, {\"$id\": \"22222222-2222-4222-8222-222222222222\","
+            + " \"port\": 1, \"protocol\": \"http\"}], ";
+    Files.writeString(
+        ledger, json.replace("\"name\": \"Ledger\"", endpoints + "\"name\": \"Ledger\""));
+    assertEquals(1, run("validate", dir.toString()), output());
+    assertTrue(
+        output()
+            .contains(
+                "DUPLICATE_PORT "
+                    + ModelLayout.element(dev.architect.testkit.ServicesModel.LEDGER)
+                    + "#endpoints"),
+        output());
+    assertTrue(
+        dev.architect.testkit.DirectoryContents.changedPaths(
+                    before, dev.architect.testkit.DirectoryContents.read(dir))
+                .size()
+            == 1);
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "DependsOn.line",
+  "for": "DependsOn",
+  "kind": "edge",
+  "source": "client",
+  "target": "supplier",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{protocol}",
+  "accessibility": "Depends on, {protocol}"
+}

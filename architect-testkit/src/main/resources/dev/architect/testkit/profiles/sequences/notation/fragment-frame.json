@@ -1,0 +1,16 @@
+{
+  "id": "CombinedFragment.frame",
+  "for": "CombinedFragment",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 300,
+    "height": 160
+  },
+  "text": [
+    {
+      "template": "{operator}"
+    }
+  ],
+  "accessibility": "Combined fragment {operator}"
+}

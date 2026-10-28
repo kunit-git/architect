@@ -1,0 +1,29 @@
+{
+  "id": "Generalization",
+  "label": "Generalization",
+  "properties": [
+    {
+      "key": "general",
+      "label": "General",
+      "multiplicity": "1",
+      "type": {
+        "reference": [
+          "Class"
+        ],
+        "onDelete": "cascade"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "id": "specific",
+      "owner": [
+        "Class"
+      ]
+    },
+    {
+      "id": "general",
+      "property": "general"
+    }
+  ]
+}

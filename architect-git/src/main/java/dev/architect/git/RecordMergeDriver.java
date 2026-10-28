@@ -34,6 +34,9 @@ public final class RecordMergeDriver {
    * @param base the common ancestor's bytes, empty if the file was added on both sides
    */
   public static Result merge(String path, byte[] base, byte[] ours, byte[] theirs, int markerSize) {
+    var modelPath = modelPath(path);
+    if (modelPath != null && GenericMergeDriver.handles(modelPath, base, ours, theirs))
+      return GenericMergeDriver.merge(modelPath, base, ours, theirs, markerSize);
     try {
       var ref = refOf(path);
       if (ref == null)
@@ -68,6 +71,23 @@ public final class RecordMergeDriver {
     } catch (FormatException | JsonSyntaxException | IllegalArgumentException e) {
       return conflict(base, ours, theirs, markerSize, List.of(e.getMessage()));
     }
+  }
+
+  /**
+   * The model-relative part of a repository path (the part from the manifest, {@code profiles/},
+   * {@code elements/} or {@code diagrams/} on), or null.
+   */
+  static String modelPath(String path) {
+    if (path.equals(ModelLayout.MANIFEST) || path.endsWith("/" + ModelLayout.MANIFEST))
+      return ModelLayout.MANIFEST;
+    if (path.equals(GenericLayout.LOCK) || path.endsWith("/" + GenericLayout.LOCK))
+      return GenericLayout.LOCK;
+    for (var dir : List.of(ModelLayout.ELEMENTS, ModelLayout.DIAGRAMS)) {
+      if (path.startsWith(dir + "/")) return path;
+      int at = path.lastIndexOf("/" + dir + "/");
+      if (at >= 0) return path.substring(at + 1);
+    }
+    return null;
   }
 
   /** The record a repository path names, using its model-relative part. */
@@ -107,7 +127,7 @@ public final class RecordMergeDriver {
   }
 
   /** The whole record of both sides between diff3-style markers, with the base in between. */
-  private static Result conflict(
+  static Result conflict(
       byte[] base, byte[] ours, byte[] theirs, int markerSize, List<String> conflicts) {
     var out = new StringBuilder();
     out.append("<".repeat(markerSize)).append(" ours\n").append(text(ours));

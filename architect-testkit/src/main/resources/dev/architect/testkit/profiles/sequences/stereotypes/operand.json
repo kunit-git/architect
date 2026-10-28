@@ -1,0 +1,20 @@
+{
+  "id": "Operand",
+  "label": "Operand",
+  "properties": [
+    {
+      "key": "guard",
+      "label": "Guard",
+      "type": "text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "fragments",
+      "targets": [
+        "CombinedFragment"
+      ]
+    }
+  ],
+  "orderScope": "owner"
+}

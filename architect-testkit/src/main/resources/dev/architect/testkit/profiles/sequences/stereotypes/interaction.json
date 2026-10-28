@@ -1,0 +1,21 @@
+{
+  "id": "Interaction",
+  "label": "Interaction",
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "lifelines",
+      "targets": [
+        "Lifeline"
+      ]
+    },
+    {
+      "role": "fragments",
+      "targets": [
+        "CombinedFragment"
+      ]
+    }
+  ]
+}

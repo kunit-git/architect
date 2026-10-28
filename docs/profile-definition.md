@@ -124,7 +124,7 @@ manifests (`LOCK_INCONSISTENT`).
 | --- | --- | --- |
 | `"text"`, `"boolean"`, `"integer"`, `"decimal"` | string, Boolean, number | Integers are arbitrary precision; decimals are exact and keep their scale (`1.50`); no exponents |
 | `{"enum": [...]}` | string literal | |
-| `{"reference": [stereotypes], "onDelete": "restrict" \| "cascade" \| "clear"}` | UUID string | Targets the listed stereotypes or their specializations (none: any item). Default policy `clear` |
+| `{"reference": [stereotypes], "onDelete": "restrict" \| "cascade" \| "clear", "onCopy": "keep" \| "copy"}` | UUID string | Targets the listed stereotypes or their specializations (none: any item). Default policies `clear` and `keep`; `copy` copies the referring item along when its target is duplicated, even when it is owned elsewhere (a message enclosed by a copied fragment) |
 | `{"structure": "Name", "identified": true, "fields": [properties]}` | object | Identified members carry `"$id"`, a member UUID used by merges and references |
 
 A reference is a different type from a text that contains a UUID: values are decoded against the
@@ -151,8 +151,13 @@ owner offers more than one role for it (`OWNER_ROLE_REQUIRED`, `OWNER_ROLE_DERIV
 connection whose owner is one of its ends needs no containment role (ADR 0009).
 
 **Order scope** (`"owner"`, `"ownerRole"`, or `{"reference": key}` naming a single reference
-property such as a message's enclosing interaction) says where order keys are compared; ordering
-itself arrives with the generic model in milestone 2.
+property such as a message's enclosing interaction) says where order keys are compared. Items of
+an ordered stereotype carry an `order` key (`ORDER_REQUIRED`; others may not, `ORDER_NOT_ALLOWED`)
+that is unique within its group (`DUPLICATE_ORDER_KEY`). A group is named by its holder, so items
+of different stereotypes share one: a message whose `enclosing` is an operand is ordered among the
+fragments the operand owns. New items are appended to their group, and an edit that changes an
+item's group (a move, a new enclosing fragment) appends it to the new one
+([format-v2.md §4](format-v2.md#4-ownership-membership-and-order)).
 
 ### Connection roles
 
@@ -222,8 +227,8 @@ stand-in IDs, reference targets, and presentations (`INVALID_RECIPE`, `INVALID_V
 
 Running a recipe (`Recipes.run`) checks the inputs (`RECIPE_INPUT`), plans the items with new IDs
 and member IDs, and validates the model with them added. The outcome is accepted only if it
-introduces no value or structural error; the command engine applies accepted outcomes as one
-transaction from milestone 2. Palettes, keyboard creation and drag and drop all run recipes.
+introduces no value or structural error; the command engine's `RunRecipe` edit applies an
+accepted outcome, with its views, as one transaction. Palettes, keyboard creation and drag and drop all run recipes.
 
 `nesting` lets shapes of `child` be drawn inside shapes of `parent`; only `ownsChild` gives that a
 semantic effect (the parent becomes the owner, which must offer a containment role:

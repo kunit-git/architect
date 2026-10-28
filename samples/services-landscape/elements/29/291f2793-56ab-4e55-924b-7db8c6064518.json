@@ -1,0 +1,28 @@
+{
+  "id": "291f2793-56ab-4e55-924b-7db8c6064518",
+  "ownerId": "6653792c-06ef-433a-b8c5-f10ce201f1b6",
+  "stereotype": "com.example.services:Service",
+  "properties": {
+    "consumes": [
+      "7ff9a812-6843-4806-945c-94e47730729a"
+    ],
+    "endpoints": [
+      {
+        "$id": "857de911-2763-4df4-aca8-6f6327e73b52",
+        "path": "/bills",
+        "port": 8080,
+        "protocol": "http",
+        "timeout": 2.50
+      },
+      {
+        "$id": "f9e2b260-c0b6-4d5f-b473-500859a56d11",
+        "port": 9090,
+        "protocol": "grpc"
+      }
+    ],
+    "name": "Billing",
+    "notes": "Owns invoices.\nPages the payments team.",
+    "onCall": "6653792c-06ef-433a-b8c5-f10ce201f1b6",
+    "tier": "core"
+  }
+}

@@ -286,10 +286,14 @@ public final class Journal {
     }
   }
 
-  /** Journals may only touch record files, never arbitrary paths. */
+  /**
+   * Journals may only touch record files, never arbitrary paths: the manifest, element and diagram
+   * records and, in format 2, the profile lock and package copies.
+   */
   static boolean isRecordPath(String path) {
     var uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
     return path.equals(ModelLayout.MANIFEST)
+        || GenericLayout.isProfilePath(path)
         || path.matches("elements/[0-9a-f]{2}/" + uuid + "\\.json")
         || path.matches("diagrams/" + uuid + "/(diagram\\.json|(nodes|edges)/" + uuid + "\\.json)");
   }
@@ -377,9 +381,14 @@ public final class Journal {
     syncDirectory(tx.getParent());
   }
 
-  /** Removes empty record directories up to, but excluding, elements/ and diagrams/. */
+  /** Removes empty record directories up to, but excluding, elements/, diagrams/ and packages/. */
   static void prune(Path root, Path dir) throws IOException {
-    var stop = Set.of(root.resolve(ModelLayout.ELEMENTS), root.resolve(ModelLayout.DIAGRAMS), root);
+    var stop =
+        Set.of(
+            root.resolve(ModelLayout.ELEMENTS),
+            root.resolve(ModelLayout.DIAGRAMS),
+            ModelLayout.resolve(root, GenericLayout.PACKAGES),
+            root);
     while (dir != null && !stop.contains(dir) && dir.startsWith(root) && Files.isDirectory(dir)) {
       try (var entries = Files.list(dir)) {
         if (entries.findAny().isPresent()) return;

@@ -1,0 +1,27 @@
+{
+  "id": "Landscape",
+  "label": "Service landscape",
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "teams",
+      "targets": [
+        "Team"
+      ]
+    },
+    {
+      "role": "topics",
+      "targets": [
+        "Topic"
+      ]
+    },
+    {
+      "role": "buses",
+      "targets": [
+        "Bus"
+      ]
+    }
+  ]
+}

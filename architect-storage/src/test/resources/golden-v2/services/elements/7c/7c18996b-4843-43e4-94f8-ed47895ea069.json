@@ -1,0 +1,10 @@
+{
+  "id": "7c18996b-4843-43e4-94f8-ed47895ea069",
+  "ownerId": "c41cceb2-d41c-4229-86ea-103c74f2f7b9",
+  "stereotype": "com.example.services:ExternalService",
+  "properties": {
+    "name": "Card gateway",
+    "tier": "edge",
+    "vendor": "Acme"
+  }
+}

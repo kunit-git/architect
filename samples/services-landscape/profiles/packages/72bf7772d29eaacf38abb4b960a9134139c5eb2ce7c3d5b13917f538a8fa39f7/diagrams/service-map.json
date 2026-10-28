@@ -1,0 +1,290 @@
+{
+  "id": "ServiceMap",
+  "label": "Service map",
+  "owners": [
+    "Landscape"
+  ],
+  "presentations": [
+    "Team.frame",
+    "Service.box",
+    "ExternalService.box",
+    "Topic.queue",
+    "DependsOn.line",
+    "Bus.hub"
+  ],
+  "palette": [
+    {
+      "label": "Structure",
+      "tools": [
+        {
+          "id": "team",
+          "label": "Team",
+          "recipe": "newTeam"
+        },
+        {
+          "id": "service",
+          "label": "Service",
+          "recipe": "newService"
+        },
+        {
+          "id": "external",
+          "label": "External service",
+          "recipe": "newExternalService"
+        },
+        {
+          "id": "topic",
+          "label": "Topic",
+          "recipe": "newTopic"
+        }
+      ]
+    },
+    {
+      "label": "Connections",
+      "tools": [
+        {
+          "id": "dependsOn",
+          "label": "Depends on",
+          "recipe": "dependsOn"
+        },
+        {
+          "id": "bus",
+          "label": "Event bus",
+          "recipe": "newBus"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "newTeam",
+      "label": "New team",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Landscape",
+          "targets": [
+            "Landscape"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Team",
+          "as": "team",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Team"
+          }
+        },
+        {
+          "place": "team",
+          "presentation": "Team.frame"
+        }
+      ]
+    },
+    {
+      "id": "newService",
+      "label": "New service",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Team",
+          "targets": [
+            "Team"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Service",
+          "as": "service",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Service",
+            "onCall": {
+              "$input": "owner"
+            },
+            "endpoints": [
+              {
+                "protocol": "http",
+                "port": 8080
+              }
+            ]
+          }
+        },
+        {
+          "place": "service",
+          "presentation": "Service.box"
+        }
+      ]
+    },
+    {
+      "id": "newExternalService",
+      "label": "New external service",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Team",
+          "targets": [
+            "Team"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ExternalService",
+          "as": "service",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "External service",
+            "vendor": "Vendor",
+            "onCall": {
+              "$input": "owner"
+            }
+          }
+        },
+        {
+          "place": "service",
+          "presentation": "ExternalService.box"
+        }
+      ]
+    },
+    {
+      "id": "newTopic",
+      "label": "New topic",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Landscape",
+          "targets": [
+            "Landscape"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Topic",
+          "as": "topic",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "topic"
+          }
+        },
+        {
+          "place": "topic",
+          "presentation": "Topic.queue"
+        }
+      ]
+    },
+    {
+      "id": "dependsOn",
+      "label": "Depends on",
+      "inputs": [
+        {
+          "id": "client",
+          "label": "Client",
+          "targets": [
+            "Service"
+          ]
+        },
+        {
+          "id": "supplier",
+          "label": "Supplier",
+          "targets": [
+            "Service"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "DependsOn",
+          "as": "dependency",
+          "owner": {
+            "$input": "client"
+          },
+          "set": {
+            "supplier": {
+              "$input": "supplier"
+            }
+          }
+        },
+        {
+          "place": "dependency",
+          "presentation": "DependsOn.line"
+        }
+      ]
+    },
+    {
+      "id": "newBus",
+      "label": "New event bus",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Landscape",
+          "targets": [
+            "Landscape"
+          ]
+        },
+        {
+          "id": "publisher",
+          "label": "Publisher",
+          "targets": [
+            "Service"
+          ]
+        },
+        {
+          "id": "subscriber",
+          "label": "Subscriber",
+          "targets": [
+            "Service"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Bus",
+          "as": "bus",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Events",
+            "members": [
+              {
+                "service": {
+                  "$input": "publisher"
+                },
+                "role": "publisher"
+              },
+              {
+                "service": {
+                  "$input": "subscriber"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "bus",
+          "presentation": "Bus.hub"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Team",
+      "child": "Service",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free"
+}

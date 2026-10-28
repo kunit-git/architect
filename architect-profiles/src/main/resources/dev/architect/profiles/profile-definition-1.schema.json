@@ -351,6 +351,12 @@
             "cascade",
             "clear"
           ]
+        },
+        "onCopy": {
+          "enum": [
+            "keep",
+            "copy"
+          ]
         }
       },
       "additionalProperties": false,

@@ -65,6 +65,7 @@ public final class MergeDriverSetup {
     var escaped = prefix.replace(" ", "[ ]");
     return List.of(
         escaped + "architect-model.json merge=" + DRIVER,
+        escaped + "profiles/lock.json merge=" + DRIVER,
         escaped + "elements/** merge=" + DRIVER,
         escaped + "diagrams/** merge=" + DRIVER);
   }

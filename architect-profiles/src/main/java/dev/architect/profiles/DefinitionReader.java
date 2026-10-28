@@ -60,7 +60,7 @@ final class DefinitionReader {
               Set.of(
                   "key", "label", "type", "multiplicity", "ordered", "default", "derived", "hint")),
           Map.entry("enumType", Set.of("enum")),
-          Map.entry("referenceType", Set.of("reference", "onDelete")),
+          Map.entry("referenceType", Set.of("reference", "onDelete", "onCopy")),
           Map.entry("structureType", Set.of("structure", "identified", "fields")),
           Map.entry("containment", Set.of("role", "targets")),
           Map.entry("orderScope", Set.of("reference")),
@@ -509,7 +509,15 @@ final class DefinitionReader {
                   pointer + "/onDelete",
                   "expected restrict, cascade or clear");
         }
-      return new ValueType.Reference(targets, policy);
+      var copyName = o.string("onCopy", false);
+      var copy = ValueType.CopyPolicy.KEEP;
+      if (copyName != null)
+        switch (copyName) {
+          case "keep" -> copy = ValueType.CopyPolicy.KEEP;
+          case "copy" -> copy = ValueType.CopyPolicy.COPY;
+          default -> error("INVALID_DEFINITION", pointer + "/onCopy", "expected keep or copy");
+        }
+      return new ValueType.Reference(targets, policy, copy);
     }
     if (raw.members().containsKey("structure")) {
       var o = object(json, pointer, "structureType");

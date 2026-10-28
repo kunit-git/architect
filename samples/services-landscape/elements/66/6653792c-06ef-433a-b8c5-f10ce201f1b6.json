@@ -1,0 +1,9 @@
+{
+  "id": "6653792c-06ef-433a-b8c5-f10ce201f1b6",
+  "ownerId": "81552f4b-1e99-4a21-879d-c708f83a1e12",
+  "stereotype": "com.example.services:Team",
+  "properties": {
+    "email": "pay@example.com",
+    "name": "Payments"
+  }
+}

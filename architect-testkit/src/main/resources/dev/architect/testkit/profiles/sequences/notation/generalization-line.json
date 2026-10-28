@@ -1,0 +1,10 @@
+{
+  "id": "Generalization.line",
+  "for": "Generalization",
+  "kind": "edge",
+  "source": "specific",
+  "target": "general",
+  "line": "solid",
+  "targetEnd": "triangle",
+  "accessibility": "Generalization"
+}

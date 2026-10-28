@@ -1,0 +1,9 @@
+{
+  "id": "55ff9dde-4792-4741-8a37-aac5aa128b95",
+  "ownerId": "6653792c-06ef-433a-b8c5-f10ce201f1b6",
+  "stereotype": "com.example.services:Service",
+  "properties": {
+    "name": "Ledger",
+    "tier": "data"
+  }
+}

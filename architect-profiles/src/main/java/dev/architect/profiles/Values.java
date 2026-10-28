@@ -11,8 +11,13 @@ import java.util.function.Supplier;
  * (PLAN_PROFILE.md §5.2, §7), so they cannot disagree about where references are.
  */
 public final class Values {
-  /** A reference found in an item, with the path and the policy its declaration gives it. */
-  public record Reference(ValuePath path, UUID target, ReferencePolicy policy) {}
+  /** A reference found in an item, with the path and the policies its declaration gives it. */
+  public record Reference(
+      ValuePath path, UUID target, ReferencePolicy policy, ValueType.CopyPolicy copy) {
+    public Reference(ValuePath path, UUID target, ReferencePolicy policy) {
+      this(path, target, policy, ValueType.CopyPolicy.KEEP);
+    }
+  }
 
   /** The result of removing references to a deleted item from one referrer. */
   public sealed interface Removal {
@@ -28,6 +33,28 @@ public final class Values {
   }
 
   private Values() {}
+
+  /** Fills structure field defaults recursively and supplies missing IDs on identified members. */
+  public static Value withMemberIds(PropertyDescriptor p, Value value, Supplier<UUID> ids) {
+    if (!(p.type() instanceof ValueType.Structure s)) return value;
+    if (value instanceof Many m)
+      return new Many(m.values().stream().map(v -> member(s, v, ids)).toList());
+    return member(s, value, ids);
+  }
+
+  private static Value member(ValueType.Structure s, Value value, Supplier<UUID> ids) {
+    if (!(value instanceof Struct struct)) return value;
+    var fields = new TreeMap<>(struct.fields());
+    for (var f : s.fields()) {
+      if (!fields.containsKey(f.key()) && f.defaultValue() != null)
+        fields.put(f.key(), f.defaultValue());
+      if (fields.containsKey(f.key()))
+        fields.put(f.key(), withMemberIds(f, fields.get(f.key()), ids));
+    }
+    var id = struct.memberId();
+    if (s.identified() && id == null) id = ids.get();
+    return new Struct(id, fields);
+  }
 
   public static List<Reference> references(ProfileEnvironment env, Item item) {
     return references(env, item, () -> {});
@@ -57,7 +84,7 @@ public final class Values {
       ValuePath path, ValueType type, Value value, List<Reference> out, Runnable visit) {
     visit.run();
     if (type instanceof ValueType.Reference r && value instanceof Ref ref)
-      out.add(new Reference(path, ref.target(), r.onTargetDeleted()));
+      out.add(new Reference(path, ref.target(), r.onTargetDeleted(), r.onTargetCopied()));
     else if (type instanceof ValueType.Structure s && value instanceof Struct struct)
       for (var f : s.fields()) {
         visit.run();
@@ -117,8 +144,10 @@ public final class Values {
         copies.getOrDefault(item.id(), item.id()),
         item.ownerId() == null ? null : copies.getOrDefault(item.ownerId(), item.ownerId()),
         item.ownerRole(),
+        item.order(),
         item.stereotype(),
-        result);
+        result,
+        item.extensions());
   }
 
   private static Value remap(
@@ -149,13 +178,24 @@ public final class Values {
    * deletes the referrer.
    */
   public static Removal removeReferencesTo(ProfileEnvironment env, Item item, UUID target) {
+    return removeReferencesTo(env, item, target, false);
+  }
+
+  /**
+   * When {@code deferRestrictions} is true, leaves restricting references in place. A deletion
+   * planner can then compute the complete cascade before checking references of surviving items.
+   */
+  public static Removal removeReferencesTo(
+      ProfileEnvironment env, Item item, UUID target, boolean deferRestrictions) {
     var refs = references(env, item).stream().filter(r -> r.target().equals(target)).toList();
     if (refs.isEmpty()) return new Removal.Unchanged();
     for (var r : refs)
-      if (r.policy() == ReferencePolicy.RESTRICT) return new Removal.Refused(r.path());
+      if (!deferRestrictions && r.policy() == ReferencePolicy.RESTRICT)
+        return new Removal.Refused(r.path());
     var updated = item;
     // Remove from the end so earlier list positions stay valid.
     for (var r : refs.reversed()) {
+      if (r.policy() == ReferencePolicy.RESTRICT) continue;
       var path = r.path();
       if (r.policy() == ReferencePolicy.CASCADE) {
         var member = memberOf(path);

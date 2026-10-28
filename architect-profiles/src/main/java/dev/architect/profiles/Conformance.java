@@ -39,6 +39,9 @@ public final class Conformance {
           "OWNER_ROLE_DERIVABLE",
           "INVALID_OWNER_ROLE",
           "OWNERSHIP_CYCLE",
+          "ORDER_REQUIRED",
+          "ORDER_NOT_ALLOWED",
+          "DUPLICATE_ORDER_KEY",
           "RULE_LIMIT_EXCEEDED",
           "CAPABILITY_UNAVAILABLE");
 
@@ -80,6 +83,17 @@ public final class Conformance {
             "UNKNOWN_PROPERTY",
             key,
             "not a property of " + item.stereotype());
+    var ordered = env.orderScope(item.stereotype()).isPresent();
+    if (ordered && item.order() == null && item.ownerId() != null)
+      add(out, Category.VALUE, item, "ORDER_REQUIRED", "", item.stereotype() + " has an order key");
+    else if (!ordered && item.order() != null)
+      add(
+          out,
+          Category.VALUE,
+          item,
+          "ORDER_NOT_ALLOWED",
+          "",
+          item.stereotype() + " has no order scope");
     owner(item, out);
     roles(item, out);
     out.sort(Finding.ORDER);

@@ -1,0 +1,10 @@
+{
+  "id": "51dcb1ac-a248-46e7-8d5c-e16b9681541e",
+  "ownerId": "291f2793-56ab-4e55-924b-7db8c6064518",
+  "stereotype": "com.example.services:DependsOn",
+  "properties": {
+    "critical": true,
+    "protocol": "grpc",
+    "supplier": "55ff9dde-4792-4741-8a37-aac5aa128b95"
+  }
+}

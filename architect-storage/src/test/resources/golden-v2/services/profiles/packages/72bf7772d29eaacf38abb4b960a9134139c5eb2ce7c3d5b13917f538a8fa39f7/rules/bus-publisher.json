@@ -1,0 +1,29 @@
+{
+  "code": "BUS_WITHOUT_PUBLISHER",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Bus"
+  ],
+  "rule": {
+    "any": {
+      "prop": "members"
+    },
+    "as": "m",
+    "satisfies": {
+      "eq": [
+        {
+          "prop": "role",
+          "of": {
+            "var": "m"
+          }
+        },
+        "publisher"
+      ]
+    }
+  },
+  "message": "{name} has no publisher",
+  "fields": [
+    "members"
+  ]
+}

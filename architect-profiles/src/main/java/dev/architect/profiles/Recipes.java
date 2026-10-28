@@ -10,7 +10,8 @@ import java.util.function.Supplier;
  * Runs creation recipes (PLAN_PROFILE.md §5.1, §8.2). A run is a plan: the items to create and the
  * views to place, checked as one unit against the model. It never changes the model; the command
  * engine applies an accepted outcome as one transaction (milestone 2). Defaults come from the
- * descriptors, then the recipe's {@code set} values; identified structures get new member IDs.
+ * descriptors, then the recipe's {@code set} values; identified structures get new member IDs and
+ * ordered items are appended to their order group.
  */
 public final class Recipes {
   private Recipes() {}
@@ -85,7 +86,9 @@ public final class Recipes {
             values.put(e.getKey(), value(p, e.getValue(), inputs, created, ids));
           }
           var owner = c.owner() == null ? null : target(c.owner(), inputs, created);
-          created.put(c.as(), new Item(ids.get(), owner, c.ownerRole(), c.stereotype(), values));
+          var item = new Item(ids.get(), owner, c.ownerRole(), c.stereotype(), values);
+          var key = Ordering.append(env, model.with(created.values()).with(List.of(item)), item);
+          created.put(c.as(), key == null ? item : item.withOrder(key));
         }
         case Recipe.Step.Place p ->
             placements.add(

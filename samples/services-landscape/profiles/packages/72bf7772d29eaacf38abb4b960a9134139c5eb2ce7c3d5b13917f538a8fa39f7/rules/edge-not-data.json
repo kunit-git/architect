@@ -1,0 +1,40 @@
+{
+  "code": "EDGE_CALLS_DATA",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "DependsOn"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "tier",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "edge"
+        ]
+      },
+      {
+        "ne": [
+          {
+            "prop": "tier",
+            "of": {
+              "follow": "supplier"
+            }
+          },
+          "data"
+        ]
+      }
+    ]
+  },
+  "message": "an edge service calls a data service directly",
+  "fields": [
+    "supplier"
+  ]
+}

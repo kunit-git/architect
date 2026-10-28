@@ -1,0 +1,21 @@
+{
+  "id": "Model",
+  "label": "Model",
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "classes",
+      "targets": [
+        "Class"
+      ]
+    },
+    {
+      "role": "interactions",
+      "targets": [
+        "Interaction"
+      ]
+    }
+  ]
+}

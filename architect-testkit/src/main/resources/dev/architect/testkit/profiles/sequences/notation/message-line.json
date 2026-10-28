@@ -1,0 +1,11 @@
+{
+  "id": "Message.line",
+  "for": "Message",
+  "kind": "edge",
+  "source": "sender",
+  "target": "receiver",
+  "line": "solid",
+  "targetEnd": "arrow",
+  "label": "{name}",
+  "accessibility": "Message {name}"
+}

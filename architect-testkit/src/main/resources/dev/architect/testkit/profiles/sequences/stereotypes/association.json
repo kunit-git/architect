@@ -1,0 +1,48 @@
+{
+  "id": "Association",
+  "label": "Association",
+  "properties": [
+    {
+      "key": "ends",
+      "label": "Ends",
+      "multiplicity": "2..*",
+      "type": {
+        "structure": "AssociationEnd",
+        "identified": true,
+        "fields": [
+          {
+            "key": "type",
+            "label": "Type",
+            "type": {
+              "reference": [
+                "Class"
+              ],
+              "onDelete": "cascade"
+            }
+          },
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text"
+          },
+          {
+            "key": "multiplicity",
+            "label": "Multiplicity",
+            "type": "text",
+            "multiplicity": "1",
+            "default": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "roles": [
+    {
+      "id": "end",
+      "ends": "ends",
+      "endpoint": "type",
+      "ownerFirst": true,
+      "min": 2
+    }
+  ]
+}

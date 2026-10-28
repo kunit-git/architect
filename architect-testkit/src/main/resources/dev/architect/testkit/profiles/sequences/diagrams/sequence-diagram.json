@@ -1,0 +1,84 @@
+{
+  "id": "SequenceDiagram",
+  "label": "Sequence diagram",
+  "owners": [
+    "Interaction"
+  ],
+  "presentations": [
+    "Lifeline.box",
+    "Message.line",
+    "CombinedFragment.frame"
+  ],
+  "palette": [
+    {
+      "label": "Messages",
+      "tools": [
+        {
+          "id": "message",
+          "label": "Message",
+          "recipe": "newMessage"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "newMessage",
+      "label": "New message",
+      "inputs": [
+        {
+          "id": "sender",
+          "label": "Sender",
+          "targets": [
+            "Lifeline"
+          ]
+        },
+        {
+          "id": "receiver",
+          "label": "Receiver",
+          "targets": [
+            "Lifeline"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "Operand"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Message",
+          "as": "m",
+          "owner": {
+            "$input": "sender"
+          },
+          "set": {
+            "name": "message",
+            "receiver": {
+              "$input": "receiver"
+            },
+            "enclosing": {
+              "$input": "enclosing"
+            }
+          }
+        },
+        {
+          "place": "m",
+          "presentation": "Message.line"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "CombinedFragment",
+      "child": "Lifeline",
+      "ownsChild": false
+    }
+  ],
+  "layout": "free"
+}

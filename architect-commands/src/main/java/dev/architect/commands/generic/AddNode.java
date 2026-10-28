@@ -1,0 +1,73 @@
+package dev.architect.commands.generic;
+
+import dev.architect.model.Bounds;
+import dev.architect.profiles.*;
+import dev.architect.profiles.model.NodeView;
+import java.math.BigDecimal;
+import java.util.*;
+
+/**
+ * Shows an item as a node on a diagram. Without a presentation the first node presentation of the
+ * item's stereotype lineage that the diagram type allows is used; without a size, the
+ * presentation's default size. {@code parent} draws it inside another node view; that is
+ * presentation only and never changes the item's owner (ADR 0011 §5).
+ */
+public record AddNode(
+    UUID id, UUID diagram, UUID item, String presentation, UUID parent, Bounds bounds)
+    implements Edit {
+  static final Bounds FALLBACK = Bounds.of(0, 0, 120, 60);
+
+  public AddNode {
+    Objects.requireNonNull(diagram);
+    Objects.requireNonNull(item);
+  }
+
+  public AddNode(UUID diagram, UUID item, Bounds bounds) {
+    this(null, diagram, item, null, null, bounds);
+  }
+
+  @Override
+  public void execute(EditScope scope) {
+    var d = scope.requireDiagram(diagram);
+    var target = scope.require(item);
+    var env = scope.env();
+    var chosen = presentation;
+    if (chosen == null) {
+      var allowed = env.diagramType(d.type()).map(DiagramType::presentations).orElse(List.of());
+      chosen =
+          env.presentations(target.stereotype()).stream()
+              .filter(n -> n instanceof Notation.Node && allowed.contains(n.id()))
+              .map(Notation::id)
+              .findFirst()
+              .orElseThrow(
+                  () ->
+                      Reject.of(
+                          Reject.NO_PRESENTATION,
+                          "No node presentation of " + target.stereotype() + " on this diagram",
+                          item));
+    }
+    var b = bounds;
+    if (b == null) {
+      var size =
+          env.notation(chosen).orElse(null) instanceof Notation.Node n
+              ? size(n)
+              : new Notation.Size(FALLBACK.width(), FALLBACK.height());
+      b = new Bounds(BigDecimal.ZERO, BigDecimal.ZERO, size.width(), size.height());
+    }
+    var view = new NodeView(scope.claim(id), diagram, item, chosen, parent, b, null, null);
+    scope.put(view);
+    scope.created(view.id());
+  }
+
+  /** The presentation's default size, else its minimum, else 120 by 60. */
+  static Notation.Size size(Notation.Node n) {
+    if (n.defaultSize() != null) return n.defaultSize();
+    if (n.minimumSize() != null) return n.minimumSize();
+    return new Notation.Size(FALLBACK.width(), FALLBACK.height());
+  }
+
+  @Override
+  public String label() {
+    return "Show on diagram";
+  }
+}

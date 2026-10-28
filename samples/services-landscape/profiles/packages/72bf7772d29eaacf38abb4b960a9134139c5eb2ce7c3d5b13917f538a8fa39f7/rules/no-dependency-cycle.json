@@ -1,0 +1,32 @@
+{
+  "code": "SERVICE_DEPENDENCY_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Service"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "s",
+          "step": {
+            "follow": "supplier",
+            "of": {
+              "children": {
+                "var": "s"
+              }
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} depends on itself through its dependencies"
+}

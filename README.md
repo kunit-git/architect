@@ -27,7 +27,11 @@ open questions are in [docs/profile-milestone-0.md](docs/profile-milestone-0.md)
 `profile validate` and `profile inspect` commands) is in
 [docs/profile-milestone-1.md](docs/profile-milestone-1.md); profile files are described in
 [docs/profile-definition.md](docs/profile-definition.md) and an example is
-[samples/profiles/services](samples/profiles/services).
+[samples/profiles/services](samples/profiles/services). Milestone 2 (the generic model, native
+format 2 with the profile pinned inside the model, descriptor-driven commands, transactions,
+validation and semantic Git merge) is in [docs/profile-milestone-2.md](docs/profile-milestone-2.md)
+and [docs/format-v2.md](docs/format-v2.md), with the sample model
+[samples/services-landscape](samples/services-landscape).
 
 **Using Architect:** [user guide](docs/user-guide.md) (install, launch, editing, component
 modeling, Git workflows), [agent setup guide](docs/agent-guide.md), [release notes with the

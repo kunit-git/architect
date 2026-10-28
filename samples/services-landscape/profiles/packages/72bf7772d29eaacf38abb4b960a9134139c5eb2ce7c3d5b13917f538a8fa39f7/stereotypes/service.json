@@ -1,0 +1,84 @@
+{
+  "id": "Service",
+  "label": "Service",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "tier",
+      "label": "Tier",
+      "type": {
+        "enum": [
+          "edge",
+          "core",
+          "data"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "core"
+    },
+    {
+      "key": "onCall",
+      "label": "On-call team",
+      "type": {
+        "reference": [
+          "Team"
+        ],
+        "onDelete": "restrict"
+      }
+    },
+    {
+      "key": "consumes",
+      "label": "Consumes",
+      "multiplicity": "0..*",
+      "type": {
+        "reference": [
+          "Topic"
+        ],
+        "onDelete": "clear"
+      }
+    },
+    {
+      "key": "endpoints",
+      "label": "Endpoints",
+      "multiplicity": "0..*",
+      "type": {
+        "structure": "Endpoint",
+        "identified": true,
+        "fields": [
+          {
+            "key": "protocol",
+            "label": "Protocol",
+            "multiplicity": "1",
+            "type": {
+              "enum": [
+                "http",
+                "grpc",
+                "amqp"
+              ]
+            },
+            "default": "http"
+          },
+          {
+            "key": "port",
+            "label": "Port",
+            "multiplicity": "1",
+            "type": "integer",
+            "default": 8080
+          },
+          {
+            "key": "path",
+            "label": "Path",
+            "type": "text"
+          },
+          {
+            "key": "timeout",
+            "label": "Timeout (s)",
+            "type": "decimal"
+          }
+        ]
+      }
+    }
+  ]
+}

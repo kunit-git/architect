@@ -1,0 +1,26 @@
+{
+  "id": "ExternalService.box",
+  "for": "ExternalService",
+  "kind": "node",
+  "shape": "rectangle",
+  "symbol": "assets/cloud.svg",
+  "size": {
+    "width": 160,
+    "height": 80
+  },
+  "style": {
+    "fill": "#f4f4f4",
+    "stroke": "#666666",
+    "border": "dashed"
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "style": "bold"
+    },
+    {
+      "template": "by {vendor}"
+    }
+  ],
+  "accessibility": "External service {name} by {vendor}"
+}

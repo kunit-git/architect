@@ -1,0 +1,22 @@
+{
+  "id": "Team",
+  "label": "Team",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "email",
+      "label": "E-mail",
+      "type": "text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "services",
+      "targets": [
+        "Service"
+      ]
+    }
+  ]
+}

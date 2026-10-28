@@ -1,0 +1,519 @@
+package dev.architect.storage;
+
+import dev.architect.model.Diagnostic;
+import dev.architect.model.json.JsonSyntaxException;
+import dev.architect.model.json.JsonValue;
+import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.*;
+import dev.architect.profiles.model.*;
+import java.io.IOException;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.*;
+import java.util.regex.Pattern;
+
+/**
+ * Reads a format-2 model directory in the stages of ADR 0013 §5: the manifest, the lock, the
+ * package copies (verified against the lock's digests, never substituted from elsewhere), the
+ * compiled environment, the records decoded against it. A failure before record decoding stops with
+ * a diagnostic naming the file and no snapshot, so nothing is reinterpreted under another profile,
+ * a model of another format version is not interpreted at all, and raw files are never changed.
+ * Reading never writes, never takes the lock and never follows symbolic links.
+ */
+public final class GenericReader {
+  public static final String UNSUPPORTED_FORMAT_VERSION = "UNSUPPORTED_FORMAT_VERSION";
+  private static final Pattern UUID_JSON =
+      Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.json");
+  private static final Pattern UUID_TEXT =
+      Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+  private static final Pattern HEX = Pattern.compile("[0-9a-f]{64}");
+  private static final Set<String> KNOWN_ROOT_ENTRIES =
+      Set.of(
+          ModelLayout.MANIFEST,
+          GenericLayout.PROFILES,
+          ModelLayout.ELEMENTS,
+          ModelLayout.DIAGRAMS,
+          ModelLayout.ASSETS,
+          ModelLayout.LOCAL,
+          ".gitattributes",
+          ".gitignore",
+          ".git");
+
+  private final Path root;
+  private final Capabilities capabilities;
+  private final List<Diagnostic> diagnostics = new ArrayList<>();
+  private final Map<String, String> baseline = new HashMap<>();
+
+  private GenericReader(Path root, Capabilities capabilities) {
+    this.root = root;
+    this.capabilities = capabilities;
+  }
+
+  /** Loads with no installed capabilities. */
+  public static GenericLoad load(Path root) {
+    return load(root, Capabilities.none());
+  }
+
+  public static GenericLoad load(Path root, Capabilities capabilities) {
+    return new GenericReader(root, capabilities).read();
+  }
+
+  /**
+   * The format version a directory's manifest declares, without interpreting anything else; empty
+   * when there is no readable manifest.
+   */
+  public static OptionalInt formatVersion(Path root) {
+    try {
+      var file = root.resolve(ModelLayout.MANIFEST);
+      if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return OptionalInt.empty();
+      return OptionalInt.of(GenericCodec.formatVersion(StrictJson.parse(Files.readAllBytes(file))));
+    } catch (IOException | JsonSyntaxException | FormatException e) {
+      return OptionalInt.empty();
+    }
+  }
+
+  private GenericLoad read() {
+    if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+      diagnostics.add(Diagnostic.error("NOT_A_MODEL", null, "Not a directory: " + root));
+      return result(null);
+    }
+    var manifest = manifest();
+    if (manifest == null) return result(null);
+    checkJournal();
+    checkRootEntries();
+    var env = environment(manifest);
+    if (env == null) return result(null);
+    var builder = Snapshot.builder(new Binding(manifest, env));
+    readItems(env, builder);
+    readDiagrams(builder);
+    return result(builder.build());
+  }
+
+  private GenericLoad result(Snapshot snapshot) {
+    return new GenericLoad(snapshot, diagnostics, baseline);
+  }
+
+  // ---- stage 1: manifest ------------------------------------------------------------------
+
+  private Manifest manifest() {
+    var bytes = readFile(ModelLayout.MANIFEST, ModelLayout.MAX_RECORD_BYTES);
+    if (bytes == null) {
+      if (!Files.exists(root.resolve(ModelLayout.MANIFEST), LinkOption.NOFOLLOW_LINKS))
+        diagnostics.add(
+            Diagnostic.error(
+                "MISSING_MANIFEST", ModelLayout.MANIFEST, "No architect-model.json manifest"));
+      return null;
+    }
+    var json = parse(ModelLayout.MANIFEST, bytes);
+    if (json == null) return null;
+    try {
+      int version = GenericCodec.formatVersion(json);
+      if (version != Manifest.CURRENT_VERSION) {
+        diagnostics.add(
+            Diagnostic.error(
+                UNSUPPORTED_FORMAT_VERSION,
+                ModelLayout.MANIFEST,
+                "Format version "
+                    + version
+                    + " is not supported; this Architect reads profile models of format version "
+                    + Manifest.CURRENT_VERSION
+                    + ". The model is not interpreted and nothing in it is changed"));
+        return null;
+      }
+      var manifest = GenericCodec.decodeManifest(json);
+      checkCanonical(ModelLayout.MANIFEST, bytes, GenericCodec.encode(manifest));
+      return manifest;
+    } catch (FormatException e) {
+      diagnostics.add(Diagnostic.error(e.code(), ModelLayout.MANIFEST, e.getMessage()));
+      return null;
+    }
+  }
+
+  // ---- stages 2 and 3: lock, packages, compiled environment -------------------------------
+
+  private ProfileEnvironment environment(Manifest manifest) {
+    var lockBytes = readFile(GenericLayout.LOCK, ModelLayout.MAX_RECORD_BYTES);
+    if (lockBytes == null) {
+      if (!Files.exists(ModelLayout.resolve(root, GenericLayout.LOCK), LinkOption.NOFOLLOW_LINKS))
+        diagnostics.add(
+            Diagnostic.error("MISSING_LOCK", GenericLayout.LOCK, "The model has no profile lock"));
+      return null;
+    }
+    var lockJson = parse(GenericLayout.LOCK, lockBytes);
+    if (lockJson == null) return null;
+    var lockRead = ProfileLock.fromJson(lockJson, GenericLayout.LOCK);
+    diagnostics.addAll(lockRead.problems());
+    var lock = lockRead.lock();
+    if (lock == null) return null;
+    var root = lock.rootPackage();
+    if (!root.id().equals(manifest.profile())
+        || !root.version().equals(manifest.version())
+        || !root.digest().equals(manifest.digest())) {
+      diagnostics.add(
+          Diagnostic.error(
+              "LOCK_MISMATCH",
+              GenericLayout.LOCK,
+              "The lock's root "
+                  + root.id()
+                  + "@"
+                  + root.version()
+                  + " "
+                  + root.digest()
+                  + " is not the manifest's profile "
+                  + manifest.profile()
+                  + "@"
+                  + manifest.version()
+                  + " "
+                  + manifest.digest()));
+      return null;
+    }
+    var packages = packages(lock);
+    if (packages == null) return null;
+    var resolution = Resolver.verify(lock, Repository.of(packages));
+    diagnostics.addAll(at(GenericLayout.LOCK, resolution.problems()));
+    if (!resolution.ok()) return null;
+    var compiled = Compiler.compile(resolution, capabilities);
+    diagnostics.addAll(at(GenericLayout.PACKAGES, compiled.problems()));
+    if (!compiled.ok() || compiled.environment() == null) {
+      diagnostics.add(
+          Diagnostic.error(
+              "PROFILE_INVALID",
+              GenericLayout.PACKAGES,
+              "The model's profile "
+                  + manifest.profile()
+                  + "@"
+                  + manifest.version()
+                  + " does not compile"));
+      return null;
+    }
+    return compiled.environment();
+  }
+
+  /** Every package copy, each verified against its directory name; null after an error. */
+  private List<ProfilePackage> packages(ProfileLock lock) {
+    var locked = new HashSet<String>();
+    for (var p : lock.packages()) locked.add(p.digest().substring("sha256:".length()));
+    var packages = new ArrayList<ProfilePackage>();
+    boolean failed = false;
+    for (var dir : listDirectory(GenericLayout.PACKAGES)) {
+      var dirPath = GenericLayout.PACKAGES + "/" + dir;
+      if (!HEX.matcher(dir).matches() || !isDirectory(dirPath)) {
+        unexpected(dirPath);
+        failed = true;
+        continue;
+      }
+      if (!locked.contains(dir)) {
+        diagnostics.add(
+            Diagnostic.warning(
+                "UNLOCKED_PACKAGE", dirPath, "Not in the profile lock; ignored and never written"));
+        continue;
+      }
+      var files = new TreeMap<String, byte[]>();
+      if (!packageFiles(dirPath, "", 0, files)) {
+        failed = true;
+        continue;
+      }
+      var loaded = ProfilePackage.of(files, false, dirPath);
+      diagnostics.addAll(at(dirPath, loaded.problems()));
+      if (!loaded.ok()) {
+        failed = true;
+        continue;
+      }
+      var p = loaded.profilePackage();
+      if (!p.digest().equals("sha256:" + dir)) {
+        diagnostics.add(
+            Diagnostic.error(
+                "PACKAGE_DIGEST_MISMATCH",
+                dirPath,
+                "The package content has digest "
+                    + p.digest()
+                    + "; a package copy is immutable and must match its directory name"));
+        failed = true;
+        continue;
+      }
+      packages.add(p);
+    }
+    return failed ? null : packages;
+  }
+
+  private boolean packageFiles(String dir, String prefix, int depth, Map<String, byte[]> out) {
+    if (depth > 8) {
+      diagnostics.add(Diagnostic.error("UNSAFE_PATH", dir, "Package directories nest too deeply"));
+      return false;
+    }
+    boolean ok = true;
+    for (var name : listDirectory(dir)) {
+      var path = dir + "/" + name;
+      var relative = prefix.isEmpty() ? name : prefix + "/" + name;
+      if (isDirectory(path)) ok &= packageFiles(path, relative, depth + 1, out);
+      else if (isRegularFile(path)) {
+        var bytes = readFile(path, ProfilePackage.MAX_FILE_BYTES);
+        if (bytes == null) ok = false;
+        else out.put(relative, bytes);
+      } else {
+        unexpected(path);
+        ok = false;
+      }
+    }
+    return ok;
+  }
+
+  /** Profile problems are reported under the model file or directory they came from. */
+  private static List<Diagnostic> at(String where, List<Diagnostic> problems) {
+    return problems.stream()
+        .map(
+            d ->
+                new Diagnostic(
+                    d.severity(),
+                    d.code(),
+                    d.message(),
+                    d.path() == null ? where : where + ": " + d.path(),
+                    d.ids()))
+        .toList();
+  }
+
+  // ---- stage 4: records -------------------------------------------------------------------
+
+  private void readItems(ProfileEnvironment env, Snapshot.Builder builder) {
+    for (var shard : listDirectory(ModelLayout.ELEMENTS)) {
+      var shardPath = ModelLayout.ELEMENTS + "/" + shard;
+      if (!shard.matches("[0-9a-f]{2}") || !isDirectory(shardPath)) {
+        unexpected(shardPath);
+        continue;
+      }
+      for (var name : listDirectory(shardPath)) {
+        var path = shardPath + "/" + name;
+        if (!UUID_JSON.matcher(name).matches() || !name.startsWith(shard) || !isRegularFile(path)) {
+          unexpected(path);
+          continue;
+        }
+        var bytes = readFile(path, ModelLayout.MAX_RECORD_BYTES);
+        var json = bytes == null ? null : parse(path, bytes);
+        if (json == null) continue;
+        try {
+          var item = GenericCodec.decodeItem(env, json);
+          if (checkId(path, item.id())) {
+            checkCanonical(path, bytes, GenericCodec.encode(env, item));
+            builder.put(item);
+          }
+        } catch (FormatException e) {
+          diagnostics.add(Diagnostic.error(e.code(), path, e.getMessage()));
+        }
+      }
+    }
+  }
+
+  private void readDiagrams(Snapshot.Builder builder) {
+    var seen = new TreeMap<UUID, List<String>>();
+    var views = new ArrayList<Object>();
+    for (var dir : listDirectory(ModelLayout.DIAGRAMS)) {
+      var dirPath = ModelLayout.DIAGRAMS + "/" + dir;
+      if (!UUID_TEXT.matcher(dir).matches() || !isDirectory(dirPath)) {
+        unexpected(dirPath);
+        continue;
+      }
+      var diagramId = UUID.fromString(dir);
+      boolean hasMetadata = false;
+      for (var name : listDirectory(dirPath)) {
+        var path = dirPath + "/" + name;
+        if (name.equals(ModelLayout.DIAGRAM_FILE) && isRegularFile(path)) {
+          hasMetadata = true;
+          var bytes = readFile(path, ModelLayout.MAX_RECORD_BYTES);
+          var json = bytes == null ? null : parse(path, bytes);
+          if (json == null) continue;
+          try {
+            var diagram = GenericCodec.decodeDiagram(json);
+            if (checkId(dirPath, diagram.id())) {
+              checkCanonical(path, bytes, GenericCodec.encode(diagram));
+              builder.put(diagram);
+            }
+          } catch (FormatException e) {
+            diagnostics.add(Diagnostic.error(e.code(), path, e.getMessage()));
+          }
+        } else if ((name.equals("nodes") || name.equals("edges")) && isDirectory(path)) {
+          for (var file : listDirectory(path)) {
+            var filePath = path + "/" + file;
+            if (!UUID_JSON.matcher(file).matches() || !isRegularFile(filePath)) {
+              unexpected(filePath);
+              continue;
+            }
+            var bytes = readFile(filePath, ModelLayout.MAX_RECORD_BYTES);
+            var json = bytes == null ? null : parse(filePath, bytes);
+            if (json == null) continue;
+            try {
+              if (name.equals("nodes")) {
+                var node = GenericCodec.decodeNode(json, diagramId);
+                if (checkId(filePath, node.id())) {
+                  checkCanonical(filePath, bytes, GenericCodec.encode(node));
+                  seen.computeIfAbsent(node.id(), k -> new ArrayList<>()).add(filePath);
+                  views.add(node);
+                }
+              } else {
+                var edge = GenericCodec.decodeEdge(json, diagramId);
+                if (checkId(filePath, edge.id())) {
+                  checkCanonical(filePath, bytes, GenericCodec.encode(edge));
+                  seen.computeIfAbsent(edge.id(), k -> new ArrayList<>()).add(filePath);
+                  views.add(edge);
+                }
+              }
+            } catch (FormatException e) {
+              diagnostics.add(Diagnostic.error(e.code(), filePath, e.getMessage()));
+            }
+          }
+        } else unexpected(path);
+      }
+      if (!hasMetadata)
+        diagnostics.add(
+            Diagnostic.error(
+                "MISSING_DIAGRAM_METADATA",
+                dirPath,
+                "Diagram directory has no diagram.json",
+                diagramId));
+    }
+    seen.forEach(
+        (id, paths) -> {
+          if (paths.size() > 1)
+            for (var path : paths)
+              diagnostics.add(
+                  Diagnostic.error(
+                      "DUPLICATE_ID",
+                      path,
+                      "View ID occurs in multiple records: " + String.join(", ", paths),
+                      id));
+        });
+    for (var view : views)
+      switch (view) {
+        case NodeView n -> {
+          if (seen.get(n.id()).size() == 1) builder.put(n);
+        }
+        case EdgeView e -> {
+          if (seen.get(e.id()).size() == 1) builder.put(e);
+        }
+        default -> throw new IllegalStateException();
+      }
+  }
+
+  // ---- shared helpers ---------------------------------------------------------------------
+
+  private void checkJournal() {
+    var journal = root.resolve(ModelLayout.LOCAL).resolve(Journal.DIRECTORY);
+    if (!Files.isDirectory(journal)) return;
+    try (var entries = Files.list(journal)) {
+      if (entries.findAny().isPresent())
+        diagnostics.add(
+            Diagnostic.error(
+                "RECOVERY_PENDING",
+                ModelLayout.LOCAL + "/" + Journal.DIRECTORY,
+                "An interrupted save must be recovered before editing (architect recover)"));
+    } catch (IOException e) {
+      diagnostics.add(Diagnostic.error("IO_ERROR", null, "Cannot inspect save journal: " + e));
+    }
+  }
+
+  private void checkRootEntries() {
+    for (var name : listDirectory(""))
+      if (!KNOWN_ROOT_ENTRIES.contains(name))
+        diagnostics.add(
+            Diagnostic.warning("UNEXPECTED_ENTRY", name, "Not part of the model format; ignored"));
+    for (var name : listDirectory(GenericLayout.PROFILES))
+      if (!name.equals("lock.json") && !name.equals("packages"))
+        unexpected(GenericLayout.PROFILES + "/" + name);
+  }
+
+  private boolean checkId(String path, UUID id) {
+    var expected =
+        path.endsWith(".json")
+            ? path.substring(path.lastIndexOf('/') + 1, path.length() - 5)
+            : path.substring(path.lastIndexOf('/') + 1);
+    if (expected.equals(id.toString())) return true;
+    diagnostics.add(
+        Diagnostic.error(
+            "ID_PATH_MISMATCH", path, "Record id " + id + " does not match its path", id));
+    return false;
+  }
+
+  private void checkCanonical(String path, byte[] actual, JsonValue record) {
+    var canonical = StrictJson.write(record);
+    if (Arrays.equals(actual, canonical)) return;
+    diagnostics.add(
+        Diagnostic.warning(
+            ModelReader.NON_CANONICAL,
+            path,
+            "Not canonical: " + ModelReader.firstDifference(actual, canonical)));
+  }
+
+  private JsonValue parse(String path, byte[] bytes) {
+    try {
+      return StrictJson.parse(bytes);
+    } catch (JsonSyntaxException e) {
+      if (ModelReader.hasConflictMarkers(bytes))
+        diagnostics.add(
+            Diagnostic.error(
+                "GIT_CONFLICT_MARKERS",
+                path,
+                "Unresolved Git conflict; resolve it with Git before opening the model"));
+      else diagnostics.add(Diagnostic.error("INVALID_JSON", path, e.getMessage()));
+      return null;
+    }
+  }
+
+  private byte[] readFile(String path, long limit) {
+    var file = path.isEmpty() ? root : ModelLayout.resolve(root, path);
+    try {
+      var attributes =
+          Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+      if (!attributes.isRegularFile()) {
+        unexpected(path);
+        return null;
+      }
+      if (attributes.size() > limit) {
+        diagnostics.add(
+            Diagnostic.error(
+                "RECORD_TOO_LARGE", path, "The file is larger than " + limit + " bytes"));
+        return null;
+      }
+      var bytes = Files.readAllBytes(file);
+      baseline.put(path, Hashes.sha256(bytes));
+      return bytes;
+    } catch (NoSuchFileException e) {
+      return null;
+    } catch (IOException e) {
+      diagnostics.add(Diagnostic.error("IO_ERROR", path, "Cannot read file: " + e));
+      return null;
+    }
+  }
+
+  private List<String> listDirectory(String path) {
+    var dir = path.isEmpty() ? root : ModelLayout.resolve(root, path);
+    if (!Files.exists(dir, LinkOption.NOFOLLOW_LINKS)) return List.of();
+    if (!path.isEmpty() && !isDirectory(path)) {
+      unexpected(path);
+      return List.of();
+    }
+    try (var entries = Files.list(dir)) {
+      return entries.map(p -> p.getFileName().toString()).sorted().toList();
+    } catch (IOException e) {
+      diagnostics.add(Diagnostic.error("IO_ERROR", path, "Cannot list directory: " + e));
+      return List.of();
+    }
+  }
+
+  private boolean isDirectory(String path) {
+    return Files.isDirectory(ModelLayout.resolve(root, path), LinkOption.NOFOLLOW_LINKS);
+  }
+
+  private boolean isRegularFile(String path) {
+    return Files.isRegularFile(ModelLayout.resolve(root, path), LinkOption.NOFOLLOW_LINKS);
+  }
+
+  private void unexpected(String path) {
+    var file = ModelLayout.resolve(root, path);
+    var link = Files.isSymbolicLink(file);
+    diagnostics.add(
+        Diagnostic.error(
+            link ? "SYMLINK_NOT_ALLOWED" : "UNEXPECTED_FILE",
+            path,
+            (link ? "Symbolic links are not allowed" : "Unexpected entry")
+                + " inside a model record directory"));
+  }
+}

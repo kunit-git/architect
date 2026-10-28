@@ -1,0 +1,17 @@
+{
+  "id": "Class.box",
+  "for": "Class",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 160,
+    "height": 80
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "Class {name}"
+}

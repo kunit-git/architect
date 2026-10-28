@@ -1,0 +1,15 @@
+{
+  "id": "Topic",
+  "label": "Topic",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "retentionDays",
+      "label": "Retention (days)",
+      "type": "integer",
+      "default": 7
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "Lifeline.box",
+  "for": "Lifeline",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 120,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "{name}"
+    }
+  ],
+  "accessibility": "Lifeline {name}"
+}

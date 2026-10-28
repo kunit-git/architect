@@ -24,10 +24,41 @@ public final class Validation {
     this.checks = Map.copyOf(checks);
   }
 
-  /** Every item of the model, and ownership cycles. */
+  /** Every item of the model, ownership cycles and order keys repeated within a group. */
   public List<Finding> check(ItemLookup model) {
+    return check(model, true);
+  }
+
+  /**
+   * The findings a transaction may not add to: value/type and structural ones. Semantic constraints
+   * are not evaluated, so this is what the command engine runs on every edit.
+   */
+  public List<Finding> structural(ItemLookup model) {
+    return check(model, false).stream().filter(f -> f.category().blocksEdits()).toList();
+  }
+
+  private List<Finding> check(ItemLookup model, boolean semantic) {
     var out = new ArrayList<Finding>();
-    for (var item : model.items()) out.addAll(check(model, item));
+    for (var item : model.items()) out.addAll(check(model, item, semantic));
+    var groups = new HashMap<Ordering.Scope, Map<dev.architect.model.OrderKey, UUID>>();
+    for (var item : model.items()) {
+      if (item.order() == null) continue;
+      var scope = Ordering.scope(env, model, item);
+      if (scope.isEmpty()) continue;
+      var first =
+          groups
+              .computeIfAbsent(scope.get(), k -> new HashMap<>())
+              .putIfAbsent(item.order(), item.id());
+      if (first != null)
+        out.add(
+            new Finding(
+                Category.STRUCTURAL,
+                Diagnostic.error(
+                    "DUPLICATE_ORDER_KEY",
+                    "",
+                    "order key " + item.order() + " is also used by " + first,
+                    item.id())));
+    }
     for (var item : model.items()) {
       var seen = new HashSet<UUID>(List.of(item.id()));
       var current = item;
@@ -50,10 +81,15 @@ public final class Validation {
 
   /** One item: its conformance and the constraints targeting its stereotype. */
   public List<Finding> check(ItemLookup model, Item item) {
+    return check(model, item, true);
+  }
+
+  private List<Finding> check(ItemLookup model, Item item, boolean semantic) {
     var out = new ArrayList<>(new Conformance(env, model).check(item));
     if (env.stereotype(item.stereotype()).isEmpty()) return out;
     var evaluator = new Evaluator(env, model);
     for (var c : env.constraints(item.stereotype())) {
+      if (!semantic && !c.category().blocksEdits()) continue;
       var path = c.fields().isEmpty() ? "" : c.fields().getFirst();
       if (c.capability() != null) {
         var check = checks.get(c.capability());

@@ -1,0 +1,48 @@
+{
+  "id": "com.example.services",
+  "label": "Services",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "description": "A small independent profile for service landscapes: teams own services, services depend on each other and publish to event buses.",
+  "rootStereotype": "Landscape",
+  "entryPoints": {
+    "diagrams": [
+      "ServiceMap"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/element.json",
+      "stereotypes/landscape.json",
+      "stereotypes/team.json",
+      "stereotypes/topic.json",
+      "stereotypes/service.json",
+      "stereotypes/external-service.json",
+      "stereotypes/depends-on.json",
+      "stereotypes/bus.json"
+    ],
+    "diagrams": [
+      "diagrams/service-map.json"
+    ],
+    "rules": [
+      "rules/service-on-call.json",
+      "rules/unique-ports.json",
+      "rules/no-dependency-cycle.json",
+      "rules/edge-not-data.json",
+      "rules/bus-publisher.json"
+    ],
+    "notation": [
+      "notation/service-box.json",
+      "notation/external-service-box.json",
+      "notation/team-frame.json",
+      "notation/topic-queue.json",
+      "notation/depends-on-line.json",
+      "notation/bus-hub.json"
+    ],
+    "assets": [
+      "assets/cloud.svg"
+    ],
+    "examples": []
+  }
+}

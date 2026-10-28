@@ -1,0 +1,21 @@
+{
+  "id": "fe3b494b-23f6-4c0b-8214-5330f59f4dbe",
+  "itemId": "51dcb1ac-a248-46e7-8d5c-e16b9681541e",
+  "presentation": "com.example.services:DependsOn.line",
+  "ends": [
+    {
+      "viewId": "a2370c83-34f8-485b-b0c9-0c7b4a1ab04f",
+      "role": "client"
+    },
+    {
+      "viewId": "ad7b6178-cac4-4a7c-b82c-43bfa2caf301",
+      "role": "supplier"
+    }
+  ],
+  "points": [
+    {
+      "x": 220,
+      "y": 85.5
+    }
+  ]
+}

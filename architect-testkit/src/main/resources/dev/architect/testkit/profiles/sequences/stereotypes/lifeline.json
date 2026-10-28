@@ -1,0 +1,19 @@
+{
+  "id": "Lifeline",
+  "label": "Lifeline",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "represents",
+      "label": "Represents",
+      "type": {
+        "reference": [
+          "Class"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ]
+}

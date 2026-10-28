@@ -1,0 +1,24 @@
+{
+  "id": "Class",
+  "label": "Class",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "isAbstract",
+      "label": "Abstract",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "attributes",
+      "targets": [
+        "Attribute"
+      ]
+    }
+  ]
+}

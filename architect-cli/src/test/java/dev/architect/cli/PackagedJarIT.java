@@ -190,6 +190,82 @@ class PackagedJarIT {
     repo.require("merge", "--abort");
   }
 
+  /** PM2-12: Git calls the release JAR to merge format-2 records member by member. */
+  @Test
+  void packagedMergeDriverMergesProfileModelMembersThroughRealGit() throws Exception {
+    var jar = Path.of("target/architect.jar").toAbsolutePath();
+    var repo = dev.architect.testkit.GitRepo.init(temp.resolve("profile-repo"));
+    var model = repo.dir().resolve("landscape");
+    var billing = dev.architect.testkit.ServicesModel.BILLING;
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            model, dev.architect.testkit.ServicesModel.build())) {}
+    repo.commitAll("base");
+    repo.require("branch", "feature");
+    editItem(
+        model, billing, i -> i.with("name", new dev.architect.profiles.Value.Text("Invoicing")));
+    repo.commitAll("rename");
+    repo.require("checkout", "-q", "feature");
+    editItem(model, billing, i -> port(i, 8443));
+    repo.commitAll("port");
+    repo.require("checkout", "-q", "main");
+    var setup =
+        new ArrayList<>(
+            List.of(javaExecutable(), "-jar", jar.toString(), "git-setup", model.toString()));
+    var p = new ProcessBuilder(setup).redirectErrorStream(true);
+    p.environment().putAll(repo.environment());
+    var process = p.start();
+    var output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    assertTrue(process.waitFor(30, TimeUnit.SECONDS));
+    assertEquals(0, process.exitValue(), output);
+
+    var merge = repo.run("merge", "--no-edit", "feature");
+    assertTrue(merge.ok(), merge.output());
+    var load = dev.architect.storage.GenericReader.load(model);
+    assertEquals(List.of(), load.diagnostics());
+    var merged = load.snapshot().item(billing).orElseThrow();
+    assertEquals(
+        new dev.architect.profiles.Value.Text("Invoicing"), merged.get("name").orElseThrow());
+    assertEquals(
+        port(dev.architect.testkit.ServicesModel.build().item(billing).orElseThrow(), 8443)
+            .get("endpoints"),
+        merged.get("endpoints"));
+
+    // The same member field changed on both sides conflicts and the model stays read-only.
+    editItem(model, billing, i -> port(i, 1));
+    repo.commitAll("ours");
+    repo.require("checkout", "-q", "feature");
+    editItem(model, billing, i -> port(i, 2));
+    repo.commitAll("theirs");
+    repo.require("checkout", "-q", "main");
+    assertFalse(repo.run("merge", "--no-edit", "feature").ok());
+    assertFalse(dev.architect.storage.GenericReader.load(model).writable());
+    repo.require("merge", "--abort");
+  }
+
+  private static dev.architect.profiles.Item port(dev.architect.profiles.Item item, int port) {
+    var endpoints = (dev.architect.profiles.Value.Many) item.get("endpoints").orElseThrow();
+    var list = new ArrayList<>(endpoints.values());
+    list.set(
+        0,
+        ((dev.architect.profiles.Value.Struct) list.get(0))
+            .with("port", dev.architect.profiles.Value.Int.of(port)));
+    return item.with("endpoints", new dev.architect.profiles.Value.Many(list));
+  }
+
+  private static void editItem(
+      Path model,
+      java.util.UUID id,
+      java.util.function.UnaryOperator<dev.architect.profiles.Item> change)
+      throws Exception {
+    try (var store =
+        dev.architect.storage.GenericStore.open(
+            model, dev.architect.profiles.Capabilities.none())) {
+      var snapshot = store.snapshot();
+      store.save(snapshot.edit().put(change.apply(snapshot.item(id).orElseThrow())).build());
+    }
+  }
+
   private static void edit(
       Path model,
       java.util.function.UnaryOperator<dev.architect.model.Element> change,

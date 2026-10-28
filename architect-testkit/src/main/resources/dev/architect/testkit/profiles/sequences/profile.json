@@ -1,0 +1,47 @@
+{
+  "id": "com.example.sequences",
+  "label": "Sequences",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "description": "A test profile mirroring the UML relationship workflows the generic engine preserves: source-owned relationships, owner-first association ends, and messages owned by their sender but ordered in their enclosing fragment.",
+  "rootStereotype": "Model",
+  "entryPoints": {
+    "diagrams": [
+      "ClassDiagram",
+      "SequenceDiagram"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/element.json",
+      "stereotypes/model.json",
+      "stereotypes/class.json",
+      "stereotypes/attribute.json",
+      "stereotypes/association.json",
+      "stereotypes/generalization.json",
+      "stereotypes/interaction.json",
+      "stereotypes/lifeline.json",
+      "stereotypes/fragment.json",
+      "stereotypes/operand.json",
+      "stereotypes/message.json"
+    ],
+    "diagrams": [
+      "diagrams/class-diagram.json",
+      "diagrams/sequence-diagram.json"
+    ],
+    "rules": [
+      "rules/unique-class-names.json"
+    ],
+    "notation": [
+      "notation/class-box.json",
+      "notation/association-line.json",
+      "notation/generalization-line.json",
+      "notation/lifeline-box.json",
+      "notation/message-line.json",
+      "notation/fragment-frame.json"
+    ],
+    "assets": [],
+    "examples": []
+  }
+}
