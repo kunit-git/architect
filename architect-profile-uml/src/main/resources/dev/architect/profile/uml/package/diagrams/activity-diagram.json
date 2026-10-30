@@ -40,6 +40,8 @@
     "StructuredActivityNode.box",
     "CallOperationAction.box",
     "CallBehaviorAction.box",
+    "AcceptEventAction.box",
+    "SendSignalAction.box",
     "Action.box",
     "InitialNode.dot",
     "ActivityFinalNode.bullseye",
@@ -59,6 +61,7 @@
     "State.box",
     "FinalState.bullseye",
     "Pseudostate.mark",
+    "Pseudostate.sync",
     "ConnectionPointReference.mark",
     "Interaction.frame",
     "Lifeline.head",
@@ -90,12 +93,26 @@
     "Message.line",
     "Link.line",
     "Comment.note",
-    "Constraint.note"
+    "Constraint.note",
+    "AssociationClass.box",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required",
+    "InteractionUse.frame",
+    "StateInvariant.box",
+    "Continuation.box",
+    "ExecutionSpecification.bar",
+    "Gate.point"
   ],
   "palette": [
     {
       "label": "Lanes",
       "tools": [
+        {
+          "id": "partition",
+          "label": "Partition",
+          "recipe": "partition"
+        },
         {
           "id": "laneObject",
           "label": "Object (lane)",
@@ -1446,7 +1463,7 @@
         },
         {
           "place": "item",
-          "presentation": "Action.box"
+          "presentation": "AcceptEventAction.box"
         }
       ]
     },
@@ -1481,7 +1498,7 @@
         },
         {
           "place": "item",
-          "presentation": "Action.box"
+          "presentation": "AcceptEventAction.box"
         }
       ]
     },
@@ -1551,7 +1568,7 @@
         },
         {
           "place": "item",
-          "presentation": "Action.box"
+          "presentation": "SendSignalAction.box"
         }
       ]
     },
@@ -3006,6 +3023,37 @@
           "presentation": "Pin.box"
         }
       ]
+    },
+    {
+      "id": "partition",
+      "label": "Partition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Activity",
+            "ActivityPartition"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActivityPartition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Partition"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActivityPartition.lane"
+        }
+      ]
     }
   ],
   "nesting": [
@@ -3315,5 +3363,5 @@
       "boundary": true
     }
   ],
-  "layout": "free"
+  "layout": "org.architect.uml.activity"
 }

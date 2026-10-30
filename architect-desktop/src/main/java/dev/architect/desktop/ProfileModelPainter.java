@@ -37,6 +37,30 @@ final class ProfileModelPainter {
 
   private ProfileModelPainter() {}
 
+  /**
+   * The diagram as the PNG export writes it: painted as on screen at 100%, without a selection,
+   * over the SVG export's area so both exports show the same frame and margins.
+   */
+  static BufferedImage png(ProfileScene scene, Font base) {
+    var e = scene.exportBounds();
+    int width = (int) Math.ceil(e.width());
+    int height = (int) Math.ceil(e.height());
+    var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+    var g = image.createGraphics();
+    try {
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      g.setRenderingHint(
+          RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+      g.setColor(Color.WHITE);
+      g.fillRect(0, 0, width, height);
+      g.translate(-e.x(), -e.y());
+      paint(g, scene, Set.of(), base);
+    } finally {
+      g.dispose();
+    }
+    return image;
+  }
+
   static void paint(Graphics2D g, ProfileScene scene, Set<UUID> selection, Font base) {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(

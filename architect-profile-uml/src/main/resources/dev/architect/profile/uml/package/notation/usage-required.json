@@ -1,0 +1,8 @@
+{
+  "id": "Usage.required",
+  "for": "Usage",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "socket",
+  "accessibility": "Required interface"
+}

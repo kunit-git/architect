@@ -1,0 +1,101 @@
+{
+  "id": "Message.line",
+  "for": "Message",
+  "kind": "edge",
+  "source": "sender",
+  "target": "receiver",
+  "line": "solid",
+  "targetEnd": "arrow",
+  "label": "{label}",
+  "variants": [
+    {
+      "when": {
+        "not": {
+          "present": {
+            "prop": "receiver"
+          }
+        }
+      },
+      "targetEnd": "arrow-dot"
+    },
+    {
+      "when": {
+        "or": [
+          {
+            "isA": "Interaction",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "isA": "InteractionOperand",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      },
+      "sourceEnd": "dot"
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "messageSort"
+          },
+          "reply"
+        ]
+      },
+      "line": "dashed",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "messageSort"
+          },
+          "createMessage"
+        ]
+      },
+      "line": "dashed",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "when": {
+        "or": [
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "asynchCall"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "asynchSignal"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "deleteMessage"
+            ]
+          }
+        ]
+      },
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Message {label}"
+}

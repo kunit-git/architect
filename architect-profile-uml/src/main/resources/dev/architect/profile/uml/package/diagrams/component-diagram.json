@@ -40,6 +40,8 @@
     "StructuredActivityNode.box",
     "CallOperationAction.box",
     "CallBehaviorAction.box",
+    "AcceptEventAction.box",
+    "SendSignalAction.box",
     "Action.box",
     "InitialNode.dot",
     "ActivityFinalNode.bullseye",
@@ -59,6 +61,7 @@
     "State.box",
     "FinalState.bullseye",
     "Pseudostate.mark",
+    "Pseudostate.sync",
     "ConnectionPointReference.mark",
     "Interaction.frame",
     "Lifeline.head",
@@ -90,7 +93,16 @@
     "Message.line",
     "Link.line",
     "Comment.note",
-    "Constraint.note"
+    "Constraint.note",
+    "AssociationClass.box",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required",
+    "InteractionUse.frame",
+    "StateInvariant.box",
+    "Continuation.box",
+    "ExecutionSpecification.bar",
+    "Gate.point"
   ],
   "palette": [
     {
@@ -122,6 +134,11 @@
           "recipe": "interface"
         },
         {
+          "id": "interfaceBall",
+          "label": "Interface (ball)",
+          "recipe": "interfaceBall"
+        },
+        {
           "id": "class",
           "label": "Class",
           "recipe": "class"
@@ -150,6 +167,16 @@
           "id": "usage",
           "label": "Usage (requires)",
           "recipe": "usage"
+        },
+        {
+          "id": "providedInterface",
+          "label": "Provided interface (ball)",
+          "recipe": "providedInterface"
+        },
+        {
+          "id": "requiredInterface",
+          "label": "Required interface (socket)",
+          "recipe": "requiredInterface"
         },
         {
           "id": "connector",
@@ -1041,6 +1068,116 @@
         {
           "place": "item",
           "presentation": "Collaboration.ellipse"
+        }
+      ]
+    },
+    {
+      "id": "interfaceBall",
+      "label": "Interface (ball)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Interface",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Interface.circle"
+        }
+      ]
+    },
+    {
+      "id": "providedInterface",
+      "label": "Provided interface (ball)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceRealization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "contract": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceRealization.provided"
+        }
+      ]
+    },
+    {
+      "id": "requiredInterface",
+      "label": "Required interface (socket)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Usage",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.required"
         }
       ]
     }

@@ -1,0 +1,24 @@
+{
+  "id": "SendSignalAction.box",
+  "for": "SendSignalAction",
+  "kind": "node",
+  "shape": "pentagon",
+  "size": {
+    "width": 140,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Send signal action {name}"
+}

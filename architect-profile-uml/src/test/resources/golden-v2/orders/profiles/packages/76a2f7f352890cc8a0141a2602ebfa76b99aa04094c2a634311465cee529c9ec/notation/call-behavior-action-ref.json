@@ -1,0 +1,25 @@
+{
+  "id": "CallBehaviorAction.ref",
+  "for": "CallBehaviorAction",
+  "kind": "node",
+  "shape": "frame",
+  "size": {
+    "width": 180,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "ref",
+      "style": "bold"
+    },
+    {
+      "template": "{behavior}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Interaction reference {behavior}"
+}

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="639" height="564" viewBox="-3 -20 639 564" font-family="sans-serif" font-size="12">
+  <title>Checkout</title>
+  <rect x="-3" y="-20" width="639" height="564" fill="#ffffff"/>
+  <g id="9e849f68-3e77-497c-bf8d-65fbd51a5385" role="img">
+    <title>Interaction Checkout</title>
+    <clipPath id="clip-9e849f68-3e77-497c-bf8d-65fbd51a5385"><rect x="20" y="0" width="596" height="524"/></clipPath>
+    <path d="M20,0 L616,0 L616,524 L20,524 Z" fill="none" stroke="#334155"/>
+    <path d="M20,20 L212.67,20 L218.67,14 L218.67,0" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-9e849f68-3e77-497c-bf8d-65fbd51a5385)">
+      <text x="26" y="16" font-weight="bold" fill="#0f172a">sd Checkout</text>
+    </g>
+  </g>
+  <g id="bd72ec17-5f1e-4717-8e56-912c363c9718" role="img">
+    <title>Lifeline cart</title>
+    <clipPath id="clip-bd72ec17-5f1e-4717-8e56-912c363c9718"><rect x="240" y="40" width="120" height="464"/></clipPath>
+    <path d="M240,40 L360,40 L360,80 L240,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M300,80 L300,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M295,202 L305,202 L305,394 L295,394 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-bd72ec17-5f1e-4717-8e56-912c363c9718)">
+      <text x="300" y="58" text-anchor="middle" fill="#0f172a">cart</text>
+    </g>
+  </g>
+  <g id="5bdc623c-b778-4cab-9be4-603e24d4d0d9" role="img">
+    <title>Lifeline shop</title>
+    <clipPath id="clip-5bdc623c-b778-4cab-9be4-603e24d4d0d9"><rect x="40" y="40" width="120" height="464"/></clipPath>
+    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M100,80 L100,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <polyline points="100,206 500,340" fill="none" stroke="#334155" stroke-dasharray="2 3"/>
+    <path d="M304.74,274.59 L293.67,276.15 L296.85,266.67 Z" fill="#334155" stroke="#334155"/>
+    <g clip-path="url(#clip-5bdc623c-b778-4cab-9be4-603e24d4d0d9)">
+      <text x="100" y="58" text-anchor="middle" fill="#0f172a">shop</text>
+    </g>
+  </g>
+  <g id="66ca4ce7-f914-4b97-b527-f85399918cf5" role="img">
+    <title>Lifeline bank</title>
+    <clipPath id="clip-66ca4ce7-f914-4b97-b527-f85399918cf5"><rect x="440" y="40" width="120" height="464"/></clipPath>
+    <path d="M440,40 L560,40 L560,80 L440,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M500,80 L500,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-66ca4ce7-f914-4b97-b527-f85399918cf5)">
+      <text x="500" y="58" text-anchor="middle" fill="#0f172a">bank</text>
+    </g>
+  </g>
+  <g id="c0dcdd71-8a6a-49c1-8fff-cfb531d0904c" role="img">
+    <title>Interaction use Login</title>
+    <clipPath id="clip-c0dcdd71-8a6a-49c1-8fff-cfb531d0904c"><rect x="30" y="226" width="540" height="40"/></clipPath>
+    <path d="M30,226 L570,226 L570,266 L30,266 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M30,246 L204,246 L210,240 L210,226" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-c0dcdd71-8a6a-49c1-8fff-cfb531d0904c)">
+      <text x="300" y="260" text-anchor="middle" fill="#0f172a">Login</text>
+      <text x="36" y="242" font-weight="bold" fill="#0f172a">ref</text>
+    </g>
+  </g>
+  <g id="4b4217f8-a67e-4fc1-a2e7-4972bbc120ae" role="img">
+    <title>Continuation Continuation</title>
+    <clipPath id="clip-4b4217f8-a67e-4fc1-a2e7-4972bbc120ae"><rect x="40" y="400" width="520" height="26"/></clipPath>
+    <path d="M46.5,400 L553.5,400 C557.09,400 560,402.91 560,406.5 L560,419.5 C560,423.09 557.09,426 553.5,426 L46.5,426 C42.91,426 40,423.09 40,419.5 L40,406.5 C40,402.91 42.91,400 46.5,400 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-4b4217f8-a67e-4fc1-a2e7-4972bbc120ae)">
+      <text x="300" y="418" text-anchor="middle" fill="#0f172a">Continuation</text>
+    </g>
+  </g>
+  <g id="72c5ecae-7802-4d03-b192-4e94180a6436" role="img">
+    <title>State invariant {condition}</title>
+    <clipPath id="clip-72c5ecae-7802-4d03-b192-4e94180a6436"><rect x="250" y="281" width="100" height="26"/></clipPath>
+    <path d="M256.5,281 L343.5,281 C347.09,281 350,283.91 350,287.5 L350,300.5 C350,304.09 347.09,307 343.5,307 L256.5,307 C252.91,307 250,304.09 250,300.5 L250,287.5 C250,283.91 252.91,281 256.5,281 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-72c5ecae-7802-4d03-b192-4e94180a6436)">
+      <text x="300" y="299" text-anchor="middle" fill="#0f172a">{condition}</text>
+    </g>
+  </g>
+  <g id="3894c061-218c-4970-b8e8-ca679f0d4277" role="img">
+    <title>Execution specification </title>
+    <clipPath id="clip-3894c061-218c-4970-b8e8-ca679f0d4277"><rect x="495" y="340" width="10" height="40"/></clipPath>
+    <path d="M495,340 L505,340 L505,380 L495,380 Z" fill="#ffffff" stroke="#334155"/>
+  </g>
+  <g id="e36c94c6-9dbc-4458-8766-0c09a23f4292" role="img">
+    <title>Gate </title>
+    <clipPath id="clip-e36c94c6-9dbc-4458-8766-0c09a23f4292"><rect x="17" y="123" width="6" height="6"/></clipPath>
+    <path d="M23,126 C23,127.66 21.66,129 20,129 C18.34,129 17,127.66 17,126 C17,124.34 18.34,123 20,123 C21.66,123 23,124.34 23,126 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="bb373d28-62e7-4cda-8f1e-94922ded732d" role="img">
+    <title>Message charge</title>
+    <polyline points="305,340 500,340" fill="none" stroke="#334155"/>
+    <path d="M490,345 L500,340 L490,335" fill="none" stroke="#334155"/>
+    <text x="402.5" y="334" text-anchor="middle" fill="#0f172a">charge</text>
+  </g>
+  <g id="0136346d-f48e-4959-b52e-4de474552c09" role="img">
+    <title>Message start</title>
+    <polyline points="20,126 100,126" fill="none" stroke="#334155"/>
+    <path d="M90,131 L100,126 L90,121" fill="none" stroke="#334155"/>
+    <text x="60" y="120" text-anchor="middle" fill="#0f172a">start</text>
+  </g>
+  <g id="045a0fd9-bb0b-40db-8355-c0271f3eeb22" role="img">
+    <title>Message </title>
+    <polyline points="500,460 576,460" fill="none" stroke="#334155"/>
+    <path d="M594,460 C594,462.21 592.21,464 590,464 C587.79,464 586,462.21 586,460 C586,457.79 587.79,456 590,456 C592.21,456 594,457.79 594,460 Z M576,465 L586,460 L576,455 Z" fill="#334155" stroke="#334155"/>
+  </g>
+  <g id="185bedba-eab3-46ed-9d82-ef3f61dbabe7" role="img">
+    <title>Message </title>
+    <polyline points="214,166 290,166" fill="none" stroke="#334155"/>
+    <path d="M214,166 C214,168.21 212.21,170 210,170 C207.79,170 206,168.21 206,166 C206,163.79 207.79,162 210,162 C212.21,162 214,163.79 214,166 Z" fill="#334155" stroke="#334155"/>
+    <path d="M290,171 L300,166 L290,161 Z" fill="#334155" stroke="#334155"/>
+  </g>
+  <g id="3e155670-2ea9-461e-942e-a946137fa35b" role="img">
+    <title>Message charged</title>
+    <polyline points="500,380 305,380" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M315,375 L305,380 L315,385" fill="none" stroke="#334155"/>
+    <text x="402.5" y="374" text-anchor="middle" fill="#0f172a">charged</text>
+  </g>
+  <g id="470e542f-7318-443c-975f-85b8c8cfedac" role="img">
+    <title>Message place</title>
+    <polyline points="100,206 285,206" fill="none" stroke="#334155"/>
+    <path d="M285,211 L295,206 L285,201 Z" fill="#334155" stroke="#334155"/>
+    <text x="192.5" y="200" text-anchor="middle" fill="#0f172a">place</text>
+  </g>
+</svg>

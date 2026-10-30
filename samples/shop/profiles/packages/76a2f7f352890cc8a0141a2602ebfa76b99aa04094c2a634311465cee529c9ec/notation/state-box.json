@@ -1,0 +1,47 @@
+{
+  "id": "State.box",
+  "for": "State",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "symbolPlacement": "bottom-right",
+  "size": {
+    "width": 140,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{label}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "behaviors",
+      "property": "behaviors",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isSubmachineState"
+          },
+          true
+        ]
+      },
+      "symbol": "assets/composite.svg"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "State {name}"
+}

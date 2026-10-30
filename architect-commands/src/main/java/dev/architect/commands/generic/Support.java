@@ -283,7 +283,8 @@ final class Support {
               e.points(),
               e.hub(),
               e.style(),
-              e.extensions()));
+              e.extensions(),
+              e.labels()));
     }
   }
 

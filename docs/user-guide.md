@@ -152,6 +152,10 @@ and resizing it leaves its contents where they are.
 - Dragging a shape out of every shape that contains it makes it free-standing again; its element
   keeps its owner.
 - Removing a shape from the diagram removes the shapes drawn inside it as well.
+- A line's labels (its name and the labels at its ends, such as an association end's role and
+  multiplicity) can be dragged to where they read best; pressing one selects its line. They keep
+  their distance from where they would be drawn, so they follow the line when its shapes move.
+  **Diagram › Reset Label Positions** puts the selected lines' labels back.
 - Ports stay on their component's border; sequence diagrams lay themselves out and have no
   nested shapes. Diagrams drawn before this feature have their shapes free-standing even when
   they lie inside another: drag each once (or use **Show contents**) to nest it. Moving an
@@ -197,18 +201,17 @@ Other classification constructs, created in the tree:
 | --- | --- |
 | Generalization set | **New › Generalization set** on a package; pick its **Generalizations** (of one general), **Covering**, **Disjoint** and an optional **Powertype** |
 | Substitution, abstraction, realization | Palette *Substitution* («substitute»), *Abstraction* («abstraction», or the stereotype applied to it) and *Realization* (dashed line, hollow triangle) on class, component and package diagrams, or **New relationship** in the tree; an abstraction may own a **mapping** expression |
-| Template | **New › Redefinable template signature** on a class, then **New › Classifier template parameter** under it (it asks for a **Parametered element**: pick any class for now), then **New › Class (owned parametered element)** under the parameter, and make that class its **Parametered element** |
-| Bound element | **New › Template binding** on the bound class, picking the template's **Signature**, then **New › Template parameter substitution** for each parameter (**Formal** and **Actual**); its label reads `«bind» <T -> Integer>` |
+| Template | Palette *Template class* on class diagrams creates a class with a signature and a parameter `T`; or **New › Redefinable template signature** on a class, then **New › Classifier template parameter** under it (it asks for a **Parametered element**: pick any class for now), then **New › Class (owned parametered element)** under the parameter, and make that class its **Parametered element**. The parameters are listed in a dashed box over the shape's top-right corner |
+| Bound element | **New › Template binding** on the bound class, picking the template's **Signature**, then **New › Template parameter substitution** for each parameter (**Formal** and **Actual**); its label reads `«bind» <T -> Integer>`, and on a diagram showing both it is a dashed arrow from the bound element to the template |
 
 | Signal and reception | Palette *Signal* (drawn «signal» with its attributes) on class diagrams; **New › Reception** on an **Active** class or an interface, naming the **Signal**; its parameters match the signal's attributes, `«signal» Ping(n : Integer)` |
 | Nested classifier | **New › Class** (or interface, data type, signal…) on a class or interface; behaviors and use cases created under a class stay its owned behaviors and use cases |
 | Classifier behavior | A class's **Classifier behavior** is one of its own activities, state machines or interactions; a class with one or with receptions must be **Active** |
-| N-ary association | **New relationship › Association** from a class, then add **Ends** in the form (each a **Type**, name and multiplicity); only binary associations may be aggregations or compositions |
+| N-ary association | Palette *N-ary association* on class diagrams, clicking three classes; or **New relationship › Association** from a class, then add **Ends** in the form (each a **Type**, name and multiplicity). It is drawn as a hollow diamond with each end's name and multiplicity at its class; only binary associations may be aggregations or compositions |
 | Qualifier | **New › Attribute** under the association (its qualifiers), then name it in an end's **Qualifiers** |
-| Association class | Palette *Association class* on class diagrams, between two classes; it has attributes and operations like a class |
+| Association class | Palette *Association class* on class diagrams, between two classes; it has attributes and operations like a class, drawn in a class box joined to the association line by a dashed line |
 
-Template parameters, bindings, generalization sets, n-ary association diamonds and the
-association-class box are not drawn on diagrams yet (milestone 4d).
+Generalization sets are not drawn on diagrams yet (milestone 4d).
 
 ## 5. Component modeling
 
@@ -216,6 +219,7 @@ association-class box are not drawn on diagrams yet (milestone 4d).
 | --- | --- |
 | A component provides an interface | **New relationship › Interface realization to…** from the component, or the palette's *Interface realization* from the component to the interface |
 | A component requires an interface | **New relationship › Usage (required interface) to…**, or the palette's *Usage (requires)* |
+| Ball-and-socket | Palette *Interface (ball)* draws an interface as a small circle; *Provided interface (ball)* joins a component or class to it with a plain line and *Required interface (socket)* with a line ending in a socket around the ball (class, component and composite structure diagrams) |
 | A port | Palette *Port*, then click on a component shape (the port is created on its boundary); or select the component and choose **New port…** in the diagram context menu; or **New › Port…** in the tree |
 | What a port offers | Set its type: an interface (provided), or a class/component (whatever that type provides and requires) |
 | Parts | Palette *Part*, then click on a component (or class) shape, and set the part's **Type** (any classifier) and **Multiplicity**; or **New › Attribute…** under the component with **Aggregation** *composite*. One component type can be used for several parts |
@@ -239,8 +243,9 @@ and connected roles whose parts are not connected.
 
 Ports stay on their component's boundary: dragging a port slides it along the edge, moving a
 component moves its ports, and resizing keeps each port on its side. Balls (provided) and
-sockets (required) are drawn outside the port; an assembly whose ends fit shows a
-ball-and-socket in the middle.
+sockets (required) are drawn outside the port, labelled with the interface. An assembly connector
+is drawn as a plain line; the ball-and-socket in its middle that format 1 drew is not drawn yet
+(milestone 4d).
 
 ## 5a. Use case modeling
 
@@ -388,7 +393,10 @@ object, «component» above a component's name). Every node drawn in a lane is e
 element (**Responsible** in its properties); dragging a node to another lane hands it over, and
 dragging it out of its lane clears it. Removing a lane from the diagram, or deleting the diagram,
 never deletes the element or the nodes. Because diagrams are views, a node is in the same
-element's lane on every diagram that shows both.
+element's lane on every diagram that shows both. Lanes side by side form one swimlane: each abuts
+the one before it, they share the tallest lane's height and one header line, and dragging a lane
+past another reorders them, taking everything drawn in it along. Lanes stacked above one another
+form horizontal swimlanes the same way.
 
 | To | Do |
 | --- | --- |
@@ -447,11 +455,15 @@ called operation keeps the action and clears its **Operation**. The sample's *Pl
 diagram shows the *Place order* use case's activity in the lanes of the *Customer* actor and the
 *Shop* component; *Reserve stock* calls `IInventory::reserve`, which the Shop's *Inventory* part
 provides; *Confirm order* passes the placed order from its result pin to the *order* buffer.
-**Partitions**, groups other than lanes, are created in the tree on an activity (and nested in one
-another). A node or flow can be in several (**Partitions** in its properties). Dragging a node
-into a partition's shape adds it to that partition, and dragging it out removes it from that
-partition only. Pins are drawn inside their action's shape until 4d draws them on its border, and the other
-actions are drawn as rounded boxes until 4d gives accept and send actions their own shapes.
+**Partitions** are created with the **Partition** tool (in an activity, or in another partition)
+or in the tree on an activity (and nested in one another); they are drawn as lanes too, with
+«external» above the name of an external one. A node or flow can be in several (**Partitions** in
+its properties). Dragging a node into a partition's shape adds it to that partition, and dragging
+it out removes it from that partition only. Pins sit on their action's border. An accept event
+action is a box with a notch on its left, an hourglass with its name below when it waits only
+for time events (a **Trigger** whose **Event** is a time event); a send signal action is a box
+pointing right; an expansion node is a small box divided in three on its region's border, its
+name beside it.
 Design and limitations:
 [ADR 0008 §9, §12 and §14](adr/0008-broader-uml-and-interchange.md).
 
@@ -468,13 +480,13 @@ inside it.
 | --- | --- |
 | Add a state | **State**; its entry, do and exit behaviors (**New › Opaque behavior (entry)**, **(do activity)** or **(exit)** on the state in the tree, then type the behavior as its body) are listed in the shape as `entry / …`, `do / …` and `exit / …` |
 | Nest states | Draw a **State** (or any vertex) inside a state: the state gets a region and becomes composite |
-| Run in parallel | **Region** inside a state or state machine (a dashed area); each region has its own states |
+| Run in parallel | **Region** inside a state or state machine; each region has its own states. A state's regions fill its body below its name and behaviors, stacked (or side by side, when drawn next to each other) and divided by dashed lines; a lone region draws no line. Resize a region to move the line after it, or drag it past another to reorder them; its states move along |
 | Start and end | **Initial pseudostate** (filled circle), **Final state** (bullseye) or **Terminate** (a cross) |
 | Branch | **Choice** (diamond) or **Junction** (small dot), with a guard on each outgoing transition |
 | Split and synchronize | **Fork** and **Join** (bars) between regions |
 | Resume where it left off | **Shallow history** (H) or **Deep history** (H*) |
 | Enter and leave a part | **Entry point** (open circle) and **Exit point** (circle with a cross) on a state machine or a composite state |
-| Reuse a state machine | Set a state's **Submachine** (shown `name : Machine`) and add **Connection point references** naming the submachine's entry and exit points, to draw transitions into and out of it |
+| Reuse a state machine | Set a state's **Submachine** (shown `name : Machine`, with the composite icon in its bottom-right corner) and add **Connection point references** naming the submachine's entry and exit points, to draw transitions into and out of it; drawn on the state's border, a reference to entry points is a circle and one to exit points a circle with a cross |
 | React without leaving | Set a transition's **Kind** to *internal* (it leaves and enters the same state and is listed in the state as `trigger / effect`) or *local* (from a composite state or an entry point into its own content); a trigger under the state's **Deferrable triggers** is listed as `trigger / defer`, its **State invariant** as `[condition]` |
 | Describe an interface's protocol | **Protocol state machine** on an interface (its *protocol*), a class or a component, with **Protocol transitions** drawn `[precondition] operation / [postcondition]`; a port may name one as its **Protocol** |
 | Connect | **Transition** between two vertices; its triggers (**New › Trigger** on the transition, choosing an event), its effect (**New › Opaque behavior**, with the effect as its body) and its guard (**New › Constraint (guard)**, then an opaque expression under the constraint) are items it owns, drawn `trigger [guard] / effect` |
@@ -531,7 +543,13 @@ drawn on that diagram belongs to it. On a sequence diagram owned by a package, d
 | Create or delete a participant | **Create message** to a lifeline (its head moves down to the message) or **Delete message** (a cross marks deletion; a conditional deletion lets surviving paths continue) |
 | Show alternatives, options or loops | **Alt**, **Opt**, **Loop**, **Par** or **Break fragment** where it belongs; add operands in the tree (**New › Interaction operand**) and give each operand a **Guard** (**New › Interaction constraint** on the operand, with its condition as the specification; a loop's guard may also have **minint** and **maxint**) |
 | Say what a message is | In its properties, its **Signature** (the operation it calls or replies to, or the signal it sends; the message is then named after it), its **Connector**, and its arguments (**New › …** value specifications on the message) |
-| Model more of an interaction | In the tree: **Gate**s on the interaction, an interaction use or a fragment (a message may leave or reach one); a message without a receiver is **lost**, and one created on the interaction or operand itself is **found**; **Interaction use** (`ref`, referring to another interaction, with arguments, gates and a return value), **Part decomposition**, **State invariant** on a lifeline, **Continuation**, **General ordering** between two message ends, and **Action** or **Behavior execution specification**s; a lifeline may **Represent** a part or parameter, with a **Selector** |
+| Refer to another interaction | **Interaction use**: a `ref` frame across the lifelines it covers (all of them until you set **Covered**), showing the interaction it **Refers to** and its arguments |
+| State what holds | **State invariant**, clicking a lifeline: `{condition}` on the lifeline at that point (edit the condition under its constraint in the tree) |
+| Mark a shared point | **Continuation**: a rounded box across the lifelines it covers |
+| Show an execution | **Execution specification**, clicking a lifeline: a bar on it; set its **Start** and **Finish** messages and it spans the rows between them |
+| Pass a message through a frame | **Gate** on the interaction, an interaction use or a fragment: a dot on the frame's side at the row of its message; **Message to or from a gate** |
+| Send to or receive from outside | **Lost message** (ends in a dot beside its sender) and **Found message** (starts at a dot beside its receiver) |
+| Model more of an interaction | In the tree: **Part decomposition**, **General ordering** between two message ends (a dotted line with an arrowhead between them), and **Action execution specification**s; a lifeline may **Represent** a part or parameter, with a **Selector** |
 
 Only the left-to-right position and the width of lifeline heads are yours to arrange. Everything
 vertical follows from the order of the messages: a message is drawn where you press, after the
@@ -558,10 +576,24 @@ is a warning (`INTERACTION_REFERENCE_MISSING`). Alternatives are checked indepen
 display order. Two people
 inserting messages at the same place on different branches keep both, with a duplicate order key
 warning until one of them is moved up or down (or an agent rebalances the order). The sample's *Checkout* diagram shows the
-order service creating an order and confirming or deleting it in an alt fragment. Gates, lost and
-found messages, interaction uses, state invariants, continuations, general orderings and
-execution specifications are edited in the tree and exchanged in XMI; 4d draws them on the
-diagram.
+order service creating an order and confirming or deleting it in an alt fragment. Interaction
+uses, state invariants and continuations each take a row in the order, like messages; an
+execution specification with a start and finish message takes none.
+
+**Other interaction diagrams.** On an interaction, **New diagram ›** also offers:
+
+- **Communication diagram**: lifelines as boxes you arrange freely, with *Lifeline* and the
+  message tools. The messages between two lifelines share one line, and beside it each message is
+  a short arrow from its sender, labelled with its number in the interaction's order
+  (`2: charge`).
+- **Timing diagram**: each lifeline is a row, ordered by height and as wide as the timeline needs.
+  Its states are the state invariants covering it (*State* tool, clicking a lifeline), listed on
+  the left, and its timeline steps to each state at its invariant's place in the order; a message
+  goes from its sender's timeline to its receiver's at its place in the order.
+
+On an activity, **New diagram › Interaction overview diagram** draws the flow between interactions:
+*Interaction reference* (a `ref` frame showing the call behavior action's **Behavior**), the
+control nodes and *Control flow*. Every interaction diagram is framed `sd name`.
 Design and limitations: [ADR 0008 §11](adr/0008-broader-uml-and-interchange.md).
 
 ## 5h. XMI import and export

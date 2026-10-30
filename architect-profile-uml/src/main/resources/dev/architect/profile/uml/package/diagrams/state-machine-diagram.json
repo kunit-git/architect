@@ -40,6 +40,8 @@
     "StructuredActivityNode.box",
     "CallOperationAction.box",
     "CallBehaviorAction.box",
+    "AcceptEventAction.box",
+    "SendSignalAction.box",
     "Action.box",
     "InitialNode.dot",
     "ActivityFinalNode.bullseye",
@@ -59,6 +61,7 @@
     "State.box",
     "FinalState.bullseye",
     "Pseudostate.mark",
+    "Pseudostate.sync",
     "ConnectionPointReference.mark",
     "Interaction.frame",
     "Lifeline.head",
@@ -90,7 +93,16 @@
     "Message.line",
     "Link.line",
     "Comment.note",
-    "Constraint.note"
+    "Constraint.note",
+    "AssociationClass.box",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required",
+    "InteractionUse.frame",
+    "StateInvariant.box",
+    "Continuation.box",
+    "ExecutionSpecification.bar",
+    "Gate.point"
   ],
   "palette": [
     {
@@ -456,7 +468,7 @@
         },
         {
           "place": "item",
-          "presentation": "Pseudostate.mark"
+          "presentation": "Pseudostate.sync"
         }
       ]
     },
@@ -486,7 +498,7 @@
         },
         {
           "place": "item",
-          "presentation": "Pseudostate.mark"
+          "presentation": "Pseudostate.sync"
         }
       ]
     },
@@ -1122,5 +1134,5 @@
       "child": "Vertex"
     }
   ],
-  "layout": "free"
+  "layout": "org.architect.uml.regions"
 }

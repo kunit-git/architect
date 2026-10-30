@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="662" height="392" viewBox="19 -11 662 392" font-family="sans-serif" font-size="12">
+  <title>Shop deployment</title>
+  <rect x="19" y="-11" width="662" height="392" fill="#ffffff"/>
+  <g role="img">
+    <title>deployment Shop deployment</title>
+    <path d="M20,-10 L680,-10 L680,380 L20,380 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 216,10 222,4 222,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">deployment Shop deployment</text>
+  </g>
+  <g id="a0f7eea0-5fbd-41e2-b325-793db11ec44d" role="img">
+    <title>Device App server</title>
+    <clipPath id="clip-a0f7eea0-5fbd-41e2-b325-793db11ec44d"><rect x="40" y="40" width="300" height="190"/></clipPath>
+    <path d="M40,52 L52,40 L340,40 L340,218 L328,230 L40,230 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,52 L328,52 L328,230 M328,52 L340,40" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-a0f7eea0-5fbd-41e2-b325-793db11ec44d)">
+      <text x="190" y="70" text-anchor="middle" fill="#0f172a">«device»</text>
+      <text x="190" y="86" text-anchor="middle" font-weight="bold" fill="#0f172a">App server</text>
+    </g>
+  </g>
+  <g id="76913df5-f5b7-4da9-aa66-9417778fb26d" role="img">
+    <title>Execution environment JVM</title>
+    <clipPath id="clip-76913df5-f5b7-4da9-aa66-9417778fb26d"><rect x="60" y="110" width="240" height="100"/></clipPath>
+    <path d="M60,122 L72,110 L300,110 L300,198 L288,210 L60,210 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M60,122 L288,122 L288,210 M288,122 L300,110" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-76913df5-f5b7-4da9-aa66-9417778fb26d)">
+      <text x="180" y="140" text-anchor="middle" fill="#0f172a">«executionEnvironment»</text>
+      <text x="180" y="156" text-anchor="middle" font-weight="bold" fill="#0f172a">JVM</text>
+    </g>
+  </g>
+  <g id="1eae76d1-668a-4e22-b8cf-2d0b085415a3" role="img">
+    <title>Node Database server</title>
+    <clipPath id="clip-1eae76d1-668a-4e22-b8cf-2d0b085415a3"><rect x="480" y="40" width="180" height="80"/></clipPath>
+    <path d="M480,52 L492,40 L660,40 L660,108 L648,120 L480,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M480,52 L648,52 L648,120 M648,52 L660,40" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-1eae76d1-668a-4e22-b8cf-2d0b085415a3)">
+      <text x="570" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Database server</text>
+    </g>
+  </g>
+  <g id="80cb12e7-7a38-4ac8-a574-ed8669a83ab4" role="img">
+    <title>Component Shop</title>
+    <clipPath id="clip-80cb12e7-7a38-4ac8-a574-ed8669a83ab4"><rect x="430" y="300" width="200" height="60"/></clipPath>
+    <path d="M430,300 L630,300 L630,360 L430,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M612,307 L623,307 L623,321 L612,321 Z" fill="none" stroke="#334155"/>
+    <path d="M609,310 L615,310 L615,313 L609,313 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M609,315 L615,315 L615,318 L609,318 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-80cb12e7-7a38-4ac8-a574-ed8669a83ab4)">
+      <text x="530" y="318" text-anchor="middle" fill="#0f172a">«component»</text>
+      <text x="530" y="334" text-anchor="middle" font-weight="bold" fill="#0f172a">Shop</text>
+    </g>
+  </g>
+  <g id="ac282745-403f-4ea7-9336-504a8dd1f2ca" role="img">
+    <title>Artifact shop.jar</title>
+    <clipPath id="clip-ac282745-403f-4ea7-9336-504a8dd1f2ca"><rect x="110" y="300" width="120" height="60"/></clipPath>
+    <path d="M110,300 L230,300 L230,360 L110,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M213,307 L220,307 L223,310 L223,321 L213,321 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M220,307 L220,310 L223,310" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-ac282745-403f-4ea7-9336-504a8dd1f2ca)">
+      <text x="170" y="318" text-anchor="middle" fill="#0f172a">«artifact»</text>
+      <text x="170" y="334" text-anchor="middle" font-weight="bold" fill="#0f172a">shop.jar</text>
+    </g>
+  </g>
+  <g id="c6f2af24-e1fd-4cde-81cf-399900c01164" role="img">
+    <title>Manifestation</title>
+    <polyline points="230,330 430,330" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M420,335 L430,330 L420,325" fill="none" stroke="#334155"/>
+    <text x="330" y="324" text-anchor="middle" fill="#0f172a">«manifest»</text>
+  </g>
+  <g id="f6ac1e3e-f751-4c12-b36a-b9decfd25a5c" role="img">
+    <title>Deployment</title>
+    <polyline points="171.76,300 177.06,210" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M181.46,220.28 L177.06,210 L171.48,219.69" fill="none" stroke="#334155"/>
+    <text x="174.41" y="249" text-anchor="middle" fill="#0f172a">«deploy»</text>
+  </g>
+  <g id="728ca767-a1f3-4ece-8106-e8835d1c247a" role="img">
+    <title>Communication path JDBC</title>
+    <polyline points="340,113.29 480,93.03" fill="none" stroke="#334155"/>
+    <text x="410" y="97.16" text-anchor="middle" fill="#0f172a">JDBC</text>
+  </g>
+</svg>

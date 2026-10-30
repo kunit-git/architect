@@ -126,7 +126,11 @@ the parent view when there is one. Nesting is presentation only.
 ### Edge views — `diagrams/<diagramId>/edges/<id>.json`
 
 `id`, `itemId`, `presentation`, `ends`, then `points` (when there are bend points), `hub` (for a
-hub), `style` and `extensions` when not empty. Each end is `{"viewId", "role"}` plus `memberId`
+hub), `labels`, `style` and `extensions` when not empty. `labels` keeps the labels moved by hand,
+by key, as their offset `{"x", "y"}` from where they are drawn by default: `label` for the line's
+or hub's own label and `end0`, `end1`, … for the label at each end, by position in `ends` (a
+reader refuses a key naming no end). A view whose labels are all where they are drawn by default
+stores none, so files written before stay byte-identical. Each end is `{"viewId", "role"}` plus `memberId`
 for an end of an identified ends role. An end may be attached to a node view or to another edge
 view of the same diagram. A line has two ends, from the presentation's source role to its target
 role; a hub (`"hub": {"x", "y"}`) has one spoke per end and no bend points.

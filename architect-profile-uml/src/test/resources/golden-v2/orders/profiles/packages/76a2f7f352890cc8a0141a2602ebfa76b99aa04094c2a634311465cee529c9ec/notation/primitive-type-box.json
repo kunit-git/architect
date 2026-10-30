@@ -1,0 +1,49 @@
+{
+  "id": "PrimitiveType.box",
+  "for": "PrimitiveType",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 140,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "«primitive»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    },
+    {
+      "template": "{templateParameters}",
+      "placement": "corner"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "taggedValues",
+      "property": "taggedValues",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "links": [
+    {
+      "property": "bindings",
+      "to": "template",
+      "label": "{label}",
+      "line": "dashed",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Primitive type {name}"
+}

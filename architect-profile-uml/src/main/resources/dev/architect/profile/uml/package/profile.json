@@ -9,6 +9,18 @@
   "rootStereotype": "Model",
   "capabilities": [
     {
+      "id": "org.architect.uml.activity",
+      "version": 1
+    },
+    {
+      "id": "org.architect.uml.communication",
+      "version": 1
+    },
+    {
+      "id": "org.architect.uml.regions",
+      "version": 1
+    },
+    {
       "id": "org.architect.uml.rules",
       "version": 1
     },
@@ -18,6 +30,10 @@
     },
     {
       "id": "org.architect.uml.text",
+      "version": 1
+    },
+    {
+      "id": "org.architect.uml.timing",
       "version": 1
     }
   ],
@@ -276,14 +292,17 @@
     "diagrams": [
       "diagrams/activity-diagram.json",
       "diagrams/class-diagram.json",
+      "diagrams/communication-diagram.json",
       "diagrams/component-diagram.json",
       "diagrams/composite-structure-diagram.json",
       "diagrams/deployment-diagram.json",
+      "diagrams/interaction-overview-diagram.json",
       "diagrams/object-diagram.json",
       "diagrams/package-diagram.json",
       "diagrams/profile-diagram.json",
       "diagrams/sequence-diagram.json",
       "diagrams/state-machine-diagram.json",
+      "diagrams/timing-diagram.json",
       "diagrams/use-case-diagram.json"
     ],
     "rules": [
@@ -569,6 +588,7 @@
     ],
     "notation": [
       "notation/abstraction-line.json",
+      "notation/accept-event-action-box.json",
       "notation/action-box.json",
       "notation/activity-edge-line.json",
       "notation/activity-final-node-bullseye.json",
@@ -578,9 +598,11 @@
       "notation/actor-figure.json",
       "notation/actor-lane.json",
       "notation/artifact-box.json",
+      "notation/association-class-box.json",
       "notation/association-class-line.json",
       "notation/association-line.json",
       "notation/call-behavior-action-box.json",
+      "notation/call-behavior-action-ref.json",
       "notation/call-operation-action-box.json",
       "notation/central-buffer-node-box.json",
       "notation/class-box.json",
@@ -597,6 +619,7 @@
       "notation/connection-point-reference-mark.json",
       "notation/connector-line.json",
       "notation/constraint-note.json",
+      "notation/continuation-box.json",
       "notation/data-store-node-box.json",
       "notation/data-type-box.json",
       "notation/decision-node-diamond.json",
@@ -607,6 +630,7 @@
       "notation/element-import-line.json",
       "notation/enumeration-box.json",
       "notation/execution-environment-box.json",
+      "notation/execution-specification-bar.json",
       "notation/expansion-node-box.json",
       "notation/expansion-region-box.json",
       "notation/extend-line.json",
@@ -614,6 +638,7 @@
       "notation/final-state-bullseye.json",
       "notation/flow-final-node-circle.json",
       "notation/fork-node-bar.json",
+      "notation/gate-point.json",
       "notation/generalization-line.json",
       "notation/include-line.json",
       "notation/initial-node-dot.json",
@@ -621,16 +646,23 @@
       "notation/instance-specification-lane.json",
       "notation/interaction-frame.json",
       "notation/interaction-operand-region.json",
+      "notation/interaction-use-frame.json",
       "notation/interface-box.json",
+      "notation/interface-circle.json",
       "notation/interface-realization-line.json",
+      "notation/interface-realization-provided.json",
       "notation/interruptible-activity-region-box.json",
       "notation/join-node-bar.json",
       "notation/lifeline-head.json",
+      "notation/lifeline-object.json",
+      "notation/lifeline-timeline.json",
       "notation/link-line.json",
       "notation/loop-node-box.json",
       "notation/manifestation-line.json",
       "notation/merge-node-diamond.json",
+      "notation/message-communication.json",
       "notation/message-line.json",
+      "notation/message-timing.json",
       "notation/node-box.json",
       "notation/package-folder.json",
       "notation/package-import-line.json",
@@ -643,22 +675,27 @@
       "notation/property-part.json",
       "notation/protocol-state-machine-frame.json",
       "notation/pseudostate-mark.json",
+      "notation/pseudostate-sync.json",
       "notation/realization-line.json",
       "notation/region-box.json",
+      "notation/send-signal-action-box.json",
       "notation/sequence-node-box.json",
       "notation/signal-box.json",
       "notation/state-box.json",
+      "notation/state-invariant-box.json",
       "notation/state-machine-frame.json",
       "notation/stereotype-box.json",
       "notation/structured-activity-node-box.json",
       "notation/substitution-line.json",
       "notation/transition-line.json",
       "notation/usage-line.json",
+      "notation/usage-required.json",
       "notation/use-case-ellipse.json"
     ],
     "assets": [
       "assets/artifact.svg",
-      "assets/component.svg"
+      "assets/component.svg",
+      "assets/composite.svg"
     ],
     "examples": []
   }

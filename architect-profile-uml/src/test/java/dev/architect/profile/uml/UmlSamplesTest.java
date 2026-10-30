@@ -2,6 +2,7 @@ package dev.architect.profile.uml;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.profiles.ProfileManifest;
 import dev.architect.storage.GenericReader;
 import dev.architect.storage.GenericStore;
 import dev.architect.storage.ModelLayout;
@@ -89,6 +90,27 @@ class UmlSamplesTest {
           file,
           Files.readString(file, StandardCharsets.UTF_8).replace(old, bundled.digest()),
           StandardCharsets.UTF_8);
+    // The lock lists the capabilities the package declares, by ID.
+    var capabilities = new StringBuilder("\"capabilities\": [");
+    var declared =
+        bundled.manifest().capabilities().stream()
+            .sorted(java.util.Comparator.comparing(ProfileManifest.CapabilityRef::id))
+            .toList();
+    for (int i = 0; i < declared.size(); i++)
+      capabilities
+          .append(i == 0 ? "\n" : ",\n")
+          .append("    {\n      \"id\": \"")
+          .append(declared.get(i).id())
+          .append("\",\n      \"version\": ")
+          .append(declared.get(i).version())
+          .append("\n    }");
+    capabilities.append("\n  ]");
+    var lock = model.resolve("profiles/lock.json");
+    Files.writeString(
+        lock,
+        Files.readString(lock, StandardCharsets.UTF_8)
+            .replaceFirst("(?s)\"capabilities\": \\[.*?\\n  \\]", capabilities.toString()),
+        StandardCharsets.UTF_8);
     var snapshot = GenericReader.load(model, UmlSamples.capabilities()).snapshot();
     var env = snapshot.environment();
     var edit = snapshot.edit();

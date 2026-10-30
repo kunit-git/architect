@@ -67,7 +67,7 @@ profile milestone implements rows. `partial` is never promoted to complete by ge
 
 See [inventory/summary.md](inventory/summary.md). In short: UML 242 metaclasses (62 partial, 49
 abstract), 622 properties (48 partial), 449 class constraints, 205 queries, 33 standard-profile
-stereotypes, 14 diagram families (9 partial); SysML 93 metaclasses, 218 properties, 365
+stereotypes, 14 diagram families (all implemented, milestone 4d); SysML 93 metaclasses, 218 properties, 365
 constraints, 7 libraries with 58 packages, 8 standard view definitions; KerML 82 metaclasses,
 210 properties, 258 constraints, 3 libraries; BPMN 139 metaclasses, 330 properties, 4 diagram
 kinds, plus DI.

@@ -5,6 +5,43 @@
   "specializes": [
     "Element"
   ],
+  "properties": [
+    {
+      "key": "templateParameters",
+      "label": "Template parameters",
+      "type": "text",
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
+      "key": "bindings",
+      "label": "Template bindings",
+      "type": {
+        "structure": "BoundTemplate",
+        "fields": [
+          {
+            "key": "template",
+            "label": "Template",
+            "type": {
+              "reference": [
+                "TemplateableElement"
+              ]
+            },
+            "multiplicity": "1"
+          },
+          {
+            "key": "label",
+            "label": "Label",
+            "type": "text"
+          }
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
   "contains": [
     {
       "role": "ownedTemplateSignature",

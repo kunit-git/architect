@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="902" height="472" viewBox="-21 -51 902 472" font-family="sans-serif" font-size="12">
+  <title>Shop structure</title>
+  <rect x="-21" y="-51" width="902" height="472" fill="#ffffff"/>
+  <g role="img">
+    <title>class Shop structure</title>
+    <path d="M-20,-50 L880,-50 L880,420 L-20,420 Z" fill="none" stroke="#334155"/>
+    <polyline points="-20,-30 134,-30 140,-36 140,-50" fill="none" stroke="#334155"/>
+    <text x="-14" y="-36" font-weight="bold" fill="#0f172a">class Shop structure</text>
+  </g>
+  <g id="3281619f-f15f-414c-8c96-e0f179f771c0" role="img">
+    <title>Class Shop</title>
+    <clipPath id="clip-3281619f-f15f-414c-8c96-e0f179f771c0"><rect x="0" y="0" width="600" height="400"/></clipPath>
+    <path d="M0,0 L600,0 L600,400 L0,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="0,24 600,24" fill="none" stroke="#334155"/>
+    <polyline points="0,60 600,60" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-3281619f-f15f-414c-8c96-e0f179f771c0)">
+      <text x="300" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Shop</text>
+      <text x="6" y="38" fill="#0f172a">+ part</text>
+      <text x="6" y="54" fill="#0f172a">+ part</text>
+    </g>
+  </g>
+  <g id="719f22d0-2588-465e-b4a1-d55db652881b" role="img">
+    <title>Collaboration Sale</title>
+    <clipPath id="clip-719f22d0-2588-465e-b4a1-d55db652881b"><rect x="700" y="0" width="160" height="70"/></clipPath>
+    <path d="M860,35 C860,54.33 824.18,70 780,70 C735.82,70 700,54.33 700,35 C700,15.67 735.82,0 780,0 C824.18,0 860,15.67 860,35 Z" fill="#f8fafc" stroke="#334155" stroke-dasharray="6 4"/>
+    <polyline points="700,24 860,24" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-719f22d0-2588-465e-b4a1-d55db652881b)">
+      <text x="780" y="18" text-anchor="middle" fill="#0f172a">Sale</text>
+      <text x="706" y="38" fill="#0f172a">buyer</text>
+      <text x="706" y="54" fill="#0f172a">seller</text>
+    </g>
+  </g>
+  <g id="9f7877b3-721c-40e3-ab19-ae79bb3033b3" role="img">
+    <title>Part part</title>
+    <clipPath id="clip-9f7877b3-721c-40e3-ab19-ae79bb3033b3"><rect x="40" y="60" width="160" height="60"/></clipPath>
+    <path d="M40,60 L200,60 L200,120 L40,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-9f7877b3-721c-40e3-ab19-ae79bb3033b3)">
+      <text x="120" y="78" text-anchor="middle" fill="#0f172a">part</text>
+    </g>
+  </g>
+  <g id="fec6880e-03e4-43a2-81ad-548ec4cd17c4" role="img">
+    <title>Part part</title>
+    <clipPath id="clip-fec6880e-03e4-43a2-81ad-548ec4cd17c4"><rect x="380" y="60" width="160" height="60"/></clipPath>
+    <path d="M380,60 L540,60 L540,120 L380,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-fec6880e-03e4-43a2-81ad-548ec4cd17c4)">
+      <text x="460" y="78" text-anchor="middle" fill="#0f172a">part</text>
+    </g>
+  </g>
+  <g id="bc52a120-228d-4231-82ad-bae72f675850" role="img">
+    <title>Collaboration use use : Sale</title>
+    <clipPath id="clip-bc52a120-228d-4231-82ad-bae72f675850"><rect x="220" y="260" width="140" height="60"/></clipPath>
+    <path d="M360,290 C360,306.57 328.66,320 290,320 C251.34,320 220,306.57 220,290 C220,273.43 251.34,260 290,260 C328.66,260 360,273.43 360,290 Z" fill="#f8fafc" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-bc52a120-228d-4231-82ad-bae72f675850)">
+      <text x="290" y="292" text-anchor="middle" fill="#0f172a">use : Sale</text>
+    </g>
+    <polyline points="266.04,261.81 145.5,120" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <text x="209.77" y="186.91" fill="#0f172a">buyer</text>
+    <polyline points="313.96,261.81 434.5,120" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <text x="378.23" y="186.91" fill="#0f172a">seller</text>
+  </g>
+  <g id="ebfcb1bc-4b47-4069-831e-a46991c5b6c2" role="img">
+    <title>Connector </title>
+    <polyline points="200,90 380,90" fill="none" stroke="#334155"/>
+  </g>
+</svg>

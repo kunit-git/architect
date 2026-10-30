@@ -1,0 +1,9 @@
+{
+  "id": "Message.communication",
+  "for": "Message",
+  "kind": "edge",
+  "source": "sender",
+  "target": "receiver",
+  "line": "solid",
+  "accessibility": "Message {label}"
+}

@@ -40,6 +40,7 @@ final class ProfileChangeSet {
           "add_edge",
           "place_node",
           "set_route",
+          "set_label",
           "remove_views");
 
   record Built(List<Edit> edits, Map<String, UUID> aliases, boolean deletes) {}
@@ -99,6 +100,7 @@ final class ProfileChangeSet {
           case "add_edge" -> List.of("alias", "diagramId", "itemId", "presentation");
           case "place_node" -> List.of("id", "parentId", "x", "y", "width", "height");
           case "set_route" -> List.of("id", "points", "hub");
+          case "set_label" -> List.of("id", "label", "offset");
           default -> throw ToolError.invalid(where + ": unknown op '" + kind + "'; ops are " + OPS);
         };
     var out = new HashSet<String>(keys);
@@ -240,6 +242,11 @@ final class ProfileChangeSet {
         var hub = op.raw("hub") == null ? null : point(op.raw("hub"), where + ".hub");
         yield new SetRoute(id(op, "id", true, where), points, hub);
       }
+      case "set_label" ->
+          new SetLabelOffset(
+              id(op, "id", true, where),
+              op.string("label", true, 16),
+              op.raw("offset") == null ? null : point(op.raw("offset"), where + ".offset"));
       default -> throw ToolError.invalid(where + ": unknown op '" + kind + "'");
     };
   }

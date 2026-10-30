@@ -1,0 +1,7 @@
+{
+  "id": "InterfaceRealization.provided",
+  "for": "InterfaceRealization",
+  "kind": "edge",
+  "line": "solid",
+  "accessibility": "Provided interface"
+}

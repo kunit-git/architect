@@ -209,12 +209,19 @@ spoke keeping its role and member ID.
 Node shapes: `rectangle`, `rounded-rectangle`, `ellipse`, `diamond`, `hexagon`, `cylinder`, `note`,
 `folder` (a tab at the top left), `box3d` (a box with depth), `actor` (a stick figure, text below),
 `bullseye` and `circle-cross` (round, drawn in the centred square), `cross` (an X), `frame` (a name
-tab at the top left; its text is left-aligned in the tab) and `lifeline` (a 40-unit head and a dashed
-tail to the bottom). Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
-style's `fill` may be `none`, so what lies behind the shape shows (frames). An empty text line takes
+tab at the top left; its first text line is left-aligned in the tab and any further lines are
+centred in its body, as in a UML `ref` frame), `lifeline` (a 40-unit head and a dashed
+tail to the bottom), `pentagon` (a box pointing right), `notched` (a box with a notch in its left
+side), `hourglass` (drawn at the top, text below, like `actor`) and `segmented` (a box divided in
+three). Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
+style's `fill` may be `none`, so what lies behind the shape shows (frames), and its `border` may be
+`none` (only a border: a line or link cannot be invisible, `INVALID_NOTATION`), so the outline is
+not drawn: a UML state's lone region. An empty text line takes
 no space. A text line with `"placement": "outside"` is drawn next to the shape, unclipped: below it,
 or, for a shape on its parent's border (a `boundary` nesting, §8), beyond that border, so a port's
-or pin's name stays readable outside its small square.
+or pin's name stays readable outside its small square. Lines with `"placement": "corner"` are drawn,
+unclipped, in a dashed box over the shape's top-right corner, reaching 10 units beyond it to the
+right and above: a UML template's parameters. Without a non-empty corner line there is no box.
 
 A compartment either lists a multi-valued `property` or, with `children`, the items the stereotype
 owns in that containment role, in order (order keys, then ID), each rendered by its template over
@@ -238,6 +245,27 @@ metaclass, a box whose filled triangle line goes to the stereotype that owns the
 
 ```json
 "links": [{"owner": true, "label": "{label}", "sourceEnd": "filled-triangle"}]
+```
+
+A link with `"self": true` goes to the nearest line or hub showing the item itself, so a connection
+shown both as a shape and as a line joins them: the middle of the line, or the hub. Only a connection
+stereotype has a line of its own (`INVALID_NOTATION` otherwise); `label` is a template over the
+item's properties. A UML association class is drawn as a class box whose dashed line goes to its
+association:
+
+```json
+"links": [{"self": true, "line": "dashed"}]
+```
+
+`stubs` draw, for each item a multi-valued reference `property` names, a short line out of the
+node ending in a `ball` or a `socket` (`end`), labelled with that item's name. They leave by the
+side away from the parent when the node sits on its parent's border, else to the right, spread
+across that side; the node's outside text then turns a quarter so the two do not cross. A UML port
+shows its provided interfaces as balls and its required ones as sockets
+(`INVALID_NOTATION` when `property` is not a multi-valued reference):
+
+```json
+"stubs": [{"property": "provided", "end": "ball"}, {"property": "required", "end": "socket"}]
 ```
 
 `icon` names a single text property whose value the node draws at its top-right corner, 16 units
@@ -279,8 +307,15 @@ A rule that exceeds its budget in a condition does not hold, so a model never st
 from drawing.
 Edges (`"kind": "edge"`) name their `source` and `target` roles (default: the first two), `line`
 (`solid`, `dashed`, `dotted`), `sourceEnd` and `targetEnd` (`none`, `arrow`, `open-arrow`,
-`triangle`, `filled-triangle`, `diamond`, `filled-diamond`, `circle`), the `hub` shape for one or more than two ends,
-a `label` and a `stroke` colour. Colours are lowercase `#rrggbb`; sizes are positive with at most
+`triangle`, `filled-triangle`, `diamond`, `filled-diamond`, `circle`, `socket`, `dot` (a filled
+dot) and `arrow-dot` (a filled arrowhead touching a filled dot, a UML lost message)), the `hub` shape
+for one or more than two ends with its `hubSize` (default 18) and `hubFill` (default: the line
+colour), a `label` and a `stroke` colour. A `socket` is a half circle open away from the line, a UML
+required interface: where the line ends on an ellipse it wraps the ellipse 4 units out (a provided
+interface's ball), elsewhere it is centred on the line's tip. A UML n-ary association is a hollow
+diamond, `"hub": "diamond", "hubFill": "#ffffff", "hubSize": 28`; each spoke of a hub shows its
+member end's `memberEnds` label at the far end, and the decoration of a rule placed at the `end`
+(rules placed `opposite` have no single other end on a hub). Colours are lowercase `#rrggbb`; sizes are positive with at most
 two decimals.
 
 Templates substitute `{key}` with a property's display text (a reference shows its target's
@@ -289,7 +324,8 @@ multi-valued property, its template over the member's fields or `{value}`. Place
 properties of the stereotype (`UNKNOWN_PROPERTY`). A presentation applies to its stereotype and
 its specializations; the most specific is listed first. A `symbol` is an asset of the same package:
 SVG without scripts, event handlers, entities, `foreignObject` or external references, or PNG. It
-is drawn at the node's top-right corner, 16 units high. An SVG symbol may use only `svg` (with a
+is drawn at the node's top-right corner, 16 units high, or with `"symbolPlacement": "bottom-right"`
+at its bottom-right corner (a UML submachine state's composite icon). An SVG symbol may use only `svg` (with a
 `viewBox`, or a `width` and `height`), `g`, `path` (all commands, arcs included), `rect` (with
 corner radii), `circle`, `ellipse`, `line`, `polyline` and `polygon`, painted with the `fill`,
 `stroke` and `stroke-width` attributes (`#rgb`, `#rrggbb`, a few colour names, `none` or
@@ -329,7 +365,10 @@ which `{"$input": id}` and `{"$step": as}` stand, at any depth, for references t
 item created earlier. `place` shows a created item with a presentation the diagram type allows.
 The compiler checks inputs, owners against containment and roles, every value by decoding it with
 stand-in IDs, reference targets, and presentations (`INVALID_RECIPE`, `INVALID_VALUE`,
-`TYPE_MISMATCH`, `UNKNOWN_RECIPE_INPUT`, `PRESENTATION_NOT_ALLOWED`).
+`TYPE_MISMATCH`, `UNKNOWN_RECIPE_INPUT`, `PRESENTATION_NOT_ALLOWED`). A `create` step's `ownerRole` applies to the
+owners that offer it; an owner that does not, but holds the item in exactly one role, holds it
+there (a UML class tool on a composite structure diagram nests the class in a class and packages it
+in a package or component).
 
 Running a recipe (`Recipes.run`) checks the inputs (`RECIPE_INPUT`), plans the items with new IDs
 and member IDs, and validates the model with them added. The outcome is accepted only if it
@@ -373,7 +412,9 @@ as a frame view (a UML interaction on a sequence diagram) declares none.
 `layout` is `free` or a declared layout capability. A layout is a scene contract
 (`SceneLayout`): it receives the views with their stored geometry and returns where they are
 drawn. It may also route the edges it owns (a sequence diagram's messages at their rows) and add
-marks to node views (activation bars). `contextRegions` exposes item IDs and absolute bounds for
+marks to node views (activation bars); text it adds is drawn unclipped, so it may lie beyond the
+view (a communication diagram's message labels). A layout may route a connection with a single
+end (a UML lost message), which is then drawn as a line along that route rather than as a hub. `contextRegions` exposes item IDs and absolute bounds for
 drawn regions that can bind recipe context inputs, in innermost-first order; these regions do not
 become selectable node views. Drawing, hit testing, sizing and export all use that result. A layout
 that is not installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.

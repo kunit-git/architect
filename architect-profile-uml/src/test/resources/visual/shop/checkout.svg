@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="580" viewBox="0 0 710 580" font-family="sans-serif" font-size="12">
+  <title>Checkout</title>
+  <rect x="0" y="0" width="710" height="580" fill="#ffffff"/>
+  <g id="c2bef4ef-d637-4c7f-a262-276b401af341" role="img">
+    <title>Interaction Checkout</title>
+    <clipPath id="clip-c2bef4ef-d637-4c7f-a262-276b401af341"><rect x="20" y="20" width="670" height="540"/></clipPath>
+    <path d="M20,20 L690,20 L690,560 L20,560 Z" fill="none" stroke="#334155"/>
+    <path d="M20,40 L237.33,40 L243.33,34 L243.33,20" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-c2bef4ef-d637-4c7f-a262-276b401af341)">
+      <text x="26" y="36" font-weight="bold" fill="#0f172a">sd Checkout</text>
+    </g>
+  </g>
+  <g id="1641bc9a-a394-46b6-b5ca-426e87222703" role="img">
+    <title>Combined fragment alt</title>
+    <clipPath id="clip-1641bc9a-a394-46b6-b5ca-426e87222703"><rect x="200" y="306" width="320" height="156"/></clipPath>
+    <path d="M200,306 L520,306 L520,462 L200,462 Z" fill="none" stroke="#334155"/>
+    <path d="M200,326 L300.67,326 L306.67,320 L306.67,306" fill="none" stroke="#334155"/>
+    <polyline points="200,390 520,390" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-1641bc9a-a394-46b6-b5ca-426e87222703)">
+      <text x="206" y="322" font-weight="bold" fill="#0f172a">alt</text>
+    </g>
+    <text x="210" y="344" fill="#0f172a">[result = ok]</text>
+    <text x="210" y="408" fill="#0f172a">[else]</text>
+  </g>
+  <g id="8342d9bf-14fb-43d1-9563-0c2c1d04320a" role="img">
+    <title>Lifeline :PaymentGateway</title>
+    <clipPath id="clip-8342d9bf-14fb-43d1-9563-0c2c1d04320a"><rect x="530" y="60" width="140" height="480"/></clipPath>
+    <path d="M530,60 L670,60 L670,100 L530,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M600,100 L600,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M595,242 L605,242 L605,286 L595,286 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-8342d9bf-14fb-43d1-9563-0c2c1d04320a)">
+      <text x="600" y="78" text-anchor="middle" fill="#0f172a">:PaymentGateway</text>
+    </g>
+  </g>
+  <g id="9ae185eb-15f5-4b3f-9a42-0c5cfa89604c" role="img">
+    <title>Lifeline :OrderService</title>
+    <clipPath id="clip-9ae185eb-15f5-4b3f-9a42-0c5cfa89604c"><rect x="210" y="60" width="140" height="480"/></clipPath>
+    <path d="M210,60 L350,60 L350,100 L210,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M280,100 L280,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M275,142 L285,142 L285,496 L275,496 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-9ae185eb-15f5-4b3f-9a42-0c5cfa89604c)">
+      <text x="280" y="78" text-anchor="middle" fill="#0f172a">:OrderService</text>
+    </g>
+  </g>
+  <g id="3c94b516-e848-40ca-ba90-ebdc3580a59a" role="img">
+    <title>Lifeline customer : Customer</title>
+    <clipPath id="clip-3c94b516-e848-40ca-ba90-ebdc3580a59a"><rect x="40" y="60" width="130" height="480"/></clipPath>
+    <path d="M40,60 L170,60 L170,100 L40,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M105,100 L105,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-3c94b516-e848-40ca-ba90-ebdc3580a59a)">
+      <text x="105" y="78" text-anchor="middle" fill="#0f172a">customer : Customer</text>
+    </g>
+  </g>
+  <g id="f039c83f-66b1-4d0c-8487-39dde6dd8f86" role="img">
+    <title>Lifeline order : Order</title>
+    <clipPath id="clip-f039c83f-66b1-4d0c-8487-39dde6dd8f86"><rect x="390" y="166" width="120" height="374"/></clipPath>
+    <path d="M390,166 L510,166 L510,206 L390,206 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M450,206 L450,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <polyline points="442,432 458,448" fill="none" stroke="#334155"/>
+    <polyline points="442,448 458,432" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-f039c83f-66b1-4d0c-8487-39dde6dd8f86)">
+      <text x="450" y="184" text-anchor="middle" fill="#0f172a">order : Order</text>
+    </g>
+  </g>
+  <g id="8f7fa6bb-1c2f-497e-a6e9-9e32059ef573" role="img">
+    <title>Message placeOrder(basket)</title>
+    <polyline points="105,146 265,146" fill="none" stroke="#334155"/>
+    <path d="M265,151 L275,146 L265,141 Z" fill="#334155" stroke="#334155"/>
+    <text x="185" y="140" text-anchor="middle" fill="#0f172a">placeOrder(basket)</text>
+  </g>
+  <g id="d9164e59-cb92-408c-a923-35ee97f57e90" role="img">
+    <title>Message result</title>
+    <polyline points="595,286 285,286" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M295,281 L285,286 L295,291" fill="none" stroke="#334155"/>
+    <text x="440" y="280" text-anchor="middle" fill="#0f172a">result</text>
+  </g>
+  <g id="db0b2044-b223-488f-9c8a-8a35c4265ff3" role="img">
+    <title>Message order status</title>
+    <polyline points="275,496 105,496" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M115,491 L105,496 L115,501" fill="none" stroke="#334155"/>
+    <text x="190" y="490" text-anchor="middle" fill="#0f172a">order status</text>
+  </g>
+  <g id="1bb25450-4a29-4fd3-9b5d-3464cf7f66cc" role="img">
+    <title>Message «destroy»</title>
+    <polyline points="285,440 450,440" fill="none" stroke="#334155"/>
+    <path d="M440,445 L450,440 L440,435" fill="none" stroke="#334155"/>
+    <text x="367.5" y="434" text-anchor="middle" fill="#0f172a">«destroy»</text>
+  </g>
+  <g id="56c1ce59-7ba6-4f6b-a929-3d743ce069c7" role="img">
+    <title>Message «create»</title>
+    <polyline points="285,186 390,186" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M380,191 L390,186 L380,181" fill="none" stroke="#334155"/>
+    <text x="337.5" y="180" text-anchor="middle" fill="#0f172a">«create»</text>
+  </g>
+  <g id="6847c348-6bd8-4a82-bb74-17e9fc50c7b3" role="img">
+    <title>Message authorize(total)</title>
+    <polyline points="285,246 585,246" fill="none" stroke="#334155"/>
+    <path d="M585,251 L595,246 L585,241 Z" fill="#334155" stroke="#334155"/>
+    <text x="435" y="240" text-anchor="middle" fill="#0f172a">authorize(total)</text>
+  </g>
+  <g id="7928960a-0077-4aa3-9752-fec4939014de" role="img">
+    <title>Message confirm()</title>
+    <polyline points="285,376 450,376" fill="none" stroke="#334155"/>
+    <path d="M440,381 L450,376 L440,371" fill="none" stroke="#334155"/>
+    <text x="367.5" y="370" text-anchor="middle" fill="#0f172a">confirm()</text>
+  </g>
+</svg>

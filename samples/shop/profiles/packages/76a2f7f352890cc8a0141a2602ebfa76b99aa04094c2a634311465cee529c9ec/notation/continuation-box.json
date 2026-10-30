@@ -1,0 +1,24 @@
+{
+  "id": "Continuation.box",
+  "for": "Continuation",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 160,
+    "height": 26
+  },
+  "minimumSize": {
+    "width": 40,
+    "height": 20
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{name}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Continuation {name}"
+}

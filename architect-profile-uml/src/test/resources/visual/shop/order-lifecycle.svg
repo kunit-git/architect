@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520" font-family="sans-serif" font-size="12">
+  <title>Order lifecycle</title>
+  <rect x="0" y="0" width="720" height="520" fill="#ffffff"/>
+  <g id="ecc5c6d5-38bf-4caa-8348-1bf7d11fbb0d" role="img">
+    <title>State machine Order lifecycle</title>
+    <clipPath id="clip-ecc5c6d5-38bf-4caa-8348-1bf7d11fbb0d"><rect x="20" y="20" width="680" height="480"/></clipPath>
+    <path d="M30,20 L690,20 C695.52,20 700,24.48 700,30 L700,490 C700,495.52 695.52,500 690,500 L30,500 C24.48,500 20,495.52 20,490 L20,30 C20,24.48 24.48,20 30,20 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-ecc5c6d5-38bf-4caa-8348-1bf7d11fbb0d)">
+      <text x="360" y="38" text-anchor="middle" font-weight="bold" fill="#0f172a">Order lifecycle</text>
+    </g>
+  </g>
+  <g id="983ca06c-a2c9-44fa-9d2a-23e9486418c8" role="img">
+    <title>State Shipping</title>
+    <clipPath id="clip-983ca06c-a2c9-44fa-9d2a-23e9486418c8"><rect x="300" y="200" width="380" height="260"/></clipPath>
+    <path d="M310,200 L670,200 C675.52,200 680,204.48 680,210 L680,450 C680,455.52 675.52,460 670,460 L310,460 C304.48,460 300,455.52 300,450 L300,210 C300,204.48 304.48,200 310,200 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-983ca06c-a2c9-44fa-9d2a-23e9486418c8)">
+      <text x="490" y="218" text-anchor="middle" font-weight="bold" fill="#0f172a">Shipping</text>
+    </g>
+  </g>
+  <g id="970d1fe4-6049-4e88-95e0-273f86a758ae" role="img">
+    <title>State Created</title>
+    <clipPath id="clip-970d1fe4-6049-4e88-95e0-273f86a758ae"><rect x="90" y="60" width="210" height="60"/></clipPath>
+    <path d="M100,60 L290,60 C295.52,60 300,64.48 300,70 L300,110 C300,115.52 295.52,120 290,120 L100,120 C94.48,120 90,115.52 90,110 L90,70 C90,64.48 94.48,60 100,60 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="90,84 300,84" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-970d1fe4-6049-4e88-95e0-273f86a758ae)">
+      <text x="195" y="78" text-anchor="middle" font-weight="bold" fill="#0f172a">Created</text>
+      <text x="96" y="98" fill="#0f172a">entry / assign order number</text>
+    </g>
+  </g>
+  <g id="77c6f6b1-9417-4a3f-b523-5717b9797d3f" role="img">
+    <title>State In transit</title>
+    <clipPath id="clip-77c6f6b1-9417-4a3f-b523-5717b9797d3f"><rect x="390" y="360" width="180" height="60"/></clipPath>
+    <path d="M400,360 L560,360 C565.52,360 570,364.48 570,370 L570,410 C570,415.52 565.52,420 560,420 L400,420 C394.48,420 390,415.52 390,410 L390,370 C390,364.48 394.48,360 400,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="390,384 570,384" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-77c6f6b1-9417-4a3f-b523-5717b9797d3f)">
+      <text x="480" y="378" text-anchor="middle" font-weight="bold" fill="#0f172a">In transit</text>
+      <text x="396" y="398" fill="#0f172a">do / track parcel</text>
+    </g>
+  </g>
+  <g id="2b1412c8-2e01-4a12-8342-e77c260ff6fd" role="img">
+    <title>State Paid</title>
+    <clipPath id="clip-2b1412c8-2e01-4a12-8342-e77c260ff6fd"><rect x="530" y="70" width="120" height="40"/></clipPath>
+    <path d="M540,70 L640,70 C645.52,70 650,74.48 650,80 L650,100 C650,105.52 645.52,110 640,110 L540,110 C534.48,110 530,105.52 530,100 L530,80 C530,74.48 534.48,70 540,70 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-2b1412c8-2e01-4a12-8342-e77c260ff6fd)">
+      <text x="590" y="88" text-anchor="middle" font-weight="bold" fill="#0f172a">Paid</text>
+    </g>
+  </g>
+  <g id="4bdb3fb8-5365-4371-b335-25f2c7c8cd60" role="img">
+    <title>State Packing</title>
+    <clipPath id="clip-4bdb3fb8-5365-4371-b335-25f2c7c8cd60"><rect x="390" y="260" width="120" height="40"/></clipPath>
+    <path d="M400,260 L500,260 C505.52,260 510,264.48 510,270 L510,290 C510,295.52 505.52,300 500,300 L400,300 C394.48,300 390,295.52 390,290 L390,270 C390,264.48 394.48,260 400,260 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-4bdb3fb8-5365-4371-b335-25f2c7c8cd60)">
+      <text x="450" y="278" text-anchor="middle" font-weight="bold" fill="#0f172a">Packing</text>
+    </g>
+  </g>
+  <g id="277268d7-4269-4811-826e-f02e70d0f9c0" role="img">
+    <title>Final state </title>
+    <clipPath id="clip-277268d7-4269-4811-826e-f02e70d0f9c0"><rect x="78" y="420" width="24" height="24"/></clipPath>
+    <path d="M102,432 C102,438.63 96.63,444 90,444 C83.37,444 78,438.63 78,432 C78,425.37 83.37,420 90,420 C96.63,420 102,425.37 102,432 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M97.2,432 C97.2,435.98 93.98,439.2 90,439.2 C86.02,439.2 82.8,435.98 82.8,432 C82.8,428.02 86.02,424.8 90,424.8 C93.98,424.8 97.2,428.02 97.2,432 Z" fill="#334155" stroke="#334155"/>
+  </g>
+  <g id="d24fe14a-43b5-4709-a4f1-62040be1d172" role="img">
+    <title>Pseudostate initial </title>
+    <clipPath id="clip-d24fe14a-43b5-4709-a4f1-62040be1d172"><rect x="330" y="270" width="20" height="20"/></clipPath>
+    <path d="M350,280 C350,285.52 345.52,290 340,290 C334.48,290 330,285.52 330,280 C330,274.48 334.48,270 340,270 C345.52,270 350,274.48 350,280 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="f6e4062e-7b3c-465c-9225-976fcb1e59e4" role="img">
+    <title>Pseudostate initial </title>
+    <clipPath id="clip-f6e4062e-7b3c-465c-9225-976fcb1e59e4"><rect x="40" y="80" width="20" height="20"/></clipPath>
+    <path d="M60,90 C60,95.52 55.52,100 50,100 C44.48,100 40,95.52 40,90 C40,84.48 44.48,80 50,80 C55.52,80 60,84.48 60,90 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="a4258ac3-67b3-493e-9fdb-43bc69df43da" role="img">
+    <title>Transition </title>
+    <polyline points="185.79,120 93.52,420.53" fill="none" stroke="#334155"/>
+    <path d="M91.68,409.5 L93.52,420.53 L101.24,412.44" fill="none" stroke="#334155"/>
+    <text x="139.66" y="264.26" text-anchor="middle" fill="#0f172a">cancel</text>
+  </g>
+  <g id="aefb2245-64a3-4ca1-8a47-2c365ea89566" role="img">
+    <title>Transition </title>
+    <polyline points="455.45,300 471.82,360" fill="none" stroke="#334155"/>
+    <path d="M464.36,351.67 L471.82,360 L474.01,349.04" fill="none" stroke="#334155"/>
+    <text x="463.64" y="324" text-anchor="middle" fill="#0f172a">packed</text>
+  </g>
+  <g id="d8a081e6-3786-44b2-aef2-6f5494cd75b0" role="img">
+    <title>Transition </title>
+    <polyline points="60,90 90,90" fill="none" stroke="#334155"/>
+    <path d="M80,95 L90,90 L80,85" fill="none" stroke="#334155"/>
+  </g>
+  <g id="e2651e91-16d1-4d4f-91f3-2a916014e9f0" role="img">
+    <title>Transition </title>
+    <polyline points="581.67,110 544.17,200" fill="none" stroke="#334155"/>
+    <path d="M543.4,188.85 L544.17,200 L552.63,192.69" fill="none" stroke="#334155"/>
+    <text x="562.92" y="149" text-anchor="middle" fill="#0f172a">ship</text>
+  </g>
+  <g id="e9489796-87b1-493f-b07b-bef2669cecd9" role="img">
+    <title>Transition </title>
+    <polyline points="300,90 530,90" fill="none" stroke="#334155"/>
+    <path d="M520,95 L530,90 L520,85" fill="none" stroke="#334155"/>
+    <text x="415" y="84" text-anchor="middle" fill="#0f172a">pay [total &gt; 0] / send receipt</text>
+  </g>
+  <g id="fb7d8686-fb88-413f-b2f4-60dcf48c67c8" role="img">
+    <title>Transition </title>
+    <polyline points="350,280 390,280" fill="none" stroke="#334155"/>
+    <path d="M380,285 L390,280 L380,275" fill="none" stroke="#334155"/>
+  </g>
+  <g id="10a2729e-7819-4b29-8b99-e087fe0f6fec" role="img">
+    <title>Transition </title>
+    <polyline points="300,378.45 101.63,429.03" fill="none" stroke="#334155"/>
+    <path d="M110.08,421.72 L101.63,429.03 L112.55,431.41" fill="none" stroke="#334155"/>
+    <text x="200.81" y="397.74" text-anchor="middle" fill="#0f172a">delivered</text>
+  </g>
+</svg>

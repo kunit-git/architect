@@ -22,6 +22,10 @@
     {
       "template": "{name}",
       "style": "bold"
+    },
+    {
+      "template": "{templateParameters}",
+      "placement": "corner"
     }
   ],
   "compartments": [
@@ -66,8 +70,21 @@
         {
           "template": "{name}",
           "style": "bold-italic"
+        },
+        {
+          "template": "{templateParameters}",
+          "placement": "corner"
         }
       ]
+    }
+  ],
+  "links": [
+    {
+      "property": "bindings",
+      "to": "template",
+      "label": "{label}",
+      "line": "dashed",
+      "targetEnd": "open-arrow"
     }
   ],
   "icon": "icon",

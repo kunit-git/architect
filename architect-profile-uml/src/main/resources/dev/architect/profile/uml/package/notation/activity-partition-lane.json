@@ -17,6 +17,27 @@
       "style": "bold"
     }
   ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isExternal"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«external»"
+        },
+        {
+          "template": "{name}",
+          "style": "bold"
+        }
+      ]
+    }
+  ],
   "icon": "icon",
   "accessibility": "Partition {name}"
 }

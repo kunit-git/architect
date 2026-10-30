@@ -73,19 +73,38 @@ public final class Labels {
     return new Rendered(lines, sections, accessibility);
   }
 
-  /** One line of a {@link Notation.Link}: to a view of {@code target}, labelled {@code label}. */
+  /**
+   * One line of a {@link Notation.Link}: to a view of {@code target}, labelled {@code label}; with
+   * {@code toLine} to a line or hub showing it rather than a shape.
+   */
   public record LinkLine(
       UUID target,
       String label,
       Notation.LineStyle line,
       Notation.Decoration sourceEnd,
-      Notation.Decoration targetEnd) {}
+      Notation.Decoration targetEnd,
+      boolean toLine) {
+    public LinkLine(
+        UUID target,
+        String label,
+        Notation.LineStyle line,
+        Notation.Decoration sourceEnd,
+        Notation.Decoration targetEnd) {
+      this(target, label, line, sourceEnd, targetEnd, false);
+    }
+  }
 
   /** The lines {@code notation}'s links draw from {@code item}, in stored order. */
   public static List<LinkLine> links(
       ProfileEnvironment env, ItemLookup model, Notation.Node notation, Item item) {
     var out = new ArrayList<LinkLine>();
     for (var link : notation.links()) {
+      if (link.self()) {
+        var label = link.label() == null ? "" : message(env, model, link.label(), item);
+        out.add(
+            new LinkLine(item.id(), label, link.line(), link.sourceEnd(), link.targetEnd(), true));
+        continue;
+      }
       if (link.owner()) {
         if (item.ownerId() == null) continue;
         var label = link.label() == null ? "" : message(env, model, link.label(), item);

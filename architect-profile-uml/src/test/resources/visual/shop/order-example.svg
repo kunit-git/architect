@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="482" height="142" viewBox="19 -11 482 142" font-family="sans-serif" font-size="12">
+  <title>Order example</title>
+  <rect x="19" y="-11" width="482" height="142" fill="#ffffff"/>
+  <g role="img">
+    <title>object Order example</title>
+    <path d="M20,-10 L500,-10 L500,130 L20,130 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 174,10 180,4 180,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">object Order example</text>
+  </g>
+  <g id="2b9cf4e7-8e0e-4835-b593-3f81282c7154" role="img">
+    <title>Object order42 : Order</title>
+    <clipPath id="clip-2b9cf4e7-8e0e-4835-b593-3f81282c7154"><rect x="40" y="40" width="160" height="70"/></clipPath>
+    <path d="M40,40 L200,40 L200,110 L40,110 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="40,64 200,64" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-2b9cf4e7-8e0e-4835-b593-3f81282c7154)">
+      <text x="120" y="58" text-anchor="middle" text-decoration="underline" fill="#0f172a">order42 : Order</text>
+      <text x="46" y="78" fill="#0f172a">number = 42</text>
+      <text x="46" y="94" fill="#0f172a">total = 99.90</text>
+    </g>
+  </g>
+  <g id="a8304564-9c91-47b1-9872-45a7c64880ef" role="img">
+    <title>Object line1 : OrderLine</title>
+    <clipPath id="clip-a8304564-9c91-47b1-9872-45a7c64880ef"><rect x="320" y="40" width="160" height="60"/></clipPath>
+    <path d="M320,40 L480,40 L480,100 L320,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="320,64 480,64" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-a8304564-9c91-47b1-9872-45a7c64880ef)">
+      <text x="400" y="58" text-anchor="middle" text-decoration="underline" fill="#0f172a">line1 : OrderLine</text>
+      <text x="326" y="78" fill="#0f172a">quantity = 2</text>
+    </g>
+  </g>
+  <g id="6515b437-d7c0-4928-87e4-986bb6150838" role="img">
+    <title>Link </title>
+    <polyline points="216,73.29 320,71.43" fill="none" stroke="#334155"/>
+    <path d="M200,73.57 L207.91,68.43 L216,73.29 L208.09,78.43 Z" fill="#334155" stroke="#334155"/>
+    <path d="M310.09,76.61 L320,71.43 L309.91,66.61" fill="none" stroke="#334155"/>
+    <text x="218.18" y="87.25" fill="#0f172a">order</text>
+    <text x="301.82" y="65.75" text-anchor="end" fill="#0f172a">lines</text>
+  </g>
+</svg>

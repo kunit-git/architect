@@ -56,6 +56,10 @@ final class SequenceLayout implements SceneLayout {
   static final double ACTIVATION_WIDTH = 10;
   static final double ACTIVATION_SHIFT = 5;
   static final double CROSS = 8;
+  static final double USE_HEIGHT = 40;
+  static final double SMALL = 26;
+  static final double LOST = 90;
+  static final double GATE = 6;
 
   @Override
   public Map<UUID, Rect> arrange(Input input) {
@@ -75,8 +79,17 @@ final class SequenceLayout implements SceneLayout {
         (edge, row) -> {
           var e = input.snapshot().edges().get(edge);
           var source = arranged.get(row.sourceView);
-          var target = arranged.get(row.targetView);
-          if (e != null && source != null && target != null)
+          var target = row.targetView == null ? null : arranged.get(row.targetView);
+          if (e == null || source == null) return;
+          if (row.lost()) {
+            // A lost message ends in a dot beside its sender.
+            double sx = source.center().x() + side(row.sourceDepth(), 1);
+            out.put(edge, List.of(new Pt(sx, row.y()), new Pt(sx + LOST, row.y())));
+          } else if (target != null && row.found()) {
+            // A found message starts at a dot beside its receiver.
+            double tx = target.center().x() + side(row.targetDepth(), -1);
+            out.put(edge, List.of(new Pt(tx - LOST, row.y()), new Pt(tx, row.y())));
+          } else if (target != null)
             out.put(edge, path(row, source, target, row.sourceView.equals(row.targetView)));
         });
     return out;
@@ -115,6 +128,41 @@ final class SequenceLayout implements SceneLayout {
           }
           if (!marks.isEmpty()) out.put(view, marks);
         });
+    // General orderings: a dotted line from one message end to another, an arrowhead at its middle.
+    for (var o : c.orderings) {
+      var marks = new ArrayList<Mark>();
+      var a = o.from();
+      var b = o.to();
+      marks.add(
+          new Mark.Polyline(
+              List.of(a, b), Colors.LINE, dev.architect.profiles.Notation.LineStyle.DOTTED));
+      double dx = b.x() - a.x(), dy = b.y() - a.y(), length = Math.hypot(dx, dy);
+      if (length > 0) {
+        double ux = dx / length, uy = dy / length;
+        var tip = new Pt(a.x() + dx / 2 + ux * 5, a.y() + dy / 2 + uy * 5);
+        marks.add(
+            new Mark.Outline(
+                List.of(
+                    new dev.architect.profiles.VectorSymbol.Segment.MoveTo(tip.x(), tip.y()),
+                    new dev.architect.profiles.VectorSymbol.Segment.LineTo(
+                        tip.x() - ux * 10 - uy * 5, tip.y() - uy * 10 + ux * 5),
+                    new dev.architect.profiles.VectorSymbol.Segment.LineTo(
+                        tip.x() - ux * 10 + uy * 5, tip.y() - uy * 10 - ux * 5),
+                    new dev.architect.profiles.VectorSymbol.Segment.Close()),
+                Colors.LINE,
+                Colors.LINE,
+                null,
+                1));
+      }
+      out.merge(
+          o.view(),
+          marks,
+          (x, y) -> {
+            var all = new ArrayList<>(x);
+            all.addAll(y);
+            return all;
+          });
+    }
     // Operands without views of their own: a dashed separator above each but the first, and the
     // guard's first line at the band's top left, as format 1 drew them.
     c.operandBands.forEach(
@@ -174,7 +222,25 @@ final class SequenceLayout implements SceneLayout {
       int targetDepth,
       boolean createsTarget,
       UUID sourceView,
-      UUID targetView) {}
+      UUID targetView,
+      boolean lost,
+      boolean found) {
+    Row(
+        double y,
+        int sourceDepth,
+        int targetDepth,
+        boolean createsTarget,
+        UUID sourceView,
+        UUID targetView) {
+      this(y, sourceDepth, targetDepth, createsTarget, sourceView, targetView, false, false);
+    }
+  }
+
+  /** A general ordering's dotted line, drawn with the view {@code view}. */
+  private record Ordering(UUID view, Pt from, Pt to) {}
+
+  /** An execution specification view and where its fragment came in the order. */
+  private record Execution(Item fragment, NodeView view, double at) {}
 
   private static final class Open {
     final double top;
@@ -220,6 +286,12 @@ final class SequenceLayout implements SceneLayout {
     final Map<UUID, Double> lastMessage = new HashMap<>();
     final Map<UUID, List<Band>> operandBands = new HashMap<>();
     final List<ContextRegion> contexts = new ArrayList<>();
+    final Map<UUID, NodeView> fragmentShapes = new HashMap<>();
+    final Map<UUID, NodeView> gateViews = new HashMap<>();
+    final Map<UUID, NodeView> itemViews = new HashMap<>();
+    final Map<UUID, Double> messageRows = new HashMap<>();
+    final List<Execution> executions = new ArrayList<>();
+    final List<Ordering> orderings = new ArrayList<>();
 
     Computation(Input input) {
       this.uml = Uml.of(input.snapshot().environment(), input.snapshot());
@@ -234,6 +306,7 @@ final class SequenceLayout implements SceneLayout {
     var nodesById = new HashMap<UUID, NodeView>();
     for (var n : input.nodes()) {
       nodesById.put(n.id(), n);
+      c.itemViews.putIfAbsent(n.itemId(), n);
       var item = c.uml.item(n.itemId()).orElse(null);
       if (item == null) continue;
       if (c.uml.is(item, "Lifeline")) {
@@ -242,6 +315,11 @@ final class SequenceLayout implements SceneLayout {
           interactions.computeIfAbsent(item.ownerId(), k -> new ArrayList<>()).add(n);
       } else if (c.uml.is(item, "CombinedFragment")) c.fragmentViews.putIfAbsent(item.id(), n);
       else if (c.uml.is(item, "InteractionOperand")) c.operandViews.putIfAbsent(item.id(), n);
+      else if (c.uml.is(item, "Gate")) c.gateViews.putIfAbsent(item.id(), n);
+      else if (c.uml.is(item, "InteractionUse")
+          || c.uml.is(item, "StateInvariant")
+          || c.uml.is(item, "Continuation")
+          || c.uml.is(item, "ExecutionSpecification")) c.fragmentShapes.putIfAbsent(item.id(), n);
       else if (c.uml.is(item, "Interaction")) interactionViews.putIfAbsent(item.id(), n);
     }
     if (input.diagram() != null)
@@ -251,13 +329,14 @@ final class SequenceLayout implements SceneLayout {
           .forEach(
               e -> {
                 var m = c.uml.item(e.itemId()).orElse(null);
-                if (!c.uml.is(m, "Message") || e.ends().size() != 2) return;
+                if (!c.uml.is(m, "Message") || e.ends().isEmpty() || e.ends().size() > 2) return;
                 var s = nodesById.get(viewOf(e, "sender"));
                 var t = nodesById.get(viewOf(e, "receiver"));
+                boolean lost = ref(m, "receiver") == null && e.ends().size() == 1;
                 if (s != null
-                    && t != null
                     && s.itemId().equals(m.ownerId())
-                    && t.itemId().equals(ref(m, "receiver"))) c.messageViews.putIfAbsent(m.id(), e);
+                    && (lost || (t != null && t.itemId().equals(ref(m, "receiver")))))
+                  c.messageViews.putIfAbsent(m.id(), e);
               });
     for (var entry : interactions.entrySet())
       interaction(c, entry.getKey(), entry.getValue(), interactionViews.get(entry.getKey()));
@@ -323,6 +402,18 @@ final class SequenceLayout implements SceneLayout {
       c.lifetimes.put(
           view.id(), new Lifetime(list, List.copyOf(c.destructions.getOrDefault(id, List.of()))));
     }
+    executions(c, interaction);
+    // Lost and found messages reach beyond their lifeline; the frame encloses their dots.
+    var own = new HashSet<UUID>();
+    for (var view : lifelines) own.add(view.id());
+    for (var row : c.rows.values()) {
+      if (area == null || !(row.lost() || row.found())) continue;
+      var at = row.lost() ? row.sourceView() : row.targetView();
+      var lifeline = own.contains(at) ? c.bounds.get(at) : null;
+      if (lifeline == null) continue;
+      double x = lifeline.center().x() + (row.lost() ? LOST : -LOST);
+      area = area.union(new Rect(x - 6, row.y(), 12, 1));
+    }
     for (var f : c.fragmentViews.values()) {
       var r = c.bounds.get(f.id());
       if (r != null
@@ -338,6 +429,135 @@ final class SequenceLayout implements SceneLayout {
               area.y() - FRAME_MARGIN - 20,
               area.width() + 2 * FRAME_MARGIN,
               area.height() + 2 * FRAME_MARGIN + 20));
+    gates(c, interaction);
+    orderings(c, interaction, frame);
+  }
+
+  /**
+   * The row of an interaction use, state invariant, continuation or execution specification with a
+   * view: an interaction use is a "ref" frame and a continuation a rounded box across the lifelines
+   * they cover (all of them when none), a state invariant a box on its lifeline. An execution
+   * specification takes a row only when it has no start and finish messages to span. Fragments
+   * without views take no space.
+   */
+  private double occurrence(Computation c, UUID interaction, Item fragment, double cursor) {
+    var view = c.fragmentShapes.get(fragment.id());
+    if (view == null) return cursor;
+    var covered = new ArrayList<Rect>();
+    for (var lifeline : c.uml.references(fragment, "covered")) {
+      var v = c.lifelineViews.get(lifeline);
+      if (v != null) covered.add(c.stored.get(v.id()));
+    }
+    if (c.uml.is(fragment, "ExecutionSpecification")) {
+      c.executions.add(new Execution(fragment, view, cursor));
+      boolean spans = ref(fragment, "start") != null && ref(fragment, "finish") != null;
+      return spans ? cursor : cursor + ROW;
+    }
+    if (c.uml.is(fragment, "StateInvariant")) {
+      var width = c.stored.get(view.id()).width();
+      double cx = covered.isEmpty() ? 0 : covered.getFirst().center().x();
+      c.bounds.put(view.id(), new Rect(cx - width / 2, cursor + 7, width, SMALL));
+      return cursor + ROW;
+    }
+    if (covered.isEmpty())
+      for (var v : c.lifelineViews.values())
+        if (c.uml.item(v.itemId()).map(Item::ownerId).filter(interaction::equals).isPresent())
+          covered.add(c.stored.get(v.id()));
+    double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY;
+    for (var r : covered) {
+      minX = Math.min(minX, r.x());
+      maxX = Math.max(maxX, r.maxX());
+    }
+    if (covered.isEmpty()) {
+      minX = 0;
+      maxX = 200;
+    }
+    boolean use = c.uml.is(fragment, "InteractionUse");
+    double height = use ? USE_HEIGHT : SMALL;
+    double margin = use ? FRAGMENT_MARGIN : 0;
+    c.bounds.put(view.id(), new Rect(minX - margin, cursor + 6, maxX - minX + 2 * margin, height));
+    return cursor + 6 + height + 8;
+  }
+
+  /** Execution specifications: a bar on their lifeline from their start to their finish row. */
+  private void executions(Computation c, UUID interaction) {
+    for (var e : c.executions) {
+      var lifeline = ref(e.fragment(), "covered");
+      var lifelineView = lifeline == null ? null : c.lifelineViews.get(lifeline);
+      var bounds = lifelineView == null ? null : c.bounds.get(lifelineView.id());
+      if (bounds == null) continue;
+      var start = c.messageRows.get(ref(e.fragment(), "start"));
+      var finish = c.messageRows.get(ref(e.fragment(), "finish"));
+      double top = start != null ? start : e.at() + 10;
+      double bottom = finish != null ? finish : top + ROW - 10;
+      if (bottom < top + 10) bottom = top + 10;
+      c.bounds.put(
+          e.view().id(),
+          new Rect(
+              bounds.center().x() - ACTIVATION_WIDTH / 2, top, ACTIVATION_WIDTH, bottom - top));
+    }
+  }
+
+  /**
+   * Gates sit on the border of their interaction, interaction use or combined fragment, on the side
+   * nearest where they are stored, at the row of the first message through them.
+   */
+  private void gates(Computation c, UUID interaction) {
+    for (var entry : c.gateViews.entrySet()) {
+      var gate = c.uml.item(entry.getKey()).orElse(null);
+      var view = entry.getValue();
+      if (gate == null || !c.uml.interactionOf(gate.id()).filter(interaction::equals).isPresent())
+        continue;
+      // On the view it is nested in, else on a view of its owner.
+      var holder = view.parentId() != null ? view.parentId() : null;
+      if (holder == null && c.itemViews.containsKey(gate.ownerId()))
+        holder = c.itemViews.get(gate.ownerId()).id();
+      var parent = holder == null ? null : c.bounds.get(holder);
+      if (parent == null) continue;
+      Double y = null;
+      for (var m : c.uml.messages(interaction)) {
+        if (!gate.id().equals(m.ownerId()) && !gate.id().equals(ref(m, "receiver"))) continue;
+        var row = c.messageRows.get(m.id());
+        if (row != null && (y == null || row < y)) y = row;
+      }
+      var stored = c.stored.get(view.id());
+      double x =
+          Math.abs(stored.center().x() - parent.x())
+                  <= Math.abs(stored.center().x() - parent.maxX())
+              ? parent.x()
+              : parent.maxX();
+      double cy = y != null ? y : parent.center().y();
+      c.bounds.put(view.id(), new Rect(x - GATE / 2, cy - GATE / 2, GATE, GATE));
+    }
+  }
+
+  /** General orderings between two drawn messages of {@code interaction}. */
+  private void orderings(Computation c, UUID interaction, NodeView frame) {
+    for (var o : c.uml.model.items()) {
+      if (!c.uml.is(o, "GeneralOrdering")) continue;
+      var before = c.uml.item(ref(o, "before")).orElse(null);
+      var after = c.uml.item(ref(o, "after")).orElse(null);
+      if (before == null || after == null) continue;
+      var from = end(c, before, literal(o, "beforeEnd"));
+      var to = end(c, after, literal(o, "afterEnd"));
+      if (from == null || to == null) continue;
+      // Drawn with a lifeline, so it is painted over the frames between the two messages.
+      var lifeline = c.lifelineViews.get(before.ownerId());
+      var holder = lifeline != null ? lifeline : frame;
+      if (holder == null
+          || !c.uml.interactionOf(before.id()).filter(interaction::equals).isPresent()) continue;
+      c.orderings.add(new Ordering(holder.id(), from, to));
+    }
+  }
+
+  /** Where a message's send or receive occurrence is drawn: its lifeline at its row. */
+  private Pt end(Computation c, Item message, String which) {
+    var y = c.messageRows.get(message.id());
+    if (y == null) return null;
+    var lifeline = "receive".equals(which) ? ref(message, "receiver") : message.ownerId();
+    var view = lifeline == null ? null : c.lifelineViews.get(lifeline);
+    var b = view == null ? null : c.bounds.get(view.id());
+    return b == null ? null : new Pt(b.center().x(), y);
   }
 
   /** Lays out the fragments of {@code owner} from {@code cursor}; returns the cursor after them. */
@@ -359,11 +579,13 @@ final class SequenceLayout implements SceneLayout {
           cursor += ROW;
         }
         c.rows.put(view.id(), message(c, fragment, y, view));
+        c.messageRows.put(fragment.id(), y);
         continue;
       }
-      // Other fragments (interaction uses, state invariants, continuations, executions) are not
-      // drawn yet (4d).
-      if (!c.uml.is(fragment, "CombinedFragment")) continue;
+      if (!c.uml.is(fragment, "CombinedFragment")) {
+        cursor = occurrence(c, interaction, fragment, cursor);
+        continue;
+      }
       var view = c.fragmentViews.get(fragment.id());
       boolean shown = view != null;
       double top = shown ? cursor + 6 : cursor;
@@ -510,6 +732,24 @@ final class SequenceLayout implements SceneLayout {
   private Row message(Computation c, Item m, double y, EdgeView view) {
     var source = m.ownerId();
     var target = ref(m, "receiver");
+    if (target == null) {
+      c.lastMessage.merge(source, y, Math::max);
+      touch(c, source, y);
+      return new Row(y, depth(c, source), 0, false, viewOf(view, "sender"), null, true, false);
+    }
+    if (c.uml.is(c.uml.owner(m), "Interaction") || c.uml.is(c.uml.owner(m), "InteractionOperand")) {
+      c.lastMessage.merge(target, y, Math::max);
+      touch(c, target, y);
+      return new Row(
+          y,
+          0,
+          depth(c, target),
+          false,
+          viewOf(view, "sender"),
+          viewOf(view, "receiver"),
+          false,
+          true);
+    }
     double last = source.equals(target) ? y + SELF_DROP : y;
     c.lastMessage.merge(source, last, Math::max);
     c.lastMessage.merge(target, last, Math::max);

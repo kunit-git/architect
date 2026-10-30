@@ -3,6 +3,7 @@ package dev.architect.profile.uml;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.*;
+import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.Mark;
@@ -13,9 +14,11 @@ import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.NodeView;
 import dev.architect.model.generic.Value.*;
+import dev.architect.profiles.Notation.LineStyle;
 import dev.architect.profiles.Validation;
 import dev.architect.profiles.model.Snapshot;
 import java.util.*;
+import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -106,10 +109,17 @@ class UmlNotationTest {
       var node = scene.node(view.id()).orElseThrow();
       var parent = scene.node(view.parentId()).orElseThrow().bounds();
       assertOnBorder(parent, node.bounds());
-      var names = node.outside().stream().map(m -> ((Mark.Label) m).text()).toList();
+      var labels =
+          node.outside().stream()
+              .filter(Mark.Label.class::isInstance)
+              .map(Mark.Label.class::cast)
+              .toList();
+      var names = labels.stream().map(Mark.Label::text).toList();
       assertFalse(names.isEmpty(), "the name is drawn outside " + node.accessibility());
+      for (var l : labels) assertFalse(parent.grow(-1).contains(l.baseline()), "beyond the border");
       for (var m : node.outside())
-        assertFalse(parent.grow(-1).contains(((Mark.Label) m).baseline()), "beyond the border");
+        assertFalse(
+            parent.grow(-1).contains(ProfileScene.extent(m).center()), "balls and sockets too");
       assertTrue(ProfileSvg.write(scene).contains(">" + names.getFirst() + "</text>"));
 
       // Dragged to the middle of its parent, it is drawn on the nearest side instead.
@@ -490,6 +500,1092 @@ class UmlNotationTest {
             .orElseThrow();
     assertTrue(keyword.baseline().y() - 12 > iconBottom, "reserve a header row for the icon");
     assertTrue(ProfileSvg.write(scene).contains("#ff0000"));
+  }
+
+  @Test
+  void anNaryAssociationIsAHollowDiamondWithItsEndsAtTheSpokes() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ClassDiagram", root);
+    var a = shown(editor, diagram, create(editor, "Class", root, "Player"), 0, 0);
+    var b = shown(editor, diagram, create(editor, "Class", root, "Team"), 400, 0);
+    var c = shown(editor, diagram, create(editor, "Class", root, "Year"), 200, 300);
+    var result =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "naryAssociation",
+                Map.of("first", a, "second", b, "third", c),
+                Point.of(0, 0)));
+    var snapshot = result.state().snapshot();
+    var association = created(snapshot, result.created(), "Association");
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var edge = scene.edge(scene.viewsOf(association.id()).getFirst()).orElseThrow();
+    assertNotNull(edge.hub(), "three ends meet at a hub");
+    assertEquals(28, edge.hubBounds().width(), 0.001);
+    assertEquals(3, edge.spokes().size());
+    var diamond =
+        edge.marks().stream()
+            .filter(m -> m instanceof Mark.Outline o && "#ffffff".equals(o.fill()))
+            .map(m -> ProfileScene.extent(m))
+            .toList();
+    assertEquals(1, diamond.size(), "the diamond is hollow");
+    assertTrue(edge.hubBounds().grow(0.01).contains(diamond.getFirst()));
+    // Each spoke shows its end's multiplicity at the class it reaches.
+    var labels =
+        edge.marks().stream()
+            .filter(Mark.Label.class::isInstance)
+            .map(Mark.Label.class::cast)
+            .toList();
+    assertEquals(List.of("1", "1", "1"), labels.stream().map(Mark.Label::text).toList());
+    for (int i = 0; i < 3; i++) {
+      var far = edge.spokes().get(i).getFirst();
+      assertTrue(labels.get(i).baseline().distance(far) < 30, "beside the spoke's far end");
+    }
+    assertTrue(ProfileSvg.write(scene).contains("fill=\"#ffffff\""));
+  }
+
+  @Test
+  void anAssociationClassIsABoxJoinedByADashedLineToItsAssociation() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ClassDiagram", root);
+    var a = shown(editor, diagram, create(editor, "Class", root, "Student"), 0, 0);
+    var b = shown(editor, diagram, create(editor, "Class", root, "Course"), 500, 0);
+    var result =
+        editor.execute(
+            new RunRecipe(
+                diagram, "associationClass", Map.of("source", a, "target", b), Point.of(200, 200)));
+    var snapshot = result.state().snapshot();
+    var enrolment = created(snapshot, result.created(), "AssociationClass");
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var views = scene.viewsOf(enrolment.id());
+    assertEquals(2, views.size(), "a box and a line");
+    var box = scene.node(views.get(0)).orElseThrow();
+    var line = scene.edge(views.get(1)).orElseThrow();
+    assertEquals("org.architect.uml:AssociationClass.box", box.presentation());
+    assertEquals("Association class AssociationClass", box.accessibility());
+    var dashed =
+        box.outside().stream()
+            .filter(m -> m instanceof Mark.Polyline p && p.line() == LineStyle.DASHED)
+            .map(Mark.Polyline.class::cast)
+            .toList();
+    assertEquals(1, dashed.size());
+    var points = dashed.getFirst().points();
+    assertEquals(0, points.getLast().distance(line.anchor()), 0.01, "to the line's middle");
+    assertEquals(0, distanceToOutline(box.bounds(), points.getFirst()), 0.01, "from the box");
+
+    // Moving the box keeps the line attached to the association.
+    var view = snapshot.nodes().get(box.id());
+    var moved =
+        snapshot
+            .edit()
+            .put(view.withBounds(dev.architect.model.Bounds.of(250, 300, 160, 100)))
+            .build();
+    var again = ProfileScene.of(moved, diagram, LAYOUTS);
+    var link =
+        again.node(box.id()).orElseThrow().outside().stream()
+            .filter(Mark.Polyline.class::isInstance)
+            .map(Mark.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(0, link.points().getLast().distance(line.anchor()), 0.01);
+  }
+
+  @Test
+  void aProvidedInterfaceIsABallAndARequiredOneASocketAroundIt() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ComponentDiagram", root);
+    var store = shown(editor, diagram, create(editor, "Component", root, "Store"), 0, 0);
+    var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 500, 0);
+    var placed =
+        editor.execute(
+            new RunRecipe(diagram, "interfaceBall", Map.of("owner", root), Point.of(320, 50)));
+    var payments = created(placed.state().snapshot(), placed.created(), "Interface");
+    editor.execute(
+        new RunRecipe(
+            diagram,
+            "providedInterface",
+            Map.of("source", store, "target", payments.id()),
+            Point.of(0, 0)));
+    var result =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "requiredInterface",
+                Map.of("source", shop, "target", payments.id()),
+                Point.of(0, 0)));
+    var snapshot = result.state().snapshot();
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var ball = scene.node(scene.viewsOf(payments.id()).getFirst()).orElseThrow();
+    assertEquals(dev.architect.profiles.Notation.Shape.ELLIPSE, ball.shape());
+    assertEquals(20, ball.bounds().width(), 0.001);
+    assertEquals(
+        List.of("Interface"),
+        ball.outside().stream().map(m -> ((Mark.Label) m).text()).toList(),
+        "the name is below the ball");
+    var provided = edgeOf(scene, snapshot, "InterfaceRealization");
+    assertEquals("org.architect.uml:InterfaceRealization.provided", provided.presentation());
+    assertTrue(
+        provided.marks().stream().noneMatch(Mark.Outline.class::isInstance),
+        "a plain line to the ball");
+    assertEquals(
+        LineStyle.SOLID,
+        provided.marks().stream()
+            .filter(Mark.Polyline.class::isInstance)
+            .map(m -> ((Mark.Polyline) m).line())
+            .findFirst()
+            .orElseThrow());
+    var required = edgeOf(scene, snapshot, "Usage");
+    assertEquals("org.architect.uml:Usage.required", required.presentation());
+    var socket =
+        required.marks().stream()
+            .filter(Mark.Outline.class::isInstance)
+            .map(Mark.Outline.class::cast)
+            .toList();
+    assertEquals(1, socket.size());
+    assertNull(socket.getFirst().fill(), "an open half circle");
+    var centre = ball.bounds().center();
+    for (var segment : socket.getFirst().path()) {
+      var end =
+          switch (segment) {
+            case dev.architect.profiles.VectorSymbol.Segment.MoveTo m -> new Pt(m.x(), m.y());
+            case dev.architect.profiles.VectorSymbol.Segment.CubicTo q -> new Pt(q.x(), q.y());
+            default -> null;
+          };
+      if (end != null) assertEquals(14, end.distance(centre), 0.01, "wrapped around the ball");
+    }
+    var tip = required.path().getLast();
+    assertEquals(14, tip.distance(centre), 0.01, "the line meets the socket");
+    assertTrue(
+        required.path().getFirst().x() > tip.x(), "the socket faces the requiring component");
+    assertTrue(
+        java.util.regex.Pattern.compile("d=\"M[^\"]*C-?[0-9]")
+            .matcher(ProfileSvg.write(scene))
+            .find(),
+        "drawn as curves in the export");
+  }
+
+  @Test
+  void aPortShowsWhatItProvidesAsBallsAndWhatItRequiresAsSocketsOutsideItsComponent() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ComponentDiagram", root);
+    var payments = create(editor, "Interface", root, "Payments");
+    var stock = create(editor, "Interface", root, "Stock");
+    var client = create(editor, "Class", root, "Client");
+    editor.execute(new CreateItem(Uml.id("Usage"), client, Map.of("supplier", new Ref(stock))));
+    var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 0, 0);
+    var view = snapshotView(editor, diagram, shop);
+    var ports = new ArrayList<UUID>();
+    for (var type : List.of(payments, client)) {
+      var port =
+          editor
+              .execute(
+                  new CreateItem(
+                      Uml.id("Port"), shop, Map.of("name", new Text("p"), "type", new Ref(type))))
+              .created()
+              .getFirst();
+      ports.add(
+          editor
+              .execute(
+                  new AddNode(
+                      null,
+                      diagram,
+                      port,
+                      null,
+                      view,
+                      dev.architect.model.Bounds.of(type == payments ? 193 : -7, 50, 14, 14)))
+              .created()
+              .getFirst());
+    }
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var component = scene.node(view).orElseThrow().bounds();
+    var right = scene.node(ports.get(0)).orElseThrow();
+    var left = scene.node(ports.get(1)).orElseThrow();
+    var ball = stub(right, "Payments");
+    assertNotNull(ball.fill(), "a ball is a closed circle");
+    assertTrue(
+        ProfileScene.extent(ball).x() > component.maxX(), "beyond the component's right side");
+    var socket = stub(left, "Stock");
+    assertNull(socket.fill(), "a socket is an open half circle");
+    assertTrue(ProfileScene.extent(socket).maxX() < component.x(), "beyond its left side");
+    // The port's name turns below it so the stub does not cross it.
+    var name =
+        right.outside().stream()
+            .filter(m -> m instanceof Mark.Label l && l.text().startsWith("p"))
+            .map(Mark.Label.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(name.baseline().y() > right.bounds().maxY(), "below the port");
+    assertEquals(Mark.Anchor.MIDDLE, name.anchor());
+  }
+
+  /** The ball or socket of {@code node}'s stub labelled {@code name}: the outline nearest it. */
+  private static Mark.Outline stub(ProfileScene.NodeShape node, String name) {
+    var label =
+        node.outside().stream()
+            .filter(m -> m instanceof Mark.Label l && l.text().equals(name))
+            .map(Mark.Label.class::cast)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("no stub " + name));
+    return node.outside().stream()
+        .filter(Mark.Outline.class::isInstance)
+        .map(Mark.Outline.class::cast)
+        .min(
+            Comparator.comparingDouble(
+                o -> ProfileScene.extent(o).center().distance(label.baseline())))
+        .orElseThrow();
+  }
+
+  private static UUID snapshotView(Editor editor, UUID diagram, UUID item) {
+    return editor.state().snapshot().nodes().values().stream()
+        .filter(v -> v.diagramId().equals(diagram) && v.itemId().equals(item))
+        .findFirst()
+        .orElseThrow()
+        .id();
+  }
+
+  @Test
+  void aTemplateShowsItsParametersInACornerBoxAndABoundElementBindsToIt() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ClassDiagram", root);
+    var placed =
+        editor.execute(
+            new RunRecipe(diagram, "templateClass", Map.of("owner", root), Point.of(0, 0)));
+    var snapshot = placed.state().snapshot();
+    var list =
+        snapshot.items().stream()
+            .filter(i -> placed.created().contains(i.id()))
+            .filter(i -> i.stereotype().equals(Uml.id("Class")) && i.ownerId().equals(root))
+            .findFirst()
+            .orElseThrow();
+    var parameter = created(snapshot, placed.created(), "ClassifierTemplateParameter");
+    var signature = created(snapshot, placed.created(), "RedefinableTemplateSignature");
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var box = scene.node(scene.viewsOf(list.id()).getFirst()).orElseThrow();
+    var corner =
+        box.outside().stream()
+            .filter(m -> m instanceof Mark.Outline o && o.line() == LineStyle.DASHED)
+            .map(ProfileScene::extent)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(corner.maxX() > box.bounds().maxX(), "beyond the right edge");
+    assertTrue(corner.y() < box.bounds().y(), "and above the top");
+    assertTrue(box.bounds().contains(new Pt(corner.x() + 1, corner.maxY() - 1)), "over the corner");
+    var cornerText =
+        box.outside().stream()
+            .filter(Mark.Label.class::isInstance)
+            .map(m -> ((Mark.Label) m).text())
+            .toList();
+    assertEquals(List.of("T"), cornerText);
+
+    var integer = create(editor, "PrimitiveType", root, "Integer");
+    var bound = create(editor, "Class", root, "IntList");
+    var binding =
+        editor
+            .execute(
+                new CreateItem(
+                    Uml.id("TemplateBinding"), bound, Map.of("signature", new Ref(signature.id()))))
+            .created()
+            .getFirst();
+    editor.execute(
+        new CreateItem(
+            Uml.id("TemplateParameterSubstitution"),
+            binding,
+            Map.of("formal", new Ref(parameter.id()), "actual", new Ref(integer))));
+    var boundView = shown(editor, diagram, bound, 0, 300);
+    var withBinding = editor.state().snapshot();
+    var bindScene = ProfileScene.of(withBinding, diagram, LAYOUTS);
+    var boundBox = bindScene.node(bindScene.viewsOf(bound).getFirst()).orElseThrow();
+    var bind =
+        boundBox.outside().stream()
+            .filter(m -> m instanceof Mark.Polyline p && p.line() == LineStyle.DASHED)
+            .map(Mark.Polyline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    var template = bindScene.node(box.id()).orElseThrow().bounds();
+    assertEquals(0, distanceToOutline(template, bind.points().getLast()), 0.01, "to the template");
+    assertTrue(
+        boundBox.outside().stream()
+            .anyMatch(m -> m instanceof Mark.Label l && l.text().equals("«bind» <T -> Integer>")));
+    assertTrue(
+        boundBox.outside().stream().anyMatch(Mark.Outline.class::isInstance), "an arrowhead");
+    assertTrue(
+        ProfileSvg.write(bindScene).contains("«bind» &lt;T -&gt; Integer&gt;"),
+        "the export draws the binding");
+    assertNotNull(boundView);
+  }
+
+  @Test
+  void swimlanesAbutShareTheirHeightAndCarryWhatIsInThem() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var activity = create(editor, "Activity", root, "Ship");
+    var diagram = diagram(editor, "ActivityDiagram", activity);
+    var lanes = new ArrayList<UUID>();
+    for (var at : List.of(Point.of(0, 0), Point.of(260, 30), Point.of(700, 10))) {
+      var result =
+          editor.execute(new RunRecipe(diagram, "partition", Map.of("owner", activity), at));
+      lanes.add(
+          result.created().stream()
+              .filter(id -> result.state().snapshot().nodes().containsKey(id))
+              .findFirst()
+              .orElseThrow());
+    }
+    var snapshot = editor.state().snapshot();
+    var tall = snapshot.nodes().get(lanes.get(2));
+    editor.execute(
+        new SetBounds(lanes.get(2), null, dev.architect.model.Bounds.of(700, 10, 220, 400)));
+    var action =
+        editor.execute(
+            new RunRecipe(
+                diagram, "action", Map.of("owner", activity), Point.of(40, 80), lanes.get(1)));
+    snapshot = action.state().snapshot();
+    var actionView =
+        action.created().stream()
+            .filter(id -> action.state().snapshot().nodes().containsKey(id))
+            .findFirst()
+            .orElseThrow();
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var drawn = lanes.stream().map(id -> scene.node(id).orElseThrow().bounds()).toList();
+    assertEquals(new Rect(0, 0, 220, 400), drawn.get(0), "the first lane stays, as tall as any");
+    assertEquals(new Rect(220, 0, 220, 400), drawn.get(1), "the next abuts it, aligned");
+    assertEquals(new Rect(440, 0, 220, 400), drawn.get(2));
+    assertEquals(
+        new Rect(220 + 40, 80, 140, 50),
+        scene.node(actionView).orElseThrow().bounds(),
+        "what a lane holds moves with it");
+    assertNotNull(tall);
+    // The header lines of lanes side by side align.
+    var headers =
+        drawn.stream()
+            .map(
+                r ->
+                    scene.nodes().stream()
+                        .filter(n -> n.bounds().equals(r))
+                        .findFirst()
+                        .orElseThrow()
+                        .marks()
+                        .stream()
+                        .filter(
+                            m -> m instanceof Mark.Polyline p && p.points().getFirst().x() == r.x())
+                        .map(m -> ((Mark.Polyline) m).points().getFirst().y())
+                        .reduce((a, b) -> b)
+                        .orElseThrow())
+            .distinct()
+            .toList();
+    assertEquals(1, headers.size(), "one header line across the lanes");
+    assertTrue(headers.getFirst() > 0 && headers.getFirst() < 50);
+
+    // Dragging the last lane before the first reorders the group.
+    editor.execute(
+        new SetBounds(lanes.get(2), null, dev.architect.model.Bounds.of(-300, 0, 220, 400)));
+    var reordered = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    assertEquals(new Rect(-300, 0, 220, 400), reordered.node(lanes.get(2)).orElseThrow().bounds());
+    assertEquals(-80, reordered.node(lanes.get(0)).orElseThrow().bounds().x(), 0.001);
+    assertEquals(140, reordered.node(lanes.get(1)).orElseThrow().bounds().x(), 0.001);
+    assertEquals(
+        140 + 40, reordered.node(actionView).orElseThrow().bounds().x(), 0.001, "and its content");
+  }
+
+  @Test
+  void theShopsLanesAbut() {
+    var shop = UmlSamples.shop();
+    for (var diagram : shop.diagrams().values()) {
+      var scene = ProfileScene.of(shop, diagram.id(), LAYOUTS);
+      var lanes =
+          scene.nodes().stream()
+              .filter(n -> n.presentation().endsWith(".lane"))
+              .map(ProfileScene.NodeShape::bounds)
+              .sorted(Comparator.comparingDouble(Rect::x))
+              .toList();
+      if (lanes.size() < 2) continue;
+      for (int i = 1; i < lanes.size(); i++) {
+        assertEquals(lanes.get(i - 1).maxX(), lanes.get(i).x(), 0.001, diagram.name());
+        assertEquals(lanes.getFirst().y(), lanes.get(i).y(), 0.001);
+        assertEquals(lanes.getFirst().height(), lanes.get(i).height(), 0.001);
+      }
+      return;
+    }
+    fail("the shop has an activity diagram with lanes");
+  }
+
+  @Test
+  void actionsAreDrawnByKind() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var activity = create(editor, "Activity", root, "Ship");
+    var diagram = diagram(editor, "ActivityDiagram", activity);
+    var accept =
+        recipe(
+            editor, diagram, "acceptEventAction", Map.of("owner", activity), null, Point.of(0, 0));
+    var timed =
+        recipe(
+            editor,
+            diagram,
+            "acceptEventAction",
+            Map.of("owner", activity),
+            null,
+            Point.of(200, 0));
+    var send =
+        recipe(
+            editor, diagram, "sendSignalAction", Map.of("owner", activity), null, Point.of(400, 0));
+    var region =
+        recipe(
+            editor, diagram, "expansionRegion", Map.of("owner", activity), null, Point.of(0, 200));
+    var regionView = snapshotView(editor, diagram, region);
+    var node =
+        recipe(
+            editor,
+            diagram,
+            "expansionNode",
+            Map.of("owner", activity),
+            regionView,
+            Point.of(-24, 40));
+    var tick =
+        editor
+            .execute(new CreateItem(Uml.id("TimeEvent"), root, Map.of("name", new Text("daily"))))
+            .created()
+            .getFirst();
+    editor.execute(new CreateItem(Uml.id("Trigger"), timed, Map.of("event", new Ref(tick))));
+    editor.execute(SetValue.of(node, "name", new Text("orders")));
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var shapes = new HashMap<UUID, dev.architect.profiles.Notation.Shape>();
+    for (var item : List.of(accept, timed, send, node))
+      shapes.put(item, scene.node(snapshotView(editor, diagram, item)).orElseThrow().shape());
+    assertEquals(dev.architect.profiles.Notation.Shape.NOTCHED, shapes.get(accept));
+    assertEquals(
+        dev.architect.profiles.Notation.Shape.HOURGLASS,
+        shapes.get(timed),
+        "an action waiting only for time events is an hourglass");
+    assertEquals(dev.architect.profiles.Notation.Shape.PENTAGON, shapes.get(send));
+    assertEquals(dev.architect.profiles.Notation.Shape.SEGMENTED, shapes.get(node));
+    var hourglass = scene.node(snapshotView(editor, diagram, timed)).orElseThrow();
+    var figure = ProfileScene.extent(hourglass.marks().getFirst());
+    var name =
+        hourglass.marks().stream()
+            .filter(m -> m instanceof Mark.Label l && !l.text().isBlank())
+            .map(m -> (Mark.Label) m)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(name.baseline().y() > figure.maxY(), "the name is below the hourglass");
+    var expansion = scene.node(snapshotView(editor, diagram, node)).orElseThrow();
+    var dividers =
+        expansion.marks().stream()
+            .filter(Mark.Outline.class::isInstance)
+            .map(m -> ((Mark.Outline) m).path())
+            .skip(1)
+            .flatMap(List::stream)
+            .filter(dev.architect.profiles.VectorSymbol.Segment.MoveTo.class::isInstance)
+            .count();
+    assertEquals(2, dividers, "a box divided in three");
+    assertFalse(expansion.outside().isEmpty(), "its label is outside");
+    assertTrue(scene.attached(expansion.id()), "on the region's border");
+  }
+
+  @Test
+  void regionsFillTheirStatesBodyAndCarryWhatIsInThem() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var machine = create(editor, "StateMachine", root, "Order");
+    var diagram = diagram(editor, "StateMachineDiagram", machine);
+    var frame =
+        editor
+            .execute(new AddNode(diagram, machine, dev.architect.model.Bounds.of(0, 0, 800, 500)))
+            .created()
+            .getFirst();
+    var top = recipe(editor, diagram, "region", Map.of("owner", machine), frame, Point.of(10, 40));
+    var topView = snapshotView(editor, diagram, top);
+    var active = recipe(editor, diagram, "state", Map.of("owner", top), topView, Point.of(80, 20));
+    var activeView = snapshotView(editor, diagram, active);
+    editor.execute(SetValue.of(active, "name", new Text("Active")));
+    editor.execute(
+        new SetBounds(activeView, topView, dev.architect.model.Bounds.of(80, 20, 380, 260)));
+    var upper =
+        recipe(editor, diagram, "region", Map.of("owner", active), activeView, Point.of(0, 30));
+    var lower =
+        recipe(editor, diagram, "region", Map.of("owner", active), activeView, Point.of(0, 160));
+    var upperView = snapshotView(editor, diagram, upper);
+    var lowerView = snapshotView(editor, diagram, lower);
+    editor.execute(
+        new SetBounds(upperView, activeView, dev.architect.model.Bounds.of(0, 30, 380, 100)));
+    editor.execute(
+        new SetBounds(lowerView, activeView, dev.architect.model.Bounds.of(0, 160, 380, 300)));
+    var inner =
+        recipe(editor, diagram, "state", Map.of("owner", lower), lowerView, Point.of(30, 20));
+    var innerView = snapshotView(editor, diagram, inner);
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var state = scene.node(activeView).orElseThrow().bounds();
+    var a = scene.node(upperView).orElseThrow().bounds();
+    var b = scene.node(lowerView).orElseThrow().bounds();
+    assertEquals(state.x(), a.x(), 0.001);
+    assertEquals(state.width(), a.width(), 0.001, "a region spans its state");
+    assertTrue(a.y() > state.y() + 10 && a.y() < state.y() + 40, "below the state's name");
+    assertEquals(a.maxY(), b.y(), 0.001, "the next region abuts it");
+    assertEquals(state.maxY(), b.maxY(), 0.001, "and the last ends with the state");
+    assertEquals(3, b.height() / a.height(), 0.001, "in proportion to their stored heights");
+    var stored = editor.state().snapshot().nodes().get(innerView).bounds();
+    assertEquals(
+        new Rect(
+            b.x() + 30, b.y() + 20, stored.width().doubleValue(), stored.height().doubleValue()),
+        scene.node(innerView).orElseThrow().bounds(),
+        "what a region holds moves with it");
+    assertEquals(
+        LineStyle.DASHED,
+        ((Mark.Outline) scene.node(upperView).orElseThrow().marks().getFirst()).line(),
+        "orthogonal regions are divided by dashed lines");
+    var machineRegion = (Mark.Outline) scene.node(topView).orElseThrow().marks().getFirst();
+    assertNull(machineRegion.stroke(), "a lone region draws no outline");
+    assertEquals(
+        scene.node(frame).orElseThrow().bounds().maxY(),
+        scene.node(topView).orElseThrow().bounds().maxY(),
+        0.001,
+        "and fills its state machine");
+
+    // Dragging the lower region above the upper one swaps them.
+    editor.execute(
+        new SetBounds(lowerView, activeView, dev.architect.model.Bounds.of(0, -200, 380, 300)));
+    var swapped = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    assertEquals(
+        swapped.node(lowerView).orElseThrow().bounds().maxY(),
+        swapped.node(upperView).orElseThrow().bounds().y(),
+        0.001);
+  }
+
+  @Test
+  void pseudostatesAndSubmachineStatesAreDrawnByKind() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var pay = create(editor, "StateMachine", root, "Pay");
+    var start = pseudostate(editor, pay, "start", "entryPoint");
+    var failed = pseudostate(editor, pay, "failed", "exitPoint");
+    var machine = create(editor, "StateMachine", root, "Order");
+    var diagram = diagram(editor, "StateMachineDiagram", machine);
+    var frame =
+        editor
+            .execute(new AddNode(diagram, machine, dev.architect.model.Bounds.of(0, 0, 800, 500)))
+            .created()
+            .getFirst();
+    var region =
+        recipe(editor, diagram, "region", Map.of("owner", machine), frame, Point.of(10, 40));
+    var regionView = snapshotView(editor, diagram, region);
+    var fork =
+        recipe(
+            editor,
+            diagram,
+            "pseudostateFork",
+            Map.of("owner", region),
+            regionView,
+            Point.of(400, 40));
+    var exit =
+        recipe(
+            editor,
+            diagram,
+            "pseudostateExitPoint",
+            Map.of("owner", machine),
+            frame,
+            Point.of(790, 200));
+    var checkout =
+        recipe(editor, diagram, "state", Map.of("owner", region), regionView, Point.of(100, 200));
+    editor.execute(SetValue.of(checkout, "submachine", new Ref(pay)));
+    var checkoutView = snapshotView(editor, diagram, checkout);
+    var refs = new ArrayList<UUID>();
+    for (var entry : List.of(Map.entry("entry", start), Map.entry("exit", failed))) {
+      var ref =
+          editor
+              .execute(
+                  new CreateItem(
+                      Uml.id("ConnectionPointReference"),
+                      checkout,
+                      Map.of(entry.getKey(), new Many(List.of(new Ref(entry.getValue()))))))
+              .created()
+              .getFirst();
+      editor.execute(
+          new AddNode(
+              null,
+              diagram,
+              ref,
+              null,
+              checkoutView,
+              dev.architect.model.Bounds.of(
+                  entry.getKey().equals("entry") ? -8 : 132, 20, 16, 16)));
+      refs.add(snapshotView(editor, diagram, ref));
+    }
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var bar = scene.node(snapshotView(editor, diagram, fork)).orElseThrow();
+    assertEquals("org.architect.uml:Pseudostate.sync", bar.presentation());
+    assertEquals(
+        new Rect(0, 0, 90, 8), new Rect(0, 0, bar.bounds().width(), bar.bounds().height()));
+    assertEquals(
+        dev.architect.profiles.Notation.Shape.CIRCLE_CROSS,
+        scene.node(snapshotView(editor, diagram, exit)).orElseThrow().shape(),
+        "an exit point is a circle with a cross");
+    assertEquals(
+        dev.architect.profiles.Notation.Shape.ELLIPSE,
+        scene.node(refs.get(0)).orElseThrow().shape(),
+        "a reference to entry points is a circle");
+    assertEquals(
+        dev.architect.profiles.Notation.Shape.CIRCLE_CROSS,
+        scene.node(refs.get(1)).orElseThrow().shape(),
+        "one to exit points a circle with a cross");
+    var submachine = scene.node(checkoutView).orElseThrow();
+    var icon =
+        submachine.marks().stream()
+            .skip(1)
+            .filter(Mark.Outline.class::isInstance)
+            .map(ProfileScene::extent)
+            .reduce(Rect::union)
+            .orElseThrow();
+    var b = submachine.bounds();
+    assertTrue(
+        icon.x() > b.center().x() && icon.y() > b.center().y(),
+        "the composite icon is in the bottom-right corner");
+    assertTrue(b.contains(icon));
+  }
+
+  private static UUID pseudostate(Editor editor, UUID owner, String name, String kind) {
+    return editor
+        .execute(
+            new CreateItem(
+                Uml.id("Pseudostate"),
+                owner,
+                Map.of("name", new Text(name), "kind", new Literal(kind))))
+        .created()
+        .getFirst();
+  }
+
+  /** An interaction with three lifelines and messages between them, for the interaction tests. */
+  private record Checkout(
+      Editor editor, UUID root, UUID interaction, UUID diagram, UUID frame, List<UUID> lifelines) {
+    UUID run(String recipe, Map<String, UUID> inputs) {
+      return UmlNotationTest.recipe(editor, diagram, recipe, inputs, null, Point.of(0, 0));
+    }
+
+    UUID message(String recipe, int from, int to, String name) {
+      var m =
+          run(
+              recipe,
+              Map.of(
+                  "sender", lifelines.get(from),
+                  "receiver", lifelines.get(to),
+                  "enclosing", interaction));
+      editor.execute(SetValue.of(m, "name", new Text(name)));
+      return m;
+    }
+  }
+
+  private static Checkout checkout() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var interaction = create(editor, "Interaction", root, "Checkout");
+    var diagram = diagram(editor, "SequenceDiagram", interaction);
+    var frame =
+        editor
+            .execute(
+                new AddNode(diagram, interaction, dev.architect.model.Bounds.of(0, 0, 600, 400)))
+            .created()
+            .getFirst();
+    var lifelines = new ArrayList<UUID>();
+    var names = List.of("shop", "cart", "bank");
+    for (int i = 0; i < 3; i++) {
+      var l =
+          recipe(
+              editor,
+              diagram,
+              "lifeline",
+              Map.of("owner", interaction),
+              null,
+              Point.of(40 + 200 * i, 40));
+      editor.execute(SetValue.of(l, "name", new Text(names.get(i))));
+      lifelines.add(l);
+    }
+    return new Checkout(editor, root, interaction, diagram, frame, lifelines);
+  }
+
+  @Test
+  void sequenceDiagramsDrawUsesInvariantsContinuationsExecutionsGatesAndLostAndFoundMessages() {
+    var f = checkout();
+    var editor = f.editor();
+    var login = create(editor, "Interaction", f.root(), "Login");
+    var gate = f.run("gate", Map.of("owner", f.interaction()));
+    var fromGate =
+        f.run(
+            "gateMessage",
+            Map.of("sender", gate, "receiver", f.lifelines().get(0), "enclosing", f.interaction()));
+    var found =
+        f.run(
+            "foundMessage", Map.of("receiver", f.lifelines().get(1), "enclosing", f.interaction()));
+    var place = f.message("synchMessage", 0, 1, "place");
+    var use = f.run("interactionUse", Map.of("enclosing", f.interaction()));
+    editor.execute(SetValue.of(use, "refersTo", new Ref(login)));
+    var invariant =
+        f.run(
+            "stateInvariant",
+            Map.of("lifeline", f.lifelines().get(1), "enclosing", f.interaction()));
+    var charge = f.message("asynchMessage", 1, 2, "charge");
+    var charged = f.message("replyMessage", 2, 1, "charged");
+    var execution =
+        f.run(
+            "executionSpecification",
+            Map.of("lifeline", f.lifelines().get(2), "enclosing", f.interaction()));
+    editor.execute(SetValue.of(execution, "start", new Ref(charge)));
+    editor.execute(SetValue.of(execution, "finish", new Ref(charged)));
+    var continuation = f.run("continuation", Map.of("enclosing", f.interaction()));
+    var lost =
+        f.run("lostMessage", Map.of("sender", f.lifelines().get(2), "enclosing", f.interaction()));
+    editor.execute(
+        new CreateItem(
+            Uml.id("GeneralOrdering"),
+            f.interaction(),
+            Map.of(
+                "before", new Ref(place),
+                "beforeEnd", new Literal("send"),
+                "after", new Ref(charge),
+                "afterEnd", new Literal("receive"))));
+    var scene = ProfileScene.of(editor.state().snapshot(), f.diagram(), LAYOUTS);
+    assertEquals(List.of(), scene.problems());
+    var lanes =
+        f.lifelines().stream()
+            .map(l -> scene.node(scene.viewsOf(l).getFirst()).orElseThrow().bounds())
+            .toList();
+    Function<UUID, Rect> node =
+        item -> scene.node(scene.viewsOf(item).getFirst()).orElseThrow().bounds();
+    Function<UUID, List<Pt>> path =
+        item -> scene.edge(scene.viewsOf(item).getFirst()).orElseThrow().path();
+
+    var ref = scene.node(scene.viewsOf(use).getFirst()).orElseThrow();
+    assertEquals(dev.architect.profiles.Notation.Shape.FRAME, ref.shape());
+    assertTrue(ref.bounds().x() < lanes.get(0).x() && ref.bounds().maxX() > lanes.get(2).maxX());
+    assertEquals(Set.of("ref", "Login"), Set.copyOf(labels(ref.marks())));
+    assertTrue(ref.bounds().y() > path.apply(place).getFirst().y(), "after the message before it");
+    var state = scene.node(scene.viewsOf(invariant).getFirst()).orElseThrow();
+    assertEquals(lanes.get(1).center().x(), state.bounds().center().x(), 0.001, "on its lifeline");
+    assertEquals(List.of("{condition}"), labels(state.marks()));
+    assertTrue(state.bounds().y() > ref.bounds().maxY());
+    assertTrue(path.apply(charge).getFirst().y() > state.bounds().maxY());
+    var bar = node.apply(execution);
+    assertEquals(lanes.get(2).center().x(), bar.center().x(), 0.001);
+    assertEquals(path.apply(charge).getFirst().y(), bar.y(), 0.001, "from its start message");
+    assertEquals(path.apply(charged).getFirst().y(), bar.maxY(), 0.001, "to its finish message");
+    var cont = node.apply(continuation);
+    assertEquals(lanes.get(0).x(), cont.x(), 0.001, "across the lifelines");
+    assertEquals(lanes.get(2).maxX(), cont.maxX(), 0.001);
+    var frame = scene.node(f.frame()).orElseThrow().bounds();
+    var gatePoint = node.apply(gate).center();
+    assertEquals(frame.x(), gatePoint.x(), 0.001, "a gate is on its interaction's frame");
+    assertEquals(path.apply(fromGate).getFirst().y(), gatePoint.y(), 0.001, "at its message");
+    var foundPath = path.apply(found);
+    // A line stops where its end decoration starts.
+    assertEquals(lanes.get(1).center().x() - 90, foundPath.getFirst().x(), 4.01);
+    assertTrue(filledNear(scene, found, foundPath.getFirst()), "a found message starts at a dot");
+    var lostPath = path.apply(lost);
+    assertEquals(lanes.get(2).center().x(), lostPath.getFirst().x(), 0.001);
+    assertTrue(filledNear(scene, lost, lostPath.getLast()), "a lost message ends at a dot");
+    assertTrue(frame.contains(lostPath.getLast()), "inside the frame");
+    var ordering =
+        scene.node(scene.viewsOf(f.lifelines().get(0)).getFirst()).orElseThrow().marks().stream()
+            .filter(m -> m instanceof Mark.Polyline p && p.line() == LineStyle.DOTTED)
+            .map(m -> ((Mark.Polyline) m).points())
+            .findFirst()
+            .orElseThrow();
+    assertEquals(
+        new Pt(lanes.get(0).center().x(), path.apply(place).getFirst().y()), ordering.getFirst());
+    assertEquals(
+        new Pt(lanes.get(2).center().x(), path.apply(charge).getFirst().y()), ordering.getLast());
+  }
+
+  private static boolean filledNear(ProfileScene scene, UUID message, Pt p) {
+    return scene.edge(scene.viewsOf(message).getFirst()).orElseThrow().marks().stream()
+        .filter(m -> m instanceof Mark.Outline o && o.fill() != null)
+        .anyMatch(m -> ProfileScene.extent(m).grow(15).contains(p));
+  }
+
+  private static List<String> labels(List<Mark> marks) {
+    return marks.stream()
+        .filter(Mark.Label.class::isInstance)
+        .map(m -> ((Mark.Label) m).text())
+        .filter(t -> !t.isBlank())
+        .toList();
+  }
+
+  @Test
+  void aCommunicationDiagramNumbersTheMessagesAlongTheirLinks() {
+    var f = checkout();
+    var editor = f.editor();
+    var place = f.message("synchMessage", 0, 1, "place");
+    var charge = f.message("asynchMessage", 1, 2, "charge");
+    var charged = f.message("replyMessage", 2, 1, "charged");
+    var diagram = diagram(editor, "CommunicationDiagram", f.interaction());
+    for (int i = 0; i < 3; i++)
+      editor.execute(
+          new AddNode(
+              diagram,
+              f.lifelines().get(i),
+              dev.architect.model.Bounds.of(i == 0 ? 0 : 300, i == 2 ? 220 : 0, 120, 40)));
+    for (var m : List.of(place, charge, charged)) editor.execute(new AddEdge(diagram, m));
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    assertEquals(List.of(), scene.problems());
+    assertEquals("sd CommunicationDiagram", scene.diagramFrame().orElseThrow().heading());
+    var cart = scene.node(scene.viewsOf(f.lifelines().get(0)).getFirst()).orElseThrow();
+    assertEquals("org.architect.uml:Lifeline.object", cart.presentation());
+    var texts = new ArrayList<String>();
+    for (var n : scene.nodes()) texts.addAll(labels(n.outside()));
+    assertTrue(texts.containsAll(List.of("1: place", "2: charge", "3: charged")), texts.toString());
+    var a = scene.edge(scene.viewsOf(charge).getFirst()).orElseThrow().path();
+    var b = scene.edge(scene.viewsOf(charged).getFirst()).orElseThrow().path();
+    assertEquals(Set.of(a.getFirst(), a.getLast()), Set.of(b.getFirst(), b.getLast()), "one link");
+  }
+
+  @Test
+  void aTimingDiagramDrawsStatesOverTimeAndMessagesAtTheirTicks() {
+    var f = checkout();
+    var editor = f.editor();
+    var cart = f.lifelines().get(1);
+    var bank = f.lifelines().get(2);
+    var states = new ArrayList<UUID>();
+    for (var name : List.of("idle", "busy"))
+      states.add(f.run("stateInvariant", Map.of("lifeline", cart, "enclosing", f.interaction())));
+    var charge = f.message("asynchMessage", 1, 2, "charge");
+    var diagram = diagram(editor, "TimingDiagram", f.interaction());
+    editor.execute(new AddNode(diagram, bank, dev.architect.model.Bounds.of(0, 150, 300, 90)));
+    editor.execute(new AddNode(diagram, cart, dev.architect.model.Bounds.of(40, 0, 300, 90)));
+    editor.execute(new AddEdge(diagram, charge));
+    // The second invariant names another state.
+    var snapshot = editor.state().snapshot();
+    var body =
+        snapshot.items().stream()
+            .filter(i -> i.stereotype().equals(Uml.id("OpaqueExpression")))
+            .filter(
+                i ->
+                    snapshot
+                        .item(i.ownerId())
+                        .map(Item::ownerId)
+                        .filter(states.get(1)::equals)
+                        .isPresent())
+            .findFirst()
+            .orElseThrow();
+    editor.execute(SetValue.of(body.id(), "body", new Many(List.of(new Text("busy")))));
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    assertEquals(List.of(), scene.problems());
+    var top = scene.node(scene.viewsOf(cart).getFirst()).orElseThrow();
+    var below = scene.node(scene.viewsOf(bank).getFirst()).orElseThrow();
+    assertEquals(new Rect(40, 0, top.bounds().width(), 90), top.bounds(), "ordered by their tops");
+    assertEquals(new Rect(40, 90, top.bounds().width(), 90), below.bounds(), "rows abut");
+    assertTrue(
+        top.outside().stream().anyMatch(m -> m instanceof Mark.Label l && l.text().equals("busy")));
+    var timeline =
+        top.marks().stream()
+            .filter(m -> m instanceof Mark.Polyline p && p.points().size() > 2)
+            .map(m -> ((Mark.Polyline) m).points())
+            .findFirst()
+            .orElseThrow();
+    assertEquals(2, timeline.stream().map(Pt::y).distinct().count(), "it steps between two states");
+    var route = scene.edge(scene.viewsOf(charge).getFirst()).orElseThrow().path();
+    assertEquals(timeline.getLast().y(), route.getFirst().y(), 0.001, "from the sender's state");
+    assertTrue(route.getLast().y() > below.bounds().y(), "to the receiver's row");
+  }
+
+  @Test
+  void anInteractionOverviewShowsInteractionReferencesInAFlow() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var login = create(editor, "Interaction", root, "Login");
+    var activity = create(editor, "Activity", root, "Shopping");
+    var diagram = diagram(editor, "InteractionOverviewDiagram", activity);
+    var start =
+        recipe(editor, diagram, "initialNode", Map.of("owner", activity), null, Point.of(80, 0));
+    var ref =
+        recipe(
+            editor,
+            diagram,
+            "interactionReference",
+            Map.of("owner", activity),
+            null,
+            Point.of(0, 60));
+    editor.execute(SetValue.of(ref, "behavior", new Ref(login)));
+    var flow =
+        recipe(
+            editor,
+            diagram,
+            "controlFlow",
+            Map.of("source", start, "target", ref),
+            null,
+            Point.of(0, 0));
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var frame = scene.node(scene.viewsOf(ref).getFirst()).orElseThrow();
+    assertEquals(dev.architect.profiles.Notation.Shape.FRAME, frame.shape());
+    assertEquals(Set.of("ref", "Login"), Set.copyOf(labels(frame.marks())));
+    var name =
+        frame.marks().stream()
+            .filter(m -> m instanceof Mark.Label l && l.text().equals("Login"))
+            .map(Mark.Label.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(frame.bounds().center().x(), name.baseline().x(), 0.001, "centred in the body");
+    assertEquals(1, scene.viewsOf(flow).size());
+    assertEquals("sd InteractionOverviewDiagram", scene.diagramFrame().orElseThrow().heading());
+    var types =
+        editor.state().snapshot().environment().diagramTypes().stream()
+            .map(t -> t.id().name())
+            .sorted()
+            .toList();
+    assertEquals(14, types.size(), "every UML diagram family: " + types);
+  }
+
+  @Test
+  void labelsMovedByHandKeepTheirOffsetsFromTheirLine(
+      @org.junit.jupiter.api.io.TempDir java.nio.file.Path temp) throws Exception {
+    var shop = UmlSamples.shop();
+    var association =
+        shop.items().stream()
+            .filter(i -> i.stereotype().equals(Uml.id("Association")))
+            .filter(i -> !sceneOf(shop, i).viewsOf(i.id()).isEmpty())
+            .findFirst()
+            .orElseThrow();
+    var before = sceneOf(shop, association);
+    var view = before.viewsOf(association.id()).getFirst();
+    var defaults = new HashMap<String, Pt>();
+    for (var l : before.edgeLabels())
+      if (l.view().equals(view)) defaults.put(l.key(), l.mark().baseline());
+    assertTrue(defaults.containsKey("end1"), "an association shows its ends: " + defaults.keySet());
+    var editor = new Editor(shop);
+    editor.execute(new SetLabelOffset(view, "end1", Point.of(15, -20)));
+    var moved = editor.state().snapshot();
+    var diagramId = moved.edges().get(view).diagramId();
+    var after = ProfileScene.of(moved, diagramId, LAYOUTS);
+    var placed = new HashMap<String, Pt>();
+    for (var l : after.edgeLabels())
+      if (l.view().equals(view)) placed.put(l.key(), l.mark().baseline());
+    assertEquals(defaults.get("end1").plus(15, -20), placed.get("end1"), "moved by its offset");
+    assertEquals(defaults.get("end0"), placed.get("end0"), "the other end's label stays");
+    var grabbed = after.labelAt(placed.get("end1").plus(2, -4), 2).orElseThrow();
+    assertEquals("end1", grabbed.key());
+    assertEquals(new Pt(15, -20), grabbed.offset());
+
+    // Moving the class at that end moves the label with the line, keeping its offset.
+    var target = moved.edges().get(view).ends().get(1).viewId();
+    var node = moved.nodes().get(target);
+    var b = node.bounds();
+    editor.execute(
+        new SetBounds(
+            target,
+            node.parentId(),
+            new dev.architect.model.Bounds(
+                b.x().add(java.math.BigDecimal.valueOf(60)), b.y(), b.width(), b.height())));
+    var shifted = editor.state().snapshot();
+    var withOffset = ProfileScene.of(shifted, diagramId, LAYOUTS);
+    var withoutOffset =
+        ProfileScene.of(
+            shifted.edit().put(shifted.edges().get(view).withLabel("end1", null)).build(),
+            diagramId,
+            LAYOUTS);
+    Function<ProfileScene, Pt> end1 =
+        sc ->
+            sc.edgeLabels().stream()
+                .filter(l -> l.view().equals(view) && l.key().equals("end1"))
+                .findFirst()
+                .orElseThrow()
+                .mark()
+                .baseline();
+    assertEquals(end1.apply(withoutOffset).plus(15, -20), end1.apply(withOffset));
+
+    // Stored with the edge view and read back; a view without moved labels stores none.
+    var dir = temp.resolve("shop");
+    try (var store = dev.architect.storage.GenericStore.create(dir, shifted)) {}
+    var reopened =
+        dev.architect.storage.GenericReader.load(dir, UmlSamples.capabilities()).snapshot();
+    assertEquals(
+        Map.of("end1", Point.of(15, -20)), Map.copyOf(reopened.edges().get(view).labels()));
+    var json =
+        (dev.architect.model.json.JsonValue.JsonObject)
+            dev.architect.storage.GenericCodec.encode(reopened.edges().get(view));
+    assertTrue(json.members().containsKey("labels"));
+    var other =
+        reopened.edges().values().stream()
+            .filter(e -> !e.id().equals(view))
+            .findFirst()
+            .orElseThrow();
+    assertFalse(
+        ((dev.architect.model.json.JsonValue.JsonObject)
+                dev.architect.storage.GenericCodec.encode(other))
+            .members()
+            .containsKey("labels"));
+
+    assertThrows(
+        dev.architect.commands.CommandException.class,
+        () -> editor.execute(new SetLabelOffset(view, "end2", Point.of(1, 1))),
+        "a line has two ends");
+    editor.execute(new SetLabelOffset(view, "end1", null));
+    assertTrue(editor.state().snapshot().edges().get(view).labels().isEmpty());
+  }
+
+  @Test
+  void classifierToolsOnACompositeStructureNestInAClassAndPackageInAPackage() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var shop = create(editor, "Class", root, "Shop");
+    var diagram = diagram(editor, "CompositeStructureDiagram", shop);
+    for (var tool : List.of("class", "interface", "collaboration", "interfaceBall")) {
+      var nested = recipe(editor, diagram, tool, Map.of("owner", shop), null, Point.of(0, 0));
+      var item = editor.state().snapshot().item(nested).orElseThrow();
+      assertEquals(shop, item.ownerId(), tool);
+      assertEquals(
+          "nestedClassifiers",
+          editor
+              .state()
+              .snapshot()
+              .environment()
+              .ownerRole(editor.state().snapshot().item(shop).orElseThrow(), item),
+          tool);
+      var packaged = recipe(editor, diagram, tool, Map.of("owner", root), null, Point.of(0, 0));
+      assertEquals(root, editor.state().snapshot().item(packaged).orElseThrow().ownerId(), tool);
+    }
+  }
+
+  private static UUID diagram(Editor editor, String type, UUID owner) {
+    return editor
+        .execute(new CreateDiagram(new DiagramTypeId("org.architect.uml", type), owner, type))
+        .created()
+        .getFirst();
+  }
+
+  /** Shows {@code item} at ({@code x}, {@code y}) and returns the item. */
+  private static UUID shown(Editor editor, UUID diagram, UUID item, int x, int y) {
+    var size = editor.state().snapshot().item(item).orElseThrow().stereotype();
+    editor.execute(
+        new AddNode(
+            diagram,
+            item,
+            dev.architect.model.Bounds.of(
+                x, y, size.equals(Uml.id("Component")) ? 200 : 160, 100)));
+    return item;
+  }
+
+  private static Item created(Snapshot snapshot, List<UUID> created, String kind) {
+    return snapshot.items().stream()
+        .filter(i -> created.contains(i.id()) && i.stereotype().equals(Uml.id(kind)))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("no " + kind));
+  }
+
+  private static ProfileScene.EdgeShape edgeOf(ProfileScene scene, Snapshot snapshot, String kind) {
+    var item =
+        snapshot.items().stream()
+            .filter(i -> i.stereotype().equals(Uml.id(kind)))
+            .findFirst()
+            .orElseThrow();
+    return scene.edge(scene.viewsOf(item.id()).getFirst()).orElseThrow();
+  }
+
+  private static double distanceToOutline(Rect r, Pt p) {
+    double inside =
+        Math.min(
+            Math.min(Math.abs(p.x() - r.x()), Math.abs(p.x() - r.maxX())),
+            Math.min(Math.abs(p.y() - r.y()), Math.abs(p.y() - r.maxY())));
+    return r.grow(0.01).contains(p) ? inside : Double.MAX_VALUE;
   }
 
   private record IconFixture(Editor editor, UUID stereotype, UUID diagram, UUID view) {}

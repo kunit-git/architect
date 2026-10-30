@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="202" viewBox="19 -11 242 202" font-family="sans-serif" font-size="12">
+  <title>Domain</title>
+  <rect x="19" y="-11" width="242" height="202" fill="#ffffff"/>
+  <g role="img">
+    <title>class Domain</title>
+    <path d="M20,-10 L260,-10 L260,190 L20,190 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 118,10 124,4 124,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">class Domain</text>
+  </g>
+  <g id="97c135d6-23d2-48b1-bdd8-20999298a790" role="img">
+    <title>Class Order</title>
+    <clipPath id="clip-97c135d6-23d2-48b1-bdd8-20999298a790"><rect x="40" y="40" width="200" height="130"/></clipPath>
+    <path d="M40,40 L240,40 L240,170 L40,170 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="40,80 240,80" fill="none" stroke="#334155"/>
+    <polyline points="40,116 240,116" fill="none" stroke="#334155"/>
+    <polyline points="40,120 240,120" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-97c135d6-23d2-48b1-bdd8-20999298a790)">
+      <text x="140" y="58" text-anchor="middle" fill="#0f172a">«Entity»</text>
+      <text x="140" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Order</text>
+      <text x="46" y="94" fill="#0f172a">- number : Text</text>
+      <text x="46" y="110" fill="#0f172a">- total : Decimal</text>
+      <text x="46" y="134" fill="#0f172a">{table=orders}</text>
+    </g>
+  </g>
+</svg>

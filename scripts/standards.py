@@ -84,16 +84,16 @@ UML_DIAGRAMS = [
     ("Object diagram", "ObjectDiagram"),
     ("Package diagram", "PackageDiagram"),
     ("Component diagram", "ComponentDiagram"),
-    ("Composite structure diagram", ""),
+    ("Composite structure diagram", "CompositeStructureDiagram"),
     ("Deployment diagram", "DeploymentDiagram"),
-    ("Profile diagram", ""),
+    ("Profile diagram", "ProfileDiagram"),
     ("Use case diagram", "UseCaseDiagram"),
     ("Activity diagram", "ActivityDiagram"),
     ("State machine diagram", "StateMachineDiagram"),
     ("Sequence diagram", "SequenceDiagram"),
-    ("Communication diagram", ""),
-    ("Interaction overview diagram", ""),
-    ("Timing diagram", ""),
+    ("Communication diagram", "CommunicationDiagram"),
+    ("Interaction overview diagram", "InteractionOverviewDiagram"),
+    ("Timing diagram", "TimingDiagram"),
 ]
 
 INTERCHANGE = {

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="560" viewBox="-20 -20 870 560" font-family="sans-serif" font-size="12">
+  <title>Order</title>
+  <rect x="-20" y="-20" width="870" height="560" fill="#ffffff"/>
+  <g id="63b820d4-fa89-48d5-bf5e-284face56b4d" role="img">
+    <title>State machine Order</title>
+    <clipPath id="clip-63b820d4-fa89-48d5-bf5e-284face56b4d"><rect x="0" y="0" width="820" height="520"/></clipPath>
+    <path d="M10,0 L810,0 C815.52,0 820,4.48 820,10 L820,510 C820,515.52 815.52,520 810,520 L10,520 C4.48,520 0,515.52 0,510 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-63b820d4-fa89-48d5-bf5e-284face56b4d)">
+      <text x="410" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Order</text>
+    </g>
+  </g>
+  <g id="6a00b23f-a4da-4b64-a58c-5c548d8620f1" role="img">
+    <title>Region </title>
+    <clipPath id="clip-6a00b23f-a4da-4b64-a58c-5c548d8620f1"><rect x="0" y="26" width="820" height="494"/></clipPath>
+    <path d="M0,26 L820,26 L820,520 L0,520 Z" fill="none" stroke="none"/>
+  </g>
+  <g id="1f3b3931-4a7b-445b-8449-4aa1182c6f77" role="img">
+    <title>Pseudostate exitPoint </title>
+    <clipPath id="clip-1f3b3931-4a7b-445b-8449-4aa1182c6f77"><rect x="810" y="200" width="20" height="20"/></clipPath>
+    <path d="M830,210 C830,215.52 825.52,220 820,220 C814.48,220 810,215.52 810,210 C810,204.48 814.48,200 820,200 C825.52,200 830,204.48 830,210 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M812.93,202.93 L827.07,217.07 M827.07,202.93 L812.93,217.07" fill="none" stroke="#334155"/>
+  </g>
+  <g id="119a0a03-53c8-4223-863f-e3d45c43f5c7" role="img">
+    <title>State Active</title>
+    <clipPath id="clip-119a0a03-53c8-4223-863f-e3d45c43f5c7"><rect x="80" y="46" width="380" height="260"/></clipPath>
+    <path d="M90,46 L450,46 C455.52,46 460,50.48 460,56 L460,296 C460,301.52 455.52,306 450,306 L90,306 C84.48,306 80,301.52 80,296 L80,56 C80,50.48 84.48,46 90,46 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-119a0a03-53c8-4223-863f-e3d45c43f5c7)">
+      <text x="270" y="64" text-anchor="middle" font-weight="bold" fill="#0f172a">Active</text>
+    </g>
+  </g>
+  <g id="72efd89d-a32f-448c-89fe-43aba36b195e" role="img">
+    <title>State Checkout</title>
+    <clipPath id="clip-72efd89d-a32f-448c-89fe-43aba36b195e"><rect x="520" y="246" width="140" height="60"/></clipPath>
+    <path d="M530,246 L650,246 C655.52,246 660,250.48 660,256 L660,296 C660,301.52 655.52,306 650,306 L530,306 C524.48,306 520,301.52 520,296 L520,256 C520,250.48 524.48,246 530,246 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M633,289 L637,289 C638.1,289 639,289.9 639,291 L639,293 C639,294.1 638.1,295 637,295 L633,295 C631.9,295 631,294.1 631,293 L631,291 C631,289.9 631.9,289 633,289 Z" fill="none" stroke="#334155"/>
+    <path d="M647,289 L651,289 C652.1,289 653,289.9 653,291 L653,293 C653,294.1 652.1,295 651,295 L647,295 C645.9,295 645,294.1 645,293 L645,291 C645,289.9 645.9,289 647,289 Z" fill="none" stroke="#334155"/>
+    <path d="M639,292 L645,292" fill="#000000" stroke="#334155"/>
+    <g clip-path="url(#clip-72efd89d-a32f-448c-89fe-43aba36b195e)">
+      <text x="590" y="264" text-anchor="middle" font-weight="bold" fill="#0f172a">Checkout : Pay</text>
+    </g>
+  </g>
+  <g id="f209ee6c-d337-45c7-98d4-659c75d63ad2" role="img">
+    <title>Pseudostate fork </title>
+    <clipPath id="clip-f209ee6c-d337-45c7-98d4-659c75d63ad2"><rect x="520" y="66" width="90" height="8"/></clipPath>
+    <path d="M520,66 L610,66 L610,74 L520,74 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="4c788b42-c5f6-4702-be13-dbc35e8b5c3c" role="img">
+    <title>Pseudostate join </title>
+    <clipPath id="clip-4c788b42-c5f6-4702-be13-dbc35e8b5c3c"><rect x="520" y="146" width="90" height="8"/></clipPath>
+    <path d="M520,146 L610,146 L610,154 L520,154 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="da43dcbb-163b-4b19-89fb-5e12dab03923" role="img">
+    <title>Pseudostate terminate </title>
+    <clipPath id="clip-da43dcbb-163b-4b19-89fb-5e12dab03923"><rect x="700" y="66" width="20" height="20"/></clipPath>
+    <path d="M700,66 L720,86 M720,66 L700,86" fill="#ffffff" stroke="#334155"/>
+  </g>
+  <g id="62d01ca0-7fff-4b92-b18c-81268243359b" role="img">
+    <title>Pseudostate initial </title>
+    <clipPath id="clip-62d01ca0-7fff-4b92-b18c-81268243359b"><rect x="20" y="56" width="20" height="20"/></clipPath>
+    <path d="M40,66 C40,71.52 35.52,76 30,76 C24.48,76 20,71.52 20,66 C20,60.48 24.48,56 30,56 C35.52,56 40,60.48 40,66 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="d8d0cc1c-283c-40ae-9d06-fba8ef7dc4e5" role="img">
+    <title>Region </title>
+    <clipPath id="clip-d8d0cc1c-283c-40ae-9d06-fba8ef7dc4e5"><rect x="80" y="72" width="380" height="117"/></clipPath>
+    <path d="M80,72 L460,72 L460,189 L80,189 Z" fill="#f8fafc" stroke="#334155" stroke-dasharray="6 4"/>
+  </g>
+  <g id="da8d2cc1-2864-481f-a8ba-eeb949fc87db" role="img">
+    <title>Region </title>
+    <clipPath id="clip-da8d2cc1-2864-481f-a8ba-eeb949fc87db"><rect x="80" y="189" width="380" height="117"/></clipPath>
+    <path d="M80,189 L460,189 L460,306 L80,306 Z" fill="#f8fafc" stroke="#334155" stroke-dasharray="6 4"/>
+  </g>
+  <g id="911e444c-8f23-40c3-a679-a944e8a6d07d" role="img">
+    <title>Connection point reference </title>
+    <clipPath id="clip-911e444c-8f23-40c3-a679-a944e8a6d07d"><rect x="652" y="266" width="16" height="16"/></clipPath>
+    <path d="M668,274 C668,278.42 664.42,282 660,282 C655.58,282 652,278.42 652,274 C652,269.58 655.58,266 660,266 C664.42,266 668,269.58 668,274 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M654.34,268.34 L665.66,279.66 M665.66,268.34 L654.34,279.66" fill="none" stroke="#334155"/>
+  </g>
+  <g id="0a8ff74e-b082-409e-8555-48c60722c747" role="img">
+    <title>Connection point reference </title>
+    <clipPath id="clip-0a8ff74e-b082-409e-8555-48c60722c747"><rect x="512" y="266" width="16" height="16"/></clipPath>
+    <path d="M528,274 C528,278.42 524.42,282 520,282 C515.58,282 512,278.42 512,274 C512,269.58 515.58,266 520,266 C524.42,266 528,269.58 528,274 Z" fill="#ffffff" stroke="#334155"/>
+  </g>
+  <g id="0b2fce6a-83b6-4f37-b7a3-265cb2dddf80" role="img">
+    <title>State Picking</title>
+    <clipPath id="clip-0b2fce6a-83b6-4f37-b7a3-265cb2dddf80"><rect x="110" y="92" width="140" height="60"/></clipPath>
+    <path d="M120,92 L240,92 C245.52,92 250,96.48 250,102 L250,142 C250,147.52 245.52,152 240,152 L120,152 C114.48,152 110,147.52 110,142 L110,102 C110,96.48 114.48,92 120,92 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-0b2fce6a-83b6-4f37-b7a3-265cb2dddf80)">
+      <text x="180" y="110" text-anchor="middle" font-weight="bold" fill="#0f172a">Picking</text>
+    </g>
+  </g>
+  <g id="459e1cb8-8216-4907-91d8-f3ae86893322" role="img">
+    <title>Pseudostate shallowHistory </title>
+    <clipPath id="clip-459e1cb8-8216-4907-91d8-f3ae86893322"><rect x="300" y="102" width="20" height="20"/></clipPath>
+    <path d="M320,112 C320,117.52 315.52,122 310,122 C304.48,122 300,117.52 300,112 C300,106.48 304.48,102 310,102 C315.52,102 320,106.48 320,112 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-459e1cb8-8216-4907-91d8-f3ae86893322)">
+      <text x="310" y="114" text-anchor="middle" fill="#0f172a">H</text>
+    </g>
+  </g>
+  <g id="02fcccec-c3b4-4b79-8dcb-440d6cee8b01" role="img">
+    <title>State Billing</title>
+    <clipPath id="clip-02fcccec-c3b4-4b79-8dcb-440d6cee8b01"><rect x="110" y="209" width="140" height="60"/></clipPath>
+    <path d="M120,209 L240,209 C245.52,209 250,213.48 250,219 L250,259 C250,264.52 245.52,269 240,269 L120,269 C114.48,269 110,264.52 110,259 L110,219 C110,213.48 114.48,209 120,209 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-02fcccec-c3b4-4b79-8dcb-440d6cee8b01)">
+      <text x="180" y="227" text-anchor="middle" font-weight="bold" fill="#0f172a">Billing</text>
+    </g>
+  </g>
+</svg>

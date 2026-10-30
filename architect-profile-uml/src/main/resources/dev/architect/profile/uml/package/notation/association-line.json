@@ -3,6 +3,9 @@
   "for": "Association",
   "kind": "edge",
   "line": "solid",
+  "hub": "diamond",
+  "hubFill": "#ffffff",
+  "hubSize": 28,
   "label": "{label}",
   "memberEnds": {
     "label": "{name} {multiplicity}",

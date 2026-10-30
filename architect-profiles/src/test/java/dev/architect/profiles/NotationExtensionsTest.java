@@ -368,6 +368,95 @@ class NotationExtensionsTest {
   }
 
   @Test
+  void aConnectionsShapeLinksToItsOwnLineAndHubsAndCornerTextAreRead() {
+    var loaded =
+        compile(
+            capabilities(),
+            base()
+                .file(
+                    "notation/link-box.json",
+                    "{'id':'Link.box','for':'Link','kind':'node','symbolPlacement':'bottom-right',"
+                        + "'style':{'border':'none'},"
+                        + "'text':[{'template':'link'},{'template':'T','placement':'corner'}],"
+                        + "'links':[{'self':true,'line':'dashed'}]}")
+                .file(
+                    "notation/link-line.json",
+                    "{'id':'Link.line','for':'Link','kind':'edge','hub':'diamond',"
+                        + "'hubFill':'#ffffff','hubSize':28,'sourceEnd':'dot','targetEnd':'socket',"
+                        + "'variants':[{'when':{'eq':[1,1]},'targetEnd':'arrow-dot'}]}")
+                .build());
+    assertEquals(List.of(), loaded.problems());
+    var env = loaded.environment();
+    var box = (Notation.Node) env.notation(T + ":Link.box").orElseThrow();
+    assertTrue(box.text().get(1).corner());
+    assertEquals(Notation.SymbolPlacement.BOTTOM_RIGHT, box.symbolPlacement());
+    assertEquals(Notation.LineStyle.NONE, box.style().border());
+    assertFalse(box.text().get(1).outside());
+    var line = (Notation.Edge) env.notation(T + ":Link.line").orElseThrow();
+    assertEquals("#ffffff", line.hubFill());
+    assertEquals(new java.math.BigDecimal("28"), line.hubSize());
+    assertEquals(Notation.Decoration.SOCKET, line.targetEnd());
+    assertEquals(Notation.Decoration.DOT, line.sourceEnd());
+    assertEquals(Notation.Decoration.ARROW_DOT, line.variants().getFirst().targetEnd());
+    var model = new Fixtures.Model(env);
+    var root = add(model, "Model", null, Map.of());
+    var a = add(model, "Class", root, Map.of("name", new Text("A")));
+    var link =
+        add(
+            model,
+            "Link",
+            a,
+            Map.of(
+                "ends",
+                new Many(
+                    List.of(
+                        model.member(Map.of()), model.member(Map.of("type", new Ref(a.id())))))));
+    var none = Notation.Decoration.NONE;
+    assertEquals(
+        List.of(new Labels.LinkLine(link.id(), "", Notation.LineStyle.DASHED, none, none, true)),
+        Labels.links(env, model.lookup(), box, link),
+        "the line goes to the item's own line");
+
+    var broken =
+        compile(
+            capabilities(),
+            base()
+                .file(
+                    "notation/class-box.json",
+                    "{'id':'Class.box','for':'Class','kind':'node','links':["
+                        + "{'self':true},{'self':true,'to':'type'}],"
+                        + "'stubs':[{'property':'name','end':'ball'},{'property':'lane','end':'socket'}]}")
+                .build());
+    assertEquals(
+        List.of(
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/links/0/self",
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/links/1/self",
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/links/1/to",
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/stubs/0/property",
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/stubs/1/property"),
+        errors(broken.problems()).stream().sorted().toList(),
+        "only a connection has a line of its own; stubs follow multi-valued references");
+    var malformed =
+        compile(
+            capabilities(),
+            base()
+                .file(
+                    "notation/class-box.json",
+                    "{'id':'Class.box','for':'Class','kind':'node','links':[{'self':true,'owner':true}]}")
+                .file(
+                    "notation/link-line.json",
+                    "{'id':'Link.line','for':'Link','kind':'edge','hubSize':0,'hubFill':'white','line':'none'}")
+                .build());
+    assertEquals(
+        List.of(
+            "INVALID_NOTATION " + AT + "notation/class-box.json#/links/0",
+            "INVALID_NOTATION " + AT + "notation/link-line.json#/hubFill",
+            "INVALID_NOTATION " + AT + "notation/link-line.json#/hubSize",
+            "INVALID_NOTATION " + AT + "notation/link-line.json#/line"),
+        errors(malformed.problems()).stream().sorted().toList());
+  }
+
+  @Test
   void contextInputsAreRead() {
     var loaded =
         compile(

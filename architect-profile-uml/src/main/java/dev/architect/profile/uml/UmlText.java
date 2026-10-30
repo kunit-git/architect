@@ -53,7 +53,11 @@ import java.util.*;
  *       signature's owning classifier; {@code type}: an operation's return type; {@code default}: a
  *       parameter's default value as text.
  *   <li>{@code label} of a template parameter ({@code T : Integer > C = D}) and a template binding
- *       ({@code «bind» <T -> Integer>}).
+ *       ({@code «bind» <T -> Integer>}); {@code templateParameters}: a templateable element's
+ *       parameter labels, in order (its corner box); {@code bindings}: the template each of its
+ *       bindings binds and that binding's label (its «bind» lines).
+ *   <li>{@code label} of an interaction use ({@code Login(user)}, the interaction it refers to) and
+ *       a state invariant ({@code {total > 0}}).
  *   <li>{@code label} of a value specification or constraint: its UML notation ({@link UmlValues});
  *       {@code context}: a constraint's owning namespace; {@code owningExpression}: a string
  *       expression's owning string expression.
@@ -90,6 +94,13 @@ final class UmlText implements Derivation {
       case "endType" -> refs(UmlStructure.of(uml).endTypes(item));
       case "sourceEnd" -> sourceEnd(uml, item);
       case "icon" -> value(UmlNamespaces.of(uml).icon(item).orElse(null));
+      case "templateParameters" ->
+          lines(
+              uml.parts(uml.part(item, "ownedTemplateSignature"), "ownedParameters").stream()
+                  .map(parameter -> templateParameter(uml, parameter))
+                  .filter(text -> !text.isEmpty())
+                  .toList());
+      case "bindings" -> bindings(uml, item);
       case "qualifiedName" -> value(UmlNamespaces.of(uml).qualifiedName(item).orElse(null));
       case "metaclasses" ->
           lines(
@@ -349,6 +360,18 @@ final class UmlText implements Derivation {
   private static String label(Uml uml, Item item) {
     if (uml.is(item, "ValueSpecification")) return UmlValues.notation(uml, item);
     if (uml.is(item, "Constraint")) return UmlValues.constraintLabel(uml, item);
+    if (uml.is(item, "InteractionUse")) {
+      // UML 17.7: the referred interaction, its arguments in parentheses when it has any.
+      var arguments =
+          uml.parts(item, "argument").stream().map(a -> UmlValues.notation(uml, a)).toList();
+      var refersTo = ref(item, "refersTo");
+      var name = refersTo == null ? text(item, "name") : uml.name(refersTo);
+      return arguments.isEmpty() ? name : name + "(" + String.join(", ", arguments) + ")";
+    }
+    if (uml.is(item, "StateInvariant")) {
+      var text = UmlValues.constraintText(uml, uml.part(item, "invariant"));
+      return text.isEmpty() ? "" : "{" + firstLine(text) + "}";
+    }
     var keywords = keywords(uml, item);
     return switch (kind(item)) {
       case "Lifeline" -> {
@@ -465,6 +488,25 @@ final class UmlText implements Derivation {
       }
       default -> join(keywords, text(item, "name"));
     };
+  }
+
+  /**
+   * One {@code template} and {@code label} per template binding of {@code item}, in order: the
+   * template whose signature it binds and {@code «bind» <T -> Integer>}. A binding whose signature
+   * has no owner is left out.
+   */
+  private static Value bindings(Uml uml, Item item) {
+    var out = new ArrayList<Value>();
+    for (var binding : uml.parts(item, "templateBindings")) {
+      var template = uml.owner(uml.follow(binding, "signature"));
+      if (template == null) continue;
+      var fields = new TreeMap<String, Value>();
+      fields.put("template", new Ref(template.id()));
+      var text = label(uml, binding);
+      if (text != null && !text.isEmpty()) fields.put("label", new Text(text));
+      out.add(new Struct(null, fields));
+    }
+    return out.isEmpty() ? null : new Many(out);
   }
 
   /** {@code name : kind > constraining = default}, as UML writes a template parameter. */

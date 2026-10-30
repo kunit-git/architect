@@ -795,11 +795,22 @@
             "circle-cross",
             "cross",
             "frame",
-            "lifeline"
+            "lifeline",
+            "pentagon",
+            "notched",
+            "hourglass",
+            "segmented"
           ]
         },
         "symbol": {
           "$ref": "#/$defs/path"
+        },
+        "symbolPlacement": {
+          "enum": [
+            "top-right",
+            "bottom-right"
+          ],
+          "description": "The corner the symbol is drawn in; top-right when absent."
         },
         "size": {
           "$ref": "#/$defs/size"
@@ -832,6 +843,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/link"
+          }
+        },
+        "stubs": {
+          "type": "array",
+          "description": "A line from the node to a ball or a socket per item a multi-valued reference names (a UML port's provided and required interfaces).",
+          "items": {
+            "$ref": "#/$defs/stub"
           }
         },
         "icon": {
@@ -887,7 +905,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ]
         },
         "targetEnd": {
@@ -899,7 +920,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ]
         },
         "hub": {
@@ -918,8 +942,22 @@
             "circle-cross",
             "cross",
             "frame",
-            "lifeline"
+            "lifeline",
+            "pentagon",
+            "notched",
+            "hourglass",
+            "segmented"
           ]
+        },
+        "hubFill": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$",
+          "description": "The hub's fill; the line colour when absent."
+        },
+        "hubSize": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The hub's width and height."
         },
         "label": {
           "type": "string",
@@ -990,8 +1028,10 @@
           "enum": [
             "solid",
             "dashed",
-            "dotted"
-          ]
+            "dotted",
+            "none"
+          ],
+          "description": "none draws no outline."
         }
       },
       "additionalProperties": false
@@ -1015,9 +1055,10 @@
         "placement": {
           "enum": [
             "inside",
-            "outside"
+            "outside",
+            "corner"
           ],
-          "description": "Inside the shape (clipped to it) or outside it, unclipped."
+          "description": "Inside the shape (clipped to it), outside it, unclipped, or in a dashed box over its top-right corner, unclipped."
         }
       },
       "additionalProperties": false,
@@ -1069,7 +1110,7 @@
     },
     "link": {
       "type": "object",
-      "description": "Lines from the node to the views of the items a multi-valued reference, or a reference field of a list of structures, refers to, or to the view of the item's owner.",
+      "description": "Lines from the node to the views of the items a multi-valued reference, or a reference field of a list of structures, refers to, to the view of the item's owner, or to the item's own line.",
       "properties": {
         "property": {
           "$ref": "#/$defs/key"
@@ -1077,6 +1118,10 @@
         "owner": {
           "type": "boolean",
           "description": "Draw the line to the item's owner instead of following a property."
+        },
+        "self": {
+          "type": "boolean",
+          "description": "Draw the line to the nearest line or hub showing the item itself (a connection's own line)."
         },
         "to": {
           "$ref": "#/$defs/key",
@@ -1102,7 +1147,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ],
           "description": "The decoration at the node."
         },
@@ -1115,7 +1163,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ],
           "description": "The decoration at the item the line goes to."
         }
@@ -1136,7 +1187,36 @@
               "const": true
             }
           }
+        },
+        {
+          "required": [
+            "self"
+          ],
+          "properties": {
+            "self": {
+              "const": true
+            }
+          }
         }
+      ]
+    },
+    "stub": {
+      "type": "object",
+      "properties": {
+        "property": {
+          "$ref": "#/$defs/key"
+        },
+        "end": {
+          "enum": [
+            "ball",
+            "socket"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "property",
+        "end"
       ]
     },
     "nodeVariant": {
@@ -1161,7 +1241,11 @@
             "circle-cross",
             "cross",
             "frame",
-            "lifeline"
+            "lifeline",
+            "pentagon",
+            "notched",
+            "hourglass",
+            "segmented"
           ]
         },
         "symbol": {
@@ -1204,7 +1288,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ]
         },
         "targetEnd": {
@@ -1216,7 +1303,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ]
         },
         "label": {
@@ -1275,7 +1365,10 @@
             "filled-triangle",
             "diamond",
             "filled-diamond",
-            "circle"
+            "circle",
+            "socket",
+            "dot",
+            "arrow-dot"
           ]
         }
       },

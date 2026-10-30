@@ -69,6 +69,112 @@ class UmlProfileToolsTest {
         ProfileSource.disk(dir, runtime()), AccessMode.READ_ONLY, new ActivityLog(), runtime());
   }
 
+  /**
+   * Milestone 4d's exit: every UML diagram family is usable over MCP. Each diagram of the gallery
+   * reads and exports without problems, and an agent creates a diagram of every type and draws on
+   * it with a palette tool.
+   */
+  @Test
+  void everyDiagramFamilyIsReadExportedCreatedAndDrawnOverMcp() throws Exception {
+    var dir =
+        UmlSamples.write(temp.resolve("gallery"), dev.architect.profile.uml.UmlGallery.build());
+    try (var session =
+        Session.open(
+            dir,
+            UmlSamples.capabilities(),
+            Map.of(),
+            UUID::randomUUID,
+            Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "standalone-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              runtime());
+      var snapshot = session.state().snapshot();
+      for (var d : snapshot.diagrams().values()) {
+        var diagram = tools.call(reader, "get_diagram", args("id", d.id().toString()));
+        assertEquals(List.of(), diagram.get("problems"), d.name());
+        var svg =
+            (String)
+                tools.call(reader, "export_diagram_svg", args("id", d.id().toString())).get("svg");
+        assertTrue(svg.startsWith("<?xml") && svg.contains("<svg"), d.name());
+      }
+      var env = snapshot.environment();
+      int key = 0;
+      var drawn = new TreeSet<String>();
+      for (var type : env.diagramTypes()) {
+        var owner =
+            snapshot.items().stream()
+                .filter(i -> env.isAnyOf(i.stereotype(), type.owners()))
+                .min(Comparator.comparing(dev.architect.model.generic.Item::id))
+                .orElseThrow();
+        // The first palette tool that needs nothing but the diagram's owner.
+        var tool =
+            type.palette().stream()
+                .flatMap(g -> g.tools().stream())
+                .map(t -> type.recipe(t.recipe()).orElseThrow())
+                .filter(
+                    r ->
+                        !r.inputs().isEmpty()
+                            && r.inputs().stream()
+                                .allMatch(i -> env.isAnyOf(owner.stereotype(), i.targets()))
+                            && r.steps().stream()
+                                .filter(dev.architect.profiles.Recipe.Step.Place.class::isInstance)
+                                .map(dev.architect.profiles.Recipe.Step.Place.class::cast)
+                                .allMatch(
+                                    p ->
+                                        env.notation(p.presentation()).orElseThrow()
+                                            instanceof dev.architect.profiles.Notation.Node))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no tool for " + type.id()));
+        var inputs = new LinkedHashMap<String, Object>();
+        for (var input : tool.inputs()) inputs.put(input.id(), owner.id().toString());
+        var applied =
+            tools.call(
+                writer,
+                "apply_change_set",
+                args(
+                    "operations",
+                    List.of(
+                        args(
+                            "op", "create_diagram",
+                            "alias", "d",
+                            "diagramType", type.id().toString(),
+                            "ownerId", owner.id().toString(),
+                            "name", type.label()),
+                        args(
+                            "op",
+                            "run_recipe",
+                            "diagramId",
+                            "$d",
+                            "recipe",
+                            tool.id(),
+                            "inputs",
+                            inputs,
+                            "x",
+                            40,
+                            "y",
+                            40)),
+                    "expectedRevision",
+                    session.state().revision(),
+                    "idempotencyKey",
+                    "family-" + key++));
+        assertEquals("applied", applied.get("outcome"), type.label());
+        var diagramId =
+            session.state().snapshot().diagrams().values().stream()
+                .filter(x -> x.type().equals(type.id()) && x.name().equals(type.label()))
+                .findFirst()
+                .orElseThrow()
+                .id();
+        var diagram = tools.call(reader, "get_diagram", args("id", diagramId.toString()));
+        assertFalse(((List<?>) diagram.get("nodes")).isEmpty(), type.label() + " via " + tool.id());
+        drawn.add(type.id().name());
+      }
+      assertEquals(14, drawn.size(), drawn.toString());
+    }
+  }
+
   @Test
   @SuppressWarnings("unchecked")
   void relationshipsListTheConnectionsOfAnItem() throws Exception {

@@ -10,6 +10,39 @@
   "variants": [
     {
       "when": {
+        "not": {
+          "present": {
+            "prop": "receiver"
+          }
+        }
+      },
+      "targetEnd": "arrow-dot"
+    },
+    {
+      "when": {
+        "or": [
+          {
+            "isA": "Interaction",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "isA": "InteractionOperand",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      },
+      "sourceEnd": "dot"
+    },
+    {
+      "when": {
         "eq": [
           {
             "prop": "messageSort"

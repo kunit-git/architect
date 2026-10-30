@@ -2,7 +2,7 @@
   "id": "ExpansionNode.box",
   "for": "ExpansionNode",
   "kind": "node",
-  "shape": "rectangle",
+  "shape": "segmented",
   "size": {
     "width": 48,
     "height": 16
@@ -16,7 +16,8 @@
   },
   "text": [
     {
-      "template": "{label}"
+      "template": "{label}",
+      "placement": "outside"
     }
   ],
   "icon": "icon",

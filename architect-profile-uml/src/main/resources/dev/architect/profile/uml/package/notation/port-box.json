@@ -21,6 +21,16 @@
       "placement": "outside"
     }
   ],
+  "stubs": [
+    {
+      "property": "provided",
+      "end": "ball"
+    },
+    {
+      "property": "required",
+      "end": "socket"
+    }
+  ],
   "icon": "icon",
   "accessibility": "Port {name}",
   "style": {

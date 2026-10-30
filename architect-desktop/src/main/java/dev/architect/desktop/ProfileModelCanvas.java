@@ -48,6 +48,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private Pt pressed;
   private Rect resizing;
   private boolean draggingHub;
+  private ProfileScene.EdgeLabel draggingLabel;
 
   ProfileModelCanvas(
       ProfileModelWorkspace workspace, UUID diagramId, Consumer<Exception> failures) {
@@ -261,6 +262,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     pressed = p;
     resizing = null;
     draggingHub = false;
+    draggingLabel = null;
     if (selection.size() == 1) {
       var only = selection.iterator().next();
       var node = scene.node(only);
@@ -275,6 +277,13 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
         draggingHub = true;
         return;
       }
+    }
+    // A line's label is moved by hand (UB-S13); pressing it selects its line.
+    var label = toggle ? Optional.<ProfileScene.EdgeLabel>empty() : scene.labelAt(p, 2);
+    if (label.isPresent()) {
+      draggingLabel = label.get();
+      if (!selection.contains(draggingLabel.view())) select(List.of(draggingLabel.view()));
+      return;
     }
     var hit = scene.hit(p, tolerance());
     if (hit.isEmpty()) {
@@ -294,7 +303,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (resizing != null) {
       var only = selection.iterator().next();
       preview = scene.resized(only, resized(only, dx, dy));
-    } else if (draggingHub) preview = null;
+    } else if (draggingHub || draggingLabel != null) preview = null;
     else {
       var moving = movingNodes();
       if (moving.isEmpty()) return;
@@ -324,6 +333,15 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       var edge = scene.edge(selection.iterator().next()).orElseThrow();
       edits.add(new SetRoute(edge.id(), List.of(), edge.hub().plus(dx, dy).toPoint()));
       label = "Move hub";
+    } else if (draggingLabel != null) {
+      var offset = draggingLabel.offset().plus(snap(dx), snap(dy));
+      edits.add(
+          new SetLabelOffset(
+              draggingLabel.view(),
+              draggingLabel.key(),
+              offset.x() == 0 && offset.y() == 0 ? null : offset.toPoint()));
+      draggingLabel = null;
+      label = "Move label";
     } else {
       var moving = movingNodes();
       if (moving.isEmpty()) return;
@@ -345,6 +363,23 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     }
     try {
       workspace.execute(label, edits);
+    } catch (CommandException e) {
+      failures.accept(e);
+    }
+    refresh();
+  }
+
+  /** Puts the labels of the selected lines back where they are drawn by default (UB-S13). */
+  void resetLabels() {
+    var edits = new ArrayList<Edit>();
+    for (var view : selection) {
+      var e = scene.snapshot().edges().get(view);
+      if (e == null) continue;
+      for (var key : e.labels().keySet()) edits.add(new SetLabelOffset(view, key, null));
+    }
+    if (edits.isEmpty()) return;
+    try {
+      workspace.execute("Reset label positions", edits);
     } catch (CommandException e) {
       failures.accept(e);
     }

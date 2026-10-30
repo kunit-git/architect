@@ -164,13 +164,20 @@ public final class Recipes {
 
   /**
    * The owner role to store: {@code role} unless it is the owner's only default role for the
-   * stereotype, so a recipe may name a role that only some of its owners need.
+   * stereotype, so a recipe may name a role that only some of its owners need; when the owner does
+   * not offer {@code role} for the stereotype but holds it in one role only, that one.
    */
   private static String storedRole(
       ProfileEnvironment env, ItemLookup model, UUID owner, StereotypeId stereotype, String role) {
     if (role == null || owner == null) return role;
     var ownerStereotype = model.stereotypeOf(owner);
     if (ownerStereotype.isEmpty()) return role;
-    return role.equals(env.defaultRole(ownerStereotype.get(), stereotype)) ? null : role;
+    var fallback = env.defaultRole(ownerStereotype.get(), stereotype);
+    // A recipe whose owner input accepts several kinds names the role of one of them; an owner
+    // without that role holds the item in its own role for it (a class nests a class drawn in it
+    // where a package or component packages it).
+    if (!env.ownerRoles(ownerStereotype.get(), stereotype).contains(role) && fallback != null)
+      return null;
+    return role.equals(fallback) ? null : role;
   }
 }

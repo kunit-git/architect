@@ -1,0 +1,460 @@
+{
+  "id": "InteractionOverviewDiagram",
+  "label": "Interaction overview diagram",
+  "owners": [
+    "Activity"
+  ],
+  "presentations": [
+    "CallBehaviorAction.ref",
+    "InitialNode.dot",
+    "ActivityFinalNode.bullseye",
+    "FlowFinalNode.circle",
+    "DecisionNode.diamond",
+    "MergeNode.diamond",
+    "ForkNode.bar",
+    "JoinNode.bar",
+    "ActivityEdge.line",
+    "Comment.note",
+    "Constraint.note"
+  ],
+  "palette": [
+    {
+      "label": "Nodes",
+      "tools": [
+        {
+          "id": "interactionReference",
+          "label": "Interaction reference",
+          "recipe": "interactionReference"
+        },
+        {
+          "id": "initialNode",
+          "label": "Initial node",
+          "recipe": "initialNode"
+        },
+        {
+          "id": "activityFinalNode",
+          "label": "Activity final node",
+          "recipe": "activityFinalNode"
+        },
+        {
+          "id": "flowFinalNode",
+          "label": "Flow final node",
+          "recipe": "flowFinalNode"
+        },
+        {
+          "id": "decisionNode",
+          "label": "Decision node",
+          "recipe": "decisionNode"
+        },
+        {
+          "id": "mergeNode",
+          "label": "Merge node",
+          "recipe": "mergeNode"
+        },
+        {
+          "id": "forkNode",
+          "label": "Fork node",
+          "recipe": "forkNode"
+        },
+        {
+          "id": "joinNode",
+          "label": "Join node",
+          "recipe": "joinNode"
+        }
+      ]
+    },
+    {
+      "label": "Flows",
+      "tools": [
+        {
+          "id": "controlFlow",
+          "label": "Control flow",
+          "recipe": "controlFlow"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        },
+        {
+          "id": "constraint",
+          "label": "Constraint",
+          "recipe": "constraint"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "interactionReference",
+      "label": "Interaction reference",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "CallBehaviorAction",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interaction"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CallBehaviorAction.ref"
+        }
+      ]
+    },
+    {
+      "id": "initialNode",
+      "label": "Initial node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "InitialNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InitialNode.dot"
+        }
+      ]
+    },
+    {
+      "id": "activityFinalNode",
+      "label": "Activity final node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActivityFinalNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActivityFinalNode.bullseye"
+        }
+      ]
+    },
+    {
+      "id": "flowFinalNode",
+      "label": "Flow final node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowFinalNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "FlowFinalNode.circle"
+        }
+      ]
+    },
+    {
+      "id": "decisionNode",
+      "label": "Decision node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "DecisionNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "DecisionNode.diamond"
+        }
+      ]
+    },
+    {
+      "id": "mergeNode",
+      "label": "Merge node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "MergeNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "MergeNode.diamond"
+        }
+      ]
+    },
+    {
+      "id": "forkNode",
+      "label": "Fork node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ForkNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ForkNode.bar"
+        }
+      ]
+    },
+    {
+      "id": "joinNode",
+      "label": "Join node",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component",
+            "UseCase",
+            "Activity"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "JoinNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "JoinNode.bar"
+        }
+      ]
+    },
+    {
+      "id": "controlFlow",
+      "label": "Control flow",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "ActivityNode",
+            "Activity"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "ActivityNode",
+            "Activity"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ControlFlow",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "target": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActivityEdge.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "constraint",
+      "label": "Constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Constraint",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedRules"
+        },
+        {
+          "create": "OpaqueExpression",
+          "as": "specification",
+          "owner": {
+            "$step": "item"
+          },
+          "set": {
+            "body": [
+              "condition"
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Constraint.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [],
+  "frame": {
+    "kind": "sd"
+  },
+  "layout": "free"
+}

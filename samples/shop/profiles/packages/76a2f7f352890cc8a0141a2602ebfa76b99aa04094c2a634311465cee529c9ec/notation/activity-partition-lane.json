@@ -1,0 +1,43 @@
+{
+  "id": "ActivityPartition.lane",
+  "for": "ActivityPartition",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 220,
+    "height": 300
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 80
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isExternal"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«external»"
+        },
+        {
+          "template": "{name}",
+          "style": "bold"
+        }
+      ]
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Partition {name}"
+}

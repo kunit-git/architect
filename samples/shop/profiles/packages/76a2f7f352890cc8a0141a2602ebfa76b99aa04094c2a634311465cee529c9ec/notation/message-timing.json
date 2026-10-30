@@ -1,0 +1,68 @@
+{
+  "id": "Message.timing",
+  "for": "Message",
+  "kind": "edge",
+  "source": "sender",
+  "target": "receiver",
+  "line": "solid",
+  "targetEnd": "arrow",
+  "label": "{label}",
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "messageSort"
+          },
+          "reply"
+        ]
+      },
+      "line": "dashed",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "messageSort"
+          },
+          "createMessage"
+        ]
+      },
+      "line": "dashed",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "when": {
+        "or": [
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "asynchCall"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "asynchSignal"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "messageSort"
+              },
+              "deleteMessage"
+            ]
+          }
+        ]
+      },
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Message {label}"
+}

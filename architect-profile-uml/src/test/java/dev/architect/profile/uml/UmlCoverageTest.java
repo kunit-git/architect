@@ -2,6 +2,7 @@ package dev.architect.profile.uml;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.StereotypeId;
 import dev.architect.profiles.Conformance;
 import dev.architect.profiles.ProfileEnvironment;
@@ -28,7 +29,9 @@ import org.junit.jupiter.api.Test;
  * S.key} a property (inherited ones included), {@code S.key[].field} a structure field, {@code
  * S.key=literal} an enumeration literal, {@code S/role} a containment role, {@code S#role} a
  * connection role, {@code rule:CODE} a declarative constraint, {@code check:CODE} a capability
- * check, {@code generic:CODE} a built-in finding of every profile model. The number of open rows
+ * check, {@code generic:CODE} a built-in finding of every profile model, {@code diagram:Type} a
+ * diagram type and {@code notation:Presentation} a presentation (the {@code uml-diagram} rows of
+ * milestone 4d, whose visual baselines are {@code UmlVisualBaselineTest}). The number of open rows
  * may only fall: {@link #OPEN} is lowered with each change that maps rows, and 4c's exit is {@code
  * OPEN == 0}.
  */
@@ -44,7 +47,8 @@ class UmlCoverageTest {
           "primitive",
           "stereotype",
           "constraint",
-          "query");
+          "query",
+          "diagram");
   static final Set<String> OUTCOMES =
       Set.of("implemented", "derived", "abstract", "library", "scope", "open");
 
@@ -129,6 +133,15 @@ class UmlCoverageTest {
           ? null
           : "is no built-in finding";
     }
+    if (token.startsWith("diagram:"))
+      return env.diagramType(new DiagramTypeId(NS, token.substring("diagram:".length())))
+              .isPresent()
+          ? null
+          : "is no diagram type";
+    if (token.startsWith("notation:"))
+      return env.notation(NS + ":" + token.substring("notation:".length())).isPresent()
+          ? null
+          : "is no presentation";
     if (token.startsWith("rule:") || token.startsWith("check:")) {
       var declarative = token.startsWith("rule:");
       var code = token.substring(token.indexOf(':') + 1);

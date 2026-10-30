@@ -26,6 +26,7 @@ public sealed interface Edit
         SetBounds,
         PlaceNode,
         SetRoute,
+        SetLabelOffset,
         RemoveViews,
         ChangeProfile,
         ImportItems,

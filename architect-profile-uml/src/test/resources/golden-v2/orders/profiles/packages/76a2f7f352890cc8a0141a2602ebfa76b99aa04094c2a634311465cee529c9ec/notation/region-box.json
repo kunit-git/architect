@@ -1,0 +1,48 @@
+{
+  "id": "Region.box",
+  "for": "Region",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 360,
+    "height": 220
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 60
+  },
+  "style": {
+    "border": "dashed"
+  },
+  "text": [
+    {
+      "template": "{name}",
+      "style": "italic"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "count": {
+              "children": {
+                "owner": {
+                  "var": "self"
+                }
+              },
+              "role": "regions"
+            }
+          },
+          1
+        ]
+      },
+      "style": {
+        "fill": "none",
+        "border": "none"
+      }
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Region {name}"
+}

@@ -40,6 +40,8 @@
     "StructuredActivityNode.box",
     "CallOperationAction.box",
     "CallBehaviorAction.box",
+    "AcceptEventAction.box",
+    "SendSignalAction.box",
     "Action.box",
     "InitialNode.dot",
     "ActivityFinalNode.bullseye",
@@ -59,6 +61,7 @@
     "State.box",
     "FinalState.bullseye",
     "Pseudostate.mark",
+    "Pseudostate.sync",
     "ConnectionPointReference.mark",
     "Interaction.frame",
     "Lifeline.head",
@@ -90,7 +93,16 @@
     "Message.line",
     "Link.line",
     "Comment.note",
-    "Constraint.note"
+    "Constraint.note",
+    "AssociationClass.box",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required",
+    "InteractionUse.frame",
+    "StateInvariant.box",
+    "Continuation.box",
+    "ExecutionSpecification.bar",
+    "Gate.point"
   ],
   "palette": [
     {
@@ -140,6 +152,31 @@
           "id": "operand",
           "label": "Operand",
           "recipe": "operand"
+        },
+        {
+          "id": "interactionUse",
+          "label": "Interaction use",
+          "recipe": "interactionUse"
+        },
+        {
+          "id": "stateInvariant",
+          "label": "State invariant",
+          "recipe": "stateInvariant"
+        },
+        {
+          "id": "continuation",
+          "label": "Continuation",
+          "recipe": "continuation"
+        },
+        {
+          "id": "executionSpecification",
+          "label": "Execution specification",
+          "recipe": "executionSpecification"
+        },
+        {
+          "id": "gate",
+          "label": "Gate",
+          "recipe": "gate"
         }
       ]
     },
@@ -170,6 +207,21 @@
           "id": "deleteMessage",
           "label": "Delete message",
           "recipe": "deleteMessage"
+        },
+        {
+          "id": "foundMessage",
+          "label": "Found message",
+          "recipe": "foundMessage"
+        },
+        {
+          "id": "lostMessage",
+          "label": "Lost message",
+          "recipe": "lostMessage"
+        },
+        {
+          "id": "gateMessage",
+          "label": "Message to or from a gate",
+          "recipe": "gateMessage"
         }
       ]
     },
@@ -803,9 +855,354 @@
           "presentation": "Constraint.note"
         }
       ]
+    },
+    {
+      "id": "interactionUse",
+      "label": "Interaction use",
+      "inputs": [
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "InteractionUse",
+          "as": "item",
+          "owner": {
+            "$input": "enclosing"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InteractionUse.frame"
+        }
+      ]
+    },
+    {
+      "id": "stateInvariant",
+      "label": "State invariant",
+      "inputs": [
+        {
+          "id": "lifeline",
+          "label": "Lifeline",
+          "targets": [
+            "Lifeline"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateInvariant",
+          "as": "item",
+          "owner": {
+            "$input": "enclosing"
+          },
+          "set": {
+            "covered": {
+              "$input": "lifeline"
+            }
+          }
+        },
+        {
+          "create": "Constraint",
+          "as": "invariant",
+          "owner": {
+            "$step": "item"
+          }
+        },
+        {
+          "create": "OpaqueExpression",
+          "as": "specification",
+          "owner": {
+            "$step": "invariant"
+          },
+          "set": {
+            "body": [
+              "condition"
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateInvariant.box"
+        }
+      ]
+    },
+    {
+      "id": "continuation",
+      "label": "Continuation",
+      "inputs": [
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Continuation",
+          "as": "item",
+          "owner": {
+            "$input": "enclosing"
+          },
+          "set": {
+            "name": "Continuation"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Continuation.box"
+        }
+      ]
+    },
+    {
+      "id": "executionSpecification",
+      "label": "Execution specification",
+      "inputs": [
+        {
+          "id": "lifeline",
+          "label": "Lifeline",
+          "targets": [
+            "Lifeline"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "BehaviorExecutionSpecification",
+          "as": "item",
+          "owner": {
+            "$input": "enclosing"
+          },
+          "set": {
+            "covered": {
+              "$input": "lifeline"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ExecutionSpecification.bar"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "label": "Gate",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Interaction, interaction use or combined fragment",
+          "targets": [
+            "Interaction",
+            "InteractionUse",
+            "CombinedFragment"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Gate",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Gate.point"
+        }
+      ]
+    },
+    {
+      "id": "foundMessage",
+      "label": "Found message",
+      "inputs": [
+        {
+          "id": "receiver",
+          "label": "Receiver",
+          "targets": [
+            "Lifeline",
+            "Gate"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Message",
+          "as": "item",
+          "owner": {
+            "$input": "enclosing"
+          },
+          "set": {
+            "messageSort": "asynchSignal",
+            "receiver": {
+              "$input": "receiver"
+            },
+            "enclosing": {
+              "$input": "enclosing"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Message.line"
+        }
+      ]
+    },
+    {
+      "id": "lostMessage",
+      "label": "Lost message",
+      "inputs": [
+        {
+          "id": "sender",
+          "label": "Sender",
+          "targets": [
+            "Lifeline",
+            "Gate"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Message",
+          "as": "item",
+          "owner": {
+            "$input": "sender"
+          },
+          "set": {
+            "messageSort": "asynchSignal",
+            "enclosing": {
+              "$input": "enclosing"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Message.line"
+        }
+      ]
+    },
+    {
+      "id": "gateMessage",
+      "label": "Message to or from a gate",
+      "inputs": [
+        {
+          "id": "sender",
+          "label": "Sender",
+          "targets": [
+            "Lifeline",
+            "Gate"
+          ]
+        },
+        {
+          "id": "receiver",
+          "label": "Receiver",
+          "targets": [
+            "Lifeline",
+            "Gate"
+          ]
+        },
+        {
+          "id": "enclosing",
+          "label": "Enclosing fragment",
+          "targets": [
+            "Interaction",
+            "InteractionOperand"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Message",
+          "as": "item",
+          "owner": {
+            "$input": "sender"
+          },
+          "set": {
+            "messageSort": "asynchSignal",
+            "receiver": {
+              "$input": "receiver"
+            },
+            "enclosing": {
+              "$input": "enclosing"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Message.line"
+        }
+      ]
     }
   ],
   "nesting": [
+    {
+      "parent": "CombinedFragment",
+      "child": "Gate",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "InteractionUse",
+      "child": "Gate",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "Interaction",
+      "child": "Gate",
+      "ownsChild": true,
+      "boundary": true
+    },
     {
       "parent": "CombinedFragment",
       "child": "InteractionOperand",

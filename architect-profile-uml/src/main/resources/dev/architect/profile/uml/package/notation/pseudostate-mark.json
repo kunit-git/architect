@@ -145,14 +145,11 @@
           "exitPoint"
         ]
       },
-      "shape": "ellipse",
+      "shape": "circle-cross",
       "style": {
         "fill": "#ffffff"
       },
       "text": [
-        {
-          "template": "X"
-        },
         {
           "template": "{name}",
           "placement": "outside"

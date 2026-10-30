@@ -20,6 +20,16 @@
       "placement": "outside"
     }
   ],
+  "variants": [
+    {
+      "when": {
+        "present": {
+          "prop": "exit"
+        }
+      },
+      "shape": "circle-cross"
+    }
+  ],
   "icon": "icon",
   "accessibility": "Connection point reference {name}"
 }

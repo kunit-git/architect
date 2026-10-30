@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="771" height="412" viewBox="-70 -11 771 412" font-family="sans-serif" font-size="12">
+  <title>Shop internal structure</title>
+  <rect x="-70" y="-11" width="771" height="412" fill="#ffffff"/>
+  <g role="img">
+    <title>cmp Shop internal structure</title>
+    <path d="M-69,-10 L700,-10 L700,400 L-69,400 Z" fill="none" stroke="#334155"/>
+    <polyline points="-69,10 134,10 140,4 140,-10" fill="none" stroke="#334155"/>
+    <text x="-63" y="4" font-weight="bold" fill="#0f172a">cmp Shop internal structure</text>
+  </g>
+  <g id="effb7390-3ef0-4369-b588-242ad9f3019a" role="img">
+    <title>Component Shop</title>
+    <clipPath id="clip-effb7390-3ef0-4369-b588-242ad9f3019a"><rect x="40" y="40" width="640" height="340"/></clipPath>
+    <path d="M40,40 L680,40 L680,380 L40,380 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M662,47 L673,47 L673,61 L662,61 Z" fill="none" stroke="#334155"/>
+    <path d="M659,50 L665,50 L665,53 L659,53 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M659,55 L665,55 L665,58 L659,58 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-effb7390-3ef0-4369-b588-242ad9f3019a)">
+      <text x="360" y="58" text-anchor="middle" fill="#0f172a">«component»</text>
+      <text x="360" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Shop</text>
+    </g>
+  </g>
+  <g id="e7999779-b1e1-4676-9f8d-3c3199efef64" role="img">
+    <title>Part orderService</title>
+    <clipPath id="clip-e7999779-b1e1-4676-9f8d-3c3199efef64"><rect x="160" y="120" width="200" height="150"/></clipPath>
+    <path d="M160,120 L360,120 L360,270 L160,270 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-e7999779-b1e1-4676-9f8d-3c3199efef64)">
+      <text x="260" y="138" text-anchor="middle" fill="#0f172a">orderService : OrderService</text>
+    </g>
+  </g>
+  <g id="f6516fd3-8912-4de4-aec4-b567a8be269f" role="img">
+    <title>Part inventory</title>
+    <clipPath id="clip-f6516fd3-8912-4de4-aec4-b567a8be269f"><rect x="460" y="240" width="180" height="100"/></clipPath>
+    <path d="M460,240 L640,240 L640,340 L460,340 Z" fill="#dcfce7" stroke="#334155"/>
+    <g clip-path="url(#clip-f6516fd3-8912-4de4-aec4-b567a8be269f)">
+      <text x="550" y="258" text-anchor="middle" fill="#0f172a">inventory : Inventory</text>
+    </g>
+  </g>
+  <g id="13c5c107-735c-4eca-84ce-dccb4edd5b4a" role="img">
+    <title>Part paymentGateway</title>
+    <clipPath id="clip-13c5c107-735c-4eca-84ce-dccb4edd5b4a"><rect x="460" y="80" width="180" height="100"/></clipPath>
+    <path d="M460,80 L640,80 L640,180 L460,180 Z" fill="#dcfce7" stroke="#334155"/>
+    <g clip-path="url(#clip-13c5c107-735c-4eca-84ce-dccb4edd5b4a)">
+      <text x="550" y="98" text-anchor="middle" fill="#0f172a">paymentGateway : PaymentGateway</text>
+    </g>
+  </g>
+  <g id="05b2f18d-31fd-4512-ab75-2c9a6c184430" role="img">
+    <title>Port api</title>
+    <clipPath id="clip-05b2f18d-31fd-4512-ab75-2c9a6c184430"><rect x="33" y="133" width="14" height="14"/></clipPath>
+    <path d="M33,133 L47,133 L47,147 L33,147 Z" fill="#ffffff" stroke="#334155"/>
+    <polyline points="33,140 15,140" fill="none" stroke="#334155"/>
+    <path d="M15,140 C15,143.31 12.31,146 9,146 C5.69,146 3,143.31 3,140 C3,136.69 5.69,134 9,134 C12.31,134 15,136.69 15,140 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="0" y="144" text-anchor="end" fill="#0f172a">IOrders</text>
+    <text x="40" y="162" text-anchor="middle" fill="#0f172a">api : IOrders</text>
+  </g>
+  <g id="75c133ad-a66b-4481-a748-4bc82f4de5df" role="img">
+    <title>Port orders</title>
+    <clipPath id="clip-75c133ad-a66b-4481-a748-4bc82f4de5df"><rect x="153" y="133" width="14" height="14"/></clipPath>
+    <path d="M153,133 L167,133 L167,147 L153,147 Z" fill="#ffffff" stroke="#334155"/>
+    <polyline points="153,140 135,140" fill="none" stroke="#334155"/>
+    <path d="M135,140 C135,143.31 132.31,146 129,146 C125.69,146 123,143.31 123,140 C123,136.69 125.69,134 129,134 C132.31,134 135,136.69 135,140 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="120" y="144" text-anchor="end" fill="#0f172a">IOrders</text>
+    <text x="160" y="162" text-anchor="middle" fill="#0f172a">orders : IOrders</text>
+  </g>
+  <g id="d27f5005-6b66-491a-a664-5ee87d1da425" role="img">
+    <title>Connector payments</title>
+    <polyline points="360,172.59 460,150.17" fill="none" stroke="#334155"/>
+    <text x="410" y="155.38" text-anchor="middle" fill="#0f172a">payments</text>
+  </g>
+  <g id="20cf9825-5eb6-42a8-bf55-9056143b5963" role="img">
+    <title>Connector stock</title>
+    <polyline points="360,227.76 460,260.52" fill="none" stroke="#334155"/>
+    <text x="410" y="238.14" text-anchor="middle" fill="#0f172a">stock</text>
+  </g>
+  <g id="6307887a-4345-4543-adca-6b87271f8cc4" role="img">
+    <title>Connector </title>
+    <polyline points="47,140 153,140" fill="none" stroke="#334155"/>
+    <text x="100" y="134" text-anchor="middle" fill="#0f172a">«delegate»</text>
+  </g>
+</svg>

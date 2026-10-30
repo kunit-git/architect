@@ -518,6 +518,20 @@ public final class Compiler {
    */
   private void checkLink(Notation n, Notation.Link link, String at, int i) {
     var where = at + "/links/" + i;
+    if (link.self()) {
+      if (link.to() != null)
+        error("INVALID_NOTATION", where + "/to", "a link to its own line has no field to follow");
+      if (roles.get(n.stereotype()).isEmpty())
+        error(
+            "INVALID_NOTATION",
+            where + "/self",
+            n.stereotype() + " is not a connection stereotype, so it has no line of its own");
+      checkTemplate(
+          link.label(),
+          properties.get(n.stereotype()).stream().map(PropertyDescriptor::key).toList(),
+          where + "/label");
+      return;
+    }
     if (link.owner()) {
       if (link.to() != null)
         error("INVALID_NOTATION", where + "/to", "a link to the owner has no field to follow");
@@ -600,6 +614,18 @@ public final class Compiler {
           checkTemplate(c.template(), fields, where + "/template");
         }
         for (int i = 0; i < node.links().size(); i++) checkLink(n, node.links().get(i), at, i);
+        for (int i = 0; i < node.stubs().size(); i++) {
+          var stub = node.stubs().get(i);
+          var p =
+              properties.get(n.stereotype()).stream()
+                  .filter(d -> d.key().equals(stub.property()))
+                  .findFirst();
+          if (p.isEmpty() || !p.get().many() || !(p.get().type() instanceof ValueType.Reference))
+            error(
+                "INVALID_NOTATION",
+                at + "/stubs/" + i + "/property",
+                stub.property() + " is not a multi-valued reference property");
+        }
         if (node.icon() != null) {
           var icon =
               properties.get(n.stereotype()).stream()

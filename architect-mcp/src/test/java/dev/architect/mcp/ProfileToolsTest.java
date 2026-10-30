@@ -345,6 +345,78 @@ class ProfileToolsTest {
   }
 
   @Test
+  void anAgentMovesALinesLabelAndPutsItBack() throws Exception {
+    var dir = model();
+    try (var session = Session.open(dir)) {
+      var tools = live(session);
+      var diagram = tools.call(writer, "get_diagram", args("id", MAP.toString()));
+      var edge = (Map<?, ?>) ((List<?>) diagram.get("edges")).getFirst();
+      var id = (String) edge.get("id");
+      assertNull(edge.get("labels"));
+      tools.call(
+          writer,
+          "apply_change_set",
+          args(
+              "operations",
+              List.of(
+                  args(
+                      "op",
+                      "set_label",
+                      "id",
+                      id,
+                      "label",
+                      "label",
+                      "offset",
+                      args("x", 12, "y", -8))),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "label-1"));
+      var moved =
+          ((List<?>) tools.call(writer, "get_diagram", args("id", MAP.toString())).get("edges"))
+              .stream()
+                  .map(e -> (Map<?, ?>) e)
+                  .filter(e -> e.get("id").equals(id))
+                  .findFirst()
+                  .orElseThrow();
+      assertEquals(
+          Map.of("label", Map.of("x", 12, "y", -8)).toString(),
+          String.valueOf(moved.get("labels")));
+      var bad =
+          assertThrows(
+              ToolError.class,
+              () ->
+                  tools.call(
+                      writer,
+                      "apply_change_set",
+                      args(
+                          "operations",
+                          List.of(
+                              args("op", "set_label", "id", id, "label", "end7", "offset", null)),
+                          "expectedRevision",
+                          session.state().revision(),
+                          "idempotencyKey",
+                          "label-2")));
+      assertEquals("REJECTED", bad.code());
+      assertTrue(bad.getMessage().contains("No label end7"), bad.getMessage());
+      tools.call(
+          writer,
+          "apply_change_set",
+          args(
+              "operations",
+              List.of(args("op", "set_label", "id", id, "label", "label", "offset", null)),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "label-3"));
+      assertTrue(
+          ((List<?>) tools.call(writer, "get_diagram", args("id", MAP.toString())).get("edges"))
+              .stream().map(e -> (Map<?, ?>) e).noneMatch(e -> e.containsKey("labels")),
+          "back where it is drawn by default");
+    }
+  }
+
+  @Test
   void theProfileToolsServeOverTheMcpProtocol() throws Exception {
     try (var session = Session.open(model());
         var endpoint = new LocalEndpoint(live(session), 0, Clock.systemUTC())) {

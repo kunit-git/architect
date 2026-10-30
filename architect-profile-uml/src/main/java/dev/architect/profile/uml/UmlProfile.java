@@ -19,10 +19,12 @@ import java.util.*;
  * The UML language bundled with Architect (PLAN_PROFILE.md §9.2, milestone 4): the {@code
  * org.architect.uml} profile package shipped as resources of this module, and the capabilities
  * behind it, which the composition root installs. The package is data like any other profile; what
- * the rule language and notation cannot express is in three capabilities with versioned contracts
- * (ADR 0014): {@link #TEXT} (labels and derived values, {@link UmlText}), {@link #RULES}
- * (constraint checks, {@link UmlChecks}) and {@link #SEQUENCE} (the sequence-diagram layout, {@link
- * SequenceLayout}).
+ * the rule language and notation cannot express is in capabilities with versioned contracts (ADR
+ * 0014): {@link #TEXT} (labels and derived values, {@link UmlText}), {@link #RULES} (constraint
+ * checks, {@link UmlChecks}) and the layouts of the sequence ({@link #SEQUENCE}, {@link
+ * SequenceLayout}), activity ({@link #ACTIVITY}, swimlanes, {@link ActivityLayout}), state machine
+ * ({@link #REGIONS}, {@link RegionLayout}), communication ({@link #COMMUNICATION}, {@link
+ * CommunicationLayout}) and timing ({@link #TIMING}, {@link TimingLayout}) diagrams.
  */
 public final class UmlProfile {
   public static final ProfileId ID = new ProfileId("org.architect.uml");
@@ -30,6 +32,11 @@ public final class UmlProfile {
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.uml.text", 1);
   public static final CapabilityRef RULES = new CapabilityRef("org.architect.uml.rules", 1);
   public static final CapabilityRef SEQUENCE = new CapabilityRef("org.architect.uml.sequence", 1);
+  public static final CapabilityRef ACTIVITY = new CapabilityRef("org.architect.uml.activity", 1);
+  public static final CapabilityRef REGIONS = new CapabilityRef("org.architect.uml.regions", 1);
+  public static final CapabilityRef COMMUNICATION =
+      new CapabilityRef("org.architect.uml.communication", 1);
+  public static final CapabilityRef TIMING = new CapabilityRef("org.architect.uml.timing", 1);
 
   private static final String RESOURCES = "/dev/architect/profile/uml/package/";
   private static volatile ProfilePackage bundled;
@@ -74,12 +81,20 @@ public final class UmlProfile {
     return base.with(TEXT, new UmlText())
         .with(RULES, new UmlChecks())
         .with(SEQUENCE)
+        .with(ACTIVITY)
+        .with(REGIONS)
+        .with(COMMUNICATION)
+        .with(TIMING)
         .withBundled(bundledPackage());
   }
 
-  /** {@code base} with the sequence-diagram layout. */
+  /** {@code base} with the UML diagram layouts. */
   public static Layouts install(Layouts base) {
-    return base.with(SEQUENCE.id(), new SequenceLayout());
+    return base.with(SEQUENCE.id(), new SequenceLayout())
+        .with(ACTIVITY.id(), new ActivityLayout())
+        .with(REGIONS.id(), new RegionLayout())
+        .with(COMMUNICATION.id(), new CommunicationLayout())
+        .with(TIMING.id(), new TimingLayout());
   }
 
   private static byte[] resource(String path) {

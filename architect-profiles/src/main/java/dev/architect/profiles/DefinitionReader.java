@@ -108,6 +108,7 @@ final class DefinitionReader {
                   "kind",
                   "shape",
                   "symbol",
+                  "symbolPlacement",
                   "size",
                   "minimumSize",
                   "style",
@@ -115,6 +116,7 @@ final class DefinitionReader {
                   "compartments",
                   "variants",
                   "links",
+                  "stubs",
                   "icon",
                   "accessibility")),
           Map.entry(
@@ -129,6 +131,8 @@ final class DefinitionReader {
                   "sourceEnd",
                   "targetEnd",
                   "hub",
+                  "hubFill",
+                  "hubSize",
                   "label",
                   "stroke",
                   "variants",
@@ -144,8 +148,10 @@ final class DefinitionReader {
           Map.entry("edgeVariant", Set.of("when", "line", "sourceEnd", "targetEnd", "label")),
           Map.entry("memberEnds", Set.of("label", "decorations", "of", "sourceMember")),
           Map.entry(
-              "link", Set.of("property", "owner", "to", "label", "line", "sourceEnd", "targetEnd")),
+              "link",
+              Set.of("property", "owner", "self", "to", "label", "line", "sourceEnd", "targetEnd")),
           Map.entry("endDecoration", Set.of("when", "at", "decoration")),
+          Map.entry("stub", Set.of("property", "end")),
           Map.entry(
               "constraint",
               Set.of(
@@ -831,14 +837,15 @@ final class DefinitionReader {
         if (lo == null) continue;
         var property = lo.string("property", false);
         boolean owner = lo.bool("owner");
-        if ((property == null) == !owner) {
-          error("INVALID_NOTATION", l.pointer(), "a link has exactly one of property and owner");
+        boolean self = lo.bool("self");
+        if ((property != null ? 1 : 0) + (owner ? 1 : 0) + (self ? 1 : 0) != 1) {
+          error(
+              "INVALID_NOTATION",
+              l.pointer(),
+              "a link has exactly one of property, owner and self");
           continue;
         }
-        var line =
-            lo.get("line") == null
-                ? null
-                : enumValue(lo, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+        var line = lo.get("line") == null ? null : line(lo);
         var linkSource =
             lo.get("sourceEnd") == null
                 ? null
@@ -857,7 +864,17 @@ final class DefinitionReader {
                 line,
                 owner,
                 linkSource,
-                linkTarget));
+                linkTarget,
+                self));
+      }
+      var stubs = new ArrayList<Notation.Stub>();
+      for (var st : o.list("stubs")) {
+        var so = object(st.json(), st.pointer(), "stub");
+        if (so == null) continue;
+        var stubProperty = so.string("property", true);
+        var stubEnd = enumValue(so, "end", Notation.StubEnd.values(), Notation.StubEnd::jsonName);
+        if (stubProperty != null && stubEnd != null)
+          stubs.add(new Notation.Stub(stubProperty, stubEnd));
       }
       if (size != null
           && minimum != null
@@ -877,14 +894,19 @@ final class DefinitionReader {
           compartments,
           variants,
           links,
+          stubs,
+          o.get("symbolPlacement") == null
+              ? null
+              : enumValue(
+                  o,
+                  "symbolPlacement",
+                  Notation.SymbolPlacement.values(),
+                  Notation.SymbolPlacement::jsonName),
           o.string("icon", false),
           accessibility,
           file);
     }
-    var line =
-        o.get("line") == null
-            ? Notation.LineStyle.SOLID
-            : enumValue(o, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+    var line = o.get("line") == null ? Notation.LineStyle.SOLID : line(o);
     var sourceEnd =
         o.get("sourceEnd") == null
             ? Notation.Decoration.NONE
@@ -900,15 +922,18 @@ final class DefinitionReader {
             ? Notation.Shape.DIAMOND
             : enumValue(o, "hub", Notation.Shape.values(), Notation.Shape::jsonName);
     var stroke = colour(o, "stroke");
+    var hubFill = colour(o, "hubFill");
+    var hubSize = o.get("hubSize") == null ? null : o.decimal("hubSize");
+    if (hubSize != null && (hubSize.signum() <= 0 || hubSize.scale() > 2)) {
+      error("INVALID_NOTATION", "/hubSize", "sizes are positive with at most two decimals");
+      hubSize = null;
+    }
     var variants = new ArrayList<Notation.EdgeVariant>();
     for (var v : o.list("variants")) {
       var vo = object(v.json(), v.pointer(), "edgeVariant");
       if (vo == null) continue;
       var when = condition(vo);
-      var variantLine =
-          vo.get("line") == null
-              ? null
-              : enumValue(vo, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+      var variantLine = vo.get("line") == null ? null : line(vo);
       var variantSource =
           vo.get("sourceEnd") == null
               ? null
@@ -960,12 +985,22 @@ final class DefinitionReader {
         sourceEnd,
         targetEnd,
         hub,
+        hubFill,
+        hubSize,
         o.string("label", false),
         stroke,
         variants,
         memberEnds,
         accessibility,
         file);
+  }
+
+  /** A line's style; {@code none} is only a border, so a line is never invisible. */
+  private Notation.LineStyle line(Obj o) {
+    var line = enumValue(o, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
+    if (line != Notation.LineStyle.NONE) return line;
+    error("INVALID_NOTATION", o.pointer() + "/line", "only a border may be none");
+    return null;
   }
 
   private Notation.Style style(JsonValue json, String pointer) {

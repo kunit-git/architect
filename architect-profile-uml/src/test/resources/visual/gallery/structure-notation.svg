@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1033" height="652" viewBox="-21 -51 1033 652" font-family="sans-serif" font-size="12">
+  <title>Structure notation</title>
+  <rect x="-21" y="-51" width="1033" height="652" fill="#ffffff"/>
+  <g role="img">
+    <title>class Structure notation</title>
+    <path d="M-20,-50 L1011,-50 L1011,600 L-20,600 Z" fill="none" stroke="#334155"/>
+    <polyline points="-20,-30 162,-30 168,-36 168,-50" fill="none" stroke="#334155"/>
+    <text x="-14" y="-36" font-weight="bold" fill="#0f172a">class Structure notation</text>
+  </g>
+  <g id="86a785df-7772-47a5-b27d-92e8d2384d70" role="img">
+    <title>Association class Enrolment</title>
+    <clipPath id="clip-86a785df-7772-47a5-b27d-92e8d2384d70"><rect x="230" y="150" width="160" height="100"/></clipPath>
+    <path d="M230,150 L390,150 L390,250 L230,250 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="230,174 390,174" fill="none" stroke="#334155"/>
+    <polyline points="230,178 390,178" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-86a785df-7772-47a5-b27d-92e8d2384d70)">
+      <text x="310" y="168" text-anchor="middle" font-weight="bold" fill="#0f172a">Enrolment</text>
+    </g>
+    <polyline points="310,150 310,40" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+  </g>
+  <g id="f6d5e7bc-d1e5-41fe-bf65-f9830a37366e" role="img">
+    <title>Class List</title>
+    <clipPath id="clip-f6d5e7bc-d1e5-41fe-bf65-f9830a37366e"><rect x="760" y="20" width="160" height="100"/></clipPath>
+    <path d="M760,20 L920,20 L920,120 L760,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="760,44 920,44" fill="none" stroke="#334155"/>
+    <polyline points="760,48 920,48" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-f6d5e7bc-d1e5-41fe-bf65-f9830a37366e)">
+      <text x="840" y="38" text-anchor="middle" font-weight="bold" fill="#0f172a">List</text>
+    </g>
+    <path d="M911,8 L930,8 L930,30 L911,30 Z" fill="#ffffff" stroke="#334155" stroke-dasharray="6 4"/>
+    <text x="917" y="23" fill="#0f172a">T</text>
+  </g>
+  <g id="875b354e-7a44-42d0-92de-822e7b91d5c5" role="img">
+    <title>Class Team</title>
+    <clipPath id="clip-875b354e-7a44-42d0-92de-822e7b91d5c5"><rect x="460" y="300" width="160" height="80"/></clipPath>
+    <path d="M460,300 L620,300 L620,380 L460,380 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="460,324 620,324" fill="none" stroke="#334155"/>
+    <polyline points="460,328 620,328" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-875b354e-7a44-42d0-92de-822e7b91d5c5)">
+      <text x="540" y="318" text-anchor="middle" font-weight="bold" fill="#0f172a">Team</text>
+    </g>
+  </g>
+  <g id="b3d48a9f-48e2-4064-a79d-259276d65f20" role="img">
+    <title>Class Player</title>
+    <clipPath id="clip-b3d48a9f-48e2-4064-a79d-259276d65f20"><rect x="0" y="300" width="160" height="80"/></clipPath>
+    <path d="M0,300 L160,300 L160,380 L0,380 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="0,324 160,324" fill="none" stroke="#334155"/>
+    <polyline points="0,328 160,328" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-b3d48a9f-48e2-4064-a79d-259276d65f20)">
+      <text x="80" y="318" text-anchor="middle" font-weight="bold" fill="#0f172a">Player</text>
+    </g>
+  </g>
+  <g id="cee876e0-68db-4b27-a225-0bc3cfaa915b" role="img">
+    <title>Class IntList</title>
+    <clipPath id="clip-cee876e0-68db-4b27-a225-0bc3cfaa915b"><rect x="760" y="300" width="160" height="80"/></clipPath>
+    <path d="M760,300 L920,300 L920,380 L760,380 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="760,324 920,324" fill="none" stroke="#334155"/>
+    <polyline points="760,328 920,328" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-cee876e0-68db-4b27-a225-0bc3cfaa915b)">
+      <text x="840" y="318" text-anchor="middle" font-weight="bold" fill="#0f172a">IntList</text>
+    </g>
+    <polyline points="840,300 840,120" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M845,130 L840,120 L835,130" fill="none" stroke="#334155"/>
+    <text x="844" y="206" fill="#0f172a">«bind» &lt;T -&gt; Integer&gt;</text>
+  </g>
+  <g id="1ec0e10c-8222-4840-be05-2cef92159bf1" role="img">
+    <title>Class Course</title>
+    <clipPath id="clip-1ec0e10c-8222-4840-be05-2cef92159bf1"><rect x="460" y="0" width="160" height="80"/></clipPath>
+    <path d="M460,0 L620,0 L620,80 L460,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="460,24 620,24" fill="none" stroke="#334155"/>
+    <polyline points="460,28 620,28" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-1ec0e10c-8222-4840-be05-2cef92159bf1)">
+      <text x="540" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Course</text>
+    </g>
+  </g>
+  <g id="3a437d03-1421-4413-9ef8-de0f48b69484" role="img">
+    <title>Class Year</title>
+    <clipPath id="clip-3a437d03-1421-4413-9ef8-de0f48b69484"><rect x="230" y="500" width="160" height="80"/></clipPath>
+    <path d="M230,500 L390,500 L390,580 L230,580 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="230,524 390,524" fill="none" stroke="#334155"/>
+    <polyline points="230,528 390,528" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-3a437d03-1421-4413-9ef8-de0f48b69484)">
+      <text x="310" y="518" text-anchor="middle" font-weight="bold" fill="#0f172a">Year</text>
+    </g>
+  </g>
+  <g id="73355f3a-467e-4a5c-b497-dc0be8c281e4" role="img">
+    <title>Class Student</title>
+    <clipPath id="clip-73355f3a-467e-4a5c-b497-dc0be8c281e4"><rect x="0" y="0" width="160" height="80"/></clipPath>
+    <path d="M0,0 L160,0 L160,80 L0,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="0,24 160,24" fill="none" stroke="#334155"/>
+    <polyline points="0,28 160,28" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-73355f3a-467e-4a5c-b497-dc0be8c281e4)">
+      <text x="80" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Student</text>
+    </g>
+  </g>
+  <g id="40bddd7b-0d0f-4d84-93ac-d05a5db4b323" role="img">
+    <title>Association class Enrolment</title>
+    <polyline points="160,40 460,40" fill="none" stroke="#334155"/>
+    <text x="178" y="54" fill="#0f172a">1</text>
+    <text x="442" y="34" text-anchor="end" fill="#0f172a">1</text>
+    <text x="310" y="34" text-anchor="middle" fill="#0f172a">Enrolment</text>
+  </g>
+  <g id="5872008f-2d22-4107-9976-4598199c03b2" role="img">
+    <title>Association </title>
+    <polyline points="160,363.19 299.15,403.52" fill="none" stroke="#334155"/>
+    <polyline points="460,363.19 320.85,403.52" fill="none" stroke="#334155"/>
+    <polyline points="310,500 310,420.67" fill="none" stroke="#334155"/>
+    <text x="174.5" y="381.81" fill="#0f172a">1</text>
+    <text x="439.93" y="362.6" text-anchor="end" fill="#0f172a">1</text>
+    <text x="320" y="486" fill="#0f172a">1</text>
+    <path d="M310,392.67 L324,406.67 L310,420.67 L296,406.67 Z" fill="#ffffff" stroke="#334155"/>
+  </g>
+</svg>

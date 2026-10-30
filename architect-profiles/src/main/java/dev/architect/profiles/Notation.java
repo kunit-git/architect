@@ -37,17 +37,23 @@ public sealed interface Notation {
     CIRCLE_CROSS,
     CROSS,
     FRAME,
-    LIFELINE;
+    LIFELINE,
+    PENTAGON,
+    NOTCHED,
+    HOURGLASS,
+    SEGMENTED;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
   }
 
+  /** A line or border style; {@code NONE} is only a node's border: the outline is not drawn. */
   enum LineStyle {
     SOLID,
     DASHED,
-    DOTTED;
+    DOTTED,
+    NONE;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT);
@@ -62,7 +68,10 @@ public sealed interface Notation {
     FILLED_TRIANGLE,
     DIAMOND,
     FILLED_DIAMOND,
-    CIRCLE;
+    CIRCLE,
+    SOCKET,
+    DOT,
+    ARROW_DOT;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT).replace('_', '-');
@@ -91,7 +100,8 @@ public sealed interface Notation {
 
   /**
    * A line of text: a template over the item's properties, drawn inside the node or, with {@link
-   * TextPlacement#OUTSIDE}, next to it.
+   * TextPlacement#OUTSIDE}, next to it, or, with {@link TextPlacement#CORNER}, in a dashed box over
+   * its top-right corner.
    */
   record Text(String template, TextStyle style, TextPlacement placement) {
     public Text(String template, TextStyle style) {
@@ -101,15 +111,21 @@ public sealed interface Notation {
     public boolean outside() {
       return placement == TextPlacement.OUTSIDE;
     }
+
+    public boolean corner() {
+      return placement == TextPlacement.CORNER;
+    }
   }
 
   /**
-   * Where a node's text line is drawn: inside the shape, clipped to it, or outside it: below the
-   * shape, or beyond the parent's border for a shape on that border, unclipped.
+   * Where a node's text line is drawn: inside the shape, clipped to it; outside it: below the
+   * shape, or beyond the parent's border for a shape on that border, unclipped; or in a dashed box
+   * straddling the shape's top-right corner (a UML template's parameters), unclipped.
    */
   enum TextPlacement {
     INSIDE,
-    OUTSIDE;
+    OUTSIDE,
+    CORNER;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT);
@@ -199,8 +215,10 @@ public sealed interface Notation {
    * collaboration use's role bindings, labelled with the role). A member whose item has no view on
    * the diagram draws nothing; one with several views draws a line to the nearest. With {@code
    * owner} the line goes to the item's owner instead and {@code label} is a template over the
-   * item's properties (an extension's line to its stereotype). {@code sourceEnd} decorates the line
-   * at the node, {@code targetEnd} at the item it refers to.
+   * item's properties (an extension's line to its stereotype). With {@code self} the line goes to
+   * the nearest line or hub showing the item itself, the node's own connection (a UML association
+   * class's box to its association line). {@code sourceEnd} decorates the line at the node, {@code
+   * targetEnd} at the item it refers to.
    */
   record Link(
       String property,
@@ -209,15 +227,55 @@ public sealed interface Notation {
       LineStyle line,
       boolean owner,
       Decoration sourceEnd,
-      Decoration targetEnd) {
+      Decoration targetEnd,
+      boolean self) {
     public Link {
       line = line == null ? LineStyle.SOLID : line;
       sourceEnd = sourceEnd == null ? Decoration.NONE : sourceEnd;
       targetEnd = targetEnd == null ? Decoration.NONE : targetEnd;
     }
 
+    public Link(
+        String property,
+        String to,
+        String label,
+        LineStyle line,
+        boolean owner,
+        Decoration sourceEnd,
+        Decoration targetEnd) {
+      this(property, to, label, line, owner, sourceEnd, targetEnd, false);
+    }
+
     public Link(String property, String to, String label, LineStyle line) {
       this(property, to, label, line, false, null, null);
+    }
+  }
+
+  /**
+   * A short line from a node to a ball or a socket for each item its multi-valued reference {@code
+   * property} names, labelled with that item's name: a UML port's provided interfaces as balls and
+   * required ones as sockets. The line leaves the node away from its parent when the node sits on
+   * the parent's border, else to the right.
+   */
+  record Stub(String property, StubEnd end) {}
+
+  /** The corner of a node its {@code symbol} is drawn in. */
+  enum SymbolPlacement {
+    TOP_RIGHT,
+    BOTTOM_RIGHT;
+
+    public String jsonName() {
+      return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+  }
+
+  /** What a {@link Stub} ends in. */
+  enum StubEnd {
+    BALL,
+    SOCKET;
+
+    public String jsonName() {
+      return name().toLowerCase(Locale.ROOT);
     }
   }
 
@@ -233,6 +291,8 @@ public sealed interface Notation {
       List<Compartment> compartments,
       List<NodeVariant> variants,
       List<Link> links,
+      List<Stub> stubs,
+      SymbolPlacement symbolPlacement,
       String icon,
       String accessibility,
       String source)
@@ -242,6 +302,76 @@ public sealed interface Notation {
       compartments = List.copyOf(compartments);
       variants = List.copyOf(variants);
       links = List.copyOf(links);
+      stubs = List.copyOf(stubs);
+      symbolPlacement = symbolPlacement == null ? SymbolPlacement.TOP_RIGHT : symbolPlacement;
+    }
+
+    public Node(
+        String id,
+        StereotypeId stereotype,
+        Shape shape,
+        String symbol,
+        Size defaultSize,
+        Size minimumSize,
+        Style style,
+        List<Text> text,
+        List<Compartment> compartments,
+        List<NodeVariant> variants,
+        List<Link> links,
+        List<Stub> stubs,
+        String icon,
+        String accessibility,
+        String source) {
+      this(
+          id,
+          stereotype,
+          shape,
+          symbol,
+          defaultSize,
+          minimumSize,
+          style,
+          text,
+          compartments,
+          variants,
+          links,
+          stubs,
+          null,
+          icon,
+          accessibility,
+          source);
+    }
+
+    public Node(
+        String id,
+        StereotypeId stereotype,
+        Shape shape,
+        String symbol,
+        Size defaultSize,
+        Size minimumSize,
+        Style style,
+        List<Text> text,
+        List<Compartment> compartments,
+        List<NodeVariant> variants,
+        List<Link> links,
+        String icon,
+        String accessibility,
+        String source) {
+      this(
+          id,
+          stereotype,
+          shape,
+          symbol,
+          defaultSize,
+          minimumSize,
+          style,
+          text,
+          compartments,
+          variants,
+          links,
+          List.of(),
+          icon,
+          accessibility,
+          source);
     }
 
     public Node(
@@ -345,6 +475,8 @@ public sealed interface Notation {
           compartments,
           List.of(),
           links,
+          stubs,
+          symbolPlacement,
           icon,
           accessibility,
           source);
@@ -354,7 +486,8 @@ public sealed interface Notation {
   /**
    * A line between the endpoints of the {@code sourceRole} and {@code targetRole} ends, or, when
    * the connection has one or more than two ends, a hub of shape {@code hub} with one spoke per
-   * end.
+   * end, {@code hubSize} wide and high and filled with {@code hubFill} (null: the line colour and
+   * the default size).
    */
   record Edge(
       String id,
@@ -365,6 +498,8 @@ public sealed interface Notation {
       Decoration sourceEnd,
       Decoration targetEnd,
       Shape hub,
+      String hubFill,
+      BigDecimal hubSize,
       String label,
       String stroke,
       List<EdgeVariant> variants,
@@ -398,6 +533,8 @@ public sealed interface Notation {
           sourceEnd,
           targetEnd,
           hub,
+          null,
+          null,
           label,
           stroke,
           List.of(),
@@ -417,6 +554,8 @@ public sealed interface Notation {
           variant.sourceEnd() != null ? variant.sourceEnd() : sourceEnd,
           variant.targetEnd() != null ? variant.targetEnd() : targetEnd,
           hub,
+          hubFill,
+          hubSize,
           variant.label() != null ? variant.label() : label,
           stroke,
           List.of(),

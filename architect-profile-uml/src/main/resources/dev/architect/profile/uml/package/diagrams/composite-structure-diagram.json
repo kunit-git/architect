@@ -29,7 +29,10 @@
     "Usage.line",
     "Association.line",
     "Comment.note",
-    "Constraint.note"
+    "Constraint.note",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required"
   ],
   "palette": [
     {
@@ -61,6 +64,11 @@
           "recipe": "interface"
         },
         {
+          "id": "interfaceBall",
+          "label": "Interface (ball)",
+          "recipe": "interfaceBall"
+        },
+        {
           "id": "collaboration",
           "label": "Collaboration",
           "recipe": "collaboration"
@@ -89,6 +97,16 @@
           "id": "usage",
           "label": "Usage (requires)",
           "recipe": "usage"
+        },
+        {
+          "id": "providedInterface",
+          "label": "Provided interface (ball)",
+          "recipe": "providedInterface"
+        },
+        {
+          "id": "requiredInterface",
+          "label": "Required interface (socket)",
+          "recipe": "requiredInterface"
         },
         {
           "id": "dependency",
@@ -663,6 +681,117 @@
         {
           "place": "item",
           "presentation": "Constraint.note"
+        }
+      ]
+    },
+    {
+      "id": "interfaceBall",
+      "label": "Interface (ball)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Interface",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Interface.circle"
+        }
+      ]
+    },
+    {
+      "id": "providedInterface",
+      "label": "Provided interface (ball)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceRealization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "contract": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceRealization.provided"
+        }
+      ]
+    },
+    {
+      "id": "requiredInterface",
+      "label": "Required interface (socket)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Usage",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.required"
         }
       ]
     }

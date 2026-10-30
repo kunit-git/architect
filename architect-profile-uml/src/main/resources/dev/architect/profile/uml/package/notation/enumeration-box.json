@@ -21,6 +21,10 @@
     {
       "template": "{name}",
       "style": "bold"
+    },
+    {
+      "template": "{templateParameters}",
+      "placement": "corner"
     }
   ],
   "compartments": [
@@ -46,6 +50,15 @@
       "property": "taggedValues",
       "template": "{value}",
       "hideEmpty": true
+    }
+  ],
+  "links": [
+    {
+      "property": "bindings",
+      "to": "template",
+      "label": "{label}",
+      "line": "dashed",
+      "targetEnd": "open-arrow"
     }
   ],
   "icon": "icon",

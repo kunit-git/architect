@@ -1,0 +1,69 @@
+{
+  "id": "InteractionUse",
+  "label": "Interaction use",
+  "specializes": [
+    "InteractionFragment"
+  ],
+  "orderScope": "owner",
+  "properties": [
+    {
+      "key": "refersTo",
+      "label": "Refers to",
+      "type": {
+        "reference": [
+          "Interaction"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "covered",
+      "label": "Covered lifelines",
+      "type": {
+        "reference": [
+          "Lifeline"
+        ]
+      },
+      "multiplicity": "0..*",
+      "ordered": false
+    },
+    {
+      "key": "returnValueRecipient",
+      "label": "Return value recipient",
+      "type": {
+        "reference": [
+          "Property"
+        ]
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "actualGate",
+      "targets": [
+        "Gate"
+      ]
+    },
+    {
+      "role": "argument",
+      "targets": [
+        "ValueSpecification"
+      ]
+    },
+    {
+      "role": "returnValue",
+      "targets": [
+        "ValueSpecification"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

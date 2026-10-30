@@ -183,7 +183,7 @@ public final class ProfileSvg {
     return switch (line) {
       case DASHED -> new float[] {6, 4};
       case DOTTED -> new float[] {2, 3};
-      case SOLID -> new float[0];
+      case SOLID, NONE -> new float[0];
     };
   }
 }

@@ -1,0 +1,890 @@
+{
+  "id": "CompositeStructureDiagram",
+  "label": "Composite structure diagram",
+  "owners": [
+    "Package",
+    "Class",
+    "Component",
+    "Collaboration"
+  ],
+  "presentations": [
+    "Package.folder",
+    "Class.box",
+    "Component.box",
+    "Interface.box",
+    "Signal.box",
+    "Collaboration.ellipse",
+    "CollaborationUse.ellipse",
+    "Property.part",
+    "Port.box",
+    "Activity.frame",
+    "StateMachine.frame",
+    "Interaction.frame",
+    "Connector.line",
+    "Generalization.line",
+    "InterfaceRealization.line",
+    "Dependency.line",
+    "Abstraction.line",
+    "Realization.line",
+    "Usage.line",
+    "Association.line",
+    "Comment.note",
+    "Constraint.note",
+    "Interface.circle",
+    "InterfaceRealization.provided",
+    "Usage.required"
+  ],
+  "palette": [
+    {
+      "label": "Elements",
+      "tools": [
+        {
+          "id": "class",
+          "label": "Class",
+          "recipe": "class"
+        },
+        {
+          "id": "component",
+          "label": "Component",
+          "recipe": "component"
+        },
+        {
+          "id": "part",
+          "label": "Part",
+          "recipe": "part"
+        },
+        {
+          "id": "port",
+          "label": "Port",
+          "recipe": "port"
+        },
+        {
+          "id": "interface",
+          "label": "Interface",
+          "recipe": "interface"
+        },
+        {
+          "id": "interfaceBall",
+          "label": "Interface (ball)",
+          "recipe": "interfaceBall"
+        },
+        {
+          "id": "collaboration",
+          "label": "Collaboration",
+          "recipe": "collaboration"
+        },
+        {
+          "id": "collaborationUse",
+          "label": "Collaboration use",
+          "recipe": "collaborationUse"
+        }
+      ]
+    },
+    {
+      "label": "Relationships",
+      "tools": [
+        {
+          "id": "connector",
+          "label": "Connector",
+          "recipe": "connector"
+        },
+        {
+          "id": "realization",
+          "label": "Interface realization",
+          "recipe": "realization"
+        },
+        {
+          "id": "usage",
+          "label": "Usage (requires)",
+          "recipe": "usage"
+        },
+        {
+          "id": "providedInterface",
+          "label": "Provided interface (ball)",
+          "recipe": "providedInterface"
+        },
+        {
+          "id": "requiredInterface",
+          "label": "Required interface (socket)",
+          "recipe": "requiredInterface"
+        },
+        {
+          "id": "dependency",
+          "label": "Dependency",
+          "recipe": "dependency"
+        },
+        {
+          "id": "generalization",
+          "label": "Generalization",
+          "recipe": "generalization"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        },
+        {
+          "id": "constraint",
+          "label": "Constraint",
+          "recipe": "constraint"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "class",
+      "label": "Class",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Class",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Class"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Class.box"
+        }
+      ]
+    },
+    {
+      "id": "component",
+      "label": "Component",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Component",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Component"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Component.box"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "label": "Interface",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Interface",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Interface.box"
+        }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "label": "Collaboration",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Collaboration",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "Collaboration"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Collaboration.ellipse"
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "label": "Part",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Structured classifier",
+          "targets": [
+            "Class",
+            "Collaboration"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Property",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedAttributes",
+          "set": {
+            "name": "part",
+            "aggregation": "composite"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Property.part"
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "label": "Port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "EncapsulatedClassifier"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Port",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Port.box"
+        }
+      ]
+    },
+    {
+      "id": "connector",
+      "label": "Connector",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StructuredClassifier"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Property",
+            "Port"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Property",
+            "Port"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Connector",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "ends": [
+              {
+                "role": {
+                  "$input": "source"
+                }
+              },
+              {
+                "role": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Connector.line"
+        }
+      ]
+    },
+    {
+      "id": "collaborationUse",
+      "label": "Collaboration use",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Classifier",
+          "targets": [
+            "Class",
+            "Collaboration"
+          ],
+          "context": true
+        },
+        {
+          "id": "collaboration",
+          "label": "Collaboration",
+          "targets": [
+            "Collaboration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "CollaborationUse",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "use",
+            "type": {
+              "$input": "collaboration"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CollaborationUse.ellipse"
+        }
+      ]
+    },
+    {
+      "id": "realization",
+      "label": "Interface realization",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceRealization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "contract": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceRealization.line"
+        }
+      ]
+    },
+    {
+      "id": "usage",
+      "label": "Usage (requires)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Usage",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.line"
+        }
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Package",
+            "Class",
+            "Interface",
+            "PrimitiveType",
+            "DataType",
+            "Component",
+            "Property",
+            "Operation",
+            "Port",
+            "Actor",
+            "UseCase",
+            "Node",
+            "Artifact",
+            "Activity",
+            "StateMachine",
+            "Interaction",
+            "InstanceSpecification"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Dependency",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Dependency.line"
+        }
+      ]
+    },
+    {
+      "id": "generalization",
+      "label": "Generalization",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Classifier"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Classifier"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Generalization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "general": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Generalization.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "constraint",
+      "label": "Constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Constraint",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedRules"
+        },
+        {
+          "create": "OpaqueExpression",
+          "as": "specification",
+          "owner": {
+            "$step": "item"
+          },
+          "set": {
+            "body": [
+              "condition"
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Constraint.note"
+        }
+      ]
+    },
+    {
+      "id": "interfaceBall",
+      "label": "Interface (ball)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "Class",
+            "Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Interface",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements"
+        },
+        {
+          "place": "item",
+          "presentation": "Interface.circle"
+        }
+      ]
+    },
+    {
+      "id": "providedInterface",
+      "label": "Provided interface (ball)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceRealization",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "contract": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceRealization.provided"
+        }
+      ]
+    },
+    {
+      "id": "requiredInterface",
+      "label": "Required interface (socket)",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Usage",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.required"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Package",
+      "child": "Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Component",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Interface",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "Collaboration",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Component",
+      "ownsChild": true
+    },
+    {
+      "parent": "Component",
+      "child": "Interface",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "Property",
+      "ownsChild": true
+    },
+    {
+      "parent": "Collaboration",
+      "child": "Property",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "CollaborationUse",
+      "ownsChild": true
+    },
+    {
+      "parent": "Collaboration",
+      "child": "CollaborationUse",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "Port",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "Property",
+      "child": "Port",
+      "boundary": true
+    },
+    {
+      "parent": "Property",
+      "child": "Property"
+    },
+    {
+      "parent": "Class",
+      "child": "Activity",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "StateMachine",
+      "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "Interaction",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "class"
+  }
+}

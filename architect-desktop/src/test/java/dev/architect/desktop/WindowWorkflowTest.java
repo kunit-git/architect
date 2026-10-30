@@ -242,6 +242,50 @@ class WindowWorkflowTest {
         });
   }
 
+  @Test
+  void aLinesLabelIsMovedByHandAndResetFromTheDiagramMenu() throws Exception {
+    var shop = UmlWindows.shop(temp.resolve("shop"));
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(shop));
+          var domain =
+              snapshot().edges().values().stream()
+                  .filter(e -> e.presentation().endsWith(":Association.line"))
+                  .findFirst()
+                  .orElseThrow()
+                  .diagramId();
+          var canvas = panel.openDiagram(domain);
+          var label =
+              canvas.scene().edgeLabels().stream()
+                  .filter(l -> l.key().startsWith("end"))
+                  .findFirst()
+                  .orElseThrow();
+          Function<String, dev.architect.diagrams.Pt> baseline =
+              key ->
+                  canvas.scene().edgeLabels().stream()
+                      .filter(l -> l.view().equals(label.view()) && l.key().equals(key))
+                      .findFirst()
+                      .orElseThrow()
+                      .mark()
+                      .baseline();
+          var start = baseline.apply(label.key());
+          var grab = dev.architect.diagrams.profile.ProfileScene.extent(label.mark()).center();
+          canvas.press(grab, false);
+          assertEquals(
+              List.of(label.view()), canvas.selection(), "pressing a label selects its line");
+          canvas.drag(grab.plus(20, 10));
+          canvas.release(grab.plus(20, 10));
+          assertEquals(start.plus(20, 10), baseline.apply(label.key()));
+          assertFalse(snapshot().edges().get(label.view()).labels().isEmpty());
+
+          panel.action("resetLabels").actionPerformed(null);
+          assertEquals(start, baseline.apply(label.key()), "back where it is drawn by default");
+          assertTrue(snapshot().edges().get(label.view()).labels().isEmpty());
+          panel.workspace().undo();
+          assertEquals(start.plus(20, 10), baseline.apply(label.key()));
+        });
+  }
+
   // ---- standard files ---------------------------------------------------------------------
 
   @Test

@@ -1,0 +1,25 @@
+{
+  "id": "InteractionUse.frame",
+  "for": "InteractionUse",
+  "kind": "node",
+  "shape": "frame",
+  "size": {
+    "width": 200,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "ref",
+      "style": "bold"
+    },
+    {
+      "template": "{label}"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Interaction use {label}"
+}

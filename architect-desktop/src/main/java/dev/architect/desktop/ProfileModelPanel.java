@@ -1532,24 +1532,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (file == null) return;
     var scene =
         ProfileScene.of(workspace.state().snapshot(), diagram.id(), workspace.runtime().layouts());
-    // The SVG export's area, so both exports show the same frame and margins.
-    var e = scene.exportBounds();
-    int width = (int) Math.ceil(e.width());
-    int height = (int) Math.ceil(e.height());
-    var image =
-        new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
-    var g = image.createGraphics();
-    try {
-      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-      g.setRenderingHint(
-          RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-      g.setColor(Color.WHITE);
-      g.fillRect(0, 0, width, height);
-      g.translate(-e.x(), -e.y());
-      ProfileModelPainter.paint(g, scene, Set.of(), getFont());
-    } finally {
-      g.dispose();
-    }
+    var image = ProfileModelPainter.png(scene, getFont());
     try {
       if (!javax.imageio.ImageIO.write(image, "png", file.toFile()))
         throw new IOException("No PNG writer is available");
@@ -1741,6 +1724,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         null,
         () -> activeCanvas().ifPresent(ProfileModelCanvas::removeSelectedViews));
     define("selectAll", "Select All in Diagram", key(KeyEvent.VK_A, shift), this::selectAll);
+    define(
+        "resetLabels",
+        "Reset Label Positions",
+        null,
+        () -> activeCanvas().ifPresent(ProfileModelCanvas::resetLabels));
     for (var a : Align.values()) define("align" + a.name(), a.label, null, () -> align(a));
     define("zoomIn", "Zoom In", key(KeyEvent.VK_EQUALS, 0), () -> zoom(1.25));
     define("zoomOut", "Zoom Out", key(KeyEvent.VK_MINUS, 0), () -> zoom(0.8));
@@ -1904,6 +1892,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             var align = new JMenu("Align");
             for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
             diagram.add(align);
+            diagram.add(new JMenuItem(actions.get("resetLabels")));
             diagram.addSeparator();
             for (var name : List.of("zoomIn", "zoomOut", "zoomReset"))
               diagram.add(new JMenuItem(actions.get(name)));

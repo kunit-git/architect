@@ -3,6 +3,7 @@
   "for": "State",
   "kind": "node",
   "shape": "rounded-rectangle",
+  "symbolPlacement": "bottom-right",
   "size": {
     "width": 140,
     "height": 60
@@ -26,6 +27,19 @@
       "property": "behaviors",
       "template": "{value}",
       "hideEmpty": true
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isSubmachineState"
+          },
+          true
+        ]
+      },
+      "symbol": "assets/composite.svg"
     }
   ],
   "icon": "icon",

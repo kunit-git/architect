@@ -102,20 +102,20 @@ native:TestIdentityAction.responsible,UML 2.5.1,,,native-only,responsible,TestId
 native:UnmarshallAction.responsible,UML 2.5.1,,,native-only,responsible,UnmarshallAction,native representation,,,UnmarshallAction.responsible,decision
 native:ValuePin.responsible,UML 2.5.1,,,native-only,responsible,ValuePin,native representation,,,ValuePin.responsible,decision
 native:ValueSpecificationAction.responsible,UML 2.5.1,,,native-only,responsible,ValueSpecificationAction,native representation,,,ValueSpecificationAction.responsible,decision
-uml-diagram:Activity diagram,UML 2.5.1,Annex A,,diagram,Activity diagram,,notation,,,ActivityDiagram,partial
-uml-diagram:Class diagram,UML 2.5.1,Annex A,,diagram,Class diagram,,notation,,,ClassDiagram,partial
-uml-diagram:Communication diagram,UML 2.5.1,Annex A,,diagram,Communication diagram,,notation,,,,open
-uml-diagram:Component diagram,UML 2.5.1,Annex A,,diagram,Component diagram,,notation,,,ComponentDiagram,partial
-uml-diagram:Composite structure diagram,UML 2.5.1,Annex A,,diagram,Composite structure diagram,,notation,,,,open
-uml-diagram:Deployment diagram,UML 2.5.1,Annex A,,diagram,Deployment diagram,,notation,,,DeploymentDiagram,partial
-uml-diagram:Interaction overview diagram,UML 2.5.1,Annex A,,diagram,Interaction overview diagram,,notation,,,,open
-uml-diagram:Object diagram,UML 2.5.1,Annex A,,diagram,Object diagram,,notation,,,ObjectDiagram,partial
-uml-diagram:Package diagram,UML 2.5.1,Annex A,,diagram,Package diagram,,notation,,,PackageDiagram,partial
-uml-diagram:Profile diagram,UML 2.5.1,Annex A,,diagram,Profile diagram,,notation,,,,open
-uml-diagram:Sequence diagram,UML 2.5.1,Annex A,,diagram,Sequence diagram,,notation,,,SequenceDiagram,partial
-uml-diagram:State machine diagram,UML 2.5.1,Annex A,,diagram,State machine diagram,,notation,,,StateMachineDiagram,partial
-uml-diagram:Timing diagram,UML 2.5.1,Annex A,,diagram,Timing diagram,,notation,,,,open
-uml-diagram:Use case diagram,UML 2.5.1,Annex A,,diagram,Use case diagram,,notation,,,UseCaseDiagram,partial
+uml-diagram:Activity diagram,UML 2.5.1,Annex A,,diagram,Activity diagram,,notation,,,ActivityDiagram,implemented
+uml-diagram:Class diagram,UML 2.5.1,Annex A,,diagram,Class diagram,,notation,,,ClassDiagram,implemented
+uml-diagram:Communication diagram,UML 2.5.1,Annex A,,diagram,Communication diagram,,notation,,,CommunicationDiagram,implemented
+uml-diagram:Component diagram,UML 2.5.1,Annex A,,diagram,Component diagram,,notation,,,ComponentDiagram,implemented
+uml-diagram:Composite structure diagram,UML 2.5.1,Annex A,,diagram,Composite structure diagram,,notation,,,CompositeStructureDiagram,implemented
+uml-diagram:Deployment diagram,UML 2.5.1,Annex A,,diagram,Deployment diagram,,notation,,,DeploymentDiagram,implemented
+uml-diagram:Interaction overview diagram,UML 2.5.1,Annex A,,diagram,Interaction overview diagram,,notation,,,InteractionOverviewDiagram,implemented
+uml-diagram:Object diagram,UML 2.5.1,Annex A,,diagram,Object diagram,,notation,,,ObjectDiagram,implemented
+uml-diagram:Package diagram,UML 2.5.1,Annex A,,diagram,Package diagram,,notation,,,PackageDiagram,implemented
+uml-diagram:Profile diagram,UML 2.5.1,Annex A,,diagram,Profile diagram,,notation,,,ProfileDiagram,implemented
+uml-diagram:Sequence diagram,UML 2.5.1,Annex A,,diagram,Sequence diagram,,notation,,,SequenceDiagram,implemented
+uml-diagram:State machine diagram,UML 2.5.1,Annex A,,diagram,State machine diagram,,notation,,,StateMachineDiagram,implemented
+uml-diagram:Timing diagram,UML 2.5.1,Annex A,,diagram,Timing diagram,,notation,,,TimingDiagram,implemented
+uml-diagram:Use case diagram,UML 2.5.1,Annex A,,diagram,Use case diagram,,notation,,,UseCaseDiagram,implemented
 uml-interchange:UML diagram interchange (UMLDI),UML 2.5.1,,,interchange,UML diagram interchange (UMLDI),,interchange,,,,open
 uml-interchange:XMI 2.5.1 model interchange,UML 2.5.1,,,interchange,XMI 2.5.1 model interchange,,interchange,,,XmiImport/XmiExport,partial
 uml-prim:Boolean,UML 2.5.1,21,PrimitiveTypes,primitive,Boolean,,library,,,PrimitiveType,library

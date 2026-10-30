@@ -81,6 +81,17 @@ public final class Outlines {
         yield polygon(
             List.of(new Pt(x, y), new Pt(x + w, y), new Pt(x + w, y + head), new Pt(x, y + head)));
       }
+      case PENTAGON, NOTCHED, SEGMENTED -> polygon(corners(shape, r));
+      case HOURGLASS -> {
+        // A UML time event: an hourglass at the top of the bounds, its text below it.
+        var f = hourglass(r);
+        yield polygon(
+            List.of(
+                new Pt(f.x(), f.y()),
+                new Pt(f.maxX(), f.y()),
+                new Pt(f.x(), f.maxY()),
+                new Pt(f.maxX(), f.maxY())));
+      }
     };
   }
 
@@ -191,6 +202,14 @@ public final class Outlines {
                 false,
                 Notation.LineStyle.DASHED));
       }
+      case SEGMENTED ->
+          List.of(
+              Detail.stroke(
+                  List.of(
+                      new Segment.MoveTo(x + w / 3, y),
+                      new Segment.LineTo(x + w / 3, y + h),
+                      new Segment.MoveTo(x + 2 * w / 3, y),
+                      new Segment.LineTo(x + 2 * w / 3, y + h))));
       default -> List.of();
     };
   }
@@ -231,6 +250,13 @@ public final class Outlines {
 
   private static final double ACTOR_TEXT = 20;
 
+  /** The hourglass's area: the top of the bounds, above one text line, at most 3:4. */
+  private static Rect hourglass(Rect r) {
+    double h = Math.max(r.height() * 0.5, r.height() - ACTOR_TEXT);
+    double w = Math.min(r.width(), h * 0.75);
+    return new Rect(r.x() + (r.width() - w) / 2, r.y(), w, h);
+  }
+
   /**
    * Where a shape's text starts below its top edge: below a cylinder's rim, a folder's tab, a
    * node's depth edge, an actor's figure, a lifeline's head stays at its top.
@@ -241,6 +267,7 @@ public final class Outlines {
       case FOLDER -> tabHeight(r);
       case BOX3D -> depth(r);
       case ACTOR -> figure(r).height() - 4;
+      case HOURGLASS -> hourglass(r).height() - 4;
       default -> 0;
     };
   }
@@ -262,8 +289,26 @@ public final class Outlines {
   static List<Pt> corners(Notation.Shape shape, Rect r) {
     double x = r.x(), y = r.y(), w = r.width(), h = r.height();
     return switch (shape) {
-      case RECTANGLE ->
+      case RECTANGLE, SEGMENTED ->
           List.of(new Pt(x, y), new Pt(x + w, y), new Pt(x + w, y + h), new Pt(x, y + h));
+      case PENTAGON -> {
+        double i = point(r);
+        yield List.of(
+            new Pt(x, y),
+            new Pt(x + w - i, y),
+            new Pt(x + w, y + h / 2),
+            new Pt(x + w - i, y + h),
+            new Pt(x, y + h));
+      }
+      case NOTCHED -> {
+        double i = point(r);
+        yield List.of(
+            new Pt(x, y),
+            new Pt(x + w, y),
+            new Pt(x + w, y + h),
+            new Pt(x, y + h),
+            new Pt(x + i, y + h / 2));
+      }
       case DIAMOND ->
           List.of(
               new Pt(x + w / 2, y),
@@ -313,6 +358,11 @@ public final class Outlines {
     };
   }
 
+  /** How far a pentagon's point and a notch reach into the shape. */
+  private static double point(Rect r) {
+    return Math.min(r.width() / 4, r.height() / 2);
+  }
+
   /** The square centred in {@code r} that round shapes are drawn in. */
   private static Rect square(Rect r) {
     double d = Math.min(r.width(), r.height());
@@ -336,7 +386,7 @@ public final class Outlines {
     return switch (shape) {
       case ELLIPSE -> Routing.ontoEllipse(r, from, end);
       case BULLSEYE, CIRCLE_CROSS -> Routing.ontoEllipse(square(r), from, end);
-      case DIAMOND, HEXAGON -> Routing.ontoPolygon(corners(shape, r), from, end);
+      case DIAMOND, HEXAGON, PENTAGON, NOTCHED -> Routing.ontoPolygon(corners(shape, r), from, end);
       default -> end;
     };
   }
@@ -389,8 +439,59 @@ public final class Outlines {
           case CIRCLE ->
               new Decoration(
                   VectorSymbol.ellipse(tip.x() - ux * 5, tip.y() - uy * 5, 5, 5), false, true);
+          case SOCKET -> socket(tip, SOCKET_RADIUS, from);
+          case DOT -> new Decoration(VectorSymbol.ellipse(tip.x(), tip.y(), DOT, DOT), true, true);
+          case ARROW_DOT -> {
+            // A UML lost message: a filled arrowhead touching a filled dot at the tip.
+            var head = new Pt(tip.x() - ux * DOT, tip.y() - uy * DOT);
+            var path = new ArrayList<>(VectorSymbol.ellipse(tip.x(), tip.y(), DOT, DOT));
+            path.add(new Segment.MoveTo(head.x() - ux * 10 + px * 5, head.y() - uy * 10 + py * 5));
+            path.add(new Segment.LineTo(head.x(), head.y()));
+            path.add(new Segment.LineTo(head.x() - ux * 10 - px * 5, head.y() - uy * 10 - py * 5));
+            path.add(new Segment.Close());
+            yield new Decoration(path, true, true);
+          }
           case NONE -> throw new AssertionError();
         });
+  }
+
+  /** Radius of a {@code dot} line end (a UML found or lost message's end). */
+  static final double DOT = 4;
+
+  /** Radius of a socket drawn where a line ends on something other than an ellipse. */
+  static final double SOCKET_RADIUS = 8;
+
+  /**
+   * A UML required interface's socket: the half circle of {@code radius} around {@code centre} that
+   * faces {@code toward}, open on the far side, so a ball at {@code centre} sits in it.
+   */
+  static Decoration socket(Pt centre, double radius, Pt toward) {
+    double dx = toward.x() - centre.x(), dy = toward.y() - centre.y();
+    double length = Math.hypot(dx, dy);
+    double ux = length == 0 ? 0 : dx / length, uy = length == 0 ? -1 : dy / length;
+    double px = -uy, py = ux, k = 0.5523 * radius;
+    var start = new Pt(centre.x() + px * radius, centre.y() + py * radius);
+    var apex = new Pt(centre.x() + ux * radius, centre.y() + uy * radius);
+    var end = new Pt(centre.x() - px * radius, centre.y() - py * radius);
+    return new Decoration(
+        List.of(
+            new Segment.MoveTo(start.x(), start.y()),
+            new Segment.CubicTo(
+                start.x() + ux * k,
+                start.y() + uy * k,
+                apex.x() + px * k,
+                apex.y() + py * k,
+                apex.x(),
+                apex.y()),
+            new Segment.CubicTo(
+                apex.x() - px * k,
+                apex.y() - py * k,
+                end.x() + ux * k,
+                end.y() + uy * k,
+                end.x(),
+                end.y())),
+        false,
+        false);
   }
 
   /** How far a decoration reaches back from its tip, where the line itself should stop. */
@@ -400,6 +501,9 @@ public final class Outlines {
       case TRIANGLE, FILLED_TRIANGLE -> 12;
       case DIAMOND, FILLED_DIAMOND -> 16;
       case CIRCLE -> 10;
+      case SOCKET -> SOCKET_RADIUS;
+      case DOT -> DOT;
+      case ARROW_DOT -> DOT + 10;
       case OPEN_ARROW, NONE -> 0;
     };
   }

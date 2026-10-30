@@ -186,6 +186,11 @@ public final class GenericCodec {
     if (!edge.points().isEmpty())
       o.put("points", new JsonArray(edge.points().stream().map(GenericCodec::point).toList()));
     if (edge.hub() != null) o.put("hub", point(edge.hub()));
+    if (!edge.labels().isEmpty()) {
+      var labels = new LinkedHashMap<String, JsonValue>();
+      edge.labels().forEach((key, offset) -> labels.put(key, point(offset)));
+      o.put("labels", new JsonObject(labels));
+    }
     style(o, edge.style());
     extensions(o, edge.extensions());
     return new JsonObject(o);
@@ -209,6 +214,13 @@ public final class GenericCodec {
     if (f.has("points"))
       for (var value : f.array("points").elements()) points.add(point(value, "Edge view point"));
     var hub = f.has("hub") ? point(f.raw("hub"), "Edge view hub") : null;
+    var labels = new TreeMap<String, Point>();
+    if (f.has("labels")) {
+      if (!(f.raw("labels") instanceof JsonObject lo))
+        throw new FormatException("INVALID_VALUE", "Edge view labels: expected an object");
+      for (var entry : lo.members().entrySet())
+        labels.put(entry.getKey(), point(entry.getValue(), "Edge view label"));
+    }
     try {
       var edge =
           new EdgeView(
@@ -220,7 +232,8 @@ public final class GenericCodec {
               points,
               hub,
               f.has("style") ? f.style() : Style.DEFAULT,
-              extensions(f));
+              extensions(f),
+              labels);
       f.end();
       return edge;
     } catch (IllegalArgumentException e) {

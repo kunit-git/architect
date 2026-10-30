@@ -20,6 +20,29 @@
       "style": "italic"
     }
   ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "count": {
+              "children": {
+                "owner": {
+                  "var": "self"
+                }
+              },
+              "role": "regions"
+            }
+          },
+          1
+        ]
+      },
+      "style": {
+        "fill": "none",
+        "border": "none"
+      }
+    }
+  ],
   "icon": "icon",
   "accessibility": "Region {name}"
 }
