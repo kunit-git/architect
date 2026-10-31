@@ -356,6 +356,64 @@ class CompilerTest {
   }
 
   @Test
+  void aRepeatingInputIsUsedOnlyThroughEach() {
+    var model =
+        "{'id': 'Model', 'label': 'M', 'contains': [{'role': 'nodes', 'targets': ['Node']}]}";
+    var node =
+        "{'id': 'Node', 'label': 'N', 'properties': [{'key': 'peer', 'label': 'P', 'type': {'reference': ['Node']}}, {'key': 'peers', 'label': 'Ps', 'type': {'reference': ['Node']}, 'multiplicity': '0..*'}]}";
+    var loaded =
+        compile(
+            test()
+                .file("stereotypes/model.json", model)
+                .file("stereotypes/node.json", node)
+                .file("notation/node.json", "{'id': 'Node.box', 'for': 'Node', 'kind': 'node'}")
+                .file(
+                    "diagrams/d.json",
+                    "{'id': 'D', 'label': 'D', 'owners': ['Model'], 'presentations': ['Node.box'],"
+                        + " 'recipes': ["
+                        + "  {'id': 'fan', 'label': 'Fan', 'inputs': [{'id': 'owner', 'label': 'O', 'targets': ['Model']}, {'id': 'others', 'label': 'X', 'targets': ['Node'], 'min': 2, 'max': '*'}],"
+                        + "   'steps': [{'create': 'Node', 'as': 'n', 'owner': {'$input': 'owner'}, 'set': {'peers': [{'$each': 'others', 'value': {'$input': 'others'}}]}}]},"
+                        + "  {'id': 'bad', 'label': 'Bad', 'inputs': [{'id': 'owner', 'label': 'O', 'targets': ['Model']}, {'id': 'others', 'label': 'X', 'targets': ['Node'], 'max': 4}, {'id': 'where', 'label': 'W', 'targets': ['Model'], 'context': true, 'max': 3}],"
+                        + "   'steps': ["
+                        + "    {'create': 'Node', 'as': 'a', 'owner': {'$input': 'others'}},"
+                        + "    {'create': 'Node', 'as': 'b', 'owner': {'$input': 'owner'}, 'set': {'peer': {'$input': 'others'}}},"
+                        + "    {'create': 'Node', 'as': 'c', 'owner': {'$input': 'owner'}, 'set': {'peers': [{'$each': 'owner', 'value': {'$input': 'owner'}}]}}]}]}")
+                .build());
+    var d = AT + "diagrams/d.json#/recipes/1";
+    assertEquals(
+        List.of(
+            "INVALID_RECIPE " + d + "/inputs/2/context",
+            // A repeating owner, and a Node, which cannot own a Node.
+            "INVALID_RECIPE " + d + "/steps/0/owner",
+            "INVALID_RECIPE " + d + "/steps/0/owner",
+            "INVALID_RECIPE " + d + "/steps/1/set/peer",
+            "INVALID_RECIPE " + d + "/steps/2/set/peers",
+            "TYPE_MISMATCH " + d + "/steps/2/set/peers"),
+        errors(loaded.problems()).stream().sorted().toList());
+    var fan = errors(loaded.problems()).stream().filter(e -> e.contains("/recipes/0/")).toList();
+    assertEquals(List.of(), fan, "a repeating input inside $each is valid");
+
+    var counts =
+        compile(
+            test()
+                .file("stereotypes/model.json", model)
+                .file("stereotypes/node.json", node)
+                .file("notation/node.json", "{'id': 'Node.box', 'for': 'Node', 'kind': 'node'}")
+                .file(
+                    "diagrams/d.json",
+                    "{'id': 'D', 'label': 'D', 'owners': ['Model'], 'presentations': ['Node.box'],"
+                        + " 'recipes': [{'id': 'r', 'label': 'R', 'inputs': [{'id': 'a', 'label': 'A', 'targets': ['Node'], 'min': 3, 'max': 2}, {'id': 'b', 'label': 'B', 'targets': ['Node'], 'max': 'many'}],"
+                        + "   'steps': [{'create': 'Node', 'as': 'n', 'owner': {'$input': 'a'}}]}]}")
+                .build());
+    var r = AT + "diagrams/d.json#/recipes/0/inputs/";
+    assertTrue(
+        errors(counts.problems())
+            .containsAll(
+                List.of("INVALID_RECIPE " + r + "0/max", "INVALID_DEFINITION " + r + "1/max")),
+        errors(counts.problems()).toString());
+  }
+
+  @Test
   void rulesAreCheckedStaticallyAndBounded() {
     var huge = new StringBuilder("{'and': [");
     for (int i = 0; i < DefinitionReader.MAX_RULE_NODES; i++)

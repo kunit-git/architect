@@ -6,8 +6,11 @@
     "Property",
     "Parameter",
     "Port",
-    "Association"
+    "Variable",
+    "Pin",
+    "Association",
+    "Connector"
   ],
   "capability": "org.architect.uml.rules",
-  "message": "a multiplicity is n, n..m or n..* (such as 1, 0..1, 1..*)"
+  "message": "a multiplicity is n, n..m, n..* or * (such as 1, 0..1, 1..*, *)"
 }

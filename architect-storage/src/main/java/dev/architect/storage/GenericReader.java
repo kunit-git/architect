@@ -191,39 +191,67 @@ public final class GenericReader {
     return compiled.environment();
   }
 
-  /** Every package copy, each verified against its directory name; null after an error. */
+  /**
+   * Every package copy, each verified against its archive or directory name; null after an error. A
+   * bundled package is an archive; one still stored as a directory is read as well.
+   */
   private List<ProfilePackage> packages(ProfileLock lock) {
     var locked = new HashSet<String>();
     for (var p : lock.packages()) locked.add(p.digest().substring("sha256:".length()));
     var packages = new ArrayList<ProfilePackage>();
+    var seen = new HashSet<String>();
     boolean failed = false;
-    for (var dir : listDirectory(GenericLayout.PACKAGES)) {
-      var dirPath = GenericLayout.PACKAGES + "/" + dir;
-      if (!HEX.matcher(dir).matches() || !isDirectory(dirPath)) {
-        unexpected(dirPath);
+    for (var name : listDirectory(GenericLayout.PACKAGES)) {
+      var path = GenericLayout.PACKAGES + "/" + name;
+      var archive = name.endsWith(PackageArchive.EXTENSION);
+      var hex =
+          archive ? name.substring(0, name.length() - PackageArchive.EXTENSION.length()) : name;
+      if (!HEX.matcher(hex).matches() || (archive ? !isRegularFile(path) : !isDirectory(path))) {
+        unexpected(path);
         failed = true;
         continue;
       }
-      if (!locked.contains(dir)) {
+      if (!locked.contains(hex)) {
         diagnostics.add(
             Diagnostic.warning(
-                "UNLOCKED_PACKAGE", dirPath, "Not in the profile lock; ignored and never written"));
+                "UNLOCKED_PACKAGE", path, "Not in the profile lock; ignored and never written"));
         continue;
       }
-      var files = new TreeMap<String, byte[]>();
-      if (!packageFiles(dirPath, "", 0, files)) {
+      if (!seen.add(hex)) {
+        diagnostics.add(
+            Diagnostic.error(
+                "DUPLICATE_PACKAGE",
+                path,
+                "The package is stored both as an archive and a folder"));
         failed = true;
         continue;
       }
       // A copy of a reserved (org.architect) package is accepted only as the exact content of a
       // package this Architect bundles; anything else claiming the namespace is refused.
-      var loaded = ProfilePackage.of(files, capabilities.isBundled("sha256:" + dir), dirPath);
-      diagnostics.addAll(at(dirPath, loaded.problems()));
+      var bundled = capabilities.isBundled("sha256:" + hex);
+      ProfilePackage.Loaded loaded;
+      byte[] bytes = null;
+      if (archive) {
+        bytes = readFile(path, PackageArchive.MAX_ARCHIVE_BYTES);
+        if (bytes == null) {
+          failed = true;
+          continue;
+        }
+        loaded = PackageArchive.read(bytes, bundled, path);
+      } else {
+        var files = new TreeMap<String, byte[]>();
+        if (!packageFiles(path, "", 0, files)) {
+          failed = true;
+          continue;
+        }
+        loaded = ProfilePackage.of(files, bundled, path);
+      }
+      diagnostics.addAll(at(path, loaded.problems()));
       if (loaded.problems().stream().anyMatch(d -> d.code().equals("RESERVED_NAMESPACE")))
         diagnostics.add(
             Diagnostic.error(
                 "UNKNOWN_BUNDLED_PACKAGE",
-                dirPath,
+                path,
                 "The model pins a package in the reserved namespace that this Architect does not"
                     + " bundle; it is neither substituted nor interpreted"));
       if (!loaded.ok()) {
@@ -231,17 +259,30 @@ public final class GenericReader {
         continue;
       }
       var p = loaded.profilePackage();
-      if (!p.digest().equals("sha256:" + dir)) {
+      if (!p.digest().equals("sha256:" + hex)) {
         diagnostics.add(
             Diagnostic.error(
                 "PACKAGE_DIGEST_MISMATCH",
-                dirPath,
+                path,
                 "The package content has digest "
                     + p.digest()
-                    + "; a package copy is immutable and must match its directory name"));
+                    + "; a package copy is immutable and must match its name"));
         failed = true;
         continue;
       }
+      if (archive && !p.bundled()) {
+        diagnostics.add(
+            Diagnostic.error(
+                "UNEXPECTED_PACKAGE_ARCHIVE",
+                path,
+                "Only bundled packages are stored as archives; this package belongs in a folder"));
+        failed = true;
+        continue;
+      }
+      if (archive && !Arrays.equals(bytes, PackageArchive.write(p)))
+        diagnostics.add(
+            Diagnostic.warning(
+                ModelFiles.NON_CANONICAL, path, "The package archive is not in canonical form"));
       packages.add(p);
     }
     return failed ? null : packages;
@@ -502,7 +543,11 @@ public final class GenericReader {
       return List.of();
     }
     try (var entries = Files.list(dir)) {
-      return entries.map(p -> p.getFileName().toString()).sorted().toList();
+      return entries
+          .map(p -> p.getFileName().toString())
+          .filter(name -> !ModelFiles.isOsMetadata(name))
+          .sorted()
+          .toList();
     } catch (IOException e) {
       diagnostics.add(Diagnostic.error("IO_ERROR", path, "Cannot list directory: " + e));
       return List.of();

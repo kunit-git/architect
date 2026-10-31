@@ -1,9 +1,0 @@
-{
-  "id": "Transition.line",
-  "for": "Transition",
-  "kind": "edge",
-  "line": "solid",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Transition {name}"
-}

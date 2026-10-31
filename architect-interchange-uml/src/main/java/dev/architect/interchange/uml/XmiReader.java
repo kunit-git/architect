@@ -860,7 +860,17 @@ final class XmiReader {
             client != null
                 && ("Class".equals(client.metaclass) || "Component".equals(client.metaclass));
         boolean interfaceSupplier = supplier != null && "Interface".equals(supplier.metaclass);
-        if (classifierClient && interfaceSupplier && m.equals("Usage")) return "Usage";
+        boolean classifierSupplier =
+            supplier != null
+                && ("Class".equals(supplier.metaclass) || "Component".equals(supplier.metaclass));
+        if (classifierClient && (interfaceSupplier || classifierSupplier) && m.equals("Usage"))
+          return "Usage";
+        // A use from a required interface's usage to a provided interface's realization.
+        if (m.equals("Usage")
+            && client != null
+            && "Usage".equals(client.metaclass)
+            && supplier != null
+            && "InterfaceRealization".equals(supplier.metaclass)) return "Usage";
         if (classifierClient && interfaceSupplier && m.equals("Realization")) {
           loss(
               "METACLASS_CHANGED",

@@ -1,7 +1,0 @@
-{
-  "id": "MergeNode",
-  "label": "Merge node",
-  "specializes": [
-    "ControlNode"
-  ]
-}

@@ -1,7 +1,0 @@
-{
-  "id": "Realization",
-  "label": "Realization",
-  "specializes": [
-    "Abstraction"
-  ]
-}

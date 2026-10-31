@@ -212,8 +212,11 @@ Node shapes: `rectangle`, `rounded-rectangle`, `ellipse`, `diamond`, `hexagon`, 
 tab at the top left; its first text line is left-aligned in the tab and any further lines are
 centred in its body, as in a UML `ref` frame), `lifeline` (a 40-unit head and a dashed
 tail to the bottom), `pentagon` (a box pointing right), `notched` (a box with a notch in its left
-side), `hourglass` (drawn at the top, text below, like `actor`) and `segmented` (a box divided in
-three). Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
+side), `hourglass` (drawn at the top, text below, like `actor`), `segmented` (a box divided in
+three), `ball` (a closed circle) and `socket` (a half circle, open on the right). A `ball` or
+`socket` on its parent's border (§8) is drawn 18 units beyond it on a stem from the border, a
+socket opening away from the parent: a UML provided interface's ball and a required one's socket
+on their classifier. Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
 style's `fill` may be `none`, so what lies behind the shape shows (frames), and its `border` may be
 `none` (only a border: a line or link cannot be invisible, `INVALID_NOTATION`), so the outline is
 not drawn: a UML state's lone region. An empty text line takes
@@ -222,6 +225,10 @@ or, for a shape on its parent's border (a `boundary` nesting, §8), beyond that 
 or pin's name stays readable outside its small square. Lines with `"placement": "corner"` are drawn,
 unclipped, in a dashed box over the shape's top-right corner, reaching 10 units beyond it to the
 right and above: a UML template's parameters. Without a non-empty corner line there is no box.
+Lines with `"placement": "wrap"` are drawn inside the shape below its other lines, left-aligned,
+each paragraph (a line of the text) wrapped at word boundaries to the shape's width and the whole
+clipped to it: a comment's text. When they do not fit, the editor shows a scroll bar on the shape
+while it is the only selection, so the rest can be read; otherwise the text is clipped.
 
 A compartment either lists a multi-valued `property` or, with `children`, the items the stereotype
 owns in that containment role, in order (order keys, then ID), each rendered by its template over
@@ -362,7 +369,9 @@ A recipe declares the existing elements it needs (`inputs`, with eligible stereo
 atomic sequence of steps. `create` makes an item owned by an input or an earlier step, starting
 from the descriptors' defaults; `set` values are JSON decoded against each property's type, in
 which `{"$input": id}` and `{"$step": as}` stand, at any depth, for references to an input or to an
-item created earlier. `place` shows a created item with a presentation the diagram type allows.
+item created earlier. A `create` step with `"reuse": true` may be given an existing item of its
+stereotype instead (the desktop asks for one, or a new one, before running the tool); later steps
+then refer to that item. `place` shows a created item with a presentation the diagram type allows.
 The compiler checks inputs, owners against containment and roles, every value by decoding it with
 stand-in IDs, reference targets, and presentations (`INVALID_RECIPE`, `INVALID_VALUE`,
 `TYPE_MISMATCH`, `UNKNOWN_RECIPE_INPUT`, `PRESENTATION_NOT_ALLOWED`). A `create` step's `ownerRole` applies to the
@@ -378,7 +387,8 @@ accepted outcome, with its views, as one transaction. Palettes, keyboard creatio
 `nesting` lets shapes of `child` be drawn inside shapes of `parent` (specializations included); a
 model nesting other shapes has the structural finding `NESTING_NOT_ALLOWED`. Only `ownsChild` and
 `sets` give nesting a semantic effect, in the same transaction as the drop. `ownsChild` makes the
-parent's item the owner (the parent must offer a containment role: `NESTING_NOT_CONTAINED`);
+parent's item the owner (the parent must offer a containment role, or be an owner the child's
+connection roles allow: `NESTING_NOT_CONTAINED`);
 dragging the shape out changes nothing semantic. `sets` names a stored reference property of
 the child that the drop sets to the parent's item, or adds the parent's item to when the reference
 is many-valued (`INVALID_NESTING` when there is no such reference or it cannot refer to the

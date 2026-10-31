@@ -175,6 +175,18 @@ class WindowWorkflowTest {
           var docks = panel.docks();
           assertEquals(3, docks.size());
           for (var dock : docks) assertTrue(dock.isShown());
+          // Ctrl+B, Ctrl+Alt+B and Ctrl+J (Cmd on macOS) toggle the panels.
+          int cmd = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+          var keys =
+              List.of(
+                  javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_B, cmd),
+                  javax.swing.KeyStroke.getKeyStroke(
+                      java.awt.event.KeyEvent.VK_B, cmd | java.awt.event.InputEvent.ALT_DOWN_MASK),
+                  javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_J, cmd));
+          for (int i = 0; i < 3; i++)
+            assertEquals(
+                keys.get(i),
+                docks.get(i).toggleAction().getValue(javax.swing.Action.ACCELERATOR_KEY));
           docks.get(0).setShown(false);
           assertFalse(docks.get(0).isShown());
           assertTrue(panel.prepareExit());
@@ -407,6 +419,7 @@ class WindowWorkflowTest {
       var info =
           agent.callTool(new McpSchema.CallToolRequest("get_model_info", Map.of("catalog", false)));
       var revision = ((Map<?, ?>) info.structuredContent()).get("revision");
+      var sessionId = ((Map<?, ?>) info.structuredContent()).get("sessionId");
       var applied =
           agent.callTool(
               new McpSchema.CallToolRequest(
@@ -423,6 +436,8 @@ class WindowWorkflowTest {
                               "name",
                               "value",
                               "Bestellung")),
+                      "expectedSessionId",
+                      sessionId,
                       "expectedRevision",
                       revision,
                       "idempotencyKey",

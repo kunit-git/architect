@@ -77,7 +77,7 @@ class UmlSequenceClickTest {
           try (var workspace = new ProfileModelWorkspace(runtime)) {
             workspace.open(temp.resolve("model"));
             var failures = new ArrayList<Exception>();
-            var canvas = new ProfileModelCanvas(workspace, diagram, failures::add);
+            var canvas = new ProfileModelCanvas(workspace, diagram, failures::add, null);
             var innerBounds =
                 canvas
                     .scene()

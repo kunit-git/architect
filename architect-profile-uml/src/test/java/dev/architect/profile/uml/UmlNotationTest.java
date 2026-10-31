@@ -14,6 +14,7 @@ import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.NodeView;
 import dev.architect.model.generic.Value.*;
+import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.Notation.LineStyle;
 import dev.architect.profiles.Validation;
 import dev.architect.profiles.model.Snapshot;
@@ -44,14 +45,14 @@ class UmlNotationTest {
       assertEquals(scene.exportBounds(), bounds.grow(1), "and bounds the export");
       assertTrue(ProfileSvg.write(scene).contains(">" + frame.get().heading() + "</text>"));
     }
-    // A sequence, activity or state machine diagram is framed by its behavior's own view.
+    // A sequence or state machine diagram is framed by its behavior's own view.
     assertEquals(
         Map.of(
             "Checkout", "",
             "Domain", "class Domain",
             "Order example", "object Order example",
             "Order lifecycle", "",
-            "Place order flow", "",
+            "Place order flow", "act Place order flow",
             "Shop components", "cmp Shop components",
             "Shop deployment", "deployment Shop deployment",
             "Shop internal structure", "cmp Shop internal structure",
@@ -387,6 +388,17 @@ class UmlNotationTest {
     assertTrue(
         orderBox.marks().stream()
             .anyMatch(m -> m instanceof Mark.Label l && l.text().equals("«Entity»")));
+    // The property form shows the applied stereotypes, a derived value.
+    var applied = editor.state().snapshot();
+    var keywords =
+        new dev.architect.profiles.Forms(applied.environment(), applied)
+            .form(applied.item(order).orElseThrow()).stream()
+                .filter(f -> f.path().toString().equals("keywords"))
+                .map(dev.architect.profiles.Forms.Scalar.class::cast)
+                .findFirst()
+                .orElseThrow();
+    assertEquals(new Text("«Entity»"), keywords.value());
+    assertFalse(keywords.editable());
 
     var png = new java.io.ByteArrayOutputStream();
     javax.imageio.ImageIO.write(
@@ -510,20 +522,31 @@ class UmlNotationTest {
     var a = shown(editor, diagram, create(editor, "Class", root, "Player"), 0, 0);
     var b = shown(editor, diagram, create(editor, "Class", root, "Team"), 400, 0);
     var c = shown(editor, diagram, create(editor, "Class", root, "Year"), 200, 300);
+    var d = shown(editor, diagram, create(editor, "Class", root, "Coach"), 400, 300);
     var result =
         editor.execute(
             new RunRecipe(
                 diagram,
                 "naryAssociation",
-                Map.of("first", a, "second", b, "third", c),
-                Point.of(0, 0)));
+                Map.of("first", List.of(a), "others", List.of(b, c, d)),
+                Point.of(0, 0),
+                null,
+                Map.of()));
     var snapshot = result.state().snapshot();
     var association = created(snapshot, result.created(), "Association");
     var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
     var edge = scene.edge(scene.viewsOf(association.id()).getFirst()).orElseThrow();
-    assertNotNull(edge.hub(), "three ends meet at a hub");
+    assertNotNull(edge.hub(), "four ends meet at a hub");
     assertEquals(28, edge.hubBounds().width(), 0.001);
-    assertEquals(3, edge.spokes().size());
+    assertEquals(4, edge.spokes().size());
+    // One end per element of the repeating input, in order, after the owner's.
+    assertEquals(
+        List.of(a, b, c, d),
+        ((Many) association.get("ends").orElseThrow())
+            .values().stream()
+                .map(e -> ((Struct) e).fields().get("type"))
+                .map(t -> t == null ? a : ((Ref) t).target())
+                .toList());
     var diamond =
         edge.marks().stream()
             .filter(m -> m instanceof Mark.Outline o && "#ffffff".equals(o.fill()))
@@ -537,12 +560,28 @@ class UmlNotationTest {
             .filter(Mark.Label.class::isInstance)
             .map(Mark.Label.class::cast)
             .toList();
-    assertEquals(List.of("1", "1", "1"), labels.stream().map(Mark.Label::text).toList());
-    for (int i = 0; i < 3; i++) {
+    assertEquals(List.of("1", "1", "1", "1"), labels.stream().map(Mark.Label::text).toList());
+    for (int i = 0; i < 4; i++) {
       var far = edge.spokes().get(i).getFirst();
       assertTrue(labels.get(i).baseline().distance(far) < 30, "beside the spoke's far end");
     }
     assertTrue(ProfileSvg.write(scene).contains("fill=\"#ffffff\""));
+
+    for (var others : List.of(List.of(b), List.of(b, c, b))) {
+      var refused =
+          assertThrows(
+              dev.architect.commands.CommandException.class,
+              () ->
+                  editor.execute(
+                      new RunRecipe(
+                          diagram,
+                          "naryAssociation",
+                          Map.of("first", List.of(a), "others", others),
+                          Point.of(0, 0),
+                          null,
+                          Map.of())));
+      assertTrue(refused.getMessage().contains("RECIPE_INPUT"), refused.getMessage());
+    }
   }
 
   @Test
@@ -593,78 +632,204 @@ class UmlNotationTest {
   }
 
   @Test
-  void aProvidedInterfaceIsABallAndARequiredOneASocketAroundIt() {
+  void aProvidedInterfaceIsABallAndARequiredOneASocketOnAStemBeyondTheirClassifier() {
     var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
     var root = editor.state().snapshot().modelId();
     var diagram = diagram(editor, "ComponentDiagram", root);
     var store = shown(editor, diagram, create(editor, "Component", root, "Store"), 0, 0);
     var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 500, 0);
-    var placed =
+    var storeView = snapshotView(editor, diagram, store);
+    var shopView = snapshotView(editor, diagram, shop);
+    // Clicked near the right side of Store and the left side of Shop, inside each.
+    var provided =
         editor.execute(
-            new RunRecipe(diagram, "interfaceBall", Map.of("owner", root), Point.of(320, 50)));
-    var payments = created(placed.state().snapshot(), placed.created(), "Interface");
-    editor.execute(
-        new RunRecipe(
-            diagram,
-            "providedInterface",
-            Map.of("source", store, "target", payments.id()),
-            Point.of(0, 0)));
+            new RunRecipe(
+                diagram,
+                "providedInterface",
+                Map.of("source", store, "owner", root),
+                Point.of(190, 50),
+                storeView));
+    var payments = created(provided.state().snapshot(), provided.created(), "Interface");
+    var realization =
+        created(provided.state().snapshot(), provided.created(), "InterfaceRealization");
     var result =
         editor.execute(
             new RunRecipe(
                 diagram,
                 "requiredInterface",
-                Map.of("source", shop, "target", payments.id()),
-                Point.of(0, 0)));
+                Map.of("source", shop, "owner", root),
+                Point.of(5, 50),
+                shopView));
     var snapshot = result.state().snapshot();
-    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
-    var ball = scene.node(scene.viewsOf(payments.id()).getFirst()).orElseThrow();
-    assertEquals(dev.architect.profiles.Notation.Shape.ELLIPSE, ball.shape());
-    assertEquals(20, ball.bounds().width(), 0.001);
-    assertEquals(
-        List.of("Interface"),
-        ball.outside().stream().map(m -> ((Mark.Label) m).text()).toList(),
-        "the name is below the ball");
-    var provided = edgeOf(scene, snapshot, "InterfaceRealization");
-    assertEquals("org.architect.uml:InterfaceRealization.provided", provided.presentation());
+    var usage = created(snapshot, result.created(), "Usage");
+    assertEquals(root, payments.ownerId(), "the new interface is packaged beside them");
+    assertEquals(store, realization.ownerId());
+    assertEquals(shop, usage.ownerId());
     assertTrue(
-        provided.marks().stream().noneMatch(Mark.Outline.class::isInstance),
-        "a plain line to the ball");
+        snapshot.edges().values().stream().noneMatch(e -> e.diagramId().equals(diagram)),
+        "no lines: the interfaces are drawn on their classifiers");
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var storeBox = scene.node(storeView).orElseThrow().bounds();
+    var shopBox = scene.node(shopView).orElseThrow().bounds();
+
+    var ballView = scene.viewsOf(realization.id()).getFirst();
+    assertTrue(scene.attached(ballView), "on Store's border");
+    var ball = scene.node(ballView).orElseThrow();
+    assertEquals("org.architect.uml:InterfaceRealization.ball", ball.presentation());
+    assertEquals(dev.architect.profiles.Notation.Shape.BALL, ball.shape());
     assertEquals(
-        LineStyle.SOLID,
-        provided.marks().stream()
+        storeBox.maxX() + 18, ball.bounds().x(), 0.001, "beyond the right side on its stem");
+    var stem =
+        ball.marks().stream()
             .filter(Mark.Polyline.class::isInstance)
-            .map(m -> ((Mark.Polyline) m).line())
+            .map(Mark.Polyline.class::cast)
             .findFirst()
-            .orElseThrow());
-    var required = edgeOf(scene, snapshot, "Usage");
-    assertEquals("org.architect.uml:Usage.required", required.presentation());
-    var socket =
-        required.marks().stream()
+            .orElseThrow();
+    assertEquals(storeBox.maxX(), stem.points().getFirst().x(), 0.001, "from the border");
+    assertEquals(ball.bounds().x(), stem.points().getLast().x(), 0.001, "to the ball");
+    var circle =
+        ball.marks().stream()
             .filter(Mark.Outline.class::isInstance)
             .map(Mark.Outline.class::cast)
-            .toList();
-    assertEquals(1, socket.size());
-    assertNull(socket.getFirst().fill(), "an open half circle");
-    var centre = ball.bounds().center();
-    for (var segment : socket.getFirst().path()) {
-      var end =
-          switch (segment) {
-            case dev.architect.profiles.VectorSymbol.Segment.MoveTo m -> new Pt(m.x(), m.y());
-            case dev.architect.profiles.VectorSymbol.Segment.CubicTo q -> new Pt(q.x(), q.y());
-            default -> null;
-          };
-      if (end != null) assertEquals(14, end.distance(centre), 0.01, "wrapped around the ball");
-    }
-    var tip = required.path().getLast();
-    assertEquals(14, tip.distance(centre), 0.01, "the line meets the socket");
-    assertTrue(
-        required.path().getFirst().x() > tip.x(), "the socket faces the requiring component");
+            .findFirst()
+            .orElseThrow();
+    assertNotNull(circle.fill(), "a ball is a closed circle");
+    var name =
+        ball.outside().stream()
+            .filter(Mark.Label.class::isInstance)
+            .map(Mark.Label.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals("Interface", name.text());
+    assertTrue(name.baseline().x() > ball.bounds().maxX(), "named beyond the ball");
+
+    var socketView = scene.viewsOf(usage.id()).getFirst();
+    assertTrue(scene.attached(socketView), "on Shop's border");
+    var socket = scene.node(socketView).orElseThrow();
+    assertEquals("org.architect.uml:Usage.socket", socket.presentation());
+    assertEquals(shopBox.x() - 18, socket.bounds().maxX(), 0.001, "beyond the left side");
+    var arc =
+        socket.marks().stream()
+            .filter(Mark.Outline.class::isInstance)
+            .map(Mark.Outline.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertNull(arc.fill(), "a socket is an open half circle");
+    var extent = ProfileScene.extent(arc);
+    assertEquals(socket.bounds().maxX(), extent.maxX(), 0.01, "its apex faces Shop");
+    assertEquals(socket.bounds().center().x(), extent.x(), 0.01, "open away from Shop");
     assertTrue(
         java.util.regex.Pattern.compile("d=\"M[^\"]*C-?[0-9]")
             .matcher(ProfileSvg.write(scene))
             .find(),
         "drawn as curves in the export");
+  }
+
+  @Test
+  void aUseJoinsASocketOnlyToABallOfTheSameInterface() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ComponentDiagram", root);
+    var store = shown(editor, diagram, create(editor, "Component", root, "Store"), 0, 0);
+    var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 500, 0);
+    var provided =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "providedInterface",
+                Map.of("source", store, "owner", root),
+                Point.of(190, 50),
+                snapshotView(editor, diagram, store)));
+    var payments = created(provided.state().snapshot(), provided.created(), "Interface");
+    var ball = created(provided.state().snapshot(), provided.created(), "InterfaceRealization");
+    var required =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "requiredInterface",
+                Map.of("source", shop, "owner", root),
+                Point.of(5, 50),
+                snapshotView(editor, diagram, shop)));
+    var socket = created(required.state().snapshot(), required.created(), "Usage");
+    var use = Map.of("source", socket.id(), "target", ball.id());
+
+    var refused =
+        assertThrows(
+            dev.architect.commands.CommandException.class,
+            () -> editor.execute(new RunRecipe(diagram, "usage", use, Point.of(0, 0))),
+            "the socket requires another interface");
+    assertTrue(refused.getMessage().contains("USE_INTERFACE_MISMATCH"), refused.getMessage());
+
+    editor.execute(SetValue.of(socket.id(), "supplier", new Ref(payments.id())));
+    var joined = editor.execute(new RunRecipe(diagram, "usage", use, Point.of(0, 0)));
+    var snapshot = joined.state().snapshot();
+    var line = created(snapshot, joined.created(), "Usage");
+    assertEquals(socket.id(), line.ownerId(), "the socket's usage is the client");
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    var edge = scene.edge(scene.viewsOf(line.id()).getFirst()).orElseThrow();
+    assertEquals("org.architect.uml:Usage.line", edge.presentation());
+    var socketShape = scene.node(scene.viewsOf(socket.id()).getFirst()).orElseThrow();
+    var ballShape = scene.node(scene.viewsOf(ball.id()).getFirst()).orElseThrow();
+    assertTrue(socketShape.bounds().grow(1).contains(edge.path().getFirst()), "from the socket");
+    assertTrue(ballShape.bounds().grow(1).contains(edge.path().getLast()), "to the ball");
+    assertEquals(
+        List.of(),
+        new Validation(snapshot.environment())
+            .check(snapshot).stream()
+                .filter(f -> f.diagnostic().severity() == dev.architect.model.Severity.ERROR)
+                .toList());
+
+    var other = create(editor, "Interface", root, "Refunds");
+    assertThrows(
+        dev.architect.commands.CommandException.class,
+        () -> editor.execute(SetValue.of(ball.id(), "contract", new Ref(other))),
+        "the joined ball keeps the socket's interface");
+  }
+
+  @Test
+  void theOneUsageToolJoinsClassifiersAsWellAsSocketsToBallsButNeverMixesThem() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ComponentDiagram", root);
+    var store = shown(editor, diagram, create(editor, "Component", root, "Store"), 0, 0);
+    var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 500, 0);
+    var direct =
+        editor.execute(
+            new RunRecipe(
+                diagram, "usage", Map.of("source", shop, "target", store), Point.of(0, 0)));
+    var line = created(direct.state().snapshot(), direct.created(), "Usage");
+    assertEquals(shop, line.ownerId(), "the user is the client");
+    assertEquals(new Ref(store), line.values().get("supplier"), "the used component the supplier");
+
+    var provided =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "providedInterface",
+                Map.of("source", store, "owner", root),
+                Point.of(190, 50),
+                snapshotView(editor, diagram, store)));
+    var ball = created(provided.state().snapshot(), provided.created(), "InterfaceRealization");
+    var required =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "requiredInterface",
+                Map.of("source", shop, "owner", root),
+                Point.of(5, 50),
+                snapshotView(editor, diagram, shop)));
+    var socket = created(required.state().snapshot(), required.created(), "Usage");
+    for (var pair :
+        List.of(
+            Map.of("source", shop, "target", ball.id()),
+            Map.of("source", socket.id(), "target", store))) {
+      var refused =
+          assertThrows(
+              dev.architect.commands.CommandException.class,
+              () -> editor.execute(new RunRecipe(diagram, "usage", pair, Point.of(0, 0))),
+              "a ball is used only from a socket, and a socket uses only a ball");
+      assertTrue(refused.getMessage().contains("USE_INTERFACE_MISMATCH"), refused.getMessage());
+    }
   }
 
   @Test
@@ -817,6 +982,45 @@ class UmlNotationTest {
         ProfileSvg.write(bindScene).contains("«bind» &lt;T -&gt; Integer&gt;"),
         "the export draws the binding");
     assertNotNull(boundView);
+  }
+
+  @Test
+  void aCommentShowsItsBodyAndDocumentationWrappedAndClippedToItsNote() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ClassDiagram", root);
+    var placed =
+        editor.execute(new RunRecipe(diagram, "comment", Map.of("owner", root), Point.of(0, 0)));
+    var comment = created(placed.state().snapshot(), placed.created(), "Comment").id();
+    var note =
+        (Function<Snapshot, ProfileScene.NodeShape>)
+            s -> {
+              var scene = ProfileScene.of(s, diagram, LAYOUTS);
+              return scene.node(scene.viewsOf(comment).getFirst()).orElseThrow();
+            };
+    assertEquals(List.of("Comment"), labels(note.apply(editor.state().snapshot()).marks()));
+    assertEquals(0, note.apply(editor.state().snapshot()).overflow(), "a short comment fits");
+
+    editor.execute(
+        new SetValue(
+            comment, ValuePath.of("body"), new Text("Orders are kept for seven years\nby law")));
+    editor.execute(
+        new SetValue(comment, ValuePath.of("documentation"), new Text("See the retention policy")));
+    var shape = note.apply(editor.state().snapshot());
+    // The 160-unit note holds 21 characters a line.
+    assertEquals(
+        List.of("Orders are kept for", "seven years", "by law", "See the retention", "policy"),
+        labels(shape.marks()));
+    var documentation =
+        shape.marks().stream()
+            .filter(m -> m instanceof Mark.Label l && l.text().equals("policy"))
+            .map(Mark.Label.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(dev.architect.profiles.Notation.TextStyle.ITALIC, documentation.style());
+    assertEquals(shape.bounds().x() + ProfileScene.PADDING, documentation.baseline().x());
+    // Five lines and a gap overflow the 60-unit note by what is clipped from it.
+    assertEquals(6 + 5 * ProfileScene.LINE + 4 + 6 - 60, shape.overflow(), 0.001);
   }
 
   @Test
@@ -1528,7 +1732,7 @@ class UmlNotationTest {
     var root = editor.state().snapshot().modelId();
     var shop = create(editor, "Class", root, "Shop");
     var diagram = diagram(editor, "CompositeStructureDiagram", shop);
-    for (var tool : List.of("class", "interface", "collaboration", "interfaceBall")) {
+    for (var tool : List.of("class", "interface", "collaboration")) {
       var nested = recipe(editor, diagram, tool, Map.of("owner", shop), null, Point.of(0, 0));
       var item = editor.state().snapshot().item(nested).orElseThrow();
       assertEquals(shop, item.ownerId(), tool);
@@ -1564,20 +1768,145 @@ class UmlNotationTest {
     return item;
   }
 
+  @Test
+  void aBallOrSocketToolMayUseAnInterfaceTheModelHasInsteadOfANewOne() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ComponentDiagram", root);
+    var store = shown(editor, diagram, create(editor, "Component", root, "Store"), 0, 0);
+    var shop = shown(editor, diagram, create(editor, "Component", root, "Shop"), 500, 0);
+    var payments = create(editor, "Interface", root, "Payments");
+    var inputs = Map.of("source", List.of(shop), "owner", List.of(root));
+    var result =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "requiredInterface",
+                inputs,
+                Point.of(5, 50),
+                snapshotView(editor, diagram, shop),
+                Map.of("interface", payments)));
+    var snapshot = result.state().snapshot();
+    assertTrue(
+        result.created().stream()
+            .noneMatch(
+                id ->
+                    snapshot
+                        .item(id)
+                        .filter(i -> i.stereotype().equals(Uml.id("Interface")))
+                        .isPresent()),
+        "no new interface");
+    var usage = created(snapshot, result.created(), "Usage");
+    assertEquals(
+        new Ref(payments),
+        usage.get("supplier").orElseThrow(),
+        "the socket requires the existing interface");
+    var provided =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "providedInterface",
+                Map.of("source", List.of(store), "owner", List.of(root)),
+                Point.of(190, 50),
+                snapshotView(editor, diagram, store),
+                Map.of("interface", payments)));
+    var realization =
+        created(provided.state().snapshot(), provided.created(), "InterfaceRealization");
+    assertEquals(new Ref(payments), realization.get("contract").orElseThrow());
+
+    var notAnInterface =
+        assertThrows(
+            dev.architect.commands.CommandException.class,
+            () ->
+                editor.execute(
+                    new RunRecipe(
+                        diagram,
+                        "requiredInterface",
+                        inputs,
+                        Point.of(0, 0),
+                        null,
+                        Map.of("interface", store))));
+    assertTrue(notAnInterface.getMessage().contains("RECIPE_INPUT"), notAnInterface.getMessage());
+    var notReusable =
+        assertThrows(
+            dev.architect.commands.CommandException.class,
+            () ->
+                editor.execute(
+                    new RunRecipe(
+                        diagram,
+                        "requiredInterface",
+                        inputs,
+                        Point.of(0, 0),
+                        null,
+                        Map.of("item", payments))));
+    assertTrue(notReusable.getMessage().contains("RECIPE_INPUT"), notReusable.getMessage());
+  }
+
+  @Test
+  void aBallOrLineToolShowsTheRealizationTheClassAlreadyHas() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var diagram = diagram(editor, "ClassDiagram", root);
+    var order = shown(editor, diagram, create(editor, "Class", root, "Order"), 0, 0);
+    var priced = shown(editor, diagram, create(editor, "Interface", root, "Priced"), 400, 0);
+    var line =
+        editor.execute(
+            new RunRecipe(
+                diagram, "realization", Map.of("source", order, "target", priced), Point.of(0, 0)));
+    var realization = created(line.state().snapshot(), line.created(), "InterfaceRealization");
+
+    var ball =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "providedInterface",
+                Map.of("source", List.of(order), "owner", List.of(root)),
+                Point.of(190, 50),
+                snapshotView(editor, diagram, order),
+                Map.of("interface", priced)));
+    var snapshot = ball.state().snapshot();
+    assertTrue(
+        ball.created().stream().noneMatch(id -> snapshot.item(id).isPresent()), "no new item");
+    var views =
+        snapshot.nodes().values().stream()
+            .filter(n -> n.itemId().equals(realization.id()))
+            .map(n -> n.presentation())
+            .toList();
+    assertEquals(
+        List.of("org.architect.uml:InterfaceRealization.ball"),
+        views,
+        "the realization is shown as a ball");
+
+    // Drawn again the same way, there is nothing new to show.
+    var again =
+        assertThrows(
+            dev.architect.commands.CommandException.class,
+            () ->
+                editor.execute(
+                    new RunRecipe(
+                        diagram,
+                        "realization",
+                        Map.of("source", order, "target", priced),
+                        Point.of(0, 0))));
+    assertEquals("INVALID_PLACEMENT", again.code());
+    // A socket for the interface is a usage, a different relationship.
+    var socket =
+        editor.execute(
+            new RunRecipe(
+                diagram,
+                "requiredInterface",
+                Map.of("source", List.of(order), "owner", List.of(root)),
+                Point.of(0, 50),
+                snapshotView(editor, diagram, order),
+                Map.of("interface", priced)));
+    created(socket.state().snapshot(), socket.created(), "Usage");
+  }
+
   private static Item created(Snapshot snapshot, List<UUID> created, String kind) {
     return snapshot.items().stream()
         .filter(i -> created.contains(i.id()) && i.stereotype().equals(Uml.id(kind)))
         .findFirst()
         .orElseThrow(() -> new AssertionError("no " + kind));
-  }
-
-  private static ProfileScene.EdgeShape edgeOf(ProfileScene scene, Snapshot snapshot, String kind) {
-    var item =
-        snapshot.items().stream()
-            .filter(i -> i.stereotype().equals(Uml.id(kind)))
-            .findFirst()
-            .orElseThrow();
-    return scene.edge(scene.viewsOf(item.id()).getFirst()).orElseThrow();
   }
 
   private static double distanceToOutline(Rect r, Pt p) {

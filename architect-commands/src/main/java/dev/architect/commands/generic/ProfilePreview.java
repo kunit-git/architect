@@ -200,7 +200,9 @@ public final class ProfilePreview {
      */
     private Step once(DiagramType.Tool tool) {
       var recipe = type.recipe(tool.recipe()).orElseThrow();
+      // A repeating input takes its fewest elements, one option list per element.
       var options = new ArrayList<List<UUID>>();
+      var slots = new ArrayList<String>();
       for (var input : recipe.inputs()) {
         var all = candidates(env, editor, input.targets(), created);
         if (all.isEmpty())
@@ -212,15 +214,18 @@ public final class ProfilePreview {
               List.of());
         var ordered = new ArrayList<UUID>(all.stream().filter(this::shown).toList());
         for (var c : all) if (!ordered.contains(c)) ordered.add(c);
-        options.add(ordered);
+        for (int n = 0; n < input.min(); n++) {
+          options.add(ordered);
+          slots.add(input.id());
+        }
       }
       CommandException first = null;
       int attempts = 0;
       for (var combination : combinations(options)) {
         if (attempts++ >= ATTEMPTS) break;
-        var inputs = new LinkedHashMap<String, UUID>();
+        var inputs = new LinkedHashMap<String, List<UUID>>();
         for (int i = 0; i < combination.size(); i++)
-          inputs.put(recipe.inputs().get(i).id(), combination.get(i));
+          inputs.computeIfAbsent(slots.get(i), k -> new ArrayList<>()).add(combination.get(i));
         try {
           return run(tool, recipe, inputs);
         } catch (CommandException e) {
@@ -263,15 +268,11 @@ public final class ProfilePreview {
       }
     }
 
-    private Step run(DiagramType.Tool tool, Recipe recipe, Map<String, UUID> inputs) {
-      var first =
-          recipe.steps().stream()
-              .filter(Recipe.Step.Create.class::isInstance)
-              .map(s -> ((Recipe.Step.Create) s).stereotype())
-              .findFirst();
+    private Step run(DiagramType.Tool tool, Recipe recipe, Map<String, List<UUID>> inputs) {
+      var first = recipe.shown();
       UUID parent = null;
       Point at;
-      for (var item : inputs.values()) {
+      for (var item : inputs.values().stream().flatMap(List::stream).toList()) {
         var view = view(item);
         var hostItem = editor.state().snapshot().item(item).orElseThrow();
         if (view != null
@@ -286,7 +287,8 @@ public final class ProfilePreview {
         int n = nestedCount.getOrDefault(parent, 0);
         at = Point.of(20 + (n % 2) * 180, 40 + (n / 2) * 110.0);
       } else at = Point.of(MARGIN + (k % 4) * COLUMN * 2, MARGIN + (k / 4) * ROW * 2);
-      var result = editor.execute(new RunRecipe(diagram, recipe.id(), inputs, at, parent));
+      var result =
+          editor.execute(new RunRecipe(diagram, recipe.id(), inputs, at, parent, Map.of()));
       if (parent != null) nestedCount.merge(parent, 1, Integer::sum);
       else placed++;
       var s = result.state().snapshot();
@@ -294,8 +296,9 @@ public final class ProfilePreview {
       return new Step(type.id(), tool.id(), Outcome.RAN, "", List.of());
     }
 
+    /** True if {@code item} has a view on the diagram, a shape or a line. */
     private boolean shown(UUID item) {
-      return view(item) != null;
+      return Support.viewOf(editor.state().snapshot(), diagram, item).isPresent();
     }
 
     private UUID view(UUID item) {

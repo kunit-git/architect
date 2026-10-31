@@ -128,10 +128,15 @@ public final class GitPanel extends JPanel {
     refresh();
   }
 
-  /** Follows an edit: names in the list come from the current state; files did not change. */
+  /**
+   * Follows an edit: names in the list come from the current state; files did not change. A model
+   * that was not shown before (created, recovered) reads the repository.
+   */
   public void follow(State newState) {
+    boolean opened = state == null && newState != null;
     state = newState;
-    rows.fireTableDataChanged();
+    if (opened) refresh();
+    else rows.fireTableDataChanged();
   }
 
   /** Reads the repository status of the open model. */

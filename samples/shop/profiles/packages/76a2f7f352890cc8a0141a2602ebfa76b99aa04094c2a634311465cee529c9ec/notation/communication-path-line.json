@@ -1,8 +1,0 @@
-{
-  "id": "CommunicationPath.line",
-  "for": "CommunicationPath",
-  "kind": "edge",
-  "line": "solid",
-  "label": "{label}",
-  "accessibility": "Communication path {name}"
-}

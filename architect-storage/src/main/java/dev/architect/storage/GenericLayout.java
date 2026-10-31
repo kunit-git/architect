@@ -1,11 +1,12 @@
 package dev.architect.storage;
 
+import dev.architect.profiles.PackageArchive;
 import java.util.regex.Pattern;
 
 /**
  * Model-relative paths of format version 2 (docs/format-v2.md) beyond those shared with version 1
- * ({@link ModelLayout}): the profile lock and the immutable package copies, one directory per
- * package named by the hexadecimal part of its digest.
+ * ({@link ModelLayout}): the profile lock and the immutable package copies, named by the
+ * hexadecimal part of their digest: one archive per bundled package, one directory per other one.
  */
 public final class GenericLayout {
   public static final String PROFILES = "profiles";
@@ -16,6 +17,8 @@ public final class GenericLayout {
   static final Pattern PACKAGE_FILE =
       Pattern.compile(
           Pattern.quote(PACKAGES) + "/([0-9a-f]{64})/((?:" + SEGMENT + "/){0,7}" + SEGMENT + ")");
+  static final Pattern PACKAGE_ARCHIVE =
+      Pattern.compile(Pattern.quote(PACKAGES) + "/[0-9a-f]{64}" + Pattern.quote(".zip"));
 
   private GenericLayout() {}
 
@@ -30,9 +33,15 @@ public final class GenericLayout {
     return packageDir(digest) + "/" + path;
   }
 
-  /** True for the lock and for files inside a package directory. */
+  /** The archive of the bundled package with digest {@code sha256:<hex>}. */
+  public static String packageArchive(String digest) {
+    return packageDir(digest) + PackageArchive.EXTENSION;
+  }
+
+  /** True for the lock, package archives and files inside a package directory. */
   static boolean isProfilePath(String path) {
     return path.equals(LOCK)
+        || PACKAGE_ARCHIVE.matcher(path).matches()
         || (PACKAGE_FILE.matcher(path).matches()
             && !path.contains("/./")
             && !path.contains("/../")

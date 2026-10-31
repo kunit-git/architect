@@ -1,7 +1,0 @@
-{
-  "id": "FlowFinalNode",
-  "label": "Flow final node",
-  "specializes": [
-    "FinalNode"
-  ]
-}

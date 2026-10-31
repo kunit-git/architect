@@ -41,7 +41,9 @@ public sealed interface Notation {
     PENTAGON,
     NOTCHED,
     HOURGLASS,
-    SEGMENTED;
+    SEGMENTED,
+    BALL,
+    SOCKET;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT).replace('_', '-');
@@ -101,7 +103,7 @@ public sealed interface Notation {
   /**
    * A line of text: a template over the item's properties, drawn inside the node or, with {@link
    * TextPlacement#OUTSIDE}, next to it, or, with {@link TextPlacement#CORNER}, in a dashed box over
-   * its top-right corner.
+   * its top-right corner, or, with {@link TextPlacement#WRAP}, inside it as wrapped paragraphs.
    */
   record Text(String template, TextStyle style, TextPlacement placement) {
     public Text(String template, TextStyle style) {
@@ -115,17 +117,24 @@ public sealed interface Notation {
     public boolean corner() {
       return placement == TextPlacement.CORNER;
     }
+
+    public boolean wrap() {
+      return placement == TextPlacement.WRAP;
+    }
   }
 
   /**
    * Where a node's text line is drawn: inside the shape, clipped to it; outside it: below the
    * shape, or beyond the parent's border for a shape on that border, unclipped; or in a dashed box
-   * straddling the shape's top-right corner (a UML template's parameters), unclipped.
+   * straddling the shape's top-right corner (a UML template's parameters), unclipped; or inside the
+   * shape below its other lines, left-aligned, its paragraphs wrapped to the shape's width and
+   * clipped to it (a comment's text).
    */
   enum TextPlacement {
     INSIDE,
     OUTSIDE,
-    CORNER;
+    CORNER,
+    WRAP;
 
     public String jsonName() {
       return name().toLowerCase(Locale.ROOT);

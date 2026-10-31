@@ -79,7 +79,8 @@ final class ProfileChangeSet {
         switch (kind) {
           case "create" -> List.of("alias", "stereotype", "ownerId", "ownerRole", "values");
           case "connect" -> List.of("alias", "stereotype", "endpoints", "ownerId", "values");
-          case "run_recipe" -> List.of("diagramId", "recipe", "inputs", "x", "y", "parentId");
+          case "run_recipe" ->
+              List.of("diagramId", "recipe", "inputs", "existing", "x", "y", "parentId");
           case "set" -> List.of("id", "path", "value");
           case "move" -> List.of("id", "ownerId", "ownerRole");
           case "delete", "remove_views" -> List.of("ids");
@@ -144,11 +145,21 @@ final class ProfileChangeSet {
             values(stereotype, op.object("values", false), where + ".values"));
       }
       case "run_recipe" -> {
-        var inputs = new LinkedHashMap<String, UUID>();
+        // A repeating input takes a list of ids.
+        var inputs = new LinkedHashMap<String, List<UUID>>();
         var given = op.object("inputs", false);
         if (given != null)
-          for (var e : given.entrySet())
-            inputs.put(e.getKey(), resolve(e.getValue(), where + ".inputs." + e.getKey()));
+          for (var e : given.entrySet()) {
+            var list = new ArrayList<UUID>();
+            var raw = e.getValue() instanceof List<?> l ? l : List.of(e.getValue());
+            for (var r : raw) list.add(resolve(r, where + ".inputs." + e.getKey()));
+            inputs.put(e.getKey(), list);
+          }
+        var existing = new LinkedHashMap<String, UUID>();
+        var reused = op.object("existing", false);
+        if (reused != null)
+          for (var e : reused.entrySet())
+            existing.put(e.getKey(), resolve(e.getValue(), where + ".existing." + e.getKey()));
         var x = op.decimal("x", false);
         var y = op.decimal("y", false);
         yield new RunRecipe(
@@ -160,7 +171,8 @@ final class ProfileChangeSet {
                 : new Point(
                     x == null ? java.math.BigDecimal.ZERO : x,
                     y == null ? java.math.BigDecimal.ZERO : y),
-            id(op, "parentId", false, where));
+            id(op, "parentId", false, where),
+            existing);
       }
       case "set" -> {
         var item = id(op, "id", true, where);

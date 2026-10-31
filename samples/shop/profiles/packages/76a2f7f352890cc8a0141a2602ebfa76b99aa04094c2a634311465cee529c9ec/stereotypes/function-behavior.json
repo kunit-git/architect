@@ -1,7 +1,0 @@
-{
-  "id": "FunctionBehavior",
-  "label": "Function behavior",
-  "specializes": [
-    "OpaqueBehavior"
-  ]
-}

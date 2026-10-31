@@ -1,7 +1,0 @@
-{
-  "id": "ActivityFinalNode",
-  "label": "Activity final node",
-  "specializes": [
-    "FinalNode"
-  ]
-}

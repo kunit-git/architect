@@ -1,0 +1,49 @@
+{
+  "code": "DUPLICATE_COMPONENT_REALIZATION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "ComponentRealization"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "ComponentRealization",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "supplier",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "supplier"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "the component is realized by that classifier more than once"
+}

@@ -8,38 +8,38 @@
     <polyline points="-20,-30 120,-30 126,-36 126,-50" fill="none" stroke="#334155"/>
     <text x="-14" y="-36" font-weight="bold" fill="#0f172a">sd Checkout timing</text>
   </g>
-  <g id="fc50e379-849f-44f0-a00b-325a95c38520" role="img">
+  <g id="ae338326-7e25-4c88-b0db-dd28d7b7d7b7" role="img">
     <title>Lifeline bank</title>
-    <clipPath id="clip-fc50e379-849f-44f0-a00b-325a95c38520"><rect x="0" y="90" width="500" height="90"/></clipPath>
+    <clipPath id="clip-ae338326-7e25-4c88-b0db-dd28d7b7d7b7"><rect x="0" y="90" width="500" height="90"/></clipPath>
     <path d="M0,90 L500,90 L500,180 L0,180 Z" fill="#f8fafc" stroke="#334155"/>
     <polyline points="110,112 110,180" fill="none" stroke="#334155"/>
     <polyline points="0,112 500,112" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-fc50e379-849f-44f0-a00b-325a95c38520)">
+    <g clip-path="url(#clip-ae338326-7e25-4c88-b0db-dd28d7b7d7b7)">
       <text x="250" y="108" text-anchor="middle" font-weight="bold" fill="#0f172a">bank</text>
     </g>
   </g>
-  <g id="39480187-0f2c-4956-aafe-533b2088f816" role="img">
+  <g id="00651d4a-7f40-4fe0-aed3-9a6c05191fff" role="img">
     <title>Lifeline cart</title>
-    <clipPath id="clip-39480187-0f2c-4956-aafe-533b2088f816"><rect x="0" y="0" width="500" height="90"/></clipPath>
+    <clipPath id="clip-00651d4a-7f40-4fe0-aed3-9a6c05191fff"><rect x="0" y="0" width="500" height="90"/></clipPath>
     <path d="M0,0 L500,0 L500,90 L0,90 Z" fill="#f8fafc" stroke="#334155"/>
     <polyline points="110,22 110,90" fill="none" stroke="#334155"/>
     <polyline points="0,22 500,22" fill="none" stroke="#334155"/>
     <polyline points="270,56 280,56 280,56 490,56" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-39480187-0f2c-4956-aafe-533b2088f816)">
+    <g clip-path="url(#clip-00651d4a-7f40-4fe0-aed3-9a6c05191fff)">
       <text x="250" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">cart</text>
     </g>
     <text x="104" y="60" text-anchor="end" fill="#0f172a">condition</text>
   </g>
-  <g id="ae338326-7e25-4c88-b0db-dd28d7b7d7b7" role="img">
-    <title>Message charged</title>
-    <polyline points="380,146 390,56" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
-    <path d="M393.87,66.49 L390,56 L383.93,65.39" fill="none" stroke="#334155"/>
-    <text x="385" y="95" text-anchor="middle" fill="#0f172a">charged</text>
-  </g>
-  <g id="00651d4a-7f40-4fe0-aed3-9a6c05191fff" role="img">
+  <g id="f2f463b5-1f2d-48d7-9dac-4ef077cd6cb9" role="img">
     <title>Message charge</title>
     <polyline points="330,56 340,146" fill="none" stroke="#334155"/>
     <path d="M333.93,136.61 L340,146 L343.87,135.51" fill="none" stroke="#334155"/>
     <text x="335" y="95" text-anchor="middle" fill="#0f172a">charge</text>
+  </g>
+  <g id="2e378d7f-28bb-41de-b607-64c83939b099" role="img">
+    <title>Message charged</title>
+    <polyline points="380,146 390,56" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M393.87,66.49 L390,56 L383.93,65.39" fill="none" stroke="#334155"/>
+    <text x="385" y="95" text-anchor="middle" fill="#0f172a">charged</text>
   </g>
 </svg>

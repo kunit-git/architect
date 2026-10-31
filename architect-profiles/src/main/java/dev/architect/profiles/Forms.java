@@ -66,8 +66,11 @@ public final class Forms {
   public List<Field> form(Item item) {
     var ownerDerived = Conformance.ownerDerivedPaths(env, item.stereotype());
     var fields = new ArrayList<Field>();
-    for (var p : env.properties(item.stereotype()))
-      fields.add(field(item, ValuePath.of(p.key()), p, item.values().get(p.key()), ownerDerived));
+    for (var p : env.properties(item.stereotype())) {
+      // A derived property shows the value its derivation computes, e.g. UML's applied stereotypes.
+      var value = env.value(model, item, p.key()).orElse(null);
+      fields.add(field(item, ValuePath.of(p.key()), p, value, ownerDerived));
+    }
     return fields;
   }
 

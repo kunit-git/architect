@@ -79,8 +79,8 @@ class LocalEndpointTest {
         var readTools = toolNames(readClient);
         var writeTools = toolNames(writeClient);
         assertFalse(readTools.contains("apply_change_set"));
-        assertEquals(12, readTools.size());
-        assertEquals(16, writeTools.size());
+        assertEquals(13, readTools.size());
+        assertEquals(17, writeTools.size());
 
         // Unsaved desktop edits are visible.
         session.execute(SetValue.of(ORDER, "name", new Value.Text("Visible from desktop")));
@@ -101,9 +101,14 @@ class LocalEndpointTest {
                 new McpSchema.CallToolRequest(
                     "apply_change_set",
                     Map.of(
-                        "operations", List.of(rename("Forged")),
-                        "expectedRevision", state.revision(),
-                        "idempotencyKey", "f1")));
+                        "operations",
+                        List.of(rename("Forged")),
+                        "expectedSessionId",
+                        state.sessionId().toString(),
+                        "expectedRevision",
+                        state.revision(),
+                        "idempotencyKey",
+                        "f1")));
         assertTrue(forged.isError());
         assertEquals("ACCESS_DENIED", ((Map<?, ?>) structured(forged).get("error")).get("code"));
         assertSame(state, session.state());
@@ -114,9 +119,14 @@ class LocalEndpointTest {
                 new McpSchema.CallToolRequest(
                     "apply_change_set",
                     Map.of(
-                        "operations", List.of(rename("By agent")),
-                        "expectedRevision", state.revision(),
-                        "idempotencyKey", "w1")));
+                        "operations",
+                        List.of(rename("By agent")),
+                        "expectedSessionId",
+                        state.sessionId().toString(),
+                        "expectedRevision",
+                        state.revision(),
+                        "idempotencyKey",
+                        "w1")));
         assertFalse(applied.isError(), applied.toString());
         assertTrue(session.editor().nextUndo().orElseThrow().label().startsWith("Agent Writer: "));
         session.undo();

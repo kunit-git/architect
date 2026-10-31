@@ -4,6 +4,7 @@ import static dev.architect.profiles.Fixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -80,6 +81,27 @@ class ContainmentTest {
     assertTrue(
         codes(bad.problems()).contains("INVALID_MULTIPLICITY " + s + "#/contains/0/multiplicity"),
         codes(bad.problems()).toString());
+    var star =
+        compile(
+            new Pkg(NS)
+                .root("Model")
+                .file(
+                    "stereotypes/model.json",
+                    "{'id': 'Model', 'label': 'Model', 'contains': [{'role': 'rules', 'targets': ['Model'], 'multiplicity': '*'}]}")
+                .build());
+    assertEquals(List.of(), errors(star.problems()), "a bare * is 0..*");
+    assertEquals(
+        "0..*",
+        star
+            .environment()
+            .stereotype(new StereotypeId(NS, "Model"))
+            .orElseThrow()
+            .contains()
+            .stream()
+            .filter(c -> c.role().equals("rules"))
+            .findFirst()
+            .orElseThrow()
+            .multiplicity());
     var unknownRole =
         compile(
             new Pkg(NS)

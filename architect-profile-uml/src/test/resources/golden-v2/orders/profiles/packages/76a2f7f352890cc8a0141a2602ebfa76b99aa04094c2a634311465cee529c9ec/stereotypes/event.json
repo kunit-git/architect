@@ -1,8 +1,0 @@
-{
-  "id": "Event",
-  "label": "Event",
-  "abstract": true,
-  "specializes": [
-    "PackageableElement"
-  ]
-}

@@ -8,60 +8,60 @@
     <polyline points="10,-30 101,-30 107,-36 107,-50" fill="none" stroke="#334155"/>
     <text x="16" y="-36" font-weight="bold" fill="#0f172a">sd Shopping</text>
   </g>
-  <g id="0e74a9a9-b495-4d62-8d8b-66424d452c99" role="img">
-    <title>Interaction reference Login</title>
-    <clipPath id="clip-0e74a9a9-b495-4d62-8d8b-66424d452c99"><rect x="30" y="60" width="180" height="60"/></clipPath>
-    <path d="M30,60 L210,60 L210,120 L30,120 Z" fill="#f8fafc" stroke="#334155"/>
-    <path d="M30,80 L84,80 L90,74 L90,60" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-0e74a9a9-b495-4d62-8d8b-66424d452c99)">
-      <text x="120" y="104" text-anchor="middle" fill="#0f172a">Login</text>
-      <text x="36" y="76" font-weight="bold" fill="#0f172a">ref</text>
-    </g>
-  </g>
-  <g id="2e515dcb-d6f8-4778-bb71-e38252bbb9e6" role="img">
+  <g id="9e3e4950-2f07-4f70-b30a-5d6691faaa4a" role="img">
     <title>Interaction reference Checkout</title>
-    <clipPath id="clip-2e515dcb-d6f8-4778-bb71-e38252bbb9e6"><rect x="30" y="240" width="180" height="60"/></clipPath>
+    <clipPath id="clip-9e3e4950-2f07-4f70-b30a-5d6691faaa4a"><rect x="30" y="240" width="180" height="60"/></clipPath>
     <path d="M30,240 L210,240 L210,300 L30,300 Z" fill="#f8fafc" stroke="#334155"/>
     <path d="M30,260 L84,260 L90,254 L90,240" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-2e515dcb-d6f8-4778-bb71-e38252bbb9e6)">
+    <g clip-path="url(#clip-9e3e4950-2f07-4f70-b30a-5d6691faaa4a)">
       <text x="120" y="284" text-anchor="middle" fill="#0f172a">Checkout</text>
       <text x="36" y="256" font-weight="bold" fill="#0f172a">ref</text>
     </g>
   </g>
   <g id="df914caf-86dd-484e-817e-790b4b2afaa9" role="img">
+    <title>Interaction reference Login</title>
+    <clipPath id="clip-df914caf-86dd-484e-817e-790b4b2afaa9"><rect x="30" y="60" width="180" height="60"/></clipPath>
+    <path d="M30,60 L210,60 L210,120 L30,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M30,80 L84,80 L90,74 L90,60" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-df914caf-86dd-484e-817e-790b4b2afaa9)">
+      <text x="120" y="104" text-anchor="middle" fill="#0f172a">Login</text>
+      <text x="36" y="76" font-weight="bold" fill="#0f172a">ref</text>
+    </g>
+  </g>
+  <g id="2e515dcb-d6f8-4778-bb71-e38252bbb9e6" role="img">
     <title>Decision node </title>
-    <clipPath id="clip-df914caf-86dd-484e-817e-790b4b2afaa9"><rect x="100" y="160" width="36" height="36"/></clipPath>
+    <clipPath id="clip-2e515dcb-d6f8-4778-bb71-e38252bbb9e6"><rect x="100" y="160" width="36" height="36"/></clipPath>
     <path d="M118,160 L136,178 L118,196 L100,178 Z" fill="#ffffff" stroke="#334155"/>
   </g>
-  <g id="9e3e4950-2f07-4f70-b30a-5d6691faaa4a" role="img">
+  <g id="865fe5f5-e5ca-495d-a46e-2980e4a8d484" role="img">
     <title>Activity final node</title>
-    <clipPath id="clip-9e3e4950-2f07-4f70-b30a-5d6691faaa4a"><rect x="100" y="340" width="24" height="24"/></clipPath>
+    <clipPath id="clip-865fe5f5-e5ca-495d-a46e-2980e4a8d484"><rect x="100" y="340" width="24" height="24"/></clipPath>
     <path d="M124,352 C124,358.63 118.63,364 112,364 C105.37,364 100,358.63 100,352 C100,345.37 105.37,340 112,340 C118.63,340 124,345.37 124,352 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M119.2,352 C119.2,355.98 115.98,359.2 112,359.2 C108.02,359.2 104.8,355.98 104.8,352 C104.8,348.02 108.02,344.8 112,344.8 C115.98,344.8 119.2,348.02 119.2,352 Z" fill="#334155" stroke="#334155"/>
   </g>
-  <g id="09ed9a48-4fd9-4835-b5d5-b1ea3effc5ef" role="img">
+  <g id="0e74a9a9-b495-4d62-8d8b-66424d452c99" role="img">
     <title>Initial node</title>
-    <clipPath id="clip-09ed9a48-4fd9-4835-b5d5-b1ea3effc5ef"><rect x="100" y="0" width="20" height="20"/></clipPath>
+    <clipPath id="clip-0e74a9a9-b495-4d62-8d8b-66424d452c99"><rect x="100" y="0" width="20" height="20"/></clipPath>
     <path d="M120,10 C120,15.52 115.52,20 110,20 C104.48,20 100,15.52 100,10 C100,4.48 104.48,0 110,0 C115.52,0 120,4.48 120,10 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
   </g>
-  <g id="865fe5f5-e5ca-495d-a46e-2980e4a8d484" role="img">
-    <title>Flow </title>
-    <polyline points="111.24,19.92 116.25,60" fill="none" stroke="#334155"/>
-    <path d="M110.05,50.7 L116.25,60 L119.97,49.46" fill="none" stroke="#334155"/>
-  </g>
   <g id="c14b043b-04b1-4383-960c-c272042d0c15" role="img">
-    <title>Flow </title>
-    <polyline points="117.07,300 113.17,340.06" fill="none" stroke="#334155"/>
-    <path d="M109.16,329.62 L113.17,340.06 L119.11,330.59" fill="none" stroke="#334155"/>
-  </g>
-  <g id="efeda478-ce00-458f-8174-b5768a3303b9" role="img">
     <title>Flow </title>
     <polyline points="118.38,195.62 119.35,240" fill="none" stroke="#334155"/>
     <path d="M114.13,230.11 L119.35,240 L124.13,229.89" fill="none" stroke="#334155"/>
   </g>
-  <g id="6191dd59-04d7-4178-a961-f21739a9ec77" role="img">
+  <g id="efeda478-ce00-458f-8174-b5768a3303b9" role="img">
     <title>Flow </title>
     <polyline points="119.32,120 118.4,160.4" fill="none" stroke="#334155"/>
     <path d="M113.63,150.29 L118.4,160.4 L123.63,150.52" fill="none" stroke="#334155"/>
+  </g>
+  <g id="1f1931e7-215f-47ca-8f67-c4de0c752a0a" role="img">
+    <title>Flow </title>
+    <polyline points="117.07,300 113.17,340.06" fill="none" stroke="#334155"/>
+    <path d="M109.16,329.62 L113.17,340.06 L119.11,330.59" fill="none" stroke="#334155"/>
+  </g>
+  <g id="6191dd59-04d7-4178-a961-f21739a9ec77" role="img">
+    <title>Flow </title>
+    <polyline points="111.24,19.92 116.25,60" fill="none" stroke="#334155"/>
+    <path d="M110.05,50.7 L116.25,60 L119.97,49.46" fill="none" stroke="#334155"/>
   </g>
 </svg>

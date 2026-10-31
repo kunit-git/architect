@@ -1,0 +1,21 @@
+{
+  "id": "Usage.socket",
+  "for": "Usage",
+  "kind": "node",
+  "shape": "socket",
+  "size": {
+    "width": 16,
+    "height": 16
+  },
+  "minimumSize": {
+    "width": 12,
+    "height": 12
+  },
+  "text": [
+    {
+      "template": "{supplier}",
+      "placement": "outside"
+    }
+  ],
+  "accessibility": "Required interface {supplier}, as a socket"
+}

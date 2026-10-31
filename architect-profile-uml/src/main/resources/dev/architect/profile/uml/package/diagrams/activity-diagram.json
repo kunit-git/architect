@@ -95,9 +95,8 @@
     "Comment.note",
     "Constraint.note",
     "AssociationClass.box",
-    "Interface.circle",
-    "InterfaceRealization.provided",
-    "Usage.required",
+    "InterfaceRealization.ball",
+    "Usage.socket",
     "InteractionUse.frame",
     "StateInvariant.box",
     "Continuation.box",
@@ -3363,5 +3362,8 @@
       "boundary": true
     }
   ],
-  "layout": "org.architect.uml.activity"
+  "layout": "org.architect.uml.activity",
+  "frame": {
+    "kind": "act"
+  }
 }

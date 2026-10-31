@@ -15,20 +15,34 @@ profile milestone 4; until then the desktop, MCP and UML commands keep using
 <model>/
   architect-model.json                  manifest: format 2, model ID, the selected profile
   profiles/lock.json                    the resolved packages and capabilities
-  profiles/packages/<hex>/…             immutable package copies, one directory per package
+  profiles/packages/<hex>.zip           immutable copy of a bundled package, one archive each
+  profiles/packages/<hex>/…             immutable copy of any other package, one directory each
   elements/<id[0..1]>/<id>.json          items
   diagrams/<id>/diagram.json             diagram metadata
   diagrams/<id>/nodes/<viewId>.json      node views
   diagrams/<id>/edges/<viewId>.json      edge views
   assets/<sha256>.<ext>                  model assets (reserved; not written yet)
   .architect-local/…                     writer lock, save journal (Git-ignored)
-  .gitattributes, .gitignore             written on creation, as in format 1
+  .gitattributes, .gitignore             written on creation (.gitattributes: LF for *.json,
+                                         *.zip binary); .gitignore also lists OS files
+                                         (.DS_Store, ._*, Thumbs.db…), which readers skip
 ```
 
-`<hex>` is the hexadecimal part of the package digest (`sha256:<hex>`), so a package directory
-name is its identity and a copy can be verified without anything outside the model. Package
-directories contain exactly the package files: `profile.json` and the files it enumerates, at
-their package-relative paths.
+`<hex>` is the hexadecimal part of the package digest (`sha256:<hex>`), so a package copy's name
+is its identity and a copy can be verified without anything outside the model. A copy contains
+exactly the package files: `profile.json` and the files it enumerates, at their package-relative
+paths.
+
+A **bundled** package (the reserved `org.architect` namespace) is copied as one archive: the
+canonical archive Architect ships, which the build packs from the package's source folder
+(`PackageArchive`). Bundled packages are immutable for users and are added to a model's history
+once, so one binary file costs nothing in review and makes creating a model one file write instead
+of hundreds. The archive is canonical: one stored (uncompressed) ZIP entry per file, sorted by
+path, timestamp 1980-01-01 00:00, no directory entries, so the same package has the same bytes on
+every platform. Its digest is still that of the files inside, never of the archive bytes. Any
+other package (a custom profile) is copied as a directory, file by file, so it stays reviewable.
+A bundled package stored as a directory, as models written before archives were introduced, is
+still read; a full rewrite (`GenericStore.replace`) stores it as its archive.
 
 ## 2. Canonical text
 
@@ -159,10 +173,14 @@ nothing is interpreted under a definition other than the pinned one:
    modified; there is no conversion.
 2. **Lock.** Missing (`MISSING_LOCK`), invalid (`INVALID_LOCK`), or not matching the manifest
    (`LOCK_MISMATCH`).
-3. **Packages.** Each directory is read with the package limits and checks of profile milestone 1
-   and must hash to its name (`PACKAGE_DIGEST_MISMATCH`); the lock is verified against the copies
-   (`MISSING_PACKAGE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`). A directory the lock does not name
-   is a warning (`UNLOCKED_PACKAGE`) and is never written. Nothing is taken from an installation,
+3. **Packages.** Each archive or directory is read with the package limits and checks of profile
+   milestone 1 and must hash to its name (`PACKAGE_DIGEST_MISMATCH`); the lock is verified against
+   the copies (`MISSING_PACKAGE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`). A copy the lock does not
+   name is a warning (`UNLOCKED_PACKAGE`) and is never written. An archive must be a ZIP within the
+   limits (`INVALID_ARCHIVE`, `PACKAGE_TOO_LARGE`, `FILE_TOO_LARGE`, `DUPLICATE_FILE`) and hold a
+   bundled package (`UNEXPECTED_PACKAGE_ARCHIVE`); a package stored both ways is
+   `DUPLICATE_PACKAGE`; a non-canonical archive is a `NON_CANONICAL` warning. Entry names are only
+   keys of the package's file map, never file system paths. Nothing is taken from an installation,
    a cache or a newer bundled package.
 4. **Environment.** The packages compile with the installed capabilities (`PROFILE_INVALID` and
    the compiler's codes otherwise).
@@ -189,11 +207,11 @@ Locking, external-change detection, the journal and recovery are those of format
   files are unchanged locally. An external binding change must be reconciled before records can
   be saved under it.
 - A change of the profile binding writes the new package copies, the lock and the manifest, deletes
-  the package copies no longer locked, and writes the changed records, all in **one journaled
-  transaction**. Recovery therefore completes or undoes the profile change and its record changes
+  the package copies no longer locked (in either form), and writes the changed records, all in
+  **one journaled transaction**. Recovery therefore completes or undoes the profile change and its record changes
   together.
-- The journal accepts the lock and package paths besides record paths; pruning stops at
-  `profiles/packages/`.
+- The journal accepts the lock, package archive and package file paths besides record paths;
+  pruning stops at `profiles/packages/`.
 - A save refuses an item whose values its stereotype does not declare instead of dropping them.
 
 ## 7. Git
@@ -201,6 +219,7 @@ Locking, external-change detection, the journal and recovery are those of format
 The merge driver (`architect git-setup`) is configured for the manifest, `profiles/lock.json`,
 `elements/**` and `diagrams/**`. Format-2 records merge property by property and structured
 members by `$id`; competing changes to one value, or two different lock changes, leave conflict
-markers. Package files are immutable and merge as ordinary files. Opening the merged model
+markers. Package copies are immutable and merge as ordinary files; a bundled package's archive
+is binary and has the same bytes wherever it is written, so two branches adding it agree. Opening the merged model
 validates it under its profile; a clean file merge is not evidence of a valid model.
 `GenericMerge` merges whole snapshots, including the binding, and validates the result.

@@ -96,8 +96,9 @@ final class DefinitionReader {
           Map.entry("paletteGroup", Set.of("label", "tools")),
           Map.entry("tool", Set.of("id", "label", "recipe")),
           Map.entry("recipe", Set.of("id", "label", "inputs", "steps")),
-          Map.entry("input", Set.of("id", "label", "targets", "context")),
-          Map.entry("createStep", Set.of("create", "as", "owner", "ownerRole", "set")),
+          Map.entry("input", Set.of("id", "label", "targets", "context", "min", "max")),
+          Map.entry(
+              "createStep", Set.of("create", "as", "owner", "ownerRole", "set", "reuse", "match")),
           Map.entry("placeStep", Set.of("place", "presentation")),
           Map.entry("nesting", Set.of("parent", "child", "ownsChild", "sets", "boundary")),
           Map.entry(
@@ -200,7 +201,7 @@ final class DefinitionReader {
   static final int MAX_RULE_NODES = 512;
 
   private static final Pattern MULTIPLICITY =
-      Pattern.compile("(\\d{1,6})(?:\\.\\.(\\d{1,6}|\\*))?");
+      Pattern.compile("\\*|(\\d{1,6})(?:\\.\\.(\\d{1,6}|\\*))?");
   private static final Pattern COLOUR = Pattern.compile("#[0-9a-f]{6}");
   private static final Set<String> HINTS = Set.of("multiline");
   private static final Expr SELF = new Expr.Var("self");
@@ -401,17 +402,18 @@ final class DefinitionReader {
   }
 
   /**
-   * The {@code multiplicity} of {@code o} as {lower, upper} (upper -1 for {@code *}), or the
-   * defaults when it is absent or invalid.
+   * The {@code multiplicity} of {@code o} as {lower, upper} (upper -1 for {@code *}; a bare {@code
+   * *} is {@code 0..*}), or the defaults when it is absent or invalid.
    */
   private int[] multiplicity(Obj o, String pointer, int lower, int upper) {
     var multiplicity = o.string("multiplicity", false);
     if (multiplicity == null) return new int[] {lower, upper};
     var m = MULTIPLICITY.matcher(multiplicity);
     if (!m.matches()) {
-      error("INVALID_MULTIPLICITY", pointer + "/multiplicity", "expected n, n..m or n..*");
+      error("INVALID_MULTIPLICITY", pointer + "/multiplicity", "expected n, n..m, n..* or *");
       return new int[] {lower, upper};
     }
+    if (m.group(1) == null) return new int[] {0, -1};
     int low = Integer.parseInt(m.group(1));
     int high =
         m.group(2) == null ? low : m.group(2).equals("*") ? -1 : Integer.parseInt(m.group(2));
@@ -719,8 +721,18 @@ final class DefinitionReader {
       if (inputId != null && !Ids.KEY.matcher(inputId).matches())
         error("INVALID_ID", i.pointer() + "/id", "not an input key: " + inputId);
       var targets = stereotypes(io, "targets", false);
+      var min = io.integer("min", false);
+      if (min == null) min = 1;
+      Integer max = min;
+      if (io.get("max") instanceof JsonString star) {
+        if (star.value().equals("*")) max = null;
+        else error("INVALID_DEFINITION", i.pointer() + "/max", "expected an integer or \"*\"");
+      } else if (io.get("max") != null) max = io.integer("max", false);
+      if (min < 1) error("INVALID_RECIPE", i.pointer() + "/min", "an input binds at least one");
+      else if (max != null && max < min)
+        error("INVALID_RECIPE", i.pointer() + "/max", "max is less than min " + min);
       if (inputId != null && inputLabel != null)
-        inputs.add(new Recipe.Input(inputId, inputLabel, targets, io.bool("context")));
+        inputs.add(new Recipe.Input(inputId, inputLabel, targets, io.bool("context"), min, max));
     }
     var steps = new ArrayList<Recipe.Step>();
     for (var s : o.list("steps")) {
@@ -761,7 +773,8 @@ final class DefinitionReader {
     if (setJson instanceof JsonObject so) set.putAll(so.members());
     else if (setJson != null) error("INVALID_DEFINITION", pointer + "/set", "expected an object");
     if (stereotype == null || as == null) return null;
-    return new Recipe.Step.Create(as, stereotype, owner, o.string("ownerRole", false), set);
+    return new Recipe.Step.Create(
+        as, stereotype, owner, o.string("ownerRole", false), set, o.bool("reuse"), o.bool("match"));
   }
 
   // ---------------------------------------------------------------- notation

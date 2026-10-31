@@ -170,7 +170,15 @@ public final class SwingDialogs implements Dialogs {
   @Override
   public UUID pick(String title, List<Choice> choices) {
     var owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
-    var dialog = new PickerDialog(owner, title, choices);
+    var dialog = new PickerDialog(owner, title, choices, false);
+    dialog.setVisible(true);
+    return dialog.result;
+  }
+
+  @Override
+  public UUID pickGrouped(String title, List<Choice> choices) {
+    var owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
+    var dialog = new PickerDialog(owner, title, choices, true);
     dialog.setVisible(true);
     return dialog.result;
   }
@@ -187,7 +195,8 @@ public final class SwingDialogs implements Dialogs {
 
   /**
    * A filterable list of elements. Typing filters by label or location; Up/Down move in the list
-   * while the filter keeps focus; Enter chooses and Escape cancels.
+   * while the filter keeps focus; Enter chooses and Escape cancels. A grouped list heads each group
+   * of choices with its detail, a row that cannot be chosen.
    */
   static final class PickerDialog extends JDialog {
     private final List<Choice> all;
@@ -195,11 +204,14 @@ public final class SwingDialogs implements Dialogs {
     private final JList<Choice> list = new JList<>(shown);
     private final JTextField filter = new JTextField(30);
     private final JLabel info = new JLabel(" ");
+    private final boolean grouped;
+    private int lastSelected = -1;
     UUID result;
 
-    PickerDialog(Window owner, String title, List<Choice> choices) {
+    PickerDialog(Window owner, String title, List<Choice> choices, boolean grouped) {
       super(owner, title, ModalityType.APPLICATION_MODAL);
       all = List.copyOf(choices);
+      this.grouped = grouped;
       var content = new JPanel(new BorderLayout(4, 4));
       content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
       var label = new JLabel("Filter:");
@@ -217,8 +229,14 @@ public final class SwingDialogs implements Dialogs {
             public Component getListCellRendererComponent(
                 JList<?> l, Object value, int index, boolean selected, boolean focus) {
               var c = (Choice) value;
-              super.getListCellRendererComponent(
-                  l, c.label() + "   —   " + c.detail(), index, selected, focus);
+              if (c.id() == null) {
+                super.getListCellRendererComponent(l, c.label(), index, false, false);
+                setFont(getFont().deriveFont(Font.BOLD));
+                setIcon(null);
+                return this;
+              }
+              var text = grouped ? "    " + c.label() : c.label() + "   —   " + c.detail();
+              super.getListCellRendererComponent(l, text, index, selected, focus);
               setIcon(c.icon());
               return this;
             }
@@ -229,6 +247,14 @@ public final class SwingDialogs implements Dialogs {
             public void mouseClicked(MouseEvent e) {
               if (e.getClickCount() == 2) accept();
             }
+          });
+      // Selection skips a group's heading in the direction it moved.
+      list.addListSelectionListener(
+          e -> {
+            int index = list.getSelectedIndex();
+            if (index >= 0 && shown.get(index).id() == null)
+              select(index, index < lastSelected ? -1 : 1);
+            else lastSelected = index;
           });
       var scroll = new JScrollPane(list);
       scroll.setPreferredSize(new Dimension(560, 360));
@@ -279,31 +305,53 @@ public final class SwingDialogs implements Dialogs {
 
     private void step(int delta) {
       if (shown.isEmpty()) return;
-      int index = Math.max(0, Math.min(shown.size() - 1, list.getSelectedIndex() + delta));
-      list.setSelectedIndex(index);
-      list.ensureIndexIsVisible(index);
+      select(list.getSelectedIndex() + delta, delta);
+    }
+
+    /**
+     * Selects the choice at {@code index}, or the nearest one in direction {@code delta}, or else
+     * the other way.
+     */
+    private void select(int index, int delta) {
+      index = Math.max(0, Math.min(shown.size() - 1, index));
+      for (int d : new int[] {delta, -delta})
+        for (int i = index; i >= 0 && i < shown.size(); i += d)
+          if (shown.get(i).id() != null) {
+            list.setSelectedIndex(i);
+            // Keep the group's heading in view above its first choice.
+            list.ensureIndexIsVisible(i > 0 && shown.get(i - 1).id() == null ? i - 1 : i);
+            list.ensureIndexIsVisible(i);
+            return;
+          }
     }
 
     private void refilter() {
       var needle = filter.getText().strip().toLowerCase(Locale.ROOT);
       shown.clear();
+      lastSelected = -1;
       int matches = 0;
+      String group = null;
       for (var c : all)
         if (needle.isEmpty()
             || c.label().toLowerCase(Locale.ROOT).contains(needle)
             || c.detail().toLowerCase(Locale.ROOT).contains(needle)) {
-          if (matches++ < MAX_SHOWN) shown.addElement(c);
+          if (matches++ >= MAX_SHOWN) continue;
+          if (grouped && !c.detail().equals(group)) {
+            group = c.detail();
+            shown.addElement(new Choice(null, group, "", null));
+          }
+          shown.addElement(c);
         }
       info.setText(
           matches > MAX_SHOWN
               ? "Showing " + MAX_SHOWN + " of " + matches + "; type to filter"
               : matches + " choice(s)");
-      if (!shown.isEmpty()) list.setSelectedIndex(0);
+      if (!shown.isEmpty()) select(0, 1);
     }
 
     private void accept() {
       var choice = list.getSelectedValue();
-      if (choice == null) return;
+      if (choice == null || choice.id() == null) return;
       result = choice.id();
       dispose();
     }

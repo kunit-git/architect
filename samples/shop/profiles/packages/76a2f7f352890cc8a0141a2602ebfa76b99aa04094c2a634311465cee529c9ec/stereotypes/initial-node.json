@@ -1,7 +1,0 @@
-{
-  "id": "InitialNode",
-  "label": "Initial node",
-  "specializes": [
-    "ControlNode"
-  ]
-}

@@ -11,6 +11,9 @@ import dev.architect.profiles.*;
 import dev.architect.storage.GenericReader;
 import dev.architect.testkit.DirectoryContents;
 import dev.architect.testkit.TestProfiles;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Container;
 import java.nio.file.*;
 import java.util.*;
 import javax.swing.*;
@@ -108,6 +111,112 @@ class ProfileModelPanelTest {
         });
   }
 
+  /** The label of the root the tree displays, not the one it keeps for rebuilds. */
+  static String shownRoot(ProfileModelPanel panel) {
+    return String.valueOf(panel.tree().getModel().getRoot());
+  }
+
+  @Test
+  void theTreeShowsTheModelOpenedAfterNone() throws Exception {
+    var dir = temp.resolve("shown");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            assertEquals("No model", shownRoot(panel));
+            assertTrue(panel.open(dir));
+            assertNotEquals("No model", shownRoot(panel));
+            var shown = (javax.swing.tree.TreeNode) panel.tree().getModel().getRoot();
+            assertTrue(shown.getChildCount() > 0, "the model's contents are shown");
+            assertTrue(panel.closeModel());
+            assertEquals("No model", shownRoot(panel));
+            assertTrue(panel.open(dir));
+            assertNotEquals("No model", shownRoot(panel));
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  static <T extends Component> T named(Container root, Class<T> type, String name) {
+    for (var c : root.getComponents()) {
+      if (type.isInstance(c) && name.equals(c.getName())) return type.cast(c);
+      if (c instanceof Container inner) {
+        var found = named(inner, type, name);
+        if (found != null) return found;
+      }
+    }
+    return null;
+  }
+
+  @Test
+  void thePaletteIsAVerticalSideBarWithCollapsibleSectionsThatCanBeHidden() throws Exception {
+    var dir = temp.resolve("palette");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            assertTrue(panel.open(dir));
+            var canvas = panel.activeCanvas().orElseThrow();
+            var editor =
+                (JPanel) SwingUtilities.getAncestorOfClass(JScrollPane.class, canvas).getParent();
+            var palette =
+                (PalettePanel)
+                    ((BorderLayout) editor.getLayout()).getLayoutComponent(BorderLayout.WEST);
+            assertTrue(palette.isExpanded());
+
+            var group = canvas.scene().type().palette().getFirst();
+            var section = named(palette, JButton.class, "section:" + group.label());
+            var tool = named(palette, JButton.class, "tool:" + group.tools().getFirst().id());
+            assertTrue(tool.getParent().isVisible());
+            section.doClick();
+            assertFalse(tool.getParent().isVisible());
+            section.doClick();
+            assertTrue(tool.getParent().isVisible());
+
+            tool.doClick();
+            assertEquals(group.tools().getFirst(), canvas.tool());
+            named(palette, JButton.class, "tool:select").doClick();
+            assertNull(canvas.tool());
+
+            named(palette, JButton.class, "palette:hide").doClick();
+            assertFalse(palette.isExpanded());
+            named(palette, JButton.class, "palette:show").doClick();
+            assertTrue(palette.isExpanded());
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  @Test
+  void movingASelectedDiagramIsIgnored() throws Exception {
+    var dir = temp.resolve("move");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            assertTrue(panel.open(dir));
+            panel.tree().select(dev.architect.testkit.ServicesModel.MAP);
+            var before = panel.workspace().state().revision();
+            panel.moveSelection();
+            assertEquals(before, panel.workspace().state().revision());
+            assertTrue(dialogs.asked.isEmpty(), dialogs.asked.toString());
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
   @Test
   void aCustomProfileModelIsBuiltDrawnEditedAndReopenedOffline() throws Exception {
     var dir = temp.resolve("landscape");
@@ -121,6 +230,7 @@ class ProfileModelPanelTest {
           dialogs.then(TestProfiles.servicesDir(), dir, "Landscape");
           assertTrue(panel.newModel(), dialogs.asked.toString());
           assertFalse(panel.workspace().session().isDirty(), "the new model is saved");
+          assertNotEquals("No model open", panel.git().branchText(), "the Git view shows it");
           assertTrue(titles.getLast().contains("Services 1.0.0"), titles.getLast());
           var canvas = panel.activeCanvas().orElseThrow();
           assertEquals("Service map", canvas.scene().diagram().name());
@@ -144,6 +254,10 @@ class ProfileModelPanelTest {
           panel.form().show(billing);
           panel.form().set(ValuePath.of("name"), new Text("Billing"));
           canvas.useTool(tool(canvas, "service"));
+          assertEquals(
+              Set.of(viewOf(canvas, billing)),
+              canvas.dimmed(canvas.scene()),
+              "a new service goes in the team, not in another service");
           canvas.toolClick(new Pt(240, 90));
           var ledger = itemNamed(panel, "Service");
           panel.form().show(ledger);
@@ -152,6 +266,11 @@ class ProfileModelPanelTest {
           // A connection tool takes two clicks; its line is drawn between the shapes.
           canvas.useTool(tool(canvas, "dependsOn"));
           assertTrue(panel.status().contains("client"), panel.status());
+          // Shapes the next click cannot use are greyed out.
+          assertEquals(
+              Set.of(viewOf(canvas, payments)),
+              canvas.dimmed(canvas.scene()),
+              "only the services can be the client");
           canvas.toolClick(centre(canvas, billing));
           canvas.toolClick(centre(canvas, ledger));
           var dependency =
@@ -227,13 +346,17 @@ class ProfileModelPanelTest {
           assertTrue(info.contains("com.example.services"), info);
           assertTrue(info.contains(panel.workspace().state().environment()), info);
           panel.tree().select(panel.workspace().state().snapshot().modelId());
-          var creation = panel.creationItems().stream().map(JMenuItem::getText).toList();
+          var creation = panel.creations().stream().map(ProfileModelPanel.Creation::label).toList();
           assertTrue(
-              creation.containsAll(List.of("New Team", "New Topic", "New Service map Diagram…")),
-              creation.toString());
+              creation.containsAll(List.of("Team", "Topic", "Service map")), creation.toString());
 
           dialogs.then(exported);
           panel.exportSvg();
+          panel.copyImage();
+          var copied =
+              new ProfileModelPanel.ImageSelection(new java.awt.image.BufferedImage(1, 1, 1));
+          assertTrue(copied.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.imageFlavor));
+          assertFalse(copied.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.stringFlavor));
           assertTrue(panel.save());
           assertTrue(panel.closeModel());
         });

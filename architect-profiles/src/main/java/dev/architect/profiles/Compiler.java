@@ -811,11 +811,8 @@ public final class Compiler {
       var where = at + "/nesting/" + i;
       if (!known(n.parent(), d.source(), where + "/parent")
           || !known(n.child(), d.source(), where + "/child")) continue;
-      if (n.ownsChild() && ownerRoles(n.parent(), n.child()).isEmpty())
-        error(
-            "NESTING_NOT_CONTAINED",
-            where,
-            n.parent() + " has no containment role for " + n.child());
+      if (n.ownsChild() && !canOwn(n.parent(), n.child()))
+        error("NESTING_NOT_CONTAINED", where, n.parent() + " cannot own " + n.child());
       if (n.sets() != null) {
         var property =
             properties.get(n.child()).stream().filter(q -> q.key().equals(n.sets())).findFirst();
@@ -871,6 +868,7 @@ public final class Compiler {
 
   private void checkRecipe(DiagramType d, Recipe r, String at) {
     var inputs = new HashMap<String, Set<StereotypeId>>();
+    var repeating = new HashSet<String>();
     for (int i = 0; i < r.inputs().size(); i++) {
       var input = r.inputs().get(i);
       if (inputs.put(input.id(), input.targets()) != null)
@@ -878,6 +876,14 @@ public final class Compiler {
             "DUPLICATE_ID",
             at + "/inputs/" + i + "/id",
             "input " + input.id() + " is declared twice");
+      if (input.repeating()) {
+        repeating.add(input.id());
+        if (input.context())
+          error(
+              "INVALID_RECIPE",
+              at + "/inputs/" + i + "/context",
+              "a context input binds one element");
+      }
       var targets = new ArrayList<>(input.targets());
       for (int j = 0; j < targets.size(); j++)
         known(targets.get(j), d.source(), at + "/inputs/" + i + "/targets/" + j);
@@ -894,6 +900,11 @@ public final class Compiler {
             error("INVALID_RECIPE", where + "/owner", "a created item has an owner");
           else {
             // Unknown input types already have a diagnostic; dependent checks need a descriptor.
+            if (c.owner().input() && repeating.contains(c.owner().name()))
+              error(
+                  "INVALID_RECIPE",
+                  where + "/owner",
+                  "repeating input " + c.owner().name() + " cannot be an owner");
             var owners =
                 targetsOf(c.owner(), inputs, created, where + "/owner").stream()
                     .filter(stereotypes::containsKey)
@@ -916,6 +927,7 @@ public final class Compiler {
                 e.getKey(),
                 e.getValue(),
                 inputs,
+                repeating,
                 created,
                 where + "/set/" + DefinitionReader.escape(e.getKey()));
           if (created.put(c.as(), c.stereotype()) != null)
@@ -968,13 +980,15 @@ public final class Compiler {
   /**
    * Checks a value to set by decoding it against the property's type, with each placeholder
    * replaced by a stand-in ID: every reference must come from a placeholder whose element can be
-   * its target, and every placeholder must land in a reference.
+   * its target, and every placeholder must land in a reference. A repeating input is used only
+   * inside an {@code $each} over it, which is checked as one copy of its template.
    */
   private void checkSet(
       Recipe.Step.Create c,
       String key,
       JsonValue json,
       Map<String, Set<StereotypeId>> inputs,
+      Set<String> repeating,
       Map<String, StereotypeId> created,
       String where) {
     var p = properties.get(c.stereotype()).stream().filter(d -> d.key().equals(key)).findFirst();
@@ -987,8 +1001,25 @@ public final class Compiler {
       return;
     }
     var standIns = new HashMap<UUID, Recipe.Placeholder>();
+    for (var each : Recipe.Each.in(json)) {
+      if (!repeating.contains(each.input()))
+        error(
+            "INVALID_RECIPE",
+            where,
+            inputs.containsKey(each.input())
+                ? "{\"$each\": \"" + each.input() + "\"} names an input that binds one element"
+                : "no input " + each.input());
+      var ph = new Recipe.Placeholder(true, each.input());
+      standIns.put(standIn(ph), ph);
+    }
+    json = Recipe.Each.expand(json, input -> List.of(standIn(new Recipe.Placeholder(true, input))));
     for (var ph : Recipe.Placeholder.in(json)) {
       targetsOf(ph, inputs, created, where);
+      if (ph.input() && repeating.contains(ph.name()))
+        error(
+            "INVALID_RECIPE",
+            where,
+            "repeating input " + ph.name() + " is used outside {\"$each\": \"" + ph.name() + "\"}");
       standIns.put(standIn(ph), ph);
     }
     var substituted = Recipe.Placeholder.substitute(json, Compiler::standIn);

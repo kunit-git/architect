@@ -1,8 +1,0 @@
-{
-  "id": "ActivityGroup",
-  "label": "Activity group",
-  "abstract": true,
-  "specializes": [
-    "NamedElement"
-  ]
-}

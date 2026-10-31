@@ -202,4 +202,17 @@ class GitRepositoryTest {
         Optional.of(RecordRef.node(MAP, BILLING_NODE)),
         RecordRef.ofPath(ModelLayout.node(MAP, BILLING_NODE), null));
   }
+
+  @Test
+  void initCreatesARepositoryOnlyOutsideAWorkTree() throws Exception {
+    assertFalse(Git.init(model, repo.environment()), "a model inside a repository keeps it");
+    var standalone = Files.createDirectories(temp.resolve("standalone"));
+    assertTrue(Git.init(standalone, repo.environment()));
+    var opened = Git.open(standalone, repo.environment());
+    assertEquals(standalone.toRealPath(), opened.workTree().toRealPath());
+    assertEquals("", opened.modelPrefix());
+    assertFalse(Git.init(standalone, repo.environment()), "a second init changes nothing");
+    var missing = Map.of("ARCHITECT_GIT", temp.resolve("no-such-git").toString());
+    assertThrows(GitException.class, () -> Git.init(temp.resolve("standalone"), missing));
+  }
 }

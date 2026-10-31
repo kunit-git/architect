@@ -41,7 +41,7 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 
 | Command | Purpose |
 | --- | --- |
-| `init <dir> [--name <name>]` | Create a UML model (also writes `.gitattributes` and `.gitignore`) |
+| `init <dir> [--name <name>]` | Create a UML model (also writes `.gitattributes` and `.gitignore`, and runs `git init` unless the folder is already in a repository) |
 | `init <dir> --profile <profile-dir> [--repository <dir>]... [--name <name>]` | Create a model whose language is an Architect profile (§8) |
 | `profile validate\|inspect\|preview <profile-dir> ...` | Check, describe or try out a profile folder (§8) |
 | `validate <dir>` | Storage and model diagnostics; fails on errors |
@@ -82,6 +82,18 @@ focusing a view (for example Alt+3) shows its panel again. Sizes and visibility 
 
 Without a model, the diagram area offers **New model…** and **Open model…**; without an open
 diagram, it explains how to open or create one. An empty diagram explains how to add elements.
+
+Open diagrams appear as tabs above the diagram area; tabs that don't fit scroll. Close a
+diagram with the **×** on its tab, a middle click on the tab, or **File › Close Diagram**
+(Ctrl+W; Cmd+W on macOS). Its edits stay in the model until you save or discard them. Open the
+diagram again from the containment tree.
+
+Each diagram's palette runs down the left side of the diagram: **Select** first, then the
+diagram type's tools in sections (on a class diagram *Classifiers*, *Relationships* and
+*Annotations*). Click a section's heading to collapse or expand it; collapsed sections are
+remembered per diagram type. Hide the palette with the **‹** in its heading, or **View ›
+Palette**; a hidden palette leaves a narrow strip whose **›** shows it again. Hiding or showing
+applies to every open diagram and is remembered.
 
 ## 4. Editing
 
@@ -164,8 +176,10 @@ and resizing it leaves its contents where they are.
 
 ## 4a. Classes, data types and operations
 
-Classes, interfaces and **data types** own **attributes** and **operations** (**New › Attribute…**
-and **New › Operation…** in the tree; operations own **Parameters**). An attribute's or parameter's
+Classes, interfaces and **data types** own **attributes** and **operations**: pick the class
+diagram palette's *Attribute* or *Operation* (under *Features*) and click a class, interface, data
+type, signal or artifact shape, or use **New › Attribute…** and **New › Operation…** in the tree.
+Operations own **Parameters** (**New › Parameter** in the tree). An attribute's or parameter's
 **Type** may be a class, interface, component, primitive type or data type. An operation's result
 is its parameter with **Direction** *return* (it may be unnamed); its type and multiplicity are
 shown after the parameter list, `find(key : String) : Order [0..1]`, and the operation form shows
@@ -218,8 +232,9 @@ Generalization sets are not drawn on diagrams yet (milestone 4d).
 | To model | Do |
 | --- | --- |
 | A component provides an interface | **New relationship › Interface realization to…** from the component, or the palette's *Interface realization* from the component to the interface |
-| A component requires an interface | **New relationship › Usage (required interface) to…**, or the palette's *Usage (requires)* |
-| Ball-and-socket | Palette *Interface (ball)* draws an interface as a small circle; *Provided interface (ball)* joins a component or class to it with a plain line and *Required interface (socket)* with a line ending in a socket around the ball (class, component and composite structure diagrams) |
+| A component requires an interface | **New relationship › Usage (required interface) to…**, or the palette's *Usage («use»)* from the component to the interface |
+| Ball-and-socket | Palette *Provided interface (ball)* or *Required interface (socket)*, then click a class or component near the side it should leave by. This creates an interface with the interface realization or usage to it, drawn as a ball or socket on a stem beyond the classifier's border and labelled with the interface (class, component and composite structure diagrams). Drag it to slide it along the border; drop it on another classifier to make that the realizing or requiring one. To name an interface the model already has, set the realization's *Contract* or the usage's *Supplier*. A port typed by an interface or a class shows the same balls and sockets on its own |
+| One thing uses another | Palette *Usage («use»)*: click the user, then what it uses. This draws a dashed «use» arrow from a class or component to an interface, class or component, or from a socket to a ball. A socket joins only a ball of the same interface; a socket using anything else, or a ball used by anything but a socket, is refused (`USE_INTERFACE_MISMATCH`), and so is a later change that would make a joined socket and ball differ |
 | A port | Palette *Port*, then click on a component shape (the port is created on its boundary); or select the component and choose **New port…** in the diagram context menu; or **New › Port…** in the tree |
 | What a port offers | Set its type: an interface (provided), or a class/component (whatever that type provides and requires) |
 | Parts | Palette *Part*, then click on a component (or class) shape, and set the part's **Type** (any classifier) and **Multiplicity**; or **New › Attribute…** under the component with **Aggregation** *composite*. One component type can be used for several parts |
@@ -661,9 +676,11 @@ resolves conflicts by element, and stages and commits model files when you ask. 
 later must be on the `PATH` for the Git features (or named by the `ARCHITECT_GIT` variable);
 everything else works without it.
 
-1. **Start**: `java -jar architect.jar init my-model`, then `git init`, `git add -A` and
-   commit. `init` writes `.gitattributes` (LF line endings for model files) and `.gitignore`
-   (the local lock, save journal and merge drafts).
+1. **Start**: `java -jar architect.jar init my-model` (or *New Model…* in the app), then
+   `git add -A` and commit. Creating a model writes `.gitattributes` (LF line endings for model
+   files) and `.gitignore` (the local lock, save journal and merge drafts, plus operating system
+   files such as macOS's `.DS_Store`), and initializes a Git repository in the folder unless it is
+   already inside one; without Git the model is still created, with a warning.
 2. **Branch and edit**: create a branch, edit in Architect, **Save**. Typical edits change few
    files: a rename one file, a new element one file, a moved shape one file.
 3. **Review by element**: the **Review** view (Alt+0, *Model › Review changes*) compares the
@@ -739,7 +756,7 @@ same window, tree, form, diagrams, problems, Git and agent support. All models u
   and opens the new model with a first diagram. `java -jar architect.jar init <dir>` creates a
   UML model and `init <dir> --profile <profile-dir>` one with a custom profile. The model keeps a
   copy of the profile, so it opens on any machine without the profile folder.
-- **Draw:** the palette above a diagram lists the diagram type's tools. Click a tool, then click
+- **Draw:** the palette at the left of a diagram lists the diagram type's tools. Click a tool, then click
   where the new shape goes, or the shapes a connection joins; the status bar says what to click
   next. A shape created on another shape that may hold it (a service on a team) is drawn inside
   it. **Diagram › Add …** does the same from the selected shapes, from the keyboard. Drag shapes to

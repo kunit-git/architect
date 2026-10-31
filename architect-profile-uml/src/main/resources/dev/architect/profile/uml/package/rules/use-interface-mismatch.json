@@ -1,0 +1,74 @@
+{
+  "code": "USE_INTERFACE_MISMATCH",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Usage"
+  ],
+  "rule": {
+    "and": [
+      {
+        "implies": [
+          {
+            "isA": "InterfaceRealization",
+            "of": {
+              "follow": "supplier"
+            }
+          },
+          {
+            "and": [
+              {
+                "isA": "Usage",
+                "of": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "prop": "supplier",
+                    "of": {
+                      "owner": {
+                        "var": "self"
+                      }
+                    }
+                  },
+                  {
+                    "prop": "contract",
+                    "of": {
+                      "follow": "supplier"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "implies": [
+          {
+            "isA": "Usage",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "isA": "InterfaceRealization",
+            "of": {
+              "follow": "supplier"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "a use from a socket goes only to a ball of the same interface, and a ball is used only from a socket",
+  "fields": [
+    "supplier"
+  ]
+}

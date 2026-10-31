@@ -1,9 +1,0 @@
-{
-  "id": "Substitution.line",
-  "for": "Substitution",
-  "kind": "edge",
-  "line": "dashed",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Substitution {name}"
-}

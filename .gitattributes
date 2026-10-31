@@ -3,6 +3,7 @@
 *.xml text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+*.zip binary
 mvnw text eol=lf
 mvnw.cmd text eol=crlf
 # Preserve upstream license notices verbatim, including line endings and whitespace.

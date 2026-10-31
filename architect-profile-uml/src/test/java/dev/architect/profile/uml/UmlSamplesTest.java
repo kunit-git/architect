@@ -2,7 +2,9 @@ package dev.architect.profile.uml;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
+import dev.architect.profiles.ProfilePackage;
 import dev.architect.storage.GenericReader;
 import dev.architect.storage.GenericStore;
 import dev.architect.storage.ModelLayout;
@@ -44,6 +46,56 @@ class UmlSamplesTest {
     check(golden(), temp.resolve("orders"));
   }
 
+  @Test
+  void theShippedArchiveIsThePackageFolderAndModelsCopyItAsIs(@TempDir Path temp) throws Exception {
+    var bundled = UmlProfile.bundledPackage();
+    byte[] shipped;
+    try (var in = UmlProfile.class.getResourceAsStream("/dev/architect/profile/uml/package.zip")) {
+      assertNotNull(in, "the build packs the package folder");
+      shipped = in.readAllBytes();
+    }
+    assertEquals(
+        ProfilePackage.of(UmlProfile.sourceFiles(), true, "folder").profilePackage().digest(),
+        bundled.digest(),
+        "the archive is packed from the current folder");
+    var model = temp.resolve("model");
+    try (var store =
+        GenericStore.create(
+            model, GenericReader.load(sample(), UmlSamples.capabilities()).snapshot())) {}
+    var hex = bundled.digest().substring("sha256:".length());
+    try (var copies = Files.list(model.resolve("profiles/packages"))) {
+      assertEquals(
+          List.of(hex + PackageArchive.EXTENSION),
+          copies.map(p -> p.getFileName().toString()).toList());
+    }
+    assertArrayEquals(
+        shipped, Files.readAllBytes(model.resolve("profiles/packages/" + hex + ".zip")));
+  }
+
+  @Test
+  void aBundledPackageStoredAsAFolderStillLoadsAndIsArchivedOnRewrite(@TempDir Path temp)
+      throws Exception {
+    var model = temp.resolve("model");
+    DirectoryContents.copy(sample(), model);
+    var hex = UmlProfile.bundledPackage().digest().substring("sha256:".length());
+    var packages = model.resolve("profiles/packages");
+    Files.delete(packages.resolve(hex + PackageArchive.EXTENSION));
+    for (var file : UmlProfile.sourceFiles().entrySet()) {
+      var path = packages.resolve(hex).resolve(file.getKey());
+      Files.createDirectories(path.getParent());
+      Files.write(path, file.getValue());
+    }
+    var load = GenericReader.load(model, UmlSamples.capabilities());
+    assertEquals(List.of(), load.diagnostics());
+    GenericStore.replace(model, load.snapshot(), UmlSamples.capabilities());
+    try (var copies = Files.list(packages)) {
+      assertEquals(
+          List.of(hex + PackageArchive.EXTENSION),
+          copies.map(p -> p.getFileName().toString()).toList());
+    }
+    assertEquals(List.of(), GenericReader.load(model, UmlSamples.capabilities()).diagnostics());
+  }
+
   private static void check(Path committed, Path rewritten) throws Exception {
     if (Boolean.getBoolean("architect.updateFixtures")) rebundle(committed);
     var load = GenericReader.load(committed, UmlSamples.capabilities());
@@ -70,20 +122,17 @@ class UmlSamplesTest {
     var bundled = UmlProfile.bundledPackage();
     var packages = model.resolve("profiles").resolve("packages");
     String old = null;
-    try (var dirs = Files.list(packages)) {
-      for (var dir : dirs.toList()) {
-        old = "sha256:" + dir.getFileName();
-        try (var walk = Files.walk(dir)) {
+    try (var copies = Files.list(packages)) {
+      for (var copy : copies.toList()) {
+        old = "sha256:" + copy.getFileName().toString().replace(PackageArchive.EXTENSION, "");
+        try (var walk = Files.walk(copy)) {
           for (var p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
         }
       }
     }
-    var target = packages.resolve(bundled.digest().substring("sha256:".length()));
-    for (var file : UmlProfile.files().entrySet()) {
-      var path = target.resolve(file.getKey());
-      Files.createDirectories(path.getParent());
-      Files.write(path, file.getValue());
-    }
+    Files.write(
+        packages.resolve(bundled.digest().substring("sha256:".length()) + PackageArchive.EXTENSION),
+        PackageArchive.write(bundled));
     for (var file :
         List.of(model.resolve("architect-model.json"), model.resolve("profiles/lock.json")))
       Files.writeString(

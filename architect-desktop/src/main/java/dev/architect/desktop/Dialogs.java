@@ -59,4 +59,12 @@ public interface Dialogs {
 
   /** The chosen element, or null if cancelled. */
   UUID pick(String title, List<Choice> choices);
+
+  /**
+   * The chosen element, or null if cancelled, from choices listed in groups: each choice's detail
+   * names its group, and choices of one group are adjacent.
+   */
+  default UUID pickGrouped(String title, List<Choice> choices) {
+    return pick(title, choices);
+  }
 }

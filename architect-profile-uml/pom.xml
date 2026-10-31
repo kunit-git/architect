@@ -53,9 +53,38 @@
     </testResources>
     <plugins>
       <plugin>
-        <!-- The UML test kit (UmlSamples) and its fixtures, for the tests of other modules. -->
+        <!-- Packs the bundled package folder into the canonical archive Architect ships and models
+             copy (PackageArchive); the folder stays the development source. -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>pack-uml-profile</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>dev.architect.profiles.PackageArchive</mainClass>
+              <classpathScope>compile</classpathScope>
+              <arguments>
+                <argument>${project.basedir}/src/main/resources/dev/architect/profile/uml/package</argument>
+                <argument>${project.build.outputDirectory}/dev/architect/profile/uml/package.zip</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- The UML test kit (UmlSamples) and its fixtures, for the tests of other modules. The
+             release JAR ships the packed archive, not the package folder. -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <excludes>
+            <exclude>dev/architect/profile/uml/package/**</exclude>
+          </excludes>
+        </configuration>
         <executions>
           <execution>
             <goals>

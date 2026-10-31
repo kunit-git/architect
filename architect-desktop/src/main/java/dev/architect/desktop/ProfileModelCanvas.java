@@ -8,6 +8,8 @@ import dev.architect.diagrams.Rect;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.profiles.DiagramType;
 import dev.architect.profiles.Notation;
+import dev.architect.profiles.Recipe;
+import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
@@ -20,10 +22,12 @@ import javax.swing.*;
 /**
  * The editor of one diagram of a format-2 model: paints its {@link ProfileScene}, selects, moves
  * and resizes shapes, drags hubs, and runs palette tools by binding their recipe inputs from clicks
- * ({@link ProfileToolBinding}). Dropping a shape on another nests it as the diagram type's nesting
- * rules allow, with their declared ownership effect ({@link PlaceNode}); items dragged from the
- * tree are shown at the drop point. Nothing here knows a stereotype: shapes, palettes and rules all
- * come from the profile. Every change is one command transaction.
+ * or from the selection ({@link ProfileToolBinding}); a tool that takes more clicks than it needs
+ * draws what it would create until the user finishes it. Dropping a shape on another nests it as
+ * the diagram type's nesting rules allow, with their declared ownership effect ({@link PlaceNode});
+ * items dragged from the tree are shown at the drop point. A recipe step that may reuse an item
+ * asks whether to use one the model has or create a new one. Nothing here knows a stereotype:
+ * shapes, palettes and rules all come from the profile. Every change is one command transaction.
  */
 final class ProfileModelCanvas extends JComponent implements Scrollable {
   static final double MARGIN = 40;
@@ -38,9 +42,14 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private final ProfileModelWorkspace workspace;
   private final UUID diagramId;
   private final Consumer<Exception> failures;
+  private final Dialogs dialogs;
   private final List<Listener> listeners = new ArrayList<>();
   private ProfileScene scene;
   private ProfileScene preview;
+
+  /** The views an armed tool's preview adds to the scene. */
+  private Set<UUID> previewed = Set.of();
+
   private final LinkedHashSet<UUID> selection = new LinkedHashSet<>();
   private ProfileToolBinding binding;
   private DiagramType.Tool tool;
@@ -50,11 +59,23 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private boolean draggingHub;
   private ProfileScene.EdgeLabel draggingLabel;
 
+  /** How far the text of selected nodes that overflow them is scrolled; reset on deselection. */
+  private final Map<UUID, Double> scrolled = new HashMap<>();
+
+  /** The node whose scroll thumb is being dragged, and its offset when pressed. */
+  private UUID draggingScroll;
+
+  private double scrollPressed;
+
   ProfileModelCanvas(
-      ProfileModelWorkspace workspace, UUID diagramId, Consumer<Exception> failures) {
+      ProfileModelWorkspace workspace,
+      UUID diagramId,
+      Consumer<Exception> failures,
+      Dialogs dialogs) {
     this.workspace = workspace;
     this.diagramId = diagramId;
     this.failures = failures;
+    this.dialogs = dialogs;
     setOpaque(true);
     setFocusable(true);
     setBackground(Color.WHITE);
@@ -63,9 +84,18 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     var mouse = new Mouse();
     addMouseListener(mouse);
     addMouseMotionListener(mouse);
+    addMouseWheelListener(mouse);
     bind(KeyEvent.VK_ESCAPE, 0, "cancel", this::cancelTool);
+    bind(KeyEvent.VK_ENTER, 0, "finish", this::finishTool);
     bind(KeyEvent.VK_DELETE, 0, "remove", this::removeSelectedViews);
-    bind(KeyEvent.VK_BACK_SPACE, 0, "remove-back", this::removeSelectedViews);
+    bind(
+        KeyEvent.VK_BACK_SPACE,
+        0,
+        "remove-back",
+        () -> {
+          if (binding != null) backTool();
+          else removeSelectedViews();
+        });
     setTransferHandler(new Drop());
   }
 
@@ -100,7 +130,11 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (state == null) return;
     scene = ProfileScene.of(state.snapshot(), diagramId, workspace.runtime().layouts());
     preview = null;
+    previewed = Set.of();
+    if (binding != null) showToolPreview();
     if (selection.removeIf(id -> !scene.contains(id))) fireSelection();
+    scrolled.replaceAll(
+        (id, offset) -> scene.node(id).map(n -> Math.min(offset, n.overflow())).orElse(0.0));
     revalidate();
     repaint();
   }
@@ -134,6 +168,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   }
 
   private void fireSelection() {
+    scrolled.keySet().retainAll(selection);
     // Screen readers announce what is selected with the notation's accessibility labels.
     var labels = new ArrayList<String>();
     for (var v : selection) {
@@ -169,9 +204,23 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   }
 
   /**
-   * Keyboard creation: binds the tool's inputs from the selected shapes (in selection order) and
-   * runs its recipe at once, new shapes inside the selected shape that may hold them, else at a
-   * free position. When the selection does not give every input, the tool is armed instead.
+   * A palette tool chosen: one that points at shapes (a relationship) and finds shapes selected is
+   * run from the selection; otherwise it is armed for clicks.
+   */
+  void paletteTool(DiagramType.Tool t) {
+    var type = scene.type();
+    if (type == null) return;
+    boolean points =
+        type.recipe(t.recipe()).orElseThrow().inputs().stream().anyMatch(i -> !i.context());
+    if (points && !selection.isEmpty()) createFromSelection(t);
+    else useTool(t);
+  }
+
+  /**
+   * Creation from the selection: binds the tool's inputs from the selected shapes (in selection
+   * order) and runs its recipe at once, new shapes inside the selected shape that may hold them,
+   * else at a free position. When the selection does not fit the tool, the tool is armed instead
+   * and the status says why.
    */
   void createFromSelection(DiagramType.Tool t) {
     cancelTool();
@@ -179,8 +228,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (type == null) return;
     var b =
         new ProfileToolBinding(scene.snapshot().environment(), type, t, scene.diagram().ownerId());
-    if (!b.select(scene, selectedItems())) {
+    var problem = b.select(scene, selectedItems());
+    if (problem.isPresent()) {
       useTool(t);
+      status(problem.get() + "; " + binding.prompt());
       return;
     }
     UUID parent = b.parentIn(scene, selection);
@@ -197,39 +248,112 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (tool == null) return;
     tool = null;
     binding = null;
+    preview = null;
+    previewed = Set.of();
     setCursor(Cursor.getDefaultCursor());
     status("");
+    repaint();
   }
 
-  /** A click while a tool is armed; runs the recipe once its inputs are bound. */
+  /**
+   * A click while a tool is armed; runs the recipe once no input takes more, else shows what it
+   * would create as soon as it could run.
+   */
   void toolClick(Pt p) {
     if (binding == null) return;
     if (!binding.click(scene, p)) {
       status(binding.prompt() + " (that is not accepted here)");
       return;
     }
-    if (!binding.complete()) {
-      status(binding.prompt());
+    if (binding.finished()) {
+      runTool();
       return;
     }
+    showToolPreview();
+    status(binding.prompt());
+    repaint();
+  }
+
+  /** Enter or a double-click: runs an armed tool whose inputs are enough. */
+  void finishTool() {
+    if (binding == null) return;
+    if (!binding.complete()) {
+      status(binding.prompt() + " (not enough yet)");
+      return;
+    }
+    runTool();
+  }
+
+  /** Backspace while a tool is armed: takes back its last click. */
+  void backTool() {
+    if (binding == null || !binding.back()) return;
+    showToolPreview();
+    status(binding.prompt());
+    repaint();
+  }
+
+  private void runTool() {
     var done = binding;
     cancelTool();
-    var at = done.at() == null ? freePosition() : done.at();
+    var place = placement(done);
+    run(done, place.getKey(), place.getValue());
+  }
+
+  /** Where a clicked tool's new shapes go, and the node view they are drawn inside. */
+  private Map.Entry<Pt, UUID> placement(ProfileToolBinding b) {
+    var at = b.at() == null ? freePosition() : b.at();
     // A shape the clicked input cannot hold goes beside that input rather than over it.
-    var pointed = done.pointedView() == null ? null : scene.node(done.pointedView()).orElse(null);
-    if (pointed != null && !done.pointedView().equals(done.parentView()))
+    var pointed = b.pointedView() == null ? null : scene.node(b.pointedView()).orElse(null);
+    if (pointed != null && !b.pointedView().equals(b.parentView()))
       at = new Pt(pointed.bounds().maxX() + 40, pointed.bounds().y());
-    run(done, at, done.parentView());
+    return new AbstractMap.SimpleImmutableEntry<>(at, b.parentView());
+  }
+
+  /**
+   * Draws what the armed tool would create from its inputs so far, on a copy of the model that is
+   * never committed; nothing while the inputs are not enough or the profile refuses them.
+   */
+  private void showToolPreview() {
+    preview = null;
+    previewed = Set.of();
+    if (binding == null || !binding.complete()) return;
+    var place = placement(binding);
+    var parent = place.getValue();
+    var at = parent == null ? place.getKey() : relative(parent, place.getKey());
+    try {
+      var trial = new Editor(workspace.state().snapshot());
+      var result =
+          trial.execute(
+              new RunRecipe(
+                  diagramId,
+                  binding.recipe().id(),
+                  binding.inputs(),
+                  at.toPoint(),
+                  parent,
+                  Map.of()));
+      var shown =
+          ProfileScene.of(result.state().snapshot(), diagramId, workspace.runtime().layouts());
+      previewed = Set.copyOf(result.created().stream().filter(shown::contains).toList());
+      preview = shown;
+    } catch (CommandException e) {
+      status(binding.prompt() + " (" + e.getMessage() + ")");
+    }
   }
 
   private void run(ProfileToolBinding b, Pt at, UUID parent) {
+    var existing = reused(b);
+    if (existing == null) {
+      status(b.tool().label() + " cancelled");
+      return;
+    }
     var place = parent == null ? at : relative(parent, at);
     try {
       var result =
           workspace.execute(
               b.tool().label(),
               List.of(
-                  new RunRecipe(diagramId, b.recipe().id(), b.inputs(), place.toPoint(), parent)));
+                  new RunRecipe(
+                      diagramId, b.recipe().id(), b.inputs(), place.toPoint(), parent, existing)));
       refresh();
       var views = result.created().stream().filter(scene::contains).toList();
       select(views.isEmpty() ? List.of() : List.of(views.getFirst()));
@@ -237,6 +361,46 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     } catch (CommandException e) {
       failures.accept(e);
     }
+  }
+
+  /** The picker's choice that creates a new item rather than reusing one. */
+  static final UUID NEW = new UUID(0, 0);
+
+  /**
+   * For each {@code reuse} step of the tool's recipe, the item the user picks among those of its
+   * stereotype in the model, or none for a new one; null when the user cancels. A step with no
+   * candidate creates its item without asking.
+   */
+  private Map<String, UUID> reused(ProfileToolBinding b) {
+    var s = workspace.state().snapshot();
+    var env = s.environment();
+    var out = new HashMap<String, UUID>();
+    for (var step : b.recipe().steps()) {
+      if (!(step instanceof Recipe.Step.Create c) || !c.reuse()) continue;
+      var choices = new ArrayList<Dialogs.Choice>();
+      for (var item : s.items())
+        if (env.isA(item.stereotype(), c.stereotype())) {
+          var owner = item.ownerId();
+          choices.add(
+              new Dialogs.Choice(
+                  item.id(),
+                  Names.name(s, item.id()),
+                  owner == null || owner.equals(s.modelId())
+                      ? "in the model"
+                      : "in " + Names.qualified(s, owner),
+                  null));
+        }
+      if (choices.isEmpty()) continue;
+      choices.sort(
+          Comparator.comparing(Dialogs.Choice::label).thenComparing(Dialogs.Choice::detail));
+      var label =
+          env.stereotype(c.stereotype()).map(st -> st.label()).orElse(c.stereotype().name());
+      choices.addFirst(new Dialogs.Choice(NEW, "New " + label, "created with this tool", null));
+      var picked = dialogs.pick(b.tool().label() + ": choose the " + label, choices);
+      if (picked == null) return null;
+      if (!picked.equals(NEW)) out.put(c.as(), picked);
+    }
+    return out;
   }
 
   private Pt relative(UUID parent, Pt p) {
@@ -263,11 +427,23 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     resizing = null;
     draggingHub = false;
     draggingLabel = null;
+    draggingScroll = null;
     if (selection.size() == 1) {
       var only = selection.iterator().next();
       var node = scene.node(only);
       if (node.isPresent() && nearHandle(node.get().bounds(), p) && scene.movable(only)) {
         resizing = node.get().bounds();
+        return;
+      }
+      var track = node.map(ProfileModelPainter::scrollTrack).orElse(null);
+      if (track != null && track.contains(p)) {
+        // Pressing the track off the thumb pages towards the press; the thumb then drags.
+        var n = node.get();
+        var thumb = ProfileModelPainter.scrollThumb(n, scrollOffset(only));
+        if (!thumb.contains(p))
+          scrollBy(only, (p.y() < thumb.y() ? -1 : 1) * (n.bounds().height() - ProfileScene.LINE));
+        draggingScroll = only;
+        scrollPressed = scrollOffset(only);
         return;
       }
       var edge = scene.edge(only);
@@ -300,6 +476,14 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   void drag(Pt p) {
     if (pressed == null) return;
     double dx = p.x() - pressed.x(), dy = p.y() - pressed.y();
+    if (draggingScroll != null) {
+      var n = scene.node(draggingScroll).orElse(null);
+      var track = n == null ? null : ProfileModelPainter.scrollTrack(n);
+      if (track == null) return;
+      double travel = track.height() - ProfileModelPainter.scrollThumb(n, 0).height();
+      if (travel > 0) scrollTo(draggingScroll, scrollPressed + dy * n.overflow() / travel);
+      return;
+    }
     if (resizing != null) {
       var only = selection.iterator().next();
       preview = scene.resized(only, resized(only, dx, dy));
@@ -317,6 +501,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     double dx = p.x() - pressed.x(), dy = p.y() - pressed.y();
     pressed = null;
     preview = null;
+    if (draggingScroll != null) {
+      draggingScroll = null;
+      return;
+    }
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
       repaint();
       return;
@@ -411,9 +599,15 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     var current = scene.parent(view);
     if (current.isPresent() && !moving.contains(current.get()) && scene.attached(view)) {
       var size = scene.node(view).orElseThrow().bounds();
-      var reach = Math.max(size.width(), size.height());
-      if (scene.node(current.get()).orElseThrow().bounds().grow(reach).contains(p))
-        return current.get();
+      var border = scene.node(current.get()).orElseThrow().bounds();
+      // A ball or socket hangs beyond the border on a stem; its reach includes that gap.
+      var c = size.center();
+      var gap =
+          Math.hypot(
+              Math.max(0, Math.max(border.x() - c.x(), c.x() - border.maxX())),
+              Math.max(0, Math.max(border.y() - c.y(), c.y() - border.maxY())));
+      var reach = Math.max(size.width(), size.height()) + gap;
+      if (border.grow(reach).contains(p)) return current.get();
     }
     for (var candidate : scene.nodesAt(p)) {
       if (moving.contains(candidate)) continue;
@@ -464,6 +658,40 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
   private double tolerance() {
     return 4 / zoom;
+  }
+
+  // ------------------------------------------------------------------ scrolling text
+
+  /** How far the text of {@code view} is scrolled; zero unless it is selected and overflows. */
+  double scrollOffset(UUID view) {
+    return scrolled.getOrDefault(view, 0.0);
+  }
+
+  /**
+   * Scrolls the text of a selected node that overflows it to {@code offset}, kept within its
+   * overflow; false if the node is not selected or its text fits.
+   */
+  boolean scrollTo(UUID view, double offset) {
+    var n = scene.node(view).orElse(null);
+    if (n == null || !selection.contains(view) || ProfileModelPainter.scrollTrack(n) == null)
+      return false;
+    scrolled.put(view, Math.clamp(offset, 0, n.overflow()));
+    repaint();
+    return true;
+  }
+
+  private boolean scrollBy(UUID view, double delta) {
+    return scrollTo(view, scrollOffset(view) + delta);
+  }
+
+  /** The selected node under {@code p} whose text overflows it, or null. */
+  private UUID scrollableAt(Pt p) {
+    for (var v : selection) {
+      var n = scene.node(v).orElse(null);
+      if (n != null && n.bounds().contains(p) && ProfileModelPainter.scrollTrack(n) != null)
+        return v;
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ views
@@ -538,6 +766,23 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     repaint();
   }
 
+  /** Zooms to {@code z}, keeping the diagram point under ({@code x}, {@code y}) where it is. */
+  void zoomAt(double z, int x, int y) {
+    var at = toModel(x, y);
+    setZoom(z);
+    if (!(getParent() instanceof JViewport viewport)) return;
+    // Lay out now so the viewport accepts a position within the new size.
+    setSize(getPreferredSize());
+    var o = origin();
+    var view = viewport.getViewPosition();
+    int dx = (int) Math.round((at.x() - o.x()) * zoom) - x;
+    int dy = (int) Math.round((at.y() - o.y()) * zoom) - y;
+    viewport.setViewPosition(
+        new java.awt.Point(
+            Math.clamp(view.x + dx, 0, Math.max(0, getWidth() - viewport.getWidth())),
+            Math.clamp(view.y + dy, 0, Math.max(0, getHeight() - viewport.getHeight()))));
+  }
+
   private Pt origin() {
     var e = scene.drawnExtent();
     return new Pt(Math.min(0, e.x() - MARGIN), Math.min(0, e.y() - MARGIN));
@@ -566,10 +811,38 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       var o = origin();
       g.scale(zoom, zoom);
       g.translate(-o.x(), -o.y());
-      ProfileModelPainter.paint(g, preview != null ? preview : scene, selection, getFont());
+      var shown = preview != null ? preview : scene;
+      // An armed tool marks the shapes it has picked as the selection would.
+      var marked = new LinkedHashSet<>(selection);
+      if (binding != null) marked.addAll(binding.picked());
+      ProfileModelPainter.paint(g, shown, marked, dimmed(shown), scrolled, getFont());
     } finally {
       g.dispose();
     }
+  }
+
+  /**
+   * While a tool is armed, the views its next click cannot use, except what its preview adds; none
+   * otherwise.
+   */
+  Set<UUID> dimmed(ProfileScene shown) {
+    if (binding == null) return Set.of();
+    var usable = binding.usable(shown);
+    var out = new HashSet<UUID>();
+    for (var n : shown.nodes()) if (!usable.contains(n.id())) out.add(n.id());
+    for (var e : shown.edges()) out.add(e.id());
+    out.removeAll(previewed);
+    return out;
+  }
+
+  /** The views the armed tool's preview adds; empty when there is no preview. */
+  Set<UUID> previewed() {
+    return previewed;
+  }
+
+  /** The scene drawn in place of {@link #scene()} while previewing, or null. */
+  ProfileScene previewScene() {
+    return preview;
   }
 
   @Override
@@ -614,6 +887,11 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     @Override
     public void mousePressed(MouseEvent e) {
       if (!SwingUtilities.isLeftMouseButton(e)) return;
+      // The first press of a double-click picked the shape; the second finishes the tool.
+      if (tool != null && e.getClickCount() == 2) {
+        finishTool();
+        return;
+      }
       press(toModel(e.getX(), e.getY()), e.isShiftDown() || e.isMetaDown() || e.isControlDown());
     }
 
@@ -630,9 +908,20 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
     @Override
     public void mouseWheelMoved(MouseWheelEvent e) {
-      if (e.isControlDown() || e.isMetaDown())
-        setZoom(zoom * (e.getWheelRotation() < 0 ? 1.1 : 1 / 1.1));
-      else getParent().dispatchEvent(e);
+      if (e.isControlDown() || e.isMetaDown()) {
+        // A trackpad sends many fractional steps, so the zoom follows the precise rotation: 10%
+        // a notch, towards the pointer.
+        double rotation = e.getPreciseWheelRotation();
+        if (rotation != 0) zoomAt(zoom * Math.pow(1.1, -rotation), e.getX(), e.getY());
+      } else {
+        // Over a selected note whose text overflows it, the wheel scrolls that text.
+        var view = e.isShiftDown() ? null : scrollableAt(toModel(e.getX(), e.getY()));
+        if (view != null) scrollBy(view, e.getPreciseWheelRotation() * ProfileScene.LINE);
+        else
+          getParent()
+              .dispatchEvent(
+                  SwingUtilities.convertMouseEvent(ProfileModelCanvas.this, e, getParent()));
+      }
     }
   }
 

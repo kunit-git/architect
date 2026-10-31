@@ -1,0 +1,24 @@
+{
+  "id": "InterfaceRealization.ball",
+  "for": "InterfaceRealization",
+  "kind": "node",
+  "shape": "ball",
+  "size": {
+    "width": 12,
+    "height": 12
+  },
+  "minimumSize": {
+    "width": 10,
+    "height": 10
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{contract}",
+      "placement": "outside"
+    }
+  ],
+  "accessibility": "Provided interface {contract}, as a ball"
+}

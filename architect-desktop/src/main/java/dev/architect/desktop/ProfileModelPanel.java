@@ -28,10 +28,11 @@ import javax.swing.*;
 /**
  * The desktop editor of a format-2 model (PLAN_PROFILE.md §8.2, milestone 3): a containment tree,
  * diagram tabs with palettes, a property form and a problems list, all generated from the model's
- * selected profile. Creation menus list the stereotypes an item may own and the diagram types it
- * may own; palettes are the diagram types' tools; forms are the stereotypes' descriptors. Every
- * edit is a generic command through one {@link ProfileModelWorkspace}, so it is one undo step,
- * checked by the profile's rules exactly as in headless commands and MCP.
+ * selected profile. The New Element dialog lists the stereotypes an item may own and the diagram
+ * types it may own, grouped by the diagram types whose palettes create them; palettes are the
+ * diagram types' tools; forms are the stereotypes' descriptors. Every edit is a generic command
+ * through one {@link ProfileModelWorkspace}, so it is one undo step, checked by the profile's rules
+ * exactly as in headless commands and MCP.
  *
  * <p>The profile menu supports file-based authoring: validate a profile folder, preview it in a
  * temporary sample model built by {@link ProfilePreview}, and create a model selecting it. The
@@ -44,7 +45,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private final Dialogs dialogs;
   private final UserSettings settings;
   private final ProfileModelTree tree = new ProfileModelTree();
-  private final JTabbedPane tabs = new JTabbedPane();
+  private final JTabbedPane tabs = new DocumentTabs();
   private final ProfileModelForm form;
   private final JTabbedPane bottom = new JTabbedPane();
   private final ProblemsPanel problemsPanel;
@@ -593,8 +594,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var defaultName = dir.getFileName() == null ? "Model" : dir.getFileName().toString();
     var name = dialogs.askText("New model", "Model name:", defaultName);
     if (name == null) return false;
+    String gitNote;
     try {
       workspace.create(dir, name.strip(), loaded.environment());
+      gitNote = gitActions.initRepository(dir);
       var env = loaded.environment();
       var root = workspace.state().snapshot().modelId();
       var rootStereotype = workspace.state().snapshot().item(root).orElseThrow().stereotype();
@@ -617,7 +620,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             + "' selecting "
             + loaded.environment().root().id()
             + "@"
-            + loaded.environment().root().packageVersion());
+            + loaded.environment().root().packageVersion()
+            + (gitNote == null ? "" : "; " + gitNote));
     return true;
   }
 
@@ -1150,7 +1154,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   void moveSelection() {
     if (!workspace.isOpen()) return;
     var s = workspace.state().snapshot();
-    var ids = selectedItems().stream().filter(s::contains).toList();
+    var ids = selectedItems().stream().filter(id -> s.item(id).isPresent()).toList();
     if (ids.isEmpty()) return;
     var env = s.environment();
     var choices = new ArrayList<Dialogs.Choice>();
@@ -1440,7 +1444,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var s = workspace.state().snapshot();
     var diagram = s.diagrams().get(diagramId);
     if (diagram == null) return null;
-    var canvas = new ProfileModelCanvas(workspace, diagramId, this::rejected);
+    var canvas = new ProfileModelCanvas(workspace, diagramId, this::rejected, dialogs);
     canvas.addListener(
         new ProfileModelCanvas.Listener() {
           @Override
@@ -1458,42 +1462,42 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     editor.putClientProperty("canvas", canvas);
     editor.add(
         palette(canvas, s.environment().diagramType(diagram.type()).orElse(null)),
-        BorderLayout.NORTH);
+        BorderLayout.WEST);
     editor.add(new JScrollPane(canvas), BorderLayout.CENTER);
     canvases.put(diagramId, canvas);
     tabs.addTab(diagram.name(), editor);
+    tabs.setTabComponentAt(tabs.indexOfComponent(editor), diagramTab(diagramId, editor));
     tabs.setSelectedComponent(editor);
     return canvas;
   }
 
-  /** The diagram type's palette: one button per tool, grouped, plus the selection tool. */
-  private JToolBar palette(ProfileModelCanvas canvas, DiagramType type) {
-    var bar = new JToolBar();
-    bar.setFloatable(false);
-    bar.getAccessibleContext().setAccessibleName("Palette");
-    var select = new JButton("Select");
-    select.addActionListener(e -> canvas.cancelTool());
-    bar.add(select);
-    if (type != null)
-      for (var group : type.palette()) {
-        bar.addSeparator();
-        var groupLabel = new JLabel(group.label() + ": ");
-        groupLabel.setForeground(Color.GRAY);
-        bar.add(groupLabel);
-        for (var t : group.tools()) {
-          var b = new JButton(t.label());
-          b.setName("tool:" + t.id());
-          b.getAccessibleContext().setAccessibleName(t.label() + " tool");
-          b.setToolTipText(type.recipe(t.recipe()).map(Recipe::label).orElse(t.label()));
-          b.addActionListener(
-              e -> {
-                canvas.useTool(t);
-                canvas.requestFocusInWindow();
-              });
-          bar.add(b);
-        }
+  private JComponent diagramTab(UUID diagramId, JComponent editor) {
+    return DocumentTabs.header(tabs, editor, "Close diagram", () -> closeDiagram(diagramId));
+  }
+
+  /** Closes only the view; diagram edits belong to the model's shared session. */
+  private void closeDiagram(UUID diagramId) {
+    var canvas = canvases.remove(diagramId);
+    if (canvas == null) return;
+    for (int i = 0; i < tabs.getTabCount(); i++)
+      if (tabs.getComponentAt(i) instanceof JComponent c
+          && c.getClientProperty("canvas") == canvas) {
+        tabs.removeTabAt(i);
+        break;
       }
-    return bar;
+  }
+
+  /** The diagram type's palette: the selection tool, then a collapsible section per group. */
+  private PalettePanel palette(ProfileModelCanvas canvas, DiagramType type) {
+    return new PalettePanel(
+        type,
+        canvas::cancelTool,
+        t -> {
+          canvas.paletteTool(t);
+          canvas.requestFocusInWindow();
+        },
+        actions.get("palette"),
+        settings);
   }
 
   private void openFirstDiagram() {
@@ -1530,15 +1534,58 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var diagram = canvas.scene().diagram();
     var file = dialogs.chooseSaveFile("Export diagram as PNG", diagram.name(), ".png");
     if (file == null) return;
-    var scene =
-        ProfileScene.of(workspace.state().snapshot(), diagram.id(), workspace.runtime().layouts());
-    var image = ProfileModelPainter.png(scene, getFont());
+    var image = image(diagram.id());
     try {
       if (!javax.imageio.ImageIO.write(image, "png", file.toFile()))
         throw new IOException("No PNG writer is available");
       setStatus("Exported diagram '" + diagram.name() + "' to " + file);
     } catch (IOException ex) {
       dialogs.error("Export failed", String.valueOf(ex.getMessage()));
+    }
+  }
+
+  /** Puts the active diagram on the system clipboard as an image, drawn as the PNG export. */
+  void copyImage() {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null) return;
+    var diagram = canvas.scene().diagram();
+    var image = image(diagram.id());
+    try {
+      if (!GraphicsEnvironment.isHeadless())
+        Toolkit.getDefaultToolkit()
+            .getSystemClipboard()
+            .setContents(new ImageSelection(image), null);
+      setStatus("Copied diagram '" + diagram.name() + "' as an image");
+    } catch (IllegalStateException e) {
+      dialogs.error("Copy failed", "The system clipboard is busy; try again.");
+    }
+  }
+
+  /** The diagram as the PNG export and image copy draw it: from the saved state, at 100%. */
+  private java.awt.image.BufferedImage image(UUID diagram) {
+    var scene =
+        ProfileScene.of(workspace.state().snapshot(), diagram, workspace.runtime().layouts());
+    return ProfileModelPainter.png(scene, getFont());
+  }
+
+  /** An image on the clipboard. */
+  record ImageSelection(Image image) implements java.awt.datatransfer.Transferable {
+    @Override
+    public java.awt.datatransfer.DataFlavor[] getTransferDataFlavors() {
+      return new java.awt.datatransfer.DataFlavor[] {java.awt.datatransfer.DataFlavor.imageFlavor};
+    }
+
+    @Override
+    public boolean isDataFlavorSupported(java.awt.datatransfer.DataFlavor flavor) {
+      return java.awt.datatransfer.DataFlavor.imageFlavor.equals(flavor);
+    }
+
+    @Override
+    public Object getTransferData(java.awt.datatransfer.DataFlavor flavor)
+        throws java.awt.datatransfer.UnsupportedFlavorException {
+      if (!isDataFlavorSupported(flavor))
+        throw new java.awt.datatransfer.UnsupportedFlavorException(flavor);
+      return image;
     }
   }
 
@@ -1549,9 +1596,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     syncing = true;
     try {
       if (state == null) {
-        tree.setModel(
-            new javax.swing.tree.DefaultTreeModel(
-                new javax.swing.tree.DefaultMutableTreeNode("No model")));
+        tree.clear();
         form.show(null);
         problemsPanel.show(null, List.of());
         usages.show(null, null);
@@ -1618,7 +1663,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private void canvasSelected() {
     if (syncing) return;
     var canvas = activeCanvas().orElse(null);
-    if (canvas == null) return;
+    if (canvas == null) {
+      diagramContext = false;
+      updateActions();
+      return;
+    }
     var items = canvas.selectedItems();
     if (!items.isEmpty()) {
       syncing = true;
@@ -1677,12 +1726,25 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("open", "Open Model…", key(KeyEvent.VK_O, 0), this::openModel);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
     define("saveCopy", "Save a Copy…", null, this::saveCopy);
+    define(
+        "closeDiagram",
+        "Close Diagram",
+        key(KeyEvent.VK_W, 0),
+        () -> activeCanvas().ifPresent(c -> closeDiagram(c.diagramId())));
     define("close", "Close Model", null, this::closeModel);
+    var palette = define("palette", "Palette", null, () -> {});
+    palette.putValue(Action.SELECTED_KEY, settings.integer("palette.visible").orElse(1) != 0);
+    palette.addPropertyChangeListener(
+        e -> {
+          if (Action.SELECTED_KEY.equals(e.getPropertyName()))
+            settings.setInteger("palette.visible", Boolean.TRUE.equals(e.getNewValue()) ? 1 : 0);
+        });
     define("reload", "Reload from Disk", null, this::reload);
     define("import", "Import…", null, this::importFile);
     define("exportModel", "Export Model…", null, this::exportModel);
     define("export", "Export Diagram as SVG…", null, this::exportSvg);
     define("exportPng", "Export Diagram as PNG…", null, this::exportPng);
+    define("copyImage", "Copy Diagram as Image", null, this::copyImage);
     define("info", "Profile Information…", null, this::profileInfo);
     define(
         "exit",
@@ -1713,6 +1775,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("duplicate", "Duplicate", key(KeyEvent.VK_D, 0), this::duplicateSelection);
     define("delete", "Delete from Model…", key(KeyEvent.VK_DELETE, 0), this::deleteSelection);
     define("move", "Move to…", null, this::moveSelection);
+    define("newElement", "New Element…", key(KeyEvent.VK_N, shift), this::newElement);
     define("moveUp", "Move Up", key(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), () -> reorder(-1));
     define(
         "moveDown", "Move Down", key(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK), () -> reorder(1));
@@ -1748,6 +1811,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         });
     define("validate", "Validate Profile Folder…", null, this::validateProfile);
     define("preview", "Preview Profile Folder…", null, this::previewProfile);
+    dock(primaryDock, KeyEvent.VK_A, key(KeyEvent.VK_B, 0));
+    dock(secondaryDock, KeyEvent.VK_C, key(KeyEvent.VK_B, InputEvent.ALT_DOWN_MASK));
+    dock(bottomDock, KeyEvent.VK_B, key(KeyEvent.VK_J, 0));
+  }
+
+  private static void dock(DockedPanel dock, int mnemonic, KeyStroke key) {
+    var action = dock.toggleAction();
+    action.putValue(Action.MNEMONIC_KEY, mnemonic);
+    action.putValue(Action.ACCELERATOR_KEY, key);
   }
 
   private void updateActions() {
@@ -1760,6 +1832,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "close",
             "reload",
             "info",
+            "newElement",
             "delete",
             "remove",
             "cut",
@@ -1785,8 +1858,16 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     actions.get("pasteViews").setEnabled(canvas && !clipboard.isEmpty() && !clipboard.isCut());
     actions.get("undo").setEnabled(open && workspace.session().editor().canUndo());
     actions.get("redo").setEnabled(open && workspace.session().editor().canRedo());
-    for (var name : List.of("export", "exportPng", "selectAll", "zoomIn", "zoomOut", "zoomReset"))
-      actions.get(name).setEnabled(canvas);
+    for (var name :
+        List.of(
+            "closeDiagram",
+            "export",
+            "exportPng",
+            "copyImage",
+            "selectAll",
+            "zoomIn",
+            "zoomOut",
+            "zoomReset")) actions.get(name).setEnabled(canvas);
     for (var a : Align.values()) actions.get("align" + a.name()).setEnabled(canvas);
     if (open) {
       actions
@@ -1834,6 +1915,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       profile.add(new JMenuItem(actions.get(name)));
     file.add(profile);
     file.addSeparator();
+    file.add(new JMenuItem(actions.get("closeDiagram")));
     file.add(new JMenuItem(actions.get("close")));
     file.add(new JMenuItem(actions.get("exit")));
     bar.add(file);
@@ -1842,7 +1924,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     edit.setMnemonic('E');
     for (var name : List.of("undo", "redo")) edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
-    for (var name : List.of("cut", "copy", "paste", "pasteViews"))
+    for (var name : List.of("cut", "copy", "copyImage", "paste", "pasteViews"))
       edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
     for (var name : List.of("rename", "duplicate", "delete", "move", "moveUp", "moveDown"))
@@ -1858,9 +1940,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           @Override
           public void menuSelected(javax.swing.event.MenuEvent e) {
             model.removeAll();
-            for (var item : creationItems()) model.add(item);
-            if (model.getMenuComponentCount() == 0)
-              model.add(disabled("Select an item in the tree"));
+            model.add(new JMenuItem(actions.get("newElement")));
+            showOnDiagram().ifPresent(model::add);
             model.addSeparator();
             model.add(new JMenuItem(actions.get("validateModel")));
             model.addSeparator();
@@ -1880,35 +1961,20 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
     var diagram = new JMenu("Diagram");
     diagram.setMnemonic('D');
-    diagram.addMenuListener(
-        new javax.swing.event.MenuListener() {
-          @Override
-          public void menuSelected(javax.swing.event.MenuEvent e) {
-            diagram.removeAll();
-            for (var item : diagramItems()) diagram.add(item);
-            if (diagram.getMenuComponentCount() == 0) diagram.add(disabled("Open a diagram"));
-            diagram.addSeparator();
-            diagram.add(new JMenuItem(actions.get("selectAll")));
-            var align = new JMenu("Align");
-            for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
-            diagram.add(align);
-            diagram.add(new JMenuItem(actions.get("resetLabels")));
-            diagram.addSeparator();
-            for (var name : List.of("zoomIn", "zoomOut", "zoomReset"))
-              diagram.add(new JMenuItem(actions.get(name)));
-          }
-
-          @Override
-          public void menuDeselected(javax.swing.event.MenuEvent e) {}
-
-          @Override
-          public void menuCanceled(javax.swing.event.MenuEvent e) {}
-        });
+    for (var name : List.of("remove", "selectAll")) diagram.add(new JMenuItem(actions.get(name)));
+    var align = new JMenu("Align");
+    for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
+    diagram.add(align);
+    diagram.add(new JMenuItem(actions.get("resetLabels")));
+    diagram.addSeparator();
+    for (var name : List.of("zoomIn", "zoomOut", "zoomReset"))
+      diagram.add(new JMenuItem(actions.get(name)));
     bar.add(diagram);
 
     var view = new JMenu("View");
     view.setMnemonic('V');
     for (var dock : docks()) view.add(new JCheckBoxMenuItem(dock.toggleAction()));
+    view.add(new JCheckBoxMenuItem(actions.get("palette")));
     view.addSeparator();
     for (int t = 0; t < bottom.getTabCount(); t++) {
       var component = bottom.getComponentAt(t);
@@ -1920,71 +1986,119 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return bar;
   }
 
-  /**
-   * Keyboard creation: one item per palette tool of the active diagram, binding the tool's inputs
-   * from the selected shapes; then removing views.
-   */
-  List<JMenuItem> diagramItems() {
-    var out = new ArrayList<JMenuItem>();
-    var canvas = activeCanvas().orElse(null);
-    if (canvas == null || canvas.scene().type() == null) return out;
-    for (var group : canvas.scene().type().palette())
-      for (var t : group.tools()) {
-        var item = new JMenuItem("Add " + t.label());
-        item.addActionListener(e -> canvas.createFromSelection(t));
-        out.add(item);
-      }
-    if (!out.isEmpty()) out.add(new JMenuItem(actions.get("remove")));
-    return out;
-  }
+  /** One thing the New Element dialog offers to create, in a group of the dialog. */
+  record Creation(String group, String label, Runnable run) {}
 
-  private static JMenuItem disabled(String text) {
-    var item = new JMenuItem(text);
-    item.setEnabled(false);
-    return item;
-  }
+  static final String DIAGRAMS = "Diagrams";
+  static final String GENERAL = "General";
+  static final String OTHER = "Other";
 
-  /** "New …" items for the tree selection's owner, and "Show on Diagram". */
-  List<JMenuItem> creationItems() {
-    var out = new ArrayList<JMenuItem>();
-    if (!workspace.isOpen()) return out;
+  /** The owner of new content: the tree selection's item, or the model. */
+  private UUID creationOwner() {
     var row = tree.selectedRow();
-    var owner = row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
+    return row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
+  }
+
+  /**
+   * What may be created under the tree selection's owner, by group: its diagrams; then, under each
+   * diagram type, the elements its palette creates; elements every palette creates as general; and
+   * the elements no palette creates. An owner holding a stereotype in several roles gets one entry
+   * per role.
+   */
+  List<Creation> creations() {
+    if (!workspace.isOpen()) return List.of();
+    var owner = creationOwner();
     var env = workspace.state().snapshot().environment();
     var ownerItem = workspace.state().snapshot().item(owner).orElse(null);
+    var groups = new LinkedHashMap<String, List<Creation>>();
+    groups.put(DIAGRAMS, new ArrayList<>());
+    for (var type : env.diagramTypes()) groups.putIfAbsent(type.label(), new ArrayList<>());
+    groups.putIfAbsent(GENERAL, new ArrayList<>());
+    groups.putIfAbsent(OTHER, new ArrayList<>());
+    for (var type : diagramTypes(owner))
+      groups
+          .get(DIAGRAMS)
+          .add(new Creation(DIAGRAMS, type.label(), () -> createDiagram(owner, type)));
+    var homes = paletteGroups(env);
     for (var stereotype : creatable(owner)) {
-      var label = "New " + env.stereotype(stereotype).orElseThrow().label();
-      // An owner holding the stereotype in several roles gets one entry per role.
+      var label = env.stereotype(stereotype).orElseThrow().label();
       var roles =
           ownerItem == null
               ? List.<String>of()
               : env.ownerRoles(ownerItem.stereotype(), stereotype);
-      if (roles.size() < 2) {
-        var item = new JMenuItem(label);
-        item.addActionListener(e -> createItem(owner, stereotype));
-        out.add(item);
-      } else
-        for (var role : roles) {
-          var item = new JMenuItem(label + " (" + words(role) + ")");
-          item.addActionListener(e -> createItem(owner, stereotype, role));
-          out.add(item);
-        }
+      for (var group : homes.getOrDefault(stereotype, List.of(OTHER)))
+        if (roles.size() < 2)
+          groups.get(group).add(new Creation(group, label, () -> createItem(owner, stereotype)));
+        else
+          for (var role : roles)
+            groups
+                .get(group)
+                .add(
+                    new Creation(
+                        group,
+                        label + " (" + words(role) + ")",
+                        () -> createItem(owner, stereotype, role)));
     }
-    for (var type : diagramTypes(owner)) {
-      var item = new JMenuItem("New " + type.label() + " Diagram…");
-      item.addActionListener(e -> createDiagram(owner, type));
-      out.add(item);
+    return groups.values().stream().flatMap(List::stream).toList();
+  }
+
+  /**
+   * The groups of each stereotype a palette creates: the labels of the diagram types whose palette
+   * tools create it, or {@link #GENERAL} if every palette does.
+   */
+  static Map<StereotypeId, List<String>> paletteGroups(ProfileEnvironment env) {
+    var groups = new HashMap<StereotypeId, List<String>>();
+    int palettes = 0;
+    for (var type : env.diagramTypes()) {
+      var created = new LinkedHashSet<StereotypeId>();
+      for (var group : type.palette())
+        for (var tool : group.tools())
+          type.recipe(tool.recipe()).stream()
+              .flatMap(r -> r.steps().stream())
+              .filter(Recipe.Step.Create.class::isInstance)
+              .findFirst()
+              .ifPresent(step -> created.add(((Recipe.Step.Create) step).stereotype()));
+      if (created.isEmpty()) continue;
+      palettes++;
+      for (var id : created) groups.computeIfAbsent(id, k -> new ArrayList<>()).add(type.label());
     }
+    if (palettes > 1)
+      for (var e : groups.entrySet())
+        if (e.getValue().size() == palettes) e.setValue(List.of(GENERAL));
+    return groups;
+  }
+
+  /** Asks which element or diagram to create under the tree selection, and creates it. */
+  void newElement() {
+    var creations = creations();
+    if (creations.isEmpty()) {
+      setStatus("Nothing can be created in the selected item");
+      return;
+    }
+    var byId = new HashMap<UUID, Creation>();
+    var choices = new ArrayList<Dialogs.Choice>();
+    for (var c : creations) {
+      var id = UUID.randomUUID();
+      byId.put(id, c);
+      choices.add(new Dialogs.Choice(id, c.label(), c.group(), null));
+    }
+    var s = workspace.state().snapshot();
+    var picked = dialogs.pickGrouped("New in " + Names.qualified(s, creationOwner()), choices);
+    if (picked != null) byId.get(picked).run().run();
+  }
+
+  /** "Show on Diagram" for a tree selection the active diagram does not show, or none. */
+  private Optional<JMenuItem> showOnDiagram() {
     var canvas = activeCanvas().orElse(null);
-    if (canvas != null
-        && row != null
-        && !row.diagram()
-        && canvas.scene().viewsOf(row.id()).isEmpty()) {
-      var show = new JMenuItem("Show on Diagram");
-      show.addActionListener(e -> canvas.show(row.id(), canvas.freePosition()));
-      out.add(show);
-    }
-    return out;
+    var row = tree.selectedRow();
+    if (canvas == null
+        || row == null
+        || row.diagram()
+        || !workspace.isOpen()
+        || !canvas.scene().viewsOf(row.id()).isEmpty()) return Optional.empty();
+    var show = new JMenuItem("Show on Diagram");
+    show.addActionListener(e -> canvas.show(row.id(), canvas.freePosition()));
+    return Optional.of(show);
   }
 
   private void popup(MouseEvent e) {
@@ -1992,8 +2106,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var path = tree.getPathForLocation(e.getX(), e.getY());
     if (path != null) tree.setSelectionPath(path);
     var menu = new JPopupMenu();
-    for (var item : creationItems()) menu.add(item);
-    if (menu.getComponentCount() > 0) menu.addSeparator();
+    menu.add(new JMenuItem(actions.get("newElement")));
+    showOnDiagram().ifPresent(menu::add);
+    menu.addSeparator();
     for (var name : List.of("cut", "copy", "paste")) menu.add(new JMenuItem(actions.get(name)));
     menu.addSeparator();
     for (var name : List.of("rename", "duplicate", "move", "moveUp", "moveDown"))

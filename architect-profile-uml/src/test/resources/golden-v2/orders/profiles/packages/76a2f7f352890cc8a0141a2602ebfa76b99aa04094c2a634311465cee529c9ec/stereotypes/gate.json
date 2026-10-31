@@ -1,7 +1,0 @@
-{
-  "id": "Gate",
-  "label": "Gate",
-  "specializes": [
-    "MessageEnd"
-  ]
-}

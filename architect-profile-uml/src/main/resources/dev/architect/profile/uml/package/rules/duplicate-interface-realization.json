@@ -1,0 +1,49 @@
+{
+  "code": "DUPLICATE_INTERFACE_REALIZATION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "InterfaceRealization"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "InterfaceRealization",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "contract",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "contract"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "the classifier realizes that interface more than once"
+}

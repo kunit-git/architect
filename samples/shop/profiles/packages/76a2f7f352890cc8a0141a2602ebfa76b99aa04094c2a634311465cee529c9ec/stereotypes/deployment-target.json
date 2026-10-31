@@ -1,8 +1,0 @@
-{
-  "id": "DeploymentTarget",
-  "label": "Deployment target",
-  "abstract": true,
-  "specializes": [
-    "NamedElement"
-  ]
-}

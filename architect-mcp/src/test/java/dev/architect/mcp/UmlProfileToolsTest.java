@@ -109,7 +109,7 @@ class UmlProfileToolsTest {
                 .filter(i -> env.isAnyOf(i.stereotype(), type.owners()))
                 .min(Comparator.comparing(dev.architect.model.generic.Item::id))
                 .orElseThrow();
-        // The first palette tool that needs nothing but the diagram's owner.
+        // The first palette tool that needs nothing but the diagram's owner and draws a shape.
         var tool =
             type.palette().stream()
                 .flatMap(g -> g.tools().stream())
@@ -117,6 +117,9 @@ class UmlProfileToolsTest {
                 .filter(
                     r ->
                         !r.inputs().isEmpty()
+                            && r.steps().stream()
+                                .anyMatch(
+                                    dev.architect.profiles.Recipe.Step.Place.class::isInstance)
                             && r.inputs().stream()
                                 .allMatch(i -> env.isAnyOf(owner.stereotype(), i.targets()))
                             && r.steps().stream()
@@ -156,6 +159,8 @@ class UmlProfileToolsTest {
                             40,
                             "y",
                             40)),
+                    "expectedSessionId",
+                    session.state().sessionId().toString(),
                     "expectedRevision",
                     session.state().revision(),
                     "idempotencyKey",
@@ -298,7 +303,15 @@ class UmlProfileToolsTest {
           tools.call(
               writer,
               "apply_change_set",
-              args("operations", create, "expectedRevision", 0, "idempotencyKey", "invoice-1"));
+              args(
+                  "operations",
+                  create,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  0,
+                  "idempotencyKey",
+                  "invoice-1"));
       assertEquals("applied", applied.get("outcome"));
       var operation = (String) applied.get("operationId");
       var created = ((List<String>) applied.get("created")).getFirst();
@@ -329,6 +342,8 @@ class UmlProfileToolsTest {
                       "documentation",
                       "value",
                       "Changed.")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               1,
               "idempotencyKey",
@@ -465,6 +480,8 @@ class UmlProfileToolsTest {
           args(
               "operations",
               operations,
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               revision,
               "idempotencyKey",
@@ -511,6 +528,8 @@ class UmlProfileToolsTest {
                   args(
                       "operations",
                       List.of(set(O_ORDER, "name", "X")),
+                      "expectedSessionId",
+                      session.state().sessionId().toString(),
                       "expectedRevision",
                       revision,
                       "idempotencyKey",
@@ -529,6 +548,8 @@ class UmlProfileToolsTest {
                       O_PRICED.toString(),
                       "values",
                       Map.of("name", "x"))),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               state.revision(),
               "idempotencyKey",
@@ -544,6 +565,8 @@ class UmlProfileToolsTest {
                   args(
                       "operations",
                       List.of(args("op", "set", "id", "$nope", "path", "name", "value", "X")),
+                      "expectedSessionId",
+                      session.state().sessionId().toString(),
                       "expectedRevision",
                       state.revision(),
                       "idempotencyKey",
@@ -556,6 +579,8 @@ class UmlProfileToolsTest {
               args(
                   "operations",
                   List.of(set(O_ORDER, "name", "Fine")),
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
                   "expectedRevision",
                   state.revision(),
                   "idempotencyKey",
@@ -582,7 +607,14 @@ class UmlProfileToolsTest {
                   writer,
                   "apply_change_set",
                   args(
-                      "operations", delete, "expectedRevision", revision, "idempotencyKey", "d1")));
+                      "operations",
+                      delete,
+                      "expectedSessionId",
+                      session.state().sessionId().toString(),
+                      "expectedRevision",
+                      revision,
+                      "idempotencyKey",
+                      "d1")));
       var wider =
           List.of(args("op", "delete", "ids", List.of(O_SALES.toString(), O_TYPES.toString())));
       fails(
@@ -594,6 +626,8 @@ class UmlProfileToolsTest {
                   args(
                       "operations",
                       wider,
+                      "expectedSessionId",
+                      session.state().sessionId().toString(),
                       "expectedRevision",
                       revision,
                       "idempotencyKey",
@@ -607,6 +641,8 @@ class UmlProfileToolsTest {
               args(
                   "operations",
                   delete,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
                   "expectedRevision",
                   revision,
                   "idempotencyKey",
@@ -633,6 +669,8 @@ class UmlProfileToolsTest {
           args(
               "operations",
               List.of(set(O_ORDER, "name", "X")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               0L,
               "idempotencyKey",
@@ -667,6 +705,8 @@ class UmlProfileToolsTest {
                   set(O_ORDER, "name", "PurchaseOrder"),
                   args(
                       "op", "move", "id", O_CUSTOMER.toString(), "ownerId", O_PAYMENTS.toString())),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               session.state().revision(),
               "idempotencyKey",
@@ -687,6 +727,8 @@ class UmlProfileToolsTest {
           args(
               "operations",
               List.of(set(O_ORDER, "name", "Mine")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               session.state().revision(),
               "idempotencyKey",
@@ -698,6 +740,285 @@ class UmlProfileToolsTest {
       assertTrue(e.details().get("paths").toString().contains(O_ORDER.toString()));
       assertEquals(external, Files.readString(file));
       assertTrue(session.isDirty());
+    }
+  }
+
+  // ---- autonomous use: sessions, pages and selective discovery ---------------------------
+
+  static Map<String, Object> rename(UUID id, String name) {
+    return set(id, "name", name);
+  }
+
+  /**
+   * Revisions start over in every session, so a request written against the model before a restart
+   * would match the revision of the reopened model; the session ID tells them apart.
+   */
+  @Test
+  void aRequestFromBeforeARestartCannotOverwriteALaterEdit() throws Exception {
+    var dir = temp.resolve("m");
+    Map<String, Object> old;
+    try (var session = orders(dir)) {
+      var tools = live(session);
+      old =
+          args(
+              "operations",
+              List.of(rename(O_ORDER, "Stale")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "late");
+      tools.call(
+          writer,
+          "apply_change_set",
+          args(
+              "operations",
+              List.of(rename(O_ORDER, "Saved")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "first"));
+      tools.call(writer, "save_model", Map.of());
+    }
+    try (var session =
+        Session.open(
+            dir,
+            UmlSamples.capabilities(),
+            Map.of(),
+            UUID::randomUUID,
+            Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools = live(session);
+      assertEquals(old.get("expectedRevision"), session.state().revision());
+      var stale = fails("STALE_SESSION", () -> tools.call(writer, "apply_change_set", old));
+      assertEquals(session.state().sessionId().toString(), stale.details().get("sessionId"));
+      var withoutSession = new LinkedHashMap<>(old);
+      withoutSession.remove("expectedSessionId");
+      withoutSession.put("idempotencyKey", "late-2");
+      fails("INVALID_ARGUMENT", () -> tools.call(writer, "apply_change_set", withoutSession));
+      fails(
+          "STALE_SESSION",
+          () ->
+              tools.call(
+                  writer,
+                  "save_model",
+                  args("expectedSessionId", old.get("expectedSessionId"), "dryRun", true)));
+      assertEquals(
+          new dev.architect.model.generic.Value.Text("Saved"),
+          session.state().snapshot().item(O_ORDER).orElseThrow().get("name").orElseThrow());
+    }
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void listingsReachEveryItemThroughCursorsBoundToTheRevision() throws Exception {
+    try (var session = orders(temp.resolve("m"))) {
+      var tools = live(session);
+      var created = new HashSet<String>();
+      for (int batch = 0; batch < 3; batch++) {
+        var operations = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < (batch < 2 ? 200 : 101); i++)
+          operations.add(
+              args(
+                  "op",
+                  "create",
+                  "stereotype",
+                  "org.architect.uml:Class",
+                  "ownerId",
+                  O_SALES.toString(),
+                  "values",
+                  Map.of("name", "Same")));
+        var applied =
+            tools.call(
+                writer,
+                "apply_change_set",
+                args(
+                    "operations",
+                    operations,
+                    "expectedSessionId",
+                    session.state().sessionId().toString(),
+                    "expectedRevision",
+                    session.state().revision(),
+                    "idempotencyKey",
+                    "bulk-" + batch));
+        created.addAll((List<String>) applied.get("created"));
+      }
+      assertEquals(501, created.size());
+
+      for (var request :
+          List.of(
+              args("tool", "list_children", "ownerId", O_SALES.toString()),
+              args("tool", "search_items", "query", "Same"))) {
+        var tool = (String) request.remove("tool");
+        var seen = new LinkedHashSet<String>();
+        String cursor = null;
+        int pages = 0;
+        do {
+          var call = new LinkedHashMap<>(request);
+          call.put("limit", 200);
+          if (cursor != null) call.put("cursor", cursor);
+          var page = tools.call(reader, tool, call);
+          var key = tool.equals("search_items") ? "results" : "items";
+          for (var row : (List<Map<String, Object>>) page.get(key))
+            seen.add((String) row.get("id"));
+          cursor = (String) page.get("nextCursor");
+          assertEquals(cursor != null, page.get("truncated"));
+          pages++;
+        } while (cursor != null);
+        assertEquals(3, pages, tool);
+        assertTrue(seen.containsAll(created), tool + " reaches every item");
+      }
+
+      var first = tools.call(reader, "search_items", args("query", "Same", "limit", 10));
+      var cursor = (String) first.get("nextCursor");
+      fails(
+          "STALE_CURSOR",
+          () -> tools.call(reader, "search_items", args("query", "Sam", "cursor", cursor)));
+      fails(
+          "STALE_CURSOR",
+          () ->
+              tools.call(
+                  reader,
+                  "search_items",
+                  args("query", "Same", "cursor", cursor.replaceFirst("^10\\.", "490."))));
+      tools.call(
+          writer,
+          "apply_change_set",
+          args(
+              "operations",
+              List.of(rename(O_ORDER, "Changed")),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
+              "expectedRevision",
+              session.state().revision(),
+              "idempotencyKey",
+              "change"));
+      fails(
+          "STALE_CURSOR",
+          () -> tools.call(reader, "search_items", args("query", "Same", "cursor", cursor)));
+    }
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void discoveryIsASummaryAndCatalogEntriesAreLookedUpWithCompleteRecipeContracts()
+      throws Exception {
+    try (var session = orders(temp.resolve("m"))) {
+      var tools = live(session);
+      var info = tools.call(reader, "get_model_info", Map.of());
+      var summary = Json.canonical(info.get("catalog"));
+      var full =
+          Json.canonical(
+              tools.call(reader, "get_model_info", args("catalog", "full")).get("catalog"));
+      assertTrue(
+          summary.length() * 10 < full.length(),
+          summary.length() + " characters of summary, " + full.length() + " of catalog");
+      var catalog = (Map<String, Object>) info.get("catalog");
+      var classDiagram =
+          ((List<Map<String, Object>>) catalog.get("diagramTypes"))
+              .stream()
+                  .filter(d -> d.get("id").equals("org.architect.uml:ClassDiagram"))
+                  .findFirst()
+                  .orElseThrow();
+      assertTrue(
+          ((List<?>) classDiagram.get("recipes")).containsAll(List.of("class", "attribute")));
+      assertNull(tools.call(reader, "get_model_info", args("catalog", "none")).get("catalog"));
+      fails("INVALID_ARGUMENT", () -> tools.call(reader, "get_catalog", Map.of()));
+
+      var lookup =
+          (Map<String, Object>)
+              tools
+                  .call(
+                      reader,
+                      "get_catalog",
+                      args(
+                          "stereotypes",
+                          List.of("org.architect.uml:Class", "org.architect.uml:Nope"),
+                          "diagramTypes",
+                          List.of("org.architect.uml:ClassDiagram")))
+                  .get("catalog");
+      assertEquals(
+          List.of("org.architect.uml:Class"),
+          ((List<Map<String, Object>>) lookup.get("stereotypes"))
+              .stream().map(x -> x.get("id")).toList());
+      assertEquals(
+          List.of("org.architect.uml:Nope"),
+          ((Map<String, Object>) lookup.get("missing")).get("stereotypes"));
+      var type = ((List<Map<String, Object>>) lookup.get("diagramTypes")).getFirst();
+      var recipes = (List<Map<String, Object>>) type.get("recipes");
+      var classRecipe =
+          recipes.stream().filter(r -> r.get("id").equals("class")).findFirst().orElseThrow();
+      var input = ((List<Map<String, Object>>) classRecipe.get("inputs")).getFirst();
+      assertEquals("owner", input.get("id"));
+      assertEquals("1", input.get("count"));
+      assertTrue(((List<?>) input.get("targets")).contains("org.architect.uml:Package"));
+      var step = ((List<Map<String, Object>>) classRecipe.get("steps")).getFirst();
+      assertEquals("org.architect.uml:Class", step.get("create"));
+      assertEquals("item", step.get("as"));
+      assertEquals(Map.of("$input", "owner"), step.get("owner"));
+      var paletteRecipes =
+          ((List<Map<String, Object>>) type.get("palette"))
+              .stream()
+                  .flatMap(g -> ((List<Map<String, Object>>) g.get("tools")).stream())
+                  .map(t -> t.get("recipe"))
+                  .toList();
+      assertTrue(paletteRecipes.contains("class"));
+      assertTrue(
+          recipes.stream().anyMatch(r -> r.get("id").equals("attribute")),
+          "recipes outside the palette are listed too");
+
+      var byRecipe =
+          (Map<String, Object>)
+              tools
+                  .call(reader, "get_catalog", args("recipes", List.of("attribute")))
+                  .get("catalog");
+      for (var d : (List<Map<String, Object>>) byRecipe.get("diagramTypes"))
+        assertEquals(
+            List.of("attribute"),
+            ((List<Map<String, Object>>) d.get("recipes")).stream().map(r -> r.get("id")).toList());
+
+      // The recipe ID runs as listed; a qualified name is refused with the IDs to use.
+      Map<String, Object> diagram =
+          args(
+              "op",
+              "create_diagram",
+              "alias",
+              "d",
+              "diagramType",
+              "org.architect.uml:ClassDiagram",
+              "ownerId",
+              O_SALES.toString(),
+              "name",
+              "Recipes");
+      Map<String, Object> qualified =
+          args(
+              "op",
+              "run_recipe",
+              "diagramId",
+              "$d",
+              "recipe",
+              "org.architect.uml:class",
+              "inputs",
+              Map.of("owner", O_SALES.toString()));
+      var preview =
+          tools.call(writer, "preview_change_set", args("operations", List.of(diagram, qualified)));
+      assertEquals("UNKNOWN_RECIPE", preview.get("code"));
+      assertTrue(
+          ((List<Map<String, Object>>) preview.get("problems"))
+              .getFirst()
+              .get("message")
+              .toString()
+              .contains("class, "),
+          preview.toString());
+      var plain = new LinkedHashMap<>(qualified);
+      plain.put("recipe", "class");
+      assertEquals(
+          "valid",
+          tools
+              .call(writer, "preview_change_set", args("operations", List.of(diagram, plain)))
+              .get("outcome"));
     }
   }
 }

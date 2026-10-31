@@ -321,6 +321,18 @@ class GenericStoreTest {
   }
 
   @Test
+  void onlyBundledPackagesAreStoredAsArchives() throws Exception {
+    var dir = write(temp.resolve("archived"), ServicesModel.build());
+    var root = ServicesModel.build().environment().lock().rootPackage();
+    var copy = ModelLayout.resolve(dir, GenericLayout.packageDir(root.digest()));
+    var archive = ModelLayout.resolve(dir, GenericLayout.packageArchive(root.digest()));
+    Files.write(archive, PackageArchive.write(ProfilePackage.read(copy).profilePackage()));
+    assertEquals(List.of("DUPLICATE_PACKAGE"), codes(GenericReader.load(dir)));
+    Journal.deleteTree(copy);
+    assertEquals(List.of("UNEXPECTED_PACKAGE_ARCHIVE"), codes(GenericReader.load(dir)));
+  }
+
+  @Test
   void missingOrMismatchedLocksAreReported() throws Exception {
     var dir = write(temp.resolve("lock"), ServicesModel.build());
     var lock = ModelLayout.resolve(dir, GenericLayout.LOCK);
@@ -384,5 +396,21 @@ class GenericStoreTest {
 
   private static List<String> codes(GenericLoad load) {
     return load.diagnostics().stream().filter(d -> d.isError()).map(d -> d.code()).toList();
+  }
+
+  @Test
+  void operatingSystemFilesNeitherBlockCreationNorAppearInDiagnostics() throws Exception {
+    var dir = Files.createDirectories(temp.resolve("finder"));
+    Files.writeString(dir.resolve(".DS_Store"), "Finder");
+    write(dir, ServicesModel.build());
+    Files.writeString(dir.resolve(ModelLayout.ELEMENTS).resolve(".DS_Store"), "Finder");
+    Files.writeString(dir.resolve(ModelLayout.DIAGRAMS).resolve("._view.json"), "AppleDouble");
+    var load = GenericReader.load(dir);
+    assertEquals(List.of(), load.diagnostics());
+    assertTrue(load.writable());
+    var ignored = Files.readString(dir.resolve(".gitignore"));
+    assertTrue(ignored.startsWith(ModelLayout.LOCAL + "/\n"), ignored);
+    for (var name : List.of(".DS_Store", "._*", "Thumbs.db"))
+      assertTrue(ignored.lines().anyMatch(name::equals), name);
   }
 }

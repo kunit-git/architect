@@ -39,13 +39,16 @@ public final class GenericStore implements AutoCloseable {
     this.diagnostics = diagnostics;
   }
 
-  /** Creates a model with {@code initial}'s content in an absent or empty directory, opened. */
+  /**
+   * Creates a model with {@code initial}'s content in an absent or empty directory (operating
+   * system metadata such as {@code .DS_Store} aside), opened.
+   */
   public static GenericStore create(Path root, Snapshot initial) throws IOException {
     checkSavable(null, initial);
     Files.createDirectories(root);
     root = SafePaths.root(root);
     try (var entries = Files.list(root)) {
-      if (entries.findAny().isPresent())
+      if (entries.anyMatch(p -> !ModelFiles.isOsMetadata(p.getFileName().toString())))
         throw new FileAlreadyExistsException(root.toString(), null, "Directory is not empty");
     }
     Files.writeString(

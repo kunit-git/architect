@@ -1,7 +1,0 @@
-{
-  "id": "AnyReceiveEvent",
-  "label": "Any receive event",
-  "specializes": [
-    "MessageEvent"
-  ]
-}

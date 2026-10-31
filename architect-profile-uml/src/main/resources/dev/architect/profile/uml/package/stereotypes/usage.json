@@ -10,7 +10,10 @@
       "label": "Supplier",
       "type": {
         "reference": [
-          "Interface"
+          "Interface",
+          "Class",
+          "Component",
+          "InterfaceRealization"
         ],
         "onDelete": "cascade"
       },
@@ -22,7 +25,8 @@
       "id": "client",
       "owner": [
         "Class",
-        "Component"
+        "Component",
+        "Usage"
       ]
     },
     {

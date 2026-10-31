@@ -1,7 +1,0 @@
-{
-  "id": "ClearVariableAction",
-  "label": "Clear variable action",
-  "specializes": [
-    "VariableAction"
-  ]
-}

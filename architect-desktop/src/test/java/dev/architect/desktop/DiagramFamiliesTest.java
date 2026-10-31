@@ -72,8 +72,16 @@ class DiagramFamiliesTest {
             var a = s.get(0);
             var b = s.get(1);
             if (a.distance(b) < 4) continue;
-            var mid = new Pt((a.x() + b.x()) / 2, (a.y() + b.y()) / 2);
-            if (!inked(image, e.x(), e.y(), mid)) blank.add(edge.accessibility());
+            // A dashed line may have a gap at any one point: one of a few along it is inked.
+            boolean any = false;
+            for (double t : new double[] {0.5, 0.4, 0.6, 0.3, 0.7})
+              any |=
+                  inked(
+                      image,
+                      e.x(),
+                      e.y(),
+                      new Pt(a.x() + (b.x() - a.x()) * t, a.y() + (b.y() - a.y()) * t));
+            if (!any) blank.add(edge.accessibility());
           }
         }
         assertEquals(List.of(), blank, d.name() + ": painted where the scene draws");

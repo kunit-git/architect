@@ -4,6 +4,7 @@ import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.generic.StereotypeId;
 import dev.architect.profiles.*;
+import dev.architect.profiles.model.Names;
 import java.util.*;
 
 /**
@@ -11,8 +12,10 @@ import java.util.*;
  * each click binds the next input to the innermost shape under it whose item the input accepts; an
  * input nothing on the diagram could satisfy but the diagram's owner can (the landscape owning a
  * new team) is bound to the owner without a click. The first click also says where new shapes go
- * and which shape they are drawn inside. Keyboard creation binds the same inputs from the
- * selection, so mouse and keyboard run the same recipe with the same rule.
+ * and which shape they are drawn inside. A repeating input (the other ends of an N-ary association)
+ * takes clicks until it is full or the user finishes; each click can be taken back. Creation from
+ * the selection binds the same inputs from the selected shapes, so mouse and keyboard run the same
+ * recipe with the same rule.
  */
 final class ProfileToolBinding {
   private final ProfileEnvironment env;
@@ -20,10 +23,22 @@ final class ProfileToolBinding {
   private final DiagramType.Tool tool;
   private final Recipe recipe;
   private final UUID diagramOwner;
-  private final Map<String, UUID> inputs = new LinkedHashMap<>();
+  private final Map<String, List<UUID>> inputs = new LinkedHashMap<>();
+  private final List<UUID> picked = new ArrayList<>();
+  private final Deque<State> history = new ArrayDeque<>();
   private Pt at;
   private UUID parentView;
   private UUID pointedView;
+  private boolean contextTried;
+
+  /** What a click changes, kept so that the click can be taken back. */
+  private record State(
+      Map<String, List<UUID>> inputs,
+      List<UUID> picked,
+      Pt at,
+      UUID parentView,
+      UUID pointedView,
+      boolean contextTried) {}
 
   ProfileToolBinding(ProfileEnvironment env, DiagramType type, DiagramType.Tool tool, UUID owner) {
     this.env = env;
@@ -41,8 +56,16 @@ final class ProfileToolBinding {
     return recipe;
   }
 
-  Map<String, UUID> inputs() {
-    return Collections.unmodifiableMap(inputs);
+  /** The elements bound to each input so far. */
+  Map<String, List<UUID>> inputs() {
+    var out = new LinkedHashMap<String, List<UUID>>();
+    inputs.forEach((k, v) -> out.put(k, List.copyOf(v)));
+    return Collections.unmodifiableMap(out);
+  }
+
+  /** The node views clicked so far, in order. */
+  List<UUID> picked() {
+    return List.copyOf(picked);
   }
 
   /** Where the first click was, in absolute diagram coordinates; null before any click. */
@@ -60,37 +83,61 @@ final class ProfileToolBinding {
     return pointedView;
   }
 
+  private int count(Recipe.Input input) {
+    return inputs.getOrDefault(input.id(), List.of()).size();
+  }
+
+  private void bind(Recipe.Input input, UUID item) {
+    inputs.computeIfAbsent(input.id(), k -> new ArrayList<>()).add(item);
+  }
+
+  /** Every input has at least its fewest elements: the recipe can run. */
   boolean complete() {
-    return recipe.inputs().stream().allMatch(i -> inputs.containsKey(i.id()));
+    return recipe.inputs().stream().allMatch(i -> count(i) >= i.min());
+  }
+
+  /** The recipe can run and no input takes more, so it runs without being finished by hand. */
+  boolean finished() {
+    return complete() && recipe.inputs().stream().allMatch(i -> i.full(count(i)));
   }
 
   /**
-   * The next input a click binds: inputs pointed at come first; a context input is bound with the
-   * first click and needs a click of its own only when nothing under that click and not the
-   * diagram's owner fits it.
+   * The next input a click binds: inputs short of their fewest elements first, pointed ones before
+   * a context input, which is bound with the first click and needs a click of its own only when
+   * nothing under that click and not the diagram's owner fits it; then a repeating input that takes
+   * more.
    */
   Optional<Recipe.Input> next() {
-    var unbound = recipe.inputs().stream().filter(i -> !inputs.containsKey(i.id())).toList();
-    return unbound.stream()
+    var needed = recipe.inputs().stream().filter(i -> count(i) < i.min()).toList();
+    if (needed.isEmpty())
+      return recipe.inputs().stream().filter(i -> i.repeating() && !i.full(count(i))).findFirst();
+    return needed.stream()
         .filter(i -> !i.context() || contextTried)
         .findFirst()
-        .or(() -> unbound.stream().findFirst());
+        .or(() -> needed.stream().findFirst());
   }
 
-  private boolean contextTried;
-
-  /** What to tell the user now: which input the next click binds. */
+  /** What to tell the user now: which input the next click binds, and how to finish. */
   String prompt() {
-    return next()
-        .map(i -> tool.label() + ": click the " + i.label().toLowerCase(Locale.ROOT))
-        .orElse(tool.label());
+    var input = next();
+    if (input.isEmpty()) return tool.label();
+    var i = input.get();
+    var label = i.label().toLowerCase(Locale.ROOT);
+    var what = i.repeating() ? label : "the " + label;
+    if (complete()) return tool.label() + ": click " + what + ", Enter to finish, Esc to cancel";
+    int missing = i.min() - count(i);
+    return tool.label()
+        + ": click "
+        + what
+        + (i.repeating() ? " (" + missing + " more needed)" : "");
   }
 
   /**
-   * Binds inputs from a click at {@code p}; returns false when the click could not bind the next
-   * input (nothing under it is accepted and the diagram's owner is not either).
+   * Binds inputs from a click at {@code p}; returns false, changing nothing, when the click could
+   * not bind the next input (nothing under it is accepted and the diagram's owner is not either).
    */
   boolean click(ProfileScene scene, Pt p) {
+    var before = save();
     var under = new ArrayList<UUID>();
     for (var view : scene.nodesAt(p)) scene.itemOf(view).ifPresent(under::add);
     boolean first = at == null;
@@ -98,54 +145,88 @@ final class ProfileToolBinding {
       at = p;
       parentView = parentFor(scene, p);
     }
-    var before = Set.copyOf(inputs.values());
-    boolean consumed = bindPointed(scene, under);
-    if (first && consumed) {
-      var picked =
-          inputs.values().stream().filter(id -> !before.contains(id)).findFirst().orElse(null);
-      pointedView =
+    boolean consumed = next().isEmpty();
+    var hit = bindPointed(scene, under);
+    if (hit != null) {
+      consumed = true;
+      var view =
           scene.nodesAt(p).stream()
-              .filter(v -> scene.itemOf(v).filter(i -> i.equals(picked)).isPresent())
+              .filter(v -> scene.itemOf(v).filter(hit::equals).isPresent())
               .findFirst()
               .orElse(null);
+      if (view != null) picked.add(view);
+      if (first) pointedView = view;
     }
     if (first) {
       bindContext(scene, scene.contextItemsAt(p));
       // A context input nothing fitted is pointed at like any other, from the next click on.
-      if (!consumed) consumed = recipe.inputs().stream().anyMatch(i -> inputs.containsKey(i.id()));
+      if (!consumed) consumed = !inputs.isEmpty();
     }
-    if (!consumed && inputs.isEmpty()) {
-      at = null;
-      pointedView = null;
-      contextTried = false;
-    }
+    if (!consumed) restore(before);
+    else history.push(before);
     return consumed;
   }
 
+  /** Takes back the last click; false when there was none. */
+  boolean back() {
+    if (history.isEmpty()) return false;
+    restore(history.pop());
+    return true;
+  }
+
+  private List<UUID> all() {
+    return inputs.values().stream().flatMap(List::stream).toList();
+  }
+
+  private State save() {
+    var copy = new LinkedHashMap<String, List<UUID>>();
+    inputs.forEach((k, v) -> copy.put(k, List.copyOf(v)));
+    return new State(copy, List.copyOf(picked), at, parentView, pointedView, contextTried);
+  }
+
+  private void restore(State s) {
+    inputs.clear();
+    s.inputs().forEach((k, v) -> inputs.put(k, new ArrayList<>(v)));
+    picked.clear();
+    picked.addAll(s.picked());
+    at = s.at();
+    parentView = s.parentView();
+    pointedView = s.pointedView();
+    contextTried = s.contextTried();
+  }
+
   /**
-   * Binds the next pointed input from {@code under}, then owner defaults; true if one was bound.
+   * Binds the next pointed input from {@code under}, then owner defaults; returns the item the
+   * click bound, or null. A repeating input takes no item an earlier click bound: each end of an
+   * N-ary association is a different class.
    */
-  private boolean bindPointed(ProfileScene scene, List<UUID> under) {
-    boolean consumed = false;
+  private UUID bindPointed(ProfileScene scene, List<UUID> under) {
+    UUID hit = null;
     while (true) {
       var input = next();
-      if (input.isEmpty()) return true;
-      if (input.get().context() && !contextTried) return consumed;
-      var accepted = input.get().targets();
-      if (!consumed) {
-        var hit = under.stream().filter(id -> eligible(scene, id, accepted)).findFirst();
-        var free = hit.filter(id -> !inputs.containsValue(id)).or(() -> hit);
+      if (input.isEmpty()) return hit;
+      var i = input.get();
+      if (i.context() && !contextTried) return hit;
+      // A repeating input that has enough waits for another click rather than an owner default.
+      if (hit != null && count(i) >= i.min()) return hit;
+      if (hit == null) {
+        var eligible =
+            under.stream()
+                .filter(id -> eligible(scene, id, i.targets()))
+                .filter(id -> !i.repeating() || !all().contains(id))
+                .findFirst();
+        var free = eligible.filter(id -> !all().contains(id)).or(() -> eligible);
         if (free.isPresent()) {
-          inputs.put(input.get().id(), free.get());
-          consumed = true;
+          bind(i, free.get());
+          hit = free.get();
           continue;
         }
       }
-      if (ownerDefault(scene, accepted)) {
-        inputs.put(input.get().id(), diagramOwner);
+      if (!i.repeating() && ownerDefault(scene, i.targets())) {
+        bind(i, diagramOwner);
         continue;
       }
-      return consumed;
+      return hit;
     }
   }
 
@@ -156,29 +237,107 @@ final class ProfileToolBinding {
   private void bindContext(ProfileScene scene, List<UUID> under) {
     contextTried = true;
     for (var input : recipe.inputs()) {
-      if (!input.context() || inputs.containsKey(input.id())) continue;
+      if (!input.context() || count(input) > 0) continue;
       var hit =
           under.stream()
-              .filter(id -> !inputs.containsValue(id) && eligible(scene, id, input.targets()))
+              .filter(id -> !all().contains(id) && eligible(scene, id, input.targets()))
               .findFirst();
-      if (hit.isPresent()) inputs.put(input.id(), hit.get());
-      else if (eligible(scene, diagramOwner, input.targets())) inputs.put(input.id(), diagramOwner);
+      if (hit.isPresent()) bind(input, hit.get());
+      else if (eligible(scene, diagramOwner, input.targets())) bind(input, diagramOwner);
     }
   }
 
-  /** Binds inputs from selected items in order, then owner defaults; true when complete. */
-  boolean select(ProfileScene scene, List<UUID> items) {
+  /**
+   * The node views the next click could use: those showing an item the next pointed input accepts
+   * and, for a repeating input, no input holds yet and, before the first click, those showing an
+   * item a context input accepts or that may hold the recipe's first created shape. The canvas
+   * greys out every other view.
+   */
+  Set<UUID> usable(ProfileScene scene) {
+    var out = new LinkedHashSet<UUID>();
+    var input = next();
+    boolean first = at == null;
+    for (var n : scene.nodes()) {
+      var item = n.itemId();
+      if (input.isPresent()
+          && (!input.get().context() || contextTried)
+          && eligible(scene, item, input.get().targets())
+          && !(input.get().repeating() && all().contains(item))) out.add(n.id());
+      else if (first && (fitsContext(scene, item) || holder(scene, List.of(n.id())) != null))
+        out.add(n.id());
+    }
+    return out;
+  }
+
+  private boolean fitsContext(ProfileScene scene, UUID item) {
+    for (var i : recipe.inputs())
+      if (i.context() && count(i) == 0 && eligible(scene, item, i.targets())) return true;
+    return false;
+  }
+
+  /**
+   * Binds inputs from the selected items in order, then owner defaults: a single input takes the
+   * first item it accepts, a repeating one every item it accepts up to its most. Returns why the
+   * selection does not fit, or empty when it does: an item no input accepts, an input left short,
+   * or an item left over.
+   */
+  Optional<String> select(ProfileScene scene, List<UUID> items) {
+    for (var item : items)
+      if (recipe.inputs().stream().noneMatch(i -> eligible(scene, item, i.targets())))
+        return Optional.of(unusable(scene, item));
     var remaining = new ArrayList<>(items);
     for (var input : recipe.inputs()) {
       var accepted = input.targets();
-      var hit = remaining.stream().filter(id -> eligible(scene, id, accepted)).findFirst();
-      if (hit.isPresent()) {
-        inputs.put(input.id(), hit.get());
-        remaining.remove(hit.get());
-      } else if (eligible(scene, diagramOwner, accepted)) inputs.put(input.id(), diagramOwner);
-      else return false;
+      var hits = remaining.stream().filter(id -> eligible(scene, id, accepted)).toList();
+      if (input.repeating()) {
+        var taken =
+            input.max() == null ? hits : hits.subList(0, Math.min(input.max(), hits.size()));
+        if (taken.size() < input.min())
+          return Optional.of(
+              tool.label()
+                  + ": select "
+                  + (input.min() - taken.size())
+                  + " more ("
+                  + input.label().toLowerCase(Locale.ROOT)
+                  + " takes "
+                  + input.multiplicity()
+                  + ")");
+        for (var id : taken) bind(input, id);
+        remaining.removeAll(taken);
+      } else if (!hits.isEmpty()) {
+        bind(input, hits.getFirst());
+        remaining.remove(hits.getFirst());
+      } else if (eligible(scene, diagramOwner, accepted)) bind(input, diagramOwner);
+      else
+        return Optional.of(
+            tool.label()
+                + ": nothing selected can be the "
+                + input.label().toLowerCase(Locale.ROOT));
     }
-    return true;
+    if (remaining.isEmpty()) return Optional.empty();
+    return Optional.of(
+        tool.label()
+            + ": "
+            + Names.name(scene.snapshot(), remaining.getFirst())
+            + " is one more than it takes");
+  }
+
+  private String unusable(ProfileScene scene, UUID item) {
+    var kind =
+        scene
+            .snapshot()
+            .item(item)
+            .flatMap(i -> env.stereotype(i.stereotype()))
+            .map(Stereotype::label)
+            .orElse("element");
+    var article = "AEIOUaeiou".indexOf(kind.charAt(0)) >= 0 ? "an " : "a ";
+    return tool.label()
+        + ": "
+        + Names.name(scene.snapshot(), item)
+        + " is "
+        + article
+        + kind
+        + ", which it cannot use";
   }
 
   /**
@@ -211,11 +370,7 @@ final class ProfileToolBinding {
   }
 
   private UUID holder(ProfileScene scene, Collection<UUID> views) {
-    var created =
-        recipe.steps().stream()
-            .filter(Recipe.Step.Create.class::isInstance)
-            .map(s -> ((Recipe.Step.Create) s).stereotype())
-            .findFirst();
+    var created = recipe.shown();
     if (created.isEmpty()) return null;
     for (var view : views) {
       if (scene.node(view).isEmpty()) continue;

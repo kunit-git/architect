@@ -59,6 +59,12 @@ final class ModelCommands {
               + root.packageVersion()
               + " in "
               + dir);
+      try {
+        if (dev.architect.git.Git.init(dir, GitCommands.gitEnvironment))
+          out.println("Initialized a Git repository in " + dir);
+      } catch (dev.architect.git.GitException e) {
+        err.println("Warning: no Git repository created: " + e.getMessage());
+      }
       return OK;
     } catch (dev.architect.commands.CommandException e) {
       e.problems().forEach(err::println);

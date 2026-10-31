@@ -41,6 +41,10 @@ public final class ProfileScene {
   public static final String NODE_FILL = Colors.CLASSIFIER_FILL;
 
   private static final double BASELINE = 12;
+
+  /** Space before each wrapped text that follows other text. */
+  private static final double WRAP_GAP = 4;
+
   private static final double SYMBOL_HEIGHT = 16;
   private static final double SYMBOL_WIDTH = 24;
 
@@ -53,6 +57,8 @@ public final class ProfileScene {
    * @param bounds absolute bounds after layout
    * @param shape the outline shape, or null when the presentation is unknown
    * @param accessibility the screen-reader label rendered from the presentation's template
+   * @param overflow how far the node's wrapped text reaches below its bounds, which an editor may
+   *     scroll its labels by; zero when it fits
    */
   public record NodeShape(
       UUID id,
@@ -63,10 +69,24 @@ public final class ProfileScene {
       Shape shape,
       String accessibility,
       List<Mark> marks,
-      List<Mark> outside) {
+      List<Mark> outside,
+      double overflow) {
     public NodeShape {
       marks = List.copyOf(marks);
       outside = List.copyOf(outside);
+    }
+
+    public NodeShape(
+        UUID id,
+        UUID itemId,
+        UUID parentId,
+        String presentation,
+        Rect bounds,
+        Shape shape,
+        String accessibility,
+        List<Mark> marks,
+        List<Mark> outside) {
+      this(id, itemId, parentId, presentation, bounds, shape, accessibility, marks, outside, 0);
     }
 
     public NodeShape(
@@ -259,7 +279,8 @@ public final class ProfileScene {
               node.shape(),
               node.accessibility(),
               node.marks(),
-              marks));
+              marks,
+              node.overflow()));
     }
   }
 
@@ -375,7 +396,7 @@ public final class ProfileScene {
       // A child on its parent's border is stored where it was dropped and drawn on the border, so
       // dragging it slides it along the border and it follows the parent when that is resized.
       if (v.parentId() != null && onBoundary(snapshot, type, byId.get(v.parentId()), v))
-        b = onBorder(parent, b);
+        b = onBorder(parent, b, stemmed(snapshot, v) ? STUB_LENGTH : -1);
       ordered.add(v);
       stored.put(v.id(), b);
       for (var c : children.getOrDefault(v.id(), List.of())) queue.add(Map.entry(c, b));
@@ -403,17 +424,34 @@ public final class ProfileScene {
 
   /** {@code child} moved so its centre is the point of {@code parent}'s border nearest to it. */
   static Rect onBorder(Rect parent, Rect child) {
+    return onBorder(parent, child, -1);
+  }
+
+  /**
+   * {@code child} moved onto the point of {@code parent}'s border nearest to it: centred on it, or,
+   * with a {@code stem} of zero or more, that far outside it (a ball or socket on its stem).
+   */
+  static Rect onBorder(Rect parent, Rect child, double stem) {
     var c = child.center();
     double x = Math.clamp(c.x(), parent.x(), parent.maxX());
     double y = Math.clamp(c.y(), parent.y(), parent.maxY());
     var side = side(parent, new Pt(x, y));
+    double out = stem < 0 ? 0 : stem;
+    double w = child.width() / 2, h = child.height() / 2;
     switch (side) {
-      case LEFT -> x = parent.x();
-      case RIGHT -> x = parent.maxX();
-      case TOP -> y = parent.y();
-      case BOTTOM -> y = parent.maxY();
+      case LEFT -> x = parent.x() - (stem < 0 ? 0 : out + w);
+      case RIGHT -> x = parent.maxX() + (stem < 0 ? 0 : out + w);
+      case TOP -> y = parent.y() - (stem < 0 ? 0 : out + h);
+      case BOTTOM -> y = parent.maxY() + (stem < 0 ? 0 : out + h);
     }
-    return new Rect(x - child.width() / 2, y - child.height() / 2, child.width(), child.height());
+    return new Rect(x - w, y - h, child.width(), child.height());
+  }
+
+  /** True if {@code view}'s presentation is a shape drawn on a stem beyond its parent's border. */
+  private static boolean stemmed(Snapshot snapshot, NodeView view) {
+    return snapshot.environment().notation(view.presentation()).orElse(null)
+            instanceof dev.architect.profiles.Notation.Node n
+        && Outlines.stemmed(n.shape());
   }
 
   private enum Side {
@@ -483,13 +521,23 @@ public final class ProfileScene {
     var text = Colors.text(view.style());
     var border = style == null || style.border() == null ? null : style.border();
     boolean outlined = border != dev.architect.profiles.Notation.LineStyle.NONE;
+    var outline = Outlines.shape(notation.shape(), r);
+    if (Outlines.stemmed(notation.shape()) && attachedTo(view)) {
+      // A ball or socket on its parent's border hangs on a stem from that border, a socket opening
+      // away from the parent.
+      var away = outward(view, r);
+      double ux = away == Side.RIGHT ? 1 : away == Side.LEFT ? -1 : 0;
+      double uy = away == Side.BOTTOM ? 1 : away == Side.TOP ? -1 : 0;
+      double half = Math.min(r.width(), r.height()) / 2;
+      var c = r.center();
+      var near = new Pt(c.x() - ux * half, c.y() - uy * half);
+      var root = new Pt(near.x() - ux * STUB_LENGTH, near.y() - uy * STUB_LENGTH);
+      marks.add(new Mark.Polyline(List.of(root, near), stroke, null));
+      if (notation.shape() == Shape.SOCKET) outline = Outlines.socket(r, near);
+    }
+    if (notation.shape() == Shape.SOCKET) fill = null;
     marks.add(
-        new Mark.Outline(
-            Outlines.shape(notation.shape(), r),
-            fill,
-            outlined ? stroke : null,
-            outlined ? border : null,
-            1));
+        new Mark.Outline(outline, fill, outlined ? stroke : null, outlined ? border : null, 1));
     for (var detail : Outlines.details(notation.shape(), r))
       marks.add(
           new Mark.Outline(
@@ -511,10 +559,14 @@ public final class ProfileScene {
     var shown = new ArrayList<Integer>();
     var outsideLines = new ArrayList<Integer>();
     var cornerLines = new ArrayList<Integer>();
+    var wrapLines = new ArrayList<Integer>();
     for (int i = 0; i < rendered.lines().size(); i++)
       if (!rendered.lines().get(i).isEmpty()) {
         var line = notation.text().get(i);
-        (line.outside() ? outsideLines : line.corner() ? cornerLines : shown).add(i);
+        (line.outside()
+                ? outsideLines
+                : line.corner() ? cornerLines : line.wrap() ? wrapLines : shown)
+            .add(i);
       }
     double y = r.y() + Outlines.top(notation.shape(), r) + PADDING;
     if (centred) y = r.y() + (r.height() - shown.size() * LINE) / 2 - 2;
@@ -570,6 +622,29 @@ public final class ProfileScene {
       y += LINE;
     }
     if (tabbed) y = Math.max(y, r.y() + Outlines.FRAME_TAB_HEIGHT);
+    // Wrapped text follows, left-aligned, a little apart from the lines above and from each other.
+    double overflow = 0;
+    if (!wrapLines.isEmpty()) {
+      if (icon != null) y = Math.max(y, icon.maxY() + PADDING);
+      double width = r.width() - 2 * PADDING;
+      boolean first = true;
+      for (var i : wrapLines) {
+        if (rendered.lines().get(i).isBlank()) continue;
+        if (!first || !shown.isEmpty()) y += WRAP_GAP;
+        first = false;
+        for (var piece : TextMetrics.wrap(rendered.lines().get(i), width)) {
+          marks.add(
+              new Mark.Label(
+                  piece,
+                  new Pt(r.x() + PADDING, y + BASELINE),
+                  Mark.Anchor.START,
+                  notation.text().get(i).style(),
+                  text));
+          y += LINE;
+        }
+      }
+      overflow = Math.max(0, y + PADDING - r.maxY());
+    }
     if (icon != null && !rendered.sections().isEmpty()) y = Math.max(y, icon.maxY());
     for (var section : rendered.sections()) {
       y += 2;
@@ -610,9 +685,10 @@ public final class ProfileScene {
         lines.add(rendered.lines().get(i));
         styles.add(notation.text().get(i).style());
       }
-      // Beside its stubs the name turns a quarter, so the two do not cross.
+      // Beside its stubs the name turns a quarter, so the two do not cross; so does the name of a
+      // ball or socket a line leaves from, the line continuing its stem.
       var side = view.parentId() == null || !attachedTo(view) ? Side.BOTTOM : stubSide;
-      if (stubbed)
+      if (stubbed || (Outlines.stemmed(notation.shape()) && attachedTo(view) && joined(view)))
         side =
             switch (side) {
               case LEFT, RIGHT -> Side.BOTTOM;
@@ -631,7 +707,8 @@ public final class ProfileScene {
         notation.shape(),
         rendered.accessibility(),
         marks,
-        outside);
+        outside,
+        overflow);
   }
 
   /**
@@ -681,6 +758,14 @@ public final class ProfileScene {
           };
       out.add(at);
     }
+  }
+
+  /** True if a line on the diagram ends at {@code view}. */
+  private boolean joined(NodeView view) {
+    for (var e : snapshot.edges().values())
+      if (e.diagramId().equals(view.diagramId()))
+        for (var end : e.ends()) if (view.id().equals(end.viewId())) return true;
+    return false;
   }
 
   /** True if {@code view} is drawn on its parent's border. */

@@ -1,9 +1,0 @@
-{
-  "id": "Deployment.line",
-  "for": "Deployment",
-  "kind": "edge",
-  "line": "dashed",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Deployment"
-}

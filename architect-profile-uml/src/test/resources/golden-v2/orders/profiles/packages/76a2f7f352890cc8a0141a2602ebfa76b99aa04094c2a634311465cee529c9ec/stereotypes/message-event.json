@@ -1,8 +1,0 @@
-{
-  "id": "MessageEvent",
-  "label": "Message event",
-  "abstract": true,
-  "specializes": [
-    "Event"
-  ]
-}

@@ -1,7 +1,0 @@
-{
-  "id": "PartDecomposition",
-  "label": "Part decomposition",
-  "specializes": [
-    "InteractionUse"
-  ]
-}

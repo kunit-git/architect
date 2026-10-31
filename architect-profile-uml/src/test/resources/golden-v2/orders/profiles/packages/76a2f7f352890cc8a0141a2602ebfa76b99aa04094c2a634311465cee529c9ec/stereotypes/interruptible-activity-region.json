@@ -1,7 +1,0 @@
-{
-  "id": "InterruptibleActivityRegion",
-  "label": "Interruptible activity region",
-  "specializes": [
-    "ActivityGroup"
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "id": "Dependency.line",
-  "for": "Dependency",
-  "kind": "edge",
-  "line": "dashed",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Dependency {name}"
-}

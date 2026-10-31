@@ -18,7 +18,13 @@
   },
   "text": [
     {
-      "template": "{body}"
+      "template": "{body}",
+      "placement": "wrap"
+    },
+    {
+      "template": "{documentation}",
+      "style": "italic",
+      "placement": "wrap"
     }
   ],
   "icon": "icon",

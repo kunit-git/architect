@@ -46,8 +46,8 @@ public final class Recipes {
   }
 
   /**
-   * Runs recipe {@code recipeId} of {@code diagram} with element inputs by input ID. Missing,
-   * unknown or ineligible inputs reject the run with {@code RECIPE_INPUT}.
+   * Runs recipe {@code recipeId} of {@code diagram} with one element per input by input ID.
+   * Missing, unknown or ineligible inputs reject the run with {@code RECIPE_INPUT}.
    */
   public static Outcome run(
       ProfileEnvironment env,
@@ -57,6 +57,34 @@ public final class Recipes {
       Map<String, UUID> inputs,
       ItemLookup model,
       Supplier<UUID> ids) {
+    return run(env, validation, diagram, recipeId, single(inputs), Map.of(), model, ids);
+  }
+
+  /** Each input bound to its one element. */
+  public static Map<String, List<UUID>> single(Map<String, UUID> inputs) {
+    var out = new LinkedHashMap<String, List<UUID>>();
+    inputs.forEach((k, v) -> out.put(k, List.of(v)));
+    return out;
+  }
+
+  /**
+   * Runs a recipe as above, with the elements of each input by input ID, and {@code existing} items
+   * by step name standing for what those {@code reuse} steps would create: the steps are skipped
+   * and later steps refer to the items. Fewer or more elements than an input takes, an element
+   * given twice for one input, a step that is not {@code reuse}, or an item that is not of its
+   * stereotype, reject the run with {@code RECIPE_INPUT}. A {@code match} step whose owner already
+   * holds an item of its stereotype with its {@code set} values creates nothing either: later steps
+   * refer to that item.
+   */
+  public static Outcome run(
+      ProfileEnvironment env,
+      Validation validation,
+      DiagramType diagram,
+      String recipeId,
+      Map<String, List<UUID>> inputs,
+      Map<String, UUID> existing,
+      ItemLookup model,
+      Supplier<UUID> ids) {
     var recipe =
         diagram
             .recipe(recipeId)
@@ -64,22 +92,47 @@ public final class Recipes {
                 () -> new IllegalArgumentException(diagram.id() + " has no recipe " + recipeId));
     var problems = new ArrayList<Finding>();
     for (var input : recipe.inputs()) {
-      var given = inputs.get(input.id());
-      var stereotype = given == null ? Optional.<StereotypeId>empty() : model.stereotypeOf(given);
-      if (given == null) problems.add(input(input.id(), "is required"));
-      else if (stereotype.isEmpty()) problems.add(input(input.id(), "no item " + given));
-      else if (!env.isAnyOf(stereotype.get(), input.targets()))
-        problems.add(input(input.id(), stereotype.get() + " is not one of " + input.targets()));
+      var given = inputs.getOrDefault(input.id(), List.of());
+      if (given.isEmpty()) {
+        problems.add(input(input.id(), "is required"));
+        continue;
+      }
+      if (given.size() < input.min() || input.max() != null && given.size() > input.max())
+        problems.add(
+            input(input.id(), "takes " + input.multiplicity() + " elements, not " + given.size()));
+      if (new HashSet<>(given).size() < given.size())
+        problems.add(input(input.id(), "lists an element twice"));
+      for (var element : given) {
+        var stereotype = model.stereotypeOf(element);
+        if (stereotype.isEmpty()) problems.add(input(input.id(), "no item " + element));
+        else if (!env.isAnyOf(stereotype.get(), input.targets()))
+          problems.add(input(input.id(), stereotype.get() + " is not one of " + input.targets()));
+      }
     }
     for (var key : inputs.keySet())
       if (recipe.inputs().stream().noneMatch(i -> i.id().equals(key)))
         problems.add(input(key, "is not an input of " + recipeId));
+    for (var e : existing.entrySet()) {
+      var step =
+          recipe.steps().stream()
+              .filter(s -> s instanceof Recipe.Step.Create c && c.as().equals(e.getKey()))
+              .map(Recipe.Step.Create.class::cast)
+              .findFirst();
+      var stereotype = model.stereotypeOf(e.getValue());
+      if (step.isEmpty() || !step.get().reuse())
+        problems.add(input(e.getKey(), "is not a reusable step of " + recipeId));
+      else if (stereotype.isEmpty()) problems.add(input(e.getKey(), "no item " + e.getValue()));
+      else if (!env.isA(stereotype.get(), step.get().stereotype()))
+        problems.add(input(e.getKey(), stereotype.get() + " is not a " + step.get().stereotype()));
+    }
     if (!problems.isEmpty()) return new Outcome(List.of(), List.of(), problems, problems);
 
+    var reused = new HashMap<>(existing);
     var created = new LinkedHashMap<String, Item>();
     var placements = new ArrayList<Placement>();
     for (var step : recipe.steps())
       switch (step) {
+        case Recipe.Step.Create c when reused.containsKey(c.as()) -> {}
         case Recipe.Step.Create c -> {
           var values = new TreeMap<String, Value>();
           for (var p : env.properties(c.stereotype()))
@@ -87,9 +140,14 @@ public final class Recipes {
               values.put(p.key(), withMemberIds(p, p.defaultValue(), ids));
           for (var e : c.set().entrySet()) {
             var p = env.property(c.stereotype(), e.getKey()).orElseThrow();
-            values.put(e.getKey(), value(p, e.getValue(), inputs, created, ids));
+            values.put(e.getKey(), value(p, e.getValue(), inputs, reused, created, ids));
           }
-          var owner = c.owner() == null ? null : target(c.owner(), inputs, created);
+          var owner = c.owner() == null ? null : target(c.owner(), inputs, reused, created);
+          var match = c.match() ? matching(model, owner, c, values) : null;
+          if (match != null) {
+            reused.put(c.as(), match);
+            continue;
+          }
           var item =
               new Item(
                   ids.get(),
@@ -104,7 +162,9 @@ public final class Recipes {
         case Recipe.Step.Place p ->
             placements.add(
                 new Placement(
-                    created.get(p.item()).id(),
+                    reused.containsKey(p.item())
+                        ? reused.get(p.item())
+                        : created.get(p.item()).id(),
                     p.presentation(),
                     env.notation(p.presentation()).orElseThrow() instanceof Notation.Edge));
       }
@@ -120,23 +180,45 @@ public final class Recipes {
     return new Outcome(items, placements, findings, Validation.introduced(before, after));
   }
 
+  /**
+   * The item {@code owner} already holds of the step's stereotype with the step's {@code set}
+   * values, if any.
+   */
+  private static UUID matching(
+      ItemLookup model, UUID owner, Recipe.Step.Create c, Map<String, Value> values) {
+    if (owner == null) return null;
+    for (var child : model.children(owner))
+      if (child.stereotype().equals(c.stereotype())
+          && c.set().keySet().stream()
+              .allMatch(k -> child.get(k).equals(Optional.ofNullable(values.get(k)))))
+        return child.id();
+    return null;
+  }
+
   private static Finding input(String id, String message) {
     return new Finding(
         Category.VALUE, Diagnostic.error("RECIPE_INPUT", id, "input " + id + " " + message));
   }
 
   private static UUID target(
-      Recipe.Placeholder p, Map<String, UUID> inputs, Map<String, Item> created) {
-    return p.input() ? inputs.get(p.name()) : created.get(p.name()).id();
+      Recipe.Placeholder p,
+      Map<String, List<UUID>> inputs,
+      Map<String, UUID> existing,
+      Map<String, Item> created) {
+    if (p.input()) return inputs.get(p.name()).getFirst();
+    return existing.containsKey(p.name()) ? existing.get(p.name()) : created.get(p.name()).id();
   }
 
   private static Value value(
       PropertyDescriptor p,
       JsonValue json,
-      Map<String, UUID> inputs,
+      Map<String, List<UUID>> inputs,
+      Map<String, UUID> existing,
       Map<String, Item> created,
       Supplier<UUID> ids) {
-    var substituted = Recipe.Placeholder.substitute(json, ph -> target(ph, inputs, created));
+    var substituted =
+        Recipe.Placeholder.substitute(
+            Recipe.Each.expand(json, inputs::get), ph -> target(ph, inputs, existing, created));
     if (p.many() && !(substituted instanceof JsonValue.JsonArray))
       substituted = new JsonValue.JsonArray(List.of(substituted));
     return withMemberIds(p, ValueCodec.decode(p, substituted, p.key()), ids);

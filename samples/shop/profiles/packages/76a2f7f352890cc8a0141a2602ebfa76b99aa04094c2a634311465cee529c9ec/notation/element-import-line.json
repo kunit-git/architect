@@ -1,9 +1,0 @@
-{
-  "id": "ElementImport.line",
-  "for": "ElementImport",
-  "kind": "edge",
-  "line": "dashed",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Element import"
-}

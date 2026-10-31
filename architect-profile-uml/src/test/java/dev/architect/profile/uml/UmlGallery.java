@@ -54,7 +54,14 @@ public final class UmlGallery {
     var player = shown(item("Class", root, "Player"), 0, 300, 160, 80);
     var team = shown(item("Class", root, "Team"), 460, 300, 160, 80);
     var year = shown(item("Class", root, "Year"), 230, 500, 160, 80);
-    tool("naryAssociation", Map.of("first", player, "second", team, "third", year), null, 0, 0);
+    editor.execute(
+        new RunRecipe(
+            diagram,
+            "naryAssociation",
+            Map.of("first", List.of(player), "others", List.of(team, year)),
+            Point.of(0, 0),
+            null,
+            Map.of()));
     var list = tool("templateClass", Map.of("owner", root), null, 760, 20);
     set(list, "name", new Text("List"));
     var signature = owned(list, "RedefinableTemplateSignature");
@@ -79,10 +86,21 @@ public final class UmlGallery {
     diagram("ComponentDiagram", root, "Wiring");
     var store = shown(item("Component", root, "Store"), 0, 0, 200, 120);
     var checkout = shown(item("Component", root, "Checkout"), 480, 0, 200, 120);
-    var payments = tool("interfaceBall", Map.of("owner", root), null, 330, 50);
+    var payments =
+        tool("providedInterface", Map.of("source", store, "owner", root), viewOf(store), 195, 60);
     set(payments, "name", new Text("Payments"));
-    tool("providedInterface", Map.of("source", store, "target", payments), null, 0, 0);
-    tool("requiredInterface", Map.of("source", checkout, "target", payments), null, 0, 0);
+    tool("requiredInterface", Map.of("source", checkout, "owner", root), viewOf(checkout), 5, 60);
+    // Checkout requires what Store provides: its socket joins Store's ball by a use.
+    var socket = owned(checkout, "Usage");
+    var orphan = editor.state().snapshot().item(socket).orElseThrow().values().get("supplier");
+    set(socket, "supplier", new Ref(payments));
+    editor.execute(new DeleteItems(Set.of(((Ref) orphan).target())));
+    tool(
+        "usage",
+        Map.of("source", socket, "target", owned(store, "InterfaceRealization")),
+        null,
+        0,
+        0);
     var gateway = shown(item("Component", root, "Gateway"), 0, 260, 200, 120);
     var port =
         editor

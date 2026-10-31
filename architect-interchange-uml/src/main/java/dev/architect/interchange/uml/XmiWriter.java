@@ -282,7 +282,11 @@ final class XmiWriter {
     return switch (kind(e)) {
       case "Usage" -> {
         var owner = item(e.ownerId());
-        yield owner != null && kind(owner).equals("Class") ? container(e.ownerId()) : null;
+        // A use from a socket to a ball is owned by the socket's usage in Architect, by the
+        // package or component around it in UML.
+        yield owner != null && (kind(owner).equals("Class") || kind(owner).equals("Usage"))
+            ? container(e.ownerId())
+            : null;
       }
       case "Dependency",
           "Abstraction",

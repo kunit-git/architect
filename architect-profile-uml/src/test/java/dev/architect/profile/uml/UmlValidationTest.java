@@ -52,6 +52,27 @@ class UmlValidationTest {
   }
 
   @Test
+  void aBareStarIsAMultiplicityOfZeroOrMore() {
+    for (var valid : List.of("*", "1", "0..1", "1..*", "0..*"))
+      assertNull(UmlChecks.multiplicityProblem(valid), valid);
+    for (var invalid :
+        List.of("**", "*..1", "1..", "n", "01", "0..01", "1000000000", "0..1000000000"))
+      assertNotNull(UmlChecks.multiplicityProblem(invalid), invalid);
+    assertArrayEquals(new int[] {0, -1}, UmlClassification.bounds("*"));
+  }
+
+  @Test
+  void everyMultiplicityXmiExportReadsIsChecked() {
+    var activity = UUID.randomUUID();
+    assertEquals(
+        List.of("INVALID_MULTIPLICITY"),
+        codes(
+            b ->
+                b.add(activity, ORDER, "Activity", "name", "Place")
+                    .add(UUID.randomUUID(), activity, "Variable", "multiplicity", "bogus")));
+  }
+
+  @Test
   void theSampleHasNoBlockingFindings() {
     assertEquals(
         List.of(), findings(UmlSamples.orders()).stream().filter(Finding::blocking).toList());
@@ -107,6 +128,31 @@ class UmlValidationTest {
                     "pkg",
                     "type",
                     SALES)));
+  }
+
+  @Test
+  void repeatedRealizationsAndGeneralizationsAreBlocking() {
+    // The sample's Order already realizes Priced and PriorityOrder generalizes Order. Each
+    // repeated relationship is reported, so either can be navigated to and deleted.
+    UnaryOperator<UmlModels> realization =
+        b -> b.add(UUID.randomUUID(), ORDER, "InterfaceRealization", "contract", PRICED);
+    assertEquals(
+        List.of("DUPLICATE_INTERFACE_REALIZATION", "DUPLICATE_INTERFACE_REALIZATION"),
+        codes(realization));
+    assertTrue(
+        findings(realization.apply(UmlModels.edit(UmlSamples.orders())).build()).stream()
+            .filter(f -> f.code().equals("DUPLICATE_INTERFACE_REALIZATION"))
+            .allMatch(Finding::blocking));
+    assertEquals(
+        List.of("DUPLICATE_GENERALIZATION", "DUPLICATE_GENERALIZATION"),
+        codes(b -> b.add(UUID.randomUUID(), PRIORITY_ORDER, "Generalization", "general", ORDER)));
+    // Other classifiers may realize the same interface.
+    assertEquals(
+        List.of(),
+        codes(
+            b ->
+                b.add(UUID.randomUUID(), LINE_ITEM, "InterfaceRealization", "contract", PRICED)
+                    .add(UUID.randomUUID(), CUSTOMER, "InterfaceRealization", "contract", PRICED)));
   }
 
   @Test

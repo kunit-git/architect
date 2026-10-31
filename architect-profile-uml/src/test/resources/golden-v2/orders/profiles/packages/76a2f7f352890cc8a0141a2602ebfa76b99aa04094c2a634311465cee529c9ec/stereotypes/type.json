@@ -1,8 +1,0 @@
-{
-  "id": "Type",
-  "label": "Type",
-  "abstract": true,
-  "specializes": [
-    "PackageableElement"
-  ]
-}

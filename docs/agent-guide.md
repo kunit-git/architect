@@ -64,8 +64,8 @@ with `save_model`) writes your edits and the agent's together; nothing is commit
 ## Suggested prompts and workflows
 
 **Review a model (read-only)**: "Summarize the components in this model, which interfaces each
-provides and requires, and list validation problems." The agent reads the profile catalog in
-`get_model_info`, then uses `search_items` (optionally limited to `stereotypes` such as
+provides and requires, and list validation problems." The agent reads the catalog summary in
+`get_model_info` and the entries it needs with `get_catalog`, then uses `search_items` (optionally limited to `stereotypes` such as
 `org.architect.uml:Component`), `get_items`, `get_relationships` (interface realizations and
 usages show what a component provides and requires), `find_usages`, `get_diagram` and
 `validate_model`. Nothing changes.
@@ -78,7 +78,8 @@ desktop or with `architect import-xmi`.
 
 **Edit (read/write)**: "Add a Notifications component under Components that requires
 IOrders, add it to the 'Shop components' diagram and save." The agent previews a change set
-(`preview_change_set`), applies it with the current `expectedRevision` and an idempotency key
+(`preview_change_set`), applies it with the current `expectedSessionId` and `expectedRevision`
+and an idempotency key
 (`apply_change_set`), checks `newFindings`, and saves (`save_model`, with `dryRun` first in a
 shared desktop session). Deletions always need a preview token, so the deleted scope is reviewed
 first.

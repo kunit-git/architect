@@ -1,9 +1,0 @@
-{
-  "id": "Manifestation.line",
-  "for": "Manifestation",
-  "kind": "edge",
-  "line": "dashed",
-  "targetEnd": "open-arrow",
-  "label": "{label}",
-  "accessibility": "Manifestation"
-}

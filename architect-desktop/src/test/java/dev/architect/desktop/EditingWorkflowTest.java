@@ -70,9 +70,9 @@ class EditingWorkflowTest {
         () -> {
           // An attribute's default value is a value specification it owns (4c).
           assertTrue(panel.tree().select(ORDER_NUMBER));
-          var creation = panel.creationItems().stream().map(JMenuItem::getText).toList();
+          var creation = panel.creations().stream().map(ProfileModelPanel.Creation::label).toList();
           assertTrue(
-              creation.containsAll(List.of("New Integer literal", "New Opaque expression")),
+              creation.containsAll(List.of("Integer literal", "Opaque expression")),
               creation.toString());
           var literal =
               panel.createItem(ORDER_NUMBER, dev.architect.profile.uml.Uml.id("LiteralString"));
@@ -83,21 +83,39 @@ class EditingWorkflowTest {
               snapshot().environment().value(snapshot(), number, "signature"));
           // A package holds string expressions as packaged elements or as its name expression.
           assertTrue(panel.tree().select(SALES));
-          creation = panel.creationItems().stream().map(JMenuItem::getText).toList();
+          creation = panel.creations().stream().map(ProfileModelPanel.Creation::label).toList();
           assertTrue(
               creation.containsAll(
                   List.of(
-                      "New String expression (packaged elements)",
-                      "New String expression (name expression)",
-                      "New Constraint",
-                      "New Comment")),
+                      "String expression (packaged elements)",
+                      "String expression (name expression)",
+                      "Constraint",
+                      "Comment")),
               creation.toString());
-          var item =
-              panel.creationItems().stream()
-                  .filter(i -> i.getText().equals("New String expression (name expression)"))
-                  .findFirst()
-                  .orElseThrow();
-          item.doClick();
+          // Diagrams come first; then elements by the diagram types whose palettes draw them, with
+          // those every palette draws as general.
+          var creations = panel.creations();
+          assertEquals(ProfileModelPanel.DIAGRAMS, creations.getFirst().group());
+          java.util.function.Function<String, List<String>> groupsOf =
+              label ->
+                  creations.stream()
+                      .filter(c -> c.label().equals(label))
+                      .map(ProfileModelPanel.Creation::group)
+                      .toList();
+          assertTrue(
+              groupsOf.apply("Class").contains("Class diagram"),
+              groupsOf.apply("Class").toString());
+          assertEquals(List.of(ProfileModelPanel.GENERAL), groupsOf.apply("Comment"));
+          // The New Element dialog groups its choices and creates the one picked.
+          dialogs.then(
+              (java.util.function.Function<List<Dialogs.Choice>, UUID>)
+                  choices ->
+                      choices.stream()
+                          .filter(c -> c.label().equals("String expression (name expression)"))
+                          .findFirst()
+                          .orElseThrow()
+                          .id());
+          panel.newElement();
           var expression =
               snapshot().children(SALES).stream()
                   .filter(i -> i.stereotype().name().equals("StringExpression"))
@@ -133,8 +151,8 @@ class EditingWorkflowTest {
           var profile = panel.createItem(snapshot().modelId(), Uml.id("Profile"));
           var stereotype = panel.createItem(profile, Uml.id("Stereotype"));
           assertTrue(panel.tree().select(stereotype));
-          var creation = panel.creationItems().stream().map(JMenuItem::getText).toList();
-          assertTrue(creation.contains("New Extension"), creation.toString());
+          var creation = panel.creations().stream().map(ProfileModelPanel.Creation::label).toList();
+          assertTrue(creation.contains("Extension"), creation.toString());
           dialogs.then(
               (java.util.function.Function<List<Dialogs.Choice>, UUID>)
                   choices ->
@@ -235,6 +253,96 @@ class EditingWorkflowTest {
           var shown = snapshot().nodes().size();
           panel.clipboard().pasteAsViews(canvas);
           assertEquals(shown, snapshot().nodes().size());
+        });
+  }
+
+  @Test
+  void fractionalWheelStepsZoomInAndOutByTheirSize() throws Exception {
+    Edt.run(
+        () -> {
+          var canvas = panel.openDiagram(OVERVIEW);
+          // A trackpad's small steps have a whole-notch rotation of zero.
+          java.util.function.DoubleConsumer wheel =
+              precise ->
+                  canvas.dispatchEvent(
+                      new java.awt.event.MouseWheelEvent(
+                          canvas,
+                          java.awt.event.MouseEvent.MOUSE_WHEEL,
+                          0,
+                          java.awt.event.InputEvent.CTRL_DOWN_MASK,
+                          100,
+                          100,
+                          100,
+                          100,
+                          0,
+                          false,
+                          java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL,
+                          1,
+                          0,
+                          precise));
+          for (int i = 0; i < 10; i++) wheel.accept(-0.1);
+          assertEquals(1.1, canvas.zoom(), 0.001, "ten tenths of a notch in are one step in");
+          for (int i = 0; i < 10; i++) wheel.accept(0.1);
+          assertEquals(1, canvas.zoom(), 0.001, "and as many out return");
+          wheel.accept(0);
+          assertEquals(1, canvas.zoom(), 0.001, "a still wheel does not zoom");
+        });
+  }
+
+  @Test
+  void aSelectedCommentScrollsTextItsNoteCannotShowAndForgetsItWhenDeselected() throws Exception {
+    Edt.run(
+        () -> {
+          var canvas = panel.openDiagram(OVERVIEW);
+          var placed =
+              panel
+                  .workspace()
+                  .execute(
+                      "Comment",
+                      List.of(
+                          new RunRecipe(
+                              OVERVIEW,
+                              "comment",
+                              Map.of("owner", snapshot().modelId()),
+                              dev.architect.model.Point.of(0, 600))));
+          var comment =
+              placed.created().stream()
+                  .filter(id -> snapshot().item(id).isPresent())
+                  .filter(
+                      id ->
+                          snapshot().item(id).orElseThrow().stereotype().equals(Uml.id("Comment")))
+                  .findFirst()
+                  .orElseThrow();
+          panel
+              .workspace()
+              .execute(
+                  "Body",
+                  List.of(
+                      new SetValue(
+                          comment,
+                          dev.architect.model.generic.ValuePath.of("body"),
+                          new Value.Text("one\ntwo\nthree\nfour\nfive\nsix"))));
+          canvas.refresh();
+          var view = canvas.scene().viewsOf(comment).getFirst();
+          var note = canvas.scene().node(view).orElseThrow();
+          assertTrue(note.overflow() > 0, "six lines overflow the note");
+          assertFalse(canvas.scrollTo(view, 10), "an unselected note does not scroll");
+
+          canvas.select(List.of(view));
+          var track = ProfileModelPainter.scrollTrack(note);
+          assertNotNull(track, "a selected note that overflows has a scroll bar");
+          // Dragging the thumb to the bottom of its track shows the end of the text.
+          var thumb = ProfileModelPainter.scrollThumb(note, 0);
+          var depth = undoDepth();
+          canvas.press(thumb.center(), false);
+          canvas.drag(thumb.center().plus(0, track.height()));
+          canvas.release(thumb.center().plus(0, track.height()));
+          assertEquals(note.overflow(), canvas.scrollOffset(view), 0.001);
+          assertEquals(depth, undoDepth(), "scrolling is not an edit");
+          assertEquals(note.bounds(), canvas.scene().node(view).orElseThrow().bounds());
+
+          canvas.select(List.of());
+          assertEquals(0, canvas.scrollOffset(view), "deselected, the note shows its top again");
         });
   }
 

@@ -96,6 +96,35 @@ public final class Git {
     return new Git(executable, env, top, dir, prefix, version);
   }
 
+  /**
+   * Makes a new model directory a repository of its own, unless it already is inside a Git work
+   * tree (a model kept in a larger project's repository).
+   *
+   * @return true if a repository was created
+   * @throws GitException if Git is missing or too old, or {@code git init} fails
+   */
+  public static boolean init(Path modelDir, Map<String, String> environment) throws GitException {
+    var env = Map.copyOf(environment);
+    var executable =
+        env.getOrDefault("ARCHITECT_GIT", System.getenv().getOrDefault("ARCHITECT_GIT", "git"));
+    var dir = modelDir.toAbsolutePath().normalize();
+    if (!Files.isDirectory(dir)) throw new GitException("Not a directory: " + dir);
+    try {
+      checkVersion(run(executable, env, dir, List.of("version"), null).text().trim());
+      if (run(executable, env, dir, List.of("rev-parse", "--is-inside-work-tree"), null).exitCode()
+          == 0) return false;
+      var result = run(executable, env, dir, List.of("init", "--quiet"), null);
+      if (result.exitCode() != 0)
+        throw new GitException(
+            "git init failed: " + result.error().trim(), result.exitCode(), result.error());
+      return true;
+    } catch (GitException e) {
+      throw e;
+    } catch (IOException e) {
+      throw new GitException("Cannot run Git in " + dir + ": " + e.getMessage());
+    }
+  }
+
   static void checkVersion(String versionText) throws GitException {
     var m = java.util.regex.Pattern.compile("git version (\\d+)\\.(\\d+)").matcher(versionText);
     if (!m.find()) throw new GitException("Cannot read the Git version: " + versionText);

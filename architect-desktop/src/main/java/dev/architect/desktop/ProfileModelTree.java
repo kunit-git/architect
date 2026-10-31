@@ -81,6 +81,11 @@ final class ProfileModelTree extends JTree {
         : null;
   }
 
+  /** Shows a placeholder row while no model is open. */
+  void clear() {
+    model.setRoot(new DefaultMutableTreeNode("No model"));
+  }
+
   /** Rebuilds from {@code s}, keeping expansion and selection by ID. */
   void rebuild(Snapshot s, Index index) {
     var expanded = new HashSet<UUID>();

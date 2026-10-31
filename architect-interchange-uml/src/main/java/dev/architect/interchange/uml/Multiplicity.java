@@ -17,8 +17,9 @@ record Multiplicity(int lower, int upper) {
       throw new IllegalArgumentException("Upper bound must be * or at least the lower bound");
   }
 
-  /** Parses the canonical text form only; {@code 1..1} and {@code *} are rejected. */
+  /** Parses the canonical text form, and {@code *} for {@code 0..*}; {@code 1..1} is rejected. */
   public static Multiplicity parse(String text) {
+    if (text.equals("*")) return MANY;
     var m = CANONICAL.matcher(text);
     if (!m.matches()) throw new IllegalArgumentException("Invalid multiplicity: " + text);
     int lower = Integer.parseInt(m.group(1));

@@ -275,7 +275,7 @@
         },
         "multiplicity": {
           "type": "string",
-          "pattern": "^[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?$"
+          "pattern": "^(\\*|[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?)$"
         },
         "ordered": {
           "type": "boolean"
@@ -407,7 +407,7 @@
         },
         "multiplicity": {
           "type": "string",
-          "pattern": "^[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?$"
+          "pattern": "^(\\*|[0-9]{1,6}(\\.\\.([0-9]{1,6}|\\*))?)$"
         }
       },
       "additionalProperties": false,
@@ -647,6 +647,23 @@
         "context": {
           "type": "boolean",
           "description": "Bound from the shape under the first click, or the diagram's owner, rather than a click of its own."
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The fewest elements the input binds; 1 when absent."
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "*"
+            }
+          ],
+          "description": "The most elements the input binds, \"*\" for no limit; min when absent. An input that may bind more than one is used through {\"$each\": id, \"value\": template} array elements."
         }
       },
       "additionalProperties": false,
@@ -702,6 +719,14 @@
           "type": "object",
           "description": "Values by property key, decoded against the property type; placeholders stand for references at any depth.",
           "additionalProperties": {}
+        },
+        "reuse": {
+          "type": "boolean",
+          "description": "The client may give an existing item of the stereotype instead of creating one; later steps then refer to it."
+        },
+        "match": {
+          "type": "boolean",
+          "description": "When the owner already holds an item of the stereotype with the set values, nothing is created and later steps refer to that item."
         }
       },
       "additionalProperties": false,
@@ -799,7 +824,9 @@
             "pentagon",
             "notched",
             "hourglass",
-            "segmented"
+            "segmented",
+            "ball",
+            "socket"
           ]
         },
         "symbol": {
@@ -946,7 +973,9 @@
             "pentagon",
             "notched",
             "hourglass",
-            "segmented"
+            "segmented",
+            "ball",
+            "socket"
           ]
         },
         "hubFill": {
@@ -1056,9 +1085,10 @@
           "enum": [
             "inside",
             "outside",
-            "corner"
+            "corner",
+            "wrap"
           ],
-          "description": "Inside the shape (clipped to it), outside it, unclipped, or in a dashed box over its top-right corner, unclipped."
+          "description": "Inside the shape (clipped to it), outside it, unclipped, in a dashed box over its top-right corner, unclipped, or inside the shape as left-aligned paragraphs wrapped to its width (clipped to it)."
         }
       },
       "additionalProperties": false,
@@ -1245,7 +1275,9 @@
             "pentagon",
             "notched",
             "hourglass",
-            "segmented"
+            "segmented",
+            "ball",
+            "socket"
           ]
         },
         "symbol": {

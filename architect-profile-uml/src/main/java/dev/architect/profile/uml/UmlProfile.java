@@ -8,6 +8,7 @@ import dev.architect.model.json.JsonValue.JsonObject;
 import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
 import dev.architect.profiles.ProfileManifest.CapabilityRef;
 import dev.architect.profiles.ProfilePackage;
@@ -39,16 +40,26 @@ public final class UmlProfile {
   public static final CapabilityRef TIMING = new CapabilityRef("org.architect.uml.timing", 1);
 
   private static final String RESOURCES = "/dev/architect/profile/uml/package/";
+  private static final String ARCHIVE =
+      "/dev/architect/profile/uml/package" + PackageArchive.EXTENSION;
   private static volatile ProfilePackage bundled;
 
   private UmlProfile() {}
 
-  /** The bundled package, read once from this module's resources. */
+  /**
+   * The bundled package, read once from this module's resources: the archive the build packs from
+   * the package folder (the release JAR ships only the archive), or the folder itself where a
+   * development build has not packed it.
+   */
   public static ProfilePackage bundledPackage() {
     var p = bundled;
     if (p == null) {
-      var files = files();
-      var loaded = ProfilePackage.of(files, true, ID + "@" + VERSION);
+      var origin = ID + "@" + VERSION;
+      var archive = optionalResource(ARCHIVE);
+      var loaded =
+          archive != null
+              ? PackageArchive.read(archive, true, origin)
+              : ProfilePackage.of(sourceFiles(), true, origin);
       if (loaded.profilePackage() == null || !loaded.problems().isEmpty())
         throw new IllegalStateException("The bundled UML profile is broken: " + loaded.problems());
       bundled = p = loaded.profilePackage();
@@ -56,8 +67,8 @@ public final class UmlProfile {
     return p;
   }
 
-  /** The package files by package path, as shipped. */
-  public static SortedMap<String, byte[]> files() {
+  /** The files of the package folder by package path; development builds and tests only. */
+  static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();
     var manifest = resource(ProfileManifest.FILE);
     files.put(ProfileManifest.FILE, manifest);
@@ -98,9 +109,14 @@ public final class UmlProfile {
   }
 
   private static byte[] resource(String path) {
-    try (var in = UmlProfile.class.getResourceAsStream(RESOURCES + path)) {
-      if (in == null) throw new IllegalStateException("Missing UML profile file " + path);
-      return in.readAllBytes();
+    var bytes = optionalResource(RESOURCES + path);
+    if (bytes == null) throw new IllegalStateException("Missing UML profile file " + path);
+    return bytes;
+  }
+
+  private static byte[] optionalResource(String name) {
+    try (var in = UmlProfile.class.getResourceAsStream(name)) {
+      return in == null ? null : in.readAllBytes();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

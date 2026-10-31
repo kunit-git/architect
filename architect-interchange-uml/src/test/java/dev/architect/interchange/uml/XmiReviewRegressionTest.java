@@ -117,6 +117,32 @@ class XmiReviewRegressionTest {
   }
 
   @Test
+  void aUseFromASocketToABallSurvivesXmiRoundTrips() throws Exception {
+    var store = Ids.of("use:store");
+    var shop = Ids.of("use:shop");
+    var payments = Ids.of("use:payments");
+    var ball = Ids.of("use:ball");
+    var socket = Ids.of("use:socket");
+    var use = Ids.of("use:use");
+    var model =
+        UmlModels.create(ROOT, "Wiring")
+            .add(store, ROOT, "Component", "name", "Store")
+            .add(shop, ROOT, "Component", "name", "Shop")
+            .add(payments, ROOT, "Interface", "name", "Payments")
+            .add(ball, store, "InterfaceRealization", "contract", payments)
+            .add(socket, shop, "Usage", "supplier", payments)
+            .add(use, socket, "Usage", "supplier", ball)
+            .build();
+    assertEquals(List.of(), XmiRoundTripTest.codes(model));
+    var exported = UmlXmi.INSTANCE.export(model);
+    assertEquals(List.of(), exported.report());
+    assertTrue(exported.text().contains("client=\"_" + socket + "\""), exported.text());
+    var imported = plan(model, ROOT, exported.text(), "review:use");
+    assertEquals(List.of(), imported.report());
+    assertEquals(List.of(), imported.records(), "the use stays owned by the socket");
+  }
+
+  @Test
   void behaviorsInProfilesUsePackageContainment() throws Exception {
     var profile = Ids.of("profile:container");
     var b = UmlModels.create(ROOT, "Profile contents").add(profile, ROOT, "Profile", "name", "P");

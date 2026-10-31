@@ -42,6 +42,13 @@ SHA-256, so verification reports the exact file that differs. Package directorie
 a cache may supply them, but a checked-out model always contains every package it needs, so it
 opens offline and is reviewable in Git.
 
+*Amendment (2026-11-01).* A bundled package is copied as one canonical archive,
+`profiles/packages/<hex>.zip`, the archive Architect ships (the build packs it from the source
+folder). Bundled packages cannot be changed by users and enter a model's history once, so a binary
+file loses no review value, while creating a model writes one durable file instead of one per
+package file (hundreds for UML, several seconds of flushes). Custom packages stay directories so
+their definitions remain reviewable. See [format-v2.md §1](../format-v2.md#1-directory-layout).
+
 ### 3. Item records
 
 Fields in this order: `id`, `ownerId` (absent only on the root), `order` (stereotypes with an

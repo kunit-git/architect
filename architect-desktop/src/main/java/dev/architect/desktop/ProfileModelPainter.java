@@ -25,6 +25,11 @@ final class ProfileModelPainter {
   static final Color SELECTION = new Color(0x2563EB);
   static final float BASE_FONT_SIZE = 12f;
   static final double HANDLE = 7;
+  static final double SCROLL_BAR = 6;
+  private static final Color SCROLL_TRACK = new Color(0, 0, 0, 0x18);
+  private static final Color SCROLL_THUMB = new Color(0, 0, 0, 0x60);
+  private static final Composite DIMMED =
+      AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.25f);
 
   private static final Map<Integer, BufferedImage> IMAGES =
       Collections.synchronizedMap(
@@ -62,26 +67,56 @@ final class ProfileModelPainter {
   }
 
   static void paint(Graphics2D g, ProfileScene scene, Set<UUID> selection, Font base) {
+    paint(g, scene, selection, Set.of(), base);
+  }
+
+  /**
+   * Paints the scene with the views in {@code dimmed} faded, as the canvas shows the shapes an
+   * armed palette tool cannot use; the diagram frame is never faded.
+   */
+  static void paint(
+      Graphics2D g, ProfileScene scene, Set<UUID> selection, Set<UUID> dimmed, Font base) {
+    paint(g, scene, selection, dimmed, Map.of(), base);
+  }
+
+  /**
+   * Paints the scene with the text of the nodes in {@code scrolled} moved up by their offsets and,
+   * on each selected node whose text overflows it, a scroll bar.
+   */
+  static void paint(
+      Graphics2D g,
+      ProfileScene scene,
+      Set<UUID> selection,
+      Set<UUID> dimmed,
+      Map<UUID, Double> scrolled,
+      Font base) {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(
         RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     var font = base.deriveFont(BASE_FONT_SIZE);
+    var composite = g.getComposite();
     scene.diagramFrame().ifPresent(frame -> frame.marks().forEach(m -> mark(g, m, font)));
     for (var node : scene.nodes()) {
+      g.setComposite(dimmed.contains(node.id()) ? DIMMED : composite);
       var clip = g.getClip();
+      double offset = scrolled.getOrDefault(node.id(), 0.0);
       for (var m : node.marks()) {
         if (m instanceof Mark.Label l) {
           var saved = g.getClip();
           g.clip(rect(node.bounds()));
-          label(g, l, font);
+          label(g, offset == 0 ? l : scrolled(l, offset), font);
           g.setClip(saved);
         } else mark(g, m, font);
       }
       g.setClip(clip);
       for (var m : node.outside()) mark(g, m, font);
     }
-    for (var edge : scene.edges()) for (var m : edge.marks()) mark(g, m, font);
+    for (var edge : scene.edges()) {
+      g.setComposite(dimmed.contains(edge.id()) ? DIMMED : composite);
+      for (var m : edge.marks()) mark(g, m, font);
+    }
+    g.setComposite(composite);
     var stroke = g.getStroke();
     g.setColor(SELECTION);
     for (var node : scene.nodes())
@@ -92,6 +127,14 @@ final class ProfileModelPainter {
         var b = node.bounds();
         g.fill(
             new Rectangle2D.Double(b.maxX() - HANDLE / 2, b.maxY() - HANDLE / 2, HANDLE, HANDLE));
+        var track = scrollTrack(node);
+        if (track != null) {
+          g.setColor(SCROLL_TRACK);
+          g.fill(round(track));
+          g.setColor(SCROLL_THUMB);
+          g.fill(round(scrollThumb(node, scrolled.getOrDefault(node.id(), 0.0))));
+          g.setColor(SELECTION);
+        }
       }
     for (var edge : scene.edges())
       if (selection.contains(edge.id())) {
@@ -138,6 +181,41 @@ final class ProfileModelPainter {
         }
       }
     }
+  }
+
+  /**
+   * The track of the scroll bar a selected node shows along its right side, clear of its resize
+   * handle, or null when its text fits.
+   */
+  static Rect scrollTrack(ProfileScene.NodeShape node) {
+    if (node.overflow() <= 0) return null;
+    var b = node.bounds();
+    double top = b.y() + Math.min(12, Math.min(b.width(), b.height()) / 4) + 2;
+    double bottom = b.maxY() - HANDLE;
+    if (bottom - top < 2 * SCROLL_BAR) return null;
+    return new Rect(b.maxX() - SCROLL_BAR - 2, top, SCROLL_BAR, bottom - top);
+  }
+
+  /** The thumb in {@code node}'s scroll track with its text scrolled by {@code offset}. */
+  static Rect scrollThumb(ProfileScene.NodeShape node, double offset) {
+    var track = scrollTrack(node);
+    double visible = node.bounds().height();
+    double height = Math.max(SCROLL_BAR, track.height() * visible / (visible + node.overflow()));
+    double y = track.y() + (track.height() - height) * Math.clamp(offset / node.overflow(), 0, 1);
+    return new Rect(track.x(), y, track.width(), height);
+  }
+
+  private static Shape round(Rect r) {
+    return new RoundRectangle2D.Double(r.x(), r.y(), r.width(), r.height(), SCROLL_BAR, SCROLL_BAR);
+  }
+
+  private static Mark.Label scrolled(Mark.Label l, double offset) {
+    return new Mark.Label(
+        l.text(),
+        new dev.architect.diagrams.Pt(l.baseline().x(), l.baseline().y() - offset),
+        l.anchor(),
+        l.style(),
+        l.color());
   }
 
   private static void label(Graphics2D g, Mark.Label l, Font font) {

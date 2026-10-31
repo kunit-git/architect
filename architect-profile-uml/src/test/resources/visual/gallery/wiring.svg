@@ -38,40 +38,45 @@
       <text x="6" y="70" fill="#0f172a">Payments</text>
     </g>
   </g>
-  <g id="3d211b46-b4b0-48c9-84d8-4007481583cb" role="img">
+  <g id="4135c24f-61c3-4e4a-8ca7-9296142dd34e" role="img">
     <title>Component Gateway</title>
-    <clipPath id="clip-3d211b46-b4b0-48c9-84d8-4007481583cb"><rect x="0" y="260" width="200" height="120"/></clipPath>
+    <clipPath id="clip-4135c24f-61c3-4e4a-8ca7-9296142dd34e"><rect x="0" y="260" width="200" height="120"/></clipPath>
     <path d="M0,260 L200,260 L200,380 L0,380 Z" fill="#f8fafc" stroke="#334155"/>
     <path d="M182,267 L193,267 L193,281 L182,281 Z" fill="none" stroke="#334155"/>
     <path d="M179,270 L185,270 L185,273 L179,273 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M179,275 L185,275 L185,278 L179,278 Z" fill="#ffffff" stroke="#334155"/>
-    <g clip-path="url(#clip-3d211b46-b4b0-48c9-84d8-4007481583cb)">
+    <g clip-path="url(#clip-4135c24f-61c3-4e4a-8ca7-9296142dd34e)">
       <text x="100" y="278" text-anchor="middle" fill="#0f172a">«component»</text>
       <text x="100" y="294" text-anchor="middle" font-weight="bold" fill="#0f172a">Gateway</text>
     </g>
   </g>
-  <g id="1356d234-09d5-4364-a1ac-417d8af1e22b" role="img">
-    <title>Interface Payments, as a ball</title>
-    <clipPath id="clip-1356d234-09d5-4364-a1ac-417d8af1e22b"><rect x="330" y="50" width="20" height="20"/></clipPath>
-    <path d="M350,60 C350,65.52 345.52,70 340,70 C334.48,70 330,65.52 330,60 C330,54.48 334.48,50 340,50 C345.52,50 350,54.48 350,60 Z" fill="#ffffff" stroke="#334155"/>
-    <text x="340" y="85" text-anchor="middle" fill="#0f172a">Payments</text>
+  <g id="324db070-8601-430f-80c5-ec7d61765de7" role="img">
+    <title>Required interface Payments, as a socket</title>
+    <clipPath id="clip-324db070-8601-430f-80c5-ec7d61765de7"><rect x="446" y="60" width="16" height="16"/></clipPath>
+    <polyline points="480,68 462,68" fill="none" stroke="#334155"/>
+    <path d="M454,76 C458.42,76 462,72.42 462,68 C462,63.58 458.42,60 454,60" fill="none" stroke="#334155"/>
+    <text x="454" y="91" text-anchor="middle" fill="#0f172a">Payments</text>
   </g>
-  <g id="4135c24f-61c3-4e4a-8ca7-9296142dd34e" role="img">
+  <g id="ca06b265-1386-40bc-822d-e1aaed1eb318" role="img">
+    <title>Provided interface Payments, as a ball</title>
+    <clipPath id="clip-ca06b265-1386-40bc-822d-e1aaed1eb318"><rect x="218" y="60" width="12" height="12"/></clipPath>
+    <polyline points="200,66 218,66" fill="none" stroke="#334155"/>
+    <path d="M230,66 C230,69.31 227.31,72 224,72 C220.69,72 218,69.31 218,66 C218,62.69 220.69,60 224,60 C227.31,60 230,62.69 230,66 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="224" y="87" text-anchor="middle" fill="#0f172a">Payments</text>
+  </g>
+  <g id="606362dd-a557-41fd-b5e1-e9bbdb3b5ad4" role="img">
     <title>Port pay</title>
-    <clipPath id="clip-4135c24f-61c3-4e4a-8ca7-9296142dd34e"><rect x="193" y="310" width="14" height="14"/></clipPath>
+    <clipPath id="clip-606362dd-a557-41fd-b5e1-e9bbdb3b5ad4"><rect x="193" y="310" width="14" height="14"/></clipPath>
     <path d="M193,310 L207,310 L207,324 L193,324 Z" fill="#ffffff" stroke="#334155"/>
     <polyline points="207,317 225,317" fill="none" stroke="#334155"/>
     <path d="M237,317 C237,320.31 234.31,323 231,323 C227.69,323 225,320.31 225,317 C225,313.69 227.69,311 231,311 C234.31,311 237,313.69 237,317 Z" fill="#ffffff" stroke="#334155"/>
     <text x="240" y="321" fill="#0f172a">Payments</text>
     <text x="200" y="339" text-anchor="middle" fill="#0f172a">pay : Payments</text>
   </g>
-  <g id="aa772c9a-741e-4e04-a1c9-b1281b3084b0" role="img">
-    <title>Provided interface</title>
-    <polyline points="200,60 330,60" fill="none" stroke="#334155"/>
-  </g>
-  <g id="324db070-8601-430f-80c5-ec7d61765de7" role="img">
-    <title>Required interface</title>
-    <polyline points="480,60 354,60" fill="none" stroke="#334155"/>
-    <path d="M340,74 C347.73,74 354,67.73 354,60 C354,52.27 347.73,46 340,46" fill="none" stroke="#334155"/>
+  <g id="3d211b46-b4b0-48c9-84d8-4007481583cb" role="img">
+    <title>Usage</title>
+    <polyline points="446,67.93 230,66.05" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M240.04,61.14 L230,66.05 L239.96,71.14" fill="none" stroke="#334155"/>
+    <text x="338" y="60.99" text-anchor="middle" fill="#0f172a">«use»</text>
   </g>
 </svg>

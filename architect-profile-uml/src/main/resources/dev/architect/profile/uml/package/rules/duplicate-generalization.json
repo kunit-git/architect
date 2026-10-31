@@ -1,0 +1,49 @@
+{
+  "code": "DUPLICATE_GENERALIZATION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Generalization"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          "as": "s",
+          "where": {
+            "and": [
+              {
+                "isA": "Generalization",
+                "of": {
+                  "var": "s"
+                }
+              },
+              {
+                "eq": [
+                  {
+                    "follow": "general",
+                    "of": {
+                      "var": "s"
+                    }
+                  },
+                  {
+                    "follow": "general"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      1
+    ]
+  },
+  "message": "the classifier generalizes that classifier more than once"
+}

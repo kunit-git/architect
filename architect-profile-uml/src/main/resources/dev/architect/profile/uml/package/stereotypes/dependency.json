@@ -30,7 +30,8 @@
           "Interaction",
           "InstanceSpecification",
           "Signal",
-          "Collaboration"
+          "Collaboration",
+          "InterfaceRealization"
         ],
         "onDelete": "cascade"
       },

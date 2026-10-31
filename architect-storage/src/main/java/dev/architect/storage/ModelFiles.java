@@ -1,6 +1,7 @@
 package dev.architect.storage;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /** What every model directory shares: its format name, support files and byte checks. */
@@ -11,10 +12,37 @@ public final class ModelFiles {
   /** The code of a file whose bytes differ from its record's canonical encoding (a warning). */
   public static final String NON_CANONICAL = "NON_CANONICAL";
 
-  static final String GITATTRIBUTES = "*.json text eol=lf\n";
-  static final String GITIGNORE = ModelLayout.LOCAL + "/\n";
+  static final String GITATTRIBUTES = "*.json text eol=lf\n*.zip binary\n";
+
+  /**
+   * Files operating systems create in folders a person browses (Finder, Explorer); never part of a
+   * model, ignored by Git and by the reader.
+   */
+  public static final Set<String> OS_METADATA =
+      Set.of(
+          ".DS_Store", ".AppleDouble", ".Spotlight-V100", ".Trashes", "Thumbs.db", "desktop.ini");
+
+  static final String GITIGNORE =
+      ModelLayout.LOCAL
+          + "/\n"
+          + "\n"
+          + "# Operating system files\n"
+          + ".DS_Store\n"
+          + ".AppleDouble\n"
+          + "._*\n"
+          + ".Spotlight-V100\n"
+          + ".Trashes\n"
+          + "Thumbs.db\n"
+          + "desktop.ini\n";
 
   private ModelFiles() {}
+
+  /**
+   * Whether a file name is operating system metadata ({@link #OS_METADATA} or a {@code ._} file).
+   */
+  public static boolean isOsMetadata(String name) {
+    return OS_METADATA.contains(name) || name.startsWith("._");
+  }
 
   /** Where two encodings first differ, for a person. */
   static String firstDifference(byte[] actual, byte[] canonical) {

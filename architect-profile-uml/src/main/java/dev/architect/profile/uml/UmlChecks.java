@@ -262,18 +262,22 @@ final class UmlChecks implements ConstraintCheck {
     }
   }
 
-  /** Why {@code m} is not a multiplicity {@code L} or {@code L..U}, or null. */
+  /** Why {@code m} is not a multiplicity {@code L}, {@code L..U} or {@code *}, or null. */
   static String multiplicityProblem(String m) {
+    if (m.equals("*")) return null;
     var matcher = MULTIPLICITY.matcher(m);
-    if (!matcher.matches()) return "a multiplicity is n, n..m or n..* (such as 1, 0..1, 1..*)";
+    if (!matcher.matches())
+      return "a multiplicity is n, n..m, n..* or * (such as 1, 0..1, 1..*, *)";
+    // The bounds XMI export accepts (Multiplicity.parse): no leading zeros, at most nine digits.
+    for (var bound : new String[] {matcher.group(1), matcher.group(3)}) {
+      if (bound == null || bound.equals("*")) continue;
+      if (bound.length() > 1 && bound.startsWith("0")) return "a bound has no leading zeros";
+      if (bound.length() > 9) return "a bound is at most 999999999";
+    }
     if (matcher.group(3) != null && !matcher.group(3).equals("*")) {
-      try {
-        if (Long.parseLong(matcher.group(3)) < Long.parseLong(matcher.group(1)))
-          return "the upper bound is below the lower bound";
-        if (matcher.group(3).equals(matcher.group(1))) return "write " + matcher.group(1);
-      } catch (NumberFormatException e) {
-        return "the bounds are too large";
-      }
+      if (Integer.parseInt(matcher.group(3)) < Integer.parseInt(matcher.group(1)))
+        return "the upper bound is below the lower bound";
+      if (matcher.group(3).equals(matcher.group(1))) return "write " + matcher.group(1);
     }
     return null;
   }

@@ -122,6 +122,8 @@ class ProfileToolsTest {
               args(
                   "operations",
                   operations,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
                   "expectedRevision",
                   session.state().revision(),
                   "idempotencyKey",
@@ -238,10 +240,16 @@ class ProfileToolsTest {
               writer,
               "apply_change_set",
               args(
-                  "operations", ops,
-                  "expectedRevision", revision,
-                  "expectedEnvironment", environment,
-                  "idempotencyKey", "k1"));
+                  "operations",
+                  ops,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  revision,
+                  "expectedEnvironment",
+                  environment,
+                  "idempotencyKey",
+                  "k1"));
       assertEquals("applied", applied.get("outcome"));
       var audit = UUID.fromString((String) ((Map<?, ?>) applied.get("ids")).get("audit"));
       var item = session.state().snapshot().item(audit).orElseThrow();
@@ -266,10 +274,16 @@ class ProfileToolsTest {
               writer,
               "apply_change_set",
               args(
-                  "operations", ops,
-                  "expectedRevision", revision,
-                  "expectedEnvironment", environment,
-                  "idempotencyKey", "k1"));
+                  "operations",
+                  ops,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  revision,
+                  "expectedEnvironment",
+                  environment,
+                  "idempotencyKey",
+                  "k1"));
       assertEquals(true, replay.get("replayed"), "the same key never applies twice");
 
       var stale =
@@ -281,11 +295,15 @@ class ProfileToolsTest {
                       "apply_change_set",
                       args(
                           "operations",
-                              List.of(
-                                  args("op", "rename_diagram", "id", MAP.toString(), "name", "x")),
-                          "expectedRevision", session.state().revision(),
-                          "expectedEnvironment", "0".repeat(64),
-                          "idempotencyKey", "k2")));
+                          List.of(args("op", "rename_diagram", "id", MAP.toString(), "name", "x")),
+                          "expectedSessionId",
+                          session.state().sessionId().toString(),
+                          "expectedRevision",
+                          session.state().revision(),
+                          "expectedEnvironment",
+                          "0".repeat(64),
+                          "idempotencyKey",
+                          "k2")));
       assertEquals("STALE_ENVIRONMENT", stale.code());
 
       var bad =
@@ -297,18 +315,22 @@ class ProfileToolsTest {
                       "apply_change_set",
                       args(
                           "operations",
-                              List.of(
-                                  args(
-                                      "op",
-                                      "set",
-                                      "id",
-                                      audit.toString(),
-                                      "path",
-                                      "tier",
-                                      "value",
-                                      "gold")),
-                          "expectedRevision", session.state().revision(),
-                          "idempotencyKey", "k3")));
+                          List.of(
+                              args(
+                                  "op",
+                                  "set",
+                                  "id",
+                                  audit.toString(),
+                                  "path",
+                                  "tier",
+                                  "value",
+                                  "gold")),
+                          "expectedSessionId",
+                          session.state().sessionId().toString(),
+                          "expectedRevision",
+                          session.state().revision(),
+                          "idempotencyKey",
+                          "k3")));
       assertEquals("INVALID_ARGUMENT", bad.code(), "values are checked against the descriptors");
 
       var delete = List.of(args("op", "delete", "ids", List.of(audit.toString())));
@@ -322,6 +344,8 @@ class ProfileToolsTest {
                       args(
                           "operations",
                           delete,
+                          "expectedSessionId",
+                          session.state().sessionId().toString(),
                           "expectedRevision",
                           session.state().revision(),
                           "idempotencyKey",
@@ -368,6 +392,8 @@ class ProfileToolsTest {
                       "label",
                       "offset",
                       args("x", 12, "y", -8))),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               session.state().revision(),
               "idempotencyKey",
@@ -393,6 +419,8 @@ class ProfileToolsTest {
                           "operations",
                           List.of(
                               args("op", "set_label", "id", id, "label", "end7", "offset", null)),
+                          "expectedSessionId",
+                          session.state().sessionId().toString(),
                           "expectedRevision",
                           session.state().revision(),
                           "idempotencyKey",
@@ -405,6 +433,8 @@ class ProfileToolsTest {
           args(
               "operations",
               List.of(args("op", "set_label", "id", id, "label", "label", "offset", null)),
+              "expectedSessionId",
+              session.state().sessionId().toString(),
               "expectedRevision",
               session.state().revision(),
               "idempotencyKey",

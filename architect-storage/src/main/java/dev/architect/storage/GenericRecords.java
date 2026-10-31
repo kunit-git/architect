@@ -1,6 +1,7 @@
 package dev.architect.storage;
 
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfilePackage;
 import dev.architect.profiles.model.*;
 import java.util.*;
@@ -11,7 +12,8 @@ import java.util.function.Function;
  * deleted, unchanged ones never re-encoded. The lock and package copies are written only when the
  * binding changes, so an ordinary edit never touches them (ADR 0013 §6); a binding change writes
  * the new packages, the lock and the manifest with the affected records in one save, and deletes
- * the package copies no longer locked.
+ * the package copies no longer locked. A bundled package is copied as its canonical archive, any
+ * other package file by file.
  */
 public final class GenericRecords {
   private GenericRecords() {}
@@ -65,12 +67,20 @@ public final class GenericRecords {
     var after = new TreeMap<String, ProfilePackage>();
     for (var p : env.packages()) after.put(p.digest(), p);
     for (var p : after.values())
-      if (!before.containsKey(p.digest()))
-        for (var path : p.paths())
-          changes.put(GenericLayout.packageFile(p.digest(), path), p.bytes(path).orElseThrow());
+      if (!before.containsKey(p.digest())) {
+        if (p.bundled())
+          changes.put(GenericLayout.packageArchive(p.digest()), PackageArchive.write(p));
+        else
+          for (var path : p.paths())
+            changes.put(GenericLayout.packageFile(p.digest(), path), p.bytes(path).orElseThrow());
+      }
+    // Either form of a package no longer locked is deleted: a bundled package may still be a
+    // directory in a model written before bundled packages were archived.
     for (var p : before.values())
-      if (!after.containsKey(p.digest()))
+      if (!after.containsKey(p.digest())) {
+        changes.put(GenericLayout.packageArchive(p.digest()), null);
         for (var path : p.paths()) changes.put(GenericLayout.packageFile(p.digest(), path), null);
+      }
   }
 
   private static <T> void diff(

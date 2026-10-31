@@ -1,7 +1,0 @@
-{
-  "id": "OutputPin",
-  "label": "Output pin",
-  "specializes": [
-    "Pin"
-  ]
-}

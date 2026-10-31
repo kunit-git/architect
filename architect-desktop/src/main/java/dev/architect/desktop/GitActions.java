@@ -41,6 +41,18 @@ public final class GitActions {
     return Git.open(modelDir, environment);
   }
 
+  /**
+   * Makes a new model directory a repository unless it is already in one; a note for the status
+   * line, or null when nothing changed. Missing Git is reported, not thrown: the model is usable.
+   */
+  String initRepository(Path modelDir) {
+    try {
+      return Git.init(modelDir, environment) ? "initialized a Git repository" : null;
+    } catch (GitException e) {
+      return "no Git repository (" + e.getMessage() + ")";
+    }
+  }
+
   /** The repository of the open model, or empty (no model, no Git, not in a work tree). */
   public Optional<Git> repository() {
     var workspace = host.workspace();

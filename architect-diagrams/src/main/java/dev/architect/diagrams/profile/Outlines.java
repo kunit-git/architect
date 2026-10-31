@@ -92,7 +92,27 @@ public final class Outlines {
                 new Pt(f.x(), f.maxY()),
                 new Pt(f.maxX(), f.maxY())));
       }
+      case BALL -> {
+        var c = square(r);
+        yield VectorSymbol.ellipse(c.center().x(), c.center().y(), c.width() / 2, c.width() / 2);
+      }
+      // Open on the right unless drawn on a border, where it opens away from the parent.
+      case SOCKET -> socket(r, new Pt(r.x(), r.center().y()));
     };
+  }
+
+  /**
+   * A socket shape filling {@code r}: the half circle of the square centred in it, its apex toward
+   * {@code toward} and open on the far side.
+   */
+  static List<Segment> socket(Rect r, Pt toward) {
+    var c = square(r);
+    return socket(c.center(), c.width() / 2, toward).path();
+  }
+
+  /** True for a shape drawn beyond its parent's border on a short stem: a UML ball or socket. */
+  static boolean stemmed(Notation.Shape shape) {
+    return shape == Notation.Shape.BALL || shape == Notation.Shape.SOCKET;
   }
 
   /**
@@ -385,7 +405,7 @@ public final class Outlines {
     if (shape == null) return end;
     return switch (shape) {
       case ELLIPSE -> Routing.ontoEllipse(r, from, end);
-      case BULLSEYE, CIRCLE_CROSS -> Routing.ontoEllipse(square(r), from, end);
+      case BULLSEYE, CIRCLE_CROSS, BALL -> Routing.ontoEllipse(square(r), from, end);
       case DIAMOND, HEXAGON, PENTAGON, NOTCHED -> Routing.ontoPolygon(corners(shape, r), from, end);
       default -> end;
     };

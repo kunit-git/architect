@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="790" viewBox="0 0 640 790" font-family="sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="642" height="822" viewBox="-1 -31 642 822" font-family="sans-serif" font-size="12">
   <title>Place order flow</title>
-  <rect x="0" y="0" width="640" height="790" fill="#ffffff"/>
+  <rect x="-1" y="-31" width="642" height="822" fill="#ffffff"/>
+  <g role="img">
+    <title>act Place order flow</title>
+    <path d="M0,-30 L640,-30 L640,790 L0,790 Z" fill="none" stroke="#334155"/>
+    <polyline points="0,-10 154,-10 160,-16 160,-30" fill="none" stroke="#334155"/>
+    <text x="6" y="-16" font-weight="bold" fill="#0f172a">act Place order flow</text>
+  </g>
   <g id="e983fbe4-327c-49c4-a37b-59686e845dae" role="img">
     <title>Lane of component Shop</title>
     <clipPath id="clip-e983fbe4-327c-49c4-a37b-59686e845dae"><rect x="320" y="20" width="300" height="750"/></clipPath>

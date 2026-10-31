@@ -95,9 +95,8 @@
     "Comment.note",
     "Constraint.note",
     "AssociationClass.box",
-    "Interface.circle",
-    "InterfaceRealization.provided",
-    "Usage.required",
+    "InterfaceRealization.ball",
+    "Usage.socket",
     "InteractionUse.frame",
     "StateInvariant.box",
     "Continuation.box",
@@ -129,11 +128,6 @@
           "recipe": "interface"
         },
         {
-          "id": "interfaceBall",
-          "label": "Interface (ball)",
-          "recipe": "interfaceBall"
-        },
-        {
           "id": "primitiveType",
           "label": "Primitive type",
           "recipe": "primitiveType"
@@ -152,6 +146,21 @@
           "id": "signal",
           "label": "Signal",
           "recipe": "signal"
+        }
+      ]
+    },
+    {
+      "label": "Features",
+      "tools": [
+        {
+          "id": "attribute",
+          "label": "Attribute",
+          "recipe": "attribute"
+        },
+        {
+          "id": "operation",
+          "label": "Operation",
+          "recipe": "operation"
         }
       ]
     },
@@ -215,7 +224,7 @@
         },
         {
           "id": "usage",
-          "label": "Usage (requires)",
+          "label": "Usage («use»)",
           "recipe": "usage"
         },
         {
@@ -247,6 +256,65 @@
     }
   ],
   "recipes": [
+    {
+      "id": "attribute",
+      "label": "Attribute",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Classifier",
+          "targets": [
+            "Class",
+            "Interface",
+            "DataType",
+            "Signal",
+            "Artifact"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Property",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedAttributes",
+          "set": {
+            "name": "attribute"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "label": "Operation",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Classifier",
+          "targets": [
+            "Class",
+            "Interface",
+            "DataType",
+            "Artifact"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Operation",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedOperations",
+          "set": {
+            "name": "operation"
+          }
+        }
+      ]
+    },
     {
       "id": "package",
       "label": "Package",
@@ -453,6 +521,7 @@
       "steps": [
         {
           "create": "Generalization",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
@@ -492,6 +561,7 @@
       "steps": [
         {
           "create": "InterfaceRealization",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
@@ -953,27 +1023,32 @@
     },
     {
       "id": "usage",
-      "label": "Usage (requires)",
+      "label": "Usage («use»)",
       "inputs": [
         {
           "id": "source",
-          "label": "Source",
+          "label": "User",
           "targets": [
             "Class",
-            "Component"
+            "Component",
+            "Usage"
           ]
         },
         {
           "id": "target",
-          "label": "Target",
+          "label": "Used",
           "targets": [
-            "Interface"
+            "Interface",
+            "Class",
+            "Component",
+            "InterfaceRealization"
           ]
         }
       ],
       "steps": [
         {
           "create": "Usage",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
@@ -1153,9 +1228,17 @@
       ]
     },
     {
-      "id": "interfaceBall",
-      "label": "Interface (ball)",
+      "id": "providedInterface",
+      "label": "Provided interface (ball)",
       "inputs": [
+        {
+          "id": "source",
+          "label": "Classifier",
+          "targets": [
+            "Class",
+            "Component"
+          ]
+        },
         {
           "id": "owner",
           "label": "Owner",
@@ -1169,57 +1252,32 @@
       "steps": [
         {
           "create": "Interface",
-          "as": "item",
+          "as": "interface",
           "owner": {
             "$input": "owner"
           },
           "set": {
             "name": "Interface"
           },
-          "ownerRole": "packagedElements"
+          "ownerRole": "packagedElements",
+          "reuse": true
         },
-        {
-          "place": "item",
-          "presentation": "Interface.circle"
-        }
-      ]
-    },
-    {
-      "id": "providedInterface",
-      "label": "Provided interface (ball)",
-      "inputs": [
-        {
-          "id": "source",
-          "label": "Source",
-          "targets": [
-            "Class",
-            "Component"
-          ]
-        },
-        {
-          "id": "target",
-          "label": "Target",
-          "targets": [
-            "Interface"
-          ]
-        }
-      ],
-      "steps": [
         {
           "create": "InterfaceRealization",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
           },
           "set": {
             "contract": {
-              "$input": "target"
+              "$step": "interface"
             }
           }
         },
         {
           "place": "item",
-          "presentation": "InterfaceRealization.provided"
+          "presentation": "InterfaceRealization.ball"
         }
       ]
     },
@@ -1229,36 +1287,51 @@
       "inputs": [
         {
           "id": "source",
-          "label": "Source",
+          "label": "Classifier",
           "targets": [
             "Class",
             "Component"
           ]
         },
         {
-          "id": "target",
-          "label": "Target",
+          "id": "owner",
+          "label": "Owner",
           "targets": [
-            "Interface"
-          ]
+            "Package",
+            "Component"
+          ],
+          "context": true
         }
       ],
       "steps": [
         {
+          "create": "Interface",
+          "as": "interface",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          },
+          "ownerRole": "packagedElements",
+          "reuse": true
+        },
+        {
           "create": "Usage",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
           },
           "set": {
             "supplier": {
-              "$input": "target"
+              "$step": "interface"
             }
           }
         },
         {
           "place": "item",
-          "presentation": "Usage.required"
+          "presentation": "Usage.socket"
         }
       ]
     },
@@ -1281,8 +1354,8 @@
           ]
         },
         {
-          "id": "second",
-          "label": "Second end",
+          "id": "others",
+          "label": "Another end",
           "targets": [
             "Class",
             "Interface",
@@ -1292,21 +1365,9 @@
             "Node",
             "Artifact",
             "DataType"
-          ]
-        },
-        {
-          "id": "third",
-          "label": "Third end",
-          "targets": [
-            "Class",
-            "Interface",
-            "Component",
-            "Actor",
-            "UseCase",
-            "Node",
-            "Artifact",
-            "DataType"
-          ]
+          ],
+          "min": 2,
+          "max": "*"
         }
       ],
       "steps": [
@@ -1320,13 +1381,11 @@
             "ends": [
               {},
               {
-                "type": {
-                  "$input": "second"
-                }
-              },
-              {
-                "type": {
-                  "$input": "third"
+                "$each": "others",
+                "value": {
+                  "type": {
+                    "$input": "others"
+                  }
                 }
               }
             ]
@@ -1667,6 +1726,18 @@
       "parent": "Package",
       "child": "Signal",
       "ownsChild": true
+    },
+    {
+      "parent": "Class",
+      "child": "InterfaceRealization",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "Class",
+      "child": "Usage",
+      "ownsChild": true,
+      "boundary": true
     }
   ],
   "layout": "free",

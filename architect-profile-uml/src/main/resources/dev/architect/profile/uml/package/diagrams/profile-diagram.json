@@ -384,6 +384,7 @@
       "steps": [
         {
           "create": "Generalization",
+          "match": true,
           "as": "item",
           "owner": {
             "$input": "source"
