@@ -176,7 +176,7 @@ class WindowWorkflowTest {
           assertEquals(3, docks.size());
           for (var dock : docks) assertTrue(dock.isShown());
           // Ctrl+B, Ctrl+Alt+B and Ctrl+J (Cmd on macOS) toggle the panels.
-          int cmd = java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+          int cmd = ProfileModelPanel.MENU_SHORTCUT;
           var keys =
               List.of(
                   javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_B, cmd),

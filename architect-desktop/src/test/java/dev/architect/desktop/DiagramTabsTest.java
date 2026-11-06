@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import javax.swing.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
 
 class DiagramTabsTest {
@@ -67,6 +68,7 @@ class DiagramTabsTest {
   }
 
   @Test
+  @DisabledIf(value = "java.awt.GraphicsEnvironment#isHeadless", disabledReason = "needs a window")
   void clickingATabShowsItsDiagram() throws Exception {
     var dir = UmlWindows.shop(temp.resolve("shop"));
     Edt.run(
@@ -112,7 +114,7 @@ class DiagramTabsTest {
             var key = (KeyStroke) action.getValue(Action.ACCELERATOR_KEY);
             assertEquals(KeyEvent.VK_W, key.getKeyCode());
             assertEquals(
-                java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx(),
+                ProfileModelPanel.MENU_SHORTCUT,
                 key.getModifiers()
                     & (java.awt.event.InputEvent.META_DOWN_MASK
                         | java.awt.event.InputEvent.CTRL_DOWN_MASK));
@@ -156,6 +158,7 @@ class DiagramTabsTest {
   }
 
   @Test
+  @DisabledIf(value = "java.awt.GraphicsEnvironment#isHeadless", disabledReason = "needs a window")
   void tabButtonsCloseTheirOwnDiagramAndFollowRenames() throws Exception {
     var dir = UmlWindows.shop(temp.resolve("shop"));
     Edt.run(

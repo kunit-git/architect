@@ -55,6 +55,23 @@ class PackageArchiveTest {
   }
 
   @Test
+  void anArchiveHasTheSameBytesInEveryTimeZoneAndNoExtraFields() throws Exception {
+    var original = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+      var utc = PackageArchive.write(pkg());
+      TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"));
+      assertArrayEquals(utc, PackageArchive.write(pkg()), "the default time zone leaks in");
+      try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(utc))) {
+        for (var e = zip.getNextEntry(); e != null; e = zip.getNextEntry())
+          assertNull(e.getExtra(), e.getName() + " has an extra field");
+      }
+    } finally {
+      TimeZone.setDefault(original);
+    }
+  }
+
+  @Test
   void theBuildStepPacksAFolderAndRefusesABrokenOne() throws Exception {
     var files = new Pkg("org.architect.test").model().bytes();
     for (var e : files.entrySet()) {

@@ -5,6 +5,7 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
+import java.awt.GraphicsEnvironment;
 import java.awt.datatransfer.Transferable;
 import java.util.*;
 import javax.swing.*;
@@ -32,7 +33,8 @@ final class ProfileModelTree extends JTree {
     setModel(model);
     setRootVisible(true);
     setShowsRootHandles(true);
-    setDragEnabled(true);
+    // Throws HeadlessException without a display (CI, tests); dragging needs one anyway.
+    if (!GraphicsEnvironment.isHeadless()) setDragEnabled(true);
     getAccessibleContext().setAccessibleName("Model");
     setTransferHandler(
         new TransferHandler() {

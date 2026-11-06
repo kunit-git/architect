@@ -14,8 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JFrame;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
 
+@DisabledIf(value = "java.awt.GraphicsEnvironment#isHeadless", disabledReason = "needs a window")
 class ApplicationQuitTest {
   @TempDir Path temp;
 

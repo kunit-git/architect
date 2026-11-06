@@ -384,6 +384,26 @@ class ProfileModelPanelTest {
   }
 
   @Test
+  void theTreeContextMenuOpensFromTheKeyboard() throws Exception {
+    Edt.run(
+        () -> {
+          var tree = panel().tree();
+          var keys = tree.getInputMap(JComponent.WHEN_FOCUSED);
+          for (var stroke :
+              List.of(
+                  KeyStroke.getKeyStroke(
+                      java.awt.event.KeyEvent.VK_F10, java.awt.event.InputEvent.SHIFT_DOWN_MASK),
+                  KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_CONTEXT_MENU, 0))) {
+            var name = keys.get(stroke);
+            assertNotNull(name, stroke + " is unbound");
+            assertNotNull(tree.getActionMap().get(name), stroke + " has no action");
+          }
+          var rename = keys.get(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F2, 0));
+          assertEquals("architect-rename", rename, "F2 must rename, not start inline editing");
+        });
+  }
+
+  @Test
   void aDraftProfileIsValidatedAndPreviewedInATemporaryModel() throws Exception {
     Edt.run(
         () -> {

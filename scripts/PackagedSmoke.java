@@ -151,13 +151,16 @@ class PackagedSmoke {
         focusTree(frame);
         key(KeyEvent.VK_SHIFT, KeyEvent.VK_F10);                 // context menu
         await(() -> edt(() -> MenuSelectionManager.defaultManager().getSelectedPath().length > 0));
-        key(KeyEvent.VK_DOWN); key(KeyEvent.VK_ENTER);         // the first "New …" item
+        key(KeyEvent.VK_DOWN); key(KeyEvent.VK_ENTER);         // the first item, "New Element…"
+        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
+        type("enumeration"); key(KeyEvent.VK_ENTER);           // the picker: filter to a named element
         await(() -> edt(frame::getTitle).startsWith("*Smoke"));
         focusTree(frame);
         key(KeyEvent.VK_F2);                                      // rename the new item
         await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
         key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("smoke"); key(KeyEvent.VK_ENTER);
         await(() -> edt(() -> !(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog)));
+        focusTree(frame);
         key(KeyEvent.VK_CONTROL, KeyEvent.VK_S);                  // save
         await(() -> !edt(frame::getTitle).startsWith("*"));
         if (args.length > 1) {

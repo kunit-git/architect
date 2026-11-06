@@ -32,7 +32,12 @@ public final class PackageArchive {
   public static final long MAX_ARCHIVE_BYTES =
       ProfilePackage.MAX_PACKAGE_BYTES + ProfilePackage.MAX_FILES * 1024L;
 
-  private static final LocalDateTime TIME = LocalDateTime.of(1980, 1, 1, 0, 0);
+  /**
+   * Not 1980-01-01 00:00:00: its DOS encoding is the JDK's "before 1980" marker, for which {@link
+   * ZipEntry} adds an extended-timestamp extra field computed in the default time zone, so the
+   * bytes would differ between machines.
+   */
+  private static final LocalDateTime TIME = LocalDateTime.of(1980, 1, 1, 0, 0, 2);
 
   private PackageArchive() {}
 

@@ -338,6 +338,10 @@ class PackagedJarIT {
         new ProcessBuilder(
                 javaExecutable(),
                 "-Djava.awt.headless=true",
+                // Redirected output is otherwise in the native encoding (cp1252 on Windows), which
+                // the UTF-8 reads below cannot decode, hiding the real failure.
+                "-Dstdout.encoding=UTF-8",
+                "-Dstderr.encoding=UTF-8",
                 "-cp",
                 jar.toString(),
                 source.toString())

@@ -162,6 +162,22 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             if (e.getClickCount() == 2 && row != null && row.diagram()) openDiagram(row.id());
           }
         });
+    // Keyboard access to the context menu: Shift+F10 and the Menu key, below the selected row.
+    var keyboardPopup =
+        new AbstractAction() {
+          @Override
+          public void actionPerformed(ActionEvent e) {
+            var path = tree.getLeadSelectionPath();
+            var bounds = path == null ? null : tree.getPathBounds(path);
+            showPopup(
+                bounds == null ? 0 : bounds.x + 8, bounds == null ? 0 : bounds.y + bounds.height);
+          }
+        };
+    var treeKeys = tree.getInputMap(JComponent.WHEN_FOCUSED);
+    treeKeys.put(
+        KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK), "architect-popup");
+    treeKeys.put(KeyStroke.getKeyStroke(KeyEvent.VK_CONTEXT_MENU, 0), "architect-popup");
+    tree.getActionMap().put("architect-popup", keyboardPopup);
     tabs.addChangeListener(e -> canvasSelected());
     workspace.addListener(
         new ProfileModelWorkspace.Listener() {
@@ -186,8 +202,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           }
         });
     defineActions();
-    // The tree's own transfer bindings would copy node text; use the model clipboard instead.
-    for (var name : List.of("cut", "copy", "paste")) {
+    // The tree's own transfer bindings would copy node text, and its F2 "startEditing" swallows
+    // the key although the tree is not editable; use the model clipboard and Rename instead.
+    for (var name : List.of("cut", "copy", "paste", "rename")) {
       var stroke = (KeyStroke) actions.get(name).getValue(Action.ACCELERATOR_KEY);
       tree.getInputMap(WHEN_FOCUSED).put(stroke, "architect-" + name);
       tree.getActionMap().put("architect-" + name, actions.get(name));
@@ -1716,9 +1733,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private static KeyStroke key(int code, int modifiers) {
-    return KeyStroke.getKeyStroke(
-        code, modifiers | Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+    return KeyStroke.getKeyStroke(code, modifiers | MENU_SHORTCUT);
   }
+
+  /** The platform's menu shortcut modifier; the headless toolkit (CI, tests) throws when asked. */
+  static final int MENU_SHORTCUT =
+      GraphicsEnvironment.isHeadless()
+          ? InputEvent.CTRL_DOWN_MASK
+          : Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
   private void defineActions() {
     int shift = InputEvent.SHIFT_DOWN_MASK;
@@ -2105,6 +2127,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (!e.isPopupTrigger()) return;
     var path = tree.getPathForLocation(e.getX(), e.getY());
     if (path != null) tree.setSelectionPath(path);
+    showPopup(e.getX(), e.getY());
+  }
+
+  private void showPopup(int x, int y) {
     var menu = new JPopupMenu();
     menu.add(new JMenuItem(actions.get("newElement")));
     showOnDiagram().ifPresent(menu::add);
@@ -2116,6 +2142,6 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     menu.addSeparator();
     menu.add(new JMenuItem(actions.get("usages")));
     menu.add(new JMenuItem(actions.get("delete")));
-    menu.show(tree, e.getX(), e.getY());
+    menu.show(tree, x, y);
   }
 }
