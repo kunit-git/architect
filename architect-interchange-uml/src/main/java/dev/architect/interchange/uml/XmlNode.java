@@ -39,6 +39,38 @@ final class XmlNode {
     return this;
   }
 
+  /**
+   * Rewrites references to elements outside the document: each ID of {@code hrefs} in a reference
+   * attribute (any but {@code xmi:*}, {@code xmlns*} and a stereotype application's {@code base_*})
+   * becomes a child element of the attribute's name with that {@code href}, as XMI writes a
+   * reference into another document, here and in every descendant.
+   */
+  void externalReferences(Map<String, String> hrefs) {
+    if (text == null) {
+      var external = new ArrayList<XmlNode>();
+      var kept = new ArrayList<Map.Entry<String, String>>();
+      for (var a : attributes) {
+        var key = a.getKey();
+        if (key.startsWith("xmi:") || key.startsWith("xmlns") || key.startsWith("base_")) {
+          kept.add(a);
+          continue;
+        }
+        var local = new ArrayList<String>();
+        for (var token : a.getValue().split(" ")) {
+          var href = hrefs.get(token);
+          if (href == null) local.add(token);
+          else external.add(new XmlNode(key).attr("href", href));
+        }
+        if (local.size() == a.getValue().split(" ").length) kept.add(a);
+        else if (!local.isEmpty()) kept.add(Map.entry(key, String.join(" ", local)));
+      }
+      attributes.clear();
+      attributes.addAll(kept);
+      children.addAll(0, external);
+    }
+    for (var child : children) child.externalReferences(hrefs);
+  }
+
   boolean isEmpty() {
     return children.isEmpty() && text == null;
   }

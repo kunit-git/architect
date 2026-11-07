@@ -1,0 +1,28 @@
+{
+  "id": "InformationItem.box",
+  "for": "InformationItem",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 140,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 40
+  },
+  "text": [
+    {
+      "template": "«information»"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "icon": "icon",
+  "accessibility": "Information item {name}"
+}

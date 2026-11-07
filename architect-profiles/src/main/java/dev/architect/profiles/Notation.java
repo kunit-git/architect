@@ -80,6 +80,21 @@ public sealed interface Notation {
     }
   }
 
+  /**
+   * A mark drawn at the middle of a line, which it breaks: a ball held in a socket (a UML assembly
+   * connector). {@code BALL_SOCKET} puts the ball on the source's half and the socket on the
+   * target's, {@code SOCKET_BALL} the reverse.
+   */
+  enum Middle {
+    NONE,
+    BALL_SOCKET,
+    SOCKET_BALL;
+
+    public String jsonName() {
+      return name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+  }
+
   enum TextStyle {
     NORMAL,
     BOLD,
@@ -177,7 +192,12 @@ public sealed interface Notation {
 
   /** An alternative appearance of a line, as {@link NodeVariant}. */
   record EdgeVariant(
-      Expr when, LineStyle line, Decoration sourceEnd, Decoration targetEnd, String label) {}
+      Expr when,
+      LineStyle line,
+      Decoration sourceEnd,
+      Decoration targetEnd,
+      Middle middle,
+      String label) {}
 
   /** Where a member-end decoration is drawn: at the member's own end or at the other end. */
   enum EndPlacement {
@@ -496,7 +516,7 @@ public sealed interface Notation {
    * A line between the endpoints of the {@code sourceRole} and {@code targetRole} ends, or, when
    * the connection has one or more than two ends, a hub of shape {@code hub} with one spoke per
    * end, {@code hubSize} wide and high and filled with {@code hubFill} (null: the line colour and
-   * the default size).
+   * the default size). {@code middle} is a mark at the middle of a binary line.
    */
   record Edge(
       String id,
@@ -506,6 +526,7 @@ public sealed interface Notation {
       LineStyle line,
       Decoration sourceEnd,
       Decoration targetEnd,
+      Middle middle,
       Shape hub,
       String hubFill,
       BigDecimal hubSize,
@@ -518,6 +539,7 @@ public sealed interface Notation {
       implements Notation {
     public Edge {
       variants = List.copyOf(variants);
+      middle = middle == null ? Middle.NONE : middle;
     }
 
     public Edge(
@@ -541,6 +563,7 @@ public sealed interface Notation {
           line,
           sourceEnd,
           targetEnd,
+          Middle.NONE,
           hub,
           null,
           null,
@@ -562,6 +585,7 @@ public sealed interface Notation {
           variant.line() != null ? variant.line() : line,
           variant.sourceEnd() != null ? variant.sourceEnd() : sourceEnd,
           variant.targetEnd() != null ? variant.targetEnd() : targetEnd,
+          variant.middle() != null ? variant.middle() : middle,
           hub,
           hubFill,
           hubSize,

@@ -56,7 +56,18 @@ public record ProfileManifest(
       List<String> rules,
       List<String> notation,
       List<String> assets,
-      List<String> examples) {
+      List<String> examples,
+      List<String> libraries) {
+    public Files(
+        List<String> stereotypes,
+        List<String> diagrams,
+        List<String> rules,
+        List<String> notation,
+        List<String> assets,
+        List<String> examples) {
+      this(stereotypes, diagrams, rules, notation, assets, examples, List.of());
+    }
+
     public Files {
       stereotypes = List.copyOf(stereotypes);
       diagrams = List.copyOf(diagrams);
@@ -64,6 +75,7 @@ public record ProfileManifest(
       notation = List.copyOf(notation);
       assets = List.copyOf(assets);
       examples = List.copyOf(examples);
+      libraries = List.copyOf(libraries);
     }
 
     public List<String> all() {
@@ -74,6 +86,7 @@ public record ProfileManifest(
       all.addAll(notation);
       all.addAll(assets);
       all.addAll(examples);
+      all.addAll(libraries);
       return all;
     }
   }

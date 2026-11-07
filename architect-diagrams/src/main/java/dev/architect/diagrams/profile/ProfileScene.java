@@ -120,11 +120,42 @@ public final class ProfileScene {
       List<List<Pt>> spokes,
       String accessibility,
       List<Mark> marks,
-      double hubSize) {
+      double hubSize,
+      List<Pt> bends,
+      boolean bendable) {
+    /**
+     * {@code bends} are the line's bend points as drawn, each on {@code path}; {@code bendable} is
+     * true if the user may add, move and remove them (a line not routed by the diagram's layout).
+     */
     public EdgeShape {
       path = List.copyOf(path);
       spokes = spokes.stream().map(List::copyOf).toList();
       marks = List.copyOf(marks);
+      bends = List.copyOf(bends);
+    }
+
+    public EdgeShape(
+        UUID id,
+        UUID itemId,
+        String presentation,
+        List<Pt> path,
+        Pt hub,
+        List<List<Pt>> spokes,
+        String accessibility,
+        List<Mark> marks,
+        double hubSize) {
+      this(
+          id,
+          itemId,
+          presentation,
+          path,
+          hub,
+          spokes,
+          accessibility,
+          marks,
+          hubSize,
+          List.of(),
+          false);
     }
 
     public EdgeShape(
@@ -175,6 +206,7 @@ public final class ProfileScene {
   private final SceneLayout.Input input;
   private final Map<UUID, Rect> laidOut;
   private final Map<UUID, Pt> bendShifts;
+  private final Map<UUID, List<Pt>> bendOverrides;
   private final Map<UUID, List<Pt>> routes;
   private final Map<UUID, List<Mark>> decorations;
   private final List<SceneLayout.ContextRegion> contextRegions;
@@ -193,9 +225,11 @@ public final class ProfileScene {
       SceneLayout.Input input,
       Map<UUID, Rect> laidOut,
       Map<UUID, Pt> bendShifts,
+      Map<UUID, List<Pt>> bendOverrides,
       List<Problem> earlier) {
     this.snapshot = snapshot;
     this.bendShifts = Map.copyOf(bendShifts);
+    this.bendOverrides = Map.copyOf(bendOverrides);
     this.diagram = diagram;
     this.type = type;
     this.layout = layout;
@@ -404,7 +438,8 @@ public final class ProfileScene {
     var in = new SceneLayout.Input(snapshot, diagram, ordered, stored);
     var arranged = new LinkedHashMap<>(stored);
     arranged.putAll(layout.arrange(in));
-    return new ProfileScene(snapshot, diagram, type, layout, in, arranged, Map.of(), problems);
+    return new ProfileScene(
+        snapshot, diagram, type, layout, in, arranged, Map.of(), Map.of(), problems);
   }
 
   /**
@@ -1126,13 +1161,13 @@ public final class ProfileScene {
             && !notation.sourceRole().equals(source.role())
             && notation.sourceRole().equals(target.role());
     var shift = bendShifts.getOrDefault(view.id(), new Pt(0, 0));
-    var bends = view.points().stream().map(p -> Pt.of(p).plus(shift.x(), shift.y())).toList();
+    var bends =
+        bendOverrides.containsKey(view.id())
+            ? bendOverrides.get(view.id())
+            : view.points().stream().map(p -> Pt.of(p).plus(shift.x(), shift.y())).toList();
     var routed = routes.get(view.id());
-    var path =
-        new ArrayList<>(
-            routed != null && routed.size() >= 2
-                ? routed
-                : route(source.viewId(), target.viewId(), bends));
+    boolean bendable = routed == null || routed.size() < 2;
+    var path = new ArrayList<>(bendable ? route(source.viewId(), target.viewId(), bends) : routed);
     var sourceEnd =
         notation == null ? null : reversed ? notation.targetEnd() : notation.sourceEnd();
     var targetEnd =
@@ -1149,11 +1184,17 @@ public final class ProfileScene {
       if (targetMember.decoration() != null) targetEnd = targetMember.decoration();
     }
     var tips = List.of(path.getFirst(), path.getLast());
-    var nearTips = List.of(path.get(1), path.get(path.size() - 2));
+    var nearTips = List.of(Routing.approach(path, true), Routing.approach(path, false));
     var decorations = new ArrayList<Mark>();
     if (sourceEnd != null) decorate(sourceEnd, path, true, source.viewId(), stroke, decorations);
     if (targetEnd != null) decorate(targetEnd, path, false, target.viewId(), stroke, decorations);
-    marks.add(new Mark.Polyline(path, stroke, line));
+    var middle = notation == null ? dev.architect.profiles.Notation.Middle.NONE : notation.middle();
+    boolean middleMark = middle != dev.architect.profiles.Notation.Middle.NONE;
+    // The marks belong to the drawn source and target, which are the view's ends reversed.
+    boolean ballAtSource =
+        (middle == dev.architect.profiles.Notation.Middle.BALL_SOCKET) != reversed;
+    if (middleMark) ballAndSocket(path, ballAtSource, stroke, line, marks);
+    else marks.add(new Mark.Polyline(path, stroke, line));
     marks.addAll(decorations);
     if (sourceMember != null)
       endLabel(
@@ -1180,12 +1221,67 @@ public final class ProfileScene {
               EdgeView.LABEL,
               new Mark.Label(
                   label,
-                  Routing.midpoint(path).plus(0, -6),
+                  Routing.midpoint(path).plus(0, middleMark ? -6 - MIDDLE_SOCKET : -6),
                   Mark.Anchor.MIDDLE,
                   dev.architect.profiles.Notation.TextStyle.NORMAL,
                   text)));
     return new EdgeShape(
-        view.id(), view.itemId(), view.presentation(), path, null, List.of(), accessibility, marks);
+        view.id(),
+        view.itemId(),
+        view.presentation(),
+        path,
+        null,
+        List.of(),
+        accessibility,
+        marks,
+        Outlines.HUB,
+        bendable ? bends : List.of(),
+        bendable);
+  }
+
+  /** The radius of the ball and of the socket at the middle of an assembly line. */
+  static final double MIDDLE_BALL = 6, MIDDLE_SOCKET = 10;
+
+  /**
+   * A line broken at its middle by a ball held in a socket: a UML assembly connector. The ball is
+   * on the source's half with {@code ballAtSource}, else on the target's; the socket's half ends at
+   * its apex and the ball's at the ball. A line too short to hold them is drawn whole under them.
+   */
+  private static void ballAndSocket(
+      List<Pt> path,
+      boolean ballAtSource,
+      String stroke,
+      dev.architect.profiles.Notation.LineStyle line,
+      List<Mark> out) {
+    var halves = Routing.split(path);
+    var centre = halves.getFirst().getLast();
+    var toSource = Routing.approach(halves.getFirst(), false);
+    var toTarget = Routing.approach(halves.getLast(), true);
+    var source = new ArrayList<>(halves.getFirst());
+    var target = new ArrayList<>(halves.getLast());
+    double sourceGap = ballAtSource ? MIDDLE_BALL : MIDDLE_SOCKET;
+    double targetGap = ballAtSource ? MIDDLE_SOCKET : MIDDLE_BALL;
+    if (centre.distance(toSource) > sourceGap && centre.distance(toTarget) > targetGap) {
+      source.set(source.size() - 1, towards(centre, toSource, sourceGap));
+      target.set(0, towards(centre, toTarget, targetGap));
+      out.add(new Mark.Polyline(source, stroke, line));
+      out.add(new Mark.Polyline(target, stroke, line));
+    } else out.add(new Mark.Polyline(path, stroke, line));
+    // The socket bulges towards its own half and opens towards the ball's.
+    var socket = Outlines.socket(centre, MIDDLE_SOCKET, ballAtSource ? toTarget : toSource);
+    out.add(new Mark.Outline(socket.path(), null, stroke, null, 1));
+    var ball =
+        new Rect(
+            centre.x() - MIDDLE_BALL, centre.y() - MIDDLE_BALL, 2 * MIDDLE_BALL, 2 * MIDDLE_BALL);
+    out.add(new Mark.Outline(Outlines.shape(Shape.ELLIPSE, ball), Colors.CANVAS, stroke, null, 1));
+  }
+
+  /** The point {@code distance} from {@code from} in the direction of {@code to}. */
+  private static Pt towards(Pt from, Pt to, double distance) {
+    double length = from.distance(to);
+    if (length == 0) return from;
+    double t = distance / length;
+    return new Pt(from.x() + (to.x() - from.x()) * t, from.y() + (to.y() - from.y()) * t);
   }
 
   /**
@@ -1247,7 +1343,7 @@ public final class ProfileScene {
       List<Mark> out) {
     int tipIndex = atStart ? 0 : path.size() - 1;
     var tip = path.get(tipIndex);
-    var from = path.get(atStart ? 1 : path.size() - 2);
+    var from = Routing.approach(path, atStart);
     var ball = endView == null ? null : nodes.get(endView);
     if (kind == dev.architect.profiles.Notation.Decoration.SOCKET
         && ball != null
@@ -1292,13 +1388,21 @@ public final class ProfileScene {
     var targetRect =
         targetNode != null ? targetNode.bounds() : point(edges.get(targetView).anchor());
     boolean self = sourceView.equals(targetView);
-    var path = new ArrayList<>(Routing.route(sourceRect, targetRect, bends, self, 0, 0));
+    var path =
+        new ArrayList<>(
+            diagram != null && diagram.orthogonal()
+                ? Routing.orthogonal(sourceRect, targetRect, bends, self, 0)
+                : Routing.route(sourceRect, targetRect, bends, self, 0, 0));
     if (sourceNode != null && path.size() >= 2)
-      path.set(0, Outlines.onto(sourceNode.shape(), sourceRect, path.get(1), path.get(0)));
+      path.set(
+          0,
+          Outlines.onto(sourceNode.shape(), sourceRect, Routing.approach(path, true), path.get(0)));
     if (targetNode != null && path.size() >= 2) {
       int last = path.size() - 1;
       path.set(
-          last, Outlines.onto(targetNode.shape(), targetRect, path.get(last - 1), path.get(last)));
+          last,
+          Outlines.onto(
+              targetNode.shape(), targetRect, Routing.approach(path, false), path.get(last)));
     }
     return path;
   }
@@ -1569,7 +1673,8 @@ public final class ProfileScene {
     }
     var shifts = new HashMap<UUID, Pt>();
     for (var e : linesBetween(moving)) shifts.put(e, new Pt(dx, dy));
-    return new ProfileScene(snapshot, diagram, type, layout, input, next, shifts, List.of());
+    return new ProfileScene(
+        snapshot, diagram, type, layout, input, next, shifts, Map.of(), List.of());
   }
 
   /** The lines (not hubs) whose two ends are both among {@code views}, whose bends move along. */
@@ -1590,7 +1695,24 @@ public final class ProfileScene {
   public ProfileScene resized(UUID view, Rect bounds) {
     var next = new LinkedHashMap<>(laidOut);
     if (next.containsKey(view)) next.put(view, bounds);
-    return new ProfileScene(snapshot, diagram, type, layout, input, next, Map.of(), List.of());
+    return new ProfileScene(
+        snapshot, diagram, type, layout, input, next, Map.of(), Map.of(), List.of());
+  }
+
+  /** A preview with the line {@code edge} drawn through {@code bends}; for editing its bends. */
+  public ProfileScene rebent(UUID edge, List<Pt> bends) {
+    return new ProfileScene(
+        snapshot, diagram, type, layout, input, laidOut, Map.of(), Map.of(edge, bends), List.of());
+  }
+
+  /**
+   * Where a bend added at {@code p} on the line {@code edge} goes among its bends: after the bends
+   * before the segment of the drawn line nearest to {@code p}.
+   */
+  public int bendIndexAt(UUID edge, Pt p) {
+    var e = edges.get(edge);
+    if (e == null) return 0;
+    return Routing.bendIndex(e.path(), e.bends(), Routing.nearestSegment(e.path(), p));
   }
 
   /** The style of a view as stored, for property forms. */

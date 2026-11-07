@@ -9,6 +9,7 @@ import dev.architect.interchange.ImportPlan;
 import dev.architect.interchange.InterchangeException;
 import dev.architect.interchange.ModelFormat;
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.Diagram;
 import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
@@ -1167,6 +1168,41 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
   }
 
+  /**
+   * <b>Add Library</b>: the profile's libraries (UML's primitive types and standard profile), each
+   * enabled until the model holds it; empty when the profile has none.
+   */
+  Optional<JMenu> libraryMenu() {
+    if (!workspace.isOpen()) return Optional.empty();
+    var s = workspace.state().snapshot();
+    var libraries = s.environment().libraries().values();
+    if (libraries.isEmpty()) return Optional.empty();
+    var menu = new JMenu("Add Library");
+    for (var library : libraries) {
+      var item = new JMenuItem(library.label());
+      item.setToolTipText(library.description());
+      item.setEnabled(library.items().stream().noneMatch(i -> s.item(i.id()).isPresent()));
+      item.addActionListener(e -> addLibrary(library.id()));
+      menu.add(item);
+    }
+    return Optional.of(menu);
+  }
+
+  /** Adds a profile library to the model root and selects it in the tree. */
+  void addLibrary(String id) {
+    if (!workspace.isOpen()) return;
+    var s = workspace.state().snapshot();
+    var library = s.environment().library(id).orElse(null);
+    if (library == null) return;
+    try {
+      workspace.execute(new AddLibrary(id, s.modelId()));
+      library.roots().stream().findFirst().ifPresent(r -> tree.select(r.id()));
+      setStatus("Added " + library.label());
+    } catch (CommandException e) {
+      rejected(e);
+    }
+  }
+
   /** Moves the selected item to an owner the user picks among those that may own it. */
   void moveSelection() {
     if (!workspace.isOpen()) return;
@@ -1311,6 +1347,21 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     if (edits.isEmpty()) return;
     run(how.label, edits);
+  }
+
+  /** The diagram of the active tab, as stored. */
+  private Optional<Diagram> activeDiagram() {
+    if (!workspace.isOpen()) return Optional.empty();
+    var diagrams = workspace.state().snapshot().diagrams();
+    return activeCanvas().map(c -> diagrams.get(c.diagramId()));
+  }
+
+  /** Switches the active diagram between straight lines and right-angle connectors. */
+  void toggleConnectors() {
+    var d = activeDiagram().orElse(null);
+    if (d != null)
+      run("Set connector style", List.of(new SetConnectorStyle(d.id(), !d.orthogonal())));
+    updateActions();
   }
 
   /** Multiplies the zoom of the active diagram, or resets it for {@code 0}. */
@@ -1814,6 +1865,13 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         "Reset Label Positions",
         null,
         () -> activeCanvas().ifPresent(ProfileModelCanvas::resetLabels));
+    define(
+        "straighten",
+        "Straighten Selected Lines",
+        null,
+        () -> activeCanvas().ifPresent(ProfileModelCanvas::straightenLines));
+    define("orthogonalConnectors", "Right-Angle Connectors", null, this::toggleConnectors)
+        .putValue(Action.SELECTED_KEY, false);
     for (var a : Align.values()) define("align" + a.name(), a.label, null, () -> align(a));
     define("zoomIn", "Zoom In", key(KeyEvent.VK_EQUALS, 0), () -> zoom(1.25));
     define("zoomOut", "Zoom Out", key(KeyEvent.VK_MINUS, 0), () -> zoom(0.8));
@@ -1891,6 +1949,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "zoomOut",
             "zoomReset")) actions.get(name).setEnabled(canvas);
     for (var a : Align.values()) actions.get("align" + a.name()).setEnabled(canvas);
+    actions.get("straighten").setEnabled(canvas);
+    var connectors = actions.get("orthogonalConnectors");
+    connectors.setEnabled(canvas);
+    connectors.putValue(
+        Action.SELECTED_KEY, activeDiagram().map(Diagram::orthogonal).orElse(false));
     if (open) {
       actions
           .get("undo")
@@ -1964,6 +2027,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             model.removeAll();
             model.add(new JMenuItem(actions.get("newElement")));
             showOnDiagram().ifPresent(model::add);
+            libraryMenu().ifPresent(model::add);
             model.addSeparator();
             model.add(new JMenuItem(actions.get("validateModel")));
             model.addSeparator();
@@ -1988,6 +2052,22 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
     diagram.add(align);
     diagram.add(new JMenuItem(actions.get("resetLabels")));
+    diagram.add(new JMenuItem(actions.get("straighten")));
+    diagram.addSeparator();
+    diagram.add(new JCheckBoxMenuItem(actions.get("orthogonalConnectors")));
+    diagram.addMenuListener(
+        new javax.swing.event.MenuListener() {
+          @Override
+          public void menuSelected(javax.swing.event.MenuEvent e) {
+            updateActions();
+          }
+
+          @Override
+          public void menuDeselected(javax.swing.event.MenuEvent e) {}
+
+          @Override
+          public void menuCanceled(javax.swing.event.MenuEvent e) {}
+        });
     diagram.addSeparator();
     for (var name : List.of("zoomIn", "zoomOut", "zoomReset"))
       diagram.add(new JMenuItem(actions.get(name)));

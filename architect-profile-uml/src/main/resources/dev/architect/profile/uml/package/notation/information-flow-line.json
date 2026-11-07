@@ -1,0 +1,9 @@
+{
+  "id": "InformationFlow.line",
+  "for": "InformationFlow",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Information flow {label}"
+}

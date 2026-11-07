@@ -148,7 +148,9 @@ public record DeleteItems(Set<UUID> items) implements Edit {
         case Role.Property p -> {
           var required =
               env.property(item.stereotype(), p.key()).map(d -> d.lower() > 0).orElse(false);
-          if (required && item.get(p.key()).isEmpty()) return true;
+          var value = item.get(p.key()).orElse(null);
+          if (required && (value == null || value instanceof Value.Many m && m.values().isEmpty()))
+            return true;
         }
         case Role.Owner o -> {}
       }

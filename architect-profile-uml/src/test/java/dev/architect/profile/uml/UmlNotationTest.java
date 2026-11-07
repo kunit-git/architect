@@ -13,6 +13,7 @@ import dev.architect.model.Point;
 import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.NodeView;
+import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.*;
 import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.Notation.LineStyle;
@@ -177,6 +178,200 @@ class UmlNotationTest {
     assertEquals(
         List.of("in"), entryNode.outside().stream().map(m -> ((Mark.Label) m).text()).toList());
     assertEquals(inside, drawn.node(drawn.viewsOf(initial).getFirst()).orElseThrow().bounds());
+  }
+
+  @Test
+  void anAssemblyConnectorIsBrokenByABallInASocketWithTheBallAtTheProvider() {
+    var env = UmlEnvironments.uml();
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", env));
+    var root = editor.state().snapshot().modelId();
+    var pay = create(editor, "Interface", root, "Pay");
+    var buyer = create(editor, "Class", root, "Buyer");
+    var till = create(editor, "Class", root, "Till");
+    editor.execute(new CreateItem(Uml.id("Usage"), buyer, Map.of("supplier", new Ref(pay))));
+    editor.execute(
+        new CreateItem(Uml.id("InterfaceRealization"), till, Map.of("contract", new Ref(pay))));
+    var shop = create(editor, "Class", root, "Shop");
+    var diagram =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId("org.architect.uml", "CompositeStructureDiagram"),
+                    shop,
+                    "Shop"))
+            .created()
+            .getFirst();
+    var frame =
+        editor
+            .execute(new AddNode(diagram, shop, dev.architect.model.Bounds.of(0, 0, 600, 300)))
+            .created()
+            .getFirst();
+    var customer = recipe(editor, diagram, "part", Map.of("owner", shop), frame, Point.of(40, 60));
+    var clerk = recipe(editor, diagram, "part", Map.of("owner", shop), frame, Point.of(380, 60));
+    editor.execute(SetValue.of(customer, "type", new Ref(buyer)));
+    editor.execute(SetValue.of(clerk, "type", new Ref(till)));
+    var requiring =
+        editor
+            .execute(
+                new RunRecipe(
+                    diagram,
+                    "connector",
+                    Map.of("owner", shop, "source", customer, "target", clerk),
+                    Point.of(0, 0)))
+            .created();
+    var providing =
+        editor
+            .execute(
+                new RunRecipe(
+                    diagram,
+                    "connector",
+                    Map.of("owner", shop, "source", clerk, "target", customer),
+                    Point.of(0, 0)))
+            .created();
+    var snapshot = editor.state().snapshot();
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    assertEquals(List.of(), scene.problems());
+    var customerBox = scene.node(scene.viewsOf(customer).getFirst()).orElseThrow().bounds();
+    for (var created : List.of(requiring, providing)) {
+      var connector = created(snapshot, created, "Connector");
+      assertEquals(new Literal("assembly"), value(snapshot, connector, "kind"));
+      var edge = scene.edge(scene.viewsOf(connector.id()).getFirst()).orElseThrow();
+      var lines = edge.marks().stream().filter(Mark.Polyline.class::isInstance).toList();
+      assertEquals(2, lines.size(), "the line is broken at its middle");
+      var ball =
+          edge.marks().stream()
+              .filter(m -> m instanceof Mark.Outline o && o.fill() != null)
+              .map(m -> ProfileScene.extent((Mark.Outline) m))
+              .findFirst()
+              .orElseThrow();
+      var socket =
+          edge.marks().stream()
+              .filter(m -> m instanceof Mark.Outline o && o.fill() == null)
+              .map(m -> ProfileScene.extent((Mark.Outline) m))
+              .findFirst()
+              .orElseThrow();
+      var middle = dev.architect.diagrams.Routing.midpoint(edge.path());
+      assertEquals(middle.x(), ball.center().x(), 0.01, "the ball is at the middle");
+      assertEquals(12, ball.width(), 0.01);
+      // The socket bulges towards Buyer, which requires Pay, whichever end the line starts at.
+      assertTrue(
+          socket.center().distance(customerBox.center()) < middle.distance(customerBox.center()),
+          "the socket is on the requiring part's side: " + socket + " " + middle);
+    }
+    assertEquals(
+        new Int(java.math.BigInteger.TWO),
+        value(snapshot, created(snapshot, requiring, "Connector"), "provider"));
+    assertEquals(
+        new Int(java.math.BigInteger.ONE),
+        value(snapshot, created(snapshot, providing, "Connector"), "provider"));
+  }
+
+  @Test
+  void anInformationFlowIsADashedFlowLineThatFollowsItsRetargetedEnds() {
+    var env = UmlEnvironments.uml();
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", env));
+    var root = editor.state().snapshot().modelId();
+    var diagram =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId("org.architect.uml", "ClassDiagram"), root, "Payroll"))
+            .created()
+            .getFirst();
+    var company = recipe(editor, diagram, "class", Map.of("owner", root), null, Point.of(0, 0));
+    var employee = recipe(editor, diagram, "class", Map.of("owner", root), null, Point.of(400, 0));
+    var bank = recipe(editor, diagram, "class", Map.of("owner", root), null, Point.of(400, 300));
+    var wage =
+        recipe(editor, diagram, "informationItem", Map.of("owner", root), null, Point.of(0, 300));
+    editor.execute(SetValue.of(company, "name", new Text("Company")));
+    editor.execute(SetValue.of(employee, "name", new Text("Employee")));
+    editor.execute(SetValue.of(wage, "name", new Text("Wage")));
+    var created =
+        editor
+            .execute(
+                new RunRecipe(
+                    diagram,
+                    "informationFlow",
+                    Map.of("owner", root, "source", company, "target", employee, "conveyed", wage),
+                    Point.of(0, 0)))
+            .created();
+    var snapshot = editor.state().snapshot();
+    var flow = created(snapshot, created, "InformationFlow");
+    assertEquals(root, flow.ownerId(), "the flow is a packaged element");
+    assertEquals(
+        List.of(),
+        new Validation(env)
+            .check(snapshot).stream()
+                .filter(f -> f.diagnostic().severity() == dev.architect.model.Severity.ERROR)
+                .toList());
+    var scene = ProfileScene.of(snapshot, diagram, LAYOUTS);
+    assertEquals(List.of(), scene.problems());
+    var item = scene.node(scene.viewsOf(wage).getFirst()).orElseThrow();
+    assertEquals(
+        List.of("«information»", "Wage"),
+        item.marks().stream()
+            .filter(Mark.Label.class::isInstance)
+            .map(m -> ((Mark.Label) m).text())
+            .toList());
+    var edge = scene.edge(scene.viewsOf(flow.id()).getFirst()).orElseThrow();
+    assertTrue(
+        edge.marks().stream()
+            .anyMatch(m -> m instanceof Mark.Polyline l && l.line() == LineStyle.DASHED));
+    assertTrue(
+        edge.marks().stream()
+            .anyMatch(m -> m instanceof Mark.Label l && l.text().equals("«flow» Wage")),
+        "the keyword and the conveyed classifiers");
+    var companyBox = scene.node(scene.viewsOf(company).getFirst()).orElseThrow().bounds();
+    assertTrue(companyBox.grow(1).contains(edge.path().getFirst()), "from its source");
+
+    // Each source is one end, identified by the reference it shows: moving it follows the line.
+    editor.execute(new Retarget(flow.id(), "source", company, bank));
+    var moved = editor.state().snapshot();
+    assertEquals(
+        List.of(new Ref(bank)),
+        ((Many) moved.item(flow.id()).orElseThrow().get("informationSource").orElseThrow())
+            .values());
+    var after = ProfileScene.of(moved, diagram, LAYOUTS);
+    var bankBox = after.node(after.viewsOf(bank).getFirst()).orElseThrow().bounds();
+    var line = after.edge(after.viewsOf(flow.id()).getFirst()).orElseThrow();
+    assertTrue(bankBox.grow(1).contains(line.path().getFirst()), "the line now starts at Bank");
+    assertEquals(List.of(), after.problems());
+  }
+
+  @Test
+  void aGeneralizationInASetIsLabelledWithTheSetAndItsConstraints() {
+    var env = UmlEnvironments.uml();
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", env));
+    var root = editor.state().snapshot().modelId();
+    var person = create(editor, "Class", root, "Person");
+    var gender = create(editor, "Class", root, "Gender");
+    var generalizations = new ArrayList<UUID>();
+    for (var name : List.of("Woman", "Man")) {
+      var specific = create(editor, "Class", root, name);
+      generalizations.add(
+          editor
+              .execute(
+                  new CreateItem(
+                      Uml.id("Generalization"), specific, Map.of("general", new Ref(person))))
+              .created()
+              .getFirst());
+    }
+    var set = create(editor, "GeneralizationSet", root, "sex");
+    editor.execute(
+        SetValue.of(
+            set,
+            "generalization",
+            new Many(generalizations.stream().map(g -> (Value) new Ref(g)).toList())));
+    var snapshot = editor.state().snapshot();
+    var first = snapshot.item(generalizations.getFirst()).orElseThrow();
+    assertEquals(new Text("sex {incomplete, overlapping}"), value(snapshot, first, "label"));
+    editor.execute(SetValue.of(set, "isCovering", new Bool(true)));
+    editor.execute(SetValue.of(set, "isDisjoint", new Bool(true)));
+    editor.execute(SetValue.of(set, "powertype", new Ref(gender)));
+    snapshot = editor.state().snapshot();
+    assertEquals(
+        new Text("sex : Gender {complete, disjoint}"),
+        value(snapshot, snapshot.item(generalizations.getLast()).orElseThrow(), "label"));
   }
 
   @Test

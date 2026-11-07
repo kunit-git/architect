@@ -1,0 +1,52 @@
+{
+  "id": "Microservice.box",
+  "for": "Microservice",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 110
+  },
+  "minimumSize": {
+    "width": 110,
+    "height": 60
+  },
+  "style": {
+    "fill": "#eef6ee",
+    "stroke": "#2e7d32"
+  },
+  "text": [
+    {
+      "template": "«microservice»",
+      "style": "italic"
+    },
+    {
+      "template": "{keywords}"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    },
+    {
+      "template": "{team} · {tier}"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "endpoints",
+      "label": "Endpoints",
+      "property": "endpoints",
+      "template": "{method} {path}",
+      "hideEmpty": true
+    },
+    {
+      "id": "provided",
+      "label": "Provides",
+      "property": "provided",
+      "template": "{value}",
+      "hideEmpty": true
+    }
+  ],
+  "symbol": "assets/hexagon.svg",
+  "accessibility": "Microservice {name}, tier {tier}"
+}

@@ -51,6 +51,9 @@ final class XmiWriter {
   private final Map<UUID, String> prefixes = new LinkedHashMap<>();
   private final Map<UUID, String> uris = new HashMap<>();
 
+  /** The XMI IDs given to library items, which are referenced by these hrefs, not written. */
+  private final Map<String, String> hrefs = new HashMap<>();
+
   private XmiWriter(Snapshot model) {
     this.model = model;
     this.uml = Uml.of(model.environment(), model);
@@ -111,6 +114,7 @@ final class XmiWriter {
     extensions(top, root);
     for (var application : applications) application(xmi, application);
 
+    xmi.externalReferences(hrefs);
     boolean[] replaced = {false};
     var text = xmi.document(replaced);
     if (replaced[0])
@@ -218,12 +222,26 @@ final class XmiWriter {
       var e = queue.poll();
       var stored = ExternalIds.of(e).map(ExternalIds.Identity::id).orElse(null);
       var href = ExternalIds.of(e).map(ExternalIds.Identity::href).orElse(null);
+      var library = UmlLibraries.href(model.environment(), e.id());
       var id =
-          stored != null
-              ? stored
-              : href != null
-                  ? "_href_" + UUID.nameUUIDFromBytes(href.getBytes(StandardCharsets.UTF_8))
-                  : ExternalIds.nativeId(e.id());
+          library != null
+              ? "_library_" + e.id()
+              : stored != null
+                  ? stored
+                  : href != null
+                      ? "_href_" + UUID.nameUUIDFromBytes(href.getBytes(StandardCharsets.UTF_8))
+                      : ExternalIds.nativeId(e.id());
+      if (library != null) {
+        // A library item is the OMG's own element: referenced by href and never written.
+        ids.put(e.id(), id);
+        hrefs.put(id, library);
+        if (kind(e).equals("Profile")) {
+          prefixes.put(e.id(), Xmi.ncName(text(e, "name")));
+          uris.put(e.id(), text(e, "uri"));
+        }
+        queue.addAll(children(e.id()));
+        continue;
+      }
       if (!id.matches("[\\p{L}_][\\p{L}\\p{N}_.-]*")) {
         report.add(
             new Loss(
@@ -256,7 +274,9 @@ final class XmiWriter {
         prefixes.put(e.id(), prefix);
         uris.put(
             e.id(),
-            ExternalIds.of(e).map(ExternalIds.Identity::uri).orElse(Xmi.PROFILE_NS_PREFIX + id));
+            ExternalIds.of(e)
+                .map(ExternalIds.Identity::uri)
+                .orElse(text(e, "uri").isEmpty() ? Xmi.PROFILE_NS_PREFIX + id : text(e, "uri")));
       }
       queue.addAll(children(e.id()));
     }
@@ -434,6 +454,7 @@ final class XmiWriter {
     var ownerKind = kind(owner);
     for (var child : sequenced(owner, members(owner.id()))) {
       var childKind = kind(child);
+      if (model.environment().libraryOf(child.id()).isPresent()) continue;
       // An interaction's actions are its own (UML Interaction::action).
       if (!ownerKind.equals("Activity")
           && !uml.is(owner, "ActivityNode")

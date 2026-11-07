@@ -101,7 +101,9 @@
     "StateInvariant.box",
     "Continuation.box",
     "ExecutionSpecification.bar",
-    "Gate.point"
+    "Gate.point",
+    "InformationItem.box",
+    "InformationFlow.line"
   ],
   "palette": [
     {
@@ -146,6 +148,11 @@
           "id": "signal",
           "label": "Signal",
           "recipe": "signal"
+        },
+        {
+          "id": "informationItem",
+          "label": "Information item",
+          "recipe": "informationItem"
         }
       ]
     },
@@ -236,6 +243,11 @@
           "id": "requiredInterface",
           "label": "Required interface (socket)",
           "recipe": "requiredInterface"
+        },
+        {
+          "id": "informationFlow",
+          "label": "Information flow",
+          "recipe": "informationFlow"
         }
       ]
     },
@@ -1458,6 +1470,131 @@
         {
           "place": "item",
           "presentation": "Class.box"
+        }
+      ]
+    },
+    {
+      "id": "informationItem",
+      "label": "Information item",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "InformationItem",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Information"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InformationItem.box"
+        }
+      ]
+    },
+    {
+      "id": "informationFlow",
+      "label": "Information flow",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Actor",
+            "Node",
+            "UseCase",
+            "Artifact",
+            "Class",
+            "Component",
+            "Port",
+            "Property",
+            "Interface",
+            "Package",
+            "ActivityNode",
+            "ActivityPartition",
+            "Behavior",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Actor",
+            "Node",
+            "UseCase",
+            "Artifact",
+            "Class",
+            "Component",
+            "Port",
+            "Property",
+            "Interface",
+            "Package",
+            "ActivityNode",
+            "ActivityPartition",
+            "Behavior",
+            "InstanceSpecification"
+          ]
+        },
+        {
+          "id": "conveyed",
+          "label": "Conveyed",
+          "targets": [
+            "Class",
+            "Interface",
+            "InformationItem",
+            "Signal",
+            "Component"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InformationFlow",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "conveyed": [
+              {
+                "$input": "conveyed"
+              }
+            ],
+            "informationSource": [
+              {
+                "$input": "source"
+              }
+            ],
+            "informationTarget": [
+              {
+                "$input": "target"
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InformationFlow.line"
         }
       ]
     }

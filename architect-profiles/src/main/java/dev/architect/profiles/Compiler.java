@@ -116,7 +116,9 @@ public final class Compiler {
             notations,
             constraints,
             capabilities);
-    return new Compiled(environment, problems);
+    var libraries = libraries(environment);
+    if (problems.stream().anyMatch(Diagnostic::isError)) return new Compiled(null, problems);
+    return new Compiled(environment.withLibraries(libraries), problems);
   }
 
   // ---------------------------------------------------------------- reading
@@ -161,6 +163,111 @@ public final class Compiler {
               });
     for (var path : files.rules())
       parse(p, path).map(r -> r.constraint(json(p, path))).ifPresent(constraints::add);
+    for (var path : files.libraries())
+      parse(p, path)
+          .map(r -> r.library(json(p, path)))
+          .ifPresent(l -> libraryFiles.add(Map.entry(p.key() + "/" + path, l)));
+  }
+
+  private final List<Map.Entry<String, DefinitionReader.LibraryFile>> libraryFiles =
+      new ArrayList<>();
+
+  /**
+   * Decodes every library's items against the compiled stereotypes and checks them: known concrete
+   * stereotypes visible to the package, values of the right shape and no derived ones, unique IDs,
+   * owners that are earlier items of the same library and may own them, and references that stay
+   * within the libraries the package sees.
+   */
+  private SortedMap<String, Library> libraries(ProfileEnvironment env) {
+    var out = new TreeMap<String, Library>();
+    var owners = new HashMap<UUID, String>();
+    var pointers = new HashMap<UUID, String>();
+    for (var entry : libraryFiles) {
+      var file = entry.getKey();
+      var definition = entry.getValue();
+      var p = packageOf(file);
+      var items = new ArrayList<dev.architect.model.generic.Item>();
+      var byId = new HashMap<UUID, dev.architect.model.generic.Item>();
+      var lastOrder = new HashMap<UUID, dev.architect.model.OrderKey>();
+      for (var at : definition.items()) {
+        var where = file + "#" + at.pointer();
+        dev.architect.model.generic.Item item;
+        try {
+          item = ValueCodec.decode(env, at.json());
+        } catch (IllegalArgumentException e) {
+          error("INVALID_LIBRARY", where, e.getMessage());
+          continue;
+        }
+        var stereotype = env.stereotype(item.stereotype()).orElseThrow();
+        if (!visibleFrom(p, item.stereotype().namespace()))
+          error("NOT_IN_CLOSURE", where + "/stereotype", item.stereotype() + " is not visible");
+        if (stereotype.isAbstract())
+          error("ABSTRACT_STEREOTYPE", where + "/stereotype", item.stereotype() + " is abstract");
+        for (var key : item.values().keySet())
+          if (env.property(item.stereotype(), key).map(PropertyDescriptor::derived).orElse(false))
+            error("DERIVED_STORED", where + "/properties/" + key, key + " is derived");
+        if (owners.putIfAbsent(item.id(), definition.id()) != null) {
+          error("DUPLICATE_ID", where + "/id", "library item " + item.id() + " is declared twice");
+          continue;
+        }
+        if (item.ownerId() == null) {
+          if (item.ownerRole() != null || item.order() != null)
+            error(
+                "INVALID_LIBRARY",
+                where,
+                "a top-level library item takes its owner role and order from where it is added");
+        } else {
+          var owner = byId.get(item.ownerId());
+          if (owner == null)
+            error(
+                "INVALID_LIBRARY",
+                where + "/ownerId",
+                "the owner of a library item is an earlier item of the same library");
+          else if (!env.canOwn(owner.stereotype(), item.stereotype()))
+            error(
+                "OWNER_NOT_ALLOWED",
+                where + "/ownerId",
+                owner.stereotype() + " cannot own " + item.stereotype());
+          else if (item.ownerRole() != null
+              && !env.ownerRoles(owner.stereotype(), item.stereotype()).contains(item.ownerRole()))
+            error(
+                "INVALID_OWNER_ROLE",
+                where + "/ownerRole",
+                owner.stereotype() + " holds no " + item.stereotype() + " in " + item.ownerRole());
+        }
+        // A nested item of an ordered stereotype without a key follows its earlier siblings.
+        if (item.ownerId() != null
+            && item.order() == null
+            && env.orderScope(item.stereotype()).isPresent()) {
+          var owner = item.ownerId();
+          var last = lastOrder.get(owner);
+          item = item.withOrder(dev.architect.model.OrderKey.between(last, null));
+        }
+        if (item.ownerId() != null && item.order() != null)
+          lastOrder.put(item.ownerId(), item.order());
+        byId.put(item.id(), item);
+        pointers.put(item.id(), where);
+        items.add(item);
+      }
+      out.put(
+          definition.id(),
+          new Library(definition.id(), definition.label(), definition.description(), items, file));
+    }
+    // References may name items of the library itself or of libraries the package can see.
+    for (var library : out.values()) {
+      var p = packageOf(library.source());
+      for (var item : library.items()) {
+        for (var r : Values.references(env, item)) {
+          var target = owners.get(r.target());
+          if (target == null || !visibleFrom(p, target.substring(0, target.indexOf(':'))))
+            error(
+                "DANGLING_REFERENCE",
+                pointers.get(item.id()) + "/properties/" + r.path(),
+                "a library item refers only to library items, not " + r.target());
+        }
+      }
+    }
+    return out;
   }
 
   private final Map<String, JsonValue> parsed = new HashMap<>();
@@ -477,11 +584,8 @@ public final class Compiler {
       }
       case Role.Property p -> {
         var property = effective.stream().filter(d -> d.key().equals(p.key())).findFirst();
-        if (property.isEmpty()
-            || property.get().many()
-            || !(property.get().type() instanceof ValueType.Reference))
-          error(
-              "INVALID_ROLE", where + "/property", p.key() + " is not a single reference property");
+        if (property.isEmpty() || !(property.get().type() instanceof ValueType.Reference))
+          error("INVALID_ROLE", where + "/property", p.key() + " is not a reference property");
       }
       case Role.Ends e -> {
         var property = effective.stream().filter(d -> d.key().equals(e.key())).findFirst();

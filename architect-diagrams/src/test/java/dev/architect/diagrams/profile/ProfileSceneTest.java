@@ -243,4 +243,56 @@ class ProfileSceneTest {
         .map(m -> ((Mark.Label) m).text())
         .toList();
   }
+
+  @Test
+  void rightAngleConnectorsKeepTheBendsAndLetMoreBeAdded() {
+    var straight = ProfileScene.of(ServicesModel.build(), MAP);
+    var line = straight.edge(DEPENDENCY_EDGE).orElseThrow();
+    assertTrue(line.bendable());
+    assertEquals(List.of(new Pt(220, 85.5)), line.bends());
+    assertEquals(0, straight.bendIndexAt(DEPENDENCY_EDGE, new Pt(210, 85.5)));
+    assertEquals(1, straight.bendIndexAt(DEPENDENCY_EDGE, new Pt(240, 85.5)));
+    assertFalse(straight.edge(EVENTS_HUB).orElseThrow().bendable(), "a hub has no bends");
+
+    var s = ServicesModel.build();
+    var b = s.edit();
+    b.put(s.diagrams().get(MAP).withOrthogonal(true));
+    var routed = ProfileScene.of(b.build(), MAP);
+    var bent = routed.rebent(DEPENDENCY_EDGE, List.of(new Pt(220, 85.5), new Pt(230, 200)));
+    var edge = bent.edge(DEPENDENCY_EDGE).orElseThrow();
+    var path = edge.path();
+    for (int i = 1; i < path.size(); i++)
+      assertTrue(
+          path.get(i - 1).x() == path.get(i).x() || path.get(i - 1).y() == path.get(i).y(),
+          "right-angled: " + path);
+    assertTrue(path.containsAll(edge.bends()), "through every bend: " + path);
+    int second = path.indexOf(new Pt(230, 200));
+    assertEquals(2, bent.bendIndexAt(DEPENDENCY_EDGE, path.get(second + 1)), "after both bends");
+    assertEquals(
+        s.edges().get(DEPENDENCY_EDGE),
+        routed.snapshot().edges().get(DEPENDENCY_EDGE),
+        "a preview does not change the stored view");
+  }
+
+  @Test
+  void aBendOnTheTargetBoundaryKeepsTheArrowhead() {
+    var ledger = ProfileScene.of(ServicesModel.build(), MAP).node(LEDGER_NODE).orElseThrow();
+    var onBoundary = new Pt(ledger.bounds().x(), 85.5);
+    var orthogonal = ServicesModel.build().edit();
+    orthogonal.put(ServicesModel.build().diagrams().get(MAP).withOrthogonal(true));
+    for (var snapshot : List.of(ServicesModel.build(), orthogonal.build())) {
+      var scene = ProfileScene.of(snapshot, MAP);
+      var before = scene.edge(DEPENDENCY_EDGE).orElseThrow();
+      var after = scene.rebent(DEPENDENCY_EDGE, List.of(onBoundary)).edge(DEPENDENCY_EDGE);
+      assertEquals(
+          outlines(before.marks()),
+          outlines(after.orElseThrow().marks()),
+          "the arrowhead is still drawn");
+      assertEquals(1, outlines(before.marks()));
+    }
+  }
+
+  static long outlines(List<Mark> marks) {
+    return marks.stream().filter(Mark.Outline.class::isInstance).count();
+  }
 }

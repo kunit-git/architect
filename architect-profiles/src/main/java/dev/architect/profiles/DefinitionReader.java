@@ -49,7 +49,14 @@ final class DefinitionReader {
           Map.entry("entryPoints", Set.of("diagrams")),
           Map.entry(
               "files",
-              Set.of("stereotypes", "diagrams", "rules", "notation", "assets", "examples")),
+              Set.of(
+                  "stereotypes",
+                  "diagrams",
+                  "rules",
+                  "notation",
+                  "assets",
+                  "examples",
+                  "libraries")),
           Map.entry(
               "stereotype",
               Set.of(
@@ -131,6 +138,7 @@ final class DefinitionReader {
                   "line",
                   "sourceEnd",
                   "targetEnd",
+                  "middle",
                   "hub",
                   "hubFill",
                   "hubSize",
@@ -146,12 +154,14 @@ final class DefinitionReader {
               "compartment",
               Set.of("id", "label", "property", "children", "template", "hideEmpty")),
           Map.entry("nodeVariant", Set.of("when", "shape", "symbol", "style", "text")),
-          Map.entry("edgeVariant", Set.of("when", "line", "sourceEnd", "targetEnd", "label")),
+          Map.entry(
+              "edgeVariant", Set.of("when", "line", "sourceEnd", "targetEnd", "middle", "label")),
           Map.entry("memberEnds", Set.of("label", "decorations", "of", "sourceMember")),
           Map.entry(
               "link",
               Set.of("property", "owner", "self", "to", "label", "line", "sourceEnd", "targetEnd")),
           Map.entry("endDecoration", Set.of("when", "at", "decoration")),
+          Map.entry("library", Set.of("id", "label", "description", "items")),
           Map.entry("stub", Set.of("property", "end")),
           Map.entry(
               "constraint",
@@ -325,7 +335,8 @@ final class DefinitionReader {
         paths.apply("rules"),
         paths.apply("notation"),
         paths.apply("assets"),
-        paths.apply("examples"));
+        paths.apply("examples"),
+        paths.apply("libraries"));
   }
 
   private Version version(JsonValue json, String pointer) {
@@ -930,6 +941,7 @@ final class DefinitionReader {
             ? Notation.Decoration.NONE
             : enumValue(
                 o, "targetEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+    var middle = middle(o);
     var hub =
         o.get("hub") == null
             ? Notation.Shape.DIAMOND
@@ -957,10 +969,16 @@ final class DefinitionReader {
               ? null
               : enumValue(
                   vo, "targetEnd", Notation.Decoration.values(), Notation.Decoration::jsonName);
+      var variantMiddle = middle(vo);
       if (when != null)
         variants.add(
             new Notation.EdgeVariant(
-                when, variantLine, variantSource, variantTarget, vo.string("label", false)));
+                when,
+                variantLine,
+                variantSource,
+                variantTarget,
+                variantMiddle,
+                vo.string("label", false)));
     }
     Notation.MemberEnds memberEnds = null;
     if (o.get("memberEnds") != null) {
@@ -997,6 +1015,7 @@ final class DefinitionReader {
         line,
         sourceEnd,
         targetEnd,
+        middle,
         hub,
         hubFill,
         hubSize,
@@ -1009,6 +1028,12 @@ final class DefinitionReader {
   }
 
   /** A line's style; {@code none} is only a border, so a line is never invisible. */
+  private Notation.Middle middle(Obj o) {
+    return o.get("middle") == null
+        ? null
+        : enumValue(o, "middle", Notation.Middle.values(), Notation.Middle::jsonName);
+  }
+
   private Notation.LineStyle line(Obj o) {
     var line = enumValue(o, "line", Notation.LineStyle.values(), Notation.LineStyle::jsonName);
     if (line != Notation.LineStyle.NONE) return line;
@@ -1104,6 +1129,23 @@ final class DefinitionReader {
   }
 
   // ---------------------------------------------------------------- constraints and rules
+
+  /** A library file before its items are decoded, which needs the compiled stereotypes. */
+  record LibraryFile(String id, String label, String description, List<At> items) {}
+
+  LibraryFile library(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "library");
+    if (o == null) return null;
+    var name = o.string("id", true);
+    if (name != null && !Ids.NAME.matcher(name).matches())
+      error("INVALID_ID", "/id", "a library ID is an UpperCamel name: " + name);
+    var label = o.string("label", true);
+    var items = o.list("items");
+    if (o.get("items") == null) error("MISSING_KEY", "/items", "items is required");
+    if (errorCount(problems) > before) return null;
+    return new LibraryFile(namespace + ":" + name, label, o.string("description", false), items);
+  }
 
   Constraint constraint(JsonValue json) {
     var before = errorCount(problems);

@@ -645,6 +645,8 @@
       "notation/gate-point.json",
       "notation/generalization-line.json",
       "notation/include-line.json",
+      "notation/information-flow-line.json",
+      "notation/information-item-box.json",
       "notation/initial-node-dot.json",
       "notation/instance-specification-box.json",
       "notation/instance-specification-lane.json",
@@ -700,6 +702,10 @@
       "assets/component.svg",
       "assets/composite.svg"
     ],
-    "examples": []
+    "examples": [],
+    "libraries": [
+      "libraries/primitive-types.json",
+      "libraries/standard-profile.json"
+    ]
   }
 }

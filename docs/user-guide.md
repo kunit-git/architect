@@ -259,8 +259,8 @@ and connected roles whose parts are not connected.
 Ports stay on their component's boundary: dragging a port slides it along the edge, moving a
 component moves its ports, and resizing keeps each port on its side. Balls (provided) and
 sockets (required) are drawn outside the port, labelled with the interface. An assembly connector
-is drawn as a plain line; the ball-and-socket in its middle that format 1 drew is not drawn yet
-(milestone 4d).
+is broken in its middle by a ball held in a socket: the ball on the part that provides the
+interface the other requires, the socket on the requiring part.
 
 ## 5a. Use case modeling
 
@@ -316,7 +316,14 @@ applied twice (`DUPLICATE_STEREOTYPE_APPLICATION`) or a mistyped value (`INVALID
 warns about a stereotype whose profile no enclosing package applies (`PROFILE_NOT_APPLIED`) and
 about a stereotype named like a UML keyword (`STEREOTYPE_NAME_CLASH`); none of them blocks
 editing. The sample applies its *Persistence* profile to the model, and «Entity» to `Order`.
-Profile diagrams and icons on diagrams come with milestone 4d.
+
+**Standard libraries.** **Model › Add Library** adds UML's **primitive types** (`Boolean`,
+`Integer`, `Real`, `String`, `UnlimitedNatural`, in a `PrimitiveTypes` package) or its **standard
+profile** (`StandardProfile`, with «Entity», «Utility», «Trace» and the other 30 stereotypes of
+UML 2.5.1) to the model root, once each. Then pick them as an attribute's type or apply their
+stereotypes like your own. Library elements cannot be edited or extended (`LIBRARY_ITEM_CHANGED`
+rejects the change); delete the library's package to remove it. XMI refers to them by the OMG's
+own documents, and importing a file that uses them adds the library.
 Design and limitations: [ADR 0008 §5](adr/0008-broader-uml-and-interchange.md).
 
 ## 5c. Package diagrams
@@ -378,7 +385,12 @@ specification configuring a deployment to something other than an execution envi
 one where elements other than components are deployed (`DEPLOYMENT_SPECIFICATION_TARGET`,
 `DEPLOYMENT_SPECIFICATION_ELEMENTS`).
 
-**Information flows.** **New › Information item** on a package names a kind of information, and
+**Information flows.** On class, component, deployment and use case diagrams, the palette's
+*Information item* draws an `«information»` box and *Information flow* a dashed `«flow»` arrow:
+click the source, the target and then the conveyed classifier. The arrow is labelled with what it
+conveys; dragging one of its ends to another element replaces that source or target. A
+generalization in a **generalization set** is labelled with the set, its powertype and
+`{complete|incomplete, disjoint|overlapping}`. In the tree, **New › Information item** on a package names a kind of information, and
 its **Represented** classifiers what it stands for; it is abstract
 (`INFORMATION_ITEM_ABSTRACT`) and has no generalization (`INFORMATION_ITEM_FEATURES`). **New ›
 Information flow** on a package says that **Conveyed** classifiers flow from **Sources** to
@@ -387,7 +399,7 @@ interfaces, packages, activity nodes and partitions, behaviors and objects), opt
 by relationships, activity edges, connectors and messages. The problems view reports a flow whose
 sources and targets are not those of a realizing relationship (`INFORMATION_FLOW_REALIZATION`),
 and an item representing another item that flows where it does not
-(`INFORMATION_ITEM_FLOWS`). Flows and items are not drawn yet. Design and limitations:
+(`INFORMATION_ITEM_FLOWS`). Design and limitations:
 [ADR 0008 §8](adr/0008-broader-uml-and-interchange.md).
 
 ## 5e. Activity diagrams
@@ -614,6 +626,8 @@ Design and limitations: [ADR 0008 §11](adr/0008-broader-uml-and-interchange.md)
 ## 5h. XMI import and export
 
 Architect reads and writes **OMG XMI 2.5.1** of UML 2.5.1 for everything in its UML subset.
+UML's standard libraries are referenced, never copied: an attribute of type `String` is written as
+`<type href=".../PrimitiveTypes.xmi#String"/>`, an «Entity» application as `StandardProfile:Entity`.
 Diagrams are not part of the exchange, and no specific tool's dialect is promised: files from
 other tools are read as far as they follow the standard, and everything else is reported.
 

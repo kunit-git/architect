@@ -144,6 +144,8 @@ final class ProfileModelPainter {
           for (var spoke : edge.spokes()) g.draw(polyline(spoke));
         } else g.draw(polyline(edge.path()));
         g.setStroke(stroke);
+        for (var b : edge.bends())
+          g.fill(new Rectangle2D.Double(b.x() - HANDLE / 2, b.y() - HANDLE / 2, HANDLE, HANDLE));
       }
   }
 

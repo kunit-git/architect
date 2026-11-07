@@ -1,0 +1,22 @@
+{
+  "id": "Calls",
+  "label": "Calls",
+  "specializes": [
+    "org.architect.uml:Usage"
+  ],
+  "properties": [
+    {
+      "key": "protocol",
+      "label": "Protocol",
+      "type": {
+        "enum": [
+          "http",
+          "grpc",
+          "messaging"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "http"
+    }
+  ]
+}

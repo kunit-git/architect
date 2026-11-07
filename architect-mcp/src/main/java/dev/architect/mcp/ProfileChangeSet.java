@@ -41,7 +41,8 @@ final class ProfileChangeSet {
           "place_node",
           "set_route",
           "set_label",
-          "remove_views");
+          "remove_views",
+          "add_library");
 
   record Built(List<Edit> edits, Map<String, UUID> aliases, boolean deletes) {}
 
@@ -102,6 +103,7 @@ final class ProfileChangeSet {
           case "place_node" -> List.of("id", "parentId", "x", "y", "width", "height");
           case "set_route" -> List.of("id", "points", "hub");
           case "set_label" -> List.of("id", "label", "offset");
+          case "add_library" -> List.of("library", "ownerId");
           default -> throw ToolError.invalid(where + ": unknown op '" + kind + "'; ops are " + OPS);
         };
     var out = new HashSet<String>(keys);
@@ -194,6 +196,17 @@ final class ProfileChangeSet {
               id(op, "ownerId", true, where),
               op.string("ownerRole", false, 100));
       case "delete" -> new DeleteItems(new TreeSet<>(idList(op, where)));
+      case "add_library" -> {
+        var library = op.string("library", true, 200);
+        if (env.library(library).isEmpty())
+          throw ToolError.invalid(
+              where
+                  + ": no library '"
+                  + library
+                  + "'; the catalog lists "
+                  + env.libraries().keySet());
+        yield new AddLibrary(library, id(op, "ownerId", true, where));
+      }
       case "remove_views" -> new RemoveViews(new TreeSet<>(idList(op, where)));
       case "duplicate" ->
           new DuplicateItems(new TreeSet<>(idList(op, where)), id(op, "ownerId", false, where));

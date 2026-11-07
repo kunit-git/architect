@@ -42,10 +42,7 @@ public final class UmlInformationFlows {
     for (var r : uml.env.roles(relationship.stereotype()))
       switch (r) {
         case Role.Owner o -> sources.add(relationship.ownerId());
-        case Role.Property p -> {
-          var target = ref(relationship, p.key());
-          if (target != null) targets.add(target);
-        }
+        case Role.Property p -> targets.addAll(refs(relationship, p.key()));
         case Role.Ends e -> {
           for (var end : structure.associationEnds(relationship))
             if (end.type() != null) {

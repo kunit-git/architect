@@ -1,0 +1,10 @@
+{
+  "id": "Calls.line",
+  "for": "Calls",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«calls» {protocol}",
+  "stroke": "#2e7d32",
+  "accessibility": "Calls over {protocol}"
+}

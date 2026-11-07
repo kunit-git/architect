@@ -40,6 +40,24 @@ java -Djava.awt.headless=true -jar architect.jar profile validate profiles/servi
 java -Djava.awt.headless=true -jar architect.jar profile inspect profiles/services
 ```
 
+`profiles/uml-services/` is a derived example (profile milestone 4e): a profile that depends on
+the bundled UML profile instead of defining a language of its own. Its `Microservice` specializes
+UML's component (an owning team, a tier and structured endpoints), its `Calls` connection
+specializes UML's usage (a protocol), it adds two rules, a notation with its own symbol, and a
+*Service architecture* diagram type whose palette mixes these with UML's interfaces, packages and
+realizations. Its models keep every UML diagram, rule, derived value and library; a microservice
+provides the interfaces it realizes like any component. Check it, preview every tool and create a
+model with it:
+
+```sh
+java -Djava.awt.headless=true -jar architect.jar profile validate profiles/uml-services
+java -Djava.awt.headless=true -jar architect.jar profile preview profiles/uml-services
+java -Djava.awt.headless=true -jar architect.jar init services-model --profile profiles/uml-services
+```
+
+`UmlDerivedProfileTest` (architect-profile-uml) compiles it against the bundled package, runs
+every palette tool and checks that UML's rules and derived values apply to its specializations.
+
 `services-landscape/` is a model in native format 2 that selects the services profile
 (profile milestone 2): teams, services with structured endpoints, a topic, a dependency, an event
 bus and a service map with nested shapes, a line and a hub. The profile it was made with is

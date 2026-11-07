@@ -28,8 +28,10 @@ import java.util.*;
  *       return parameter), {@code out p : T [*] {stream}} (parameters), {@code name : Type} (ports,
  *       {@code ~Type} when conjugated), {@code «signal» name(p : T)} (receptions), {@code attribute
  *       = value} (slots).
- *   <li>{@code label}: the text of a relationship line, a lifeline, an object, an object node, an
- *       operand, a part ({@code name : Type [m]}) or a collaboration use ({@code name : C}).
+ *   <li>{@code label}: the text of a relationship line (a generalization's sets {@code name :
+ *       Powertype {complete, disjoint}}, an information flow's {@code «flow»} and conveyed
+ *       classifiers), a lifeline, an object, an object node, an operand, a part ({@code name : Type
+ *       [m]}) or a collaboration use ({@code name : C}).
  *   <li>{@code provided}, {@code required}: interfaces of a component (its own realizations and
  *       usages) or a port (what its type provides and requires).
  *   <li>{@code kind}: a connector's {@code assembly} or {@code delegation} ({@link UmlStructure}).
@@ -74,6 +76,10 @@ final class UmlText implements Derivation {
       case "label" -> value(label(uml, item));
       case "provided", "required" -> interfaces(uml, item, p.key().equals("provided"));
       case "kind" -> uml.connectorKind(item).map(k -> (Value) new Literal(k)).orElse(null);
+      case "provider" -> {
+        var end = UmlStructure.of(uml).provider(item);
+        yield end.isPresent() ? new Int(java.math.BigInteger.valueOf(end.getAsInt())) : null;
+      }
       case "behaviors" -> lines(behaviors(uml, item));
       case "called" -> value(called(uml, item));
       case "classifier" -> {
@@ -341,6 +347,32 @@ final class UmlText implements Derivation {
     return name.isEmpty() ? ":" + type : name + " : " + type;
   }
 
+  /**
+   * The generalization sets a generalization is in, as UML 9.7.4 labels each line of a set: {@code
+   * name : Powertype {complete, disjoint}}, sets in name then ID order, separated by semicolons.
+   */
+  private static String generalizationSets(Uml uml, Item generalization) {
+    var sets = new ArrayList<Item>();
+    for (var i : uml.model.items())
+      if (uml.is(i, "GeneralizationSet") && refs(i, "generalization").contains(generalization.id()))
+        sets.add(i);
+    sets.sort(Comparator.comparing((Item i) -> text(i, "name")).thenComparing(Item::id));
+    var out = new ArrayList<String>();
+    for (var set : sets) {
+      var powertype = ref(set, "powertype");
+      out.add(
+          join(
+              text(set, "name"),
+              powertype == null ? "" : ": " + uml.name(powertype),
+              "{"
+                  + (bool(set, "isCovering") ? "complete" : "incomplete")
+                  + ", "
+                  + (bool(set, "isDisjoint") ? "disjoint" : "overlapping")
+                  + "}"));
+    }
+    return String.join("; ", out);
+  }
+
   private static String join(String... parts) {
     var out = new ArrayList<String>();
     for (var p : parts) if (p != null && !p.isEmpty()) out.add(p);
@@ -424,7 +456,13 @@ final class UmlText implements Derivation {
         var guard = guard(uml, item, "guard");
         yield guard.isEmpty() ? "" : "[" + firstLine(guard) + "]";
       }
-      case "Generalization", "InterfaceRealization" -> keywords;
+      case "Generalization" -> join(keywords, generalizationSets(uml, item));
+      case "InterfaceRealization" -> keywords;
+      case "InformationFlow" ->
+          join(
+              keywords,
+              "«flow»",
+              String.join(", ", refs(item, "conveyed").stream().map(uml::name).toList()));
       case "Dependency", "Association", "AssociationClass", "CommunicationPath" ->
           join(keywords, text(item, "name"));
       case "ComponentRealization" -> join(keywords, "«realize»", text(item, "name"));

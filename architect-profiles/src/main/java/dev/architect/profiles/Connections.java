@@ -11,7 +11,10 @@ import java.util.*;
  * projected end keeps its role and member identity (PLAN_PROFILE.md §5.3).
  */
 public final class Connections {
-  /** One resolved end: its role, its member ID if it is an identified end, and its endpoint. */
+  /**
+   * One resolved end: its role, its member ID if it is an identified end (for an end of a list of
+   * references, its target), and its endpoint.
+   */
   public record End(String role, UUID memberId, UUID target, boolean ownerDerived) {}
 
   public sealed interface Projection {
@@ -35,8 +38,17 @@ public final class Connections {
           if (item.ownerId() != null) ends.add(new End(o.id(), null, item.ownerId(), true));
         }
         case Role.Property p -> {
-          if (item.get(p.key()).orElse(null) instanceof Ref r)
-            ends.add(new End(p.id(), null, r.target(), false));
+          switch (item.get(p.key()).orElse(null)) {
+            case Ref r -> ends.add(new End(p.id(), null, r.target(), false));
+            // Each reference of a list is one end, identified by its target.
+            case Many m -> {
+              var seen = new HashSet<UUID>();
+              for (var v : m.values())
+                if (v instanceof Ref r && seen.add(r.target()))
+                  ends.add(new End(p.id(), r.target(), r.target(), false));
+            }
+            case null, default -> {}
+          }
         }
         case Role.Ends e -> {
           if (!(item.get(e.key()).orElse(null) instanceof Many m)) continue;

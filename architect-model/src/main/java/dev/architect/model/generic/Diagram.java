@@ -7,7 +7,7 @@ import java.util.UUID;
 /**
  * Diagram metadata typed by a qualified diagram type (ADR 0011 §8). Views are separate records. A
  * diagram's documentation, which every profile's diagrams may have, is the extension {@value
- * #DOCUMENTATION} (a JSON string).
+ * #DOCUMENTATION} (a JSON string); its connector style is the extension {@value #CONNECTORS}.
  */
 public record Diagram(
     UUID id, UUID ownerId, DiagramTypeId type, String name, Extensions extensions) {
@@ -34,6 +34,29 @@ public record Diagram(
     var values = new java.util.TreeMap<>(extensions.values());
     if (text == null || text.isEmpty()) values.remove(DOCUMENTATION);
     else values.put(DOCUMENTATION, new dev.architect.model.json.JsonValue.JsonString(text));
+    return new Diagram(id, ownerId, type, name, Extensions.of(values));
+  }
+
+  /**
+   * The extension that selects how the diagram's lines are drawn: {@value #ORTHOGONAL} for
+   * right-angle connectors; absent for straight lines.
+   */
+  public static final String CONNECTORS = "architect:connectors";
+
+  public static final String ORTHOGONAL = "orthogonal";
+
+  /** True if lines are drawn as horizontal and vertical segments with right-angle bends. */
+  public boolean orthogonal() {
+    return extensions.values().get(CONNECTORS)
+            instanceof dev.architect.model.json.JsonValue.JsonString s
+        && ORTHOGONAL.equals(s.value());
+  }
+
+  /** A copy with right-angle connectors on, or straight lines when {@code on} is false. */
+  public Diagram withOrthogonal(boolean on) {
+    var values = new java.util.TreeMap<>(extensions.values());
+    if (on) values.put(CONNECTORS, new dev.architect.model.json.JsonValue.JsonString(ORTHOGONAL));
+    else values.remove(CONNECTORS);
     return new Diagram(id, ownerId, type, name, Extensions.of(values));
   }
 

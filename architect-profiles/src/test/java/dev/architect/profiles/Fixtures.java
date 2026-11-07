@@ -94,7 +94,8 @@ final class Fixtures {
     }
 
     /**
-     * A file under {@code stereotypes/}, {@code diagrams/}, {@code rules/} or {@code notation/}.
+     * A file under {@code stereotypes/}, {@code diagrams/}, {@code rules/}, {@code notation/} or
+     * {@code libraries/}.
      */
     Pkg file(String path, String singleQuoted) {
       files.put(path, json(singleQuoted));
@@ -113,7 +114,8 @@ final class Fixtures {
 
     Map<String, byte[]> bytes() {
       var byRole = new LinkedHashMap<String, List<String>>();
-      for (var role : List.of("stereotypes", "diagrams", "rules", "notation", "assets"))
+      for (var role :
+          List.of("stereotypes", "diagrams", "rules", "notation", "assets", "libraries"))
         byRole.put(role, new ArrayList<>());
       for (var path : files.keySet()) byRole.get(path.substring(0, path.indexOf('/'))).add(path);
       for (var path : raw.keySet()) byRole.get("assets").add(path);

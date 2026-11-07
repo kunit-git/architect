@@ -1,0 +1,17 @@
+{
+  "code": "MICROSERVICE_WITHOUT_TEAM",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Microservice"
+  ],
+  "rule": {
+    "present": {
+      "prop": "team"
+    }
+  },
+  "message": "{name} has no owning team",
+  "fields": [
+    "team"
+  ]
+}

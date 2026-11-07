@@ -197,6 +197,14 @@
             "$ref": "#/$defs/path"
           },
           "uniqueItems": true
+        },
+        "libraries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "uniqueItems": true,
+          "description": "Library content: model items with stable IDs that a model can add (docs/profile-definition.md §11)."
         }
       },
       "additionalProperties": false
@@ -953,6 +961,14 @@
             "arrow-dot"
           ]
         },
+        "middle": {
+          "enum": [
+            "none",
+            "ball-socket",
+            "socket-ball"
+          ],
+          "description": "A mark breaking a binary line at its middle: a ball in a socket (a UML assembly connector), the ball on the source's half (ball-socket) or the target's (socket-ball)."
+        },
         "hub": {
           "enum": [
             "rectangle",
@@ -1340,6 +1356,14 @@
             "dot",
             "arrow-dot"
           ]
+        },
+        "middle": {
+          "enum": [
+            "none",
+            "ball-socket",
+            "socket-ball"
+          ],
+          "description": "A mark breaking a binary line at its middle: a ball in a socket (a UML assembly connector), the ball on the source's half (ball-socket) or the target's (socket-ball)."
         },
         "label": {
           "type": "string",
@@ -2006,6 +2030,64 @@
         "closure",
         "as",
         "step"
+      ]
+    },
+    "library": {
+      "type": "object",
+      "description": "A library file: model items with stable IDs, in the canonical item form of a model; top-level items have no ownerId.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+          "description": "Qualified with the package namespace."
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "ownerId": {
+                "type": "string"
+              },
+              "order": {
+                "type": "string"
+              },
+              "stereotype": {
+                "type": "string"
+              },
+              "ownerRole": {
+                "type": "string"
+              },
+              "properties": {
+                "type": "object"
+              },
+              "extensions": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "id",
+              "stereotype",
+              "properties"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "items"
       ]
     }
   }

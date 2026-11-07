@@ -159,4 +159,24 @@ class ProfileDiagramEditingTest {
     assertEquals(ProfilePreview.Outcome.SKIPPED, service.outcome());
     assertTrue(service.detail().contains("owner"), service.detail());
   }
+
+  @Test
+  void theConnectorStyleIsADiagramSettingThatCanBeUndoneAndKeepsTheBends() {
+    var bends = snapshot().edges().get(DEPENDENCY_EDGE).points();
+    assertFalse(snapshot().diagrams().get(MAP).orthogonal(), "straight lines by default");
+    int steps = editor.history().size();
+    editor.execute(new SetConnectorStyle(MAP, true));
+    assertTrue(snapshot().diagrams().get(MAP).orthogonal());
+    assertEquals(bends, snapshot().edges().get(DEPENDENCY_EDGE).points(), "the bends are kept");
+    assertEquals(List.of(), new SnapshotValidator().structural(snapshot()));
+    assertEquals(steps + 1, editor.history().size());
+
+    editor.execute(new SetConnectorStyle(MAP, true));
+    assertEquals(steps + 1, editor.history().size(), "setting the same style changes nothing");
+
+    editor.undo();
+    assertFalse(snapshot().diagrams().get(MAP).orthogonal());
+    assertEquals(
+        ServicesModel.build().diagrams().get(MAP), snapshot().diagrams().get(MAP), "as stored");
+  }
 }

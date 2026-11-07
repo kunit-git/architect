@@ -69,8 +69,7 @@ class XmiFixtureTest {
             "MULTIPLE_VALUES X1",
             "TAG_NOT_IMPORTED app1",
             "TOOL_EXTENSION_NOT_IMPORTED null",
-            "UNSUPPORTED_ELEMENT Lent.deferred",
-            "UNSUPPORTED_PROFILE app2"),
+            "UNSUPPORTED_ELEMENT Lent.deferred"),
         entries,
         () -> dump(plan));
     assertEquals(List.of(), plan.findings().stream().filter(f -> f.blocking()).toList());
@@ -111,7 +110,13 @@ class XmiFixtureTest {
             .filter(e -> text(e, "name").equals("String"))
             .toList();
     assertEquals(1, strings.size(), "one String type for every href");
-    assertEquals(MODEL, strings.getFirst().ownerId());
+    var primitives = result.environment().library(UmlLibraries.PRIMITIVES).orElseThrow();
+    assertEquals(
+        primitives.named("String").orElseThrow().id(),
+        strings.getFirst().id(),
+        "the String of the bundled library, added with the import");
+    assertEquals(primitives.roots().getFirst().id(), strings.getFirst().ownerId());
+    assertEquals(MODEL, result.item(strings.getFirst().ownerId()).orElseThrow().ownerId());
     var title = byXmiId(result, "Book.title");
     assertEquals(strings.getFirst().id(), ref(title, "type"));
     assertEquals("private", literal(title, "visibility"));
@@ -206,6 +211,10 @@ class XmiFixtureTest {
     assertEquals(
         "http://example.com/profiles/library",
         ExternalIds.of(byXmiId(result, "LibProfile")).orElseThrow().uri());
+    var standard = result.environment().library(UmlLibraries.STANDARD).orElseThrow();
+    var entity = byXmiId(result, "app2");
+    assertEquals(book.id(), entity.ownerId(), "a standard stereotype applies the library's (4e)");
+    assertEquals(standard.named("Entity").orElseThrow().id(), ref(entity, "stereotype"));
     var application = byXmiId(result, "app1");
     assertEquals(book.id(), application.ownerId());
     assertEquals(
@@ -222,7 +231,11 @@ class XmiFixtureTest {
     var again = plan(first, MODEL, xmi, 8);
     assertEquals(List.of(), again.records());
     assertEquals(0, again.created());
-    assertEquals(first.items().size() - 1, again.unchanged());
+    var library =
+        first.items().stream()
+            .filter(i -> first.environment().libraryOf(i.id()).isPresent())
+            .count();
+    assertEquals(first.items().size() - 1 - library, again.unchanged(), "the file's items");
 
     var edited =
         new String(xmi, StandardCharsets.UTF_8)

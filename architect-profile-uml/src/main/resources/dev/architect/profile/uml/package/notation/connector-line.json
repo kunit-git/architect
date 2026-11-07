@@ -4,5 +4,41 @@
   "kind": "edge",
   "line": "solid",
   "label": "{label}",
-  "accessibility": "Connector {name}"
+  "variants": [
+    {
+      "when": {
+        "and": [
+          {
+            "eq": [
+              {
+                "prop": "kind"
+              },
+              "assembly"
+            ]
+          },
+          {
+            "eq": [
+              {
+                "prop": "provider"
+              },
+              1
+            ]
+          }
+        ]
+      },
+      "middle": "ball-socket"
+    },
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "kind"
+          },
+          "assembly"
+        ]
+      },
+      "middle": "socket-ball"
+    }
+  ],
+  "accessibility": "Connector {name}, {kind}"
 }

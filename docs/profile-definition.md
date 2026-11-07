@@ -50,6 +50,7 @@ diagrams/<name>.json         one diagram type per file, with its palette and rec
 rules/<name>.json            one constraint per file
 notation/<name>.json         one presentation per file
 assets/<name>.svg|.png       static symbols
+libraries/<name>.json        library content: model items with stable IDs (§11)
 examples/…                   sample models (listed, not interpreted yet)
 ```
 
@@ -87,7 +88,7 @@ as `UML 2.5.1`) and each capability's contract version.
 | --- | --- | --- |
 | `id`, `label`, `packageVersion`, `schemaVersion`, `license` | yes | Identity, display name, versions, SPDX licence expression |
 | `rootStereotype` | yes | The concrete, non-connection stereotype of a model's root item |
-| `files` | yes | `stereotypes`, `diagrams`, `rules`, `notation`, `assets`, `examples`: lists of paths |
+| `files` | yes | `stereotypes`, `diagrams`, `rules`, `notation`, `assets`, `examples`, `libraries`: lists of paths |
 | `dependencies` | no | `[{"id", "version"}]`, exact versions |
 | `capabilities` | no | `[{"id", "version"}]`, installed capabilities this package uses |
 | `entryPoints` | no | `{"diagrams": [...]}`: diagram types offered for new diagrams; default: the package's own |
@@ -188,7 +189,7 @@ binary projection. Each role is bound to exactly one of:
 | Binding | Endpoint |
 | --- | --- |
 | `{"id": "client", "owner": [stereotypes]}` | The storage owner, never stored again (ADR 0009); retargeting is a move |
-| `{"id": "supplier", "property": "supplier"}` | A single reference property |
+| `{"id": "supplier", "property": "supplier"}` | A reference property; a multi-valued one gives one end per reference (a UML information flow's sources), identified in a view by its target, and moving that end replaces the reference |
 | `{"id": "member", "ends": "members", "endpoint": "service", "ownerFirst": false, "min": 2}` | Each member of a list of identified structures, through its reference field; with `ownerFirst` the first end is the owner and its field is not stored |
 
 Two resolved ends project to an edge; one or more than two to a hub with one spoke per end, each
@@ -317,7 +318,11 @@ Edges (`"kind": "edge"`) name their `source` and `target` roles (default: the fi
 `triangle`, `filled-triangle`, `diamond`, `filled-diamond`, `circle`, `socket`, `dot` (a filled
 dot) and `arrow-dot` (a filled arrowhead touching a filled dot, a UML lost message)), the `hub` shape
 for one or more than two ends with its `hubSize` (default 18) and `hubFill` (default: the line
-colour), a `label` and a `stroke` colour. A `socket` is a half circle open away from the line, a UML
+colour), a `label`, a `stroke` colour and a `middle` mark. `middle` breaks a binary line at its
+middle with a ball held in a socket, a UML assembly connector: `ball-socket` puts the ball on the
+source's half and the socket on the target's, `socket-ball` the reverse, and the label moves above
+the socket; a variant may set it, so a UML connector draws it only for an assembly, its ball at
+the providing end. A `socket` is a half circle open away from the line, a UML
 required interface: where the line ends on an ellipse it wraps the ellipse 4 units out (a provided
 interface's ball), elsewhere it is centred on the line's tip. A UML n-ary association is a hollow
 diamond, `"hub": "diamond", "hubFill": "#ffffff", "hubSize": 28`; each spoke of a hub shows its
@@ -494,21 +499,53 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
+| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
-| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE` |
+| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE`, `LIBRARY_ITEM_CHANGED` |
 | Model structure (category semantic) | `MISSING_CHILD` |
 | Diagrams and views (category structural) | `MISSING_ROOT`, `UNKNOWN_DIAGRAM_TYPE`, `DIAGRAM_OWNER_MISSING`, `DIAGRAM_OWNER_NOT_ALLOWED`, `VIEW_ITEM_MISSING`, `UNKNOWN_PRESENTATION`, `PRESENTATION_MISMATCH`, `PRESENTATION_NOT_ALLOWED`, `INVALID_PARENT`, `VIEW_CYCLE`, `NESTING_NOT_ALLOWED`, `NOT_A_CONNECTION`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `EDGE_ROLE`, `DUPLICATE_EDGE_END`, `ATTACHMENT_CYCLE` |
 | Constraint evaluation | the constraint's code, `RULE_LIMIT_EXCEEDED`, `CAPABILITY_UNAVAILABLE` |
 
-## 11. Not yet in schema version 1
+## 11. Libraries
 
-Library content (`libraries/`, needed by SysML), profile upgrades and their diffs, `profile new`
-and `profile pack`, and interchange capabilities are later milestones (PLAN_PROFILE.md §13). Layout,
+A library file holds model items that every installation shares under the same IDs, such as UML's
+primitive types and standard profile:
+
+```json
+{ "id": "PrimitiveTypes", "label": "UML primitive types", "description": "…",
+  "items": [
+    {"id": "6fb4a6cd-…", "stereotype": "org.architect.uml:Package", "properties": {"name": "PrimitiveTypes", "visibility": "public"}},
+    {"id": "9dfa3b1a-…", "ownerId": "6fb4a6cd-…", "stereotype": "org.architect.uml:PrimitiveType", "properties": {"name": "Integer", …}}]}
+```
+
+`id` is qualified with the package's namespace (`org.architect.uml:PrimitiveTypes`). Items are the
+canonical item records of a model ([format-v2.md](format-v2.md)), owners listed before what they
+own. A top-level item has no `ownerId`, `ownerRole` or `order`: it takes them from where the
+library is added. A nested item of an ordered stereotype without an `order` follows its earlier
+siblings. The compiler decodes every item against the compiled stereotypes and reports
+`INVALID_LIBRARY` (a misshapen record, an owner that is not an earlier item of the library, a
+top-level item with an owner role or order), `ABSTRACT_STEREOTYPE`, `NOT_IN_CLOSURE`,
+`DERIVED_STORED`, `DUPLICATE_ID` (across all libraries), `OWNER_NOT_ALLOWED`,
+`INVALID_OWNER_ROLE` and `DANGLING_REFERENCE` (a reference to anything but an item of a library
+the package sees). Defaults are not applied: an item states every value it needs.
+
+A model **adds** a library once (`AddLibrary`; the desktop's *Model › Add Library*, MCP
+`add_library`; the catalog lists `libraries`): its items are copied under their library IDs, the
+top-level ones under the chosen owner. References to them then resolve like any other. The copy is
+not editable model content: an item with a library ID whose stereotype, values or (below the top
+level) owner differ from the definition, or an item added inside a library item, is the
+structural finding `LIBRARY_ITEM_CHANGED`, so such an edit is rejected. Deleting a library's
+top-level item removes the library. Interchange adapters may refer to library items as standard
+documents instead of writing them (UML's XMI writes `PrimitiveTypes.xmi#String`).
+
+## 12. Not yet in schema version 1
+
+Profile upgrades and their diffs, `profile new` and `profile pack`, and interchange capabilities
+are later milestones (PLAN_PROFILE.md §13). Layout,
 constraint and derived-value capabilities are installed with the bundled UML profile (milestone 4).
 
-## 12. Bundled profiles
+## 13. Bundled profiles
 
 Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML,
 milestone 4). `init --profile org.architect.uml` and the desktop's *New Profile Model…* create a

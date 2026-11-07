@@ -28,6 +28,9 @@ public final class ProfileEnvironment {
   private final List<DiagramTypeId> entryDiagrams;
   private final SortedMap<String, Notation> notations;
   private final List<Constraint> constraints;
+  private SortedMap<String, Library> libraries = Collections.emptySortedMap();
+  private Map<UUID, Library> libraryOfItem = Map.of();
+  private Map<UUID, Item> libraryItems = Map.of();
   private final Capabilities capabilities;
 
   ProfileEnvironment(
@@ -57,6 +60,40 @@ public final class ProfileEnvironment {
     this.notations = Collections.unmodifiableSortedMap(notations);
     this.constraints = List.copyOf(constraints);
     this.capabilities = capabilities;
+  }
+
+  /** This environment with its libraries, set once by the compiler after decoding them. */
+  ProfileEnvironment withLibraries(SortedMap<String, Library> libraries) {
+    this.libraries = Collections.unmodifiableSortedMap(new TreeMap<>(libraries));
+    var of = new HashMap<UUID, Library>();
+    var items = new HashMap<UUID, Item>();
+    for (var l : libraries.values())
+      for (var i : l.items()) {
+        of.put(i.id(), l);
+        items.put(i.id(), i);
+      }
+    this.libraryOfItem = Map.copyOf(of);
+    this.libraryItems = Map.copyOf(items);
+    return this;
+  }
+
+  /** The libraries of every package of the environment, by qualified ID. */
+  public SortedMap<String, Library> libraries() {
+    return libraries;
+  }
+
+  public Optional<Library> library(String id) {
+    return Optional.ofNullable(libraries.get(id));
+  }
+
+  /** The library defining item {@code id}, if it is a library item. */
+  public Optional<Library> libraryOf(UUID id) {
+    return Optional.ofNullable(libraryOfItem.get(id));
+  }
+
+  /** The definition of library item {@code id}, if it is one. */
+  public Optional<Item> libraryItem(UUID id) {
+    return Optional.ofNullable(libraryItems.get(id));
   }
 
   /**

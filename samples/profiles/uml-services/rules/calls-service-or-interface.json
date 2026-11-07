@@ -1,0 +1,34 @@
+{
+  "code": "CALLS_TARGET_NOT_A_SERVICE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Calls"
+  ],
+  "rule": {
+    "all": {
+      "follow": "supplier"
+    },
+    "as": "t",
+    "satisfies": {
+      "or": [
+        {
+          "isA": "Microservice",
+          "of": {
+            "var": "t"
+          }
+        },
+        {
+          "isA": "org.architect.uml:Interface",
+          "of": {
+            "var": "t"
+          }
+        }
+      ]
+    }
+  },
+  "message": "a call goes to a microservice or an interface",
+  "fields": [
+    "supplier"
+  ]
+}

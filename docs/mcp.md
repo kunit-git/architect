@@ -148,6 +148,7 @@ Recipes outside the palette (for UML, `attribute` and `operation`) are listed to
 | `add_node` / `add_edge` | `alias?`, `diagramId`, `itemId`, `presentation?`, and for nodes `parentId?`, `x`, `y`, `width?`, `height?` |
 | `place_node` | `id`, `parentId?`, `x`, `y`, `width`, `height`: a drop; nesting follows the diagram type and may re-own the item |
 | `set_route` / `remove_views` | `id`, `points?`, `hub?` / `ids` (never deletes items) |
+| `add_library` | `library` (an ID of the catalog's `libraries`, such as `org.architect.uml:PrimitiveTypes`), `ownerId`: adds the library's items under the owner with their stable IDs; adding it twice is `DUPLICATE_ID`, and its items cannot be edited (`LIBRARY_ITEM_CHANGED`) |
 | `set_label` | `id`, `label` (`label`, or an end's `end0`, `end1`, …), `offset` `{x, y}` from where it is drawn by default, or `null` to put it back; `get_diagram` lists a line's moved `labels` |
 
 Geometry is any JSON number, rounded half-even to 0.01, with magnitude at most 1,000,000;

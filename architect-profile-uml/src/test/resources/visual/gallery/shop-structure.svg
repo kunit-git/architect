@@ -60,7 +60,10 @@
     <text x="378.23" y="186.91" fill="#0f172a">seller</text>
   </g>
   <g id="19915512-fc64-4685-ac9b-20ea8d9933a9" role="img">
-    <title>Connector </title>
-    <polyline points="200,90 380,90" fill="none" stroke="#334155"/>
+    <title>Connector , assembly</title>
+    <polyline points="200,90 280,90" fill="none" stroke="#334155"/>
+    <polyline points="296,90 380,90" fill="none" stroke="#334155"/>
+    <path d="M290,80 C284.48,80 280,84.48 280,90 C280,95.52 284.48,100 290,100" fill="none" stroke="#334155"/>
+    <path d="M296,90 C296,93.31 293.31,96 290,96 C286.69,96 284,93.31 284,90 C284,86.69 286.69,84 290,84 C293.31,84 296,86.69 296,90 Z" fill="#ffffff" stroke="#334155"/>
   </g>
 </svg>

@@ -133,6 +133,26 @@ public final class UmlStructure {
     return Optional.of("assembly");
   }
 
+  /**
+   * Which end of a binary assembly connector provides an interface the other requires, for the ball
+   * of its ball-and-socket: 1 for the first end, 2 for the second, empty when neither or both do or
+   * the connector is not a binary assembly.
+   */
+  public OptionalInt provider(Item connector) {
+    if (!kind(connector).orElse("").equals("assembly")) return OptionalInt.empty();
+    var ends = ends(connector);
+    if (ends.size() != 2) return OptionalInt.empty();
+    var first = offered(ends.get(0));
+    var second = offered(ends.get(1));
+    if (first == null || second == null) return OptionalInt.empty();
+    var a = uml.interfaces(first);
+    var b = uml.interfaces(second);
+    boolean firstProvides = !uml.matched(a.provided(), b.required()).isEmpty();
+    boolean secondProvides = !uml.matched(b.provided(), a.required()).isEmpty();
+    if (firstProvides == secondProvides) return OptionalInt.empty();
+    return OptionalInt.of(firstProvides ? 1 : 2);
+  }
+
   /** {@code ConnectorEnd::definingEnd()}: the end at the same index of the connector's type. */
   public AssociationEnd definingEnd(Item connector, End end) {
     var type = uml.follow(connector, "type");

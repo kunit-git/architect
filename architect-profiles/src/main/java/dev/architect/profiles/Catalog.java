@@ -75,7 +75,35 @@ public final class Catalog {
     }
     out.put("diagramTypes", arr(diagrams));
     out.put("constraints", arr(env.constraints().stream().map(c -> str(c.code())).toList()));
+    out.put("libraries", libraries(env));
     return new JsonObject(out);
+  }
+
+  /**
+   * The libraries a model can add (MCP {@code add_library}): ID, label, description, the IDs and
+   * names of their top-level items and how many items they hold.
+   */
+  static JsonArray libraries(ProfileEnvironment env) {
+    var out = new ArrayList<JsonValue>();
+    for (var l : env.libraries().values()) {
+      var o = new LinkedHashMap<String, JsonValue>();
+      o.put("id", str(l.id()));
+      o.put("label", str(l.label()));
+      if (l.description() != null) o.put("description", str(l.description()));
+      var roots = new ArrayList<JsonValue>();
+      for (var r : l.roots()) {
+        var root = new LinkedHashMap<String, JsonValue>();
+        root.put("id", str(r.id().toString()));
+        root.put("stereotype", str(r.stereotype().toString()));
+        if (r.values().get("name") instanceof dev.architect.model.generic.Value.Text t)
+          root.put("name", str(t.value()));
+        roots.add(new JsonObject(root));
+      }
+      o.put("roots", arr(roots));
+      o.put("items", new JsonNumber(Integer.toString(l.items().size())));
+      out.add(new JsonObject(o));
+    }
+    return arr(out);
   }
 
   /**

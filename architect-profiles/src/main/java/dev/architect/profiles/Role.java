@@ -22,7 +22,11 @@ public sealed interface Role {
     }
   }
 
-  /** The endpoint is the value of a single-valued reference property. */
+  /**
+   * The endpoint is the value of a reference property. A multi-valued one (a UML information flow's
+   * sources) gives one end per reference, each identified by its target, so a view's end names the
+   * reference it shows.
+   */
   record Property(String id, String key) implements Role {}
 
   /**

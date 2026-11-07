@@ -88,6 +88,13 @@
       "derivation": "org.architect.uml.text"
     },
     {
+      "key": "provider",
+      "label": "Providing end",
+      "type": "integer",
+      "derived": true,
+      "derivation": "org.architect.uml.text"
+    },
+    {
       "key": "label",
       "label": "Label",
       "type": "text",

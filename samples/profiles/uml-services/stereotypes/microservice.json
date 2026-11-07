@@ -1,0 +1,60 @@
+{
+  "id": "Microservice",
+  "label": "Microservice",
+  "specializes": [
+    "org.architect.uml:Component"
+  ],
+  "properties": [
+    {
+      "key": "team",
+      "label": "Owning team",
+      "type": "text"
+    },
+    {
+      "key": "tier",
+      "label": "Tier",
+      "type": {
+        "enum": [
+          "edge",
+          "core",
+          "data"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "core"
+    },
+    {
+      "key": "endpoints",
+      "label": "Endpoints",
+      "type": {
+        "structure": "Endpoint",
+        "identified": true,
+        "fields": [
+          {
+            "key": "method",
+            "label": "Method",
+            "type": {
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ]
+            },
+            "multiplicity": "1",
+            "default": "GET"
+          },
+          {
+            "key": "path",
+            "label": "Path",
+            "type": "text",
+            "multiplicity": "1",
+            "default": "/"
+          }
+        ]
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

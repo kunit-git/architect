@@ -8,9 +8,10 @@ import java.util.*;
 
 /**
  * Changes one end of a connection to {@code target}: the end of role {@code role}, and of the
- * identified member {@code member} for an ends role. An owner-bound end is a move of the connection
- * (ADR 0009); other ends rewrite their reference. Eligibility is the role rule shared with palettes
- * and validation, and edge views follow in the same transaction (see {@link MoveItem}).
+ * identified member {@code member} for an ends role or, for a role bound to a list of references,
+ * the reference to {@code member}. An owner-bound end is a move of the connection (ADR 0009); other
+ * ends rewrite their reference. Eligibility is the role rule shared with palettes and validation,
+ * and edge views follow in the same transaction (see {@link MoveItem}).
  */
 public record Retarget(UUID connection, String role, UUID member, UUID target) implements Edit {
   public Retarget {
@@ -39,8 +40,33 @@ public record Retarget(UUID connection, String role, UUID member, UUID target) i
           target);
     switch (r) {
       case Role.Owner o -> new MoveItem(connection, target, item.ownerRole()).execute(scope);
-      case Role.Property p ->
+      case Role.Property p -> {
+        if (!(item.get(p.key()).orElse(null) instanceof Many m)) {
           new SetValue(connection, ValuePath.of(p.key()), new Ref(target)).execute(scope);
+          return;
+        }
+        // An end of a list of references is identified by its target: replace that reference and
+        // let the edge ends showing it name the new one, so the repair moves them along.
+        var values = new ArrayList<>(m.values());
+        int index = values.indexOf(new Ref(member == null ? target : member));
+        if (member == null || index < 0)
+          throw Reject.of(Reject.NOT_FOUND, "No end " + member + " of role " + role, connection);
+        if (values.contains(new Ref(target)))
+          throw Reject.of(Reject.INVALID_VALUE, "The " + role + " already names " + target, target);
+        values.set(index, new Ref(target));
+        for (var viewId : new TreeSet<>(scope.index().views(connection))) {
+          var edge = scope.snapshot().edges().get(viewId);
+          if (edge == null) continue;
+          var ends = new ArrayList<dev.architect.model.generic.EdgeView.End>();
+          for (var end : edge.ends())
+            ends.add(
+                end.role().equals(role) && member.equals(end.memberId())
+                    ? new dev.architect.model.generic.EdgeView.End(end.viewId(), role, target)
+                    : end);
+          if (!ends.equals(edge.ends())) scope.put(edge.withEnds(ends));
+        }
+        new SetValue(connection, ValuePath.of(p.key()), new Many(values)).execute(scope);
+      }
       case Role.Ends e -> {
         var members =
             item.get(e.key()).orElse(null) instanceof Many m ? m.values() : List.<Value>of();

@@ -1,0 +1,849 @@
+{
+  "id": "StandardProfile",
+  "label": "UML standard profile",
+  "description": "The standard profile of UML 2.5.1 (clause 22.3): its 33 stereotypes with the metaclasses they extend, applied in XMI in the namespace http://www.omg.org/spec/UML/20161101/StandardProfile.",
+  "items": [
+    {
+      "id": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Profile",
+      "properties": {
+        "name": "StandardProfile",
+        "uri": "http://www.omg.org/spec/UML/20161101/StandardProfile",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "922e947b-246e-3904-887f-6a2cfa9debdb",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Auxiliary",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "93713c23-f0ed-3980-af13-ad3a160dc222",
+      "ownerId": "922e947b-246e-3904-887f-6a2cfa9debdb",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "9f4900e4-ee6a-3a45-a6e0-c6a8b52647ad",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "BuildComponent",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "16ffba76-538f-30f7-b497-7bdb336f1370",
+      "ownerId": "9f4900e4-ee6a-3a45-a6e0-c6a8b52647ad",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "4de9d4de-56fc-3fcf-9fa9-5f522fe7b7e6",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Call",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "3d563c13-6594-3cd9-8137-84a875e3c596",
+      "ownerId": "4de9d4de-56fc-3fcf-9fa9-5f522fe7b7e6",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Usage",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "cb44d409-a1aa-3884-8711-bbb2d82a0bfa",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Create",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "c8632dbb-25ee-38d2-b795-8f6c849f1f84",
+      "ownerId": "cb44d409-a1aa-3884-8711-bbb2d82a0bfa",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "BehavioralFeature",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "8bded857-763e-38ee-a197-ed2fea8851f7",
+      "ownerId": "cb44d409-a1aa-3884-8711-bbb2d82a0bfa",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Usage",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "23a60742-a8b0-30bd-8fbf-06bc62424a1c",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Derive",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "6f7f4a8f-f3bd-31b2-8467-89276adf900c",
+      "ownerId": "23a60742-a8b0-30bd-8fbf-06bc62424a1c",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Abstraction",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bf0f25ca-5d00-3aab-9b75-1019d471f1ad",
+      "ownerId": "23a60742-a8b0-30bd-8fbf-06bc62424a1c",
+      "stereotype": "org.architect.uml:Property",
+      "properties": {
+        "aggregation": "none",
+        "isDerived": false,
+        "isDerivedUnion": false,
+        "isID": false,
+        "isLeaf": false,
+        "isOrdered": false,
+        "isReadOnly": false,
+        "isStatic": false,
+        "isUnique": true,
+        "multiplicity": "1",
+        "name": "computation",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "e3f46d4b-e340-329d-8b93-fd2e52104a19",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Destroy",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "7473f69a-4a72-36f5-81a9-17e9cac4a576",
+      "ownerId": "e3f46d4b-e340-329d-8b93-fd2e52104a19",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "BehavioralFeature",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "c140ba7a-6570-3aae-9297-86766e4da6f2",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Document",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "ce8d2079-cd9d-3b48-abe2-08b50e1999ce",
+      "ownerId": "c140ba7a-6570-3aae-9297-86766e4da6f2",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "ccf8cc1c-24e6-3f56-9d5b-b4bc2e11c578",
+      "ownerId": "c140ba7a-6570-3aae-9297-86766e4da6f2",
+      "stereotype": "org.architect.uml:Generalization",
+      "properties": {
+        "general": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+        "isSubstitutable": true
+      }
+    },
+    {
+      "id": "0ee12514-5178-32f7-99de-bd27f823742c",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Entity",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a731449a-7e83-3285-9697-ac3ec26d4a2d",
+      "ownerId": "0ee12514-5178-32f7-99de-bd27f823742c",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "0416446b-515e-3964-b2cf-030f0e8337a8",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Executable",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "74ad620e-0c0c-3318-b4f5-e78a0b7eba4b",
+      "ownerId": "0416446b-515e-3964-b2cf-030f0e8337a8",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "acd5cd98-bf32-39ab-8f05-aba032a110b1",
+      "ownerId": "0416446b-515e-3964-b2cf-030f0e8337a8",
+      "stereotype": "org.architect.uml:Generalization",
+      "properties": {
+        "general": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+        "isSubstitutable": true
+      }
+    },
+    {
+      "id": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "File",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "0af13296-fa5d-3a50-8c61-7c1158bbf51f",
+      "ownerId": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "7c41dfc2-df5c-3ff0-8180-674132b90b42",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Focus",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "3ce495a2-1c56-3d0c-8f12-c27f7cf9d7e8",
+      "ownerId": "7c41dfc2-df5c-3ff0-8180-674132b90b42",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "292d3101-b16d-3169-b9cf-6508dc95d46e",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Framework",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "9db821c9-ee87-3258-ae1a-25a66bba28f2",
+      "ownerId": "292d3101-b16d-3169-b9cf-6508dc95d46e",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Package",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "e0fd704b-9f76-38fc-ae89-99527bcc1e0e",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Implement",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "b38b0267-a60d-30f4-8224-39e48d13652a",
+      "ownerId": "e0fd704b-9f76-38fc-ae89-99527bcc1e0e",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "7e6c9be3-3c35-3899-91ea-e034861b3182",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "ImplementationClass",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "9ba0b7bd-d609-3652-9ee4-eabf30fb7c8d",
+      "ownerId": "7e6c9be3-3c35-3899-91ea-e034861b3182",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "7320bdfd-75fb-3350-aa33-2b7daa3cb346",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Instantiate",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "943711a2-ca3f-39ae-ad1c-5ae52ae2af04",
+      "ownerId": "7320bdfd-75fb-3350-aa33-2b7daa3cb346",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Usage",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "2c27b057-b595-3341-bd10-8e076da7cfa9",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Library",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "c7d989e7-0169-31a1-8c9e-c47a471afd38",
+      "ownerId": "2c27b057-b595-3341-bd10-8e076da7cfa9",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "05b9a24b-b191-30e6-aa1b-86f1f9ea7e62",
+      "ownerId": "2c27b057-b595-3341-bd10-8e076da7cfa9",
+      "stereotype": "org.architect.uml:Generalization",
+      "properties": {
+        "general": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+        "isSubstitutable": true
+      }
+    },
+    {
+      "id": "6038144e-5bbd-3298-a67f-832d49930093",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Metaclass",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "2b8dc454-079f-3efd-9b57-296b8342bd24",
+      "ownerId": "6038144e-5bbd-3298-a67f-832d49930093",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "b13ab82f-bf82-3a03-b4a6-00a347a48a6e",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Metamodel",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "39b63837-a84b-35fe-b3aa-72eecc368172",
+      "ownerId": "b13ab82f-bf82-3a03-b4a6-00a347a48a6e",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Model",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "adf5bd29-856c-3ad2-af5f-a456048d7199",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "ModelLibrary",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "66e51fff-dd38-33ba-ba30-50189feae10c",
+      "ownerId": "adf5bd29-856c-3ad2-af5f-a456048d7199",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Package",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bbb64538-cb42-331e-9250-41c69302f627",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Process",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "fb843151-676b-3f61-ab37-2ddd236d02c9",
+      "ownerId": "bbb64538-cb42-331e-9250-41c69302f627",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "dbb0eacd-65c2-37a1-85e4-9cc272261a28",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Realization",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "191d1231-8089-3445-8a33-8125cd7fcedb",
+      "ownerId": "dbb0eacd-65c2-37a1-85e4-9cc272261a28",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Classifier",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "59692325-5ec4-3ddf-a1f2-c2a37b1a1569",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Refine",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "95092a8d-57d8-3a01-bc81-5564a44c5629",
+      "ownerId": "59692325-5ec4-3ddf-a1f2-c2a37b1a1569",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Abstraction",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "4f866085-1732-3947-b29c-0b117e34cb97",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Responsibility",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "d03dda3f-5560-39ba-8f57-c66486539873",
+      "ownerId": "4f866085-1732-3947-b29c-0b117e34cb97",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Usage",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "e093a64c-70b4-3241-b4d5-0a208dd303f4",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Script",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "1a565b4d-ef61-34ac-99b9-3149206f9bf5",
+      "ownerId": "e093a64c-70b4-3241-b4d5-0a208dd303f4",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a3b17042-00df-3a1d-8573-b4f7a660434d",
+      "ownerId": "e093a64c-70b4-3241-b4d5-0a208dd303f4",
+      "stereotype": "org.architect.uml:Generalization",
+      "properties": {
+        "general": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+        "isSubstitutable": true
+      }
+    },
+    {
+      "id": "d69d9fca-2ecc-3383-a6dc-6bcc81ef8785",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Send",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bba0f8d4-2521-321d-9d13-d7bd194f7b34",
+      "ownerId": "d69d9fca-2ecc-3383-a6dc-6bcc81ef8785",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Usage",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "434aa726-ded1-3673-a4f4-7477ee307a3f",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Service",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "0acd26a9-6667-3e67-a9e6-9d3e4abd64c4",
+      "ownerId": "434aa726-ded1-3673-a4f4-7477ee307a3f",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "ec28e2d7-1210-321b-9641-d72bc703ebab",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Source",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "44aa0226-737f-32ba-86bf-20e76fc6f6b5",
+      "ownerId": "ec28e2d7-1210-321b-9641-d72bc703ebab",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Artifact",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a206b017-073d-3326-9ae7-b62673088873",
+      "ownerId": "ec28e2d7-1210-321b-9641-d72bc703ebab",
+      "stereotype": "org.architect.uml:Generalization",
+      "properties": {
+        "general": "65ceb379-5607-3b35-b9f4-ddf2f20266dc",
+        "isSubstitutable": true
+      }
+    },
+    {
+      "id": "ab0368d1-f6f1-3507-8cf9-d59c646b519b",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Specification",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "3cfaae73-3bc2-3f56-9c52-aa5b98177bfd",
+      "ownerId": "ab0368d1-f6f1-3507-8cf9-d59c646b519b",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Classifier",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "98121954-2bfb-34ae-99d3-40d4b1c4cd03",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Subsystem",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "d9d2fcf8-0eb1-3b3f-b4c4-ce7fb1de6e01",
+      "ownerId": "98121954-2bfb-34ae-99d3-40d4b1c4cd03",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Component",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a7ccc9f3-739f-33b8-ad38-2841d40af865",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "SystemModel",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "681b7ed3-4a70-37cc-965b-725c4d7604eb",
+      "ownerId": "a7ccc9f3-739f-33b8-ad38-2841d40af865",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Model",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "5e6ef6a8-2931-35b6-8fdb-6b6dfcf62e47",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Trace",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "ad54a55c-cd0d-381b-aefd-1dcf84350604",
+      "ownerId": "5e6ef6a8-2931-35b6-8fdb-6b6dfcf62e47",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Abstraction",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "df3f6abf-b75b-374b-a3ad-df5aea3db780",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Type",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "d531310b-1d37-34b4-8370-bec63fcc47f4",
+      "ownerId": "df3f6abf-b75b-374b-a3ad-df5aea3db780",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "2190ec9d-cdd8-3ec6-bf87-4c82878eeafa",
+      "ownerId": "fe74d3c1-58ee-3ca7-8253-ed5be219973f",
+      "stereotype": "org.architect.uml:Stereotype",
+      "properties": {
+        "isAbstract": false,
+        "isActive": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Utility",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "90b49970-b450-308c-942a-0de9ad52324c",
+      "ownerId": "2190ec9d-cdd8-3ec6-bf87-4c82878eeafa",
+      "stereotype": "org.architect.uml:Extension",
+      "properties": {
+        "isRequired": false,
+        "metaclass": "Class",
+        "visibility": "public"
+      }
+    }
+  ]
+}

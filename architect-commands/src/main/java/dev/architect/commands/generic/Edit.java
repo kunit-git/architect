@@ -18,6 +18,7 @@ public sealed interface Edit
         Reorder,
         Rebalance,
         DeleteItems,
+        AddLibrary,
         DuplicateItems,
         CreateDiagram,
         RenameDiagram,
@@ -31,6 +32,7 @@ public sealed interface Edit
         ChangeProfile,
         ImportItems,
         DocumentDiagram,
+        SetConnectorStyle,
         DuplicateDiagram {
   void execute(EditScope scope);
 

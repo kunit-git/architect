@@ -30,10 +30,11 @@ import org.junit.jupiter.api.Test;
  * S.key=literal} an enumeration literal, {@code S/role} a containment role, {@code S#role} a
  * connection role, {@code rule:CODE} a declarative constraint, {@code check:CODE} a capability
  * check, {@code generic:CODE} a built-in finding of every profile model, {@code diagram:Type} a
- * diagram type and {@code notation:Presentation} a presentation (the {@code uml-diagram} rows of
- * milestone 4d, whose visual baselines are {@code UmlVisualBaselineTest}). The number of open rows
- * may only fall: {@link #OPEN} is lowered with each change that maps rows, and 4c's exit is {@code
- * OPEN == 0}.
+ * diagram type, {@code library:Library/Name} an item of a library of the package (the {@code
+ * library} rows of milestone 4e) and {@code notation:Presentation} a presentation (the {@code
+ * uml-diagram} rows of milestone 4d, whose visual baselines are {@code UmlVisualBaselineTest}). The
+ * number of open rows may only fall: {@link #OPEN} is lowered with each change that maps rows, and
+ * 4c's exit is {@code OPEN == 0}.
  */
 class UmlCoverageTest {
   static final Path INVENTORY = Path.of("..", "docs", "standards", "inventory", "uml-2.5.1.csv");
@@ -88,7 +89,11 @@ class UmlCoverageTest {
         case "implemented" -> {
           if (row.evidence().isBlank()) problems.add(row.id() + ": implemented without evidence");
         }
-        case "derived", "library", "scope" -> {
+        case "library" -> {
+          if (!row.evidence().contains("library:"))
+            problems.add(row.id() + ": library without the library item as evidence");
+        }
+        case "derived", "scope" -> {
           if (row.note().isBlank() && row.evidence().isBlank())
             problems.add(row.id() + ": " + row.outcome() + " without a reason");
         }
@@ -132,6 +137,17 @@ class UmlCoverageTest {
       return Conformance.CODES.contains(code) || SnapshotValidator.CODES.contains(code)
           ? null
           : "is no built-in finding";
+    }
+    if (token.startsWith("library:")) {
+      // library:Library/Name, an item of a library of the bundled package.
+      var rest = token.substring("library:".length());
+      int slash = rest.indexOf('/');
+      var library = env.library(NS + ":" + (slash < 0 ? rest : rest.substring(0, slash)));
+      if (library.isEmpty()) return "is no library";
+      if (slash < 0) return null;
+      return library.get().named(rest.substring(slash + 1)).isPresent()
+          ? null
+          : "is no item of the library";
     }
     if (token.startsWith("diagram:"))
       return env.diagramType(new DiagramTypeId(NS, token.substring("diagram:".length())))

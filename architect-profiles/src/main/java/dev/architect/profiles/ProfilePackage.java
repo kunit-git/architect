@@ -206,6 +206,7 @@ public final class ProfilePackage {
     definitions.addAll(manifest.files().diagrams());
     definitions.addAll(manifest.files().rules());
     definitions.addAll(manifest.files().notation());
+    definitions.addAll(manifest.files().libraries());
     for (var path : definitions) {
       if (!path.endsWith(".json"))
         problems.add(

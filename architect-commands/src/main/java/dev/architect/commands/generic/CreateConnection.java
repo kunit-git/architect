@@ -74,9 +74,12 @@ public record CreateConnection(
           storageOwner = targets.getFirst();
         }
         case Role.Property p -> {
-          if (targets.size() > 1)
+          boolean many = env.property(stereotype, p.key()).map(d -> d.many()).orElse(false);
+          if (targets.size() > 1 && !many)
             throw Reject.of(Reject.INVALID_VALUE, "role " + p.id() + " has one endpoint");
-          if (!targets.isEmpty()) all.put(p.key(), new Ref(targets.getFirst()));
+          if (many && !targets.isEmpty())
+            all.put(p.key(), new Many(targets.stream().map(t -> (Value) new Ref(t)).toList()));
+          else if (!targets.isEmpty()) all.put(p.key(), new Ref(targets.getFirst()));
         }
         case Role.Ends e -> {
           var members = new ArrayList<Value>();

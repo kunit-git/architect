@@ -51,7 +51,7 @@ and `query` row, with an `outcome`, the profile `evidence` and a `note`; `script
 copies the outcome into the inventory's `status`. Outcomes: `implemented` (evidence required),
 `derived` (computed from what the evidence or note names), `abstract`, `library` (standard
 library content, milestone 4e), `scope` (outside the confirmed scope, with the reason) and
-`open`. Evidence tokens: `S` a stereotype, `S.key` a property, `S.key[].field` a structure field,
+`open`. Evidence tokens: `library:Library/Name` an item of a library of the package (required for `library` rows), `S` a stereotype, `S.key` a property, `S.key[].field` a structure field,
 `S.key=literal` an enumeration literal, `S/role` a containment role, `S#role` a connection role,
 `rule:CODE` a declarative constraint and `check:CODE` a capability check. `UmlCoverageTest`
 (architect-profile-uml) fails the build when a row is unmapped, a token names nothing in the
@@ -65,12 +65,29 @@ profile milestone implements rows. `partial` is never promoted to complete by ge
 
 ### Current counts
 
-See [inventory/summary.md](inventory/summary.md). In short: UML 242 metaclasses (62 partial, 49
-abstract), 622 properties (48 partial), 449 class constraints, 205 queries, 33 standard-profile
-stereotypes, 14 diagram families (all implemented, milestone 4d); SysML 93 metaclasses, 218 properties, 365
-constraints, 7 libraries with 58 packages, 8 standard view definitions; KerML 82 metaclasses,
-210 properties, 258 constraints, 3 libraries; BPMN 139 metaclasses, 330 properties, 4 diagram
-kinds, plus DI.
+See [inventory/summary.md](inventory/summary.md), generated from the inventories. UML 2.5.1
+(2026-11-07):
+
+| Rows | Outcomes |
+| --- | --- |
+| 242 metaclasses | 188 implemented, 5 derived, 49 abstract |
+| 622 properties | 470 implemented, 152 derived |
+| 449 constraints, 205 queries | 430 implemented, 13 derived, 6 scope; 2 implemented, 203 derived |
+| 13 enumerations, 62 literals | 12 and 58 implemented, the rest derived |
+| 5 primitive types, 33 standard-profile stereotypes | `library`: shipped in the bundled package's `PrimitiveTypes` and `StandardProfile` libraries (milestone 4e) |
+| 14 diagram families | implemented (milestone 4d) |
+| 136 `di-*` rows (UMLDI and DI) | 131 open, 5 abstract (milestone 4e, UMLDI) |
+| 2 `interchange` rows | 1 partial (XMI), 1 open (UMLDI) |
+| 103 `native-only` rows | `decision` |
+
+`UmlCoverageTest.OPEN == 0` covers the metamodel rows of the coverage map only (`metaclass`,
+`property`, `enumeration`, `literal`, `primitive`, `stereotype`, `constraint`, `query` and
+`diagram`). It says nothing about `interchange` and `di-*` rows, which stay open until milestone 4e
+implements UMLDI, so it is not a completeness claim for the UML profile.
+
+SysML 93 metaclasses, 218 properties, 365 constraints, 7 libraries with 58 packages, 8 standard
+view definitions; KerML 82 metaclasses, 210 properties, 258 constraints, 3 libraries; BPMN 139
+metaclasses, 330 properties, 4 diagram kinds, plus DI (all open until their profile milestones).
 
 ## What the generated rows do not cover
 

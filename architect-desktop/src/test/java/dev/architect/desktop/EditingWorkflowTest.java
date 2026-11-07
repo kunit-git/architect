@@ -2,9 +2,14 @@ package dev.architect.desktop;
 
 import static dev.architect.profile.uml.UmlSamples.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.architect.commands.generic.*;
+import dev.architect.diagrams.Arrange;
+import dev.architect.diagrams.Pt;
+import dev.architect.diagrams.Routing;
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.uml.Uml;
 import dev.architect.profile.uml.UmlModels;
@@ -661,5 +666,72 @@ class EditingWorkflowTest {
 
   static dev.architect.model.generic.StereotypeId Uml(String name) {
     return new dev.architect.model.generic.StereotypeId("org.architect.uml", name);
+  }
+
+  @Test
+  void connectorsTurnRightAngledAndBendsAreAddedMovedAndRemovedOnTheCanvas() throws Exception {
+    Edt.run(
+        () -> {
+          // A line (not a hub) between two shapes, without stored bends.
+          var edge =
+              snapshot().edges().values().stream()
+                  .filter(e -> e.hub() == null && e.points().isEmpty())
+                  .filter(e -> e.endViews().stream().allMatch(snapshot().nodes()::containsKey))
+                  .filter(e -> !e.endViews().get(0).equals(e.endViews().get(1)))
+                  .min(Comparator.comparing(EdgeView::id))
+                  .orElseThrow();
+          var canvas = panel.openDiagram(edge.diagramId());
+          assumeTrue(canvas.scene().edge(edge.id()).orElseThrow().bendable(), "a laid-out line");
+          var diagram = edge.diagramId();
+
+          run("orthogonalConnectors");
+          assertTrue(snapshot().diagrams().get(diagram).orthogonal());
+          assertEquals(
+              Boolean.TRUE, panel.action("orthogonalConnectors").getValue(Action.SELECTED_KEY));
+          var path = canvas.scene().edge(edge.id()).orElseThrow().path();
+          for (int i = 1; i < path.size(); i++)
+            assertTrue(
+                path.get(i - 1).x() == path.get(i).x() || path.get(i - 1).y() == path.get(i).y(),
+                "right-angled: " + path);
+
+          canvas.select(List.of(edge.id()));
+          var on = Routing.midpoint(path);
+          canvas.press(on, false);
+          canvas.release(on);
+          assertEquals(List.of(), snapshot().edges().get(edge.id()).points(), "a click adds none");
+
+          var target = on.plus(0, 200);
+          canvas.press(on, false);
+          canvas.drag(target);
+          canvas.release(target);
+          var bends = snapshot().edges().get(edge.id()).points();
+          assertEquals(1, bends.size(), "dragging the line adds a bend");
+          var bend = Pt.of(bends.getFirst());
+          assertEquals(Arrange.snap(target.x()), bend.x());
+          assertEquals(Arrange.snap(target.y()), bend.y());
+
+          var moved = bend.plus(40, 0);
+          canvas.press(bend, false);
+          canvas.drag(moved);
+          canvas.release(moved);
+          assertEquals(
+              List.of(new Pt(Arrange.snap(moved.x()), Arrange.snap(moved.y())).toPoint()),
+              snapshot().edges().get(edge.id()).points(),
+              "dragging the handle moves the bend");
+
+          assertTrue(canvas.removeBendAt(Pt.of(snapshot().edges().get(edge.id()).points().get(0))));
+          assertEquals(List.of(), snapshot().edges().get(edge.id()).points());
+          panel.workspace().undo();
+          assertEquals(1, snapshot().edges().get(edge.id()).points().size(), "undo restores it");
+
+          canvas.select(List.of(edge.id()));
+          run("straighten");
+          assertEquals(List.of(), snapshot().edges().get(edge.id()).points());
+
+          run("orthogonalConnectors");
+          assertFalse(snapshot().diagrams().get(diagram).orthogonal());
+          panel.workspace().undo();
+          assertTrue(snapshot().diagrams().get(diagram).orthogonal(), "undo the toggle");
+        });
   }
 }

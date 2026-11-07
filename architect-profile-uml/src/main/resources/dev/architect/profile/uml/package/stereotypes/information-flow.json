@@ -113,5 +113,15 @@
       "multiplicity": "0..*",
       "ordered": false
     }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "property": "informationSource"
+    },
+    {
+      "id": "target",
+      "property": "informationTarget"
+    }
   ]
 }

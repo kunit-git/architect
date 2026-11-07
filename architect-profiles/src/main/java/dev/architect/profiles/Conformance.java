@@ -50,7 +50,8 @@ public final class Conformance {
           "ORDER_NOT_ALLOWED",
           "DUPLICATE_ORDER_KEY",
           "RULE_LIMIT_EXCEEDED",
-          "CAPABILITY_UNAVAILABLE");
+          "CAPABILITY_UNAVAILABLE",
+          "LIBRARY_ITEM_CHANGED");
 
   private final ProfileEnvironment env;
   private final ItemLookup model;
@@ -104,8 +105,51 @@ public final class Conformance {
     owner(item, out);
     roles(item, out);
     children(item, out);
+    library(item, out);
     out.sort(Finding.ORDER);
     return out;
+  }
+
+  /**
+   * A library item is the library's copy, not editable model content: its stereotype, values and
+   * (below the top level) owner equal the definition, and no item is added inside it. Structural,
+   * so an edit that changes library content is rejected.
+   */
+  private void library(Item item, List<Finding> out) {
+    var definition = env.libraryItem(item.id()).orElse(null);
+    if (definition != null) {
+      var library = env.libraryOf(item.id()).orElseThrow().id();
+      String changed = null;
+      if (!definition.stereotype().equals(item.stereotype())) changed = "";
+      else if (definition.ownerId() != null && !definition.ownerId().equals(item.ownerId()))
+        changed = "";
+      else {
+        var keys = new TreeSet<>(definition.values().keySet());
+        keys.addAll(item.values().keySet());
+        for (var key : keys)
+          if (!Objects.equals(definition.values().get(key), item.values().get(key))) {
+            changed = key;
+            break;
+          }
+      }
+      if (changed != null)
+        add(
+            out,
+            Category.STRUCTURAL,
+            item,
+            "LIBRARY_ITEM_CHANGED",
+            changed,
+            "an item of library " + library + " is not edited in a model");
+      return;
+    }
+    if (item.ownerId() != null && env.libraryOf(item.ownerId()).isPresent())
+      add(
+          out,
+          Category.STRUCTURAL,
+          item,
+          "LIBRARY_ITEM_CHANGED",
+          "",
+          "library " + env.libraryOf(item.ownerId()).get().id() + " takes no new members");
   }
 
   /** Paths whose value is the storage owner and therefore never stored (ADR 0009). */

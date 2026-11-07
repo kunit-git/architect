@@ -5,6 +5,7 @@ import dev.architect.commands.generic.*;
 import dev.architect.diagrams.Arrange;
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
+import dev.architect.diagrams.Routing;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.profiles.DiagramType;
 import dev.architect.profiles.Notation;
@@ -57,6 +58,13 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private Pt pressed;
   private Rect resizing;
   private boolean draggingHub;
+
+  /** The bend of the selected line being dragged, or -1; added on press when {@code addingBend}. */
+  private int draggingBend = -1;
+
+  private boolean addingBend;
+  private Pt bendPressed;
+  private List<Pt> bendsPressed = List.of();
   private ProfileScene.EdgeLabel draggingLabel;
 
   /** How far the text of selected nodes that overflow them is scrolled; reset on deselection. */
@@ -426,6 +434,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     pressed = p;
     resizing = null;
     draggingHub = false;
+    draggingBend = -1;
     draggingLabel = null;
     draggingScroll = null;
     if (selection.size() == 1) {
@@ -452,6 +461,20 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
           && edge.get().hubBounds().grow(tolerance()).contains(p)) {
         draggingHub = true;
         return;
+      }
+      if (!toggle && edge.isPresent() && edge.get().bendable()) {
+        var line = edge.get();
+        int bend = bendAt(line, p);
+        boolean onLine =
+            Routing.distance(line.path(), p) <= tolerance() && scene.labelAt(p, 2).isEmpty();
+        if (bend >= 0 || onLine) {
+          // Dragging a bend moves it; dragging the line elsewhere adds a bend there.
+          bendsPressed = line.bends();
+          bendPressed = p;
+          addingBend = bend < 0;
+          draggingBend = addingBend ? scene.bendIndexAt(only, p) : bend;
+          return;
+        }
       }
     }
     // A line's label is moved by hand (UB-S13); pressing it selects its line.
@@ -487,6 +510,9 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (resizing != null) {
       var only = selection.iterator().next();
       preview = scene.resized(only, resized(only, dx, dy));
+    } else if (draggingBend >= 0) {
+      var only = selection.iterator().next();
+      preview = scene.rebent(only, bendsDragged(dx, dy));
     } else if (draggingHub || draggingLabel != null) preview = null;
     else {
       var moving = movingNodes();
@@ -517,6 +543,11 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       edits.add(
           new SetBounds(only, node.parentId(), stored(node.parentId(), resized(only, dx, dy))));
       label = "Resize shape";
+    } else if (draggingBend >= 0) {
+      var only = selection.iterator().next();
+      edits.add(new SetRoute(only, bendsDragged(dx, dy).stream().map(Pt::toPoint).toList(), null));
+      label = addingBend ? "Add bend" : "Move bend";
+      draggingBend = -1;
     } else if (draggingHub) {
       var edge = scene.edge(selection.iterator().next()).orElseThrow();
       edits.add(new SetRoute(edge.id(), List.of(), edge.hub().plus(dx, dy).toPoint()));
@@ -568,6 +599,66 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     if (edits.isEmpty()) return;
     try {
       workspace.execute("Reset label positions", edits);
+    } catch (CommandException e) {
+      failures.accept(e);
+    }
+    refresh();
+  }
+
+  /** The bends of the line being edited with the dragged bend at its pointer position, snapped. */
+  private List<Pt> bendsDragged(double dx, double dy) {
+    var bends = new ArrayList<>(bendsPressed);
+    var from = addingBend ? bendPressed : bends.get(draggingBend);
+    var at = new Pt(snap(from.x() + dx), snap(from.y() + dy));
+    if (addingBend) bends.add(draggingBend, at);
+    else bends.set(draggingBend, at);
+    return bends;
+  }
+
+  /** The index of the bend handle of {@code line} under {@code p}, or -1. */
+  private int bendAt(ProfileScene.EdgeShape line, Pt p) {
+    double reach = ProfileModelPainter.HANDLE / zoom;
+    var bends = line.bends();
+    for (int i = 0; i < bends.size(); i++)
+      if (Math.abs(p.x() - bends.get(i).x()) <= reach
+          && Math.abs(p.y() - bends.get(i).y()) <= reach) return i;
+    return -1;
+  }
+
+  /** Removes the bend of the one selected line under {@code p}; false if there is none. */
+  boolean removeBendAt(Pt p) {
+    if (selection.size() != 1) return false;
+    var line = scene.edge(selection.iterator().next()).orElse(null);
+    if (line == null || !line.bendable()) return false;
+    int bend = bendAt(line, p);
+    if (bend < 0) return false;
+    var bends = new ArrayList<>(line.bends());
+    bends.remove(bend);
+    pressed = null;
+    draggingBend = -1;
+    try {
+      workspace.execute(
+          "Remove bend",
+          List.of(new SetRoute(line.id(), bends.stream().map(Pt::toPoint).toList(), null)));
+    } catch (CommandException e) {
+      failures.accept(e);
+    }
+    refresh();
+    return true;
+  }
+
+  /** Removes the bends of the selected lines, so they take the automatic route again. */
+  void straightenLines() {
+    var edits = new ArrayList<Edit>();
+    for (var view : selection) {
+      var e = scene.snapshot().edges().get(view);
+      var line = scene.edge(view).orElse(null);
+      if (e == null || line == null || !line.bendable() || e.points().isEmpty()) continue;
+      edits.add(new SetRoute(view, List.of(), null));
+    }
+    if (edits.isEmpty()) return;
+    try {
+      workspace.execute(edits.size() == 1 ? "Straighten line" : "Straighten lines", edits);
     } catch (CommandException e) {
       failures.accept(e);
     }
@@ -892,6 +983,9 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
         finishTool();
         return;
       }
+      // Double-clicking a bend of the selected line removes it.
+      if (tool == null && e.getClickCount() == 2 && removeBendAt(toModel(e.getX(), e.getY())))
+        return;
       press(toModel(e.getX(), e.getY()), e.isShiftDown() || e.isMetaDown() || e.isControlDown());
     }
 

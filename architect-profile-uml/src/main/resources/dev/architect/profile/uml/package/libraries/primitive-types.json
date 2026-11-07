@@ -1,0 +1,76 @@
+{
+  "id": "PrimitiveTypes",
+  "label": "UML primitive types",
+  "description": "The primitive types of UML 2.5.1 (clause 21): Boolean, Integer, Real, String and UnlimitedNatural, referenced in XMI as http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi.",
+  "items": [
+    {
+      "id": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:Package",
+      "properties": {
+        "name": "PrimitiveTypes",
+        "uri": "http://www.omg.org/spec/UML/20161101/PrimitiveTypes",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bef0c00b-fe53-3926-b5eb-788d583068b3",
+      "ownerId": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:PrimitiveType",
+      "properties": {
+        "isAbstract": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Boolean",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "9dfa3b1a-580b-3135-80bc-81e1667a7872",
+      "ownerId": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:PrimitiveType",
+      "properties": {
+        "isAbstract": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Integer",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "122eb9fd-f677-3ded-bd61-50ad84ac8aea",
+      "ownerId": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:PrimitiveType",
+      "properties": {
+        "isAbstract": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "Real",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "628a050d-efe3-3df1-87bf-86cd16931605",
+      "ownerId": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:PrimitiveType",
+      "properties": {
+        "isAbstract": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "String",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "72113e3d-6563-3a25-838d-39ccfab5b690",
+      "ownerId": "6fb4a6cd-1271-39b4-a229-df3b6f036dc9",
+      "stereotype": "org.architect.uml:PrimitiveType",
+      "properties": {
+        "isAbstract": false,
+        "isFinalSpecialization": false,
+        "isLeaf": false,
+        "name": "UnlimitedNatural",
+        "visibility": "public"
+      }
+    }
+  ]
+}

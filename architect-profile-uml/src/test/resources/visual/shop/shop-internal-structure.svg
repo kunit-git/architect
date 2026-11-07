@@ -63,17 +63,23 @@
     <text x="160" y="162" text-anchor="middle" fill="#0f172a">orders : IOrders</text>
   </g>
   <g id="d27f5005-6b66-491a-a664-5ee87d1da425" role="img">
-    <title>Connector payments</title>
-    <polyline points="360,172.59 460,150.17" fill="none" stroke="#334155"/>
-    <text x="410" y="155.38" text-anchor="middle" fill="#0f172a">payments</text>
+    <title>Connector payments, assembly</title>
+    <polyline points="360,172.59 400.24,163.57" fill="none" stroke="#334155"/>
+    <polyline points="415.85,160.07 460,150.17" fill="none" stroke="#334155"/>
+    <path d="M407.81,151.62 C402.42,152.83 399.03,158.18 400.24,163.57 C401.45,168.96 406.8,172.35 412.19,171.14" fill="none" stroke="#334155"/>
+    <path d="M416,161.38 C416,164.69 413.31,167.38 410,167.38 C406.69,167.38 404,164.69 404,161.38 C404,158.07 406.69,155.38 410,155.38 C413.31,155.38 416,158.07 416,161.38 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="410" y="145.38" text-anchor="middle" fill="#0f172a">payments</text>
   </g>
   <g id="20cf9825-5eb6-42a8-bf55-9056143b5963" role="img">
-    <title>Connector stock</title>
-    <polyline points="360,227.76 460,260.52" fill="none" stroke="#334155"/>
-    <text x="410" y="238.14" text-anchor="middle" fill="#0f172a">stock</text>
+    <title>Connector stock, assembly</title>
+    <polyline points="360,227.76 400.5,241.02" fill="none" stroke="#334155"/>
+    <polyline points="415.7,246.01 460,260.52" fill="none" stroke="#334155"/>
+    <path d="M413.11,234.63 C407.86,232.92 402.22,235.78 400.5,241.02 C398.78,246.27 401.64,251.92 406.89,253.64" fill="none" stroke="#334155"/>
+    <path d="M416,244.14 C416,247.45 413.31,250.14 410,250.14 C406.69,250.14 404,247.45 404,244.14 C404,240.82 406.69,238.14 410,238.14 C413.31,238.14 416,240.82 416,244.14 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="410" y="228.14" text-anchor="middle" fill="#0f172a">stock</text>
   </g>
   <g id="6307887a-4345-4543-adca-6b87271f8cc4" role="img">
-    <title>Connector </title>
+    <title>Connector , delegation</title>
     <polyline points="47,140 153,140" fill="none" stroke="#334155"/>
     <text x="100" y="134" text-anchor="middle" fill="#0f172a">«delegate»</text>
   </g>

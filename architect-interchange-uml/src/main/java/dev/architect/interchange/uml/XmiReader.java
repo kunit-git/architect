@@ -2573,17 +2573,69 @@ final class XmiReader {
     for (var e : candidates) {
       var identity = ExternalIds.of(e);
       var id = identity.map(ExternalIds.Identity::id).orElse(ExternalIds.nativeId(e.id()));
-      var uri = identity.map(ExternalIds.Identity::uri).orElse(Xmi.PROFILE_NS_PREFIX + id);
+      var uri =
+          identity
+              .map(ExternalIds.Identity::uri)
+              .orElse(
+                  Uml.text(e, "uri").isEmpty() ? Xmi.PROFILE_NS_PREFIX + id : Uml.text(e, "uri"));
       if (namespace.equals(uri)) return e;
     }
+    // UML's standard profile, of this or an earlier release, is the bundled library.
+    if (UmlLibraries.isStandardProfile(namespace)) {
+      var library = env.library(UmlLibraries.STANDARD).orElse(null);
+      if (library != null) {
+        var root = library.roots().getFirst().id();
+        var present = model.item(root);
+        if (present.isPresent()) return present.get();
+        stageLibrary(library);
+        for (var s : primitives) if (s.id.equals(root)) return s.record;
+      }
+    }
     return null;
+  }
+
+  private final Set<String> stagedLibraries = new HashSet<>();
+
+  /**
+   * Adds the items of a library the model does not hold yet to the import, under the model root, as
+   * adding the library does: the file refers to a standard library element (ADR 0008 §6).
+   */
+  private void stageLibrary(dev.architect.profiles.Library library) {
+    if (!stagedLibraries.add(library.id())) return;
+    var root = model.item(model.modelId()).orElseThrow();
+    for (var item : library.items()) {
+      if (model.item(item.id()).isPresent()) continue;
+      var record = item;
+      if (item.ownerId() == null) {
+        var roles = env.ownerRoles(root.stereotype(), item.stereotype());
+        var role =
+            env.defaultRole(root.stereotype(), item.stereotype()) != null || roles.isEmpty()
+                ? null
+                : roles.getFirst();
+        record =
+            new Item(
+                item.id(),
+                root.id(),
+                role,
+                null,
+                item.stereotype(),
+                item.values(),
+                item.extensions());
+      }
+      var s = new Staged(null, kind(item));
+      s.id = item.id();
+      s.href = library.id();
+      s.hrefName = Uml.text(item, "name");
+      s.record = record;
+      primitives.add(s);
+    }
   }
 
   /** Children of an item as the plan would leave them: staged records, else the model's. */
   private List<Item> childrenOf(Item owner) {
     var out = new ArrayList<Item>();
     var seen = new HashSet<UUID>();
-    for (var s : staged.values())
+    for (var s : all())
       if (s.record != null && !s.dropped && owner.id().equals(s.record.ownerId())) {
         out.add(s.record);
         seen.add(s.id);
@@ -3190,6 +3242,15 @@ final class XmiReader {
     for (var p : primitives) if (p.href.equals(href)) return p.id;
     var byExternal = existingByHref.getOrDefault(href, List.of());
     var existing = byExternal.stream().filter(e -> kind(e).equals("PrimitiveType")).findFirst();
+    // A model without a primitive imported earlier refers to the bundled library's.
+    var library = env.library(UmlLibraries.PRIMITIVES).orElse(null);
+    if (existing.isEmpty() && library != null) {
+      var type = UmlLibraries.find(library, "PrimitiveType", name, null);
+      if (type.isPresent()) {
+        if (model.item(type.get().id()).isEmpty()) stageLibrary(library);
+        return type.get().id();
+      }
+    }
     if (existing.isEmpty()) {
       var named =
           model.items().stream()

@@ -100,6 +100,32 @@ class WindowWorkflowTest {
   }
 
   @Test
+  void theModelMenuAddsAStandardLibraryOnce() throws Exception {
+    var dir = UmlWindows.orders(temp.resolve("orders"));
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(dir));
+          var menu = panel.libraryMenu().orElseThrow();
+          assertEquals("Add Library", menu.getText());
+          assertEquals(2, menu.getItemCount());
+          var primitives = menu.getItem(0);
+          assertEquals("UML primitive types", primitives.getText());
+          assertTrue(primitives.isEnabled());
+          primitives.doClick();
+          var s = panel.workspace().state().snapshot();
+          var library = s.environment().library("org.architect.uml:PrimitiveTypes").orElseThrow();
+          var root = library.roots().getFirst().id();
+          assertTrue(s.item(root).isPresent());
+          assertEquals(root, UmlWindows.selected(panel), "the library is selected in the tree");
+          assertFalse(
+              panel.libraryMenu().orElseThrow().getItem(0).isEnabled(), "a library is added once");
+          assertTrue(panel.libraryMenu().orElseThrow().getItem(1).isEnabled());
+          panel.workspace().undo();
+          assertTrue(panel.workspace().state().snapshot().item(root).isEmpty());
+        });
+  }
+
+  @Test
   void closingAsksAboutUnsavedChangesAndSaveACopyKeepsTheModelOpen() throws Exception {
     var dir = UmlWindows.orders(temp.resolve("orders"));
     Edt.run(

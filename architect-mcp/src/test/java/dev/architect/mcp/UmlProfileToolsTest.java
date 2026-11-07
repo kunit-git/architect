@@ -69,6 +69,84 @@ class UmlProfileToolsTest {
         ProfileSource.disk(dir, runtime()), AccessMode.READ_ONLY, new ActivityLog(), runtime());
   }
 
+  /** An agent finds UML's standard libraries in the catalog and adds them (milestone 4e). */
+  @Test
+  void anAgentAddsAStandardLibraryListedInTheCatalog() throws Exception {
+    try (var session =
+        Session.open(
+            shop(),
+            UmlSamples.capabilities(),
+            Map.of(),
+            UUID::randomUUID,
+            Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "standalone-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              runtime());
+      var catalog = (Map<?, ?>) tools.call(reader, "get_model_info", args()).get("catalog");
+      var libraries =
+          ((List<?>) catalog.get("libraries"))
+              .stream().map(l -> (String) ((Map<?, ?>) l).get("id")).toList();
+      assertEquals(
+          List.of("org.architect.uml:PrimitiveTypes", "org.architect.uml:StandardProfile"),
+          libraries);
+      var applied =
+          tools.call(
+              writer,
+              "apply_change_set",
+              args(
+                  "operations",
+                  List.of(
+                      args(
+                          "op",
+                          "add_library",
+                          "library",
+                          "org.architect.uml:PrimitiveTypes",
+                          "ownerId",
+                          SHOP.toString())),
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision(),
+                  "idempotencyKey",
+                  "library-1"));
+      assertEquals("applied", applied.get("outcome"));
+      var env = session.state().snapshot().environment();
+      var string =
+          env.library("org.architect.uml:PrimitiveTypes")
+              .orElseThrow()
+              .named("String")
+              .orElseThrow();
+      assertTrue(session.state().snapshot().item(string.id()).isPresent());
+      var unknown =
+          fails(
+              "INVALID_ARGUMENT",
+              () ->
+                  tools.call(
+                      writer,
+                      "apply_change_set",
+                      args(
+                          "operations",
+                          List.of(
+                              args(
+                                  "op",
+                                  "add_library",
+                                  "library",
+                                  "x:Y",
+                                  "ownerId",
+                                  SHOP.toString())),
+                          "expectedSessionId",
+                          session.state().sessionId().toString(),
+                          "expectedRevision",
+                          session.state().revision(),
+                          "idempotencyKey",
+                          "library-2")));
+      assertTrue(unknown.getMessage().contains("org.architect.uml:StandardProfile"));
+    }
+  }
+
   /**
    * Milestone 4d's exit: every UML diagram family is usable over MCP. Each diagram of the gallery
    * reads and exports without problems, and an agent creates a diagram of every type and draws on
