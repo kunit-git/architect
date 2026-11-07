@@ -1,0 +1,34 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+  <!-- Release package: the application JAR with its checksum and the user documentation. -->
+  <id>release</id>
+  <formats>
+    <format>zip</format>
+  </formats>
+  <baseDirectory>architect-${project.version}</baseDirectory>
+  <files>
+    <file>
+      <source>${project.build.directory}/architect.jar</source>
+    </file>
+    <file>
+      <source>${project.build.directory}/architect.jar.sha256</source>
+    </file>
+    <file>
+      <source>${project.basedir}/../README.md</source>
+    </file>
+  </files>
+  <fileSets>
+    <!-- docs/ cross-links freely, so it ships whole. -->
+    <fileSet>
+      <directory>${project.basedir}/../docs</directory>
+      <outputDirectory>docs</outputDirectory>
+    </fileSet>
+    <fileSet>
+      <directory>${project.basedir}/../samples</directory>
+      <outputDirectory>samples</outputDirectory>
+      <excludes>
+        <!-- Per-user editor state (ignored by Git) -->
+        <exclude>**/.architect-local/**</exclude>
+      </excludes>
+    </fileSet>
+  </fileSets>
+</assembly>

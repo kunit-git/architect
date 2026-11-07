@@ -91,4 +91,9 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: python scripts/reproducible-build.py
+      - name: Reference build
+        run: ./mvnw -B clean install -DskipTests
+      - name: Clean rebuild is byte-identical
+        run: ./mvnw -B clean verify artifact:compare -DskipTests
+      - name: Incremental rebuild is byte-identical
+        run: ./mvnw -B verify artifact:compare -DskipTests

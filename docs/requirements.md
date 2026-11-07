@@ -23,7 +23,7 @@ specifications and profile coverage map for implemented semantics.
 | P0-08 | HTTP checks credential, Host and Origin before dispatch on GET, POST and DELETE | `LocalEndpointTest.authenticationOriginAndHostAreCheckedBeforeTheProtocol` |
 | P0-09 | Closing the HTTP prototype stops its listener and permits the JVM to exit | `PackagedJarIT.packagedHttpTerminatesAfterClose`; packaged GUI smoke |
 | P0-10 | Same release JAR launches on target OSes and without writing next to itself | CI packaged-artifact matrix; `scripts/verify-artifact.py` |
-| P0-11 | Clean rebuilds produce identical bytes | `scripts/reproducible-build.py`; reproducibility CI job |
+| P0-11 | Clean rebuilds produce identical bytes | `maven-artifact-plugin` `artifact:compare`; reproducibility CI job |
 | P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | Desktop attachment: P3-18 (`AgentPanelTest`); keyboard workflow: P3-14 |
 
 ## Storage and recovery

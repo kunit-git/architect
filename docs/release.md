@@ -8,12 +8,14 @@ capabilities; it is not a claim that a final release or standards certification 
 | Artifact | Purpose |
 | --- | --- |
 | `architect.jar` | Desktop editor, CLI and MCP server for every supported platform |
-| `architect.jar.sha256` | Checksum written by `scripts/verify-artifact.py` |
+| `architect.jar.sha256` | Checksum written by the `release` Maven profile |
+| `bin/architect-<version>.zip` | Release package from `./mvnw -Prelease verify`: the JAR, its checksum, README, `docs/` and `samples/`, with a `.sha256` beside it |
 | [Samples](../samples/README.md) | UML model, independent services profile and derived UML profile |
 | [User guide](user-guide.md), [agent guide](agent-guide.md), [MCP reference](mcp.md) | User and integration documentation |
 
 Distribute `architect.jar`, not `original-architect.jar`. CI builds and smoke-tests the packaged
-artifact; `scripts/reproducible-build.py` compares two clean builds. The
+artifact; the reproducibility job rebuilds cleanly and incrementally and compares every module
+artifact with `artifact:compare`. The
 [dependency inventory](dependencies.md) documents bundled libraries and notices.
 
 ## Runtime requirements

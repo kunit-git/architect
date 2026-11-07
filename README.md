@@ -41,6 +41,11 @@ Maven, a compiler, external libraries, native companion files, and network acces
 not needed at runtime. The JAR may live in a read-only directory. Do not distribute
 `original-architect.jar`, which is the intermediate unshaded artifact.
 
+`./mvnw -Prelease verify` builds and tests everything, then writes the release package
+`bin/architect-<version>.zip` (the JAR with its checksum, this README, `docs/` and `samples/`)
+and its `.sha256`. Pause IDE auto-builds while it runs: an IDE compiling into `target/`
+races `clean` and can put its own class files into the JAR.
+
 ## Development and tests
 
 ```sh
@@ -48,7 +53,9 @@ not needed at runtime. The JAR may live in a read-only directory. Do not distrib
 ./mvnw spotless:apply                 # Google Java Format 1.28.0
 java -cp architect-cli/target/architect.jar scripts/PackagedSmoke.java
 java -cp architect-cli/target/architect.jar scripts/PackagedSmoke.java --ui target/ui-smoke.png
-python3 scripts/reproducible-build.py # two clean builds; compare release JAR bytes
+./mvnw -Prelease verify               # tests, then bin/architect-<version>.zip and .sha256
+./mvnw clean install -DskipTests && ./mvnw clean verify artifact:compare -DskipTests
+                                      # reproducibility: rebuild and compare with the reference
 ```
 
 The smoke harness is development-only and needs JDK 25. Its GUI mode requires a real

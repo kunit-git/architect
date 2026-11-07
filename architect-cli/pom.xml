@@ -96,4 +96,68 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <!-- ./mvnw -Prelease verify: after the tests pass, write bin/architect-<version>.zip and
+         checksums. Bound to verify so a failing test or integration test leaves no package. -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-assembly-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>release-package</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>single</goal>
+                </goals>
+                <configuration>
+                  <descriptors>
+                    <descriptor>src/assembly/release.xml</descriptor>
+                  </descriptors>
+                  <finalName>architect-${project.version}</finalName>
+                  <appendAssemblyId>false</appendAssemblyId>
+                  <outputDirectory>${project.basedir}/../bin</outputDirectory>
+                  <attach>false</attach>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- Declared after the assembly so the package checksum runs once the zip exists. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>jar-checksum</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <checksum file="${project.build.directory}/architect.jar" algorithm="SHA-256" fileext=".sha256" pattern="{0}  {1}" forceOverwrite="yes" />
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>package-checksum</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <checksum file="${project.basedir}/../bin/architect-${project.version}.zip" algorithm="SHA-256" fileext=".sha256" pattern="{0}  {1}" forceOverwrite="yes" />
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
