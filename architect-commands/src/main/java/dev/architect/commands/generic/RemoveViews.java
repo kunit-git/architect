@@ -4,8 +4,8 @@ import java.util.*;
 
 /**
  * Removes views and diagrams without deleting any item: removing a view leaves the item in the
- * model (PLAN_PROFILE.md §8.1). Edges attached to a removed view go with it; node views nested in
- * it are lifted to its parent. IDs may name node views, edge views or diagrams.
+ * model (docs/profile-definition.md). Edges attached to a removed view go with it; node views
+ * nested in it are lifted to its parent. IDs may name node views, edge views or diagrams.
  */
 public record RemoveViews(Set<UUID> views) implements Edit {
   public RemoveViews {

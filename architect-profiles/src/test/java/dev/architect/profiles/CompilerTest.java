@@ -8,7 +8,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Compiler diagnostics (PLAN_PROFILE.md §13 milestone 1, ADR 0012 §4): inheritance is linearized
+ * Compiler diagnostics (docs/architecture.md milestone 1, ADR 0012 §4): inheritance is linearized
  * and conflicts are reported instead of resolved by declaration order; references to stereotypes,
  * properties, roles, presentations, recipes and assets are checked; every problem has a stable code
  * and the file and JSON pointer of the offending definition.

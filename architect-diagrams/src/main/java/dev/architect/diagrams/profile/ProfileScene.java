@@ -22,8 +22,8 @@ import dev.architect.profiles.model.*;
 import java.util.*;
 
 /**
- * The computed view of one diagram of a format-2 model (PLAN_PROFILE.md §8.1): every node and edge
- * view resolved to its presentation's notation and drawn as {@link Mark}s, with hit testing,
+ * The computed view of one diagram of a format-2 model (docs/profile-definition.md): every node and
+ * edge view resolved to its presentation's notation and drawn as {@link Mark}s, with hit testing,
  * extents and drag previews. Everything comes from the profile's notation descriptors (shapes,
  * styles, text templates, compartments, symbols, line styles, decorations, hubs) and the diagram
  * type's layout, so no stereotype needs code here. Nesting is drawn from the views' parents and

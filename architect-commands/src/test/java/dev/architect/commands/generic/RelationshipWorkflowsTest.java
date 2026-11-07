@@ -17,7 +17,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * The current UML relationship workflows (ADR 0009, ADR 0008 §14, PLAN_PROFILE.md §3.1) expressed
+ * The current UML relationship workflows (ADR 0009, ADR 0008 §14, docs/architecture.md) expressed
  * in a file-defined profile and run through the generic engine: owner-derived connection roles,
  * source retargeting with its view updates as one transaction, association end 0 following the
  * owner, and messages owned by their sender but ordered, copied and deleted by their enclosing

@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 /**
- * A presentation of a stereotype on diagrams (PLAN_PROFILE.md §5.1, §8.1): a node shape or a line,
+ * A presentation of a stereotype on diagrams (docs/profile-definition.md): a node shape or a line,
  * with text bound to properties through templates such as {@code "{name}"}. A presentation applies
  * to its stereotype and to the stereotypes specializing it. It is a description for the shared
  * scene; it contains no code, and a symbol is a static asset of the package.

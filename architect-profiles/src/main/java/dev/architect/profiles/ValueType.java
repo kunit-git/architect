@@ -53,7 +53,7 @@ public sealed interface ValueType {
     }
   }
 
-  /** What happens to a reference when its target is deleted (PLAN_PROFILE.md §7). */
+  /** What happens to a reference when its target is deleted (docs/architecture.md). */
   enum ReferencePolicy {
     /** The deletion is refused while the reference exists. */
     RESTRICT,
@@ -64,7 +64,7 @@ public sealed interface ValueType {
   }
 
   /**
-   * What happens to the referring item when its target is duplicated (PLAN_PROFILE.md §7). A
+   * What happens to the referring item when its target is duplicated (docs/architecture.md). A
    * membership reference such as a UML message's enclosing fragment copies its referrer with the
    * target even when the referrer is owned elsewhere.
    */

@@ -5,7 +5,7 @@ import dev.architect.model.generic.StereotypeId;
 import java.util.*;
 
 /**
- * A diagram type (PLAN_PROFILE.md §5.1): which stereotypes may own its diagrams, which
+ * A diagram type (docs/profile-definition.md): which stereotypes may own its diagrams, which
  * presentations it shows, its palette of creation tools and their recipes, visual nesting, its
  * layout policy ({@code free}, or an installed layout capability) and its diagram frame.
  */
@@ -64,9 +64,9 @@ public record DiagramType(
    * the drop makes the parent the child's owner, and with {@code sets} it sets the child's single
    * reference property of that key to the parent's item (an assignment such as the lane that
    * executes an activity node, which leaves ownership alone); these are explicit semantic effects.
-   * Otherwise the nesting is visual only (PLAN_PROFILE.md §8.1). With {@code boundary} the child is
-   * drawn centred on the parent's border, at the point nearest where it is stored, as a port on its
-   * classifier or a pin on its action.
+   * Otherwise the nesting is visual only (docs/profile-definition.md). With {@code boundary} the
+   * child is drawn centred on the parent's border, at the point nearest where it is stored, as a
+   * port on its classifier or a pin on its action.
    */
   public record Nesting(
       StereotypeId parent, StereotypeId child, boolean ownsChild, String sets, boolean boundary) {

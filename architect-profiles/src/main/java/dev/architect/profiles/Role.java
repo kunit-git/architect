@@ -5,7 +5,7 @@ import java.util.*;
 
 /**
  * A named role of a connection stereotype and where its endpoint comes from. Connections have no
- * built-in source and target fields (PLAN_PROFILE.md §5.3): each role is bound to the storage
+ * built-in source and target fields (docs/profile-definition.md): each role is bound to the storage
  * owner, to a single reference property, or to the members of a list of identified ends. Roles are
  * listed in order; the first is the source of a binary projection.
  */

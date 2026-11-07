@@ -1,13 +1,11 @@
 # Native model format, version 2
 
-Status: implemented in profile milestone 2 ([PLAN_PROFILE.md](../PLAN_PROFILE.md) §6.2,
-[ADR 0013](adr/0013-native-format-v2.md)). Format 2 is the format of models that select an
-Architect profile. It shares format 1's storage properties (one file per record, canonical
-bytes, no shared index, journaled atomic saves, unchanged saves writing nothing) and replaces
-its fixed UML records with items typed by profile stereotypes. Readers: `GenericReader`; writer
-and saves: `GenericStore` (`architect-storage`). The UML profile moves onto this format in
-profile milestone 4; until then the desktop, MCP and UML commands keep using
-[format 1](format-v1.md).
+Status: current native model format. All models, including bundled UML, select an Architect
+profile. Format 2 retains format 1's storage properties (one file per record, canonical bytes,
+no shared index, journaled atomic saves and unchanged saves writing nothing), with semantic
+items typed by profile stereotypes. `GenericReader` and `GenericStore` in `architect-storage`
+read and write it. Format-1 models are rejected without modification.
+Design: [ADR 0013](adr/0013-native-format-v2.md).
 
 ## 1. Directory layout
 

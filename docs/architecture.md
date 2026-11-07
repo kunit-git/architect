@@ -1,0 +1,128 @@
+# Architecture and design contracts
+
+Architect is a portable Java modeling application with a shared desktop, CLI and MCP editing
+engine. UML 2.5.1 is the bundled language; independent and derived file-defined profiles use the
+same runtime. SysML 2 and BPMN are [unfinished work](roadmap.md), not shipped languages.
+
+## Product boundaries
+
+Each model selects exactly one Architect profile. A profile defines stereotypes, properties,
+connections, rules, diagrams, notation and editing recipes. An Architect stereotype defines an
+item's type; a UML stereotype is a UML model element applied to another UML element. They are
+distinct concepts.
+
+The confirmed language scope is full UML 2.5.1, SysML 2.x and BPMN modeling and standard-file
+interchange. Scope is not a claim that every language is implemented or certified. Modeling
+execution-related constructs does not imply an execution or simulation engine. Custom profile
+authoring is file-based; a graphical profile editor and a synchronized SysML source editor are
+outside the initial delivery. No backward compatibility with format-1 models is required.
+
+Models are local directories designed for asynchronous Git collaboration. There is one writer
+per model, no shared network collaboration service, and no runtime download requirement.
+User preferences, locks and agent credentials are not shared model content.
+
+## Module boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| `architect-model` | Generic immutable records, IDs and typed values (`dev.architect.model.generic`) |
+| `architect-profiles` | Descriptors, compiler, dependency resolution, environment-bound snapshots, indexes, deltas, rules and capability contracts |
+| `architect-commands` | Transactions, previews, copy/delete policies, undo/redo and session lifecycle |
+| `architect-storage` | Canonical records, pinned packages, locking, journaled saves and recovery |
+| `architect-validation` | Shared validation entry points |
+| `architect-diagrams` | Profile scenes, geometry, routing, layout contracts and SVG export |
+| `architect-profile-uml` | UML definitions, semantics, notation services and standard libraries |
+| `architect-git` | Semantic comparison, merge, conflict resolution and installed-Git integration |
+| `architect-interchange` | Import plans and language-independent interchange contracts |
+| `architect-interchange-uml` | UML XMI and diagram interchange adapters |
+| `architect-desktop` | Swing views, profile-driven tools and forms, shared selection and agent controls |
+| `architect-mcp` | Profile-discovered tools, stdio and authenticated loopback transports |
+| `architect-cli` | Composition root, bundled runtime and executable JAR |
+| `architect-testkit` | Shared test fixtures; not a runtime language provider |
+
+Generic modules do not depend on language implementation modules. The composition root installs
+the bundled runtime; capabilities travel with the compiled environment. `ModuleBoundariesTest`
+checks the dependency boundary. Snapshot, delta and index live with profiles because their
+meaning depends on connection ends, order scopes and defaults.
+
+## Profiles and semantic state
+
+The manifest pins the root profile's ID, version and digest. Its dependency closure supplies all
+stereotypes and diagram types; dependencies are ingredients of one language, not independently
+active profiles. Package versions, language standards, native format versions, definition-schema
+versions and runtime capability versions are separate.
+
+The compiler uses C3 linearization over `specializes`; the most specific declaration must
+specialize every other declarer. Values are typed, references are distinguishable from strings,
+and structured members have stable identities. There is no null value: absence is an empty
+sequence in rule evaluation, and comparisons with it are false. Declarative evaluation is
+bounded; custom files do not load arbitrary Java classes or scripts.
+
+Storage ownership is acyclic. Semantic membership, reference scope, ordering and visual nesting
+are separate. References declare deletion and copying policies (`onCopy` defaults to `keep`).
+A connection that loses a required end is removed with that end. Removing a view keeps nested
+views, lifting them to its parent without changing their absolute positions.
+
+`ChangeProfile` validates every record against another version of the same root profile.
+Changing the root is a conversion and is refused. User-facing upgrade comparison, preview and
+rollback remain [planned](roadmap.md#profile-lifecycle).
+
+The normative contracts are [profile definitions](profile-definition.md),
+[format 2](format-v2.md), and ADRs [0011](adr/0011-generic-semantic-representation.md),
+[0013](adr/0013-native-format-v2.md) and [0015](adr/0015-one-profile-per-model.md).
+
+## Editing and persistence
+
+Desktop and agents edit through the same session and transaction engine. A compound recipe is
+one atomic undo step. New structural findings reject an edit without partial changes; semantic
+findings allow an incomplete model to be repaired. Previews and transactions carry revision and
+environment digests so stale work cannot silently apply under changed semantics.
+
+Undo history and agent receipts are session-local. Agents may undo their own earlier change set
+only while its records remain unchanged and the result is structurally valid. Authorization is
+checked at dispatch and again under the write lock. Read-only tools do not take a writer lock.
+The [MCP contract](mcp.md) defines receipt bounds and failure behavior.
+
+Saves write only dirty records through the storage journal. External changes are reconciled
+record by record; conflicts are explicit. Git review, resolution, CLI and merge-driver paths
+share canonical field merging. Ordered-member identities are not array positions; competing
+order keys are conflicts rather than a reason to renumber silently. Conflict inputs come from
+Git revisions, not from conflict-marker text in the working tree.
+
+## Presentation and desktop
+
+Views resolve IDs against immutable state; they do not own mutable semantic copies. UI updates
+are dispatched onto Swing's event thread. Dialogs have an interface so recovery, conflict and
+editing flows can be exercised with scripted answers. Pending field edits remain associated
+with the item for which the editor was created.
+
+The shared scene drives screen rendering, hit testing and export. Geometry is presentation
+state; moving a shape does not rewrite semantics. Nesting is checked against the diagram type;
+a recipe explicitly declares ownership or membership changes. Boundary attachment, lane
+assignment and sequence layout are separate facilities. Static SVG symbols use the supported
+subset documented in the profile reference; unsupported features fail validation.
+
+Palette clicks bind recipe inputs to eligible items; keyboard actions bind the same inputs
+from selection. Repeating inputs continue until Enter or double-click; Backspace removes the
+last input and Escape cancels. Missing nonvisual content can be edited through tree and property
+forms without requiring a canvas symbol for every metaclass.
+
+The [UML design](uml-design.md) records language-specific representation decisions;
+the [user guide](user-guide.md) describes controls.
+
+## Verification contract
+
+Every implemented function has automated verification of observable behavior, with stable
+[requirement IDs](requirements.md). Tests cover invalid input, relevant boundaries and failure
+outcomes; mutations also cover integrity, atomic rejection and undo/redo where applicable.
+Equivalent desktop, CLI and MCP operations share domain expectations and canonical bytes.
+Core tests are deterministic and isolated from live AI services and credentials.
+
+Standards coverage traces each applicable construct through descriptors/services, editing,
+validation, notation, interchange and positive/negative fixtures. Abstract, derived, nonvisual,
+library and scope exclusions need explicit classifications. Generated descriptors and
+self-round trips alone are not independent conformance evidence.
+
+`./mvnw verify` runs the standard suite. The repository also contains packaged-JAR, dependency,
+reproducibility, crash-recovery and performance checks. See the [build instructions](../README.md),
+[standards inventory](standards/README.md) and [performance contract](performance.md).

@@ -1,6 +1,6 @@
 # Native model format, version 1
 
-Status: **superseded by [format version 2](format-v2.md)** (profile milestone 4b). Architect
+Status: **superseded by [format version 2](format-v2.md)**. Architect
 no longer reads or writes format-1 models: opening, validating, exporting, merging or serving
 one reports `UNSUPPORTED_FORMAT_VERSION` and changes nothing, and the Git merge driver leaves
 format-1 records in conflict. The rules format 2 shares by reference stay normative: canonical

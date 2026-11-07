@@ -5,10 +5,10 @@ import dev.architect.model.generic.StereotypeId;
 import java.util.*;
 
 /**
- * A declared model constraint (PLAN_PROFILE.md §5.4): a stable code, its category and severity, the
- * stereotypes it applies to, and either a bounded {@link Expr rule} that must hold for each such
- * item or an installed {@code capability} that checks it. {@code message} is a template over the
- * item's properties; {@code fields} are the affected property paths.
+ * A declared model constraint (docs/profile-definition.md): a stable code, its category and
+ * severity, the stereotypes it applies to, and either a bounded {@link Expr rule} that must hold
+ * for each such item or an installed {@code capability} that checks it. {@code message} is a
+ * template over the item's properties; {@code fields} are the affected property paths.
  */
 public record Constraint(
     String code,

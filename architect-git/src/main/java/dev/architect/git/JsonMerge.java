@@ -5,10 +5,10 @@ import dev.architect.model.json.JsonValue.*;
 import java.util.*;
 
 /**
- * Three-way merge of format-2 record JSON, independent of the profile (PLAN_PROFILE.md §7): objects
- * merge key by key at every depth, so disjoint property and field changes combine; lists whose
- * members all carry a member ID ({@code $id}) merge member by member, matched by ID rather than
- * position, with independent additions and removals kept and order taken from the side that
+ * Three-way merge of format-2 record JSON, independent of the profile (docs/architecture.md):
+ * objects merge key by key at every depth, so disjoint property and field changes combine; lists
+ * whose members all carry a member ID ({@code $id}) merge member by member, matched by ID rather
+ * than position, with independent additions and removals kept and order taken from the side that
  * reordered; any other value is atomic. Competing changes to one value, a change against a removal
  * and competing reorderings are conflicts at their path. Nothing is chosen silently.
  */

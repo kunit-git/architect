@@ -11,7 +11,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Profile milestone 1 exit (PLAN_PROFILE.md §13): the file-defined services profile (new node and
+ * Profile milestone 1 exit (docs/architecture.md): the file-defined services profile (new node and
  * connection stereotypes, a structured property, reference constraints, a custom visual and a
  * diagram palette) loads offline without any Java change and is inspected through the headless
  * catalog; its recipes, rules and notation work on generic items.

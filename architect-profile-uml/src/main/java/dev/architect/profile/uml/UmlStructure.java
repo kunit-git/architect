@@ -10,7 +10,7 @@ import java.util.*;
  * The queries of UML's simple and structured classifiers (clauses 10–11) on generic items: roles
  * and parts of structured classifiers, connector ends and kinds, association ends, opposites and
  * end types, and the classes a class specializes. Ends of connectors and associations are
- * identified structures of their owner (UB-S1, UB-S2 decisions in profile-milestone-4.md); an
+ * identified structures of their owner (UB-S1, UB-S2 decisions in docs/uml-design.md); an
  * association's first end is typed by the association's owner.
  */
 public final class UmlStructure {

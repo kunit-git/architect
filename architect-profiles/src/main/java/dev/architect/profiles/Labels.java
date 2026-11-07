@@ -7,9 +7,9 @@ import dev.architect.model.generic.Value.*;
 import java.util.*;
 
 /**
- * Renders the text bound by notation and message templates (PLAN_PROFILE.md §8.1): a node's lines,
- * its compartments, an edge's label and the accessibility label, all from typed property values.
- * The shared scene, the SVG export and screen readers use the same strings.
+ * Renders the text bound by notation and message templates (docs/profile-definition.md): a node's
+ * lines, its compartments, an edge's label and the accessibility label, all from typed property
+ * values. The shared scene, the SVG export and screen readers use the same strings.
  */
 public final class Labels {
   private Labels() {}

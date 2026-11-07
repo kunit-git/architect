@@ -19,7 +19,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Milestone 4d's exit (PLAN_PROFILE.md §13): every UML diagram family is usable from the desktop,
+ * Milestone 4d's exit (docs/architecture.md): every UML diagram family is usable from the desktop,
  * and the PNG export paints what the scene, the SVG export and the screen show. The models are the
  * shop sample and {@code UmlGallery}, whose diagrams are the visual baselines.
  */

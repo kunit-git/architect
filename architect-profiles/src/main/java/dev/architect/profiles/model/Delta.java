@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.function.Consumer;
 
 /**
- * Record-level changes between two model states (ADR 0011, PLAN_PROFILE.md §6.1): for each changed
+ * Record-level changes between two model states (ADR 0011, docs/format-v2.md): for each changed
  * item, diagram, node view or edge view its value before and after ({@code null} meaning absent),
  * and the profile binding when it changed. A delta is invertible and applies only while every
  * record, and the binding, still has its {@code before} value, so undo can never overwrite a later

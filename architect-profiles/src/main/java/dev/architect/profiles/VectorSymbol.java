@@ -9,10 +9,10 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 /**
- * A static SVG symbol reduced to filled and stroked outlines (PLAN_PROFILE.md §8.1): the subset of
- * SVG a packaged symbol may use is {@code svg}, {@code g}, {@code path}, {@code rect}, {@code
- * circle}, {@code ellipse}, {@code line}, {@code polyline} and {@code polygon}, with {@code fill},
- * {@code stroke} and {@code stroke-width} as attributes. Arcs become cubic curves and every
+ * A static SVG symbol reduced to filled and stroked outlines (docs/profile-definition.md): the
+ * subset of SVG a packaged symbol may use is {@code svg}, {@code g}, {@code path}, {@code rect},
+ * {@code circle}, {@code ellipse}, {@code line}, {@code polyline} and {@code polygon}, with {@code
+ * fill}, {@code stroke} and {@code stroke-width} as attributes. Arcs become cubic curves and every
  * coordinate becomes absolute, so the Java2D painter and the SVG export draw the same outlines.
  * Anything else (transforms, text, gradients, styles) is reported by {@link #parse} instead of
  * being drawn differently on screen and in exports.

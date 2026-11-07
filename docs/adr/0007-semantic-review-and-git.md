@@ -6,13 +6,13 @@ gate. Date: 2026-10-22.
 ## Context
 
 Phase 1 showed that one-file-per-record keeps ordinary Git merges clean for most independent
-changes, and listed what it leaves to Phase 6 ([phase-1.md](../phase-1.md#merge-evidence-real-git-254-ordinary-text-merge-no-custom-driver)):
+changes, and listed what it leaves to Phase 6 ([format v1](../format-v1.md)):
 adjacent fields of one record conflict textually, delete/edit decisions need a person, and
 three kinds of clean-but-invalid merges (ownership cycle, generalization cycle, dangling
 reference) are caught only by validation. Users also need to review a branch by element rather
 than by JSON line, and a repository status that says which elements changed.
 
-The plan ([ARCHITECT_PLAN.md](../../ARCHITECT_PLAN.md), Phase 6 and section 3) requires a pure,
+The plan ([architecture](../architecture.md), Phase 6 and section 3) requires a pure,
 headless merge service over supplied directories, a conflict model that never selects a winner
 silently, explanations of base/ours/theirs, a resolver that preserves every input when cancelled
 or failing, a Git library chosen through a compatibility assessment, staging and commits only

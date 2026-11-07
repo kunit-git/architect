@@ -4,11 +4,11 @@ import dev.architect.model.generic.Item;
 import java.util.*;
 
 /**
- * Adds a profile library's items to the model under {@code owner} (PLAN_PROFILE.md §5.1): each item
- * keeps its stable library ID and values, the top-level ones are owned by {@code owner} in its
- * default role for them, and ordered items are appended to their groups. A library is added once;
- * adding it again is rejected. The copy is then kept unchanged by {@code LIBRARY_ITEM_CHANGED}, and
- * deleting its top-level items removes it.
+ * Adds a profile library's items to the model under {@code owner} (docs/profile-definition.md):
+ * each item keeps its stable library ID and values, the top-level ones are owned by {@code owner}
+ * in its default role for them, and ordered items are appended to their groups. A library is added
+ * once; adding it again is rejected. The copy is then kept unchanged by {@code
+ * LIBRARY_ITEM_CHANGED}, and deleting its top-level items removes it.
  */
 public record AddLibrary(String library, UUID owner) implements Edit {
   public AddLibrary {

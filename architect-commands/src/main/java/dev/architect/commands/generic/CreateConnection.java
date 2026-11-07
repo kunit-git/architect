@@ -8,8 +8,8 @@ import dev.architect.profiles.*;
 import java.util.*;
 
 /**
- * Creates a connection from its endpoints by role (PLAN_PROFILE.md §5.3): an owner-bound role makes
- * its endpoint the storage owner (ADR 0009) and stores nothing else; a property role sets its
+ * Creates a connection from its endpoints by role (docs/profile-definition.md): an owner-bound role
+ * makes its endpoint the storage owner (ADR 0009) and stores nothing else; a property role sets its
  * reference; an ends role gets one identified member per endpoint, the first owner-derived when the
  * role says so. A connection without an owner-bound role is owned by {@code owner}. Ineligible
  * endpoints are rejected with {@code ROLE_TARGET} by the same rule palettes and validation use.

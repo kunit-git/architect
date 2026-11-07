@@ -5,9 +5,10 @@ import java.nio.file.Path;
 import java.util.*;
 
 /**
- * Loads a profile the way headless commands, MCP and the desktop share (PLAN_PROFILE.md §11): read
- * the package, scan the offline repositories, resolve the dependency closure, compile. Each stage
- * stops at its first errors, and every stage's problems are returned.
+ * Loads a profile the way headless commands, MCP and the desktop share
+ * (docs/profile-definition.md): read the package, scan the offline repositories, resolve the
+ * dependency closure, compile. Each stage stops at its first errors, and every stage's problems are
+ * returned.
  */
 public final class Profiles {
   private Profiles() {}

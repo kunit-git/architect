@@ -1,9 +1,9 @@
 # ADR 0016: SysML 2 semantic backend
 
-Status: proposed with profile milestone 0. The selection below is made; two gates remain before it
+Status: proposed. The selection below is made; two gates remain before it
 is accepted: the hands-on fixture run (§Evidence, not yet executed) and the owner's answers to
-questions Q2 and Q3 in [profile-milestone-0.md](../profile-milestone-0.md). Date: 2026-10-27.
-Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §9.3.
+questions Q2 and Q3 in [roadmap](../roadmap.md#unresolved-product-decisions). Date: 2026-10-27.
+Unfinished work: [SysML roadmap](../roadmap.md#sysml-2-and-kerml).
 
 ## Context
 
@@ -13,8 +13,7 @@ standard libraries, redefinition and subsetting, inherited and derived features,
 KerML and 365 SysML metamodel constraints ([inventory](../standards/inventory/summary.md)). It
 also needs the pinned standard libraries (3 KerML and 7 SysML `.kpar` packages) and file
 interchange: textual notation, the JSON schema, XMI and project interchange (`.kpar`). Profile JSON
-alone does not supply this (PLAN_PROFILE.md §9.3), so milestone 0 compares reusing an existing
-implementation with building one.
+alone does not supply this; the comparison below evaluates reuse against an in-house backend.
 
 ## Candidates
 
@@ -58,8 +57,8 @@ The inventory records the two index rows with status `artifact-defect`.
 
 ### Hands-on fixture run (not executed)
 
-Running the Pilot JAR was not permitted in the milestone 0 session, because it executes
-downloaded third-party code. The harness and fixtures are committed in
+The fixture run has not been executed. The oracle-use decision remains Q3 in the roadmap.
+The harness and fixtures are committed in
 [scripts/sysml-study](../../scripts/sysml-study/README.md): OMG's vehicle example plus fixtures
 for redefinition and subsetting, a three-end connection, flows and allocations, actions, states,
 a requirement over quantities and units, a view definition, and an invalid model. The run records
@@ -74,7 +73,7 @@ development-time test oracle only.**
 1. The SysML profile's stereotypes, properties and abstract syntax constraints are generated
    from the pinned `KerML.xmi` and `SysML.xmi` into Architect descriptors (ADR 0012), then audited
    against the specification text. Generation is a starting point, not evidence of completeness
-   (PLAN_PROFILE.md §9.1).
+   (see the [verification contract](../architecture.md#verification-contract)).
 2. KerML name resolution, implicit specialization, redefinition, subsetting and derived features
    are an Architect capability (`org.architect.sysml.kerml-resolution`, ADR 0014) operating on
    generic items, with results cached by snapshot revision and environment digest.
@@ -96,7 +95,7 @@ development-time test oracle only.**
 - **Standard version control.** The Pilot follows the in-progress revision; Architect must pin
   SysML 2.0/KerML 1.0 and change baseline only by an explicit decision.
 - **Independent evidence.** Using the reference implementation as an oracle gives the
-  independent check that self-round-trip tests cannot (PLAN_PROFILE.md §10).
+  independent check that self-round-trip tests cannot (see the [verification contract](../architecture.md#verification-contract)).
 
 ### What would change this decision
 
@@ -107,7 +106,7 @@ capability contract. The semantic model would still be Architect's items.
 
 ## Consequences
 
-- Milestone 5 carries the largest single build item in the plan: KerML semantics over the 82
+- The SysML provider carries substantial unfinished work: KerML semantics over the 82
   KerML and 93 SysML metaclasses, their 623 constraints and the library resolution. Estimates
   must come from the inventories, not from the size of the profile JSON.
 - A development-only download (the Pilot release, pinned by checksum) is needed for the oracle

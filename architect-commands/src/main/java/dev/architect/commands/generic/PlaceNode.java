@@ -8,11 +8,11 @@ import java.util.*;
 /**
  * Moves a node view as a drag and drop does: to {@code bounds}, relative to {@code parent} (null
  * for the top level), nested in it only as the diagram type's nesting rules allow. The rule's
- * semantic effects apply in the same transaction (PLAN_PROFILE.md §8.1): {@code ownsChild} makes
- * the parent's item the owner of the view's item, and {@code sets} sets the item's reference of
- * that key to the parent's item (a lane assignment), or adds it to a many-valued reference. Leaving
- * a parent whose rule set a reference removes the parent's item from it, unless the new parent sets
- * the same single reference; nothing else a drop does is semantic. Rejected with {@code
+ * semantic effects apply in the same transaction (docs/profile-definition.md): {@code ownsChild}
+ * makes the parent's item the owner of the view's item, and {@code sets} sets the item's reference
+ * of that key to the parent's item (a lane assignment), or adds it to a many-valued reference.
+ * Leaving a parent whose rule set a reference removes the parent's item from it, unless the new
+ * parent sets the same single reference; nothing else a drop does is semantic. Rejected with {@code
  * NESTING_NOT_ALLOWED} when no rule lets the parent hold the view.
  */
 public record PlaceNode(UUID view, UUID parent, Bounds bounds) implements Edit {

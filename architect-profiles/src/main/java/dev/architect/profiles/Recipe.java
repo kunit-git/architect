@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.function.Function;
 
 /**
- * A creation recipe (PLAN_PROFILE.md §5.1): declared element inputs and an atomic sequence of
+ * A creation recipe (docs/profile-definition.md): declared element inputs and an atomic sequence of
  * {@link Step.Create} and {@link Step.Place} steps. Palette tools, keyboard creation and drag and
  * drop all run recipes, so compound creation is one transaction with profile-defined defaults.
  *

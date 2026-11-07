@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 /**
- * Builds a sample model for a draft profile (PLAN_PROFILE.md §11 step 4): one diagram of each entry
+ * Builds a sample model for a draft profile (docs/profile-definition.md): one diagram of each entry
  * diagram type, and every palette tool run through the same {@link RunRecipe} edit the desktop and
  * MCP use, with inputs bound to items the sample already has. Tools that create shapes run twice,
  * so connection tools find distinct endpoints; a tool that cannot be bound or whose result the

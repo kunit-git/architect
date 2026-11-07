@@ -12,7 +12,7 @@ import java.util.*;
  * dependencies and capabilities, and every stereotype (effective properties, roles, containment,
  * presentations), diagram type (owners, palette, recipes) and constraint. It is generated from the
  * environment, never maintained by hand, so the CLI, MCP discovery and the desktop describe the
- * same language (PLAN_PROFILE.md §12).
+ * same language (docs/mcp.md).
  */
 public final class Catalog {
   private Catalog() {}

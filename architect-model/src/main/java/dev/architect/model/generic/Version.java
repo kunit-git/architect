@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 /**
  * A profile package version, {@code MAJOR.MINOR.PATCH}. Dependencies name exact versions, and a
- * model resolves one version per profile namespace (PLAN_PROFILE.md §6.2), so versions are compared
+ * model resolves one version per profile namespace (docs/format-v2.md), so versions are compared
  * only for display order, never to pick the newest.
  */
 public record Version(int major, int minor, int patch) implements Comparable<Version> {

@@ -1,7 +1,7 @@
 # Standards baseline and coverage inventories
 
-Profile milestone 0 (PLAN_PROFILE.md §2, §9.1, §13). The bundled profiles are built against
-exactly these OMG releases; changing any of them is a new baseline decision, not an update.
+UML is implemented against the pinned baseline below. SysML/KerML and BPMN artifacts are
+inventoried for future providers. Changing a baseline requires an explicit design decision.
 
 | Profile | Standard | Pinned machine-readable artifacts |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ exactly these OMG releases; changing any of them is a new baseline decision, not
 | SysML (foundation) | KerML 1.0 (URI `…/KerML/20250201`) | `KerML.xmi`, `KerML.json`, `KerML-Model-Interchange.json`, 3 library `.kpar` files |
 | BPMN | BPMN 2.0.2 (`formal/13-12-09`; machine-readable files dated 20100501) | `BPMN20.cmof`, `BPMNDI.cmof`, `DC.cmof`, `DI.cmof`, `Infrastructure.cmof`, `BPMN20.xsd`, `Semantic.xsd`, `BPMNDI.xsd`, `DC.xsd`, `DI.xsd` |
 
-Each specification PDF is pinned as well. [artifacts.json](artifacts.json) lists all 34 files with
+Each specification PDF is pinned as well. [artifacts.json](artifacts.json) lists the pinned files with
 URL, size and SHA-256, retrieved 2026-10-27. The artifacts are not committed (OMG distributes
 them); they are fetched into `target/standards` and verified.
 
@@ -43,14 +43,14 @@ One CSV per standard in [inventory/](inventory/), one row per construct, sorted 
 | `native` | Native kinds or fields that implement the row today |
 | `status` | `open` (no implementation evidence), `partial` (a native counterpart exists; full coverage not shown), `abstract` (needs no concrete creation path), `decision` (a native field needing a mapping or extension decision), `artifact-defect` (the published artifact is inconsistent); for UML metamodel rows, the outcome of the coverage map below |
 
-### UML coverage map (milestone 4c)
+### UML coverage map
 
 [uml-coverage.csv](uml-coverage.csv) is reviewed by hand, not generated. It has one row for every
 UML `metaclass`, `property`, `enumeration`, `literal`, `primitive`, `stereotype`, `constraint`
 and `query` row, with an `outcome`, the profile `evidence` and a `note`; `scripts/standards.py`
 copies the outcome into the inventory's `status`. Outcomes: `implemented` (evidence required),
 `derived` (computed from what the evidence or note names), `abstract`, `library` (standard
-library content, milestone 4e), `scope` (outside the confirmed scope, with the reason) and
+library content), `scope` (outside the confirmed scope, with the reason) and
 `open`. Evidence tokens: `library:Library/Name` an item of a library of the package (required for `library` rows), `S` a stereotype, `S.key` a property, `S.key[].field` a structure field,
 `S.key=literal` an enumeration literal, `S/role` a containment role, `S#role` a connection role,
 `rule:CODE` a declarative constraint and `check:CODE` a capability check. `UmlCoverageTest`
@@ -59,9 +59,9 @@ compiled profile, or the number of `open` rows differs from its ratchet, which m
 A native text standing for a value specification or behavior is recorded as `open` with the
 UB-S row it belongs to, not as `implemented`.
 
-The milestone columns of PLAN_PROFILE.md §9.1 (`descriptor/service → creation/editing path →
-validation → notation/view → import/export → positive and negative fixtures`) are added as each
-profile milestone implements rows. `partial` is never promoted to complete by generation.
+The coverage dimensions (`descriptor/service → creation/editing path →
+validation → notation/view → import/export → positive and negative fixtures`) record evidence as each
+language implements rows. `partial` is never promoted to complete by generation.
 
 ### Current counts
 
@@ -74,25 +74,27 @@ See [inventory/summary.md](inventory/summary.md), generated from the inventories
 | 622 properties | 470 implemented, 152 derived |
 | 449 constraints, 205 queries | 430 implemented, 13 derived, 6 scope; 2 implemented, 203 derived |
 | 13 enumerations, 62 literals | 12 and 58 implemented, the rest derived |
-| 5 primitive types, 33 standard-profile stereotypes | `library`: shipped in the bundled package's `PrimitiveTypes` and `StandardProfile` libraries (milestone 4e) |
-| 14 diagram families | implemented (milestone 4d) |
-| 136 `di-*` rows (UMLDI and DI) | 131 open, 5 abstract (milestone 4e, UMLDI) |
+| 5 primitive types, 33 standard-profile stereotypes | `library`: shipped in the bundled package's `PrimitiveTypes` and `StandardProfile` libraries |
+| 14 diagram families | implemented |
+| 136 `di-*` rows (UMLDI and DI) | 131 open, 5 abstract; evidence audit pending |
 | 2 `interchange` rows | 1 partial (XMI), 1 open (UMLDI) |
 | 103 `native-only` rows | `decision` |
 
 `UmlCoverageTest.OPEN == 0` covers the metamodel rows of the coverage map only (`metaclass`,
 `property`, `enumeration`, `literal`, `primitive`, `stereotype`, `constraint`, `query` and
-`diagram`). It says nothing about `interchange` and `di-*` rows, which stay open until milestone 4e
-implements UMLDI, so it is not a completeness claim for the UML profile.
+`diagram`). It does not cover the `interchange` and `di-*` rows. UMLDI import/export and independent
+producer fixtures are implemented (see [UML design](../uml-design.md#xmi-and-diagram-interchange)),
+but these inventory rows still need an evidence audit. Their old statuses must not be read as
+proof that diagram interchange is absent or as a full conformance claim.
 
 SysML 93 metaclasses, 218 properties, 365 constraints, 7 libraries with 58 packages, 8 standard
 view definitions; KerML 82 metaclasses, 210 properties, 258 constraints, 3 libraries; BPMN 139
-metaclasses, 330 properties, 4 diagram kinds, plus DI (all open until their profile milestones).
+metaclasses, 330 properties, 4 diagram kinds, plus DI (providers not yet implemented).
 
 ## What the generated rows do not cover
 
 The machine-readable files seed the inventories; they are not the whole requirement. The prose
-audit, done per profile milestone and recorded as added rows with `construct` `notation` or
+audit, done per language and recorded as added rows with `construct` `notation` or
 `rule`, must cover:
 
 - **UML**: notation in each clause's *Notation* subclauses and Annex A, semantic rules stated

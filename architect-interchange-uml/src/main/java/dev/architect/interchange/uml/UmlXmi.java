@@ -10,9 +10,9 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * OMG XMI 2.5.1 of UML 2.5.1 for models of the bundled UML profile (ADR 0008 §6, PLAN_PROFILE.md
- * §10): {@link XmiWriter} exports, {@link XmiReader} plans imports. The composition root installs
- * it with {@link dev.architect.interchange.Formats#install}.
+ * OMG XMI 2.5.1 of UML 2.5.1 for models of the bundled UML profile (ADR 0008 §6,
+ * docs/uml-design.md): {@link XmiWriter} exports, {@link XmiReader} plans imports. The composition
+ * root installs it with {@link dev.architect.interchange.Formats#install}.
  */
 public final class UmlXmi implements ModelFormat {
   public static final String ID = "uml-xmi";

@@ -6,7 +6,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * A standard-file adapter for one modeling language (PLAN_PROFILE.md §10), such as XMI for the UML
+ * A standard-file adapter for one modeling language (docs/uml-design.md), such as XMI for the UML
  * profile. The model's profile decides which adapters apply ({@link #supports}); an import into a
  * model of another language is never offered. Exports are derived output and never change the
  * model; imports are planned against a snapshot, previewed, and applied as one transaction with

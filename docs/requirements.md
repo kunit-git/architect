@@ -1,15 +1,15 @@
 # Requirements and test traceability
 
-Status is implementation evidence, not an assertion that a whole plan phase is done.
-P0 IDs cover this prototype. MVP IDs define the proposed scope for subsequent phases.
+Requirement IDs remain stable across implementations. Evidence is not a blanket standards
+conformance claim.
 
-**Format-1 evidence (Phases 0–7).** Those rows name the tests of the format-1 UML stack as they
-were at the end of Phase 7. Profile milestone 4b removed that stack (format 1 is no longer read
-or written) and ported, replaced or retired its tests; where each family is now covered is listed
-in [profile-milestone-4.md](profile-milestone-4.md#format-1-tests-in-4b). The requirements
-themselves still hold for UML on the bundled profile; the PM rows below name current tests.
+**Historical evidence.** The P0–P7 rows record the original UML implementation and its tests.
+Some representation details were superseded by ADRs 0009–0015 and the [UML design](uml-design.md).
+Format 1 is no longer read or written; the [retired-test mapping](#retired-format-1-test-mapping)
+identifies replacement coverage. The PM rows describe the generic runtime. Use the current
+specifications and profile coverage map for implemented semantics.
 
-## Phase 0 functions
+## Build and runtime foundations
 
 | ID | Observable requirement | Automated evidence |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ themselves still hold for UML on the bundled profile; the PM rows below name cur
 | P0-11 | Clean rebuilds produce identical bytes | `scripts/reproducible-build.py`; reproducibility CI job |
 | P0-12 | Native UI supports keyboard rename and desktop attachment without exposing a second writable session | Desktop attachment: P3-18 (`AgentPanelTest`); keyboard workflow: P3-14 |
 
-## Phase 1 functions
+## Storage and recovery
 
 Format rules are in [format-v1.md](format-v1.md). Classes are under `src/test/java` of the
 named module.
@@ -48,7 +48,7 @@ named module.
 | P1-13 | Real Git: independent additions, rename/edit, move/edit, package move, view moves, ordered insertions merge cleanly; same-property, adjacent-field, same-view and delete/edit cases conflict visibly; clean merges creating cycles or dangling references fail validation; rebase behaves the same | git `GitMergeScenariosTest` |
 | P1-14 | Storage benchmark at 1k/10k/100k elements | git `StorageBenchmark` (opt-in); [results](storage-benchmark.md) |
 
-## Phase 2 functions
+## Commands and model lifecycle
 
 Design: [ADR 0003](adr/0003-domain-model-and-command-engine.md). Classes are under
 `src/test/java` of the named module.
@@ -75,7 +75,7 @@ Design: [ADR 0003](adr/0003-domain-model-and-command-engine.md). Classes are und
 | P2-18 | A file watcher reports verified external changes and not the session's own saves | commands `ModelSessionTest.theWatcherReports…` |
 | P2-19 | Edit latency at 1k/10k/100k elements | commands `EditBenchmark` (opt-in); [results](edit-benchmark.md) |
 
-## Phase 3 functions
+## Desktop editing
 
 Classes are under `architect-desktop/src/test/java` unless named otherwise. Tests run headless
 (and under a display in CI on macOS/Windows); the packaged smoke drives a real display.
@@ -102,7 +102,7 @@ Classes are under `architect-desktop/src/test/java` unless named otherwise. Test
 | P3-18 | Agent access controls: enable/disable the local endpoint for the open model, add clients with a mode and one-time credential plus connection instructions, change mode and revoke with immediate effect (selection kept), activity history, undo of an agent change from the desktop; attached agents see unsaved edits and their edits appear in the shared undo history; closing the model stops the endpoint | `AgentPanelTest` |
 | P3-19 | Bundled logo on the welcome screen and multi-resolution application icons for the window and supported taskbars | `EditingConveniencesTest` (welcome workflow); artwork and manual visual verification in [brand guide](brand/README.md) |
 
-## Phase 2A functions
+## Agent access and MCP
 
 MCP server ([contract](mcp.md), [ADR 0004](adr/0004-mcp-server.md)). Classes are under
 `architect-mcp/src/test/java` unless named otherwise; every tool runs against real sessions,
@@ -122,10 +122,10 @@ storage and files, never mocked responses.
 | P2A-10 | Save lists and persists every pending change (desktop and agent), never commits, is idempotent by key, and refuses to overwrite external changes; agent edits produce the same files as equivalent desktop commands and reopen equal | `ModelToolsTest.savingPersistsEveryPendingChange…`, `saveConflictsAreReportedWithoutOverwritingDiskChanges` |
 | P2A-11 | The HTTP endpoint and a live read work from the release JAR | `scripts/PackagedSmoke.java` (`PackagedJarIT.packagedHttpTerminatesAfterClose`) |
 
-## Phase 4 functions
+## Diagrams
 
 Diagram framework and class diagrams ([ADR 0005](adr/0005-diagram-framework.md),
-[status](phase-4.md)). Classes are under `src/test/java` of the named module; desktop tests run
+[user guide](user-guide.md#diagram-controls)). Classes are under `src/test/java` of the named module; desktop tests run
 headless and under a display.
 
 | ID | Observable requirement | Automated evidence |
@@ -148,10 +148,10 @@ headless and under a display.
 | P4-16 | MCP change sets add, move, resize, route and style views and remove them via `delete` (with the preview token), producing the same files as equivalent desktop commands; malformed geometry, colors and points are `INVALID_ARGUMENT`, engine rejections `REJECTED`, with no change; read-only clients may preview but not apply | mcp `DiagramToolsTest` |
 | P4-17 | Drag frame and commit timings for a 200-node diagram | desktop `DiagramBenchmark` (opt-in); [results](diagram-benchmark.md) |
 
-## Phase 5 functions
+## Component workflows
 
 Component modeling and the first usable release ([ADR 0006](adr/0006-component-modeling.md),
-[status](phase-5.md), [release notes](release.md)). Classes are under `src/test/java` of the
+[release](release.md), [release notes](release.md)). Classes are under `src/test/java` of the
 named module.
 
 | ID | Observable requirement | Automated evidence |
@@ -173,10 +173,10 @@ named module.
 | P5-15 | `export` writes a diagram's SVG by name or ID headlessly with the desktop's bytes, lists diagrams when not found, refuses unreadable models and never writes the model; the release JAR validates, checks and exports the sample offline | cli `ModelCommandsTest.exportWritesADiagramAsSvg…`, `PackagedJarIT.packagedModelCommandsRunHeadless…`; `scripts/verify-artifact.py` |
 | P5-16 | Pilot workflows with two contributors and real Git: independent component edits merge and reopen; rebase equals merge; conflicts are visible and resolved in a Git client; a clean merge that breaks a connector fails validation and is repaired | git `PilotWorkflowTest` |
 
-## Phase 6 functions
+## Semantic review and Git
 
 Semantic review, three-way merge and Git integration
-([ADR 0007](adr/0007-semantic-review-and-git.md), [status](phase-6.md)). Classes are under
+([ADR 0007](adr/0007-semantic-review-and-git.md), [0007 semantic review and git](adr/0007-semantic-review-and-git.md)). Classes are under
 `src/test/java` of the named module.
 
 | ID | Observable requirement | Automated evidence |
@@ -196,10 +196,10 @@ Semantic review, three-way merge and Git integration
 | P6-13 | The desktop Git view lists changed files by element, navigates, stages only model files and commits exactly the shown files; unsaved edits are saved first or left out explicitly | desktop `GitWorkflowTest.gitViewListsChangedElementsAndCommitsExactlyWhatWasShown` |
 | P6-14 | The desktop conflict resolver (opened when a conflicted model is opened, or from the banner while it is open) shows all three values, validates after each decision, saves drafts, changes nothing on cancel or undecided apply, asks before applying an invalid result, keeps unsaved edits as a copy, and opens the resolved model | desktop `GitWorkflowTest.openingAConflictedModelOffersTheResolverAndOpensTheResult`, `cancellingOrUndecidedResolutionChangesNothingAndInvalidResultsNeedConsent`, `conflictsArrivingWhileTheModelIsOpenAreResolvedAfterKeepingUnsavedEdits` |
 
-## Phase 7 functions
+## UML modeling and interchange
 
 Broader UML support and interchange, delivered as vertical slices
-([ADR 0008](adr/0008-broader-uml-and-interchange.md), [status](phase-7.md)). Slice 7.1 is use case
+([ADR 0008](adr/0008-broader-uml-and-interchange.md), [uml design](uml-design.md)). Slice 7.1 is use case
 modeling (P7-01 … P7-13); slice 7.2 is profiles (P7-14 … P7-22); slice 7.3 is package diagrams
 (P7-23 … P7-29); slice 7.4 is deployment (P7-30 … P7-36); slice 7.5 is activities
 (P7-37 … P7-43); slice 7.6 is state machines (P7-44 … P7-50); slice 7.7 is interactions
@@ -302,28 +302,28 @@ Classes are under
 
 ## Profile scope (confirmed decisions)
 
-The product owner's decisions for the profile architecture ([PLAN_PROFILE.md](../PLAN_PROFILE.md)
-§1). Evidence accrues per profile milestone; none of these is complete before the first delivery.
+Confirmed product scope is recorded in the [architecture](architecture.md#product-boundaries).
+The table distinguishes implemented contracts from unfinished language and lifecycle work.
 
-| ID | Confirmed decision | Evidence planned |
+| ID | Confirmed decision | Evidence and remaining qualification |
 | --- | --- | --- |
-| PS-01 | SysML generation is SysML 2.x (baseline SysML 2.0 with KerML 1.0), not SysML 1.x | Milestone 5; [ADR 0016](adr/0016-sysml-semantic-backend.md) |
-| PS-02 | Full UML 2.5.1 coverage | Milestone 4; [UML inventory](standards/inventory/uml-2.5.1.csv) |
-| PS-03 | Full SysML and BPMN modeling and diagram coverage in the first delivery | Milestones 5–6; SysML, KerML and BPMN inventories |
-| PS-04 | Exactly one profile per model | Milestones 1–3; [ADR 0015](adr/0015-one-profile-per-model.md) |
-| PS-05 | Custom profiles define stereotypes for model items and connections, properties, rules and visuals without Java | Milestones 1 and 3; [ADR 0012](adr/0012-profile-definition-contract.md); PM0-02, PM0-05 |
+| PS-01 | SysML generation is SysML 2.x (baseline SysML 2.0 with KerML 1.0), not SysML 1.x | [SysML roadmap](roadmap.md#sysml-2-and-kerml); [ADR 0016](adr/0016-sysml-semantic-backend.md) |
+| PS-02 | Full UML 2.5.1 coverage | UML profile; [UML inventory](standards/inventory/uml-2.5.1.csv) |
+| PS-03 | Full SysML and BPMN modeling and diagram coverage in the first delivery | Unfinished language providers; SysML, KerML and BPMN inventories |
+| PS-04 | Exactly one profile per model | Generic profile runtime; [ADR 0015](adr/0015-one-profile-per-model.md) |
+| PS-05 | Custom profiles define stereotypes for model items and connections, properties, rules and visuals without Java | Profile compiler and clients; [ADR 0012](adr/0012-profile-definition-contract.md); PM0-02, PM0-05 |
 | PS-06 | The types defining model items are called stereotypes (distinct from UML stereotypes) | ADR 0012 §1 |
-| PS-07 | Editable profile definition files first; graphical profile editor later (not in the first delivery) | Milestones 1, 3, 7 |
-| PS-08 | No backward compatibility for existing Architect models; old models are reported unsupported, never rewritten | Milestone 2; [ADR 0013](adr/0013-native-format-v2.md) §4 |
-| PS-09 | Standard-file import and export in the first delivery | Milestones 4–6; [ADR 0014](adr/0014-language-runtime-services.md) §2 |
+| PS-07 | Editable profile definition files first; graphical profile editor later (not in the first delivery) | File authoring implemented; graphical editor deferred |
+| PS-08 | No backward compatibility for existing Architect models; old models are reported unsupported, never rewritten | Format 2; [ADR 0013](adr/0013-native-format-v2.md) §4 |
+| PS-09 | Standard-file import and export in the first delivery | UML implemented; SysML/BPMN pending; [ADR 0014](adr/0014-language-runtime-services.md) §2 |
 | PS-10 | No execution or simulation; execution-related constructs remain representable | Inventories (no exclusions without scope reason) |
-| PS-11 | No SysML text editor initially; full graphical modeling and diagrams; textual notation used for file interchange | Milestone 5 |
+| PS-11 | No SysML text editor initially; full graphical modeling and diagrams; textual notation used for file interchange | [SysML roadmap](roadmap.md#sysml-2-and-kerml) |
 
-## Profile milestone 0 functions
+## Generic representation prototypes (historical)
 
-Status page: [profile-milestone-0.md](profile-milestone-0.md). In milestone 1 the prototypes
-became the `dev.architect.profiles` contracts; PM0-01, 02, 03 and 05 are now evidenced by the
-milestone 1 tests named below, and PM0-04 stays in the `prototype` package until milestone 3.
+The prototypes became the `dev.architect.profiles` contracts; the table retains their
+requirement IDs and replacement evidence. PM0-04 names the original attachment prototype;
+current scene and UML notation tests cover the runtime implementation.
 
 | ID | Observable requirement | Automated evidence |
 | --- | --- | --- |
@@ -334,9 +334,9 @@ milestone 1 tests named below, and PM0-04 stays in the `prototype` package until
 | PM0-05 | One descriptor-generated property form edits enumerations, references and collections of structures (add with defaults and member IDs, edit, reorder, remove), offers only valid reference targets, shows owner-derived ends read-only, and reports invalid edits at their path | profiles `FormsTest` |
 | PM0-06 | The pinned standard artifacts are fetched and verified by checksum; the coverage inventories regenerate identically from them; the native kind list equals the code | `scripts/standards.py fetch`, `scripts/standards.py inventory --check`, interchange `NativeInventoryTest` |
 
-## Profile milestone 1 functions
+## Profile compiler and definitions
 
-Status page: [profile-milestone-1.md](profile-milestone-1.md). Reference:
+Reference:
 [profile-definition.md](profile-definition.md). Tests are in `architect-profiles` unless noted.
 
 | ID | Observable requirement | Automated evidence |
@@ -353,9 +353,9 @@ Status page: [profile-milestone-1.md](profile-milestone-1.md). Reference:
 | PM1-10 | Diagram types and creation recipes: palettes refer to recipes; recipe inputs, owners, values (decoded with stand-ins for `$input`/`$step` references), presentations and nesting are checked at compile time; a run applies defaults and member IDs, checks inputs, and is accepted only if it introduces no value or structural error | `CompilerTest.diagramTypesRecipesAndPalettesAreChecked`, `ServicesProfileTest.paletteRecipes…`, `recipeInputs…` |
 | PM1-11 | Exit: the independent services profile (node and connection stereotypes including an n-ary bus, a structured property, reference constraints, a custom visual and a diagram palette) loads from files without Java changes, resolves offline and is inspected through the headless catalog; `profile validate` and `profile inspect [--json]` report problems with file and pointer and run from the release JAR without loading AWT or Swing | `ServicesProfileTest`; cli `ProfileCommandsTest`, `PackagedJarIT.packagedModelCommandsRunHeadlessWithoutLoadingTheDesktopToolkit` |
 
-## Profile milestone 2 functions
+## Generic storage and commands
 
-Status page: [profile-milestone-2.md](profile-milestone-2.md). Format:
+Format:
 [format-v2.md](format-v2.md). Tests are under `src/test/java` of the named module.
 
 | ID | Observable requirement | Automated evidence |
@@ -375,9 +375,9 @@ Status page: [profile-milestone-2.md](profile-milestone-2.md). Format:
 | PM2-13 | Headless `validate` and `check` read format-2 models with their pinned profile and report profile findings at the record file and value path | cli `ModelCommandsTest.validateAndCheckReadProfileModelsWithTheirPinnedProfile` |
 | PM2-14 | A bundled package travels as one canonical archive: the build packs it from its source folder, the release JAR ships only the archive, a model stores a byte-identical copy as `profiles/packages/<hex>.zip`, custom packages stay directories, an archive holding a non-bundled package is refused, and a bundled package stored as a directory still loads and is archived on rewrite | profiles `PackageArchiveTest`; storage `GenericStoreTest.onlyBundledPackagesAreStoredAsArchives`; profile-uml `UmlSamplesTest.theShippedArchiveIsThePackageFolder…`, `aBundledPackageStoredAsAFolder…` |
 
-## Profile milestone 3 functions
+## Profile-driven clients
 
-Status page: [profile-milestone-3.md](profile-milestone-3.md). Tests are under `src/test/java` of
+Tests are under `src/test/java` of
 the named module.
 
 | ID | Observable requirement | Automated evidence |
@@ -393,43 +393,9 @@ the named module.
 | PM3-09 | MCP describes the selected profile's catalog and edits format-2 models with typed operations on profile IDs and canonical values; results carry the environment digest; stale environments, invalid values and unpreviewed deletions are refused; read-only servers never list or run mutations | mcp `ProfileToolsTest` |
 | PM3-10 | Headless `init --profile`, `export`, `canonicalize`, `profile preview` and `mcp` work on format-2 models from the release JAR without loading AWT or Swing | cli `ProfileModelCommandsTest`, `PackagedJarIT.packagedJarRunsACustomProfileEndToEnd…` |
 
-## Proposed MVP support matrix
-
-Nothing in this table claims complete UML conformance. Every construct below is implemented
-in the model, commands, storage, validation, desktop and MCP; the release notes list the
-constraints and known limitations ([release.md](release.md)). Native format v1 schemas are
-drafted in [format-v1.md](format-v1.md).
-
-| Construct | Proposed scope and constraints | Target phase |
-| --- | --- | --- |
-| Model / Package | One model root; acyclic single ownership; nested packages | 1–3 |
-| Class / Interface | Name, visibility, abstract flag, documentation; stable UUID | 2–4 |
-| Attribute | Class-, interface- or data-type-owned, typed reference, multiplicity, visibility; meaningful ordering | 2–4, 7.9 |
-| Operation / Parameter | Class-, interface- or data-type-owned operation; parameter direction and type; ordered parameters | 2–4, 7.9 |
-| Data type | Packaged value type owning attributes and operations; types attributes, parameters, results and object nodes; no generalization, enumerations or data-typed association ends (P7-67…P7-68) | 7.9 |
-| Generalization | Class-to-class or interface-to-interface; no inheritance cycles | 2–4 |
-| Interface realization | Class/component implements interface | 2–5 |
-| Dependency | Directed named-element references | 2–5 |
-| Association | Initially binary; endpoint types and multiplicities; aggregation/composition constraints explicitly specified before implementation | 2–4 |
-| Component / Port | Component ownership (nested components are parts); typed boundary ports; provided/required interfaces derived from realizations, usages and port types (P5-01) | 2–5 |
-| Usage (required interface) | Owned by the requiring class or component; supplier is an interface (P5-03…P5-05) | 5 |
-| Assembly / Delegation connector | Owned by a component; joins its ports, parts and parts' ports; kind derived; interface fit checked (P5-02, P5-04) | 5 |
-| Class / Component diagram | Owned resources; multiple independent views of semantic elements; geometry separate from semantics. Class diagrams (P4-01…P4-16); component notation and ports on boundaries (P5-06…P5-08) | 4–5 |
-| Actor / Use case / Extension point / Include / Extend; use case diagram | Subject by ownership; one extension location per extend; include cycles and actor associations checked (P7-01…P7-13) | 7.1 |
-| Profile / Stereotype / tag definition / stereotype application | Applications owned by the stereotyped element; one text value per tag; applicability, duplicates and primitive tag types checked; no profile diagrams (P7-14…P7-22) | 7.2 |
-| Package import / Package merge; package diagram | Owned by the importing or receiving package; imports public or private («access»); no element imports; merges recorded, not computed (P7-23…P7-29) | 7.3 |
-| Node / Device / Execution environment / Artifact / Deployment / Manifestation / Communication path; deployment diagram | Type-level deployment owned by the target; nested nodes; no deployment specifications or instance specifications (P7-30…P7-36) | 7.4 |
-| Activity / Actions / Control and object nodes / Control and object flow; activity diagram with swimlanes | Nodes and flows owned by an activity or, top-level, by a package or classifier; one executing element (lane) per node; partitions kept for existing models only; no pins, parameter nodes or regions (P7-37…P7-43, P7-86…P7-89) | 7.5, 7.11 |
-| State machine / Region / State / Final state / Pseudostate / Transition; state machine diagram | Content owned by regions; composite states by owned regions; text triggers, guards, effects and behaviors; no entry or exit points or submachine states (P7-44…P7-50) | 7.6 |
-| Interaction / Lifeline / Message / Combined fragment / Interaction operand; sequence diagram | Messages and fragments ordered together; vertical layout derived from the order; atomic messages without occurrence specifications, gates or interaction uses (P7-51…P7-57) | 7.7 |
-| Call operation action | An activity action calling any class, interface or data type operation; no target or argument pins; unbound calls reported (P7-69…P7-75) | 7.9 |
-| Object (instance specification) / Slot / Link; object diagram | Packaged objects of one classifier with text slot values; links between objects as instances of associations; lifelines may represent objects (P7-76…P7-85) | 7.10 |
-| XMI import and export | OMG XMI 2.5.1 of UML 2.5.1 for the supported subset, tested with hand-written fixtures; no tool dialect claimed until a tool's fixture passes; no diagram interchange; staged import with reports, external IDs and one undo step (P7-58…P7-66) | 7.8 |
-| Other UML diagram families | Not planned in Phase 7 (ADR 0008) | — |
-
 ## Representative acceptance workflows
 
-| ID | Workflow and expected result | Evidence planned |
+| ID | Workflow and expected result | Evidence and remaining qualification |
 | --- | --- | --- |
 | MVP-01 | Create Orders package, Order and LineItem classes; rename and move; undo/redo | P2-02…P2-10 (headless); P3-01…P3-06 (UI) |
 | MVP-02 | Save/reopen nested Unicode model with unchanged IDs and identical canonical bytes | P1-03/P1-04 (done for storage) |
@@ -440,10 +406,26 @@ drafted in [format-v1.md](format-v1.md).
 | MVP-07 | Interrupt a multi-file save; reopen and recover without silent loss | P1-10 (process crash and I/O failure injection); power-loss testing pending |
 | MVP-08 | Keyboard-only navigation/rename/reference selection, diagnostics and focus handling | P3-05…P3-11, P3-14 automated; screen-reader and accessibility review pending |
 
-## Operating assumptions to validate with pilots
+## Retired format-1 test mapping
 
-- Target Windows 11 x64, current supported macOS on arm64 and x64, and Ubuntu 24.04 LTS x64. Local evidence is macOS arm64; other targets remain CI/pilot gates. No native toolkit dependencies.
-- JDK 25 for builds; desktop-capable Java 25+ for GUI runtime. Headless CLI/MCP must not create windows. Runtime compatibility beyond Java 25 is not yet certified.
-- Typical models: 1,000–10,000 semantic elements and up to 200 visible diagram nodes. Explore 100,000 elements without promising performance support.
-- Collaboration: asynchronous Git branches and external clients; one writable model session; no network collaboration service. Shared files exclude local preferences, locks and credentials.
-- Accessibility: accessible names and labels, keyboard navigation/actions, visible focus, no color-only meaning, scalable fonts and high DPI. Screen-reader verification (VoiceOver/NVDA/Orca), contrast, and 200% desktop scaling remain acceptance work; the prototype is not an accessibility certification.
+Every deleted format-1 test class is ported, covered by an existing format-2 test, or obsolete
+because what it tested no longer exists.
+
+| Format-1 tests | Format 2 |
+| --- | --- |
+| `ModelValidatorTest` | Ported: `UmlValidationTest` (ownership, roots, references, cycles, sibling names and keys, views, blocking split) |
+| `DeploymentValidationTest`, `PackageValidationTest`, `InteractionValidationTest` | Ported: `UmlFamilyRulesTest` (with the format-2 codes and per-item reporting noted in its comments) |
+| `ActivityValidationTest`, `ComponentValidationTest`, `ObjectValidationTest`, `ProfileValidationTest`, `StateMachineValidationTest`, `UseCaseValidationTest` | Covered: every code they assert is asserted by `UmlBehaviorTest`, `UmlRegressionTest`, `UmlProfileTest` or `UmlPreviewTest` |
+| `ViewNestingValidationTest` | Covered by the generic `SnapshotValidatorTest` (`INVALID_PARENT`, `VIEW_CYCLE`) and `ProfileDiagramEditingTest` (`NESTING_NOT_ALLOWED`); nesting rules are described in [UML design](uml-design.md) |
+| Family command tests (`ActivityCommandsTest` … `ViewNestingCommandsTest`), `CommandsTest`, `DiagramCommandsTest`, `ImportElementsTest` | Covered by the generic edit tests (`ServicesEditingTest`, `RelationshipWorkflowsTest`, `ProfileDiagramEditingTest`, `DuplicateNamingTest`) and `UmlBehaviorTest`; the format-1 command classes are gone |
+| `ModelEditorTest`, `ModelSessionTest`, `IndexAndDeltaTest`, `PrototypeSessionTest` | Covered by `SessionTest` and the generic editor tests; the format-1 index and the Phase 0 prototype are gone |
+| `ModelStoreTest`, `ModelStoreReplaceTest`, `RecordCodecTest`, `GoldenFilesTest` | Covered by `GenericStoreTest` (golden bytes, narrow saves, refusals, format 1 never modified); the format-1 codec is gone |
+| `JournalTest`, `ReviewRegressionTest` | Ported: `GenericJournalTest`, `GenericStoreRegressionTest` (format-1 schema cases such as cross-kind ID collisions and blank initial names do not apply) |
+| `SemanticMergeTest`, the nine `*MergeScenariosTest` families, `PilotWorkflowTest` | Covered by `GenericMergeTest` and `GenericResolutionTest`, which merge by value path for every profile |
+| `GitIntegrationTest` | Ported: `GitRepositoryTest` (discovery, status by record, staging, revisions, rebase labels, driver refusal of format 1) |
+| `NotationTest` and the nine `*NotationTest` families, `DiagramSceneTest`, `NestedViewSceneTest`, `SvgExportTest`, `ConnectionsTest` | Covered by `ProfileSceneTest` and the UML exports in `UmlBehaviorTest`; routing and SVG formatting ported to `RoutingTest` and `SvgTest` |
+| `NativeInventoryTest` (interchange) | Ported to `architect-interchange-uml`; `uml-native.csv` and the UML inventory regenerated from the profile |
+| `FormatOneParityTest`, the format-1 XMI tests | Obsolete: the XMI adapter was proven byte-identical before format 1 was removed; `XmiGoldenTest` keeps those bytes |
+| Desktop format-1 window tests | Ported (`EditingWorkflowTest`, `GitWorkflowTest`, `WindowWorkflowTest`) |
+| `ModelToolsTest` and the format-1 MCP tests | Ported: `UmlProfileToolsTest`, `LocalEndpointTest` |
+| `StorageBenchmark`, `EditBenchmark`, `DesktopBenchmark`, `DiagramBenchmark` | Ported to UML on the profile runtime (`UmlGenerator`); storage and edit now run in architect-profile-uml |

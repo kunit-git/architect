@@ -24,7 +24,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 /**
- * UML notation of milestone 4d (PLAN_PROFILE.md §13): diagram frames, shapes on their parent's
+ * UML notation of milestone 4d (docs/architecture.md): diagram frames, shapes on their parent's
  * border and the notation of each diagram family, asserted on the scene that the desktop paints and
  * the exports write.
  */

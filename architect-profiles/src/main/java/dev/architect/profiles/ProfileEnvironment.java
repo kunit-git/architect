@@ -12,7 +12,7 @@ import java.util.*;
  * A compiled profile environment: the selected root profile and its dependency closure with
  * inheritance resolved, identified by the {@linkplain #digest() digest} of its lock (ADR 0015 §4).
  * Every lookup the generic modules need goes through it, so a file-defined stereotype takes part in
- * every operation without a Java change (PLAN_PROFILE.md §6.1). Immutable; build one with {@link
+ * every operation without a Java change (docs/format-v2.md). Immutable; build one with {@link
  * Compiler}.
  */
 public final class ProfileEnvironment {

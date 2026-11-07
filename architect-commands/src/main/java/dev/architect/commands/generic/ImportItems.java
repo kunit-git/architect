@@ -9,7 +9,7 @@ import java.util.*;
 
 /**
  * Writes complete item records prepared outside the editor, such as a reviewed standard-file import
- * (PLAN_PROFILE.md §10): each record either creates an item under an unused ID or replaces the
+ * (docs/uml-design.md): each record either creates an item under an unused ID or replaces the
  * existing item of the same stereotype with that ID. The transaction is checked like any other, so
  * records that would add blocking problems reject the whole import and leave the model unchanged.
  * Edge views of a replaced connection are re-attached or removed when its ends changed.

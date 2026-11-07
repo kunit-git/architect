@@ -1,7 +1,7 @@
 # ADR 0002: Native format version 1 and save protocol
 
 Date: 2026-10-20. Status: proposed for the Phase 1 exit gate. Normative rules are in
-[format-v1.md](../format-v1.md); evidence is in [phase-1.md](../phase-1.md).
+[format-v1.md](../format-v1.md); evidence is in [format v1](../format-v1.md).
 
 ## Own strict JSON reader and canonical writer
 

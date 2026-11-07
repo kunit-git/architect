@@ -7,19 +7,19 @@ import dev.architect.profiles.*;
 import java.util.*;
 
 /**
- * Copies items with their owned subtrees, by descriptors (PLAN_PROFILE.md §7, ADR 0009). References
- * between copied items are remapped to the copies and references to other items are kept, so
- * copying a source copies its outgoing connections with their external targets, while incoming
- * connections are not copied. Items referring to a copied item through a reference declared {@code
- * onCopy: copy} (a message enclosed by a copied fragment) are copied too, even when they are owned
- * outside the subtree; their copies keep the original's owner unless it was copied as well.
- * Identified members get new member IDs. Diagrams owned by copied items are copied with their
- * views, which show the copies. A root copy whose name a sibling of its stereotype already has is
- * named "name copy", "name copy 2", …; connections keep their names. Copies lose an imported item's
- * interchange identity, which names the original. Each copy root goes to {@code owner}, or stays
- * with its original's owner when that is null, directly after the original in its order group.
- * {@code rootIds} may choose the IDs of root copies (by original), so that later edits of the same
- * transaction can name them, for example to show them on a diagram.
+ * Copies items with their owned subtrees, by descriptors (docs/architecture.md, ADR 0009).
+ * References between copied items are remapped to the copies and references to other items are
+ * kept, so copying a source copies its outgoing connections with their external targets, while
+ * incoming connections are not copied. Items referring to a copied item through a reference
+ * declared {@code onCopy: copy} (a message enclosed by a copied fragment) are copied too, even when
+ * they are owned outside the subtree; their copies keep the original's owner unless it was copied
+ * as well. Identified members get new member IDs. Diagrams owned by copied items are copied with
+ * their views, which show the copies. A root copy whose name a sibling of its stereotype already
+ * has is named "name copy", "name copy 2", …; connections keep their names. Copies lose an imported
+ * item's interchange identity, which names the original. Each copy root goes to {@code owner}, or
+ * stays with its original's owner when that is null, directly after the original in its order
+ * group. {@code rootIds} may choose the IDs of root copies (by original), so that later edits of
+ * the same transaction can name them, for example to show them on a diagram.
  */
 public record DuplicateItems(Set<UUID> items, UUID owner, Map<UUID, UUID> rootIds) implements Edit {
   public DuplicateItems {

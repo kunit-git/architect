@@ -1,9 +1,9 @@
 # ADR 0013: Native format version 2
 
-Status: proposed with profile milestone 0; subject to owner review at that milestone's exit gate.
+Status: proposed; original approval status retained.
 Date: 2026-10-27. On acceptance it supersedes [ADR 0002](0002-native-format-v1.md) and
 [format-v1.md](../format-v1.md) for new models. The byte-level specification is
-[format-v2.md](../format-v2.md) (milestone 2). Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §6.2.
+[format-v2.md](../format-v2.md) Design reference: [architecture](../architecture.md).
 
 ## Context
 
@@ -102,9 +102,8 @@ failure injection at every journal step across package, lock and record writes.
 
 ## Consequences
 
-- Custom-profile golden files, storage fixtures and the services sample use v2 in milestone 2.
-  The existing UML fixtures and shop sample move to v2 with the UML profile in milestone 4
-  (see the sequencing note in PLAN_PROFILE.md §13).
+- Custom-profile golden files, storage fixtures, the services sample and the UML shop sample
+  use format 2. The format-1 implementation has been retired.
 - `NON_CANONICAL`, `UNKNOWN_FIELD` and the other v1 diagnostics carry over with descriptor-based
   meaning; new codes cover packages, the lock and capabilities.
 - The storage benchmark is re-run for v2 against the budgets in

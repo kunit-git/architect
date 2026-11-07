@@ -9,8 +9,9 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Library content (PLAN_PROFILE.md §5.1 {@code libraries/}): items with stable IDs decoded against
- * the compiled stereotypes, checked by the compiler and kept unchanged in models that add them.
+ * Library content (docs/profile-definition.md {@code libraries/}): items with stable IDs decoded
+ * against the compiled stereotypes, checked by the compiler and kept unchanged in models that add
+ * them.
  */
 class LibraryTest {
   private static final String T = "com.example.lib";

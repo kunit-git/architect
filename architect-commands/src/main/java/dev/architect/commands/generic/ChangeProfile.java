@@ -10,7 +10,7 @@ import java.util.Objects;
  * environment, so a version that would make existing items invalid is rejected with their findings;
  * edits adapting the items must be part of the same transaction. Selecting a different root profile
  * is a conversion and is refused ({@code PROFILE_CHANGE_UNSUPPORTED}). The previewed upgrade diff
- * and mapping of PLAN_PROFILE.md §6.3 build on this step.
+ * and mapping of docs/format-v2.md build on this step.
  */
 public record ChangeProfile(ProfileEnvironment environment) implements Edit {
   public ChangeProfile {

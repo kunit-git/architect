@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The independent services profile driven through the generic engine: no command, index or check
  * names one of its stereotypes, yet creation, structured values, recipes, every reference policy,
- * duplication, undo and stale checks work on them (PLAN_PROFILE.md milestone 2).
+ * duplication, undo and stale checks work on them (docs/architecture.md).
  */
 class ServicesEditingTest {
   static final ProfileEnvironment ENV = TestProfiles.services();

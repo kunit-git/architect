@@ -17,10 +17,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * The derived example profile {@code samples/profiles/uml-services} (PLAN_PROFILE.md §11, milestone
- * 4e): a package depending on the bundled UML profile specializes its component and usage, adds a
- * diagram type mixing them with UML's own presentations, and keeps UML's rules, derived values,
- * notation and libraries, without recompiling Architect.
+ * The derived example profile {@code samples/profiles/uml-services} (docs/profile-definition.md,
+ * milestone 4e): a package depending on the bundled UML profile specializes its component and
+ * usage, adds a diagram type mixing them with UML's own presentations, and keeps UML's rules,
+ * derived values, notation and libraries, without recompiling Architect.
  */
 class UmlDerivedProfileTest {
   static final Path DIR = Path.of("..", "samples", "profiles", "uml-services");

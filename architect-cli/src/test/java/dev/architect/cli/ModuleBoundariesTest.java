@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Generic modules know no modeling language (PLAN_PROFILE.md §13, milestone 4b): their main code
+ * Generic modules know no modeling language (docs/architecture.md, milestone 4b): their main code
  * and their compile or runtime dependencies never reach a language module ({@code
  * architect-profile-<language>}, {@code architect-interchange-<language>}), and they declare no UML
  * records again. Only this module, the application that installs the bundled languages, and the

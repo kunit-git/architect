@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * The generic checks and the UML rules on the Orders sample (ported from the format-1 {@code
  * ModelValidatorTest}): ownership, roots, references, cycles, sibling names and keys, views, IDs,
  * and the split into blocking and semantic findings. Each test asserts the codes an edit
- * introduces; the format-1 codes map to these as recorded in docs/profile-milestone-4.md.
+ * introduces; the format-1 codes map to these as recorded in docs/uml-design.md.
  */
 class UmlValidationTest {
   static SnapshotValidator validator() {

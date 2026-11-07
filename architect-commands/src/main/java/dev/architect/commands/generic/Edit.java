@@ -1,7 +1,7 @@
 package dev.architect.commands.generic;
 
 /**
- * A descriptor-driven editing operation on a format-2 model (PLAN_PROFILE.md §7). Edits are data:
+ * A descriptor-driven editing operation on a format-2 model (docs/architecture.md). Edits are data:
  * they name targets by ID and stereotypes, roles and properties by their profile identities, and
  * carry typed values. An edit checks its preconditions against the {@link EditScope} and records
  * its changes there; it fails by throwing {@link dev.architect.commands.CommandException}, which

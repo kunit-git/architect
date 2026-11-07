@@ -16,7 +16,7 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Milestone 4c's generated coverage test (PLAN_PROFILE.md §9.1): every metaclass, property,
+ * Milestone 4c's generated coverage test (docs/standards/README.md): every metaclass, property,
  * enumeration, literal, primitive, standard-profile stereotype, constraint and query row of the UML
  * inventory ({@code docs/standards/inventory/uml-2.5.1.csv}) has exactly one row in the reviewed
  * coverage map {@code docs/standards/uml-coverage.csv}, and the profile evidence each row names

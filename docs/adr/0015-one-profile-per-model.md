@@ -1,8 +1,8 @@
 # ADR 0015: One profile per model
 
-Status: proposed with profile milestone 0; subject to owner review at that milestone's exit gate.
+Status: proposed; original approval status retained.
 Date: 2026-10-27. Implements the confirmed decision "exactly one profile per model".
-Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §4.3.
+Design reference: [architecture](../architecture.md).
 
 ## Decision
 
@@ -24,7 +24,7 @@ Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §4.3.
    offered as a new model with the matching profile; it never changes an existing model's
    language.
 6. **Upgrades are explicit.** A new package version is adopted only by an upgrade transaction
-   that previews affected items and rewrites the lock (PLAN_PROFILE.md §6.3); opening a model with
+   that previews affected items and rewrites the lock (see the [profile lifecycle roadmap](../roadmap.md#profile-lifecycle)); opening a model with
    a newer bundled package installed changes nothing.
 
 ## Rejected
@@ -39,5 +39,5 @@ Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §4.3.
 - The new-model flow (desktop, CLI `init`, MCP) asks for a profile; existing UML-only defaults
   become the bundled UML profile.
 - MCP capability responses include the profile ID, version and environment digest.
-- The derived-profile example of PLAN_PROFILE.md §11 (a profile extending bundled UML) is the
+- The derived-profile example, `samples/profiles/uml-services`, is the
   test that "dependency, not mixing" works.

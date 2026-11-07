@@ -97,7 +97,7 @@ applies to every open diagram and is remembered.
 
 ## 4. Editing
 
-Every edit is one undoable step (Ctrl+Z / Ctrl+Shift+Z; on Windows also Ctrl+Y) and is shared
+Every edit is one undoable step (Ctrl+Z / Ctrl+Shift+Z) and is shared
 by the tree, the diagrams, the property form and attached agents. **Save** (Ctrl+S) writes only
 changed files.
 
@@ -122,13 +122,13 @@ changed files.
 - **Cut, copy and paste** (Ctrl+X, Ctrl+C, Ctrl+V; Edit menu and context menus). In the tree,
   paste duplicates the copied elements, with everything they own, into the selected element (or
   the nearest owner that can hold them); after Cut it moves them. On a diagram, paste creates
-  copies with shapes at the copied layout; **Paste as views** (Ctrl+Alt+V) shows the same
+  copies with shapes at the copied layout; **Paste as views** (Ctrl+Shift+V) shows the same
   elements instead. Element names are also put on the system clipboard as text.
-- **Move** elements with drag and drop in the tree or **Move to…** (Ctrl+M); invalid moves are
+- **Move** elements with drag and drop in the tree or **Move to…**; invalid moves are
   explained before anything changes.
-- **Delete** (Delete) shows everything the deletion affects and asks first. On a diagram,
-  Delete removes the shape only; Shift+Delete deletes the element from the model.
-- **Find usages** (Alt+F7) lists references, the classes, components and ports that provide or
+- **Delete from Model…** (Ctrl+Delete) shows everything the deletion affects and asks first. On a diagram,
+  Delete removes the shape only; Ctrl+Delete deletes the element from the model.
+- **Find usages** (Ctrl+Shift+U) lists references, the classes, components and ports that provide or
   require an interface, and the diagrams showing the element.
 - **Search** (Ctrl+Shift+F): type text and press Enter. Choose the scope (whole model or the
   element selected when the search started), a kind, and whether to search documentation.
@@ -137,7 +137,47 @@ changed files.
   problems found when reading), *Structural* (integrity errors; edits may not add them) and
   *Semantic* (modeling issues you may resolve later). Enter opens the affected element.
 
-Diagram mouse and keyboard controls are listed in [phase-4.md](phase-4.md#using-the-diagram-editor).
+### Keyboard shortcuts
+
+Ctrl means Cmd on macOS. These shortcuts apply to the profile-driven editor; menu labels expose
+the same actions.
+
+| Action | Shortcut |
+| --- | --- |
+| New model / Open / Save | Ctrl+N / Ctrl+O / Ctrl+S |
+| Close diagram / Close window | Ctrl+W / Ctrl+Shift+W |
+| New element / Rename / Duplicate | Ctrl+Shift+N / F2 / Ctrl+D |
+| Undo / Redo | Ctrl+Z / Ctrl+Shift+Z |
+| Cut / Copy / Paste / Paste as views | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+Shift+V |
+| Delete from model | Ctrl+Delete |
+| Find / Find usages / Validate | Ctrl+Shift+F / Ctrl+Shift+U / Ctrl+F7 |
+| Reorder an ordered item | Ctrl+Alt+Up / Ctrl+Alt+Down |
+| Select all diagram views | Ctrl+Shift+A |
+| Zoom in / out / actual size | Ctrl+= / Ctrl+- / Ctrl+0 |
+
+Move, reload, agent access, alignment and export are available from menus. Property fields
+commit on Enter or focus loss; invalid values remain visible for correction. In a diagram,
+Delete or Backspace removes selected views without deleting their model elements.
+
+### Diagram controls
+
+Open a diagram from the tree, or create one from an eligible element's context menu.
+
+| Action | Control |
+| --- | --- |
+| Select / extend selection | Click / Shift-, Ctrl- or Cmd-click; drag empty space for a marquee |
+| Move or resize | Drag a shape or a selected shape's resize handle |
+| Create an element or connection | Select a palette tool, then click the items required by its recipe |
+| Finish a repeating-input tool | Enter or double-click; Backspace removes the last input; Escape cancels |
+| Add existing elements | Drag from the tree onto the diagram |
+| Route a line | Select it, then drag the line to add a bend or drag an existing bend; use Straighten Selected Lines to reset |
+| Move a label | Drag the label; Reset Label Positions restores automatic placement |
+| Zoom | Ctrl/Cmd+wheel, or the zoom menu actions |
+| Remove a view | Delete or Backspace; Ctrl+Delete deletes the selected model element |
+
+Each committed gesture is one undo step. Canvas selection, tree selection and properties remain
+synchronized. The diagram menu also provides alignment and right-angle connector styles.
+
 
 ### Shapes inside shapes
 
@@ -225,7 +265,7 @@ Other classification constructs, created in the tree:
 | Qualifier | **New › Attribute** under the association (its qualifiers), then name it in an end's **Qualifiers** |
 | Association class | Palette *Association class* on class diagrams, between two classes; it has attributes and operations like a class, drawn in a class box joined to the association line by a dashed line |
 
-Generalization sets are not drawn on diagrams yet (milestone 4d).
+Generalization sets are shown with their names and completeness/disjointness constraints.
 
 ## 5. Component modeling
 
@@ -601,8 +641,7 @@ a cycle of general orderings, an execution starting or finishing on another life
 out of order, and a create or delete message without a receiver. What a fragment does not name yet
 is a warning (`INTERACTION_REFERENCE_MISSING`). Alternatives are checked independently; parallel operands are not assumed to execute in their
 display order. Two people
-inserting messages at the same place on different branches keep both, with a duplicate order key
-warning until one of them is moved up or down (or an agent rebalances the order). The sample's *Checkout* diagram shows the
+inserting messages at the same place on different branches keep both, with an explicit duplicate-order-key conflict requiring resolution or rebalancing. The sample's *Checkout* diagram shows the
 order service creating an order and confirming or deleting it in an alt fragment. Interaction
 uses, state invariants and continuations each take a row in the order, like messages; an
 execution specification with a start and finish message takes none.
@@ -625,11 +664,12 @@ Design and limitations: [ADR 0008 §11](adr/0008-broader-uml-and-interchange.md)
 
 ## 5h. XMI import and export
 
-Architect reads and writes **OMG XMI 2.5.1** of UML 2.5.1 for everything in its UML subset.
+Architect reads and writes **OMG XMI 2.5.1** of UML 2.5.1 and supported UMLDI diagram content.
 UML's standard libraries are referenced, never copied: an attribute of type `String` is written as
 `<type href=".../PrimitiveTypes.xmi#String"/>`, an «Entity» application as `StandardProfile:Entity`.
-Diagrams are not part of the exchange, and no specific tool's dialect is promised: files from
-other tools are read as far as they follow the standard, and everything else is reported.
+Diagram content is included through UMLDI. Independent Enterprise Architect exports are covered
+by fixtures; other producers and versions are supported only as far as their content maps to the
+implemented reader. Unsupported content is reported. See [interchange evidence](uml-design.md#xmi-and-diagram-interchange).
 
 **Export.** **File › Export Model…** (or `architect export-xmi <dir> --output
 shop.xmi`) writes the whole model; the file is derived output, like an SVG export, and the same
@@ -639,8 +679,8 @@ omitted values and renamed identities.
 **Import.** Select the package to import into (or nothing, for the model root) and choose **File
 › Import…** and the XMI file. Nothing changes yet: Architect shows how many elements it would create and update,
 and a table of everything it would not import as it is, with a code, the XMI ID and what happens
-instead — for example `UNSUPPORTED_METACLASS` for a signal, `RELOCATED` for a class nested in a class (it goes to the package), or
-`DIAGRAM_NOT_IMPORTED`. **Import** applies it as one step you can undo; **Cancel** leaves the model
+instead. Unsupported metaclasses, diagram constructs and unmapped values are reported rather
+than silently discarded; the report distinguishes supported imports from omissions. **Import** applies it as one step you can undo; **Cancel** leaves the model
 as it was. The content of the file's root model goes into the chosen package; a profile defined in
 the file comes with it, and its stereotype applications are applied.
 

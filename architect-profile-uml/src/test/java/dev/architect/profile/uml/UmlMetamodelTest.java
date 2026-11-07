@@ -62,7 +62,7 @@ class UmlMetamodelTest {
       var kinds = pair.split(" ");
       assertTrue(isA(kinds[0], kinds[1]), pair);
     }
-    // The documented exceptions (profile-milestone-4.md, 4c decisions).
+    // The documented exceptions (docs/uml-design.md, 4c decisions).
     assertFalse(isA("Port", "Property"));
     assertFalse(isA("Deployment", "Dependency"));
   }

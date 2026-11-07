@@ -1,7 +1,7 @@
 # ADR 0014: Language runtime services
 
-Status: proposed with profile milestone 0; subject to owner review at that milestone's exit gate.
-Date: 2026-10-27. Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §4, §5.4, §8, §10.
+Status: proposed; original approval status retained.
+Date: 2026-10-27. Design reference: [architecture](../architecture.md).
 
 ## Context
 
@@ -79,7 +79,7 @@ extension fixtures, not in standard-conformance evidence.
 ## Rejected
 
 - **Scripting (JavaScript, Groovy, OCL interpreters) in custom profiles.** Makes profile loading
-  an executable-plugin mechanism with unbounded evaluation, which PLAN_PROFILE.md §11 rules out.
+  an executable-plugin mechanism with unbounded evaluation, which the architecture and profile design rules out.
 - **Java plugins loaded from profiles.** Same reason; reviewed capabilities ship with Architect.
 - **One monolithic language service per profile.** Small contracts let custom profiles reuse
   one capability (for example lanes) without taking a whole language.

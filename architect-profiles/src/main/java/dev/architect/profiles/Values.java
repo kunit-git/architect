@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 /**
  * Descriptor-driven traversal of values: references, path access, duplication remapping and the
  * deletion policies. The same traversal serves indexing, usages, delete previews and copy
- * (PLAN_PROFILE.md §5.2, §7), so they cannot disagree about where references are.
+ * (docs/profile-definition.md), so they cannot disagree about where references are.
  */
 public final class Values {
   /** A reference found in an item, with the path and the policies its declaration gives it. */
@@ -137,7 +137,7 @@ public final class Values {
 
   /**
    * Remaps references to copied items and gives identified members new IDs, as duplication does:
-   * references to items outside the copied set are kept (PLAN_PROFILE.md §7).
+   * references to items outside the copied set are kept (docs/architecture.md).
    */
   public static Item remap(
       ProfileEnvironment env, Item item, Map<UUID, UUID> copies, Supplier<UUID> memberIds) {

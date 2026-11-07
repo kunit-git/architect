@@ -27,11 +27,11 @@ import java.util.function.Consumer;
 import javax.swing.*;
 
 /**
- * The desktop editor of a format-2 model (PLAN_PROFILE.md §8.2, milestone 3): a containment tree,
- * diagram tabs with palettes, a property form and a problems list, all generated from the model's
- * selected profile. The New Element dialog lists the stereotypes an item may own and the diagram
- * types it may own, grouped by the diagram types whose palettes create them; palettes are the
- * diagram types' tools; forms are the stereotypes' descriptors. Every edit is a generic command
+ * The desktop editor of a format-2 model (docs/profile-definition.md, milestone 3): a containment
+ * tree, diagram tabs with palettes, a property form and a problems list, all generated from the
+ * model's selected profile. The New Element dialog lists the stereotypes an item may own and the
+ * diagram types it may own, grouped by the diagram types whose palettes create them; palettes are
+ * the diagram types' tools; forms are the stereotypes' descriptors. Every edit is a generic command
  * through one {@link ProfileModelWorkspace}, so it is one undo step, checked by the profile's rules
  * exactly as in headless commands and MCP.
  *
@@ -800,7 +800,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return loaded;
   }
 
-  /** Validates a profile folder and shows the outcome (PLAN_PROFILE.md §11 step 3). */
+  /** Validates a profile folder and shows the outcome (docs/profile-definition.md). */
   void validateProfile() {
     var dir = dialogs.chooseDirectory("Validate profile: choose the profile folder", "Validate");
     if (dir == null) return;
@@ -828,8 +828,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
-   * Builds the sample model of a draft profile in a temporary folder and opens it (PLAN_PROFILE.md
-   * §11 step 4); the folder is deleted when the preview is closed.
+   * Builds the sample model of a draft profile in a temporary folder and opens it
+   * (docs/profile-definition.md); the folder is deleted when the preview is closed.
    */
   void previewProfile() {
     var dir = dialogs.chooseDirectory("Preview profile: choose the profile folder", "Preview");

@@ -4,13 +4,13 @@ import dev.architect.model.generic.Item;
 import java.util.*;
 
 /**
- * Library content of a profile package (PLAN_PROFILE.md §5.1 {@code libraries/}): model items with
- * stable IDs that every installation shares, such as UML's primitive types and standard profile.
- * The items are the canonical item records of a model; the top-level ones have no owner and are
- * placed under the item a model adds the library to. A model that adds a library holds a copy of
- * its items under their library IDs, so references to them resolve like any other, and the generic
- * check {@code LIBRARY_ITEM_CHANGED} keeps that copy equal to the definition: library items are not
- * editable model content (docs/profile-definition.md §11).
+ * Library content of a profile package (docs/profile-definition.md {@code libraries/}): model items
+ * with stable IDs that every installation shares, such as UML's primitive types and standard
+ * profile. The items are the canonical item records of a model; the top-level ones have no owner
+ * and are placed under the item a model adds the library to. A model that adds a library holds a
+ * copy of its items under their library IDs, so references to them resolve like any other, and the
+ * generic check {@code LIBRARY_ITEM_CHANGED} keeps that copy equal to the definition: library items
+ * are not editable model content (docs/profile-definition.md §11).
  *
  * @param id the qualified library ID, {@code <namespace>:<Name>}
  * @param items in definition order, owners before what they own

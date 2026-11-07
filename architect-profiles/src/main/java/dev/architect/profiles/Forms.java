@@ -13,8 +13,8 @@ import java.util.function.Supplier;
  * enumeration choices, reference pickers offering only valid targets, collections that add, remove
  * and reorder members, and nested structures. Owner-derived and derived values are shown read-only.
  * A Swing or MCP client renders the same field tree; edits go through {@link #set}, {@link #add},
- * {@link #remove} and {@link #move} and are checked by {@link Conformance} (PLAN_PROFILE.md §8.2).
- * The desktop adopts it in milestone 3.
+ * {@link #remove} and {@link #move} and are checked by {@link Conformance}
+ * (docs/profile-definition.md). The desktop adopts it in milestone 3.
  */
 public final class Forms {
   public sealed interface Field {

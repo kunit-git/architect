@@ -12,7 +12,7 @@ the cached artifacts, docs/standards/uml-native.csv (written by the UML intercha
 NativeInventoryTest) and the reviewed coverage map docs/standards/uml-coverage.csv. With
 --check it writes nothing and exits 1 if a committed file differs.
 
-The generated rows are the machine-readable seed of each inventory (PLAN_PROFILE.md §9.1):
+The generated rows are the machine-readable seed of each inventory (docs/standards/README.md):
 metaclasses, properties, query operations, constraints, enumerations, library packages and view
 definitions, plus the diagram, notation and interchange families listed below. They are not the
 whole inventory: notation and prose constraints still need the audit described in

@@ -140,7 +140,7 @@ final class Support {
   /**
    * After an end of {@code connection} changed: each edge end that no longer shows its endpoint is
    * moved to a view of the new endpoint on the same diagram, or the edge view is removed when there
-   * is none, together with the edges attached to it (ADR 0009 retargeting; PLAN_PROFILE.md §7).
+   * is none, together with the edges attached to it (ADR 0009 retargeting; docs/architecture.md).
    */
   static void repairEdges(EditScope scope, UUID connection) {
     var item = scope.item(connection);

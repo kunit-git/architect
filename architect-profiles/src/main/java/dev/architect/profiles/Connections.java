@@ -8,7 +8,7 @@ import java.util.*;
 /**
  * Resolves a connection's role bindings to endpoints, including owner-derived ones, and projects
  * them onto a diagram: two ends become one edge, more become a hub with one spoke per end. Every
- * projected end keeps its role and member identity (PLAN_PROFILE.md §5.3).
+ * projected end keeps its role and member identity (docs/profile-definition.md).
  */
 public final class Connections {
   /**

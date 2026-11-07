@@ -1,16 +1,14 @@
-# Current UML behaviour baseline
+# UML representation baseline and outcomes
 
-Milestone 0 inventory of what Architect does today (commit `0ea8d29`, branch `activity-lanes`),
-classified for the profile refactoring (PLAN_PROFILE.md §3.1, §9.2). Every row must reach
-milestone 4 with an explicit outcome: **preserved** (same behaviour behind descriptors or a UML
-capability), **mapped** (a native representation with a documented standard mapping and
-round-trip tests), or **corrected** (changed to the standard, with the old behaviour's tests
-updated deliberately). Nothing is dropped silently.
+This document retains the representation baseline from the original UML implementation and
+records how the bundled profile preserved, mapped or corrected it. The original counts and
+UB-S descriptions below are historical, not a list of current limitations. Current coverage is
+in the [standards inventory](README.md); later representation decisions and implemented UMLDI
+are in [UML design](../uml-design.md).
 
-Machine-generated coverage of the metamodel is in [inventory/uml-2.5.1.csv](inventory/uml-2.5.1.csv):
-62 metaclasses and 48 metamodel properties have native counterparts (status `partial`), and 23
-native fields have no same-named UML property (status `decision`). This page explains those rows
-and the behaviour the CSV cannot show.
+Outcomes are **preserved** (same behavior behind descriptors or a UML capability), **mapped**
+(a native representation with a documented standard mapping and round-trip tests), or
+**corrected** (changed to the standard, with regression evidence). Nothing is dropped silently.
 
 ## 1. Architect modeling extensions (preserve, keep out of conformance evidence)
 
@@ -38,11 +36,11 @@ and the behaviour the CSV cannot show.
 | UB-R12 | A lifeline is typed by a classifier (`typeId`) or represents an object (`instanceId`) | `Lifeline.represents` a connectable element (a property) | ADR 0008 §11, §13 | sequence and object tests |
 | UB-R13 | The sequence diagram's vertical layout, activations and covered lifelines are derived from message order | Occurrence specifications and execution specifications are model elements | ADR 0008 §11; `SequenceLayout` | `SequenceDiagramTest`, `SequenceNotationTest` |
 
-## 3. Prototype simplifications (correct or complete in milestone 4)
+## 3. Historical prototype simplifications
 
-These are the release notes' known limitations ([release.md](../release.md)) seen as coverage
-gaps. Each corresponds to `open` rows in the inventory; they are listed here because they change
-existing behaviour when completed, not only add to it.
+These describe the old prototype, not current release limitations. The outcomes below record
+how the bundled profile superseded them; current interchange evidence is in
+[UML design](../uml-design.md#xmi-and-diagram-interchange).
 
 | ID | Simplification | Inventory rows affected |
 | --- | --- | --- |
@@ -60,7 +58,7 @@ existing behaviour when completed, not only add to it.
 | UB-S12 | No UML diagram interchange (UMLDI); diagrams are not exported | `umldi:*` rows |
 | UB-S13 | Label positions are automatic and not stored | UMLDI label shapes |
 
-## 4. Open provisional choices (owner input pending before milestone 4)
+## 4. Resolved notation decision
 
 | ID | Choice | Status |
 | --- | --- | --- |
@@ -79,19 +77,20 @@ existing behaviour when completed, not only add to it.
 | `Association.ends[0].navigable`, `ends[1].navigable` | UB-R2 (UML derives navigability from end ownership and `navigableOwnedEnd`) |
 | `StereotypeApplication.stereotypeId`, `.documentation` | UB-R11 |
 
-## 6. Documentation drift found
+## 6. Historical requirement text
 
 The Phase 7 requirement rows still describe some pre-ADR 0009 ownership (for example P7-31:
 "deployments are owned by their target … communication paths … are owned by packages"). The code,
-tests, format-v1.md and ADR 0009 agree with each other; the requirement text is stale. It is left
-unchanged here and should be corrected with the next Phase 7 documentation pass, so that milestone
-4 uses the code and ADR 0009 as the behaviour source.
+tests, format-v1.md and ADR 0009 agree with each other; the requirement text is stale. The [requirements](../requirements.md) retain those original IDs and evidence as a historical
+record, with replacement-test mappings. Use the current specifications and superseding decisions
+for implemented behavior.
 
-## 7. Outcomes on the bundled UML profile (milestone 4a)
+## 7. Outcomes on the bundled UML profile
 
 Each row's outcome on `org.architect.uml@1.0.0`, with its evidence in `architect-profile-uml`'s
-`UmlBehaviorTest` (one test per row, named after it). The simplifications UB-S1–S13 stay open
-until milestones 4c–4e, as [profile-milestone-4.md](../profile-milestone-4.md) tracks.
+`UmlBehaviorTest` (one test per row, named after it). The following sections retain the representation outcomes. The original simplification list
+above is historical; UMLDI is now implemented, with coverage reconciliation tracked separately
+in the [roadmap](../roadmap.md).
 
 | Row | Outcome | How |
 | --- | --- | --- |

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The scene of a file-defined profile diagram comes from notation descriptors alone: shapes, text
  * templates, compartments, a packaged symbol, nesting, a decorated line and a hub, with hit testing
- * and an SVG export of the same marks (PLAN_PROFILE.md §8.1).
+ * and an SVG export of the same marks (docs/profile-definition.md).
  */
 class ProfileSceneTest {
   @Test

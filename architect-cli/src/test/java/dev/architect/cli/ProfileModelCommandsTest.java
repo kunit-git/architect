@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Headless commands on profile models (PLAN_PROFILE.md milestone 3): model creation selecting a
- * profile, the draft-profile preview, SVG export from the profile's notation and canonicalization,
- * all without the desktop.
+ * Headless commands on profile models (docs/architecture.md): model creation selecting a profile,
+ * the draft-profile preview, SVG export from the profile's notation and canonicalization, all
+ * without the desktop.
  */
 class ProfileModelCommandsTest {
   static final Path SERVICES =

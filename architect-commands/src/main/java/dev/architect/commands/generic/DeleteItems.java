@@ -7,7 +7,7 @@ import java.util.*;
 
 /**
  * Deletes items with everything that depends on them, following the descriptors only
- * (PLAN_PROFILE.md §7):
+ * (docs/architecture.md):
  *
  * <ul>
  *   <li>the items they own, transitively, which includes connections owned by their source (ADR

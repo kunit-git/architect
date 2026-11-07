@@ -13,12 +13,12 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * Visual baselines of milestone 4d (PLAN_PROFILE.md §14, Notation): the SVG export of every diagram
- * of the shop sample and of {@link UmlGallery}, which together show all fourteen UML diagram
- * families, is compared with its committed baseline under {@code src/test/resources/visual}. The
- * scene the export writes is the one the desktop paints, so a change to any notation, layout or
- * shape shows up here as a reviewed diff. Run with {@code -Darchitect.updateBaselines=true} to
- * rewrite the baselines; review the diff.
+ * Visual baselines of milestone 4d (docs/architecture.md, Notation): the SVG export of every
+ * diagram of the shop sample and of {@link UmlGallery}, which together show all fourteen UML
+ * diagram families, is compared with its committed baseline under {@code
+ * src/test/resources/visual}. The scene the export writes is the one the desktop paints, so a
+ * change to any notation, layout or shape shows up here as a reviewed diff. Run with {@code
+ * -Darchitect.updateBaselines=true} to rewrite the baselines; review the diff.
  */
 class UmlVisualBaselineTest {
   private static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());

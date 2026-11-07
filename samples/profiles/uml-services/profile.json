@@ -5,7 +5,7 @@
   "schemaVersion": 1,
   "baseline": "UML 2.5.1",
   "license": "CC0-1.0",
-  "description": "A profile derived from the bundled UML profile (PLAN_PROFILE.md §11): microservices are UML components with an owning team, a tier and endpoints, calls are UML usages with a protocol, and a service architecture diagram mixes them with UML's own interfaces and packages. Models of it keep every UML diagram, rule and library.",
+  "description": "A profile derived from the bundled UML profile (docs/profile-definition.md): microservices are UML components with an owning team, a tier and endpoints, calls are UML usages with a protocol, and a service architecture diagram mixes them with UML's own interfaces and packages. Models of it keep every UML diagram, rule and library.",
   "dependencies": [
     {
       "id": "org.architect.uml",

@@ -10,7 +10,7 @@ every relationship is owned by its source.
 
 ## Context
 
-Phase 7 of the plan ([ARCHITECT_PLAN.md](../../ARCHITECT_PLAN.md)) widens the UML subset beyond
+Phase 7 of the plan ([architecture](../architecture.md)) widens the UML subset beyond
 the MVP's classes and components and adds interchange with other tools. It is explicitly
 incremental (6–12+ weeks): each diagram family is a vertical slice that ships on its own, and
 the exit gate applies *per feature*: supported constructs survive native save/reload, editing,

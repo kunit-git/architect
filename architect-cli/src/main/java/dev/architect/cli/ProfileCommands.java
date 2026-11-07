@@ -9,8 +9,8 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * File-based profile authoring (PLAN_PROFILE.md §11): validate a profile package and inspect its
- * compiled catalog. Dependencies resolve only from the given repository folders; nothing is
+ * File-based profile authoring (docs/profile-definition.md): validate a profile package and inspect
+ * its compiled catalog. Dependencies resolve only from the given repository folders; nothing is
  * downloaded. Headless; they never initialize AWT/Swing.
  */
 final class ProfileCommands {
@@ -71,7 +71,7 @@ final class ProfileCommands {
   }
 
   /**
-   * Builds the sample model of a draft profile (PLAN_PROFILE.md §11 step 4): a diagram of each
+   * Builds the sample model of a draft profile (docs/profile-definition.md): a diagram of each
    * entry type with every palette tool run once or twice, through the same recipes and checks as
    * the desktop and MCP. Prints what each tool did and the sample's findings; with {@code output}
    * writes the sample as a model (with the profile pinned) and with {@code svg} one SVG per

@@ -10,10 +10,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Dependency lock resolution (PLAN_PROFILE.md §4.3, §6.2; ADR 0013 §2, ADR 0015): exact versions,
- * one version per namespace, conflicts and cycles reported, a derived profile specializing its
- * base's stereotypes, references limited to the dependency closure, and a lock that pins every
- * package by digest and is verified offline.
+ * Dependency lock resolution (docs/architecture.md; ADR 0013 §2, ADR 0015): exact versions, one
+ * version per namespace, conflicts and cycles reported, a derived profile specializing its base's
+ * stereotypes, references limited to the dependency closure, and a lock that pins every package by
+ * digest and is verified offline.
  */
 class ResolverTest {
   private static Pkg base(String version) {

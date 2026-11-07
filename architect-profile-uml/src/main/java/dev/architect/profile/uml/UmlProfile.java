@@ -17,7 +17,7 @@ import java.io.UncheckedIOException;
 import java.util.*;
 
 /**
- * The UML language bundled with Architect (PLAN_PROFILE.md §9.2, milestone 4): the {@code
+ * The UML language bundled with Architect (docs/standards/README.md, milestone 4): the {@code
  * org.architect.uml} profile package shipped as resources of this module, and the capabilities
  * behind it, which the composition root installs. The package is data like any other profile; what
  * the rule language and notation cannot express is in capabilities with versioned contracts (ADR

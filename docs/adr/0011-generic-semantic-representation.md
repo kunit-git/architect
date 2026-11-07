@@ -1,10 +1,10 @@
 # ADR 0011: Generic semantic representation
 
-Status: proposed with profile milestone 0; subject to owner review at that milestone's exit gate.
+Status: proposed; original approval status retained.
 Date: 2026-10-27. On acceptance it supersedes the one-Java-record-per-kind model of
 [ADR 0003](0003-domain-model-and-command-engine.md) and the closed `ElementKind` and `DiagramKind`
-enums; it keeps ADR 0003's command engine, snapshots and transactions. Plan:
-[PLAN_PROFILE.md](../../PLAN_PROFILE.md) §5–§6.
+enums; it keeps ADR 0003's command engine, snapshots and transactions. Design reference:
+[architecture](../architecture.md).
 
 ## Context
 
@@ -12,7 +12,7 @@ Architect's semantic model is a sealed interface of 63 UML records with a closed
 enum (format-v1.md §4). Adding a kind means a new record, enum constant, codec branch, rule table
 entry, property table entry, notation branch and desktop switch. The profile plan requires
 file-defined stereotypes to take part in every generic operation without any of those
-([PLAN_PROFILE.md](../../PLAN_PROFILE.md) §6.1), while keeping what the current model gets right:
+([architecture](../architecture.md)), while keeping what the current model gets right:
 typed values checked on every edit, references the engine can find, narrow per-record diffs, and
 the ownership rules of ADR 0009.
 
@@ -133,14 +133,11 @@ notation inventory requires them.
 ## Consequences
 
 - Every kind-specific branch in commands, storage, validation, diagrams, desktop and MCP is
-  replaced by descriptor lookups or registered capabilities (PLAN_PROFILE.md §3). The UML
-  inventory's 23 `native-only` rows each need a recorded mapping or extension decision in
-  milestone 4.
+  replaced by descriptor lookups or registered capabilities. The original native-only UML
+  representations are classified in the [UML baseline](../standards/uml-baseline.md).
 - Edits keep narrow diffs: a property edit rewrites one item file; a profile upgrade that adds an
   optional property rewrites nothing (absent values are absent keys).
-- Property display order in prototype inheritance is own-first, then ancestors in qualified-name
-  order; milestone 1 must define a linearization (C3 or declared order) so forms are stable and
-  intuitive. *Resolved in milestone 1:* stereotypes are C3-linearized; properties are listed most
+- Property display order is resolved: stereotypes are C3-linearized; properties are listed most
   general declarer first, each in declaration order, and a redeclaration keeps the place of what
   it overrides ([profile-definition.md](../profile-definition.md) §6).
 - Merge identity for structured members is explicit; Git semantic merge (ADR 0007) gains member

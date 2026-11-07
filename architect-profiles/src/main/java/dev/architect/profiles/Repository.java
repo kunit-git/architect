@@ -10,7 +10,7 @@ import java.util.*;
 /**
  * The profile packages available offline: bundled ones, a model's own copies, or folders a user
  * names. A repository never downloads anything; resolution only picks what is listed here
- * (PLAN_PROFILE.md §12).
+ * (docs/mcp.md).
  */
 public interface Repository {
   /** The packages of {@code id}, by ascending version. */

@@ -12,7 +12,7 @@ import java.util.*;
  * (clause 12) on generic items: qualified names, members and imports, the members a package makes
  * visible, applied profiles and the extensions of stereotypes. Imports and profile applications are
  * items their importing namespace or applying package owns; an extension is an item its stereotype
- * owns and names its metaclass by kind (UB-S3, UB-S4 decisions in profile-milestone-4.md).
+ * owns and names its metaclass by kind (UB-S3, UB-S4 decisions in docs/uml-design.md).
  */
 public final class UmlNamespaces {
   /** {@code NamedElement::separator()}. */

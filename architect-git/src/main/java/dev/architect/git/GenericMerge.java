@@ -12,7 +12,7 @@ import java.util.*;
 import java.util.function.Function;
 
 /**
- * Pure, headless three-way merge of format-2 snapshots by stable identity (PLAN_PROFILE.md §7):
+ * Pure, headless three-way merge of format-2 snapshots by stable identity (docs/architecture.md):
  * items, diagrams and views by ID, then field by field through {@link JsonMerge}, structured
  * members by member ID. The profile binding merges as one value: one side's upgrade is taken,
  * competing versions are a {@link Conflict.Kind#PROFILE} conflict and nothing else is merged, since

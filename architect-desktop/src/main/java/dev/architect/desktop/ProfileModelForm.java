@@ -18,11 +18,12 @@ import javax.swing.border.TitledBorder;
 
 /**
  * The property form of one item, generated from its stereotype's descriptors by {@link Forms}
- * (PLAN_PROFILE.md §8.2): text, number and boolean fields, enumeration choices, reference pickers
- * that offer only valid targets, collections whose members can be added, removed and reordered,
- * nested structures, and read-only derived and owner-derived values. A file-defined stereotype gets
- * a complete form without UI code. Each change is a {@link SetValue} of the whole property, checked
- * by the transaction's validation; a rejected value shows its findings and changes nothing.
+ * (docs/profile-definition.md): text, number and boolean fields, enumeration choices, reference
+ * pickers that offer only valid targets, collections whose members can be added, removed and
+ * reordered, nested structures, and read-only derived and owner-derived values. A file-defined
+ * stereotype gets a complete form without UI code. Each change is a {@link SetValue} of the whole
+ * property, checked by the transaction's validation; a rejected value shows its findings and
+ * changes nothing.
  */
 final class ProfileModelForm extends JPanel {
   private final ProfileModelWorkspace workspace;

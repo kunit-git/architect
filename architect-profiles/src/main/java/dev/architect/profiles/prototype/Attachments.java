@@ -8,7 +8,7 @@ import java.util.*;
  * Attached notation: node views placed on another node's boundary (ports, pins, boundary events)
  * and lines that end on other lines (an association class's dashed line, a hub's spokes). Placement
  * is relative to the host, so moving the host moves what is attached without rewriting it, and the
- * attachment graph is checked for missing hosts and cycles (PLAN_PROFILE.md §8.1).
+ * attachment graph is checked for missing hosts and cycles (docs/profile-definition.md).
  *
  * <p>Attachment is presentation only: attaching a view never re-owns its element.
  */

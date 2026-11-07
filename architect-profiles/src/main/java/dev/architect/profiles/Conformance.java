@@ -13,8 +13,8 @@ import java.util.*;
  * Checks one item against its compiled stereotype: value types, multiplicities, enumeration
  * literals, member identities, derived and owner-derived values (category {@link Category#VALUE}),
  * and reference targets, ownership and connection roles ({@link Category#STRUCTURAL}). Findings
- * carry the value path, so editors and import reports can point at the field (PLAN_PROFILE.md
- * §5.4).
+ * carry the value path, so editors and import reports can point at the field
+ * (docs/profile-definition.md).
  */
 public final class Conformance {
   /** The built-in codes; profile constraints may not reuse them. */

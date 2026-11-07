@@ -10,11 +10,11 @@ import dev.architect.profiles.model.*;
 import java.util.*;
 
 /**
- * Validates a format-2 {@link Snapshot} against its own profile environment (PLAN_PROFILE.md §5.4,
- * §7): every item through the profile's {@link Validation} (conformance, rules and capabilities,
- * order groups, ownership cycles), the root, and every diagram and view through the diagram types
- * and presentations of the profile. Nothing here names a stereotype: a file-defined profile gets
- * the same checks as a bundled one.
+ * Validates a format-2 {@link Snapshot} against its own profile environment
+ * (docs/profile-definition.md): every item through the profile's {@link Validation} (conformance,
+ * rules and capabilities, order groups, ownership cycles), the root, and every diagram and view
+ * through the diagram types and presentations of the profile. Nothing here names a stereotype: a
+ * file-defined profile gets the same checks as a bundled one.
  *
  * <p>Findings keep their category: value/type and structural ones block a transaction that
  * introduces them, semantic ones are reported only. Diagram and view findings are structural. They

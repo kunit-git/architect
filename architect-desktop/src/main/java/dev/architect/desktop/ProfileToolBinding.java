@@ -8,14 +8,14 @@ import dev.architect.profiles.model.Names;
 import java.util.*;
 
 /**
- * Binds the inputs of a palette tool's recipe from what the user points at (PLAN_PROFILE.md §8.2):
- * each click binds the next input to the innermost shape under it whose item the input accepts; an
- * input nothing on the diagram could satisfy but the diagram's owner can (the landscape owning a
- * new team) is bound to the owner without a click. The first click also says where new shapes go
- * and which shape they are drawn inside. A repeating input (the other ends of an N-ary association)
- * takes clicks until it is full or the user finishes; each click can be taken back. Creation from
- * the selection binds the same inputs from the selected shapes, so mouse and keyboard run the same
- * recipe with the same rule.
+ * Binds the inputs of a palette tool's recipe from what the user points at
+ * (docs/profile-definition.md): each click binds the next input to the innermost shape under it
+ * whose item the input accepts; an input nothing on the diagram could satisfy but the diagram's
+ * owner can (the landscape owning a new team) is bound to the owner without a click. The first
+ * click also says where new shapes go and which shape they are drawn inside. A repeating input (the
+ * other ends of an N-ary association) takes clicks until it is full or the user finishes; each
+ * click can be taken back. Creation from the selection binds the same inputs from the selected
+ * shapes, so mouse and keyboard run the same recipe with the same rule.
  */
 final class ProfileToolBinding {
   private final ProfileEnvironment env;

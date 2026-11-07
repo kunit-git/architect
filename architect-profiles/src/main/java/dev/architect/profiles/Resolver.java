@@ -6,7 +6,7 @@ import java.util.*;
 
 /**
  * Resolves a root profile's dependency closure against an offline {@link Repository}
- * (PLAN_PROFILE.md §6.2, ADR 0013 §2). Dependencies name exact versions; one version per profile
+ * (docs/format-v2.md, ADR 0013 §2). Dependencies name exact versions; one version per profile
  * namespace is allowed, and conflicting requirements are an error rather than a reason to pick the
  * newest. Resolving from a lock checks that the same packages, by digest, are still available.
  */

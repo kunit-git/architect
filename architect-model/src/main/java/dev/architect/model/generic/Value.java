@@ -7,7 +7,7 @@ import java.util.*;
 /**
  * A typed property value. An absent value is the absence of the key, not a value. A {@link Ref} is
  * a different type from a {@link Text} that happens to contain a UUID, so traversal, deletion and
- * copying never mistake one for the other (PLAN_PROFILE.md §5.2).
+ * copying never mistake one for the other (docs/profile-definition.md).
  */
 public sealed interface Value {
   record Text(String value) implements Value {

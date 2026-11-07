@@ -12,7 +12,7 @@ import java.util.*;
  * parameters, the methods of behavioral features, and the UML text of behaviors and triggers.
  * Behaviors, events and triggers are items: a state owns its entry, do and exit behaviors, a
  * transition its triggers and effect, a package its events (step 8 decisions in
- * profile-milestone-4.md).
+ * docs/uml-design.md).
  */
 public final class UmlBehaviors {
   private final Uml uml;

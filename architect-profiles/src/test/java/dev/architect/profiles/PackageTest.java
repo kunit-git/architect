@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Profile packages are data (PLAN_PROFILE.md §11): enumerated files with safe paths and bounded
- * sizes, static assets only, and a content digest over a canonical index that does not depend on
- * where the files were read from.
+ * Profile packages are data (docs/profile-definition.md): enumerated files with safe paths and
+ * bounded sizes, static assets only, and a content digest over a canonical index that does not
+ * depend on where the files were read from.
  */
 class PackageTest {
   @TempDir Path dir;

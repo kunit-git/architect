@@ -7,7 +7,7 @@ import dev.architect.profiles.VectorSymbol.Segment;
 import java.util.*;
 
 /**
- * The shared vector vocabulary of profile-driven diagrams (PLAN_PROFILE.md §8.1): every node
+ * The shared vector vocabulary of profile-driven diagrams (docs/profile-definition.md): every node
  * outline, compartment line, symbol, line, decoration, hub and text of a {@link ProfileScene} is a
  * mark in diagram coordinates. The Java2D painter and {@link ProfileSvg} draw the same marks in the
  * same order, so the screen and every export agree. Colours are {@code #rrggbb}; a null fill or

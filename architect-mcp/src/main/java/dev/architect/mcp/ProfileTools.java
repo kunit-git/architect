@@ -27,7 +27,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
- * The MCP tools of a format-2 model (contract {@value #SCHEMA_VERSION}, PLAN_PROFILE.md §12): every
+ * The MCP tools of a format-2 model (contract {@value #SCHEMA_VERSION}, docs/mcp.md): every
  * description of the language comes from the selected profile's catalog (stereotypes with their
  * property schemas and defaults, connection roles and valid targets, diagram types, palettes and
  * recipe inputs, presentations and rules), and every change goes through the generic command

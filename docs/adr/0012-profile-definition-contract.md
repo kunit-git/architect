@@ -1,7 +1,7 @@
 # ADR 0012: Profile definition contract
 
-Status: proposed with profile milestone 0; subject to owner review at that milestone's exit gate.
-Date: 2026-10-27. Plan: [PLAN_PROFILE.md](../../PLAN_PROFILE.md) §2, §5, §11.
+Status: proposed; original approval status retained.
+Date: 2026-10-27. Design reference: [architecture](../architecture.md).
 
 ## Context
 
@@ -55,7 +55,7 @@ connection roles (owner, property or ends bindings, [ADR 0011](0011-generic-sema
 §4), order scope and presentations. Property types are `text`, `boolean`, `integer`, `decimal`,
 `{"enum": […]}`, `{"reference": […], "onDelete": restrict|cascade|clear}` and
 `{"structure": …, "identified": …, "fields": […]}`. Constraints, notation and recipes follow
-PLAN_PROFILE.md §5.1; their schemas are written in milestone 1 (see
+the implemented profile definition contract (see
 [profile-definition.md](../profile-definition.md) and the published
 `profile-definition-1.schema.json`).
 
@@ -98,7 +98,7 @@ external URLs or executable SVG.
 
 ## Consequences
 
-- The milestone 1 compiler implements the prototype's checks (`Catalog`) with the full schema.
+- The compiler implements the prototype's checks (`Catalog`) with the full schema.
 - Existing `UmlProfile`, `UmlStereotype` and `StereotypeApplication` records move into the UML
   profile as ordinary stereotypes (`org.architect.uml:Profile` and so on).
 - Desktop, MCP and CLI discovery are generated from the compiled catalog; the prototype's

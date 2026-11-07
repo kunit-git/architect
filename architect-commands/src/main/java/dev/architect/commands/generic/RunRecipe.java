@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 /**
- * Runs a creation recipe of the diagram's type (PLAN_PROFILE.md §5.1, §8.2) as part of the
+ * Runs a creation recipe of the diagram's type (docs/profile-definition.md) as part of the
  * transaction: the profile's {@link Recipes} plan the items with their defaults, member IDs and
  * order keys, and every placement becomes a view on {@code diagram}: nodes at {@code at} (each
  * further node offset diagonally), lines between views of the connection's endpoints. With a {@code

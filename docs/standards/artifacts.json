@@ -1,5 +1,5 @@
 {
-  "about": "Pinned standard artifacts for the Architect profile inventories (PLAN_PROFILE.md milestone 0). scripts/standards.py fetches each URL, checks size and SHA-256, and fails on any difference. Do not edit a checksum to make a fetch pass: a changed artifact is a new baseline and needs review.",
+  "about": "Pinned standard artifacts for the Architect profile inventories (docs/architecture.md). scripts/standards.py fetches each URL, checks size and SHA-256, and fails on any difference. Do not edit a checksum to make a fetch pass: a changed artifact is a new baseline and needs review.",
   "retrieved": "2026-10-27",
   "artifacts": [
     {

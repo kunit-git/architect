@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * An agent models with the file-defined services profile through MCP (PLAN_PROFILE.md §12,
- * milestone 3): discovery comes from the profile catalog, edits are typed operations on profile IDs
- * decoded against its descriptors, and results carry the environment digest used for stale checks
- * and preview tokens.
+ * An agent models with the file-defined services profile through MCP (docs/mcp.md, milestone 3):
+ * discovery comes from the profile catalog, edits are typed operations on profile IDs decoded
+ * against its descriptors, and results carry the environment digest used for stale checks and
+ * preview tokens.
  */
 class ProfileToolsTest {
   @TempDir Path temp;

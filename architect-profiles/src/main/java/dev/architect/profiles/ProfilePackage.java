@@ -19,8 +19,8 @@ import java.util.regex.Pattern;
 
 /**
  * An immutable profile package: its manifest and the bytes of every file the manifest enumerates.
- * Reading is data processing only (PLAN_PROFILE.md §11): paths are checked, sizes are bounded,
- * assets are static, and nothing in a package is executed or fetched.
+ * Reading is data processing only (docs/profile-definition.md): paths are checked, sizes are
+ * bounded, assets are static, and nothing in a package is executed or fetched.
  *
  * <p>The {@linkplain #digest() digest} is the SHA-256 of the canonical {@linkplain #index() index},
  * which lists each file's path and SHA-256 (ADR 0013 §2), so verification names the file that

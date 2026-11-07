@@ -9,7 +9,7 @@ import java.util.*;
  * Validates items against a compiled environment: {@link Conformance} plus every applicable profile
  * {@link Constraint}, evaluated in the bounded rule language or by an installed {@link
  * ConstraintCheck}. A constraint whose capability has no installed implementation, or whose rule
- * exceeds its budget, is reported, never skipped (PLAN_PROFILE.md §5.4). Findings are sorted
+ * exceeds its budget, is reported, never skipped (docs/profile-definition.md). Findings are sorted
  * deterministically.
  */
 public final class Validation {

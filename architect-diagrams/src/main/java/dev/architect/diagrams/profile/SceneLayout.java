@@ -8,12 +8,12 @@ import dev.architect.profiles.model.Snapshot;
 import java.util.*;
 
 /**
- * The scene contract of a specialized layout (PLAN_PROFILE.md §8.1, ADR 0014 §4): given a diagram's
- * node views with their stored geometry made absolute, the bounds the scene draws them at. A
- * diagram type selects its layout by ID ({@code free}, or a declared layout capability). The scene
- * runs the layout once, and painting, hit testing, sizing and SVG export all use its result, so a
- * specialized layout (lanes, time axes, interaction fragments) can never look different on screen
- * and in an export. A layout computes geometry only; it never changes the model.
+ * The scene contract of a specialized layout (docs/profile-definition.md, ADR 0014 §4): given a
+ * diagram's node views with their stored geometry made absolute, the bounds the scene draws them
+ * at. A diagram type selects its layout by ID ({@code free}, or a declared layout capability). The
+ * scene runs the layout once, and painting, hit testing, sizing and SVG export all use its result,
+ * so a specialized layout (lanes, time axes, interaction fragments) can never look different on
+ * screen and in an export. A layout computes geometry only; it never changes the model.
  */
 public interface SceneLayout {
   /** The layout that draws every view where it is stored. */

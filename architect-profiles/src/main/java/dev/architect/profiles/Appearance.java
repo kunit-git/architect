@@ -7,10 +7,10 @@ import dev.architect.model.generic.Value.*;
 import java.util.*;
 
 /**
- * How one item looks under one presentation (PLAN_PROFILE.md §8.1): the presentation with its first
- * holding variant applied, and for a connection with member ends the label and decoration of each
- * line end. Conditions are rules of the bounded rule language; one that cannot be evaluated within
- * its budget does not hold, so a model can never make a diagram fail to draw.
+ * How one item looks under one presentation (docs/profile-definition.md): the presentation with its
+ * first holding variant applied, and for a connection with member ends the label and decoration of
+ * each line end. Conditions are rules of the bounded rule language; one that cannot be evaluated
+ * within its budget does not hold, so a model can never make a diagram fail to draw.
  */
 public final class Appearance {
   private Appearance() {}

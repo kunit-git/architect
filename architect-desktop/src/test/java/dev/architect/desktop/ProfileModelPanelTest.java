@@ -21,9 +21,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The independent services profile end to end in the desktop (PLAN_PROFILE.md milestone 3): a new
- * model selecting the profile, palette tools binding their inputs from clicks, nesting drops with
- * their declared ownership effect, generated property forms, undo, SVG export, and the saved model
+ * The independent services profile end to end in the desktop (docs/architecture.md): a new model
+ * selecting the profile, palette tools binding their inputs from clicks, nesting drops with their
+ * declared ownership effect, generated property forms, undo, SVG export, and the saved model
  * reopened from a copy without the profile folder. No step names a services stereotype in UI code.
  */
 class ProfileModelPanelTest {

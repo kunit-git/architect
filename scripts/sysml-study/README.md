@@ -30,9 +30,9 @@ into a new empty directory outside the repository, check the checksum, and unzip
 
 ## Running
 
-This executes third-party code, so it is run deliberately by a person (the Milestone 0 session
-was not permitted to run it). From the repository root, with `$PILOT` the unzipped `sysml`
-directory:
+The fixture run is still outstanding. The oracle download/CI decision is tracked as Q3 in the
+[roadmap](../../docs/roadmap.md#unresolved-product-decisions). From the repository root, with
+`$PILOT` the unzipped `sysml` directory:
 
 ```sh
 javac -cp "$PILOT/jupyter-sysml-kernel-0.59.0-all.jar" -d target/sysml-study scripts/sysml-study/Harness.java

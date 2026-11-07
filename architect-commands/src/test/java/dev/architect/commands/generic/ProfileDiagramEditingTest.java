@@ -17,10 +17,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Diagram editing of a file-defined profile as the desktop and MCP do it (PLAN_PROFILE.md milestone
- * 3): drops follow the diagram type's nesting rules, a nesting that owns its child moves the item
- * in the same transaction, palette tools place their shapes inside the shape they were used on, and
- * a draft profile's palette builds a sample model.
+ * Diagram editing of a file-defined profile as the desktop and MCP do it (docs/architecture.md
+ * milestone 3): drops follow the diagram type's nesting rules, a nesting that owns its child moves
+ * the item in the same transaction, palette tools place their shapes inside the shape they were
+ * used on, and a draft profile's palette builds a sample model.
  */
 class ProfileDiagramEditingTest {
   final Editor editor = new Editor(ServicesModel.build(), Ids.seeded(11), 100, Map.of());

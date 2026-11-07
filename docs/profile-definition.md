@@ -1,6 +1,6 @@
 # Profile definition reference (schema version 1)
 
-Written in profile milestone 1. An **Architect profile** is a versioned package of JSON files that
+An **Architect profile** is a versioned package of JSON files that
 defines a modeling language: its stereotypes (the types of model items, connections included),
 diagram types with palettes and creation recipes, constraints in a bounded rule language, and
 notation. Profiles are data: nothing in a package is executed, loaded as code or fetched
@@ -105,7 +105,7 @@ picked instead. Missing packages are `MISSING_DEPENDENCY`, cycles `DEPENDENCY_CY
 A package sees its own namespace and its dependencies' closures; naming a stereotype of a package
 that is in the environment but not among its own dependencies is `NOT_IN_CLOSURE`.
 
-The lock (`ProfileLock`, stored in a model as `profiles/lock.json` from milestone 2) lists the root,
+The lock (`ProfileLock`, stored in a model as `profiles/lock.json` in format 2) lists the root,
 every package with version, digest and direct dependencies, and every capability with its version,
 in canonical order. Its SHA-256 is the **environment digest** that identifies the compiled
 environment. Verifying a lock against a repository refuses a package whose digest differs
@@ -541,14 +541,13 @@ documents instead of writing them (UML's XMI writes `PrimitiveTypes.xmi#String`)
 
 ## 12. Not yet in schema version 1
 
-Profile upgrades and their diffs, `profile new` and `profile pack`, and interchange capabilities
-are later milestones (PLAN_PROFILE.md §13). Layout,
-constraint and derived-value capabilities are installed with the bundled UML profile (milestone 4).
+Profile upgrade previews and rollback, `profile new` and `profile pack` remain in the
+[roadmap](roadmap.md#profile-lifecycle). Layout, constraint and derived-value capabilities are
+installed with bundled UML; UML XMI and diagram interchange are implemented in its adapter.
 
 ## 13. Bundled profiles
 
-Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML,
-milestone 4). `init --profile org.architect.uml` and the desktop's *New Profile Model…* create a
+Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1). `init --profile org.architect.uml` and the desktop's *New Profile Model…* create a
 model with the newest bundled version. A model pins a copy of the package, like any other. A copy
 of a reserved package inside a model is accepted only when its digest is that of a package this
 Architect bundles. Anything else is `UNKNOWN_BUNDLED_PACKAGE`, so nothing else can claim the

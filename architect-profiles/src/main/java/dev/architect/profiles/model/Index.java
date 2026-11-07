@@ -10,7 +10,7 @@ import dev.architect.profiles.*;
 import java.util.*;
 
 /**
- * Derived lookups over one {@link Snapshot}, all from descriptors (PLAN_PROFILE.md §7): items by
+ * Derived lookups over one {@link Snapshot}, all from descriptors (docs/architecture.md): items by
  * owner, incoming references with their paths and policies, connection ends (owner-derived ones
  * included), order groups, diagrams by owner, views by item and by diagram, and edge views attached
  * to a view. An index is immutable; {@link #apply} returns an updated copy whose cost is
