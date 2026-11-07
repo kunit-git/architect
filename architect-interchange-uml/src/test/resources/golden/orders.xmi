@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">
+<xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101" xmlns:umldi="http://www.omg.org/spec/UML/20161101/UMLDI">
   <xmi:Documentation exporter="Architect"/>
   <uml:Model xmi:id="_9372c470-eead-45ec-99c3-c74c2b3cb633" name="Orders">
     <ownedComment xmi:type="uml:Comment" xmi:id="_9372c470-eead-45ec-99c3-c74c2b3cb633-comment" annotatedElement="_9372c470-eead-45ec-99c3-c74c2b3cb633">
@@ -71,6 +71,203 @@ Path: C:\orders</body>
             <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="_d84944b5-c732-4614-abb4-c3d839ccae20-upper" value="*"/>
           </ownedEnd>
         </packagedElement>
+        <packagedElement xmi:type="umldi:UMLClassDiagram" xmi:id="_75792f69-5a44-4b33-913a-08ec039557dd" name="Order overview" documentation="" resolution="72" heading="_75792f69-5a44-4b33-913a-08ec039557dd-heading">
+          <bounds x="-140.5" y="-10" width="680.5" height="350.25"/>
+          <ownedElement xmi:type="umldi:UMLLabel" xmi:id="_75792f69-5a44-4b33-913a-08ec039557dd-heading" text="class Order overview">
+            <bounds x="-134.5" y="-8" width="140" height="16"/>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5" modelElement="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130">
+            <bounds x="40" y="40" width="200" height="140.5"/>
+            <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-label" modeElement="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" text="Order">
+              <bounds x="122.5" y="46" width="35" height="16"/>
+            </ownedElement>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-attributes">
+              <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-attributes-0" modelElement="_1dec8d3f-1000-4316-adef-d46946da3192" text="- number : String">
+                <bounds x="46" y="66" width="119" height="16"/>
+              </elementInCompartment>
+              <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-attributes-1" modelElement="_07646eb6-d3e9-49a7-a1c5-859b54e43277" text="- status : String = &quot;NEW&quot;">
+                <bounds x="46" y="82" width="175" height="16"/>
+              </elementInCompartment>
+              <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-attributes-2" modelElement="_dace71f5-cfc8-4c7d-aa17-9727684fbe37" text="- total : Decimal">
+                <bounds x="46" y="98" width="119" height="16"/>
+              </elementInCompartment>
+              <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-attributes-3" modelElement="_546e8a8c-c505-43e5-a8b5-30e8f5fa9a94" text="# instances : Integer [0..1] = 0">
+                <bounds x="46" y="114" width="224" height="16"/>
+              </elementInCompartment>
+            </compartment>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-operations">
+              <elementInCompartment xmi:type="umldi:UMLLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-operations-0" modelElement="_565260df-b176-4b57-b3c3-0214753608b3" text="+ addLine(product : String, quantity : Integer [1..*]) : LineItem">
+                <bounds x="46" y="134" width="455" height="16"/>
+              </elementInCompartment>
+              <elementInCompartment xmi:type="umldi:UMLLabel" xmi:id="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5-operations-1" modelElement="_f3588589-3cef-462e-8e32-3cd403c2184b" text="+ cancel()">
+                <bounds x="46" y="150" width="70" height="16"/>
+              </elementInCompartment>
+            </compartment>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Class.box",
+  "x": 40,
+  "y": 40,
+  "width": 200,
+  "height": 140.5
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5" modelElement="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c">
+            <bounds x="-120.5" y="40" width="120" height="60"/>
+            <ownedElement xmi:type="umldi:UMLKeywordLabel" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5-label" modelElement="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c" text="«interface»">
+              <bounds x="-99" y="46" width="77" height="16"/>
+            </ownedElement>
+            <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5-label_2" modeElement="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c" text="Priced">
+              <bounds x="-81.5" y="62" width="42" height="16"/>
+            </ownedElement>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5-attributes"/>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5-operations">
+              <elementInCompartment xmi:type="umldi:UMLLabel" xmi:id="_ba9974b8-e99e-404d-ba9d-c40631e859a5-operations-0" modelElement="_12814a22-ff0f-481e-968c-847c77c1077d" text="+ total() : Decimal">
+                <bounds x="-114.5" y="86" width="133" height="16"/>
+              </elementInCompartment>
+            </compartment>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Interface.box",
+  "x": -120.5,
+  "y": 40,
+  "width": 120,
+  "height": 60
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_d2605b46-2abb-4f94-a7ac-20670a6dfcc5" modelElement="_01a47b6f-6639-4f17-aea4-a32d4e5859c8">
+            <bounds x="40" y="260.25" width="200" height="60"/>
+            <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_d2605b46-2abb-4f94-a7ac-20670a6dfcc5-label" modeElement="_01a47b6f-6639-4f17-aea4-a32d4e5859c8" text="PriorityOrder">
+              <bounds x="94.5" y="266.25" width="91" height="16"/>
+            </ownedElement>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_d2605b46-2abb-4f94-a7ac-20670a6dfcc5-attributes"/>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_d2605b46-2abb-4f94-a7ac-20670a6dfcc5-operations"/>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Class.box",
+  "x": 40,
+  "y": 260.25,
+  "width": 200,
+  "height": 60,
+  "style": {
+    "fillColor": "#fff4cc",
+    "lineColor": "#806000"
+  }
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_f00259cb-1c0c-4e5f-a7b0-04e419de6318" modelElement="_da295aca-1d65-414c-83ca-44c0bb9fc0b6">
+            <bounds x="360" y="40" width="160" height="80"/>
+            <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_f00259cb-1c0c-4e5f-a7b0-04e419de6318-label" modeElement="_da295aca-1d65-414c-83ca-44c0bb9fc0b6" text="LineItem">
+              <bounds x="412" y="46" width="56" height="16"/>
+            </ownedElement>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_f00259cb-1c0c-4e5f-a7b0-04e419de6318-attributes">
+              <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_f00259cb-1c0c-4e5f-a7b0-04e419de6318-attributes-0" modelElement="_c4ee0849-a76f-42db-a821-e52646c02ecb" text="- quantity : Integer = 1">
+                <bounds x="366" y="66" width="168" height="16"/>
+              </elementInCompartment>
+            </compartment>
+            <compartment xmi:type="umldi:UMLCompartment" xmi:id="_f00259cb-1c0c-4e5f-a7b0-04e419de6318-operations"/>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Class.box",
+  "x": 360,
+  "y": 40,
+  "width": 160,
+  "height": 80
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLEdge" xmi:id="_80b2b4ed-83b2-4435-884c-b845b923bc66" modelElement="_2a1b7ac2-7557-4011-abcf-3e89d38140e0" source="_d2605b46-2abb-4f94-a7ac-20670a6dfcc5" target="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5">
+            <waypoint x="140" y="260.25"/>
+            <waypoint x="140" y="220"/>
+            <waypoint x="140.5" y="200"/>
+            <waypoint x="140.46" y="192.5"/>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Generalization.line",
+  "ends": [
+    {
+      "view": "_d2605b46-2abb-4f94-a7ac-20670a6dfcc5",
+      "role": "specific"
+    },
+    {
+      "view": "_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+      "role": "general"
+    }
+  ],
+  "points": [
+    {
+      "x": 140,
+      "y": 220
+    },
+    {
+      "x": 140.5,
+      "y": 200
+    }
+  ]
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLEdge" xmi:id="_93bb2b99-77cc-4a29-86d5-b5935cb23217" modelElement="_4b89b0ba-b86e-4a4f-a68d-426e93362581" source="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5" target="_ba9974b8-e99e-404d-ba9d-c40631e859a5">
+            <waypoint x="40" y="90.18"/>
+            <waypoint x="11.27" y="84.41"/>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:InterfaceRealization.line",
+  "ends": [
+    {
+      "view": "_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+      "role": "implementingClassifier"
+    },
+    {
+      "view": "_ba9974b8-e99e-404d-ba9d-c40631e859a5",
+      "role": "contract"
+    }
+  ],
+  "style": {
+    "lineColor": "#336699"
+  }
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLEdge" xmi:id="_c69fd5f5-7f2a-4f42-80f5-8fb931b7411d" modelElement="_9caffd48-3d93-40b9-aa8e-4464916d3f07" source="_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5" target="_f00259cb-1c0c-4e5f-a7b0-04e419de6318">
+            <waypoint x="255.92" y="98.56"/>
+            <waypoint x="360" y="88.07"/>
+            <ownedElement xmi:id="_c69fd5f5-7f2a-4f42-80f5-8fb931b7411d-end0" xmi:type="umldi:UMLAssociationEndLabel" modelElement="_1cdf4b21-5c65-4058-903e-4aae689f3441" text="order 1">
+              <bounds x="258.91" y="100.31" width="49" height="16"/>
+            </ownedElement>
+            <ownedElement xmi:id="_c69fd5f5-7f2a-4f42-80f5-8fb931b7411d-end1" xmi:type="umldi:UMLAssociationEndLabel" modelElement="_d84944b5-c732-4614-abb4-c3d839ccae20" text="lines 0..*">
+              <bounds x="271.09" y="71.92" width="70" height="16"/>
+            </ownedElement>
+            <ownedElement xmi:id="_c69fd5f5-7f2a-4f42-80f5-8fb931b7411d-label" xmi:type="umldi:UMLNameLabel" modeElement="_9caffd48-3d93-40b9-aa8e-4464916d3f07" text="lines">
+              <bounds x="290.46" y="75.31" width="35" height="16"/>
+            </ownedElement>
+            <xmi:Extension extender="Architect">
+              <extension key="architect:view">{
+  "presentation": "org.architect.uml:Association.line",
+  "ends": [
+    {
+      "view": "_16662c97-e1f4-4a1e-a7e0-63ea6eb4e2b5",
+      "role": "end"
+    },
+    {
+      "view": "_f00259cb-1c0c-4e5f-a7b0-04e419de6318",
+      "role": "end"
+    }
+  ]
+}</extension>
+            </xmi:Extension>
+          </ownedElement>
+          <xmi:Extension extender="Architect">
+            <extension key="architect:diagram">{
+  "owner": "_67d253b7-2c9a-4d33-b908-5db5b12cb238",
+  "type": "org.architect.uml:ClassDiagram",
+  "name": "Order overview"
+}</extension>
+          </xmi:Extension>
+        </packagedElement>
       </packagedElement>
       <packagedElement xmi:type="uml:Class" xmi:id="_8119995b-3fb5-4504-8a14-d2976898c2fc" name="顧客" visibility="public" isAbstract="true">
         <ownedComment xmi:type="uml:Comment" xmi:id="_8119995b-3fb5-4504-8a14-d2976898c2fc-comment" annotatedElement="_8119995b-3fb5-4504-8a14-d2976898c2fc">
@@ -95,6 +292,138 @@ Path: C:\orders</body>
       <packagedElement xmi:type="uml:Component" xmi:id="_e1c9bc18-e3ad-4767-aef3-327eb5fe3404" name="OrderService" visibility="public">
         <ownedAttribute xmi:type="uml:Port" xmi:id="_10bd4206-e998-476d-89c0-a0dac6e564ea" name="api" visibility="public" aggregation="composite" type="_6dfc7fb1-50b5-48f9-9ebd-b8ed270c0e7c"/>
       </packagedElement>
+      <packagedElement xmi:type="umldi:UMLComponentDiagram" xmi:id="_641fe5ff-7f21-4a65-b8f2-59511de866b1" name="Services" documentation="" resolution="72" heading="_641fe5ff-7f21-4a65-b8f2-59511de866b1-heading">
+        <bounds x="0" y="-30" width="365" height="230"/>
+        <ownedElement xmi:type="umldi:UMLLabel" xmi:id="_641fe5ff-7f21-4a65-b8f2-59511de866b1-heading" text="cmp Services">
+          <bounds x="6" y="-28" width="84" height="16"/>
+        </ownedElement>
+        <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_7c44b107-169c-45ce-8435-76478e614036" modelElement="_e1c9bc18-e3ad-4767-aef3-327eb5fe3404">
+          <bounds x="20" y="20" width="240" height="160"/>
+          <ownedElement xmi:type="umldi:UMLKeywordLabel" xmi:id="_7c44b107-169c-45ce-8435-76478e614036-label" modelElement="_e1c9bc18-e3ad-4767-aef3-327eb5fe3404" text="«component»">
+            <bounds x="101.5" y="26" width="77" height="16"/>
+          </ownedElement>
+          <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_7c44b107-169c-45ce-8435-76478e614036-label_2" modeElement="_e1c9bc18-e3ad-4767-aef3-327eb5fe3404" text="OrderService">
+            <bounds x="98" y="42" width="84" height="16"/>
+          </ownedElement>
+          <xmi:Extension extender="Architect">
+            <extension key="architect:view">{
+  "presentation": "org.architect.uml:Component.box",
+  "x": 20,
+  "y": 20,
+  "width": 240,
+  "height": 160
+}</extension>
+          </xmi:Extension>
+        </ownedElement>
+        <ownedElement xmi:type="umldi:UMLShape" xmi:id="_80e663ec-5dae-4283-af05-e6dc9a2c2b57" modelElement="_10bd4206-e998-476d-89c0-a0dac6e564ea">
+          <bounds x="250" y="90" width="20" height="20"/>
+          <xmi:Extension extender="Architect">
+            <extension key="architect:view">{
+  "presentation": "org.architect.uml:Port.box",
+  "x": 250,
+  "y": 90,
+  "width": 20,
+  "height": 20
+}</extension>
+          </xmi:Extension>
+        </ownedElement>
+        <xmi:Extension extender="Architect">
+          <extension key="architect:diagram">{
+  "owner": "_17d2cefe-4425-4773-8558-e6899fc17e37",
+  "type": "org.architect.uml:ComponentDiagram",
+  "name": "Services"
+}</extension>
+        </xmi:Extension>
+      </packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="umldi:UMLClassDiagram" xmi:id="_ce41075e-c0ee-4811-abf6-a3fd86f1bf72" name="Customer view" documentation="顧客の視点" resolution="72" heading="_ce41075e-c0ee-4811-abf6-a3fd86f1bf72-heading">
+      <bounds x="-20" y="-50" width="500" height="170"/>
+      <ownedElement xmi:type="umldi:UMLLabel" xmi:id="_ce41075e-c0ee-4811-abf6-a3fd86f1bf72-heading" text="class Customer view">
+        <bounds x="-14" y="-48" width="133" height="16"/>
+      </ownedElement>
+      <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_86af4ad7-3a69-4d81-be49-b3eb533466bb" modelElement="_8119995b-3fb5-4504-8a14-d2976898c2fc">
+        <bounds x="300" y="0" width="160" height="80"/>
+        <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_86af4ad7-3a69-4d81-be49-b3eb533466bb-label" modeElement="_8119995b-3fb5-4504-8a14-d2976898c2fc" text="顧客">
+          <bounds x="368" y="6" width="24" height="16"/>
+        </ownedElement>
+        <compartment xmi:type="umldi:UMLCompartment" xmi:id="_86af4ad7-3a69-4d81-be49-b3eb533466bb-attributes"/>
+        <compartment xmi:type="umldi:UMLCompartment" xmi:id="_86af4ad7-3a69-4d81-be49-b3eb533466bb-operations"/>
+        <xmi:Extension extender="Architect">
+          <extension key="architect:view">{
+  "presentation": "org.architect.uml:Class.box",
+  "x": 300,
+  "y": 0,
+  "width": 160,
+  "height": 80
+}</extension>
+        </xmi:Extension>
+      </ownedElement>
+      <ownedElement xmi:type="umldi:UMLClassifierShape" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba" modelElement="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130">
+        <bounds x="0" y="0" width="180" height="100"/>
+        <ownedElement xmi:type="umldi:UMLNameLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-label" modeElement="_ec5b80df-f3c8-4c8a-9a80-ff256f3af130" text="Order">
+          <bounds x="72.5" y="6" width="35" height="16"/>
+        </ownedElement>
+        <compartment xmi:type="umldi:UMLCompartment" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-attributes">
+          <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-attributes-0" modelElement="_1dec8d3f-1000-4316-adef-d46946da3192" text="- number : String">
+            <bounds x="6" y="26" width="119" height="16"/>
+          </elementInCompartment>
+          <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-attributes-1" modelElement="_07646eb6-d3e9-49a7-a1c5-859b54e43277" text="- status : String = &quot;NEW&quot;">
+            <bounds x="6" y="42" width="175" height="16"/>
+          </elementInCompartment>
+          <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-attributes-2" modelElement="_dace71f5-cfc8-4c7d-aa17-9727684fbe37" text="- total : Decimal">
+            <bounds x="6" y="58" width="119" height="16"/>
+          </elementInCompartment>
+          <elementInCompartment xmi:type="umldi:UMLTypedElementLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-attributes-3" modelElement="_546e8a8c-c505-43e5-a8b5-30e8f5fa9a94" text="# instances : Integer [0..1] = 0">
+            <bounds x="6" y="74" width="224" height="16"/>
+          </elementInCompartment>
+        </compartment>
+        <compartment xmi:type="umldi:UMLCompartment" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-operations">
+          <elementInCompartment xmi:type="umldi:UMLLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-operations-0" modelElement="_565260df-b176-4b57-b3c3-0214753608b3" text="+ addLine(product : String, quantity : Integer [1..*]) : LineItem">
+            <bounds x="6" y="94" width="455" height="16"/>
+          </elementInCompartment>
+          <elementInCompartment xmi:type="umldi:UMLLabel" xmi:id="_d160dd96-3f29-4bb4-8546-d7fe726572ba-operations-1" modelElement="_f3588589-3cef-462e-8e32-3cd403c2184b" text="+ cancel()">
+            <bounds x="6" y="110" width="70" height="16"/>
+          </elementInCompartment>
+        </compartment>
+        <xmi:Extension extender="Architect">
+          <extension key="architect:view">{
+  "presentation": "org.architect.uml:Class.box",
+  "x": 0,
+  "y": 0,
+  "width": 180,
+  "height": 100
+}</extension>
+        </xmi:Extension>
+      </ownedElement>
+      <ownedElement xmi:type="umldi:UMLEdge" xmi:id="_650982bc-470d-4d02-9931-4f1b86d757c3" modelElement="_adb0c804-a548-45c4-a2bd-9439ac3355c8" source="_d160dd96-3f29-4bb4-8546-d7fe726572ba" target="_86af4ad7-3a69-4d81-be49-b3eb533466bb">
+        <waypoint x="180" y="46.9"/>
+        <waypoint x="300" y="42.76"/>
+        <xmi:Extension extender="Architect">
+          <extension key="architect:view">{
+  "presentation": "org.architect.uml:Dependency.line",
+  "ends": [
+    {
+      "view": "_d160dd96-3f29-4bb4-8546-d7fe726572ba",
+      "role": "client"
+    },
+    {
+      "view": "_86af4ad7-3a69-4d81-be49-b3eb533466bb",
+      "role": "supplier"
+    }
+  ]
+}</extension>
+        </xmi:Extension>
+      </ownedElement>
+      <xmi:Extension extender="Architect">
+        <extension key="architect:diagram">{
+  "owner": "_9372c470-eead-45ec-99c3-c74c2b3cb633",
+  "type": "org.architect.uml:ClassDiagram",
+  "name": "Customer view",
+  "extensions": {
+    "architect:documentation": "顧客の視点"
+  }
+}</extension>
+      </xmi:Extension>
     </packagedElement>
   </uml:Model>
 </xmi:XMI>

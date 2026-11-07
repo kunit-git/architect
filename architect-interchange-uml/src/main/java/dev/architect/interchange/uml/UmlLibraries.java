@@ -44,6 +44,9 @@ final class UmlLibraries {
    */
   static boolean isStandardProfile(String namespace) {
     if (namespace == null) return false;
+    // Some tools name the profile's document instead (Enterprise Architect:
+    // .../StandardProfileL2.xmi).
+    if (namespace.endsWith(".xmi")) namespace = namespace.substring(0, namespace.length() - 4);
     for (var suffix : List.of("/StandardProfile", "/StandardProfileL2", "/StandardProfileL3"))
       if (namespace.endsWith(suffix)) {
         var uml = namespace.substring(0, namespace.length() - suffix.length());

@@ -339,8 +339,10 @@ class WindowWorkflowTest {
           assertTrue(panel.open(shop));
           dialogs.then(xmi);
           panel.action("exportModel").actionPerformed(null);
-          assertEquals("text shown: Exported with omissions", dialogs.last());
-          assertTrue(dialogs.shownTexts.getLast().contains("DIAGRAMS_NOT_EXPORTED"));
+          assertTrue(panel.status().startsWith("Exported the model to"), panel.status());
+          assertTrue(
+              dialogs.shownTexts.stream().noneMatch(t -> t.contains("DIAGRAMS_NOT_EXPORTED")),
+              "diagrams are exported as UMLDI");
         });
     assertArrayEquals(UmlXmi.INSTANCE.export(UmlSamples.shop()).bytes(), Files.readAllBytes(xmi));
     Edt.run(
@@ -367,6 +369,10 @@ class WindowWorkflowTest {
           dialogs.then(xmi, 0);
           panel.action("import").actionPerformed(null);
           assertEquals(UmlSamples.shop().items().size(), snapshot().items().size());
+          assertEquals(
+              UmlSamples.shop().diagrams().size(),
+              snapshot().diagrams().size(),
+              "with the diagrams");
           assertTrue(panel.workspace().session().isDirty(), "imported but not saved");
           assertEquals(
               "Import shop.xmi",

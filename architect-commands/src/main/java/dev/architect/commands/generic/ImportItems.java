@@ -1,6 +1,9 @@
 package dev.architect.commands.generic;
 
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
 import dev.architect.model.generic.Value;
 import java.util.*;
 
@@ -10,11 +13,28 @@ import java.util.*;
  * existing item of the same stereotype with that ID. The transaction is checked like any other, so
  * records that would add blocking problems reject the whole import and leave the model unchanged.
  * Edge views of a replaced connection are re-attached or removed when its ends changed.
+ *
+ * <p>Diagrams, node views and edge views (a standard file's diagram interchange) are written the
+ * same way: each creates a diagram or view under an unused ID or replaces the one with that ID.
+ * Nothing else on a replaced diagram is removed, as an import never deletes.
  */
-public record ImportItems(String description, List<Item> records) implements Edit {
+public record ImportItems(
+    String description,
+    List<Item> records,
+    List<Diagram> diagrams,
+    List<NodeView> nodes,
+    List<EdgeView> edges)
+    implements Edit {
   public ImportItems {
     Objects.requireNonNull(description);
     records = List.copyOf(records);
+    diagrams = List.copyOf(diagrams);
+    nodes = List.copyOf(nodes);
+    edges = List.copyOf(edges);
+  }
+
+  public ImportItems(String description, List<Item> records) {
+    this(description, records, List.of(), List.of(), List.of());
   }
 
   @Override
@@ -54,6 +74,28 @@ public record ImportItems(String description, List<Item> records) implements Edi
       }
     }
     for (var c : connections) Support.repairEdges(scope, c);
+    var snapshot = scope.snapshot();
+    for (var d : diagrams) {
+      if (!seen.add(d.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "The import names " + d.id() + " twice", d.id());
+      if (!snapshot.diagrams().containsKey(d.id()) && scope.inUse(d.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "ID " + d.id() + " is in use", d.id());
+      scope.put(d);
+    }
+    for (var n : nodes) {
+      if (!seen.add(n.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "The import names " + n.id() + " twice", n.id());
+      if (!snapshot.nodes().containsKey(n.id()) && scope.inUse(n.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "ID " + n.id() + " is in use", n.id());
+      scope.put(n);
+    }
+    for (var e : edges) {
+      if (!seen.add(e.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "The import names " + e.id() + " twice", e.id());
+      if (!snapshot.edges().containsKey(e.id()) && scope.inUse(e.id()))
+        throw Reject.of(Reject.DUPLICATE_ID, "ID " + e.id() + " is in use", e.id());
+      scope.put(e);
+    }
   }
 
   private static List<UUID> memberIds(Item item) {

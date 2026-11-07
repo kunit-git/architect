@@ -622,6 +622,9 @@ public final class ProfileTools implements McpTools {
     out.put("created", plan.created());
     out.put("updated", plan.updated());
     out.put("unchanged", plan.unchanged());
+    // Diagrams and views the file's diagram interchange (UMLDI) would create or change.
+    out.put("diagrams", plan.diagrams().size());
+    out.put("views", plan.nodes().size() + plan.edges().size());
     var changes = new ArrayList<Map<String, Object>>();
     for (var item : plan.records()) {
       var o = new LinkedHashMap<String, Object>();

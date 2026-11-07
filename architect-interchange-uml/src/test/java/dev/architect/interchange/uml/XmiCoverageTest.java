@@ -27,7 +27,7 @@ class XmiCoverageTest {
 
   private static final OrderKey ORDER = new OrderKey("V");
 
-  private static UUID id(String label) {
+  static UUID id(String label) {
     return Ids.of("cov:" + label);
   }
 
@@ -1635,14 +1635,14 @@ class XmiCoverageTest {
     b.add(id("inner"), id("busy-r"), "State", "name", "Inner");
     b.add(id("busy-inner"), id("busy"), "Transition", "kind", "local", "target", id("inner"));
     b.add(id("done"), id("life-r"), "FinalState");
-    b.add(id("sub"), id("painter"), "StateMachine", "name", "Sub");
-    b.add(id("sub-in"), id("sub"), "Pseudostate", "name", "start", "kind", "entryPoint");
-    b.add(id("sub-out"), id("sub"), "Pseudostate", "name", "stop", "kind", "exitPoint");
-    b.add(id("sub-r"), id("sub"), "Region");
+    b.add(id("submachine"), id("painter"), "StateMachine", "name", "Sub");
+    b.add(id("sub-in"), id("submachine"), "Pseudostate", "name", "start", "kind", "entryPoint");
+    b.add(id("sub-out"), id("submachine"), "Pseudostate", "name", "stop", "kind", "exitPoint");
+    b.add(id("sub-r"), id("submachine"), "Region");
     b.add(id("work"), id("sub-r"), "State", "name", "Work");
     b.add(id("sub-start"), id("sub-in"), "Transition", "kind", "local", "target", id("work"));
     b.add(id("work-stop"), id("work"), "Transition", "target", id("sub-out"));
-    b.add(id("nested"), id("life-r"), "State", "name", "Nested", "submachine", id("sub"));
+    b.add(id("nested"), id("life-r"), "State", "name", "Nested", "submachine", id("submachine"));
     b.add(
         id("nested-c"),
         id("nested"),
@@ -1743,12 +1743,20 @@ class XmiCoverageTest {
 
   @Test
   void everyKindAndValueSurvivesAnImportIntoAnotherModel() throws Exception {
-    var original = model();
+    var export = assertRoundTrip(model());
+    assertTrue(export.text().contains("xmlns:Paint_x20__x26__x20_Co="));
+  }
+
+  /**
+   * Exports {@code original} (rooted at {@link #MODEL}), imports the file into an empty model and
+   * checks that every item comes back equal apart from its ID and order key, and that exporting the
+   * import gives the same file.
+   */
+  static dev.architect.interchange.Export assertRoundTrip(Snapshot original) throws Exception {
     var export = UmlXmi.INSTANCE.export(original);
     assertTrue(
         export.report().stream().allMatch(l -> l.code().equals("NAME_CHANGED")),
         export.report().toString());
-    assertTrue(export.text().contains("xmlns:Paint_x20__x26__x20_Co="));
     var empty = UmlModels.create(OTHER, "Coverage").build();
     var plan = plan(empty, OTHER, export.bytes(), 3);
     assertEquals(List.of(), plan.report(), plan.report()::toString);
@@ -1771,6 +1779,7 @@ class XmiCoverageTest {
     assertEquals(
         export.text().replace(ExternalIds.nativeId(MODEL), ExternalIds.nativeId(OTHER)),
         UmlXmi.INSTANCE.export(imported).text());
+    return export;
   }
 
   @Test

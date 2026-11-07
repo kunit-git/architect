@@ -399,18 +399,21 @@ final class XmiReader {
     existingByHref.values().forEach(l -> l.sort(Comparator.comparing(Item::id)));
 
     prepare();
+    var umldiDiagrams = XmiDiagramReader.diagrams(doc);
     var top = doc.root;
     var tops =
         Xmi.isXmi(top.dom.getNamespaceURI()) && top.role.equals("XMI")
             ? top.children
             : List.of(top);
-    for (var x : tops) topLevel(x);
+    for (var x : tops) if (!umldiDiagrams.contains(x)) topLevel(x);
     if (staged.isEmpty() && applications.isEmpty() && rootContainers.isEmpty())
       throw new XmiException("The file contains no UML model, package or element");
     resolveDeferredOwners();
     match();
     for (var s : List.copyOf(staged.values())) if (!s.dropped) build(s);
     for (var x : applications) application(x);
+    diagramReader = new XmiDiagramReader(model, doc, source, target.id(), diagramContext());
+    for (var d : umldiDiagrams) diagramReader.read(d);
     orders();
     consistency();
     var findings = validate();
@@ -430,7 +433,59 @@ final class XmiReader {
       } else unchanged++;
     }
     report.sort(Loss.ORDER);
-    return new ImportPlan(target.id(), records, report, findings, created, updated, unchanged);
+    return new ImportPlan(
+        target.id(),
+        records,
+        report,
+        findings,
+        created,
+        updated,
+        unchanged,
+        diagramReader.diagrams,
+        diagramReader.nodes,
+        diagramReader.edges);
+  }
+
+  private XmiDiagramReader diagramReader;
+
+  /** The item reader's view of staged and existing items, for the UMLDI reader. */
+  private XmiDiagramReader.Context diagramContext() {
+    return new XmiDiagramReader.Context() {
+      @Override
+      public UUID item(XmiDocument.Ref ref) {
+        if (ref.href() != null) {
+          for (var library : env.libraries().values())
+            for (var i : library.items())
+              if (ref.href().equals(UmlLibraries.href(env, i.id()))) {
+                if (model.item(i.id()).isPresent()) return i.id();
+                for (var p : primitives) if (p.id.equals(i.id()) && !p.dropped) return i.id();
+              }
+          return null;
+        }
+        var x = doc.byId.get(ref.idref());
+        if (x == null) return nativeId(ref.idref()).flatMap(model::item).map(Item::id).orElse(null);
+        if (rootContainers.contains(x)) return target.id();
+        var s = staged.get(x);
+        if (s != null && !s.dropped && s.id != null && s.record != null) return s.id;
+        return null;
+      }
+
+      @Override
+      public Item record(UUID id) {
+        for (var s : all()) if (id.equals(s.id) && !s.dropped && s.record != null) return s.record;
+        return model.item(id).orElse(null);
+      }
+
+      @Override
+      public UUID newId() {
+        return XmiReader.this.newId();
+      }
+
+      @Override
+      public void loss(String code, X x, String message) {
+        XmiReader.this.loss(code, x, message);
+      }
+    };
   }
 
   private List<Staged> all() {
@@ -2795,26 +2850,48 @@ final class XmiReader {
       var records = new ArrayList<Item>();
       for (var s : all())
         if (!s.dropped && s.record != null && !s.record.equals(s.existing)) records.add(s.record);
-      if (records.isEmpty()) return List.of();
+      diagramReader.prune(this::imported, Set.of());
+      var views = diagramReader;
+      if (records.isEmpty()
+          && views.diagrams.isEmpty()
+          && views.nodes.isEmpty()
+          && views.edges.isEmpty()) return List.of();
       try {
         return new Editor(model, UUID::randomUUID, 1, checks)
-            .preview(List.of(new ImportItems("Import XMI", records)))
+            .preview(
+                List.of(
+                    new ImportItems(
+                        "Import XMI", records, views.diagrams, views.nodes, views.edges)))
             .newFindings();
       } catch (CommandException e) {
         boolean progress = false;
+        var viewIds = views.viewIds();
         for (var problem : e.problems()) {
           for (var id : problem.ids()) {
             var s = byId.get(id);
-            if (s == null || s.dropped || s.record == null || s.record.equals(s.existing)) continue;
-            report.add(
-                new Loss(
-                    "INVALID_IN_TARGET",
-                    s.x == null ? s.href : s.x.id,
-                    s.x == null ? "PrimitiveType" : s.x.what(),
-                    "Not imported: " + problem.code() + ": " + problem.message()));
-            s.dropped = true;
-            progress = true;
-            break;
+            if (s != null && !s.dropped && s.record != null && !s.record.equals(s.existing)) {
+              report.add(
+                  new Loss(
+                      "INVALID_IN_TARGET",
+                      s.x == null ? s.href : s.x.id,
+                      s.x == null ? "PrimitiveType" : s.x.what(),
+                      "Not imported: " + problem.code() + ": " + problem.message()));
+              s.dropped = true;
+              progress = true;
+              break;
+            }
+            if (viewIds.contains(id)) {
+              var x = views.elementOf.get(id);
+              report.add(
+                  new Loss(
+                      "VIEW_NOT_IMPORTED",
+                      x == null ? null : x.id,
+                      x == null ? null : x.what(),
+                      "Not drawn: " + problem.code() + ": " + problem.message()));
+              views.prune(this::imported, Set.of(id));
+              progress = true;
+              break;
+            }
           }
           if (progress) break;
         }
@@ -2823,12 +2900,20 @@ final class XmiReader {
             report.add(
                 new Loss("IMPORT_REJECTED", null, null, problem.code() + ": " + problem.message()));
           for (var s : all()) s.dropped = true;
+          views.prune(id -> false, Set.of());
           return List.of();
         }
         consistency();
       }
     }
     throw new IllegalStateException("Import validation did not converge");
+  }
+
+  /** True if the import keeps the staged item {@code id}, or the model has it. */
+  private boolean imported(UUID id) {
+    if (id == null) return false;
+    for (var s : all()) if (id.equals(s.id)) return !s.dropped && s.record != null;
+    return model.item(id).isPresent();
   }
 
   // Values.
@@ -3211,6 +3296,15 @@ final class XmiReader {
       return null;
     }
     var t = staged.get(targetX);
+    // A primitive type a tool declares in its extension under a standard UML name (Enterprise
+    // Architect's EAJava_String) is the library's.
+    if (t == null
+        && targetX.inToolExtension
+        && "PrimitiveType".equals(targetX.metaclass)
+        && allowed.contains("PrimitiveType")) {
+      var name = standardPrimitive(targetX.dom.getAttribute("name"));
+      if (name != null) return primitive(name, Xmi.UML_NS + "/PrimitiveTypes.xmi#" + name);
+    }
     if (t == null || t.dropped || t.id == null) {
       loss(
           s,
@@ -3235,6 +3329,18 @@ final class XmiReader {
       return null;
     }
     return t.id;
+  }
+
+  /**
+   * The UML primitive type a name stands for, ignoring case ({@code boolean}) and what follows the
+   * name (Enterprise Architect's {@code String [0..1]}), or null.
+   */
+  private static String standardPrimitive(String name) {
+    if (name == null) return null;
+    var m = java.util.regex.Pattern.compile("^\\s*([A-Za-z]+)").matcher(name);
+    if (!m.find()) return null;
+    for (var p : Xmi.STANDARD_PRIMITIVES) if (p.equalsIgnoreCase(m.group(1))) return p;
+    return null;
   }
 
   /** A UML standard primitive type: one imported before, one of that name, or a new one. */

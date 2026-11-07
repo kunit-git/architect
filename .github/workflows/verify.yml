@@ -19,6 +19,8 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Fetch the pinned UML metamodels for the XMI schema tests
+        run: python scripts/standards.py fetch --standard UML --metamodels-only
       - name: Verify and inventory runtime dependencies
         shell: bash
         run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime

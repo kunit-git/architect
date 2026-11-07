@@ -302,7 +302,7 @@ class UmlProfileToolsTest {
     var export = tools.call(reader, "export_model", Map.of());
     assertEquals("uml-xmi", export.get("format"));
     assertEquals(UmlXmi.INSTANCE.export(UmlSamples.shop()).text(), export.get("content"));
-    assertEquals(1, ((List<?>) export.get("report")).size());
+    assertEquals(List.of(), export.get("report"), "diagrams are exported too (UMLDI)");
     fails("UNSUPPORTED_FORMAT", () -> tools.call(reader, "export_model", args("format", "bpmn")));
 
     var same =
@@ -311,6 +311,8 @@ class UmlProfileToolsTest {
             "preview_import",
             args("source", "test:library", "content", export.get("content")));
     assertEquals(0, same.get("created"));
+    assertEquals(0, same.get("diagrams"), "its own diagrams are found again unchanged");
+    assertEquals(0, same.get("views"));
     assertEquals(UmlSamples.shop().items().size() - 1, same.get("unchanged"));
 
     var xmi =

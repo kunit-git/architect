@@ -42,7 +42,7 @@ class InterchangeCommandsTest {
     var before = DirectoryContents.read(dir);
     var xmi = temp.resolve("out dir").resolve("shop.xmi");
     assertEquals(0, run("export-xmi", dir.toString(), "--output", xmi.toString()), output());
-    assertTrue(output().contains("not exported: DIAGRAMS_NOT_EXPORTED"), output());
+    assertFalse(output().contains("not exported:"), "diagrams are exported too: " + output());
     assertArrayEquals(UmlXmi.INSTANCE.export(UmlSamples.shop()).bytes(), Files.readAllBytes(xmi));
     assertEquals(before.keySet(), DirectoryContents.read(dir).keySet());
     assertEquals(2, run("export-xmi", dir.toString()));
@@ -67,7 +67,12 @@ class InterchangeCommandsTest {
     assertTrue(output().contains("Created " + created + ", updated 0"), output());
     assertEquals(0, run("validate", target.toString()), output());
     var after = DirectoryContents.read(target);
-    assertEquals(before.size() + created, after.size());
+    // The diagrams come along (UMLDI): as many diagram files as the shop has.
+    var diagramFiles =
+        DirectoryContents.read(shop()).keySet().stream()
+            .filter(path -> path.startsWith("diagrams/"))
+            .count();
+    assertEquals(before.size() + created + diagramFiles, after.size());
 
     assertEquals(0, run("import-xmi", "--json", target.toString(), xmi.toString()), output());
     var json = (dev.architect.model.json.JsonValue.JsonObject) StrictJson.parse(output());

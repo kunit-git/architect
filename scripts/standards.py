@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Fetch the pinned standard artifacts and generate the coverage inventories.
 
-    scripts/standards.py fetch      [--cache DIR]
+    scripts/standards.py fetch      [--cache DIR] [--standard UML] [--metamodels-only]
     scripts/standards.py inventory  [--cache DIR] [--check]
 
 `fetch` downloads every artifact listed in docs/standards/artifacts.json into the cache
 (default target/standards), verifying size and SHA-256; files already present with the right
-checksum are not downloaded again. `inventory` regenerates docs/standards/inventory/*.csv from
+checksum are not downloaded again; --standard limits it to one standard and --metamodels-only
+skips the specification documents (what the XMI schema tests need). `inventory` regenerates docs/standards/inventory/*.csv from
 the cached artifacts, docs/standards/uml-native.csv (written by the UML interchange module's
 NativeInventoryTest) and the reviewed coverage map docs/standards/uml-coverage.csv. With
 --check it writes nothing and exits 1 if a committed file differs.
@@ -123,9 +124,13 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fetch(cache):
+def fetch(cache, standard=None, metamodels_only=False):
     failures = 0
     for artifact in load_manifest():
+        if standard and artifact["standard"] != standard:
+            continue
+        if metamodels_only and artifact["role"] == "specification":
+            continue
         target = cache / artifact["path"]
         if target.exists() and sha256(target.read_bytes()) == artifact["sha256"]:
             continue
@@ -536,9 +541,12 @@ def main():
     parser.add_argument("command", choices=["fetch", "inventory"])
     parser.add_argument("--cache", type=Path, default=ROOT / "target" / "standards")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--standard", help="fetch only this standard's artifacts, e.g. UML")
+    parser.add_argument("--metamodels-only", action="store_true",
+                        help="skip the specification documents")
     args = parser.parse_args()
     if args.command == "fetch":
-        return fetch(args.cache)
+        return fetch(args.cache, args.standard, args.metamodels_only)
     return inventory(args.cache, args.check)
 
 

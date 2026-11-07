@@ -53,6 +53,26 @@
       "sha256": "5ac8d9414ccfdbca156fc33aeb45b5a36502c33fea391a0fa8bf7b8b1529124c"
     },
     {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "metamodel",
+      "description": "DD 1.1 Diagram Interchange (DI) metamodel, imported by UMLDI",
+      "url": "https://www.omg.org/spec/DD/20131001/DI.xmi",
+      "path": "UML-2.5.1/DD-DI.xmi",
+      "size": 14439,
+      "sha256": "f421d673d13fcde22781b2f12a8887af98cf5970b9b910aca13d8b20f27812d4"
+    },
+    {
+      "standard": "UML",
+      "version": "2.5.1",
+      "role": "metamodel",
+      "description": "DD 1.1 Diagram Common (DC) metamodel: bounds, points and colours of DI",
+      "url": "https://www.omg.org/spec/DD/20131001/DC.xmi",
+      "path": "UML-2.5.1/DD-DC.xmi",
+      "size": 15648,
+      "sha256": "e6fc3b4aed32e8a9b07a4188c14f693fa3e52b01e25619d7741d3fcda7459066"
+    },
+    {
       "standard": "SysML",
       "version": "2.0",
       "role": "specification",

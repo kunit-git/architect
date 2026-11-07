@@ -63,9 +63,18 @@ final class XmiDocument {
     /** Imported, consumed by its parent's mapping, or already reported. */
     boolean accounted;
 
+    /** Inside another tool's {@code xmi:Extension}: tool-specific content, not the model. */
+    final boolean inToolExtension;
+
     X(Element dom, X parent) {
       this.dom = dom;
       this.parent = parent;
+      this.inToolExtension =
+          parent != null
+              && (parent.inToolExtension
+                  || Xmi.isXmi(parent.dom.getNamespaceURI())
+                      && parent.dom.getLocalName().equals("Extension")
+                      && !Xmi.EXTENDER.equals(parent.dom.getAttribute("extender")));
       this.id = xmiAttr(dom, "id");
       this.uuid = xmiAttr(dom, "uuid");
       this.role = dom.getLocalName();
@@ -231,9 +240,13 @@ final class XmiDocument {
   private X wrap(Element e, X parent) {
     var x = new X(e, parent);
     all.add(x);
+    // A tool's extension may repeat model elements under their IDs (Enterprise Architect does):
+    // the model's element is the one an ID names, and a repeat is no duplicate.
     if (x.id != null) {
-      if (byId.containsKey(x.id)) duplicateIds.add(x);
-      else byId.put(x.id, x);
+      var previous = byId.get(x.id);
+      if (previous == null) byId.put(x.id, x);
+      else if (previous.inToolExtension && !x.inToolExtension) byId.put(x.id, x);
+      else if (!previous.inToolExtension && !x.inToolExtension) duplicateIds.add(x);
     }
     for (var n = e.getFirstChild(); n != null; n = n.getNextSibling())
       if (n instanceof Element child) x.children.add(wrap(child, x));

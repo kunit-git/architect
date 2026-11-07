@@ -417,8 +417,14 @@ public final class Uml {
     var machine = machineOf(source);
     if (machine.isEmpty() || !machine.equals(machineOf(target))) return Optional.empty();
     var sourceRegions = enclosingRegions(s);
-    for (var region : enclosingRegions(t))
-      if (sourceRegions.contains(region)) return Optional.of(region);
+    var targetRegions = enclosingRegions(t);
+    for (var region : targetRegions) if (sourceRegions.contains(region)) return Optional.of(region);
+    // A machine's connection point is in no region: the transition is in the other end's
+    // outermost region, as UML owns every transition in a region.
+    if (sourceRegions.isEmpty() && !targetRegions.isEmpty())
+      return Optional.of(targetRegions.getLast());
+    if (targetRegions.isEmpty() && !sourceRegions.isEmpty())
+      return Optional.of(sourceRegions.getLast());
     return Optional.of(s.ownerId());
   }
 

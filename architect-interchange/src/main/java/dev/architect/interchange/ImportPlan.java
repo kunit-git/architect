@@ -1,7 +1,10 @@
 package dev.architect.interchange;
 
 import dev.architect.commands.generic.ImportItems;
+import dev.architect.model.generic.Diagram;
+import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Item;
+import dev.architect.model.generic.NodeView;
 import dev.architect.model.json.JsonValue;
 import dev.architect.profiles.Finding;
 import java.util.*;
@@ -17,6 +20,9 @@ import java.util.*;
  * @param created how many items the import creates
  * @param updated how many existing items it changes
  * @param unchanged how many items it finds again unchanged
+ * @param diagrams diagrams to create or replace (a file's diagram interchange)
+ * @param nodes their node views to create or replace
+ * @param edges their edge views to create or replace
  */
 public record ImportPlan(
     UUID targetId,
@@ -25,20 +31,39 @@ public record ImportPlan(
     List<Finding> findings,
     int created,
     int updated,
-    int unchanged) {
+    int unchanged,
+    List<Diagram> diagrams,
+    List<NodeView> nodes,
+    List<EdgeView> edges) {
   public ImportPlan {
     records = List.copyOf(records);
     report = List.copyOf(report);
     findings = List.copyOf(findings);
+    diagrams = List.copyOf(diagrams);
+    nodes = List.copyOf(nodes);
+    edges = List.copyOf(edges);
+  }
+
+  public ImportPlan(
+      UUID targetId,
+      List<Item> records,
+      List<Loss> report,
+      List<Finding> findings,
+      int created,
+      int updated,
+      int unchanged) {
+    this(
+        targetId, records, report, findings, created, updated, unchanged, List.of(), List.of(),
+        List.of());
   }
 
   /** The one transaction that applies the plan. */
   public ImportItems edit(String description) {
-    return new ImportItems(description, records);
+    return new ImportItems(description, records, diagrams, nodes, edges);
   }
 
   public boolean changesModel() {
-    return !records.isEmpty();
+    return !records.isEmpty() || !diagrams.isEmpty() || !nodes.isEmpty() || !edges.isEmpty();
   }
 
   /** The plan as a JSON report: counts, report entries and new validation findings. */
@@ -48,6 +73,7 @@ public record ImportPlan(
     members.put("created", new JsonValue.JsonNumber(Integer.toString(created)));
     members.put("updated", new JsonValue.JsonNumber(Integer.toString(updated)));
     members.put("unchanged", new JsonValue.JsonNumber(Integer.toString(unchanged)));
+    members.put("diagrams", new JsonValue.JsonNumber(Integer.toString(diagrams.size())));
     members.put("report", Loss.toJson(report));
     var out = new ArrayList<JsonValue>();
     for (var f : findings) {

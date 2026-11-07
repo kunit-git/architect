@@ -50,6 +50,7 @@ final class XmiWriter {
   private final Set<UUID> moved = new HashSet<>();
   private final Map<UUID, String> prefixes = new LinkedHashMap<>();
   private final Map<UUID, String> uris = new HashMap<>();
+  private final Map<UUID, XmlNode> packageNodes = new HashMap<>();
 
   /** The XMI IDs given to library items, which are referenced by these hrefs, not written. */
   private final Map<String, String> hrefs = new HashMap<>();
@@ -75,14 +76,6 @@ final class XmiWriter {
                 ExternalIds.nativeId(e.id()),
                 kind(e),
                 "'" + label(e) + "' is not contained in the model root and was not written"));
-    if (!model.diagrams().isEmpty())
-      report.add(
-          new Loss(
-              "DIAGRAMS_NOT_EXPORTED",
-              null,
-              null,
-              model.diagrams().size()
-                  + " diagram(s) were not written: diagram interchange is not supported"));
 
     var xmi = new XmlNode("xmi:XMI").attr("xmlns:xmi", Xmi.XMI_NS).attr("xmlns:uml", Xmi.UML_NS);
     for (var entry : prefixes.entrySet())
@@ -93,7 +86,37 @@ final class XmiWriter {
     name(top, root);
     if (!text(root, "viewpoint").isEmpty()) top.attr("viewpoint", text(root, "viewpoint"));
     documentation(top, root);
+    packageNodes.put(root.id(), top);
     contents(top, root);
+    var diagrams =
+        new XmiDiagramWriter(
+            model,
+            uml,
+            new XmiDiagramWriter.Ids() {
+              @Override
+              public String id(UUID item) {
+                return ids.get(item);
+              }
+
+              @Override
+              public String reserve(String preferred) {
+                return XmiWriter.this.reserve(preferred);
+              }
+
+              @Override
+              public List<String> memberEnds(UUID association) {
+                return memberEndIds.getOrDefault(association, List.of());
+              }
+
+              @Override
+              public String generatedActivity(UUID owner) {
+                return ids.containsKey(owner)
+                    ? helperIds.get(List.of(XmiWriter.this.id(owner), "-activity"))
+                    : null;
+              }
+            },
+            report);
+    if (diagrams.write(packageNodes, root.id())) xmi.attr("xmlns:umldi", UmlDi.NS);
     // A profile whose stereotypes are applied needs a profile application in XMI; the model is
     // given one when no package applies the profile (PROFILE_NOT_APPLIED).
     var applied = new HashSet<UUID>();
@@ -745,6 +768,7 @@ final class XmiWriter {
     var n = node(parent, role, e);
     name(n, e);
     var kind = kind(e);
+    if (uml.is(e, "Package")) packageNodes.put(e.id(), n);
     switch (kind) {
       case "Package" -> {
         visibility(n, e);
@@ -793,8 +817,7 @@ final class XmiWriter {
         var supplier = ref(e, "supplier", ref(e, "supplier"));
         n.attr("client", id(e.ownerId()))
             .attr("supplier", supplier)
-            .attr("realizingClassifier", supplier)
-            .attr("abstraction", id(e.ownerId()));
+            .attr("realizingClassifier", supplier);
       }
       case "Connector" -> {
         n.attr("type", ref(e, "type", ref(e, "type")));
