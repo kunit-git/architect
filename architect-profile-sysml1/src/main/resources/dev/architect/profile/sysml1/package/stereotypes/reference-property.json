@@ -1,0 +1,32 @@
+{
+  "id": "ReferenceProperty",
+  "label": "Reference property",
+  "specializes": [
+    "org.architect.uml:Property"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Block",
+          "InterfaceBlock",
+          "org.architect.uml:Actor"
+        ]
+      }
+    },
+    {
+      "key": "aggregation",
+      "label": "Aggregation",
+      "type": {
+        "enum": [
+          "none",
+          "shared"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "none"
+    }
+  ]
+}

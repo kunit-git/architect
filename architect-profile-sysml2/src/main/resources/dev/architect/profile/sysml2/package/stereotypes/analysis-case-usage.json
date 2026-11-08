@@ -1,0 +1,20 @@
+{
+  "id": "AnalysisCaseUsage",
+  "label": "Analysis case usage",
+  "specializes": [
+    "CaseUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "AnalysisCaseDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

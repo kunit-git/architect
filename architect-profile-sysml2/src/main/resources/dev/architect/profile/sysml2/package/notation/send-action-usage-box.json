@@ -1,0 +1,61 @@
+{
+  "id": "SendActionUsage.box",
+  "for": "SendActionUsage",
+  "kind": "node",
+  "shape": "pentagon",
+  "size": {
+    "width": 150,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«send»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "{payload}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref send»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "{payload}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Send action usage {name}"
+}

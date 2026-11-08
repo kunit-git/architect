@@ -1,0 +1,45 @@
+{
+  "id": "UseCaseDefinition.box",
+  "for": "UseCaseDefinition",
+  "kind": "node",
+  "shape": "ellipse",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«use case def»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«use case def»"
+        },
+        {
+          "template": "{displayName}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "Use case definition {name}"
+}

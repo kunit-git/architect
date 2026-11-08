@@ -1,0 +1,18 @@
+{
+  "id": "ProxyPort",
+  "label": "Proxy port",
+  "specializes": [
+    "org.architect.uml:Port"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "InterfaceBlock"
+        ]
+      }
+    }
+  ]
+}

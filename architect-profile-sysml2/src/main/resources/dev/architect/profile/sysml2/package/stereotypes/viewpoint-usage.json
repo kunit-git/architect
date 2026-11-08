@@ -1,0 +1,20 @@
+{
+  "id": "ViewpointUsage",
+  "label": "Viewpoint usage",
+  "specializes": [
+    "RequirementUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ViewpointDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

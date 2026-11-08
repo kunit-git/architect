@@ -1,0 +1,23 @@
+{
+  "id": "PartUsage.lifeline",
+  "for": "PartUsage",
+  "kind": "node",
+  "shape": "lifeline",
+  "size": {
+    "width": 140,
+    "height": 320
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 60
+  },
+  "text": [
+    {
+      "template": "«part»"
+    },
+    {
+      "template": "{declaration}"
+    }
+  ],
+  "accessibility": "Lifeline {name}"
+}

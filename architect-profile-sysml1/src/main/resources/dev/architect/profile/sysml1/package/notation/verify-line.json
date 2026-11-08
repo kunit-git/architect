@@ -1,0 +1,9 @@
+{
+  "id": "Verify.line",
+  "for": "Verify",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«verify»",
+  "accessibility": "Verify {name}"
+}

@@ -14,6 +14,7 @@
 - [Native format 1](format-v1.md): superseded schemas; shared canonicalization and durability rules remain referenced by format 2.
 - [Profile definitions](profile-definition.md): schema, compiler, rules, recipes, notation and libraries.
 - [UML design](uml-design.md): semantic representation decisions and diagnostic mappings.
+- [SysML design](sysml-design.md): the bundled SysML v1 (derived from UML) and SysML v2 profiles: representation, diagrams and rules.
 - [Standards](standards/README.md): pinned artifacts, coverage inventories and UML representation outcomes.
 - [Requirements and test traceability](requirements.md): stable requirement IDs and evidence, including the mapping from retired tests.
 - [Performance contract](performance.md), [profile budgets](profile-performance.md), and [dependency review](dependencies.md).

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="422" height="162" viewBox="19 9 422 162" font-family="sans-serif" font-size="12">
+  <title>Vehicle use cases</title>
+  <rect x="19" y="9" width="422" height="162" fill="#ffffff"/>
+  <g role="img">
+    <title>uc Vehicle use cases</title>
+    <path d="M20,10 L440,10 L440,170 L20,170 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,30 174,30 180,24 180,10" fill="none" stroke="#334155"/>
+    <text x="26" y="24" font-weight="bold" fill="#0f172a">uc Vehicle use cases</text>
+  </g>
+  <g id="44368ce4-6fc9-4739-bdb5-01fa2c1d1c88" role="img">
+    <title>Use case Drive</title>
+    <clipPath id="clip-44368ce4-6fc9-4739-bdb5-01fa2c1d1c88"><rect x="260" y="60" width="160" height="70"/></clipPath>
+    <path d="M420,95 C420,114.33 384.18,130 340,130 C295.82,130 260,114.33 260,95 C260,75.67 295.82,60 340,60 C384.18,60 420,75.67 420,95 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-44368ce4-6fc9-4739-bdb5-01fa2c1d1c88)">
+      <text x="340" y="78" text-anchor="middle" fill="#0f172a">Drive</text>
+    </g>
+  </g>
+  <g id="e3bc2ac4-3797-4654-ac9f-621e39f56891" role="img">
+    <title>Actor Driver</title>
+    <clipPath id="clip-e3bc2ac4-3797-4654-ac9f-621e39f56891"><rect x="40" y="60" width="60" height="90"/></clipPath>
+    <path d="M78.75,68.75 C78.75,73.58 74.83,77.5 70,77.5 C65.17,77.5 61.25,73.58 61.25,68.75 C61.25,63.92 65.17,60 70,60 C74.83,60 78.75,63.92 78.75,68.75 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M70,77.5 L70,103.75 M52.5,86.25 L87.5,86.25 M52.5,130 L70,103.75 L87.5,130" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-e3bc2ac4-3797-4654-ac9f-621e39f56891)">
+      <text x="70" y="144" text-anchor="middle" fill="#0f172a">Driver</text>
+    </g>
+  </g>
+  <g id="7d0d2e6f-b7b9-4e43-abf3-9a3f67cb6cce" role="img">
+    <title>Association </title>
+    <polyline points="100,103.89 260.29,97.95" fill="none" stroke="#334155"/>
+    <text x="118.36" y="117.22" fill="#0f172a">1</text>
+    <text x="241.93" y="92.63" text-anchor="end" fill="#0f172a">1</text>
+  </g>
+</svg>

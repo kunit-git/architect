@@ -1,0 +1,432 @@
+{
+  "id": "StateTransitionView",
+  "label": "State transition view",
+  "owners": [
+    "Package",
+    "RootNamespace",
+    "StateDefinition",
+    "StateUsage"
+  ],
+  "presentations": [
+    "StateDefinition.node",
+    "StateUsage.node",
+    "ActionUsage.node",
+    "ActionUsage.start",
+    "TransitionUsage.line",
+    "Comment.note"
+  ],
+  "palette": [
+    {
+      "label": "States",
+      "tools": [
+        {
+          "id": "stateDefinition",
+          "label": "State definition",
+          "recipe": "stateDefinition"
+        },
+        {
+          "id": "state",
+          "label": "State",
+          "recipe": "state"
+        },
+        {
+          "id": "parallelState",
+          "label": "Parallel state",
+          "recipe": "parallelState"
+        },
+        {
+          "id": "entry",
+          "label": "Entry (initial)",
+          "recipe": "entry"
+        },
+        {
+          "id": "entryAction",
+          "label": "Entry action",
+          "recipe": "entryAction"
+        },
+        {
+          "id": "doAction",
+          "label": "Do action",
+          "recipe": "doAction"
+        },
+        {
+          "id": "exitAction",
+          "label": "Exit action",
+          "recipe": "exitAction"
+        }
+      ]
+    },
+    {
+      "label": "Transitions",
+      "tools": [
+        {
+          "id": "transition",
+          "label": "Transition",
+          "recipe": "transition"
+        }
+      ]
+    },
+    {
+      "label": "Notes",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "stateDefinition",
+      "label": "State definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "State"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateDefinition.node"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "label": "State",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "states",
+          "set": {
+            "name": "state"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "parallelState",
+      "label": "Parallel state",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "states",
+          "set": {
+            "name": "parallel",
+            "isParallel": true
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "entry",
+      "label": "Entry (initial)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "entryAction"
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.start"
+        }
+      ]
+    },
+    {
+      "id": "entryAction",
+      "label": "Entry action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "entryAction",
+          "set": {
+            "name": "onEntry"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "doAction",
+      "label": "Do action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "doAction",
+          "set": {
+            "name": "whileIn"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "exitAction",
+      "label": "Exit action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "exitAction",
+          "set": {
+            "name": "onExit"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "transition",
+      "label": "Transition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "StateDefinition",
+            "StateUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "ActionUsage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "StateUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "TransitionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "transitions",
+          "set": {
+            "source": {
+              "$input": "source"
+            },
+            "target": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "TransitionUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Package",
+      "child": "StateDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "StateUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "StateDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "StateUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "StateDefinition",
+      "child": "StateUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "StateDefinition",
+      "child": "ActionUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "StateUsage",
+      "child": "StateUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "StateUsage",
+      "child": "ActionUsage",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "state transition view"
+  }
+}

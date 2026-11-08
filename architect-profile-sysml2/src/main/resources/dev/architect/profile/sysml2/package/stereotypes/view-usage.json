@@ -1,0 +1,31 @@
+{
+  "id": "ViewUsage",
+  "label": "View usage",
+  "specializes": [
+    "PartUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ViewDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "exposes",
+      "label": "Exposes",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

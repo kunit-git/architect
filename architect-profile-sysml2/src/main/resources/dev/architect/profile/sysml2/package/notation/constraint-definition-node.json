@@ -1,0 +1,27 @@
+{
+  "id": "ConstraintDefinition.node",
+  "for": "ConstraintDefinition",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 200,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«constraint def»"
+    },
+    {
+      "template": "{displayName}"
+    },
+    {
+      "template": "{expression}",
+      "placement": "wrap"
+    }
+  ],
+  "accessibility": "Constraint definition {name}"
+}

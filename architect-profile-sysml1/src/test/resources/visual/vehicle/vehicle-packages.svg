@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="542" height="212" viewBox="19 -11 542 212" font-family="sans-serif" font-size="12">
+  <title>Vehicle packages</title>
+  <rect x="19" y="-11" width="542" height="212" fill="#ffffff"/>
+  <g role="img">
+    <title>pkg Vehicle packages</title>
+    <path d="M20,-10 L560,-10 L560,200 L20,200 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 174,10 180,4 180,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">pkg Vehicle packages</text>
+  </g>
+  <g id="afaa348e-a1f4-4418-9428-9dd0b2a716f1" role="img">
+    <title>Package Analysis</title>
+    <clipPath id="clip-afaa348e-a1f4-4418-9428-9dd0b2a716f1"><rect x="340" y="40" width="200" height="140"/></clipPath>
+    <path d="M340,40 L388,40 L388,52 L540,52 L540,180 L340,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M340,52 L388,52" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-afaa348e-a1f4-4418-9428-9dd0b2a716f1)">
+      <text x="440" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Analysis</text>
+    </g>
+  </g>
+  <g id="0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1" role="img">
+    <title>Package Structure</title>
+    <clipPath id="clip-0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1"><rect x="40" y="40" width="200" height="140"/></clipPath>
+    <path d="M40,40 L88,40 L88,52 L240,52 L240,180 L40,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,52 L88,52" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1)">
+      <text x="140" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Structure</text>
+    </g>
+  </g>
+  <g id="cf19c6a1-3bf6-48fc-93a0-af00f613a605" role="img">
+    <title>Package import</title>
+    <polyline points="340,110 240,110" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M250,105 L240,110 L250,115" fill="none" stroke="#334155"/>
+    <text x="290" y="104" text-anchor="middle" fill="#0f172a">«import»</text>
+  </g>
+</svg>

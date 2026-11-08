@@ -1,0 +1,27 @@
+{
+  "id": "PortUsage",
+  "label": "Port usage",
+  "specializes": [
+    "OccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "PortDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "isConjugated",
+      "label": "Conjugated (~)",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

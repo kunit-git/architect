@@ -1,0 +1,7 @@
+{
+  "id": "PartDefinition",
+  "label": "Part definition",
+  "specializes": [
+    "ItemDefinition"
+  ]
+}

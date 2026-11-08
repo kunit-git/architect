@@ -1,0 +1,59 @@
+{
+  "id": "RequirementUsage",
+  "label": "Requirement usage",
+  "specializes": [
+    "ConstraintUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "RequirementDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "subject",
+      "targets": [
+        "Usage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "actors",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "stakeholders",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "assumptions",
+      "targets": [
+        "ConstraintUsage"
+      ]
+    },
+    {
+      "role": "requiredConstraints",
+      "targets": [
+        "ConstraintUsage"
+      ]
+    },
+    {
+      "role": "framedConcerns",
+      "targets": [
+        "ConcernUsage"
+      ]
+    }
+  ]
+}

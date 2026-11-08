@@ -1,0 +1,26 @@
+{
+  "code": "SELF_SPECIALIZATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Subclassification"
+  ],
+  "rule": {
+    "not": {
+      "eq": [
+        {
+          "follow": "superclassifier"
+        },
+        {
+          "owner": {
+            "var": "self"
+          }
+        }
+      ]
+    }
+  },
+  "message": "A definition cannot specialize itself",
+  "fields": [
+    "superclassifier"
+  ]
+}

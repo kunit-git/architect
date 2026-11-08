@@ -1,0 +1,19 @@
+{
+  "code": "FORK_NODE_INCOMING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ForkNode"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "referrers": "then"
+        }
+      },
+      1
+    ]
+  },
+  "message": "Fork node {name} has more than one incoming succession"
+}

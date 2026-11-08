@@ -1,0 +1,9 @@
+{
+  "id": "SatisfyRequirementUsage.line",
+  "for": "SatisfyRequirementUsage",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«satisfy»",
+  "accessibility": "Satisfy requirement usage {name}"
+}

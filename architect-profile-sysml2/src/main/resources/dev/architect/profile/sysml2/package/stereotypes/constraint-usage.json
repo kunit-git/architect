@@ -1,0 +1,26 @@
+{
+  "id": "ConstraintUsage",
+  "label": "Constraint usage",
+  "specializes": [
+    "OccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ConstraintDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "expression",
+      "label": "Expression",
+      "type": "text",
+      "hint": "multiline"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "IncludeUseCaseUsage.line",
+  "for": "IncludeUseCaseUsage",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«include»",
+  "accessibility": "Include use case usage {name}"
+}

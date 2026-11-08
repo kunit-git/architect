@@ -1,0 +1,316 @@
+{
+  "id": "ParametricDiagram",
+  "label": "Parametric diagram",
+  "owners": [
+    "Block",
+    "ConstraintBlock"
+  ],
+  "presentations": [
+    "Block.container",
+    "ConstraintBlock.container",
+    "ConstraintProperty.part",
+    "ValueProperty.pin",
+    "ValueProperty.part",
+    "PartProperty.part",
+    "BindingConnector.line",
+    "org.architect.uml:Comment.note"
+  ],
+  "palette": [
+    {
+      "label": "Constraints",
+      "tools": [
+        {
+          "id": "constraint",
+          "label": "Constraint property",
+          "recipe": "constraint"
+        },
+        {
+          "id": "parameter",
+          "label": "Constraint parameter",
+          "recipe": "parameter"
+        }
+      ]
+    },
+    {
+      "label": "Values",
+      "tools": [
+        {
+          "id": "value",
+          "label": "Value property",
+          "recipe": "value"
+        },
+        {
+          "id": "part",
+          "label": "Part property",
+          "recipe": "part"
+        }
+      ]
+    },
+    {
+      "label": "Connections",
+      "tools": [
+        {
+          "id": "binding",
+          "label": "Binding connector",
+          "recipe": "binding"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "constraint",
+      "label": "Constraint property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block",
+            "ConstraintBlock"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "constraintProperties",
+          "set": {
+            "name": "constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "parameter",
+      "label": "Constraint parameter",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ConstraintBlock"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parameters",
+          "set": {
+            "name": "p"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ValueProperty.pin"
+        }
+      ]
+    },
+    {
+      "id": "value",
+      "label": "Value property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "values",
+          "set": {
+            "name": "value"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ValueProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "label": "Part property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "binding",
+      "label": "Binding connector",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block",
+            "ConstraintBlock"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "BindingConnector",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "ends": [
+              {
+                "role": {
+                  "$input": "source"
+                }
+              },
+              {
+                "role": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "BindingConnector.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Block",
+      "child": "org.architect.uml:Property",
+      "ownsChild": true
+    },
+    {
+      "parent": "ConstraintBlock",
+      "child": "ConstraintProperty",
+      "ownsChild": true
+    },
+    {
+      "parent": "ConstraintBlock",
+      "child": "ValueProperty",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ConstraintProperty",
+      "child": "ValueProperty",
+      "boundary": true
+    },
+    {
+      "parent": "PartProperty",
+      "child": "org.architect.uml:Property"
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "par"
+  }
+}

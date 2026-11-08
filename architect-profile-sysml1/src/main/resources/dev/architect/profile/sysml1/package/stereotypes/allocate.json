@@ -1,0 +1,7 @@
+{
+  "id": "Allocate",
+  "label": "Allocate",
+  "specializes": [
+    "org.architect.uml:Abstraction"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "PortUsage.box",
+  "for": "PortUsage",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 16,
+    "height": 16
+  },
+  "minimumSize": {
+    "width": 10,
+    "height": 10
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "text": [
+    {
+      "template": "{declaration}",
+      "placement": "outside"
+    }
+  ],
+  "accessibility": "Port {name}"
+}

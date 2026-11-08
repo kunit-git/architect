@@ -1,0 +1,26 @@
+{
+  "id": "CalculationUsage",
+  "label": "Calculation usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "CalculationDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "expression",
+      "label": "Expression",
+      "type": "text",
+      "hint": "multiline"
+    }
+  ]
+}

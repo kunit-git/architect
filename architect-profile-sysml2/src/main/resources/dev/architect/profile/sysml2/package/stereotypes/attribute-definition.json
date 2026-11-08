@@ -1,0 +1,7 @@
+{
+  "id": "AttributeDefinition",
+  "label": "Attribute definition",
+  "specializes": [
+    "Definition"
+  ]
+}

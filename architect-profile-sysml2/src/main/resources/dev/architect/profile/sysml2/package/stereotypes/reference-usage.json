@@ -1,0 +1,7 @@
+{
+  "id": "ReferenceUsage",
+  "label": "Reference usage",
+  "specializes": [
+    "Usage"
+  ]
+}

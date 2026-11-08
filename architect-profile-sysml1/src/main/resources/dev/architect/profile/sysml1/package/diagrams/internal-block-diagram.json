@@ -1,0 +1,438 @@
+{
+  "id": "InternalBlockDiagram",
+  "label": "Internal block diagram",
+  "owners": [
+    "Block"
+  ],
+  "presentations": [
+    "Block.container",
+    "PartProperty.part",
+    "ReferenceProperty.part",
+    "ValueProperty.part",
+    "FlowProperty.part",
+    "org.architect.uml:Port.box",
+    "Connector.line",
+    "BindingConnector.line",
+    "org.architect.uml:Comment.note"
+  ],
+  "palette": [
+    {
+      "label": "Structure",
+      "tools": [
+        {
+          "id": "part",
+          "label": "Part property",
+          "recipe": "part"
+        },
+        {
+          "id": "reference",
+          "label": "Reference property",
+          "recipe": "reference"
+        },
+        {
+          "id": "value",
+          "label": "Value property",
+          "recipe": "value"
+        },
+        {
+          "id": "fullPort",
+          "label": "Full port",
+          "recipe": "fullPort"
+        },
+        {
+          "id": "proxyPort",
+          "label": "Proxy port",
+          "recipe": "proxyPort"
+        },
+        {
+          "id": "port",
+          "label": "Port",
+          "recipe": "port"
+        }
+      ]
+    },
+    {
+      "label": "Connections",
+      "tools": [
+        {
+          "id": "connector",
+          "label": "Connector",
+          "recipe": "connector"
+        },
+        {
+          "id": "binding",
+          "label": "Binding connector",
+          "recipe": "binding"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "part",
+      "label": "Part property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "label": "Reference property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ReferenceProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "references",
+          "set": {
+            "name": "reference"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ReferenceProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "value",
+      "label": "Value property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "values",
+          "set": {
+            "name": "value"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ValueProperty.part"
+        }
+      ]
+    },
+    {
+      "id": "fullPort",
+      "label": "Full port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "FullPort",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedPorts",
+          "set": {
+            "name": "port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Port.box"
+        }
+      ]
+    },
+    {
+      "id": "proxyPort",
+      "label": "Proxy port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ProxyPort",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedPorts",
+          "set": {
+            "name": "port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Port.box"
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "label": "Port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Port",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedPorts",
+          "set": {
+            "name": "port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Port.box"
+        }
+      ]
+    },
+    {
+      "id": "connector",
+      "label": "Connector",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Connector",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "ends": [
+              {
+                "role": {
+                  "$input": "source"
+                }
+              },
+              {
+                "role": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Connector.line"
+        }
+      ]
+    },
+    {
+      "id": "binding",
+      "label": "Binding connector",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Block"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Property",
+            "org.architect.uml:Port"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "BindingConnector",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "ends": [
+              {
+                "role": {
+                  "$input": "source"
+                }
+              },
+              {
+                "role": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "BindingConnector.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Block",
+      "child": "org.architect.uml:Property",
+      "ownsChild": true
+    },
+    {
+      "parent": "Block",
+      "child": "org.architect.uml:Port",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "org.architect.uml:Property",
+      "child": "org.architect.uml:Port",
+      "boundary": true
+    },
+    {
+      "parent": "org.architect.uml:Property",
+      "child": "org.architect.uml:Property"
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "ibd"
+  }
+}

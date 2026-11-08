@@ -247,7 +247,7 @@ final class UmlText implements Derivation {
   }
 
   private static String signature(Uml uml, Item item) {
-    return switch (kind(item)) {
+    return switch (uml.metaclass(item)) {
       case "Property" -> {
         var s =
             new StringBuilder(visibility(literal(item, "visibility")))
@@ -405,7 +405,7 @@ final class UmlText implements Derivation {
       return text.isEmpty() ? "" : "{" + firstLine(text) + "}";
     }
     var keywords = keywords(uml, item);
-    return switch (kind(item)) {
+    return switch (uml.metaclass(item)) {
       case "Lifeline" -> {
         var type = uml.lifelineType(item);
         yield instanceText(uml.lifelineName(item), type == null ? null : uml.name(type));
@@ -554,7 +554,7 @@ final class UmlText implements Derivation {
     var s = new StringBuilder(text(element, "name"));
     if (!uml.is(element, "Classifier")) {
       var type = ref(element, "type");
-      s.append(" : ").append(type != null ? uml.name(type) : kind(element));
+      s.append(" : ").append(type != null ? uml.name(type) : uml.metaclass(element));
     }
     var constraining = refs(parameter, "constrainingClassifier");
     if (!constraining.isEmpty())

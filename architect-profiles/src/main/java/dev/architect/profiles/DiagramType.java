@@ -7,7 +7,8 @@ import java.util.*;
 /**
  * A diagram type (docs/profile-definition.md): which stereotypes may own its diagrams, which
  * presentations it shows, its palette of creation tools and their recipes, visual nesting, its
- * layout policy ({@code free}, or an installed layout capability) and its diagram frame.
+ * layout policy ({@code free}, {@code sequence}, or an installed layout capability) and its diagram
+ * frame.
  */
 public record DiagramType(
     DiagramTypeId id,
@@ -29,6 +30,17 @@ public record DiagramType(
   }
 
   public static final String FREE_LAYOUT = "free";
+
+  /**
+   * The built-in sequence layout: lifelines are the views drawn with the {@code lifeline} shape and
+   * messages the edges between them, in their items' order.
+   */
+  public static final String SEQUENCE_LAYOUT = "sequence";
+
+  /** Whether {@code layout} is built in rather than a declared layout capability. */
+  public static boolean builtInLayout(String layout) {
+    return FREE_LAYOUT.equals(layout) || SEQUENCE_LAYOUT.equals(layout);
+  }
 
   /**
    * The frame drawn around a diagram's content, headed by {@code kind} and the diagram's name (UML

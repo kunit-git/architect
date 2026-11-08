@@ -1,0 +1,45 @@
+{
+  "id": "StateDefinition.node",
+  "for": "StateDefinition",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 200,
+    "height": 100
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«state def»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«state def»"
+        },
+        {
+          "template": "{displayName}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "State definition {name}"
+}

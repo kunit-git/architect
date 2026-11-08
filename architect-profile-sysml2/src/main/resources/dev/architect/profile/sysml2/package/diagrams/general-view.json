@@ -1,0 +1,2445 @@
+{
+  "id": "GeneralView",
+  "label": "General view",
+  "owners": [
+    "Namespace"
+  ],
+  "presentations": [
+    "Package.folder",
+    "Comment.note",
+    "AttributeDefinition.box",
+    "EnumerationDefinition.box",
+    "OccurrenceDefinition.box",
+    "ItemDefinition.box",
+    "PartDefinition.box",
+    "PortDefinition.box",
+    "ConnectionDefinition.box",
+    "InterfaceDefinition.box",
+    "AllocationDefinition.box",
+    "ActionDefinition.box",
+    "FlowDefinition.box",
+    "StateDefinition.box",
+    "CalculationDefinition.box",
+    "ConstraintDefinition.box",
+    "RequirementDefinition.box",
+    "ConcernDefinition.box",
+    "ViewpointDefinition.box",
+    "CaseDefinition.box",
+    "AnalysisCaseDefinition.box",
+    "VerificationCaseDefinition.box",
+    "UseCaseDefinition.box",
+    "ViewDefinition.box",
+    "RenderingDefinition.box",
+    "MetadataDefinition.box",
+    "PartUsage.box",
+    "ItemUsage.box",
+    "AttributeUsage.box",
+    "EnumerationUsage.box",
+    "OccurrenceUsage.box",
+    "ReferenceUsage.box",
+    "ActionUsage.box",
+    "StateUsage.box",
+    "CalculationUsage.box",
+    "ConstraintUsage.box",
+    "RequirementUsage.box",
+    "ConcernUsage.box",
+    "CaseUsage.box",
+    "AnalysisCaseUsage.box",
+    "VerificationCaseUsage.box",
+    "UseCaseUsage.box",
+    "ViewUsage.box",
+    "ViewpointUsage.box",
+    "RenderingUsage.box",
+    "MetadataUsage.box",
+    "Subclassification.line",
+    "Dependency.line",
+    "NamespaceImport.line",
+    "ConnectionUsage.line",
+    "AllocationUsage.line",
+    "SatisfyRequirementUsage.line",
+    "IncludeUseCaseUsage.line"
+  ],
+  "palette": [
+    {
+      "label": "Packages",
+      "tools": [
+        {
+          "id": "package",
+          "label": "Package",
+          "recipe": "package"
+        },
+        {
+          "id": "libraryPackage",
+          "label": "Library package",
+          "recipe": "libraryPackage"
+        },
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    },
+    {
+      "label": "Definitions",
+      "tools": [
+        {
+          "id": "attributeDefinition",
+          "label": "Attribute definition",
+          "recipe": "attributeDefinition"
+        },
+        {
+          "id": "enumerationDefinition",
+          "label": "Enumeration definition",
+          "recipe": "enumerationDefinition"
+        },
+        {
+          "id": "occurrenceDefinition",
+          "label": "Occurrence definition",
+          "recipe": "occurrenceDefinition"
+        },
+        {
+          "id": "itemDefinition",
+          "label": "Item definition",
+          "recipe": "itemDefinition"
+        },
+        {
+          "id": "partDefinition",
+          "label": "Part definition",
+          "recipe": "partDefinition"
+        },
+        {
+          "id": "portDefinition",
+          "label": "Port definition",
+          "recipe": "portDefinition"
+        },
+        {
+          "id": "connectionDefinition",
+          "label": "Connection definition",
+          "recipe": "connectionDefinition"
+        },
+        {
+          "id": "interfaceDefinition",
+          "label": "Interface definition",
+          "recipe": "interfaceDefinition"
+        },
+        {
+          "id": "allocationDefinition",
+          "label": "Allocation definition",
+          "recipe": "allocationDefinition"
+        },
+        {
+          "id": "actionDefinition",
+          "label": "Action definition",
+          "recipe": "actionDefinition"
+        },
+        {
+          "id": "flowDefinition",
+          "label": "Flow definition",
+          "recipe": "flowDefinition"
+        },
+        {
+          "id": "stateDefinition",
+          "label": "State definition",
+          "recipe": "stateDefinition"
+        },
+        {
+          "id": "calculationDefinition",
+          "label": "Calculation definition",
+          "recipe": "calculationDefinition"
+        },
+        {
+          "id": "constraintDefinition",
+          "label": "Constraint definition",
+          "recipe": "constraintDefinition"
+        },
+        {
+          "id": "requirementDefinition",
+          "label": "Requirement definition",
+          "recipe": "requirementDefinition"
+        },
+        {
+          "id": "concernDefinition",
+          "label": "Concern definition",
+          "recipe": "concernDefinition"
+        },
+        {
+          "id": "viewpointDefinition",
+          "label": "Viewpoint definition",
+          "recipe": "viewpointDefinition"
+        },
+        {
+          "id": "caseDefinition",
+          "label": "Case definition",
+          "recipe": "caseDefinition"
+        },
+        {
+          "id": "analysisCaseDefinition",
+          "label": "Analysis case definition",
+          "recipe": "analysisCaseDefinition"
+        },
+        {
+          "id": "verificationCaseDefinition",
+          "label": "Verification case definition",
+          "recipe": "verificationCaseDefinition"
+        },
+        {
+          "id": "useCaseDefinition",
+          "label": "Use case definition",
+          "recipe": "useCaseDefinition"
+        },
+        {
+          "id": "viewDefinition",
+          "label": "View definition",
+          "recipe": "viewDefinition"
+        },
+        {
+          "id": "renderingDefinition",
+          "label": "Rendering definition",
+          "recipe": "renderingDefinition"
+        },
+        {
+          "id": "metadataDefinition",
+          "label": "Metadata definition",
+          "recipe": "metadataDefinition"
+        }
+      ]
+    },
+    {
+      "label": "Usages",
+      "tools": [
+        {
+          "id": "part",
+          "label": "Part",
+          "recipe": "part"
+        },
+        {
+          "id": "item",
+          "label": "Item",
+          "recipe": "item"
+        },
+        {
+          "id": "attribute",
+          "label": "Attribute",
+          "recipe": "attribute"
+        },
+        {
+          "id": "port",
+          "label": "Port",
+          "recipe": "port"
+        },
+        {
+          "id": "enumeration",
+          "label": "Enumeration",
+          "recipe": "enumeration"
+        },
+        {
+          "id": "occurrence",
+          "label": "Occurrence",
+          "recipe": "occurrence"
+        },
+        {
+          "id": "reference",
+          "label": "Reference",
+          "recipe": "reference"
+        },
+        {
+          "id": "action",
+          "label": "Action",
+          "recipe": "action"
+        },
+        {
+          "id": "state",
+          "label": "State",
+          "recipe": "state"
+        },
+        {
+          "id": "calculation",
+          "label": "Calculation",
+          "recipe": "calculation"
+        },
+        {
+          "id": "constraint",
+          "label": "Constraint",
+          "recipe": "constraint"
+        },
+        {
+          "id": "requirement",
+          "label": "Requirement",
+          "recipe": "requirement"
+        },
+        {
+          "id": "concern",
+          "label": "Concern",
+          "recipe": "concern"
+        },
+        {
+          "id": "case",
+          "label": "Case",
+          "recipe": "case"
+        },
+        {
+          "id": "analysisCase",
+          "label": "Analysis case",
+          "recipe": "analysisCase"
+        },
+        {
+          "id": "verificationCase",
+          "label": "Verification case",
+          "recipe": "verificationCase"
+        },
+        {
+          "id": "useCase",
+          "label": "Use case",
+          "recipe": "useCase"
+        },
+        {
+          "id": "view",
+          "label": "View",
+          "recipe": "view"
+        },
+        {
+          "id": "viewpoint",
+          "label": "Viewpoint",
+          "recipe": "viewpoint"
+        },
+        {
+          "id": "rendering",
+          "label": "Rendering",
+          "recipe": "rendering"
+        },
+        {
+          "id": "metadata",
+          "label": "Metadata",
+          "recipe": "metadata"
+        }
+      ]
+    },
+    {
+      "label": "Requirements and cases",
+      "tools": [
+        {
+          "id": "subject",
+          "label": "Subject",
+          "recipe": "subject"
+        },
+        {
+          "id": "actor",
+          "label": "Actor",
+          "recipe": "actor"
+        },
+        {
+          "id": "stakeholder",
+          "label": "Stakeholder",
+          "recipe": "stakeholder"
+        },
+        {
+          "id": "assume",
+          "label": "Assume constraint",
+          "recipe": "assume"
+        },
+        {
+          "id": "require",
+          "label": "Require constraint",
+          "recipe": "require"
+        },
+        {
+          "id": "frame",
+          "label": "Frame concern",
+          "recipe": "frame"
+        },
+        {
+          "id": "objective",
+          "label": "Objective",
+          "recipe": "objective"
+        }
+      ]
+    },
+    {
+      "label": "Relationships",
+      "tools": [
+        {
+          "id": "specialization",
+          "label": "Specialization",
+          "recipe": "specialization"
+        },
+        {
+          "id": "dependency",
+          "label": "Dependency",
+          "recipe": "dependency"
+        },
+        {
+          "id": "import",
+          "label": "Import",
+          "recipe": "import"
+        },
+        {
+          "id": "connection",
+          "label": "Connection",
+          "recipe": "connection"
+        },
+        {
+          "id": "allocation",
+          "label": "Allocation",
+          "recipe": "allocation"
+        },
+        {
+          "id": "satisfy",
+          "label": "Satisfy",
+          "recipe": "satisfy"
+        },
+        {
+          "id": "include",
+          "label": "Include use case",
+          "recipe": "include"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "package",
+      "label": "Package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Package",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Package"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "libraryPackage",
+      "label": "Library package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "LibraryPackage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Library"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "attributeDefinition",
+      "label": "Attribute definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AttributeDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Attribute"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AttributeDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "enumerationDefinition",
+      "label": "Enumeration definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "EnumerationDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Enumeration"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "EnumerationDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "occurrenceDefinition",
+      "label": "Occurrence definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "OccurrenceDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Occurrence"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "OccurrenceDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "itemDefinition",
+      "label": "Item definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ItemDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Item"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ItemDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "partDefinition",
+      "label": "Part definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "portDefinition",
+      "label": "Port definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PortDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PortDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "connectionDefinition",
+      "label": "Connection definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConnectionDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Connection"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConnectionDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "interfaceDefinition",
+      "label": "Interface definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Interface"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "allocationDefinition",
+      "label": "Allocation definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AllocationDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Allocation"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AllocationDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "actionDefinition",
+      "label": "Action definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Action"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "flowDefinition",
+      "label": "Flow definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Flow"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "FlowDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "stateDefinition",
+      "label": "State definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "State"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "calculationDefinition",
+      "label": "Calculation definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "CalculationDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Calculation"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CalculationDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "constraintDefinition",
+      "label": "Constraint definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "requirementDefinition",
+      "label": "Requirement definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "RequirementDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Requirement"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "RequirementDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "concernDefinition",
+      "label": "Concern definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConcernDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Concern"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConcernDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "viewpointDefinition",
+      "label": "Viewpoint definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ViewpointDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Viewpoint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ViewpointDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "caseDefinition",
+      "label": "Case definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "CaseDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Case"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CaseDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "analysisCaseDefinition",
+      "label": "Analysis case definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AnalysisCaseDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "AnalysisCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AnalysisCaseDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "verificationCaseDefinition",
+      "label": "Verification case definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "VerificationCaseDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "VerificationCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "VerificationCaseDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "useCaseDefinition",
+      "label": "Use case definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "UseCaseDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "UseCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "UseCaseDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "viewDefinition",
+      "label": "View definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ViewDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "View"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ViewDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "renderingDefinition",
+      "label": "Rendering definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "RenderingDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Rendering"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "RenderingDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "metadataDefinition",
+      "label": "Metadata definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "MetadataDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Metadata"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "MetadataDefinition.box"
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "label": "Part",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "item",
+      "label": "Item",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ItemUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "items",
+          "set": {
+            "name": "item"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ItemUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "attribute",
+      "label": "Attribute",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AttributeUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "attributes",
+          "set": {
+            "name": "attribute"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AttributeUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "enumeration",
+      "label": "Enumeration",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "EnumerationDefinition"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "EnumerationUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "enumeratedValues",
+          "set": {
+            "name": "value"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "EnumerationUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "occurrence",
+      "label": "Occurrence",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "OccurrenceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "occurrences",
+          "set": {
+            "name": "occurrence"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "OccurrenceUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ReferenceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "references",
+          "set": {
+            "name": "reference"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ReferenceUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "label": "Action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "action"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "label": "State",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "StateUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "states",
+          "set": {
+            "name": "state"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "StateUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "calculation",
+      "label": "Calculation",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "CalculationUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "calculations",
+          "set": {
+            "name": "calculation"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CalculationUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "constraint",
+      "label": "Constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "constraints",
+          "set": {
+            "name": "constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "requirement",
+      "label": "Requirement",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "RequirementUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "requirements",
+          "set": {
+            "name": "requirement"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "RequirementUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "concern",
+      "label": "Concern",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConcernUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "requirements",
+          "set": {
+            "name": "concern"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConcernUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Case",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "CaseUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "cases",
+          "set": {
+            "name": "case"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "CaseUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "analysisCase",
+      "label": "Analysis case",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AnalysisCaseUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "cases",
+          "set": {
+            "name": "analysisCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AnalysisCaseUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "verificationCase",
+      "label": "Verification case",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "VerificationCaseUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "cases",
+          "set": {
+            "name": "verificationCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "VerificationCaseUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "useCase",
+      "label": "Use case",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "UseCaseUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "cases",
+          "set": {
+            "name": "useCase"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "UseCaseUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "label": "View",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ViewUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "views",
+          "set": {
+            "name": "view"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ViewUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "viewpoint",
+      "label": "Viewpoint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ViewpointUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "requirements",
+          "set": {
+            "name": "viewpoint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ViewpointUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "rendering",
+      "label": "Rendering",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "RenderingUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "views",
+          "set": {
+            "name": "rendering"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "RenderingUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "metadata",
+      "label": "Metadata",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "MetadataUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "metadata",
+          "set": {
+            "name": "metadata"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "MetadataUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "subject",
+      "label": "Subject",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage",
+            "CaseDefinition",
+            "CaseUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ReferenceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "subject",
+          "set": {
+            "name": "subject"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ReferenceUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "label": "Actor",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage",
+            "CaseDefinition",
+            "CaseUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actors",
+          "set": {
+            "name": "actor"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "stakeholder",
+      "label": "Stakeholder",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "stakeholders",
+          "set": {
+            "name": "stakeholder"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "assume",
+      "label": "Assume constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "assumptions",
+          "set": {
+            "name": "assumption"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "require",
+      "label": "Require constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "requiredConstraints",
+          "set": {
+            "name": "constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "Frame concern",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "RequirementDefinition",
+            "RequirementUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConcernUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "framedConcerns",
+          "set": {
+            "name": "concern"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConcernUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "objective",
+      "label": "Objective",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "CaseDefinition",
+            "CaseUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "RequirementUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "objective",
+          "set": {
+            "name": "objective"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "RequirementUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "specialization",
+      "label": "Specialization",
+      "inputs": [
+        {
+          "id": "specific",
+          "label": "Specific",
+          "targets": [
+            "Definition"
+          ]
+        },
+        {
+          "id": "general",
+          "label": "General",
+          "targets": [
+            "Definition"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Subclassification",
+          "as": "item",
+          "owner": {
+            "$input": "specific"
+          },
+          "set": {
+            "superclassifier": {
+              "$input": "general"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Subclassification.line"
+        }
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency",
+      "inputs": [
+        {
+          "id": "client",
+          "label": "Client",
+          "targets": [
+            "Namespace"
+          ]
+        },
+        {
+          "id": "supplier",
+          "label": "Supplier",
+          "targets": [
+            "Element"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Dependency",
+          "as": "item",
+          "owner": {
+            "$input": "client"
+          },
+          "set": {
+            "supplier": [
+              {
+                "$input": "supplier"
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Dependency.line"
+        }
+      ]
+    },
+    {
+      "id": "import",
+      "label": "Import",
+      "inputs": [
+        {
+          "id": "importer",
+          "label": "Importer",
+          "targets": [
+            "Namespace"
+          ]
+        },
+        {
+          "id": "imported",
+          "label": "Imported",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "NamespaceImport",
+          "as": "item",
+          "owner": {
+            "$input": "importer"
+          },
+          "set": {
+            "importedNamespace": {
+              "$input": "imported"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "NamespaceImport.line"
+        }
+      ]
+    },
+    {
+      "id": "connection",
+      "label": "Connection",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConnectionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConnectionUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "allocation",
+      "label": "Allocation",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "AllocationUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AllocationUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "satisfy",
+      "label": "Satisfy",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Type",
+            "Namespace"
+          ],
+          "context": true
+        },
+        {
+          "id": "by",
+          "label": "By",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "requirement",
+          "label": "Requirement",
+          "targets": [
+            "RequirementUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "SatisfyRequirementUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "requirements",
+          "set": {
+            "satisfyingFeature": {
+              "$input": "by"
+            },
+            "satisfiedRequirement": {
+              "$input": "requirement"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "SatisfyRequirementUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "include",
+      "label": "Include use case",
+      "inputs": [
+        {
+          "id": "includer",
+          "label": "Including",
+          "targets": [
+            "UseCaseDefinition",
+            "UseCaseUsage"
+          ]
+        },
+        {
+          "id": "included",
+          "label": "Included",
+          "targets": [
+            "UseCaseUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "IncludeUseCaseUsage",
+          "as": "item",
+          "owner": {
+            "$input": "includer"
+          },
+          "set": {
+            "includedUseCase": {
+              "$input": "included"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "IncludeUseCaseUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "label": "Port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Definition",
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "PortUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ports",
+          "set": {
+            "name": "port"
+          }
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Namespace",
+      "child": "Package",
+      "ownsChild": true
+    },
+    {
+      "parent": "Namespace",
+      "child": "Definition",
+      "ownsChild": true
+    },
+    {
+      "parent": "Namespace",
+      "child": "Usage",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "general view"
+  }
+}

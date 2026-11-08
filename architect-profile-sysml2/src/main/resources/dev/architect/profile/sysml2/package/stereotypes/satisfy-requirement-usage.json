@@ -1,0 +1,42 @@
+{
+  "id": "SatisfyRequirementUsage",
+  "label": "Satisfy requirement usage",
+  "specializes": [
+    "AssertConstraintUsage",
+    "RequirementUsage"
+  ],
+  "properties": [
+    {
+      "key": "satisfiedRequirement",
+      "label": "Satisfied requirement",
+      "type": {
+        "reference": [
+          "RequirementUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "satisfyingFeature",
+      "label": "Satisfied by",
+      "type": {
+        "reference": [
+          "Usage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "satisfier",
+      "property": "satisfyingFeature"
+    },
+    {
+      "id": "requirement",
+      "property": "satisfiedRequirement"
+    }
+  ]
+}

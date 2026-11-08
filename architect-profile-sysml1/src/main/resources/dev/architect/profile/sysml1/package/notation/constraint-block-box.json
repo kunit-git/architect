@@ -1,0 +1,40 @@
+{
+  "id": "ConstraintBlock.box",
+  "for": "ConstraintBlock",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 220,
+    "height": 120
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«constraint»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "constraints",
+      "label": "constraints",
+      "property": "constraints",
+      "template": "{{{value}}}",
+      "hideEmpty": true
+    },
+    {
+      "id": "parameters",
+      "label": "parameters",
+      "children": "parameters",
+      "template": "{signature}",
+      "hideEmpty": true
+    }
+  ],
+  "accessibility": "ConstraintBlock {name}"
+}

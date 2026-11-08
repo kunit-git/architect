@@ -1,0 +1,19 @@
+{
+  "id": "EventOccurrenceUsage",
+  "label": "Event occurrence usage",
+  "specializes": [
+    "OccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "eventOccurrence",
+      "label": "Event",
+      "type": {
+        "reference": [
+          "OccurrenceUsage"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ]
+}

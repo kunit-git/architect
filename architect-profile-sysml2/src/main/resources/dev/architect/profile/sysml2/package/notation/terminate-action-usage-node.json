@@ -1,0 +1,55 @@
+{
+  "id": "TerminateActionUsage.node",
+  "for": "TerminateActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«terminate»"
+    },
+    {
+      "template": "{declaration}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref terminate»"
+        },
+        {
+          "template": "{declaration}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Terminate action usage {name}"
+}

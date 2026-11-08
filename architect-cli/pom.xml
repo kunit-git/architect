@@ -41,6 +41,14 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-sysml1</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-sysml2</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-testkit</artifactId>
       <scope>test</scope>
     </dependency>

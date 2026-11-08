@@ -1,0 +1,20 @@
+{
+  "id": "ValueProperty",
+  "label": "Value property",
+  "specializes": [
+    "org.architect.uml:Property"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "ValueType",
+          "org.architect.uml:PrimitiveType",
+          "org.architect.uml:DataType"
+        ]
+      }
+    }
+  ]
+}

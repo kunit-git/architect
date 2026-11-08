@@ -1,0 +1,17 @@
+{
+  "id": "Definition",
+  "label": "Definition",
+  "abstract": true,
+  "specializes": [
+    "Type"
+  ],
+  "properties": [
+    {
+      "key": "isVariation",
+      "label": "Variation",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

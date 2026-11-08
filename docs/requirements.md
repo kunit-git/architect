@@ -307,9 +307,9 @@ The table distinguishes implemented contracts from unfinished language and lifec
 
 | ID | Confirmed decision | Evidence and remaining qualification |
 | --- | --- | --- |
-| PS-01 | SysML generation is SysML 2.x (baseline SysML 2.0 with KerML 1.0), not SysML 1.x | [SysML roadmap](roadmap.md#sysml-2-and-kerml); [ADR 0016](adr/0016-sysml-semantic-backend.md) |
+| PS-01 | SysML is offered as two profiles: SysML 1.x (baseline 1.7, derived from UML) and SysML 2.x (baseline SysML 2.0 with KerML 1.0) | [SysML roadmap](roadmap.md#sysml-2-and-kerml); [ADR 0016](adr/0016-sysml-semantic-backend.md) |
 | PS-02 | Full UML 2.5.1 coverage | UML profile; [UML inventory](standards/inventory/uml-2.5.1.csv) |
-| PS-03 | Full SysML and BPMN modeling and diagram coverage in the first delivery | Unfinished language providers; SysML, KerML and BPMN inventories |
+| PS-03 | Full SysML and BPMN modeling and diagram coverage in the first delivery | SysML v1 and v2 profiles bundled ([SysML design](sysml-design.md); `Sysml1ProfileTest`, `Sysml1VehicleTest`, `Sysml2PreviewTest`, `Sysml2RulesTest`, `Sysml2VehicleTest`), coverage incomplete; BPMN unfinished; SysML, KerML and BPMN inventories |
 | PS-04 | Exactly one profile per model | Generic profile runtime; [ADR 0015](adr/0015-one-profile-per-model.md) |
 | PS-05 | Custom profiles define stereotypes for model items and connections, properties, rules and visuals without Java | Profile compiler and clients; [ADR 0012](adr/0012-profile-definition-contract.md); PM0-02, PM0-05 |
 | PS-06 | The types defining model items are called stereotypes (distinct from UML stereotypes) | ADR 0012 §1 |

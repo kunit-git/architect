@@ -1,0 +1,35 @@
+{
+  "id": "ConstraintBlock",
+  "label": "Constraint block",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "properties": [
+    {
+      "key": "constraints",
+      "label": "Constraints",
+      "type": "text",
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "parameters",
+      "targets": [
+        "ValueProperty"
+      ]
+    },
+    {
+      "role": "constraintProperties",
+      "targets": [
+        "ConstraintProperty"
+      ]
+    },
+    {
+      "role": "bindingConnectors",
+      "targets": [
+        "BindingConnector"
+      ]
+    }
+  ]
+}

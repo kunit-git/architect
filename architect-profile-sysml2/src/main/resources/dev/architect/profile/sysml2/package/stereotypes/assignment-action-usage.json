@@ -1,0 +1,21 @@
+{
+  "id": "AssignmentActionUsage",
+  "label": "Assignment action usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "target",
+      "label": "Target",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "assignedValue",
+      "label": "Assigned value",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

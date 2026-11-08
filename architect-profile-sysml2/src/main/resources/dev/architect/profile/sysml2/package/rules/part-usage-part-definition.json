@@ -1,0 +1,33 @@
+{
+  "code": "PART_USAGE_PART_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "PartUsage"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "follow": "definition"
+        }
+      },
+      {
+        "any": {
+          "follow": "definition"
+        },
+        "as": "d",
+        "satisfies": {
+          "isA": "PartDefinition",
+          "of": {
+            "var": "d"
+          }
+        }
+      }
+    ]
+  },
+  "message": "{name} is a part but none of its definitions is a part definition",
+  "fields": [
+    "definition"
+  ]
+}

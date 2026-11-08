@@ -1,0 +1,24 @@
+{
+  "id": "AcceptActionUsage",
+  "label": "Accept action usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "payload",
+      "label": "Payload",
+      "type": "text"
+    },
+    {
+      "key": "via",
+      "label": "Via",
+      "type": {
+        "reference": [
+          "PortUsage"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ]
+}

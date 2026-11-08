@@ -1,0 +1,8 @@
+{
+  "id": "Connector.line",
+  "for": "org.architect.uml:Connector",
+  "kind": "edge",
+  "line": "solid",
+  "label": "{name}",
+  "accessibility": "Connector {name}"
+}

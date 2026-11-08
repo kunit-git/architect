@@ -1,0 +1,7 @@
+{
+  "id": "JoinNode",
+  "label": "Join node",
+  "specializes": [
+    "ControlNode"
+  ]
+}

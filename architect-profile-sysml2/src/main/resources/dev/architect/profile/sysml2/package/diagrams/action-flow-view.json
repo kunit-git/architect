@@ -1,0 +1,1008 @@
+{
+  "id": "ActionFlowView",
+  "label": "Action flow view",
+  "owners": [
+    "Package",
+    "RootNamespace",
+    "ActionDefinition",
+    "ActionUsage"
+  ],
+  "presentations": [
+    "ActionDefinition.node",
+    "ActionUsage.node",
+    "PerformActionUsage.node",
+    "AcceptActionUsage.box",
+    "SendActionUsage.box",
+    "AssignmentActionUsage.node",
+    "IfActionUsage.node",
+    "WhileLoopActionUsage.node",
+    "ForLoopActionUsage.node",
+    "TerminateActionUsage.node",
+    "ForkNode.bar",
+    "JoinNode.bar",
+    "DecisionNode.diamond",
+    "MergeNode.diamond",
+    "Usage.parameter",
+    "SuccessionAsUsage.line",
+    "TransitionUsage.line",
+    "FlowUsage.line",
+    "SuccessionFlowUsage.line",
+    "Comment.note"
+  ],
+  "palette": [
+    {
+      "label": "Actions",
+      "tools": [
+        {
+          "id": "actionDefinition",
+          "label": "Action definition",
+          "recipe": "actionDefinition"
+        },
+        {
+          "id": "action",
+          "label": "Action",
+          "recipe": "action"
+        },
+        {
+          "id": "perform",
+          "label": "Perform action",
+          "recipe": "perform"
+        },
+        {
+          "id": "accept",
+          "label": "Accept",
+          "recipe": "accept"
+        },
+        {
+          "id": "send",
+          "label": "Send",
+          "recipe": "send"
+        },
+        {
+          "id": "assign",
+          "label": "Assign",
+          "recipe": "assign"
+        },
+        {
+          "id": "ifAction",
+          "label": "If",
+          "recipe": "ifAction"
+        },
+        {
+          "id": "whileLoop",
+          "label": "While loop",
+          "recipe": "whileLoop"
+        },
+        {
+          "id": "forLoop",
+          "label": "For loop",
+          "recipe": "forLoop"
+        },
+        {
+          "id": "terminate",
+          "label": "Terminate",
+          "recipe": "terminate"
+        }
+      ]
+    },
+    {
+      "label": "Control",
+      "tools": [
+        {
+          "id": "fork",
+          "label": "Fork",
+          "recipe": "fork"
+        },
+        {
+          "id": "join",
+          "label": "Join",
+          "recipe": "join"
+        },
+        {
+          "id": "decide",
+          "label": "Decide",
+          "recipe": "decide"
+        },
+        {
+          "id": "merge",
+          "label": "Merge",
+          "recipe": "merge"
+        }
+      ]
+    },
+    {
+      "label": "Parameters",
+      "tools": [
+        {
+          "id": "inParameter",
+          "label": "In parameter",
+          "recipe": "inParameter"
+        },
+        {
+          "id": "outParameter",
+          "label": "Out parameter",
+          "recipe": "outParameter"
+        }
+      ]
+    },
+    {
+      "label": "Flows",
+      "tools": [
+        {
+          "id": "succession",
+          "label": "Succession",
+          "recipe": "succession"
+        },
+        {
+          "id": "conditionalSuccession",
+          "label": "Conditional succession",
+          "recipe": "conditionalSuccession"
+        },
+        {
+          "id": "flow",
+          "label": "Flow",
+          "recipe": "flow"
+        },
+        {
+          "id": "successionFlow",
+          "label": "Succession flow",
+          "recipe": "successionFlow"
+        }
+      ]
+    },
+    {
+      "label": "Notes",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "actionDefinition",
+      "label": "Action definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Action"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionDefinition.node"
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "label": "Action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "action"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "perform",
+      "label": "Perform action",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PerformActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "perform"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PerformActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "accept",
+      "label": "Accept",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AcceptActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "accept",
+            "payload": "signal"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AcceptActionUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "label": "Send",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "SendActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "send",
+            "payload": "signal"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "SendActionUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "assign",
+      "label": "Assign",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AssignmentActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "assign",
+            "target": "x",
+            "assignedValue": "0"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AssignmentActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "ifAction",
+      "label": "If",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "IfActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "check",
+            "condition": "condition"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "IfActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "whileLoop",
+      "label": "While loop",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "WhileLoopActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "loop",
+            "condition": "condition"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "WhileLoopActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "forLoop",
+      "label": "For loop",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ForLoopActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "loop",
+            "loopVariable": "i",
+            "sequence": "1..10"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ForLoopActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "terminate",
+      "label": "Terminate",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "TerminateActionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "terminate"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "TerminateActionUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "label": "Fork",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ForkNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "fork"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ForkNode.bar"
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "label": "Join",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "JoinNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "join"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "JoinNode.bar"
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "label": "Decide",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "DecisionNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "decide"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "DecisionNode.diamond"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "label": "Merge",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "MergeNode",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "actions",
+          "set": {
+            "name": "merge"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "MergeNode.diamond"
+        }
+      ]
+    },
+    {
+      "id": "inParameter",
+      "label": "In parameter",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ItemUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "items",
+          "set": {
+            "name": "input",
+            "direction": "in"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.parameter"
+        }
+      ]
+    },
+    {
+      "id": "outParameter",
+      "label": "Out parameter",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ItemUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "items",
+          "set": {
+            "name": "output",
+            "direction": "out"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.parameter"
+        }
+      ]
+    },
+    {
+      "id": "succession",
+      "label": "Succession",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "first",
+          "label": "First",
+          "targets": [
+            "OccurrenceUsage"
+          ]
+        },
+        {
+          "id": "then",
+          "label": "Then",
+          "targets": [
+            "OccurrenceUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "SuccessionAsUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "first": {
+              "$input": "first"
+            },
+            "then": {
+              "$input": "then"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "SuccessionAsUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "conditionalSuccession",
+      "label": "Conditional succession",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "ActionUsage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "ActionUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "TransitionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "transitions",
+          "set": {
+            "source": {
+              "$input": "source"
+            },
+            "target": {
+              "$input": "target"
+            },
+            "guard": "condition"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "TransitionUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "label": "Flow",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "FlowUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "successionFlow",
+      "label": "Succession flow",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ActionDefinition",
+            "ActionUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "SuccessionFlowUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "SuccessionFlowUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Package",
+      "child": "ActionDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "ActionUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ActionDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ActionUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ActionDefinition",
+      "child": "ActionUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ActionUsage",
+      "child": "ActionUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ActionDefinition",
+      "child": "ItemUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ActionDefinition",
+      "child": "AttributeUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ActionDefinition",
+      "child": "ReferenceUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ActionUsage",
+      "child": "ItemUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ActionUsage",
+      "child": "AttributeUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ActionUsage",
+      "child": "ReferenceUsage",
+      "ownsChild": true,
+      "boundary": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "action flow view"
+  }
+}

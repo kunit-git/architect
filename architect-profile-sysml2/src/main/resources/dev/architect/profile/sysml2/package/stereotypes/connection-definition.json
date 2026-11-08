@@ -1,0 +1,7 @@
+{
+  "id": "ConnectionDefinition",
+  "label": "Connection definition",
+  "specializes": [
+    "PartDefinition"
+  ]
+}

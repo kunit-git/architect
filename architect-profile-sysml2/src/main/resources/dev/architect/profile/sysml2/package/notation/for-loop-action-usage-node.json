@@ -1,0 +1,61 @@
+{
+  "id": "ForLoopActionUsage.node",
+  "for": "ForLoopActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«for»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "for {loopVariable} in {sequence}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref for»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "for {loopVariable} in {sequence}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "For loop action usage {name}"
+}

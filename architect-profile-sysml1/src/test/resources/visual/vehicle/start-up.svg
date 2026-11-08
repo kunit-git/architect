@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="270" viewBox="0 -20 420 270" font-family="sans-serif" font-size="12">
+  <title>Start up</title>
+  <rect x="0" y="-20" width="420" height="270" fill="#ffffff"/>
+  <g id="1f9759d2-b278-4795-9518-1ecbacd652d5" role="img">
+    <title>Interaction StartUp</title>
+    <clipPath id="clip-1f9759d2-b278-4795-9518-1ecbacd652d5"><rect x="20" y="0" width="380" height="230"/></clipPath>
+    <path d="M20,0 L400,0 L400,230 L20,230 Z" fill="none" stroke="#334155"/>
+    <path d="M20,20 L140.67,20 L146.67,14 L146.67,0" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-1f9759d2-b278-4795-9518-1ecbacd652d5)">
+      <text x="26" y="16" font-weight="bold" fill="#0f172a">sd StartUp</text>
+    </g>
+  </g>
+  <g id="ede8fe43-baf1-4bdb-ba96-770a7b3feca1" role="img">
+    <title>Lifeline driver</title>
+    <clipPath id="clip-ede8fe43-baf1-4bdb-ba96-770a7b3feca1"><rect x="40" y="40" width="120" height="170"/></clipPath>
+    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M100,80 L100,210" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-ede8fe43-baf1-4bdb-ba96-770a7b3feca1)">
+      <text x="100" y="58" text-anchor="middle" fill="#0f172a">driver</text>
+    </g>
+  </g>
+  <g id="4eb07fa8-21a4-4a1d-b49e-d5496c0869c1" role="img">
+    <title>Lifeline vehicle</title>
+    <clipPath id="clip-4eb07fa8-21a4-4a1d-b49e-d5496c0869c1"><rect x="260" y="40" width="120" height="170"/></clipPath>
+    <path d="M260,40 L380,40 L380,80 L260,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M320,80 L320,210" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M315,122 L325,122 L325,166 L315,166 Z" fill="#ffffff" stroke="#334155"/>
+    <g clip-path="url(#clip-4eb07fa8-21a4-4a1d-b49e-d5496c0869c1)">
+      <text x="320" y="58" text-anchor="middle" fill="#0f172a">vehicle</text>
+    </g>
+  </g>
+  <g id="c87489cd-1fa4-403b-805f-aeb6800e2c61" role="img">
+    <title>Message start</title>
+    <polyline points="100,126 305,126" fill="none" stroke="#334155"/>
+    <path d="M305,131 L315,126 L305,121 Z" fill="#334155" stroke="#334155"/>
+    <text x="202.5" y="120" text-anchor="middle" fill="#0f172a">start</text>
+  </g>
+  <g id="43387973-3009-4bf9-a195-94962a5b8334" role="img">
+    <title>Message </title>
+    <polyline points="315,166 100,166" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <path d="M110,161 L100,166 L110,171" fill="none" stroke="#334155"/>
+  </g>
+</svg>

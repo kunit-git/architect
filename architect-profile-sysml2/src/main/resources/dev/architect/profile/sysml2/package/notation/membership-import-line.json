@@ -1,0 +1,9 @@
+{
+  "id": "MembershipImport.line",
+  "for": "MembershipImport",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«import»",
+  "accessibility": "Membership import {name}"
+}

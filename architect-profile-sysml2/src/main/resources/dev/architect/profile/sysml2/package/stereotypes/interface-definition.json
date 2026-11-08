@@ -1,0 +1,7 @@
+{
+  "id": "InterfaceDefinition",
+  "label": "Interface definition",
+  "specializes": [
+    "ConnectionDefinition"
+  ]
+}

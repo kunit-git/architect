@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="372" viewBox="-21 -51 682 372" font-family="sans-serif" font-size="12">
+  <title>Vehicle mass</title>
+  <rect x="-21" y="-51" width="682" height="372" fill="#ffffff"/>
+  <g role="img">
+    <title>par Vehicle mass</title>
+    <path d="M-20,-50 L660,-50 L660,320 L-20,320 Z" fill="none" stroke="#334155"/>
+    <polyline points="-20,-30 106,-30 112,-36 112,-50" fill="none" stroke="#334155"/>
+    <text x="-14" y="-36" font-weight="bold" fill="#0f172a">par Vehicle mass</text>
+  </g>
+  <g id="106cae1c-c307-4cd2-9620-f01e674fb36a" role="img">
+    <title>Block Vehicle</title>
+    <clipPath id="clip-106cae1c-c307-4cd2-9620-f01e674fb36a"><rect x="0" y="0" width="640" height="300"/></clipPath>
+    <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-106cae1c-c307-4cd2-9620-f01e674fb36a)">
+      <text x="320" y="18" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="320" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
+    </g>
+  </g>
+  <g id="66e81041-bb0e-4bd7-9eca-7e394b4e0324" role="img">
+    <title>ConstraintProperty massLimit</title>
+    <clipPath id="clip-66e81041-bb0e-4bd7-9eca-7e394b4e0324"><rect x="340" y="80" width="200" height="90"/></clipPath>
+    <path d="M350,80 L530,80 C535.52,80 540,84.48 540,90 L540,160 C540,165.52 535.52,170 530,170 L350,170 C344.48,170 340,165.52 340,160 L340,90 C340,84.48 344.48,80 350,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-66e81041-bb0e-4bd7-9eca-7e394b4e0324)">
+      <text x="440" y="98" text-anchor="middle" fill="#0f172a">«constraint»</text>
+      <text x="440" y="114" text-anchor="middle" fill="#0f172a">+ massLimit : MassLimit</text>
+    </g>
+  </g>
+  <g id="d20fe6eb-aa84-4d4f-917f-5f4f9a3ec891" role="img">
+    <title>ValueProperty mass</title>
+    <clipPath id="clip-d20fe6eb-aa84-4d4f-917f-5f4f9a3ec891"><rect x="40" y="200" width="160" height="60"/></clipPath>
+    <path d="M40,200 L200,200 L200,260 L40,260 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-d20fe6eb-aa84-4d4f-917f-5f4f9a3ec891)">
+      <text x="120" y="218" text-anchor="middle" fill="#0f172a">«value»</text>
+      <text x="120" y="234" text-anchor="middle" fill="#0f172a">+ mass : Mass</text>
+    </g>
+  </g>
+  <g id="2d562710-8192-4755-aba5-ade5a7f9a5d9" role="img">
+    <title>Parameter total</title>
+    <clipPath id="clip-2d562710-8192-4755-aba5-ade5a7f9a5d9"><rect x="432" y="162" width="16" height="16"/></clipPath>
+    <path d="M432,162 L448,162 L448,178 L432,178 Z" fill="#ffffff" stroke="#334155"/>
+    <text x="440" y="193" text-anchor="middle" fill="#0f172a">total</text>
+  </g>
+  <g id="76ede057-6cf9-4f90-8e89-836cfcb00a36" role="img">
+    <title>Binding connector </title>
+    <polyline points="200,215 432,171.5" fill="none" stroke="#334155"/>
+    <text x="316" y="187.25" text-anchor="middle" fill="#0f172a">«equal»</text>
+  </g>
+</svg>

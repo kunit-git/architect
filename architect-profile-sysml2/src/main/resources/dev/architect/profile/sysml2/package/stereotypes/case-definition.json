@@ -1,0 +1,29 @@
+{
+  "id": "CaseDefinition",
+  "label": "Case definition",
+  "specializes": [
+    "CalculationDefinition"
+  ],
+  "contains": [
+    {
+      "role": "subject",
+      "targets": [
+        "Usage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "actors",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "objective",
+      "targets": [
+        "RequirementUsage"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

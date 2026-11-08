@@ -1,0 +1,15 @@
+{
+  "id": "IfActionUsage",
+  "label": "If action usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "condition",
+      "label": "Condition",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

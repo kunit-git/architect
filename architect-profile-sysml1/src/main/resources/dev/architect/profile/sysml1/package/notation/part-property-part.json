@@ -1,0 +1,20 @@
+{
+  "id": "PartProperty.part",
+  "for": "PartProperty",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "{signature}"
+    }
+  ],
+  "accessibility": "PartProperty {name}"
+}

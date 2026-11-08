@@ -1,0 +1,7 @@
+{
+  "id": "BindingConnectorAsUsage",
+  "label": "Binding",
+  "specializes": [
+    "ConnectorAsUsage"
+  ]
+}

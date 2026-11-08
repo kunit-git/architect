@@ -1,0 +1,19 @@
+{
+  "id": "WhileLoopActionUsage",
+  "label": "While loop action usage",
+  "specializes": [
+    "LoopActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "condition",
+      "label": "While",
+      "type": "text"
+    },
+    {
+      "key": "until",
+      "label": "Until",
+      "type": "text"
+    }
+  ]
+}

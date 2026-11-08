@@ -1,0 +1,7 @@
+{
+  "id": "RootNamespace",
+  "label": "Model",
+  "specializes": [
+    "Namespace"
+  ]
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="272" viewBox="-21 -51 682 272" font-family="sans-serif" font-size="12">
+  <title>Provide power</title>
+  <rect x="-21" y="-51" width="682" height="272" fill="#ffffff"/>
+  <g role="img">
+    <title>act Provide power</title>
+    <path d="M-20,-50 L660,-50 L660,220 L-20,220 Z" fill="none" stroke="#334155"/>
+    <polyline points="-20,-30 113,-30 119,-36 119,-50" fill="none" stroke="#334155"/>
+    <text x="-14" y="-36" font-weight="bold" fill="#0f172a">act Provide power</text>
+  </g>
+  <g id="fde1fe9e-4024-4916-b0ce-7ccf39bffd7b" role="img">
+    <title>Activity ProvidePower</title>
+    <clipPath id="clip-fde1fe9e-4024-4916-b0ce-7ccf39bffd7b"><rect x="0" y="0" width="640" height="200"/></clipPath>
+    <path d="M10,0 L630,0 C635.52,0 640,4.48 640,10 L640,190 C640,195.52 635.52,200 630,200 L10,200 C4.48,200 0,195.52 0,190 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-fde1fe9e-4024-4916-b0ce-7ccf39bffd7b)">
+      <text x="320" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">ProvidePower</text>
+    </g>
+  </g>
+  <g id="fac4a4d4-1ffd-459b-bcee-c05291183115" role="img">
+    <title>Action generate torque</title>
+    <clipPath id="clip-fac4a4d4-1ffd-459b-bcee-c05291183115"><rect x="120" y="70" width="140" height="50"/></clipPath>
+    <path d="M130,70 L250,70 C255.52,70 260,74.48 260,80 L260,110 C260,115.52 255.52,120 250,120 L130,120 C124.48,120 120,115.52 120,110 L120,80 C120,74.48 124.48,70 130,70 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-fac4a4d4-1ffd-459b-bcee-c05291183115)">
+      <text x="190" y="88" text-anchor="middle" fill="#0f172a">generate torque</text>
+    </g>
+  </g>
+  <g id="10d19dea-9188-4620-9262-24c56791a08a" role="img">
+    <title>Action amplify torque</title>
+    <clipPath id="clip-10d19dea-9188-4620-9262-24c56791a08a"><rect x="340" y="70" width="140" height="50"/></clipPath>
+    <path d="M350,70 L470,70 C475.52,70 480,74.48 480,80 L480,110 C480,115.52 475.52,120 470,120 L350,120 C344.48,120 340,115.52 340,110 L340,80 C340,74.48 344.48,70 350,70 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-10d19dea-9188-4620-9262-24c56791a08a)">
+      <text x="410" y="88" text-anchor="middle" fill="#0f172a">amplify torque</text>
+    </g>
+  </g>
+  <g id="7855f438-399e-471f-be49-b86e64ea1b56" role="img">
+    <title>Activity final node</title>
+    <clipPath id="clip-7855f438-399e-471f-be49-b86e64ea1b56"><rect x="560" y="90" width="24" height="24"/></clipPath>
+    <path d="M584,102 C584,108.63 578.63,114 572,114 C565.37,114 560,108.63 560,102 C560,95.37 565.37,90 572,90 C578.63,90 584,95.37 584,102 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M579.2,102 C579.2,105.98 575.98,109.2 572,109.2 C568.02,109.2 564.8,105.98 564.8,102 C564.8,98.02 568.02,94.8 572,94.8 C575.98,94.8 579.2,98.02 579.2,102 Z" fill="#334155" stroke="#334155"/>
+  </g>
+  <g id="ec47789b-131a-4cec-9955-f552bec02d39" role="img">
+    <title>Initial node</title>
+    <clipPath id="clip-ec47789b-131a-4cec-9955-f552bec02d39"><rect x="40" y="90" width="20" height="20"/></clipPath>
+    <path d="M60,100 C60,105.52 55.52,110 50,110 C44.48,110 40,105.52 40,100 C40,94.48 44.48,90 50,90 C55.52,90 60,94.48 60,100 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
+  <g id="8ef913cb-ec0f-4261-a7aa-3f7162c997c1" role="img">
+    <title>Flow </title>
+    <polyline points="480,98.02 560.01,101.48" fill="none" stroke="#334155"/>
+    <path d="M549.8,106.05 L560.01,101.48 L550.24,96.05" fill="none" stroke="#334155"/>
+  </g>
+  <g id="fc1f2550-21d9-4c43-8c3c-c5a994b28649" role="img">
+    <title>Flow </title>
+    <polyline points="260,95 340,95" fill="none" stroke="#334155"/>
+    <path d="M330,100 L340,95 L330,90" fill="none" stroke="#334155"/>
+  </g>
+  <g id="34b63044-1345-475c-beb2-e669954a8dff" role="img">
+    <title>Flow </title>
+    <polyline points="59.99,99.64 120,97.5" fill="none" stroke="#334155"/>
+    <path d="M110.18,102.85 L120,97.5 L109.83,92.86" fill="none" stroke="#334155"/>
+  </g>
+</svg>

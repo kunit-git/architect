@@ -1,0 +1,8 @@
+{
+  "id": "ConnectionUsage.line",
+  "for": "ConnectionUsage",
+  "kind": "edge",
+  "line": "solid",
+  "label": "{declaration}",
+  "accessibility": "Connection usage {name}"
+}

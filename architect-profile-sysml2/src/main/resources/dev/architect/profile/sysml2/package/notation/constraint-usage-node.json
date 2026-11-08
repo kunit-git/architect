@@ -1,0 +1,27 @@
+{
+  "id": "ConstraintUsage.node",
+  "for": "ConstraintUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 200,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«constraint»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "{expression}",
+      "placement": "wrap"
+    }
+  ],
+  "accessibility": "Constraint usage {name}"
+}

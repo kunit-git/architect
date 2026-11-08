@@ -1,0 +1,18 @@
+{
+  "id": "MergeNode.diamond",
+  "for": "MergeNode",
+  "kind": "node",
+  "shape": "diamond",
+  "size": {
+    "width": 36,
+    "height": 36
+  },
+  "minimumSize": {
+    "width": 20,
+    "height": 20
+  },
+  "style": {
+    "fill": "#ffffff"
+  },
+  "accessibility": "Merge node {name}"
+}

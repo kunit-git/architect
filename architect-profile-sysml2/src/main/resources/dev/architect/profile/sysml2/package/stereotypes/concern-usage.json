@@ -1,0 +1,20 @@
+{
+  "id": "ConcernUsage",
+  "label": "Concern usage",
+  "specializes": [
+    "RequirementUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ConcernDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

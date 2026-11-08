@@ -1,0 +1,7 @@
+{
+  "id": "SuccessionFlowUsage",
+  "label": "Succession flow usage",
+  "specializes": [
+    "FlowUsage"
+  ]
+}

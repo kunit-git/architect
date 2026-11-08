@@ -1,0 +1,29 @@
+{
+  "id": "ConstraintProperty",
+  "label": "Constraint property",
+  "specializes": [
+    "org.architect.uml:Property"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "ConstraintBlock"
+        ]
+      }
+    },
+    {
+      "key": "aggregation",
+      "label": "Aggregation",
+      "type": {
+        "enum": [
+          "composite"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "composite"
+    }
+  ]
+}

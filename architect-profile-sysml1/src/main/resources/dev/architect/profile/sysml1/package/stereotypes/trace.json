@@ -1,0 +1,7 @@
+{
+  "id": "Trace",
+  "label": "Trace",
+  "specializes": [
+    "org.architect.uml:Abstraction"
+  ]
+}

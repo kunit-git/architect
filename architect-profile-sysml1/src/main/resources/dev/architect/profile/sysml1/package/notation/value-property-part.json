@@ -1,0 +1,23 @@
+{
+  "id": "ValueProperty.part",
+  "for": "ValueProperty",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 160,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«value»"
+    },
+    {
+      "template": "{signature}"
+    }
+  ],
+  "accessibility": "ValueProperty {name}"
+}

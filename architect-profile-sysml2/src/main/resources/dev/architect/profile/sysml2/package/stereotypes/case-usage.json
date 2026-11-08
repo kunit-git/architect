@@ -1,0 +1,42 @@
+{
+  "id": "CaseUsage",
+  "label": "Case usage",
+  "specializes": [
+    "CalculationUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "CaseDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "subject",
+      "targets": [
+        "Usage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "actors",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "objective",
+      "targets": [
+        "RequirementUsage"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

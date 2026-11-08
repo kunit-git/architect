@@ -1,0 +1,7 @@
+{
+  "id": "MetadataDefinition",
+  "label": "Metadata definition",
+  "specializes": [
+    "ItemDefinition"
+  ]
+}

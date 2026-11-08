@@ -1,0 +1,96 @@
+{
+  "id": "Block.box",
+  "for": "Block",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 200,
+    "height": 140
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«block»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "parts",
+      "label": "parts",
+      "children": "parts",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "references",
+      "label": "references",
+      "children": "references",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "values",
+      "label": "values",
+      "children": "values",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "constraints",
+      "label": "constraints",
+      "children": "constraintProperties",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "operations",
+      "label": "operations",
+      "children": "ownedOperations",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "ports",
+      "label": "ports",
+      "children": "ownedPorts",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "flowProperties",
+      "label": "flow properties",
+      "children": "flowProperties",
+      "template": "{direction} {signature}",
+      "hideEmpty": true
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«block»"
+        },
+        {
+          "template": "{name}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "Block {name}"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "SuccessionFlowUsage.line",
+  "for": "SuccessionFlowUsage",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "arrow",
+  "label": "{payloadType}",
+  "accessibility": "Succession flow usage {name}"
+}

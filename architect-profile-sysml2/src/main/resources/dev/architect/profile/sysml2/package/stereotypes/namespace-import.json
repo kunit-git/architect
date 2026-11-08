@@ -1,0 +1,32 @@
+{
+  "id": "NamespaceImport",
+  "label": "Namespace import",
+  "specializes": [
+    "Import"
+  ],
+  "properties": [
+    {
+      "key": "importedNamespace",
+      "label": "Imported namespace",
+      "type": {
+        "reference": [
+          "Namespace"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "importer",
+      "owner": [
+        "Namespace"
+      ]
+    },
+    {
+      "id": "imported",
+      "property": "importedNamespace"
+    }
+  ]
+}

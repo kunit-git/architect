@@ -1,0 +1,15 @@
+{
+  "id": "CalculationDefinition",
+  "label": "Calculation definition",
+  "specializes": [
+    "ActionDefinition"
+  ],
+  "properties": [
+    {
+      "key": "expression",
+      "label": "Expression",
+      "type": "text",
+      "hint": "multiline"
+    }
+  ]
+}

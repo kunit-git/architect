@@ -1,0 +1,22 @@
+{
+  "id": "TextualRepresentation",
+  "label": "Textual representation",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "body",
+      "label": "Body",
+      "type": "text",
+      "multiplicity": "1",
+      "hint": "multiline"
+    }
+  ]
+}

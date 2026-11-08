@@ -1,0 +1,20 @@
+{
+  "id": "PerformActionUsage",
+  "label": "Perform action usage",
+  "specializes": [
+    "ActionUsage",
+    "EventOccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "performedAction",
+      "label": "Performed action",
+      "type": {
+        "reference": [
+          "ActionUsage"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "code": "BINARY_CONNECTOR",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "BindingConnectorAsUsage",
+    "FlowUsage"
+  ],
+  "rule": {
+    "eq": [
+      {
+        "count": {
+          "prop": "ends"
+        }
+      },
+      2
+    ]
+  },
+  "message": "{name} must have exactly two ends",
+  "fields": [
+    "ends"
+  ]
+}

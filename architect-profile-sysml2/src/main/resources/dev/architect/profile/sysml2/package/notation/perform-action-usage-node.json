@@ -1,0 +1,61 @@
+{
+  "id": "PerformActionUsage.node",
+  "for": "PerformActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«perform action»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "{performedAction}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref perform action»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "{performedAction}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Perform action usage {name}"
+}

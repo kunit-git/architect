@@ -1,0 +1,9 @@
+{
+  "id": "AllocationUsage.line",
+  "for": "AllocationUsage",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«allocate» {declaration}",
+  "accessibility": "Allocation usage {name}"
+}

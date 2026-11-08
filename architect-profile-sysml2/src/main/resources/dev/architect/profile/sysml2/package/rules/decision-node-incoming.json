@@ -1,0 +1,19 @@
+{
+  "code": "DECISION_NODE_INCOMING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "DecisionNode"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "referrers": "then"
+        }
+      },
+      1
+    ]
+  },
+  "message": "Decision node {name} has more than one incoming succession"
+}

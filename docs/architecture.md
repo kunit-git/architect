@@ -1,8 +1,10 @@
 # Architecture and design contracts
 
 Architect is a portable Java modeling application with a shared desktop, CLI and MCP editing
-engine. UML 2.5.1 is the bundled language; independent and derived file-defined profiles use the
-same runtime. SysML 2 and BPMN are [unfinished work](roadmap.md), not shipped languages.
+engine. UML 2.5.1, SysML 1.7 (derived from UML) and SysML 2.0 are the bundled languages;
+independent and derived file-defined
+profiles use the same runtime. SysML library, semantic and interchange support and BPMN are
+[unfinished work](roadmap.md).
 
 ## Product boundaries
 
@@ -11,7 +13,7 @@ connections, rules, diagrams, notation and editing recipes. An Architect stereot
 item's type; a UML stereotype is a UML model element applied to another UML element. They are
 distinct concepts.
 
-The confirmed language scope is full UML 2.5.1, SysML 2.x and BPMN modeling and standard-file
+The confirmed language scope is full UML 2.5.1, SysML 1.x and 2.x and BPMN modeling and standard-file
 interchange. Scope is not a claim that every language is implemented or certified. Modeling
 execution-related constructs does not imply an execution or simulation engine. Custom profile
 authoring is file-based; a graphical profile editor and a synchronized SysML source editor are
@@ -32,6 +34,8 @@ User preferences, locks and agent credentials are not shared model content.
 | `architect-validation` | Shared validation entry points |
 | `architect-diagrams` | Profile scenes, geometry, routing, layout contracts and SVG export |
 | `architect-profile-uml` | UML definitions, semantics, notation services and standard libraries |
+| `architect-profile-sysml1` | SysML 1 as a profile derived from UML; no code beyond loading it |
+| `architect-profile-sysml2` | SysML 2 definitions, notation and its text capability |
 | `architect-git` | Semantic comparison, merge, conflict resolution and installed-Git integration |
 | `architect-interchange` | Import plans and language-independent interchange contracts |
 | `architect-interchange-uml` | UML XMI and diagram interchange adapters |
@@ -99,7 +103,8 @@ with the item for which the editor was created.
 The shared scene drives screen rendering, hit testing and export. Geometry is presentation
 state; moving a shape does not rewrite semantics. Nesting is checked against the diagram type;
 a recipe explicitly declares ownership or membership changes. Boundary attachment, lane
-assignment and sequence layout are separate facilities. Static SVG symbols use the supported
+assignment and sequence layout are separate facilities; the sequence layout is shared, and a language
+supplies only how its interactions map onto lifelines, messages and fragments. Static SVG symbols use the supported
 subset documented in the profile reference; unsupported features fail validation.
 
 Palette clicks bind recipe inputs to eligible items; keyboard actions bind the same inputs
@@ -107,7 +112,8 @@ from selection. Repeating inputs continue until Enter or double-click; Backspace
 last input and Escape cancels. Missing nonvisual content can be edited through tree and property
 forms without requiring a canvas symbol for every metaclass.
 
-The [UML design](uml-design.md) records language-specific representation decisions;
+The [UML design](uml-design.md) and [SysML design](sysml-design.md) record language-specific
+representation decisions;
 the [user guide](user-guide.md) describes controls.
 
 ## Verification contract

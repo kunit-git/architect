@@ -1,0 +1,19 @@
+{
+  "code": "MERGE_NODE_OUTGOING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "MergeNode"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "referrers": "first"
+        }
+      },
+      1
+    ]
+  },
+  "message": "Merge node {name} has more than one outgoing succession"
+}

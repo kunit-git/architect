@@ -1,0 +1,20 @@
+{
+  "id": "Satisfy",
+  "label": "Satisfy",
+  "specializes": [
+    "org.architect.uml:Abstraction"
+  ],
+  "properties": [
+    {
+      "key": "supplier",
+      "label": "Requirement",
+      "type": {
+        "reference": [
+          "Requirement"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

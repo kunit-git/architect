@@ -1,0 +1,19 @@
+{
+  "code": "JOIN_NODE_OUTGOING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "JoinNode"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "referrers": "first"
+        }
+      },
+      1
+    ]
+  },
+  "message": "Join node {name} has more than one outgoing succession"
+}

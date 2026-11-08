@@ -1,0 +1,22 @@
+{
+  "id": "FlowProperty",
+  "label": "Flow property",
+  "specializes": [
+    "org.architect.uml:Property"
+  ],
+  "properties": [
+    {
+      "key": "direction",
+      "label": "Direction",
+      "type": {
+        "enum": [
+          "in",
+          "out",
+          "inout"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "inout"
+    }
+  ]
+}

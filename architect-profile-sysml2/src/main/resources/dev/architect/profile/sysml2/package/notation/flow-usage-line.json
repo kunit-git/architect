@@ -1,0 +1,9 @@
+{
+  "id": "FlowUsage.line",
+  "for": "FlowUsage",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "arrow",
+  "label": "{payloadType}",
+  "accessibility": "Flow usage {name}"
+}

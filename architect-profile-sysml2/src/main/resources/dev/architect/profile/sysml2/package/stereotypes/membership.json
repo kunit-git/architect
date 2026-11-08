@@ -1,0 +1,20 @@
+{
+  "id": "Membership",
+  "label": "Alias",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "memberElement",
+      "label": "Aliased element",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

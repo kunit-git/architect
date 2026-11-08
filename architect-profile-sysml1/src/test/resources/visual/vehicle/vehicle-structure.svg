@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="962" height="592" viewBox="19 -11 962 592" font-family="sans-serif" font-size="12">
+  <title>Vehicle structure</title>
+  <rect x="19" y="-11" width="962" height="592" fill="#ffffff"/>
+  <g role="img">
+    <title>bdd Vehicle structure</title>
+    <path d="M20,-10 L980,-10 L980,580 L20,580 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 181,10 187,4 187,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">bdd Vehicle structure</text>
+  </g>
+  <g id="15821be0-9f3a-431e-b6c4-40314d95a7c8" role="img">
+    <title>Block Vehicle</title>
+    <clipPath id="clip-15821be0-9f3a-431e-b6c4-40314d95a7c8"><rect x="40" y="40" width="240" height="200"/></clipPath>
+    <path d="M40,40 L280,40 L280,240 L40,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="40,80 280,80" fill="none" stroke="#334155"/>
+    <polyline points="40,132 280,132" fill="none" stroke="#334155"/>
+    <polyline points="40,168 280,168" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-15821be0-9f3a-431e-b6c4-40314d95a7c8)">
+      <text x="160" y="58" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="160" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
+      <text x="160" y="94" text-anchor="middle" font-style="italic" fill="#0f172a">parts</text>
+      <text x="46" y="110" fill="#0f172a">+ engine : Engine</text>
+      <text x="46" y="126" fill="#0f172a">+ transmission : Transmission</text>
+      <text x="160" y="146" text-anchor="middle" font-style="italic" fill="#0f172a">values</text>
+      <text x="46" y="162" fill="#0f172a">+ mass : Mass</text>
+      <text x="160" y="182" text-anchor="middle" font-style="italic" fill="#0f172a">constraints</text>
+      <text x="46" y="198" fill="#0f172a">+ massLimit : MassLimit</text>
+    </g>
+  </g>
+  <g id="8c5a9ca3-14a5-4ec7-9e77-1cf174966de3" role="img">
+    <title>Block ElectricVehicle</title>
+    <clipPath id="clip-8c5a9ca3-14a5-4ec7-9e77-1cf174966de3"><rect x="40" y="420" width="200" height="140"/></clipPath>
+    <path d="M40,420 L240,420 L240,560 L40,560 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-8c5a9ca3-14a5-4ec7-9e77-1cf174966de3)">
+      <text x="140" y="438" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="140" y="454" text-anchor="middle" font-weight="bold" fill="#0f172a">ElectricVehicle</text>
+    </g>
+  </g>
+  <g id="d56fa46b-5744-4f57-a59d-38f8be04dda2" role="img">
+    <title>Block Wheel</title>
+    <clipPath id="clip-d56fa46b-5744-4f57-a59d-38f8be04dda2"><rect x="760" y="260" width="200" height="140"/></clipPath>
+    <path d="M760,260 L960,260 L960,400 L760,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-d56fa46b-5744-4f57-a59d-38f8be04dda2)">
+      <text x="860" y="278" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="860" y="294" text-anchor="middle" font-weight="bold" fill="#0f172a">Wheel</text>
+    </g>
+  </g>
+  <g id="ed87d5cf-2e2d-41fb-89c4-227e3a11b51a" role="img">
+    <title>Block Engine</title>
+    <clipPath id="clip-ed87d5cf-2e2d-41fb-89c4-227e3a11b51a"><rect x="420" y="40" width="200" height="140"/></clipPath>
+    <path d="M420,40 L620,40 L620,180 L420,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="420,80 620,80" fill="none" stroke="#334155"/>
+    <polyline points="420,116 620,116" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-ed87d5cf-2e2d-41fb-89c4-227e3a11b51a)">
+      <text x="520" y="58" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="520" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Engine</text>
+      <text x="520" y="94" text-anchor="middle" font-style="italic" fill="#0f172a">operations</text>
+      <text x="426" y="110" fill="#0f172a">+ start()</text>
+      <text x="520" y="130" text-anchor="middle" font-style="italic" fill="#0f172a">ports</text>
+      <text x="426" y="146" fill="#0f172a">torqueOut</text>
+    </g>
+  </g>
+  <g id="f8fc63da-6dd0-4bac-8efc-fec1b872bb17" role="img">
+    <title>Block Transmission</title>
+    <clipPath id="clip-f8fc63da-6dd0-4bac-8efc-fec1b872bb17"><rect x="420" y="260" width="200" height="140"/></clipPath>
+    <path d="M420,260 L620,260 L620,400 L420,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="420,300 620,300" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-f8fc63da-6dd0-4bac-8efc-fec1b872bb17)">
+      <text x="520" y="278" text-anchor="middle" fill="#0f172a">«block»</text>
+      <text x="520" y="294" text-anchor="middle" font-weight="bold" fill="#0f172a">Transmission</text>
+      <text x="520" y="314" text-anchor="middle" font-style="italic" fill="#0f172a">ports</text>
+      <text x="426" y="330" fill="#0f172a">torqueIn</text>
+    </g>
+  </g>
+  <g id="43521ad2-5299-4ee8-ab1e-84d06baecec4" role="img">
+    <title>ValueType Mass</title>
+    <clipPath id="clip-43521ad2-5299-4ee8-ab1e-84d06baecec4"><rect x="760" y="40" width="160" height="70"/></clipPath>
+    <path d="M760,40 L920,40 L920,110 L760,110 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-43521ad2-5299-4ee8-ab1e-84d06baecec4)">
+      <text x="840" y="58" text-anchor="middle" fill="#0f172a">«valueType»</text>
+      <text x="840" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Mass</text>
+    </g>
+  </g>
+  <g id="01dea6f6-6b7f-4e64-8ad3-189e86753b57" role="img">
+    <title>Association </title>
+    <polyline points="295.44,176.76 760,302.86" fill="none" stroke="#334155"/>
+    <path d="M280,172.57 L289.03,169.84 L295.44,176.76 L286.41,179.49 Z" fill="#334155" stroke="#334155"/>
+    <text x="294.75" y="190.94" fill="#0f172a">1</text>
+    <text x="745.25" y="292.49" text-anchor="end" fill="#0f172a">1</text>
+  </g>
+  <g id="61fb28ff-9642-484e-aba4-cf8b8f0d6975" role="img">
+    <title>Generalization</title>
+    <polyline points="144,420 153.6,251.98" fill="none" stroke="#334155"/>
+    <path d="M160.59,252.38 L154.29,240 L146.61,251.58 Z" fill="#ffffff" stroke="#334155"/>
+  </g>
+</svg>

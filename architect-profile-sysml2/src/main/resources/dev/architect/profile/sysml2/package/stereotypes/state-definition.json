@@ -1,0 +1,39 @@
+{
+  "id": "StateDefinition",
+  "label": "State definition",
+  "specializes": [
+    "ActionDefinition"
+  ],
+  "properties": [
+    {
+      "key": "isParallel",
+      "label": "Parallel",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "entryAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "doAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "exitAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

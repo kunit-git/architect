@@ -1,0 +1,24 @@
+{
+  "id": "Requirement",
+  "label": "Requirement",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "properties": [
+    {
+      "key": "requirementId",
+      "label": "Id",
+      "type": "text",
+      "multiplicity": "1",
+      "default": ""
+    },
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "text",
+      "multiplicity": "1",
+      "default": "",
+      "hint": "multiline"
+    }
+  ]
+}

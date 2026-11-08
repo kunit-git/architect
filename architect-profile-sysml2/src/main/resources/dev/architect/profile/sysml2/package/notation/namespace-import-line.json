@@ -1,0 +1,9 @@
+{
+  "id": "NamespaceImport.line",
+  "for": "NamespaceImport",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«import»",
+  "accessibility": "Namespace import {name}"
+}

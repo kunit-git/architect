@@ -42,6 +42,18 @@ public final class Uml {
     return uml;
   }
 
+  /**
+   * The UML metaclass an item is an instance of: its stereotype's name in UML, else the nearest UML
+   * stereotype it specializes, so a profile derived from UML (a SysML part property specializes
+   * Property) gets UML's labels and signatures.
+   */
+  public String metaclass(Item item) {
+    if (item.stereotype().namespace().equals(NS)) return item.stereotype().name();
+    for (var s : env.linearization(item.stereotype()))
+      if (s.namespace().equals(NS)) return s.name();
+    return item.stereotype().name();
+  }
+
   public static StereotypeId id(String name) {
     return new StereotypeId(NS, name);
   }

@@ -1,0 +1,7 @@
+{
+  "id": "AllocationDefinition",
+  "label": "Allocation definition",
+  "specializes": [
+    "ConnectionDefinition"
+  ]
+}

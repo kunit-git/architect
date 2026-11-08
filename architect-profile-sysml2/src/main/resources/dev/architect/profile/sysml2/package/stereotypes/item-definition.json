@@ -1,0 +1,7 @@
+{
+  "id": "ItemDefinition",
+  "label": "Item definition",
+  "specializes": [
+    "OccurrenceDefinition"
+  ]
+}

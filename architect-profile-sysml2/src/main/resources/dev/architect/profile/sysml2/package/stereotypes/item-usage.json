@@ -1,0 +1,20 @@
+{
+  "id": "ItemUsage",
+  "label": "Item usage",
+  "specializes": [
+    "OccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ItemDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "ItemDefinition.node",
+  "for": "ItemDefinition",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 200,
+    "height": 100
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«item def»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«item def»"
+        },
+        {
+          "template": "{displayName}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "Item definition {name}"
+}

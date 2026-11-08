@@ -801,7 +801,13 @@ of JSON files describing stereotypes, connections, properties, rules, notation a
 (see the [profile reference](profile-definition.md) and the example
 [samples/profiles/services](../samples/profiles/services)). UML is the bundled profile
 `org.architect.uml`, so everything in §4–§6 is UML on that profile; a custom profile gets the
-same window, tree, form, diagrams, problems, Git and agent support. All models use native format
+same window, tree, form, diagrams, problems, Git and agent support. SysML comes as two bundled
+profiles ([SysML design](sysml-design.md)). **SysML v1** (`org.architect.sysml1`) is UML with
+SysML's stereotypes: blocks, value types, constraint blocks and requirements, with the block
+definition, requirements, package, use case, activity, sequence and state machine diagrams on a
+package, and the internal block and parametric diagrams on a block. **SysML v2**
+(`org.architect.sysml2`) has the general, interconnection, action flow, state transition and
+sequence views; in SysML 2 a block is a *part definition*. All models use native format
 2 ([format-v2.md](format-v2.md)). Models of the earlier format 1 are reported as
 `UNSUPPORTED_FORMAT_VERSION` and never changed.
 

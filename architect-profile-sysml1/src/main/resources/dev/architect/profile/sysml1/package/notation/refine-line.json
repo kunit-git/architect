@@ -1,0 +1,9 @@
+{
+  "id": "Refine.line",
+  "for": "Refine",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«refine»",
+  "accessibility": "Refine {name}"
+}

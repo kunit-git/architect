@@ -1,0 +1,9 @@
+{
+  "id": "Trace.line",
+  "for": "Trace",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«trace»",
+  "accessibility": "Trace {name}"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "Allocate.line",
+  "for": "Allocate",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«allocate»",
+  "accessibility": "Allocate {name}"
+}

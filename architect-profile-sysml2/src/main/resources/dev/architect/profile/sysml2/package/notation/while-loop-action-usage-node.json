@@ -1,0 +1,61 @@
+{
+  "id": "WhileLoopActionUsage.node",
+  "for": "WhileLoopActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«while»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "while {condition}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref while»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "while {condition}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "While loop action usage {name}"
+}

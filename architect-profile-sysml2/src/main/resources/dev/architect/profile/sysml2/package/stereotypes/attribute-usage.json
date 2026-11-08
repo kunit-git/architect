@@ -1,0 +1,20 @@
+{
+  "id": "AttributeUsage",
+  "label": "Attribute usage",
+  "specializes": [
+    "Usage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "AttributeDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

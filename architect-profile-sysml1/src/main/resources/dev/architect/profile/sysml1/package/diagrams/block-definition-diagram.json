@@ -1,0 +1,1019 @@
+{
+  "id": "BlockDefinitionDiagram",
+  "label": "Block definition diagram",
+  "owners": [
+    "org.architect.uml:Package",
+    "Block"
+  ],
+  "presentations": [
+    "Block.box",
+    "InterfaceBlock.box",
+    "ConstraintBlock.box",
+    "ValueType.box",
+    "Requirement.box",
+    "org.architect.uml:Enumeration.box",
+    "org.architect.uml:PrimitiveType.box",
+    "org.architect.uml:Package.folder",
+    "org.architect.uml:Actor.figure",
+    "org.architect.uml:Comment.note",
+    "org.architect.uml:Generalization.line",
+    "org.architect.uml:Association.line",
+    "org.architect.uml:Dependency.line",
+    "Allocate.line"
+  ],
+  "palette": [
+    {
+      "label": "Blocks",
+      "tools": [
+        {
+          "id": "package",
+          "label": "Package",
+          "recipe": "package"
+        },
+        {
+          "id": "block",
+          "label": "Block",
+          "recipe": "block"
+        },
+        {
+          "id": "interfaceBlock",
+          "label": "Interface block",
+          "recipe": "interfaceBlock"
+        },
+        {
+          "id": "valueType",
+          "label": "Value type",
+          "recipe": "valueType"
+        },
+        {
+          "id": "enumeration",
+          "label": "Enumeration",
+          "recipe": "enumeration"
+        },
+        {
+          "id": "constraintBlock",
+          "label": "Constraint block",
+          "recipe": "constraintBlock"
+        },
+        {
+          "id": "actor",
+          "label": "Actor",
+          "recipe": "actor"
+        }
+      ]
+    },
+    {
+      "label": "Properties and ports",
+      "tools": [
+        {
+          "id": "partProperty",
+          "label": "Part property",
+          "recipe": "partProperty"
+        },
+        {
+          "id": "referenceProperty",
+          "label": "Reference property",
+          "recipe": "referenceProperty"
+        },
+        {
+          "id": "valueProperty",
+          "label": "Value property",
+          "recipe": "valueProperty"
+        },
+        {
+          "id": "constraintProperty",
+          "label": "Constraint property",
+          "recipe": "constraintProperty"
+        },
+        {
+          "id": "flowProperty",
+          "label": "Flow property",
+          "recipe": "flowProperty"
+        },
+        {
+          "id": "parameter",
+          "label": "Constraint parameter",
+          "recipe": "parameter"
+        },
+        {
+          "id": "fullPort",
+          "label": "Full port",
+          "recipe": "fullPort"
+        },
+        {
+          "id": "proxyPort",
+          "label": "Proxy port",
+          "recipe": "proxyPort"
+        },
+        {
+          "id": "operation",
+          "label": "Operation",
+          "recipe": "operation"
+        }
+      ]
+    },
+    {
+      "label": "Relationships",
+      "tools": [
+        {
+          "id": "generalization",
+          "label": "Generalization",
+          "recipe": "generalization"
+        },
+        {
+          "id": "composition",
+          "label": "Composition",
+          "recipe": "composition"
+        },
+        {
+          "id": "aggregation",
+          "label": "Aggregation",
+          "recipe": "aggregation"
+        },
+        {
+          "id": "association",
+          "label": "Association",
+          "recipe": "association"
+        },
+        {
+          "id": "dependency",
+          "label": "Dependency",
+          "recipe": "dependency"
+        },
+        {
+          "id": "allocate",
+          "label": "Allocate",
+          "recipe": "allocate"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "package",
+      "label": "Package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Package",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Package"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "label": "Block",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package",
+            "Block"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Block",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "Block"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Block.box"
+        }
+      ]
+    },
+    {
+      "id": "interfaceBlock",
+      "label": "Interface block",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceBlock",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "InterfaceBlock"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceBlock.box"
+        }
+      ]
+    },
+    {
+      "id": "valueType",
+      "label": "Value type",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueType",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "ValueType"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ValueType.box"
+        }
+      ]
+    },
+    {
+      "id": "enumeration",
+      "label": "Enumeration",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Enumeration",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Enumeration"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Enumeration.box"
+        }
+      ]
+    },
+    {
+      "id": "constraintBlock",
+      "label": "Constraint block",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintBlock",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "ConstraintBlock"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintBlock.box"
+        }
+      ]
+    },
+    {
+      "id": "actor",
+      "label": "Actor",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Actor",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Actor"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Actor.figure"
+        }
+      ]
+    },
+    {
+      "id": "partProperty",
+      "label": "Part property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        }
+      ]
+    },
+    {
+      "id": "referenceProperty",
+      "label": "Reference property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ReferenceProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "references",
+          "set": {
+            "name": "reference"
+          }
+        }
+      ]
+    },
+    {
+      "id": "valueProperty",
+      "label": "Value property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block",
+            "InterfaceBlock"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "values",
+          "set": {
+            "name": "value"
+          }
+        }
+      ]
+    },
+    {
+      "id": "constraintProperty",
+      "label": "Constraint property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block",
+            "ConstraintBlock"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "constraintProperties",
+          "set": {
+            "name": "constraint"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flowProperty",
+      "label": "Flow property",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block",
+            "InterfaceBlock"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "flowProperties",
+          "set": {
+            "name": "flow"
+          }
+        }
+      ]
+    },
+    {
+      "id": "parameter",
+      "label": "Constraint parameter",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Constraint block",
+          "targets": [
+            "ConstraintBlock"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ValueProperty",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parameters",
+          "set": {
+            "name": "p"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fullPort",
+      "label": "Full port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "FullPort",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedPorts",
+          "set": {
+            "name": "port"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proxyPort",
+      "label": "Proxy port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ProxyPort",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedPorts",
+          "set": {
+            "name": "port"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operation",
+      "label": "Operation",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Block",
+          "targets": [
+            "Block",
+            "InterfaceBlock",
+            "ConstraintBlock"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Operation",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ownedOperations",
+          "set": {
+            "name": "operation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "generalization",
+      "label": "Generalization",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Classifier"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Classifier"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Generalization",
+          "match": true,
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "general": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Generalization.line"
+        }
+      ]
+    },
+    {
+      "id": "composition",
+      "label": "Composition",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Association",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "ends": [
+              {},
+              {
+                "type": {
+                  "$input": "target"
+                },
+                "aggregation": "composite"
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Association.line"
+        }
+      ]
+    },
+    {
+      "id": "aggregation",
+      "label": "Aggregation",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Association",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "ends": [
+              {},
+              {
+                "type": {
+                  "$input": "target"
+                },
+                "aggregation": "shared"
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Association.line"
+        }
+      ]
+    },
+    {
+      "id": "association",
+      "label": "Association",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:Component",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:DataType"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Association",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "ends": [
+              {},
+              {
+                "type": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Association.line"
+        }
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "org.architect.uml:InstanceSpecification"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Node",
+            "org.architect.uml:Artifact",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "org.architect.uml:InstanceSpecification"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Dependency",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Dependency.line"
+        }
+      ]
+    },
+    {
+      "id": "allocate",
+      "label": "Allocate",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Allocate",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Allocate.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Package",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:DataType",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Actor",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "bdd"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "code": "PORT_DEFINITION_NONCOMPOSITE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "PortDefinition"
+  ],
+  "rule": {
+    "all": {
+      "select": {
+        "children": {
+          "var": "self"
+        }
+      },
+      "as": "c",
+      "where": {
+        "and": [
+          {
+            "isA": "Usage",
+            "of": {
+              "var": "c"
+            }
+          },
+          {
+            "not": {
+              "isA": "PortUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "AttributeUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "ReferenceUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "as": "c",
+    "satisfies": {
+      "eq": [
+        {
+          "prop": "isReference",
+          "of": {
+            "var": "c"
+          }
+        },
+        true
+      ]
+    }
+  },
+  "message": "Port definition {name} owns a composite feature; features of a port definition other than ports are references"
+}

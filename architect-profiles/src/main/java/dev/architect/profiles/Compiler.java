@@ -935,8 +935,7 @@ public final class Compiler {
               n.sets() + " of " + n.child() + " cannot refer to " + n.parent());
       }
     }
-    if (!d.layout().equals(DiagramType.FREE_LAYOUT))
-      declaredCapability(p, d.layout(), at + "/layout");
+    if (!DiagramType.builtInLayout(d.layout())) declaredCapability(p, d.layout(), at + "/layout");
   }
 
   private List<String> ownerRoles(StereotypeId owner, StereotypeId child) {

@@ -4,6 +4,8 @@ import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.interchange.Formats;
 import dev.architect.interchange.uml.UmlXmi;
+import dev.architect.profile.sysml1.Sysml1Profile;
+import dev.architect.profile.sysml2.Sysml2Profile;
 import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.Capabilities;
 import java.util.List;
@@ -23,7 +25,7 @@ final class Installation {
   private static ProfileRuntime install() {
     var runtime =
         new ProfileRuntime(
-            UmlProfile.install(Capabilities.none()),
+            Sysml2Profile.install(Sysml1Profile.install(UmlProfile.install(Capabilities.none()))),
             Map.of(),
             UmlProfile.install(Layouts.standard()));
     ProfileRuntime.install(runtime);

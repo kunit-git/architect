@@ -1,0 +1,7 @@
+{
+  "id": "ForkNode",
+  "label": "Fork node",
+  "specializes": [
+    "ControlNode"
+  ]
+}

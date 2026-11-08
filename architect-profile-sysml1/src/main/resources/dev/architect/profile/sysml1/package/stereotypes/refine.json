@@ -1,0 +1,7 @@
+{
+  "id": "Refine",
+  "label": "Refine",
+  "specializes": [
+    "org.architect.uml:Abstraction"
+  ]
+}

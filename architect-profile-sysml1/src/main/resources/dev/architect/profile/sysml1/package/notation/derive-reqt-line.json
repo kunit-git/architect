@@ -1,0 +1,9 @@
+{
+  "id": "DeriveReqt.line",
+  "for": "DeriveReqt",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«deriveReqt»",
+  "accessibility": "DeriveReqt {name}"
+}

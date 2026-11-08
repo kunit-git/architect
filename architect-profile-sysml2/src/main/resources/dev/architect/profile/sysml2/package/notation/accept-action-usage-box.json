@@ -1,0 +1,61 @@
+{
+  "id": "AcceptActionUsage.box",
+  "for": "AcceptActionUsage",
+  "kind": "node",
+  "shape": "notched",
+  "size": {
+    "width": 150,
+    "height": 50
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«accept»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "{payload}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref accept»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "{payload}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Accept action usage {name}"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "Subclassification.line",
+  "for": "Subclassification",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "triangle",
+  "accessibility": "Specialization {name}"
+}

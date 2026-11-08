@@ -1,0 +1,7 @@
+{
+  "id": "AnalysisCaseDefinition",
+  "label": "Analysis case definition",
+  "specializes": [
+    "CaseDefinition"
+  ]
+}

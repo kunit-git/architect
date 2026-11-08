@@ -5,6 +5,13 @@ is accepted: the hands-on fixture run (§Evidence, not yet executed) and the own
 questions Q2 and Q3 in [roadmap](../roadmap.md#unresolved-product-decisions). Date: 2026-10-27.
 Unfinished work: [SysML roadmap](../roadmap.md#sysml-2-and-kerml).
 
+Update 2026-11-08: the bundled profile was written as a native package rather than generated
+one-to-one from the XMI (decision item 1). It folds KerML memberships and owned specializations
+into ownership, containment roles and references ([SysML design](../sysml-design.md)). The
+backend, library and interchange items below still apply to that representation. The profile is now
+`org.architect.sysml2`; SysML 1.7 is bundled alongside as `org.architect.sysml1`, derived from UML,
+which this ADR does not concern.
+
 ## Context
 
 SysML 2.0 is built on KerML 1.0, not on UML. A complete SysML profile needs KerML semantics:

@@ -1,0 +1,8 @@
+{
+  "id": "BindingConnectorAsUsage.line",
+  "for": "BindingConnectorAsUsage",
+  "kind": "edge",
+  "line": "solid",
+  "label": "=",
+  "accessibility": "Binding {name}"
+}

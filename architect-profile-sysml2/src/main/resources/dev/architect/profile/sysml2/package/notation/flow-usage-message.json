@@ -1,0 +1,9 @@
+{
+  "id": "FlowUsage.message",
+  "for": "FlowUsage",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "arrow",
+  "label": "{name}",
+  "accessibility": "Message {name}"
+}

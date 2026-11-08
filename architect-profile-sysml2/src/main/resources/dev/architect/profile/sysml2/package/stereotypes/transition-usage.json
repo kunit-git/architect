@@ -1,0 +1,63 @@
+{
+  "id": "TransitionUsage",
+  "label": "Transition usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "source",
+      "label": "Source",
+      "type": {
+        "reference": [
+          "ActionUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "target",
+      "label": "Target",
+      "type": {
+        "reference": [
+          "ActionUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "trigger",
+      "label": "Trigger",
+      "type": "text"
+    },
+    {
+      "key": "guard",
+      "label": "Guard",
+      "type": "text"
+    },
+    {
+      "key": "effect",
+      "label": "Effect",
+      "type": "text"
+    },
+    {
+      "key": "label",
+      "label": "Label",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.sysml2.text"
+    }
+  ],
+  "roles": [
+    {
+      "id": "source",
+      "property": "source"
+    },
+    {
+      "id": "target",
+      "property": "target"
+    }
+  ]
+}

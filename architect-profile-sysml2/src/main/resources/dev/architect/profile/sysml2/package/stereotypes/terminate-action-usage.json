@@ -1,0 +1,14 @@
+{
+  "id": "TerminateActionUsage",
+  "label": "Terminate action usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "terminated",
+      "label": "Terminated occurrence",
+      "type": "text"
+    }
+  ]
+}

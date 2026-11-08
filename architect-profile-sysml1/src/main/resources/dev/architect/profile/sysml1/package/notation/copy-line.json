@@ -1,0 +1,9 @@
+{
+  "id": "Copy.line",
+  "for": "Copy",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«copy»",
+  "accessibility": "Copy {name}"
+}

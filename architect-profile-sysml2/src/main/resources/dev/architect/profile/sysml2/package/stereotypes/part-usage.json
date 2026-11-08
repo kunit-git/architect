@@ -1,0 +1,7 @@
+{
+  "id": "PartUsage",
+  "label": "Part usage",
+  "specializes": [
+    "ItemUsage"
+  ]
+}

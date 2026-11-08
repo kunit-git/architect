@@ -1,0 +1,34 @@
+{
+  "id": "IncludeUseCaseUsage",
+  "label": "Include use case usage",
+  "specializes": [
+    "PerformActionUsage",
+    "UseCaseUsage"
+  ],
+  "properties": [
+    {
+      "key": "includedUseCase",
+      "label": "Included use case",
+      "type": {
+        "reference": [
+          "UseCaseUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "includer",
+      "owner": [
+        "UseCaseDefinition",
+        "UseCaseUsage"
+      ]
+    },
+    {
+      "id": "included",
+      "property": "includedUseCase"
+    }
+  ]
+}

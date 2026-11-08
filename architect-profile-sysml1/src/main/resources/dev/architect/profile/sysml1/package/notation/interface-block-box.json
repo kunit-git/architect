@@ -1,0 +1,68 @@
+{
+  "id": "InterfaceBlock.box",
+  "for": "InterfaceBlock",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 180,
+    "height": 110
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«interfaceBlock»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "flowProperties",
+      "label": "flow properties",
+      "children": "flowProperties",
+      "template": "{direction} {signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "values",
+      "label": "values",
+      "children": "values",
+      "template": "{signature}",
+      "hideEmpty": true
+    },
+    {
+      "id": "operations",
+      "label": "operations",
+      "children": "ownedOperations",
+      "template": "{signature}",
+      "hideEmpty": true
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«interfaceBlock»"
+        },
+        {
+          "template": "{name}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "InterfaceBlock {name}"
+}

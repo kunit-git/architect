@@ -1,0 +1,41 @@
+{
+  "code": "SPECIALIZATION_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Definition"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "d",
+          "step": {
+            "follow": "superclassifier",
+            "of": {
+              "select": {
+                "children": {
+                  "var": "d"
+                }
+              },
+              "as": "s",
+              "where": {
+                "isA": "Subclassification",
+                "of": {
+                  "var": "s"
+                }
+              }
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} specializes itself through its specializations"
+}

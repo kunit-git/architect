@@ -1,0 +1,83 @@
+{
+  "id": "org.architect.sysml1",
+  "label": "SysML v1",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 1,
+  "baseline": "SysML 1.7 (UML 2.5.1)",
+  "license": "Apache-2.0",
+  "description": "SysML v1 bundled with Architect, derived from its UML: blocks, value types, constraint blocks, requirements, part, reference, value, constraint and flow properties, full and proxy ports, binding connectors and the requirement and allocation relationships, with the block definition, internal block, parametric and requirements diagrams and UML's package, use case, activity, sequence and state machine diagrams.",
+  "dependencies": [
+    {
+      "id": "org.architect.uml",
+      "version": "1.0.0"
+    }
+  ],
+  "rootStereotype": "org.architect.uml:Model",
+  "entryPoints": {
+    "diagrams": [
+      "BlockDefinitionDiagram",
+      "InternalBlockDiagram",
+      "ParametricDiagram",
+      "RequirementsDiagram",
+      "org.architect.uml:PackageDiagram",
+      "org.architect.uml:UseCaseDiagram",
+      "org.architect.uml:ActivityDiagram",
+      "org.architect.uml:SequenceDiagram",
+      "org.architect.uml:StateMachineDiagram"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/allocate.json",
+      "stereotypes/binding-connector.json",
+      "stereotypes/block.json",
+      "stereotypes/constraint-block.json",
+      "stereotypes/constraint-property.json",
+      "stereotypes/copy.json",
+      "stereotypes/derive-reqt.json",
+      "stereotypes/flow-property.json",
+      "stereotypes/full-port.json",
+      "stereotypes/interface-block.json",
+      "stereotypes/part-property.json",
+      "stereotypes/proxy-port.json",
+      "stereotypes/reference-property.json",
+      "stereotypes/refine.json",
+      "stereotypes/requirement.json",
+      "stereotypes/satisfy.json",
+      "stereotypes/trace.json",
+      "stereotypes/value-property.json",
+      "stereotypes/value-type.json",
+      "stereotypes/verify.json"
+    ],
+    "diagrams": [
+      "diagrams/block-definition-diagram.json",
+      "diagrams/internal-block-diagram.json",
+      "diagrams/parametric-diagram.json",
+      "diagrams/requirements-diagram.json"
+    ],
+    "notation": [
+      "notation/allocate-line.json",
+      "notation/binding-connector-line.json",
+      "notation/block-box.json",
+      "notation/block-container.json",
+      "notation/connector-line.json",
+      "notation/constraint-block-box.json",
+      "notation/constraint-block-container.json",
+      "notation/constraint-property-part.json",
+      "notation/copy-line.json",
+      "notation/derive-reqt-line.json",
+      "notation/flow-property-part.json",
+      "notation/interface-block-box.json",
+      "notation/part-property-part.json",
+      "notation/reference-property-part.json",
+      "notation/refine-line.json",
+      "notation/requirement-box.json",
+      "notation/satisfy-line.json",
+      "notation/trace-line.json",
+      "notation/value-property-part.json",
+      "notation/value-property-pin.json",
+      "notation/value-type-box.json",
+      "notation/verify-line.json"
+    ]
+  }
+}

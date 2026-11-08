@@ -1,0 +1,31 @@
+{
+  "id": "MetadataUsage",
+  "label": "Metadata usage",
+  "specializes": [
+    "ItemUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "MetadataDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "about",
+      "label": "About",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "VerificationCaseUsage",
+  "label": "Verification case usage",
+  "specializes": [
+    "CaseUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "VerificationCaseDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "verifies",
+      "label": "Verifies",
+      "type": {
+        "reference": [
+          "RequirementUsage",
+          "RequirementDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

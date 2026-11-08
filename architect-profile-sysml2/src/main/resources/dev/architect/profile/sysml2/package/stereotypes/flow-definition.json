@@ -1,0 +1,7 @@
+{
+  "id": "FlowDefinition",
+  "label": "Flow definition",
+  "specializes": [
+    "ActionDefinition"
+  ]
+}

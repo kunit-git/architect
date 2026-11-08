@@ -1,0 +1,170 @@
+{
+  "id": "SequenceView",
+  "label": "Sequence view",
+  "owners": [
+    "Package",
+    "RootNamespace",
+    "OccurrenceDefinition"
+  ],
+  "presentations": [
+    "PartUsage.lifeline",
+    "FlowUsage.message",
+    "Comment.note"
+  ],
+  "palette": [
+    {
+      "label": "Interaction",
+      "tools": [
+        {
+          "id": "lifeline",
+          "label": "Lifeline (part)",
+          "recipe": "lifeline"
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "recipe": "message"
+        }
+      ]
+    },
+    {
+      "label": "Notes",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "lifeline",
+      "label": "Lifeline (part)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "OccurrenceDefinition"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartUsage.lifeline"
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "OccurrenceDefinition"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "From",
+          "targets": [
+            "OccurrenceUsage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "To",
+          "targets": [
+            "OccurrenceUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "name": "message",
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "FlowUsage.message"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [],
+  "layout": "sequence",
+  "frame": {
+    "kind": "sequence view"
+  }
+}

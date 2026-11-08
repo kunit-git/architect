@@ -1,0 +1,848 @@
+{
+  "id": "InterconnectionView",
+  "label": "Interconnection view",
+  "owners": [
+    "Package",
+    "RootNamespace",
+    "ItemDefinition",
+    "ItemUsage",
+    "PortDefinition",
+    "PortUsage",
+    "ConstraintDefinition",
+    "ConstraintUsage"
+  ],
+  "presentations": [
+    "PartDefinition.node",
+    "ItemDefinition.node",
+    "PortDefinition.node",
+    "PartUsage.node",
+    "ItemUsage.node",
+    "PortUsage.box",
+    "AttributeUsage.node",
+    "ReferenceUsage.node",
+    "ConnectionUsage.line",
+    "InterfaceUsage.line",
+    "FlowUsage.line",
+    "BindingConnectorAsUsage.line",
+    "Comment.note",
+    "ConstraintDefinition.node",
+    "ConstraintUsage.node",
+    "Usage.parameter"
+  ],
+  "palette": [
+    {
+      "label": "Structure",
+      "tools": [
+        {
+          "id": "partDefinition",
+          "label": "Block (part definition)",
+          "recipe": "partDefinition"
+        },
+        {
+          "id": "part",
+          "label": "Part",
+          "recipe": "part"
+        },
+        {
+          "id": "item",
+          "label": "Item",
+          "recipe": "item"
+        },
+        {
+          "id": "port",
+          "label": "Port",
+          "recipe": "port"
+        },
+        {
+          "id": "attribute",
+          "label": "Attribute",
+          "recipe": "attribute"
+        },
+        {
+          "id": "reference",
+          "label": "Reference",
+          "recipe": "reference"
+        }
+      ]
+    },
+    {
+      "label": "Connections",
+      "tools": [
+        {
+          "id": "connection",
+          "label": "Connection",
+          "recipe": "connection"
+        },
+        {
+          "id": "interface",
+          "label": "Interface",
+          "recipe": "interface"
+        },
+        {
+          "id": "flow",
+          "label": "Flow",
+          "recipe": "flow"
+        },
+        {
+          "id": "binding",
+          "label": "Binding",
+          "recipe": "binding"
+        }
+      ]
+    },
+    {
+      "label": "Constraints",
+      "tools": [
+        {
+          "id": "constraintDefinition",
+          "label": "Constraint definition",
+          "recipe": "constraintDefinition"
+        },
+        {
+          "id": "constraint",
+          "label": "Constraint",
+          "recipe": "constraint"
+        },
+        {
+          "id": "parameter",
+          "label": "Parameter",
+          "recipe": "parameter"
+        }
+      ]
+    },
+    {
+      "label": "Notes",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "partDefinition",
+      "label": "Block (part definition)",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartDefinition.node"
+        }
+      ]
+    },
+    {
+      "id": "part",
+      "label": "Part",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PartUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "parts",
+          "set": {
+            "name": "part"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PartUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "item",
+      "label": "Item",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ItemUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "items",
+          "set": {
+            "name": "item"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ItemUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "label": "Port",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "PortUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "ports",
+          "set": {
+            "name": "port"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "PortUsage.box"
+        }
+      ]
+    },
+    {
+      "id": "attribute",
+      "label": "Attribute",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AttributeUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "attributes",
+          "set": {
+            "name": "attribute"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "AttributeUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "label": "Reference",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ReferenceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "references",
+          "set": {
+            "name": "reference"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ReferenceUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "connection",
+      "label": "Connection",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConnectionUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConnectionUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "label": "Interface",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "PortUsage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "PortUsage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "InterfaceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "InterfaceUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "label": "Flow",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "FlowUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "FlowUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "binding",
+      "label": "Binding",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace",
+            "ItemDefinition",
+            "ItemUsage",
+            "PortDefinition",
+            "PortUsage",
+            "ConstraintDefinition",
+            "ConstraintUsage"
+          ],
+          "context": true
+        },
+        {
+          "id": "source",
+          "label": "Source",
+          "targets": [
+            "Usage"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Target",
+          "targets": [
+            "Usage"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "BindingConnectorAsUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "connections",
+          "set": {
+            "ends": [
+              {
+                "feature": {
+                  "$input": "source"
+                }
+              },
+              {
+                "feature": {
+                  "$input": "target"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "BindingConnectorAsUsage.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "constraintDefinition",
+      "label": "Constraint definition",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Package",
+            "RootNamespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintDefinition",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintDefinition.node"
+        }
+      ]
+    },
+    {
+      "id": "constraint",
+      "label": "Constraint",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ItemDefinition",
+            "ItemUsage",
+            "Package",
+            "RootNamespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "ConstraintUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "constraints",
+          "set": {
+            "name": "constraint"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "ConstraintUsage.node"
+        }
+      ]
+    },
+    {
+      "id": "parameter",
+      "label": "Parameter",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "ConstraintDefinition",
+            "ConstraintUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "AttributeUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "attributes",
+          "set": {
+            "name": "p",
+            "direction": "in"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Usage.parameter"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Package",
+      "child": "ItemDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ItemDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "ItemUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ItemUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemDefinition",
+      "child": "ItemUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "ItemUsage"
+    },
+    {
+      "parent": "ItemDefinition",
+      "child": "AttributeUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "AttributeUsage"
+    },
+    {
+      "parent": "ItemDefinition",
+      "child": "ReferenceUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "ReferenceUsage"
+    },
+    {
+      "parent": "ItemDefinition",
+      "child": "PortUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "PortDefinition",
+      "child": "PortUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "PortUsage",
+      "boundary": true
+    },
+    {
+      "parent": "PortUsage",
+      "child": "PortUsage",
+      "boundary": true
+    },
+    {
+      "parent": "Package",
+      "child": "ConstraintDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "ConstraintUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "Package",
+      "child": "AttributeUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ConstraintDefinition",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "ConstraintUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "RootNamespace",
+      "child": "AttributeUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemDefinition",
+      "child": "ConstraintUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "ConstraintUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "ItemUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ItemUsage",
+      "child": "AttributeUsage",
+      "ownsChild": true
+    },
+    {
+      "parent": "ConstraintDefinition",
+      "child": "AttributeUsage",
+      "ownsChild": true,
+      "boundary": true
+    },
+    {
+      "parent": "ConstraintUsage",
+      "child": "AttributeUsage",
+      "ownsChild": true,
+      "boundary": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "interconnection view"
+  }
+}

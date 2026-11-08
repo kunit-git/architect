@@ -1,0 +1,8 @@
+{
+  "id": "ControlNode",
+  "label": "Control node",
+  "abstract": true,
+  "specializes": [
+    "ActionUsage"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "PartProperty",
+  "label": "Part property",
+  "specializes": [
+    "org.architect.uml:Property"
+  ],
+  "properties": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": {
+        "reference": [
+          "Block"
+        ]
+      }
+    },
+    {
+      "key": "aggregation",
+      "label": "Aggregation",
+      "type": {
+        "enum": [
+          "composite"
+        ]
+      },
+      "multiplicity": "1",
+      "default": "composite"
+    }
+  ]
+}

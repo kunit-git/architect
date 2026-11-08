@@ -1,0 +1,23 @@
+{
+  "id": "FlowProperty.part",
+  "for": "FlowProperty",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 180,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«flowProperty»"
+    },
+    {
+      "template": "{direction} {signature}"
+    }
+  ],
+  "accessibility": "FlowProperty {name}"
+}

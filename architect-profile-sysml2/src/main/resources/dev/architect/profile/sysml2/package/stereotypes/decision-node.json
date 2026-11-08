@@ -1,0 +1,7 @@
+{
+  "id": "DecisionNode",
+  "label": "Decision node",
+  "specializes": [
+    "ControlNode"
+  ]
+}

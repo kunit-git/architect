@@ -1,0 +1,41 @@
+{
+  "id": "SuccessionAsUsage",
+  "label": "Succession",
+  "specializes": [
+    "Usage"
+  ],
+  "properties": [
+    {
+      "key": "first",
+      "label": "First",
+      "type": {
+        "reference": [
+          "OccurrenceUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "then",
+      "label": "Then",
+      "type": {
+        "reference": [
+          "OccurrenceUsage"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "first",
+      "property": "first"
+    },
+    {
+      "id": "then",
+      "property": "then"
+    }
+  ]
+}

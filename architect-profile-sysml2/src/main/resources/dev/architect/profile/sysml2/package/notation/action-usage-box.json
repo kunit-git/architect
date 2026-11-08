@@ -1,0 +1,148 @@
+{
+  "id": "ActionUsage.box",
+  "for": "ActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 200,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«action»"
+    },
+    {
+      "template": "{declaration}"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "attributes",
+      "label": "attributes",
+      "children": "attributes",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "references",
+      "label": "references",
+      "children": "references",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "ports",
+      "label": "ports",
+      "children": "ports",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "items",
+      "label": "items",
+      "children": "items",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "parts",
+      "label": "parts",
+      "children": "parts",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "occurrences",
+      "label": "occurrences",
+      "children": "occurrences",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "actions",
+      "label": "actions",
+      "children": "actions",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "states",
+      "label": "states",
+      "children": "states",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "calculations",
+      "label": "calculations",
+      "children": "calculations",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "constraints",
+      "label": "constraints",
+      "children": "constraints",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "requirements",
+      "label": "requirements",
+      "children": "requirements",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "cases",
+      "label": "cases",
+      "children": "cases",
+      "template": "{declaration}",
+      "hideEmpty": true
+    },
+    {
+      "id": "views",
+      "label": "views",
+      "children": "views",
+      "template": "{declaration}",
+      "hideEmpty": true
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref action»"
+        },
+        {
+          "template": "{declaration}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Action usage {name}"
+}

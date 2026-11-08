@@ -1,6 +1,7 @@
 package dev.architect.profile.uml;
 
 import dev.architect.diagrams.profile.Layouts;
+import dev.architect.diagrams.profile.SequenceLayout;
 import dev.architect.model.generic.ProfileId;
 import dev.architect.model.generic.Version;
 import dev.architect.model.json.JsonValue.JsonArray;
@@ -23,7 +24,7 @@ import java.util.*;
  * the rule language and notation cannot express is in capabilities with versioned contracts (ADR
  * 0014): {@link #TEXT} (labels and derived values, {@link UmlText}), {@link #RULES} (constraint
  * checks, {@link UmlChecks}) and the layouts of the sequence ({@link #SEQUENCE}, {@link
- * SequenceLayout}), activity ({@link #ACTIVITY}, swimlanes, {@link ActivityLayout}), state machine
+ * UmlSequence}), activity ({@link #ACTIVITY}, swimlanes, {@link ActivityLayout}), state machine
  * ({@link #REGIONS}, {@link RegionLayout}), communication ({@link #COMMUNICATION}, {@link
  * CommunicationLayout}) and timing ({@link #TIMING}, {@link TimingLayout}) diagrams.
  */
@@ -101,7 +102,7 @@ public final class UmlProfile {
 
   /** {@code base} with the UML diagram layouts. */
   public static Layouts install(Layouts base) {
-    return base.with(SEQUENCE.id(), new SequenceLayout())
+    return base.with(SEQUENCE.id(), new SequenceLayout(UmlSequence::new))
         .with(ACTIVITY.id(), new ActivityLayout())
         .with(REGIONS.id(), new RegionLayout())
         .with(COMMUNICATION.id(), new CommunicationLayout())

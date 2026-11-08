@@ -1,0 +1,20 @@
+{
+  "id": "AllocationUsage",
+  "label": "Allocation usage",
+  "specializes": [
+    "ConnectionUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "AllocationDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

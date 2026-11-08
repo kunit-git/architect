@@ -1,0 +1,36 @@
+{
+  "id": "Comment.note",
+  "for": "Comment",
+  "kind": "node",
+  "shape": "note",
+  "size": {
+    "width": 160,
+    "height": 60
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "style": {
+    "fill": "#fffbe6",
+    "stroke": "#8a7a3a",
+    "border": "solid"
+  },
+  "text": [
+    {
+      "template": "{body}",
+      "placement": "wrap"
+    }
+  ],
+  "links": [
+    {
+      "owner": true,
+      "line": "dashed"
+    },
+    {
+      "property": "about",
+      "line": "dashed"
+    }
+  ],
+  "accessibility": "Comment {body}"
+}

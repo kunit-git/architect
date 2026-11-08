@@ -1,0 +1,21 @@
+{
+  "id": "ConnectionUsage",
+  "label": "Connection usage",
+  "specializes": [
+    "ConnectorAsUsage",
+    "PartUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ConnectionDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

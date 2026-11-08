@@ -1,0 +1,15 @@
+{
+  "id": "EnumerationDefinition",
+  "label": "Enumeration definition",
+  "specializes": [
+    "AttributeDefinition"
+  ],
+  "contains": [
+    {
+      "role": "enumeratedValues",
+      "targets": [
+        "EnumerationUsage"
+      ]
+    }
+  ]
+}

@@ -424,7 +424,13 @@ headed by `kind` and the diagram's name (`{"kind": "class"}` heads a diagram nam
 content, cannot be selected, and bounds SVG and PNG exports. A diagram type whose owner is drawn
 as a frame view (a UML interaction on a sequence diagram) declares none.
 
-`layout` is `free` or a declared layout capability. A layout is a scene contract
+`layout` is `free`, `sequence` or a declared layout capability. `sequence` is built in: views
+drawn with the `lifeline` shape are the lifelines of the interaction that owns their items, laid out
+level from their highest stored head; an edge between two lifeline views is a message from its
+first end to its second, drawn horizontally at its row, the rows following the messages' order
+among their owner's members. Only lifelines' horizontal positions are stored. UML's richer
+`org.architect.uml.sequence` capability (fragments, activations, creation and destruction) is the
+same layout reading UML interactions. A layout is a scene contract
 (`SceneLayout`): it receives the views with their stored geometry and returns where they are
 drawn. It may also route the edges it owns (a sequence diagram's messages at their rows) and add
 marks to node views (activation bars); text it adds is drawn unclipped, so it may lie beyond the
@@ -547,7 +553,10 @@ installed with bundled UML; UML XMI and diagram interchange are implemented in i
 
 ## 13. Bundled profiles
 
-Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1). `init --profile org.architect.uml` and the desktop's *New Profile Model…* create a
+Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1)
+`org.architect.sysml1` (SysML 1.7, derived from UML) and `org.architect.sysml2` (SysML 2.0); see
+the [SysML design](sysml-design.md). `init --profile org.architect.uml`
+(or a SysML profile) and the desktop's *New Profile Model…* create a
 model with the newest bundled version. A model pins a copy of the package, like any other. A copy
 of a reserved package inside a model is accepted only when its digest is that of a package this
 Architect bundles. Anything else is `UNKNOWN_BUNDLED_PACKAGE`, so nothing else can claim the

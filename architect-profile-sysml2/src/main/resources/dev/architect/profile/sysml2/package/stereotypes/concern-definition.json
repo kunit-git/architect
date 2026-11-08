@@ -1,0 +1,7 @@
+{
+  "id": "ConcernDefinition",
+  "label": "Concern definition",
+  "specializes": [
+    "RequirementDefinition"
+  ]
+}

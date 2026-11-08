@@ -1,0 +1,9 @@
+{
+  "id": "SuccessionAsUsage.line",
+  "for": "SuccessionAsUsage",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "open-arrow",
+  "label": "{name}",
+  "accessibility": "Succession {name}"
+}

@@ -1,0 +1,62 @@
+{
+  "code": "DISTINGUISHABLE_MEMBERS",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Element"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "present": {
+              "prop": "name"
+            }
+          },
+          {
+            "present": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "owner": {
+                    "var": "self"
+                  }
+                }
+              },
+              "as": "m",
+              "where": {
+                "eq": [
+                  {
+                    "prop": "name",
+                    "of": {
+                      "var": "m"
+                    }
+                  },
+                  {
+                    "prop": "name"
+                  }
+                ]
+              }
+            }
+          },
+          1
+        ]
+      }
+    ]
+  },
+  "message": "Another member of the same namespace is also named {name}",
+  "fields": [
+    "name"
+  ]
+}

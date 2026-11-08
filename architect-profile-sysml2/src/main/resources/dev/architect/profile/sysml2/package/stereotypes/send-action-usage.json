@@ -1,0 +1,29 @@
+{
+  "id": "SendActionUsage",
+  "label": "Send action usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "payload",
+      "label": "Payload",
+      "type": "text"
+    },
+    {
+      "key": "via",
+      "label": "Via",
+      "type": {
+        "reference": [
+          "PortUsage"
+        ],
+        "onDelete": "clear"
+      }
+    },
+    {
+      "key": "to",
+      "label": "To",
+      "type": "text"
+    }
+  ]
+}

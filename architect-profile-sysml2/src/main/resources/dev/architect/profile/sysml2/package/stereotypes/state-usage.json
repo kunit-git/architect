@@ -1,0 +1,50 @@
+{
+  "id": "StateUsage",
+  "label": "State usage",
+  "specializes": [
+    "ActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "StateDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "isParallel",
+      "label": "Parallel",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "entryAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "doAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "exitAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

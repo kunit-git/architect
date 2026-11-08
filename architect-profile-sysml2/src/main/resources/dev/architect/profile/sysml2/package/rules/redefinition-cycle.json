@@ -1,0 +1,33 @@
+{
+  "code": "REDEFINITION_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Usage"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "u",
+          "step": {
+            "follow": "redefines",
+            "of": {
+              "var": "u"
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} redefines itself through the features it redefines",
+  "fields": [
+    "redefines"
+  ]
+}

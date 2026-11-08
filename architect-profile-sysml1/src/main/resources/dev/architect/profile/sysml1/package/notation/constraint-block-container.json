@@ -1,0 +1,24 @@
+{
+  "id": "ConstraintBlock.container",
+  "for": "ConstraintBlock",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 560,
+    "height": 320
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«constraint»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "ConstraintBlock {name}"
+}

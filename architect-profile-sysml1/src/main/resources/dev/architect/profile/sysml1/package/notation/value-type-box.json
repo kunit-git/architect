@@ -1,0 +1,33 @@
+{
+  "id": "ValueType.box",
+  "for": "ValueType",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 160,
+    "height": 70
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«valueType»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "attributes",
+      "label": "values",
+      "children": "ownedAttributes",
+      "template": "{signature}",
+      "hideEmpty": true
+    }
+  ],
+  "accessibility": "ValueType {name}"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "ValueType",
+  "label": "Value type",
+  "specializes": [
+    "org.architect.uml:DataType"
+  ],
+  "properties": [
+    {
+      "key": "unit",
+      "label": "Unit",
+      "type": "text"
+    },
+    {
+      "key": "quantityKind",
+      "label": "Quantity kind",
+      "type": "text"
+    }
+  ]
+}

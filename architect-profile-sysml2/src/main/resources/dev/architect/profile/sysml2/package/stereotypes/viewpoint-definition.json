@@ -1,0 +1,7 @@
+{
+  "id": "ViewpointDefinition",
+  "label": "Viewpoint definition",
+  "specializes": [
+    "RequirementDefinition"
+  ]
+}

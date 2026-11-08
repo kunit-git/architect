@@ -1,0 +1,33 @@
+{
+  "code": "SUBSETTING_CYCLE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Usage"
+  ],
+  "rule": {
+    "not": {
+      "contains": [
+        {
+          "closure": {
+            "var": "self"
+          },
+          "as": "u",
+          "step": {
+            "follow": "subsets",
+            "of": {
+              "var": "u"
+            }
+          }
+        },
+        {
+          "var": "self"
+        }
+      ]
+    }
+  },
+  "message": "{name} subsets itself through the features it subsets",
+  "fields": [
+    "subsets"
+  ]
+}

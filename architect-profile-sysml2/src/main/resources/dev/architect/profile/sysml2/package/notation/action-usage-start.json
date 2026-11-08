@@ -1,0 +1,19 @@
+{
+  "id": "ActionUsage.start",
+  "for": "ActionUsage",
+  "kind": "node",
+  "shape": "ellipse",
+  "size": {
+    "width": 20,
+    "height": 20
+  },
+  "minimumSize": {
+    "width": 12,
+    "height": 12
+  },
+  "style": {
+    "fill": "#2b2b2b",
+    "stroke": "#2b2b2b"
+  },
+  "accessibility": "Entry action {name}"
+}

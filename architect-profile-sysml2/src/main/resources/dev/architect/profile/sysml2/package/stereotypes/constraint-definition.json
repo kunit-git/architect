@@ -1,0 +1,15 @@
+{
+  "id": "ConstraintDefinition",
+  "label": "Constraint definition",
+  "specializes": [
+    "OccurrenceDefinition"
+  ],
+  "properties": [
+    {
+      "key": "expression",
+      "label": "Expression",
+      "type": "text",
+      "hint": "multiline"
+    }
+  ]
+}

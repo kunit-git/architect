@@ -56,6 +56,32 @@ class ProfileModelCommandsTest {
   }
 
   @Test
+  void initCreatesAModelWithTheBundledSysml2Profile() throws Exception {
+    var dir = temp.resolve("vehicle");
+    assertEquals(
+        0, run("init", dir.toString(), "--profile", "org.architect.sysml2", "--name", "Vehicle"));
+    assertTrue(output().contains("selecting org.architect.sysml2@1.0.0"), output());
+    var load = GenericReader.load(dir, Installation.RUNTIME.capabilities());
+    assertTrue(load.writable(), load.diagnostics().toString());
+    assertEquals("org.architect.sysml2", load.snapshot().manifest().profile().value());
+    assertEquals(0, run("validate", dir.toString()), output());
+    assertEquals(0, run("check", dir.toString()), output());
+  }
+
+  @Test
+  void initCreatesAModelWithTheBundledSysml1Profile() throws Exception {
+    var dir = temp.resolve("vehicle");
+    assertEquals(
+        0, run("init", dir.toString(), "--profile", "org.architect.sysml1", "--name", "Vehicle"));
+    assertTrue(output().contains("selecting org.architect.sysml1@1.0.0"), output());
+    var load = GenericReader.load(dir, Installation.RUNTIME.capabilities());
+    assertTrue(load.writable(), load.diagnostics().toString());
+    assertEquals("org.architect.sysml1", load.snapshot().manifest().profile().value());
+    assertEquals(0, run("validate", dir.toString()), output());
+    assertEquals(0, run("check", dir.toString()), output());
+  }
+
+  @Test
   void exportDrawsAProfileDiagramWithTheSameBytesAsTheSharedScene() throws Exception {
     var svg = temp.resolve("map.svg");
     var before = DirectoryContents.read(SAMPLE);

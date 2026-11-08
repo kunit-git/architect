@@ -1,0 +1,21 @@
+{
+  "id": "ForLoopActionUsage",
+  "label": "For loop action usage",
+  "specializes": [
+    "LoopActionUsage"
+  ],
+  "properties": [
+    {
+      "key": "loopVariable",
+      "label": "Loop variable",
+      "type": "text",
+      "multiplicity": "1"
+    },
+    {
+      "key": "sequence",
+      "label": "Sequence",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

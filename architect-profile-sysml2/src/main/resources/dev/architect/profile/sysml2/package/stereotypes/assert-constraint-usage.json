@@ -1,0 +1,16 @@
+{
+  "id": "AssertConstraintUsage",
+  "label": "Assert constraint usage",
+  "specializes": [
+    "ConstraintUsage"
+  ],
+  "properties": [
+    {
+      "key": "isNegated",
+      "label": "Negated",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,595 @@
+{
+  "id": "RequirementsDiagram",
+  "label": "Requirements diagram",
+  "owners": [
+    "org.architect.uml:Package",
+    "Requirement"
+  ],
+  "presentations": [
+    "Requirement.box",
+    "Block.box",
+    "org.architect.uml:UseCase.ellipse",
+    "org.architect.uml:Package.folder",
+    "org.architect.uml:Comment.note",
+    "Satisfy.line",
+    "Verify.line",
+    "DeriveReqt.line",
+    "Refine.line",
+    "Trace.line",
+    "Copy.line",
+    "org.architect.uml:Dependency.line"
+  ],
+  "palette": [
+    {
+      "label": "Requirements",
+      "tools": [
+        {
+          "id": "package",
+          "label": "Package",
+          "recipe": "package"
+        },
+        {
+          "id": "requirement",
+          "label": "Requirement",
+          "recipe": "requirement"
+        },
+        {
+          "id": "block",
+          "label": "Block",
+          "recipe": "block"
+        },
+        {
+          "id": "useCase",
+          "label": "Use case",
+          "recipe": "useCase"
+        }
+      ]
+    },
+    {
+      "label": "Relationships",
+      "tools": [
+        {
+          "id": "satisfy",
+          "label": "Satisfy",
+          "recipe": "satisfy"
+        },
+        {
+          "id": "verify",
+          "label": "Verify",
+          "recipe": "verify"
+        },
+        {
+          "id": "deriveReqt",
+          "label": "Derive requirement",
+          "recipe": "deriveReqt"
+        },
+        {
+          "id": "refine",
+          "label": "Refine",
+          "recipe": "refine"
+        },
+        {
+          "id": "trace",
+          "label": "Trace",
+          "recipe": "trace"
+        },
+        {
+          "id": "copy",
+          "label": "Copy",
+          "recipe": "copy"
+        }
+      ]
+    },
+    {
+      "label": "Annotations",
+      "tools": [
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "package",
+      "label": "Package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Package",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Package"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "requirement",
+      "label": "Requirement",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package",
+            "Requirement"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Requirement",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Requirement",
+            "requirementId": "1",
+            "text": "The system shall ..."
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Requirement.box"
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "label": "Block",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Block",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "packagedElements",
+          "set": {
+            "name": "Block"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Block.box"
+        }
+      ]
+    },
+    {
+      "id": "useCase",
+      "label": "Use case",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Component"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:UseCase",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Use case"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:UseCase.ellipse"
+        }
+      ]
+    },
+    {
+      "id": "satisfy",
+      "label": "Satisfy",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Satisfy",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Satisfy.line"
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Verify",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Verify.line"
+        }
+      ]
+    },
+    {
+      "id": "deriveReqt",
+      "label": "Derive requirement",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "DeriveReqt",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "DeriveReqt.line"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "label": "Refine",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Refine",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Refine.line"
+        }
+      ]
+    },
+    {
+      "id": "trace",
+      "label": "Trace",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "org.architect.uml:Package",
+            "org.architect.uml:Class",
+            "org.architect.uml:Interface",
+            "org.architect.uml:PrimitiveType",
+            "org.architect.uml:DataType",
+            "org.architect.uml:Component",
+            "org.architect.uml:Property",
+            "org.architect.uml:Operation",
+            "org.architect.uml:Port",
+            "org.architect.uml:Actor",
+            "org.architect.uml:UseCase",
+            "org.architect.uml:Activity",
+            "org.architect.uml:StateMachine",
+            "org.architect.uml:Interaction",
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Trace",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Trace.line"
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "label": "Copy",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Client",
+          "targets": [
+            "Requirement"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Supplier",
+          "targets": [
+            "Requirement"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Copy",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Copy.line"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Namespace"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "org.architect.uml:Comment",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "org.architect.uml:Comment.note"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Package",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Class",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:DataType",
+      "ownsChild": true
+    },
+    {
+      "parent": "org.architect.uml:Package",
+      "child": "org.architect.uml:Actor",
+      "ownsChild": true
+    },
+    {
+      "parent": "Requirement",
+      "child": "Requirement",
+      "ownsChild": true
+    }
+  ],
+  "layout": "free",
+  "frame": {
+    "kind": "req"
+  }
+}

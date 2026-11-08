@@ -1,0 +1,9 @@
+{
+  "id": "TransitionUsage.line",
+  "for": "TransitionUsage",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "open-arrow",
+  "label": "{label}",
+  "accessibility": "Transition usage {name}"
+}

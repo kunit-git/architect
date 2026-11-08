@@ -1,0 +1,8 @@
+{
+  "id": "InterfaceUsage.line",
+  "for": "InterfaceUsage",
+  "kind": "edge",
+  "line": "solid",
+  "label": "«interface» {declaration}",
+  "accessibility": "Interface usage {name}"
+}

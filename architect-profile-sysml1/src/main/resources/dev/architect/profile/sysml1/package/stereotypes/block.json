@@ -1,0 +1,54 @@
+{
+  "id": "Block",
+  "label": "Block",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "properties": [
+    {
+      "key": "isEncapsulated",
+      "label": "Encapsulated",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "parts",
+      "targets": [
+        "PartProperty"
+      ]
+    },
+    {
+      "role": "references",
+      "targets": [
+        "ReferenceProperty"
+      ]
+    },
+    {
+      "role": "values",
+      "targets": [
+        "ValueProperty"
+      ]
+    },
+    {
+      "role": "constraintProperties",
+      "targets": [
+        "ConstraintProperty"
+      ]
+    },
+    {
+      "role": "flowProperties",
+      "targets": [
+        "FlowProperty"
+      ]
+    },
+    {
+      "role": "bindingConnectors",
+      "targets": [
+        "BindingConnector"
+      ]
+    }
+  ]
+}

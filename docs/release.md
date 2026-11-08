@@ -37,6 +37,10 @@ artifact with `artifact:compare`. The
 - UML modeling through the generic profile runtime, with class, object, package, component,
   composite structure, deployment, profile, use case, activity, state machine, sequence,
   communication, interaction overview and timing diagrams.
+- SysML v1 modeling, derived from UML, with the block definition, internal block, parametric,
+  requirements, package, use case, activity, sequence and state machine diagrams.
+- SysML v2 modeling with the general, interconnection, action flow, state transition and
+  sequence views; UML and SysML v2 sequence diagrams share one layout.
 - Profile-driven tree/property editing, palettes, recipes, constraints, shared diagram
   rendering/export, connector routing and stored label positions.
 - UML primitive types and standard-profile libraries; independent file-defined profiles and
@@ -54,8 +58,10 @@ notation, interchange or vendor conformance.
 
 ## Boundaries and limitations
 
-- SysML 2 and BPMN providers, profile scaffolding/packing commands, and upgrade preview/rollback
-  are [unfinished work](roadmap.md).
+- SysML v2 is bundled as definitions, notation and rules only: standard libraries, KerML name
+  resolution and implicit specialization, SysML interchange and some views are
+  [unfinished work](roadmap.md#sysml-2-and-kerml), as are parts of [SysML v1](roadmap.md#sysml-1), as are BPMN, profile scaffolding/packing
+  commands and upgrade preview/rollback.
 - Each model selects one root profile. Switching to an unrelated language requires an explicit
   conversion, which is not offered. Format-1 models are rejected without modification.
 - There is no execution/simulation engine or synchronized SysML text editor.

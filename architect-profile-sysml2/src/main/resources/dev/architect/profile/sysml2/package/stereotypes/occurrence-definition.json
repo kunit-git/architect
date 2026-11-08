@@ -1,0 +1,16 @@
+{
+  "id": "OccurrenceDefinition",
+  "label": "Occurrence definition",
+  "specializes": [
+    "Definition"
+  ],
+  "properties": [
+    {
+      "key": "isIndividual",
+      "label": "Individual",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

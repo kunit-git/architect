@@ -1,24 +1,22 @@
-package dev.architect.profile.uml;
-
-import static dev.architect.profile.uml.Uml.*;
+package dev.architect.diagrams.profile;
 
 import dev.architect.diagrams.Colors;
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
-import dev.architect.diagrams.profile.Mark;
-import dev.architect.diagrams.profile.Outlines;
-import dev.architect.diagrams.profile.SceneLayout;
 import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.NodeView;
 import java.util.*;
+import java.util.function.Function;
 
 /**
- * Capability {@code org.architect.uml.sequence/1}: the derived geometry of UML sequence diagrams
- * (ADR 0008 §11, UB-R13), on the shared scene contract so that drawing, hit testing and export
- * agree. Contract: only a lifeline view's horizontal position and width and the head of a lifeline
- * that no create message creates are stored; everything vertical follows from the order of messages
- * and combined fragments, so reordering or inserting a message never rewrites a view.
+ * The derived geometry of sequence diagrams, on the shared scene contract so that drawing, hit
+ * testing and export agree. It is the layout {@code sequence} of any profile ({@link #STANDARD},
+ * reading interactions through {@link ShapeSequence}) and, with UML's {@link SequenceSemantics},
+ * the capability {@code org.architect.uml.sequence/1} (ADR 0008 §11, UB-R13). Contract: only a
+ * lifeline view's horizontal position and width and the head of a lifeline that no create message
+ * creates are stored; everything vertical follows from the order of messages and combined
+ * fragments, so reordering or inserting a message never rewrites a view.
  *
  * <ul>
  *   <li>Each interaction shown by lifeline views is laid out from below its lowest stored head. Its
@@ -39,7 +37,17 @@ import java.util.*;
  * Lifeline, fragment, operand and interaction views cannot be moved vertically by people; a
  * lifeline view may be moved horizontally (its stored {@code x}).
  */
-final class SequenceLayout implements SceneLayout {
+public final class SequenceLayout implements SceneLayout {
+  /** The layout of profiles that declare {@code sequence}: shape-identified lifelines. */
+  public static final SequenceLayout STANDARD = new SequenceLayout(ShapeSequence::new);
+
+  private final Function<Input, SequenceSemantics> semantics;
+
+  /** A sequence layout reading interactions through {@code semantics}. */
+  public SequenceLayout(Function<Input, SequenceSemantics> semantics) {
+    this.semantics = Objects.requireNonNull(semantics);
+  }
+
   static final double HEAD = Outlines.LIFELINE_HEAD;
   static final double FIRST_GAP = 20;
   static final double ROW = 40;
@@ -180,7 +188,7 @@ final class SequenceLayout implements SceneLayout {
             if (!band.guard().isEmpty())
               marks.add(
                   new Mark.Label(
-                      "[" + UmlText.firstLine(band.guard()) + "]",
+                      "[" + band.guard() + "]",
                       new Pt(b.x() + 10, band.top() + (band.first() ? 0 : 4) + 14),
                       Mark.Anchor.START,
                       dev.architect.profiles.Notation.TextStyle.NORMAL,
@@ -203,11 +211,10 @@ final class SequenceLayout implements SceneLayout {
   public boolean movable(Input input, UUID view) {
     var node = input.nodes().stream().filter(n -> n.id().equals(view)).findFirst().orElse(null);
     if (node == null) return true;
-    var uml = Uml.of(input.snapshot().environment(), input.snapshot());
-    var item = uml.item(node.itemId()).orElse(null);
+    var s = semantics.apply(input);
     // Lifelines move sideways only, which the canvas does by storing the new x; the rest is
     // derived.
-    return item == null || uml.is(item, "Lifeline");
+    return s.movable(s.item(node.itemId()).orElse(null));
   }
 
   // ---------------------------------------------------------------- computation
@@ -272,7 +279,7 @@ final class SequenceLayout implements SceneLayout {
     final Map<UUID, Rect> bounds = new LinkedHashMap<>();
     final Map<UUID, Row> rows = new HashMap<>();
     final Map<UUID, Lifetime> lifetimes = new HashMap<>();
-    final Uml uml;
+    final SequenceSemantics uml;
     final Map<UUID, NodeView> lifelineViews = new HashMap<>();
     final Map<UUID, NodeView> fragmentViews = new HashMap<>();
     final Map<UUID, NodeView> operandViews = new HashMap<>();
@@ -293,14 +300,14 @@ final class SequenceLayout implements SceneLayout {
     final List<Execution> executions = new ArrayList<>();
     final List<Ordering> orderings = new ArrayList<>();
 
-    Computation(Input input) {
-      this.uml = Uml.of(input.snapshot().environment(), input.snapshot());
+    Computation(Input input, SequenceSemantics semantics) {
+      this.uml = semantics;
       this.stored = input.stored();
     }
   }
 
   private Computation compute(Input input) {
-    var c = new Computation(input);
+    var c = new Computation(input, semantics.apply(input));
     var interactions = new TreeMap<UUID, List<NodeView>>();
     var interactionViews = new HashMap<UUID, NodeView>();
     var nodesById = new HashMap<UUID, NodeView>();
@@ -309,18 +316,21 @@ final class SequenceLayout implements SceneLayout {
       c.itemViews.putIfAbsent(n.itemId(), n);
       var item = c.uml.item(n.itemId()).orElse(null);
       if (item == null) continue;
-      if (c.uml.is(item, "Lifeline")) {
-        c.lifelineViews.putIfAbsent(item.id(), n);
-        if (item.ownerId() != null)
-          interactions.computeIfAbsent(item.ownerId(), k -> new ArrayList<>()).add(n);
-      } else if (c.uml.is(item, "CombinedFragment")) c.fragmentViews.putIfAbsent(item.id(), n);
-      else if (c.uml.is(item, "InteractionOperand")) c.operandViews.putIfAbsent(item.id(), n);
-      else if (c.uml.is(item, "Gate")) c.gateViews.putIfAbsent(item.id(), n);
-      else if (c.uml.is(item, "InteractionUse")
-          || c.uml.is(item, "StateInvariant")
-          || c.uml.is(item, "Continuation")
-          || c.uml.is(item, "ExecutionSpecification")) c.fragmentShapes.putIfAbsent(item.id(), n);
-      else if (c.uml.is(item, "Interaction")) interactionViews.putIfAbsent(item.id(), n);
+      switch (c.uml.kind(item, n)) {
+        case LIFELINE -> {
+          c.lifelineViews.putIfAbsent(item.id(), n);
+          var interaction = c.uml.interactionOfLifeline(item);
+          if (interaction != null)
+            interactions.computeIfAbsent(interaction, k -> new ArrayList<>()).add(n);
+        }
+        case COMBINED_FRAGMENT -> c.fragmentViews.putIfAbsent(item.id(), n);
+        case OPERAND -> c.operandViews.putIfAbsent(item.id(), n);
+        case GATE -> c.gateViews.putIfAbsent(item.id(), n);
+        case INTERACTION_USE, STATE_INVARIANT, CONTINUATION, EXECUTION ->
+            c.fragmentShapes.putIfAbsent(item.id(), n);
+        case INTERACTION -> interactionViews.putIfAbsent(item.id(), n);
+        case OTHER -> {}
+      }
     }
     if (input.diagram() != null)
       input.snapshot().edges().values().stream()
@@ -329,13 +339,17 @@ final class SequenceLayout implements SceneLayout {
           .forEach(
               e -> {
                 var m = c.uml.item(e.itemId()).orElse(null);
-                if (!c.uml.is(m, "Message") || e.ends().isEmpty() || e.ends().size() > 2) return;
-                var s = nodesById.get(viewOf(e, "sender"));
-                var t = nodesById.get(viewOf(e, "receiver"));
-                boolean lost = ref(m, "receiver") == null && e.ends().size() == 1;
+                if (m == null || !c.uml.isMessage(m) || e.ends().isEmpty() || e.ends().size() > 2)
+                  return;
+                var sv = c.uml.senderView(e);
+                var rv = c.uml.receiverView(e);
+                var s = sv == null ? null : nodesById.get(sv);
+                var t = rv == null ? null : nodesById.get(rv);
+                var receiver = c.uml.receiver(m);
+                boolean lost = receiver == null && e.ends().size() == 1;
                 if (s != null
-                    && s.itemId().equals(m.ownerId())
-                    && (lost || (t != null && t.itemId().equals(ref(m, "receiver")))))
+                    && s.itemId().equals(c.uml.sender(m))
+                    && (lost || (t != null && t.itemId().equals(receiver))))
                   c.messageViews.putIfAbsent(m.id(), e);
               });
     for (var entry : interactions.entrySet())
@@ -343,17 +357,12 @@ final class SequenceLayout implements SceneLayout {
     return c;
   }
 
-  private static UUID viewOf(EdgeView e, String role) {
-    for (var end : e.ends()) if (role.equals(end.role())) return end.viewId();
-    return null;
-  }
-
   private void interaction(
       Computation c, UUID interaction, List<NodeView> lifelines, NodeView frame) {
     var created = new HashSet<UUID>();
     for (var m : c.uml.messages(interaction))
-      if (literal(m, "messageSort").equals("createMessage") && c.messageViews.containsKey(m.id()))
-        created.add(ref(m, "receiver"));
+      if (c.uml.sort(m) == SequenceSemantics.Sort.CREATE && c.messageViews.containsKey(m.id()))
+        created.add(c.uml.receiver(m));
     double headBottom = Double.NEGATIVE_INFINITY;
     for (var view : lifelines)
       if (!created.contains(view.itemId()))
@@ -444,16 +453,17 @@ final class SequenceLayout implements SceneLayout {
     var view = c.fragmentShapes.get(fragment.id());
     if (view == null) return cursor;
     var covered = new ArrayList<Rect>();
-    for (var lifeline : c.uml.references(fragment, "covered")) {
+    for (var lifeline : c.uml.covered(fragment)) {
       var v = c.lifelineViews.get(lifeline);
       if (v != null) covered.add(c.stored.get(v.id()));
     }
-    if (c.uml.is(fragment, "ExecutionSpecification")) {
+    var kind = c.uml.kind(fragment, view);
+    if (kind == SequenceSemantics.Kind.EXECUTION) {
       c.executions.add(new Execution(fragment, view, cursor));
-      boolean spans = ref(fragment, "start") != null && ref(fragment, "finish") != null;
+      boolean spans = c.uml.start(fragment) != null && c.uml.finish(fragment) != null;
       return spans ? cursor : cursor + ROW;
     }
-    if (c.uml.is(fragment, "StateInvariant")) {
+    if (kind == SequenceSemantics.Kind.STATE_INVARIANT) {
       var width = c.stored.get(view.id()).width();
       double cx = covered.isEmpty() ? 0 : covered.getFirst().center().x();
       c.bounds.put(view.id(), new Rect(cx - width / 2, cursor + 7, width, SMALL));
@@ -461,8 +471,11 @@ final class SequenceLayout implements SceneLayout {
     }
     if (covered.isEmpty())
       for (var v : c.lifelineViews.values())
-        if (c.uml.item(v.itemId()).map(Item::ownerId).filter(interaction::equals).isPresent())
-          covered.add(c.stored.get(v.id()));
+        if (c.uml
+            .item(v.itemId())
+            .map(c.uml::interactionOfLifeline)
+            .filter(interaction::equals)
+            .isPresent()) covered.add(c.stored.get(v.id()));
     double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY;
     for (var r : covered) {
       minX = Math.min(minX, r.x());
@@ -472,7 +485,7 @@ final class SequenceLayout implements SceneLayout {
       minX = 0;
       maxX = 200;
     }
-    boolean use = c.uml.is(fragment, "InteractionUse");
+    boolean use = kind == SequenceSemantics.Kind.INTERACTION_USE;
     double height = use ? USE_HEIGHT : SMALL;
     double margin = use ? FRAGMENT_MARGIN : 0;
     c.bounds.put(view.id(), new Rect(minX - margin, cursor + 6, maxX - minX + 2 * margin, height));
@@ -482,12 +495,14 @@ final class SequenceLayout implements SceneLayout {
   /** Execution specifications: a bar on their lifeline from their start to their finish row. */
   private void executions(Computation c, UUID interaction) {
     for (var e : c.executions) {
-      var lifeline = ref(e.fragment(), "covered");
+      var lifeline = c.uml.lifelineOf(e.fragment());
       var lifelineView = lifeline == null ? null : c.lifelineViews.get(lifeline);
       var bounds = lifelineView == null ? null : c.bounds.get(lifelineView.id());
       if (bounds == null) continue;
-      var start = c.messageRows.get(ref(e.fragment(), "start"));
-      var finish = c.messageRows.get(ref(e.fragment(), "finish"));
+      var startMessage = c.uml.start(e.fragment());
+      var finishMessage = c.uml.finish(e.fragment());
+      var start = startMessage == null ? null : c.messageRows.get(startMessage);
+      var finish = finishMessage == null ? null : c.messageRows.get(finishMessage);
       double top = start != null ? start : e.at() + 10;
       double bottom = finish != null ? finish : top + ROW - 10;
       if (bottom < top + 10) bottom = top + 10;
@@ -516,7 +531,7 @@ final class SequenceLayout implements SceneLayout {
       if (parent == null) continue;
       Double y = null;
       for (var m : c.uml.messages(interaction)) {
-        if (!gate.id().equals(m.ownerId()) && !gate.id().equals(ref(m, "receiver"))) continue;
+        if (!gate.id().equals(c.uml.sender(m)) && !gate.id().equals(c.uml.receiver(m))) continue;
         var row = c.messageRows.get(m.id());
         if (row != null && (y == null || row < y)) y = row;
       }
@@ -533,16 +548,15 @@ final class SequenceLayout implements SceneLayout {
 
   /** General orderings between two drawn messages of {@code interaction}. */
   private void orderings(Computation c, UUID interaction, NodeView frame) {
-    for (var o : c.uml.model.items()) {
-      if (!c.uml.is(o, "GeneralOrdering")) continue;
-      var before = c.uml.item(ref(o, "before")).orElse(null);
-      var after = c.uml.item(ref(o, "after")).orElse(null);
+    for (var o : c.uml.orderings()) {
+      var before = o.before();
+      var after = o.after();
       if (before == null || after == null) continue;
-      var from = end(c, before, literal(o, "beforeEnd"));
-      var to = end(c, after, literal(o, "afterEnd"));
+      var from = end(c, before, o.beforeReceive());
+      var to = end(c, after, o.afterReceive());
       if (from == null || to == null) continue;
       // Drawn with a lifeline, so it is painted over the frames between the two messages.
-      var lifeline = c.lifelineViews.get(before.ownerId());
+      var lifeline = c.lifelineViews.get(c.uml.sender(before));
       var holder = lifeline != null ? lifeline : frame;
       if (holder == null
           || !c.uml.interactionOf(before.id()).filter(interaction::equals).isPresent()) continue;
@@ -551,10 +565,10 @@ final class SequenceLayout implements SceneLayout {
   }
 
   /** Where a message's send or receive occurrence is drawn: its lifeline at its row. */
-  private Pt end(Computation c, Item message, String which) {
+  private Pt end(Computation c, Item message, boolean receive) {
     var y = c.messageRows.get(message.id());
     if (y == null) return null;
-    var lifeline = "receive".equals(which) ? ref(message, "receiver") : message.ownerId();
+    var lifeline = receive ? c.uml.receiver(message) : c.uml.sender(message);
     var view = lifeline == null ? null : c.lifelineViews.get(lifeline);
     var b = view == null ? null : c.bounds.get(view.id());
     return b == null ? null : new Pt(b.center().x(), y);
@@ -563,15 +577,15 @@ final class SequenceLayout implements SceneLayout {
   /** Lays out the fragments of {@code owner} from {@code cursor}; returns the cursor after them. */
   private double walk(Computation c, UUID interaction, UUID owner, double cursor) {
     for (var fragment : c.uml.fragments(owner)) {
-      if (c.uml.is(fragment, "Message")) {
+      if (c.uml.isMessage(fragment)) {
         var view = c.messageViews.get(fragment.id());
         if (view == null) continue;
         double y;
-        var sort = literal(fragment, "messageSort");
-        if (fragment.ownerId().equals(ref(fragment, "receiver"))) {
+        var sort = c.uml.sort(fragment);
+        if (Objects.equals(c.uml.sender(fragment), c.uml.receiver(fragment))) {
           y = cursor + LINE - 4;
           cursor += ROW + SELF_DROP;
-        } else if (sort.equals("createMessage")) {
+        } else if (sort == SequenceSemantics.Sort.CREATE) {
           y = cursor + Math.max(LINE, HEAD / 2 + 6);
           cursor = y + HEAD / 2 + 14;
         } else {
@@ -582,7 +596,7 @@ final class SequenceLayout implements SceneLayout {
         c.messageRows.put(fragment.id(), y);
         continue;
       }
-      if (!c.uml.is(fragment, "CombinedFragment")) {
+      if (c.uml.kind(fragment, null) != SequenceSemantics.Kind.COMBINED_FRAGMENT) {
         cursor = occurrence(c, interaction, fragment, cursor);
         continue;
       }
@@ -590,9 +604,8 @@ final class SequenceLayout implements SceneLayout {
       boolean shown = view != null;
       double top = shown ? cursor + 6 : cursor;
       if (shown) cursor = top + HEADER;
-      var operator = literal(fragment, "interactionOperator");
-      boolean optional = UmlChecks.optional(operator);
-      boolean branching = optional || operator.equals("par");
+      boolean optional = c.uml.optional(fragment);
+      boolean branching = c.uml.branching(fragment);
       var incoming = capture(c);
       var paths = new ArrayList<FlowState>();
       if (optional) paths.add(incoming);
@@ -603,7 +616,7 @@ final class SequenceLayout implements SceneLayout {
         if (branching) restore(c, incoming);
         double operandTop = cursor;
         if (shown && i > 0) cursor += 4;
-        if (shown && !guard(c.uml, operand).isEmpty()) cursor += GUARD;
+        if (shown && !c.uml.guard(operand).isEmpty()) cursor += GUARD;
         cursor = walk(c, interaction, operand.id(), cursor);
         if (shown) cursor = Math.max(cursor, operandTop + MIN_OPERAND);
         bands.add(new double[] {operandTop, cursor});
@@ -626,7 +639,7 @@ final class SequenceLayout implements SceneLayout {
           c.contexts.add(new ContextRegion(ops.get(i).id(), bandBounds));
           var operandView = c.operandViews.get(ops.get(i).id());
           if (operandView == null) {
-            drawn.add(new Band(bands.get(i)[0], guard(c.uml, ops.get(i)), i == 0));
+            drawn.add(new Band(bands.get(i)[0], c.uml.guard(ops.get(i)), i == 0));
             continue;
           }
           c.bounds.put(operandView.id(), bandBounds);
@@ -635,11 +648,6 @@ final class SequenceLayout implements SceneLayout {
       }
     }
     return cursor;
-  }
-
-  /** The text of an operand's guard, an interaction constraint. */
-  private static String guard(Uml uml, Item operand) {
-    return UmlValues.constraintText(uml, uml.part(operand, "guard"));
   }
 
   private static FlowState capture(Computation c) {
@@ -696,14 +704,17 @@ final class SequenceLayout implements SceneLayout {
     for (var operand : c.uml.operands(fragment.id()))
       for (var m : c.uml.messages(operand.id()))
         if (c.messageViews.containsKey(m.id()))
-          for (var end : Arrays.asList(m.ownerId(), ref(m, "receiver"))) {
+          for (var end : Arrays.asList(c.uml.sender(m), c.uml.receiver(m))) {
             var view = c.lifelineViews.get(end);
             if (view != null) covered.add(c.stored.get(view.id()));
           }
     if (covered.isEmpty())
       for (var view : c.lifelineViews.values())
-        if (c.uml.item(view.itemId()).map(Item::ownerId).filter(interaction::equals).isPresent())
-          covered.add(c.stored.get(view.id()));
+        if (c.uml
+            .item(view.itemId())
+            .map(c.uml::interactionOfLifeline)
+            .filter(interaction::equals)
+            .isPresent()) covered.add(c.stored.get(view.id()));
     double margin = FRAGMENT_MARGIN + NESTING_MARGIN * nesting(c, fragment.id(), new HashSet<>());
     double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY;
     for (var r : covered) {
@@ -722,7 +733,7 @@ final class SequenceLayout implements SceneLayout {
     int height = 0;
     for (var operand : c.uml.operands(fragment))
       for (var inner : c.uml.fragments(operand.id()))
-        if (c.uml.is(inner, "CombinedFragment")) {
+        if (c.uml.kind(inner, null) == SequenceSemantics.Kind.COMBINED_FRAGMENT) {
           int below = nesting(c, inner.id(), seen);
           height = Math.max(height, c.fragmentViews.containsKey(inner.id()) ? below + 1 : below);
         }
@@ -730,14 +741,14 @@ final class SequenceLayout implements SceneLayout {
   }
 
   private Row message(Computation c, Item m, double y, EdgeView view) {
-    var source = m.ownerId();
-    var target = ref(m, "receiver");
+    var source = c.uml.sender(m);
+    var target = c.uml.receiver(m);
     if (target == null) {
       c.lastMessage.merge(source, y, Math::max);
       touch(c, source, y);
-      return new Row(y, depth(c, source), 0, false, viewOf(view, "sender"), null, true, false);
+      return new Row(y, depth(c, source), 0, false, c.uml.senderView(view), null, true, false);
     }
-    if (c.uml.is(c.uml.owner(m), "Interaction") || c.uml.is(c.uml.owner(m), "InteractionOperand")) {
+    if (c.uml.found(m)) {
       c.lastMessage.merge(target, y, Math::max);
       touch(c, target, y);
       return new Row(
@@ -745,8 +756,8 @@ final class SequenceLayout implements SceneLayout {
           0,
           depth(c, target),
           false,
-          viewOf(view, "sender"),
-          viewOf(view, "receiver"),
+          c.uml.senderView(view),
+          c.uml.receiverView(view),
           false,
           true);
     }
@@ -757,8 +768,8 @@ final class SequenceLayout implements SceneLayout {
     int sourceDepth = depth(c, source);
     int targetDepth;
     boolean creates = false;
-    switch (literal(m, "messageSort")) {
-      case "reply" -> {
+    switch (c.uml.sort(m)) {
+      case REPLY -> {
         var stack = stack(c, source);
         var list = new ArrayList<>(stack);
         int index = -1;
@@ -771,18 +782,18 @@ final class SequenceLayout implements SceneLayout {
         touch(c, target, y);
         targetDepth = depth(c, target);
       }
-      case "synchCall" -> {
+      case SYNCH_CALL -> {
         stack(c, target).addLast(new Open(y, source, depth(c, target)));
         touch(c, target, y);
         targetDepth = depth(c, target);
       }
-      case "createMessage" -> {
+      case CREATE -> {
         creates = !source.equals(target) && !c.createdAt.containsKey(target);
         if (creates) c.createdAt.put(target, y);
         touch(c, target, y);
         targetDepth = depth(c, target);
       }
-      case "deleteMessage" -> {
+      case DELETE -> {
         touch(c, target, y);
         targetDepth = depth(c, target);
         c.destroyedAt.putIfAbsent(target, y);
@@ -796,7 +807,7 @@ final class SequenceLayout implements SceneLayout {
       }
     }
     return new Row(
-        y, sourceDepth, targetDepth, creates, viewOf(view, "sender"), viewOf(view, "receiver"));
+        y, sourceDepth, targetDepth, creates, c.uml.senderView(view), c.uml.receiverView(view));
   }
 
   private static Deque<Open> stack(Computation c, UUID lifeline) {

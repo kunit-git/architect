@@ -1,0 +1,9 @@
+{
+  "id": "Satisfy.line",
+  "for": "Satisfy",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«satisfy»",
+  "accessibility": "Satisfy {name}"
+}

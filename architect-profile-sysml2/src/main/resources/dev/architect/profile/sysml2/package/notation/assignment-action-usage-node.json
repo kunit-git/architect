@@ -1,0 +1,61 @@
+{
+  "id": "AssignmentActionUsage.node",
+  "for": "AssignmentActionUsage",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«assign»"
+    },
+    {
+      "template": "{declaration}"
+    },
+    {
+      "template": "{target} := {assignedValue}"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isReference"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«ref assign»"
+        },
+        {
+          "template": "{declaration}"
+        },
+        {
+          "template": "{target} := {assignedValue}"
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "property": "subsets",
+      "label": "subsets",
+      "targetEnd": "open-arrow"
+    },
+    {
+      "property": "redefines",
+      "label": "redefines",
+      "targetEnd": "open-arrow"
+    }
+  ],
+  "accessibility": "Assignment action usage {name}"
+}

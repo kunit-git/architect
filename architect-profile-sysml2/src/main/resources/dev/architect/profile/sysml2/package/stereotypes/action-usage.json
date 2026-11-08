@@ -1,0 +1,20 @@
+{
+  "id": "ActionUsage",
+  "label": "Action usage",
+  "specializes": [
+    "OccurrenceUsage"
+  ],
+  "properties": [
+    {
+      "key": "definition",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "ActionDefinition"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

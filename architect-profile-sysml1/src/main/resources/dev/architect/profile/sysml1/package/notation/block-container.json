@@ -1,0 +1,24 @@
+{
+  "id": "Block.container",
+  "for": "Block",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 560,
+    "height": 320
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«block»"
+    },
+    {
+      "template": "{name}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "Block {name}"
+}

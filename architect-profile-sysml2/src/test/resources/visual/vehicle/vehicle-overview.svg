@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="622" height="452" viewBox="19 -11 622 452" font-family="sans-serif" font-size="12">
+  <title>Vehicle overview</title>
+  <rect x="19" y="-11" width="622" height="452" fill="#ffffff"/>
+  <g role="img">
+    <title>general view Vehicle overview</title>
+    <path d="M20,-10 L640,-10 L640,440 L20,440 Z" fill="none" stroke="#334155"/>
+    <polyline points="20,10 237,10 243,4 243,-10" fill="none" stroke="#334155"/>
+    <text x="26" y="4" font-weight="bold" fill="#0f172a">general view Vehicle overview</text>
+  </g>
+  <g id="70fc6aaf-e468-491f-ab51-35dae42c5ef5" role="img">
+    <title>Requirement definition MassRequirement</title>
+    <clipPath id="clip-70fc6aaf-e468-491f-ab51-35dae42c5ef5"><rect x="340" y="40" width="280" height="220"/></clipPath>
+    <path d="M340,40 L620,40 L620,260 L340,260 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="340,80 620,80" fill="none" stroke="#334155"/>
+    <polyline points="340,132 620,132" fill="none" stroke="#334155"/>
+    <polyline points="340,168 620,168" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-70fc6aaf-e468-491f-ab51-35dae42c5ef5)">
+      <text x="480" y="58" text-anchor="middle" fill="#0f172a">«requirement def»</text>
+      <text x="480" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">&lt;R1&gt; MassRequirement</text>
+      <text x="480" y="94" text-anchor="middle" font-style="italic" fill="#0f172a">doc</text>
+      <text x="346" y="110" fill="#0f172a">The total mass of the vehicle shall not</text>
+      <text x="346" y="126" fill="#0f172a">exceed 2000 kg.</text>
+      <text x="480" y="146" text-anchor="middle" font-style="italic" fill="#0f172a">subject</text>
+      <text x="346" y="162" fill="#0f172a">vehicle : Vehicle</text>
+      <text x="480" y="182" text-anchor="middle" font-style="italic" fill="#0f172a">require constraints</text>
+      <text x="346" y="198" fill="#0f172a">massLimit</text>
+    </g>
+  </g>
+  <g id="50b50685-d0a6-4416-95de-7e972a6020be" role="img">
+    <title>Part definition Vehicle</title>
+    <clipPath id="clip-50b50685-d0a6-4416-95de-7e972a6020be"><rect x="40" y="40" width="220" height="200"/></clipPath>
+    <path d="M40,40 L260,40 L260,240 L40,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <polyline points="40,80 260,80" fill="none" stroke="#334155"/>
+    <polyline points="40,116 260,116" fill="none" stroke="#334155"/>
+    <polyline points="40,184 260,184" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-50b50685-d0a6-4416-95de-7e972a6020be)">
+      <text x="150" y="58" text-anchor="middle" fill="#0f172a">«part def»</text>
+      <text x="150" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
+      <text x="150" y="94" text-anchor="middle" font-style="italic" fill="#0f172a">attributes</text>
+      <text x="46" y="110" fill="#0f172a">mass : MassValue</text>
+      <text x="150" y="130" text-anchor="middle" font-style="italic" fill="#0f172a">parts</text>
+      <text x="46" y="146" fill="#0f172a">engine : Engine</text>
+      <text x="46" y="162" fill="#0f172a">wheels : Wheel [4]</text>
+      <text x="46" y="178" fill="#0f172a">transmission</text>
+      <text x="150" y="198" text-anchor="middle" font-style="italic" fill="#0f172a">constraints</text>
+      <text x="46" y="214" fill="#0f172a">massLimit</text>
+    </g>
+  </g>
+  <g id="eaac669a-fb1b-44db-bdfb-ecc3b83b6355" role="img">
+    <title>Use case definition Drive</title>
+    <clipPath id="clip-eaac669a-fb1b-44db-bdfb-ecc3b83b6355"><rect x="40" y="300" width="220" height="120"/></clipPath>
+    <path d="M260,360 C260,393.14 210.75,420 150,420 C89.25,420 40,393.14 40,360 C40,326.86 89.25,300 150,300 C210.75,300 260,326.86 260,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <g clip-path="url(#clip-eaac669a-fb1b-44db-bdfb-ecc3b83b6355)">
+      <text x="150" y="354" text-anchor="middle" fill="#0f172a">«use case def»</text>
+      <text x="150" y="370" text-anchor="middle" font-weight="bold" fill="#0f172a">Drive</text>
+    </g>
+  </g>
+</svg>

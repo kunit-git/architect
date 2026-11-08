@@ -1,0 +1,49 @@
+{
+  "id": "BindingConnector",
+  "label": "Binding connector",
+  "specializes": [
+    "org.architect.uml:Feature"
+  ],
+  "properties": [
+    {
+      "key": "ends",
+      "label": "Ends",
+      "type": {
+        "structure": "BindingConnectorEnd",
+        "identified": true,
+        "fields": [
+          {
+            "key": "role",
+            "label": "Role",
+            "type": {
+              "reference": [
+                "org.architect.uml:Property",
+                "org.architect.uml:Port"
+              ],
+              "onDelete": "cascade"
+            },
+            "multiplicity": "1"
+          },
+          {
+            "key": "partWithPort",
+            "label": "Through property",
+            "type": {
+              "reference": [
+                "org.architect.uml:Property"
+              ],
+              "onDelete": "cascade"
+            }
+          }
+        ]
+      },
+      "multiplicity": "2"
+    }
+  ],
+  "roles": [
+    {
+      "id": "end",
+      "ends": "ends",
+      "endpoint": "role"
+    }
+  ]
+}

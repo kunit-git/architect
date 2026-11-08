@@ -1,0 +1,20 @@
+{
+  "id": "ExhibitStateUsage",
+  "label": "Exhibit state usage",
+  "specializes": [
+    "PerformActionUsage",
+    "StateUsage"
+  ],
+  "properties": [
+    {
+      "key": "exhibitedState",
+      "label": "Exhibited state",
+      "type": {
+        "reference": [
+          "StateUsage"
+        ],
+        "onDelete": "clear"
+      }
+    }
+  ]
+}

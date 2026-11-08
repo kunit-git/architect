@@ -1,0 +1,21 @@
+{
+  "id": "InterfaceBlock",
+  "label": "Interface block",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "contains": [
+    {
+      "role": "flowProperties",
+      "targets": [
+        "FlowProperty"
+      ]
+    },
+    {
+      "role": "values",
+      "targets": [
+        "ValueProperty"
+      ]
+    }
+  ]
+}

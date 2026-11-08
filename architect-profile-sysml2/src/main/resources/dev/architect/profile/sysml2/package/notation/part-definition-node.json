@@ -1,0 +1,45 @@
+{
+  "id": "PartDefinition.node",
+  "for": "PartDefinition",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 200,
+    "height": 100
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«part def»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "eq": [
+          {
+            "prop": "isAbstract"
+          },
+          true
+        ]
+      },
+      "text": [
+        {
+          "template": "«part def»"
+        },
+        {
+          "template": "{displayName}",
+          "style": "bold-italic"
+        }
+      ]
+    }
+  ],
+  "accessibility": "Part definition {name}"
+}

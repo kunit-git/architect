@@ -1,0 +1,8 @@
+{
+  "id": "LoopActionUsage",
+  "label": "Loop action usage",
+  "abstract": true,
+  "specializes": [
+    "ActionUsage"
+  ]
+}
