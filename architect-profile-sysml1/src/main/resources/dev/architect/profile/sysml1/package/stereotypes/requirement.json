@@ -10,7 +10,7 @@
       "label": "Id",
       "type": "text",
       "multiplicity": "1",
-      "default": ""
+      "sequence": "{n}"
     },
     {
       "key": "text",

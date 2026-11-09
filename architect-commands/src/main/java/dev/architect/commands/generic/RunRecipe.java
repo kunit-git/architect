@@ -52,7 +52,7 @@ public record RunRecipe(
 
   @Override
   public void execute(EditScope scope) {
-    var d = scope.requireDiagram(diagram);
+    var d = scope.requireGraphical(diagram);
     var env = scope.env();
     var type =
         env.diagramType(d.type())

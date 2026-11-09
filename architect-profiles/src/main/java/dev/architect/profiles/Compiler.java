@@ -936,6 +936,102 @@ public final class Compiler {
       }
     }
     if (!DiagramType.builtInLayout(d.layout())) declaredCapability(p, d.layout(), at + "/layout");
+    if (d.table() != null) checkTable(d, d.table(), at + "/table");
+    if (d.matrix() != null) checkMatrix(d, d.matrix(), at + "/matrix");
+  }
+
+  private void checkTable(DiagramType d, DiagramType.Table t, String at) {
+    var rowTypes = new ArrayList<>(t.rowTypes());
+    var known = true;
+    for (int i = 0; i < rowTypes.size(); i++)
+      known &= known(rowTypes.get(i), d.source(), at + "/rowTypes/" + i);
+    if (rowTypes.isEmpty()) error("INVALID_DEFINITION", at + "/rowTypes", "a table has row types");
+    var ids = new HashSet<String>();
+    for (int i = 0; i < t.columns().size(); i++) {
+      var c = t.columns().get(i);
+      var where = at + "/columns/" + i;
+      if (!ids.add(c.id()))
+        error("DUPLICATE_COLUMN", where + "/id", "column " + c.id() + " is declared twice");
+      switch (c) {
+        case DiagramType.Column.Property p -> {
+          if (!known) continue;
+          for (var r : rowTypes)
+            if (properties.get(r).stream().noneMatch(q -> q.key().equals(p.key())))
+              error("UNKNOWN_PROPERTY", where + "/property", r + " has no property " + p.key());
+        }
+        case DiagramType.Column.Related r -> {
+          if (!known(r.relationship(), d.source(), where + "/related")) continue;
+          if (!relationship(r.relationship(), where + "/related") || !known) continue;
+          var role = roles.get(r.relationship()).get(r.outgoing() ? 0 : 1);
+          if (!eligibleAny(r.relationship(), role, t.rowTypes()))
+            error(
+                "ROLE_TARGET",
+                where,
+                "no row type can be the "
+                    + (r.outgoing() ? "source" : "target")
+                    + " of "
+                    + r.relationship());
+        }
+        case DiagramType.Column.Custom ignored -> {}
+      }
+    }
+  }
+
+  private void checkMatrix(DiagramType d, DiagramType.Matrix m, String at) {
+    var known = true;
+    var rows = new ArrayList<>(m.rowTypes());
+    for (int i = 0; i < rows.size(); i++)
+      known &= known(rows.get(i), d.source(), at + "/rowTypes/" + i);
+    var columns = new ArrayList<>(m.columnTypes());
+    for (int i = 0; i < columns.size(); i++)
+      known &= known(columns.get(i), d.source(), at + "/columnTypes/" + i);
+    if (rows.isEmpty()) error("INVALID_DEFINITION", at + "/rowTypes", "a matrix has row types");
+    if (columns.isEmpty())
+      error("INVALID_DEFINITION", at + "/columnTypes", "a matrix has column types");
+    for (int i = 0; i < m.relationships().size(); i++) {
+      var r = m.relationships().get(i);
+      var where = at + "/relationships/" + i;
+      if (!known(r, d.source(), where) || !relationship(r, where) || !known) continue;
+      if (!eligibleAny(r, roles.get(r).get(0), m.rowTypes()))
+        error("ROLE_TARGET", where, "no row type can be the source of " + r);
+      if (!eligibleAny(r, roles.get(r).get(1), m.columnTypes()))
+        error("ROLE_TARGET", where, "no column type can be the target of " + r);
+    }
+  }
+
+  /** True (else reported) if {@code id} is a connection with a source and a target role. */
+  private boolean relationship(StereotypeId id, String where) {
+    if (roles.get(id).size() >= 2) return true;
+    error("NOT_A_RELATIONSHIP", where, id + " is not a relationship with a source and a target");
+    return false;
+  }
+
+  /**
+   * True if some concrete kind of one of {@code types} can be an endpoint of {@code role}: types
+   * and role targets overlap when either specializes the other.
+   */
+  private boolean eligibleAny(StereotypeId connection, Role role, Set<StereotypeId> types) {
+    var targets =
+        switch (role) {
+          case Role.Owner o -> o.targets();
+          case Role.Property q ->
+              properties.get(connection).stream()
+                  .filter(x -> x.key().equals(q.key()))
+                  .findFirst()
+                  .map(
+                      x ->
+                          x.type() instanceof ValueType.Reference r
+                              ? r.targets()
+                              : Set.<StereotypeId>of())
+                  .orElse(Set.of());
+          case Role.Ends e -> endTargetsOf(connection, e);
+        };
+    if (targets.isEmpty()) return true;
+    for (var type : types)
+      for (var target : targets) {
+        if (isA(type, target) || isA(target, type)) return true;
+      }
+    return false;
   }
 
   private List<String> ownerRoles(StereotypeId owner, StereotypeId child) {
@@ -1101,6 +1197,10 @@ public final class Compiler {
     }
     if (p.get().derived()) {
       error("INVALID_RECIPE", where, key + " is derived");
+      return;
+    }
+    if (p.get().sequence() != null) {
+      error("INVALID_RECIPE", where, key + " is assigned by its sequence " + p.get().sequence());
       return;
     }
     var standIns = new HashMap<UUID, Recipe.Placeholder>();

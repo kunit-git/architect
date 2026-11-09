@@ -129,6 +129,25 @@ properties are never stored.
 
 `id`, `ownerId`, `type` (qualified diagram type ID), `name`, then `extensions` when not empty.
 
+A table or matrix (a diagram type of kind `table` or `matrix`, see the
+[profile reference](profile-definition.md#tables-and-matrices)) has no views. Its configuration is
+an extension:
+
+- `architect:table` is `{scope?, recursive, rowTypes, columns, cells?}`.
+  - `scope` is the ID of the element whose contents are rows. It is absent when the scope is the
+    diagram's owner.
+  - `rowTypes` holds qualified stereotype IDs.
+  - `columns` uses the profile's column shape, with qualified relationship IDs.
+  - `cells` maps a row element's ID to `{columnId: text}` for custom columns. Empty text is never
+    stored.
+- `architect:matrix` is `{rows, columns, relationships}`.
+  - `rows` and `columns` are each `{scope?, recursive, types}`.
+  - `relationships` lists qualified stereotype IDs, in order; the first is the one a new cell
+    creates.
+
+Copying a diagram together with its elements maps `scope` and the cell keys to the copies. A
+malformed or outdated configuration is reported as a warning and shown as far as possible.
+
 ### Node views — `diagrams/<diagramId>/nodes/<id>.json`
 
 `id`, `itemId`, `presentation` (qualified presentation ID), `parentId` (only when nested), `x`,

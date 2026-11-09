@@ -51,9 +51,13 @@
     ],
     "diagrams": [
       "diagrams/block-definition-diagram.json",
+      "diagrams/derive-matrix.json",
       "diagrams/internal-block-diagram.json",
       "diagrams/parametric-diagram.json",
-      "diagrams/requirements-diagram.json"
+      "diagrams/requirements-diagram.json",
+      "diagrams/requirements-table.json",
+      "diagrams/satisfy-matrix.json",
+      "diagrams/verify-matrix.json"
     ],
     "notation": [
       "notation/allocate-line.json",

@@ -28,7 +28,7 @@ no Java beyond loading it.
 | «interfaceBlock» `InterfaceBlock` | UML `Class` | Flow properties and values |
 | «constraint» `ConstraintBlock` | UML `Class` | `constraints` (expression texts) and `parameters` (value properties) |
 | «valueType» `ValueType` | UML `DataType` | `unit`, `quantityKind` as text |
-| «requirement» `Requirement` | UML `Class` | `requirementId` (shown as `id`) and `text`; requirements nest in requirements |
+| «requirement» `Requirement` | UML `Class` | `requirementId` (shown as `id`) and `text`; requirements nest in requirements. The tool numbers new and copied requirements `1`, `2`, … (sequence `{n}`); any other text may be entered, but no two requirements share an ID (`DUPLICATE_VALUE`) |
 | Part, reference, value, constraint and flow properties | UML `Property` | Distinct stereotypes so each has its compartment; types narrowed (a part property is typed by a block, a value property by a value type or data type); a flow property has a `direction` |
 | `FullPort`, `ProxyPort` | UML `Port` | Typed by a block and an interface block |
 | «satisfy», «verify», «deriveReqt», «refine», «trace», «copy», «allocate» | UML `Abstraction` | Owned by the client (ADR 0009); satisfy, verify, deriveReqt and copy point at a requirement |
@@ -49,11 +49,24 @@ Every diagram has a frame headed by its SysML kind and name, such as `bdd Vehicl
 | Requirements diagram | `req` | Packages, requirements | Requirements with id and text, blocks, use cases; satisfy, verify, deriveReqt, refine, trace, copy |
 | Package, use case, activity, sequence and state machine diagrams | `pkg`, `uc`, `act`, `sd`, state machine frame | As in UML | UML's own diagram types, offered as SysML's |
 
+SysML v1 also offers tables and matrices. These are tabular views of the containment tree that the
+standard does not define ([profile reference](profile-definition.md#tables-and-matrices)).
+
+| View | Owners | Content |
+| --- | --- | --- |
+| Requirements table | Packages, requirements | Requirements under the scope, nested ones included. Columns: Id, Name, Text, Derived from, Satisfied by, Verified by and a custom Notes column |
+| Satisfy matrix | Packages | Blocks × requirements; a cell creates or deletes a satisfy |
+| Derive requirement matrix | Packages | Requirements × requirements; a cell creates or deletes a deriveReqt from the row's requirement |
+| Verify matrix | Packages | Behaviors and operations × requirements; a cell creates or deletes a verify |
+
+UML's class table, component table and dependency matrix are offered too.
+
 ### Verification
 
 `architect-profile-sysml1` tests that the package compiles on top of UML, offers the nine
 diagrams, that every palette tool runs, and that a vehicle model drawn with the tools has no
-findings, shows every diagram and matches its SVG baselines (`Sysml1VehicleTest`).
+findings, shows every diagram and matches its SVG baselines (`Sysml1VehicleTest`). `Sysml1ViewsTest`
+checks the requirements table's rows and satisfied-by column and the satisfy matrix.
 
 ## SysML v2
 

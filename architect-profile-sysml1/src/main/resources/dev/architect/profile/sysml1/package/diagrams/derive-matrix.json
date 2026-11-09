@@ -1,0 +1,20 @@
+{
+  "id": "DeriveMatrix",
+  "label": "Derive requirement matrix",
+  "kind": "matrix",
+  "owners": [
+    "org.architect.uml:Package"
+  ],
+  "matrix": {
+    "rowTypes": [
+      "Requirement"
+    ],
+    "columnTypes": [
+      "Requirement"
+    ],
+    "relationships": [
+      "DeriveReqt"
+    ],
+    "recursive": true
+  }
+}

@@ -216,6 +216,7 @@ public final class Catalog {
     o.put("multiplicity", str(p.multiplicity()));
     if (p.defaultValue() != null) o.put("default", ValueCodec.encode(p, p.defaultValue()));
     if (p.derived()) o.put("derived", new JsonBoolean(true));
+    if (p.sequence() != null) o.put("sequence", str(p.sequence()));
     return new JsonObject(o);
   }
 
@@ -263,6 +264,31 @@ public final class Catalog {
     o.put("id", str(d.id().toString()));
     o.put("label", str(d.label()));
     o.put("owners", ids(d.owners()));
+    if (!d.graphical()) {
+      // A table or matrix is not drawn: it has presets instead of presentations and a palette.
+      o.put("kind", str(d.kind()));
+      if (d.table() != null) {
+        var t = new LinkedHashMap<String, JsonValue>();
+        t.put("rowTypes", ids(d.table().rowTypes()));
+        t.put("recursive", new JsonValue.JsonBoolean(d.table().recursive()));
+        t.put(
+            "columns",
+            arr(
+                d.table().columns().stream()
+                    .map(dev.architect.profiles.views.ViewSpecs::encode)
+                    .toList()));
+        o.put("table", new JsonObject(t));
+      }
+      if (d.matrix() != null) {
+        var m = new LinkedHashMap<String, JsonValue>();
+        m.put("rowTypes", ids(d.matrix().rowTypes()));
+        m.put("columnTypes", ids(d.matrix().columnTypes()));
+        m.put("relationships", ids(d.matrix().relationships()));
+        m.put("recursive", new JsonValue.JsonBoolean(d.matrix().recursive()));
+        o.put("matrix", new JsonObject(m));
+      }
+      return new JsonObject(o);
+    }
     o.put("presentations", arr(d.presentations().stream().map(Catalog::str).toList()));
     var palette = new ArrayList<JsonValue>();
     for (var g : d.palette()) {
@@ -388,8 +414,21 @@ public final class Catalog {
     out.append("\nDiagram types (").append(env.diagramTypes().size()).append(")\n");
     for (var d : env.diagramTypes()) {
       out.append("  ").append(d.id()).append(" \"").append(d.label()).append("\"");
+      if (!d.graphical()) out.append(" [").append(d.kind()).append(']');
       if (env.entryDiagrams().contains(d.id())) out.append(" (entry point)");
       out.append('\n');
+      if (d.table() != null)
+        out.append("    columns: ")
+            .append(
+                String.join(
+                    ", ", d.table().columns().stream().map(DiagramType.Column::label).toList()))
+            .append('\n');
+      if (d.matrix() != null)
+        out.append("    relationships: ")
+            .append(
+                String.join(
+                    ", ", d.matrix().relationships().stream().map(Object::toString).toList()))
+            .append('\n');
       for (var g : d.palette()) {
         out.append("    ").append(g.label()).append(": ");
         out.append(String.join(", ", g.tools().stream().map(DiagramType.Tool::label).toList()))
@@ -422,6 +461,7 @@ public final class Catalog {
     if (p.defaultValue() != null)
       out.append(" = ").append(compact(ValueCodec.encode(p, p.defaultValue())));
     if (p.derived()) out.append(" (derived)");
+    if (p.sequence() != null) out.append(" (unique, assigned ").append(p.sequence()).append(')');
     return out.toString();
   }
 

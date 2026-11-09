@@ -318,6 +318,8 @@ The table distinguishes implemented contracts from unfinished language and lifec
 | PS-09 | Standard-file import and export in the first delivery | UML implemented; SysML/BPMN pending; [ADR 0014](adr/0014-language-runtime-services.md) §2 |
 | PS-10 | No execution or simulation; execution-related constructs remain representable | Inventories (no exclusions without scope reason) |
 | PS-11 | No SysML text editor initially; full graphical modeling and diagrams; textual notation used for file interchange | [SysML roadmap](roadmap.md#sysml-2-and-kerml) |
+| PS-12 | Identifiers such as a SysML v1 requirement's `id` are assigned in sequence when an item is created or copied, and an edit that would give two items the same identifier is rejected | Profile `sequence` ([profile reference](profile-definition.md)); sysml1 `Sysml1RequirementIdTest`; profiles `CompilerTest.sequencesAreSingleTextPropertiesWithOneNumberAndNoDefault` |
+| PS-13 | Profiles define tables and matrices besides diagrams. A table lists the elements of chosen types under a package, with or without nested packages. Its columns show properties (edited in place), related elements, or custom text kept with the table. A matrix shows a relationship between row and column elements, and clicking a cell creates or deletes that relationship. Every change is undoable, and tables and matrices export as CSV | profiles `CompilerTest.tablesAndMatricesAreCheckedAgainstTheirTypesAndRelationships`, `ViewQueryTest`; commands `ViewEditingTest`; desktop `ViewEditorsTest`, `DiagramFamiliesTest`; sysml1 `Sysml1ViewsTest` |
 
 ## Generic representation prototypes (historical)
 

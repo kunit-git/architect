@@ -37,7 +37,9 @@ class UmlVisualBaselineTest {
     for (var model : models().values())
       for (var d : model.diagrams().values()) shown.add(d.type().name());
     var families = new TreeSet<String>();
-    for (var t : UmlEnvironments.uml().diagramTypes()) families.add(t.id().name());
+    // Tables and matrices are not drawn and have no visual baseline.
+    for (var t : UmlEnvironments.uml().diagramTypes())
+      if (t.graphical()) families.add(t.id().name());
     assertEquals(14, families.size());
     assertEquals(families, shown);
   }

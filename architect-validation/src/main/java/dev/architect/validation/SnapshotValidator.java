@@ -7,6 +7,7 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.NodeView;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
+import dev.architect.profiles.views.ViewSpecs;
 import java.util.*;
 
 /**
@@ -41,7 +42,11 @@ public final class SnapshotValidator {
           "EDGE_ENDPOINT_MISMATCH",
           "EDGE_ROLE",
           "DUPLICATE_EDGE_END",
-          "ATTACHMENT_CYCLE");
+          "ATTACHMENT_CYCLE",
+          "VIEW_INVALID",
+          "VIEW_SCOPE_MISSING",
+          "VIEW_TYPE_UNKNOWN",
+          "VIEW_COLUMN_INVALID");
 
   private final Map<String, ConstraintCheck> checks;
 
@@ -86,6 +91,20 @@ public final class SnapshotValidator {
                 "only the manifest's " + env.rootStereotype() + " may be a root",
                 item.id()));
     for (var d : sorted(snapshot.diagrams().values(), Diagram::id)) diagram(snapshot, d, out);
+    // A table or matrix whose scope, types or columns no longer fit still shows what it can, so its
+    // problems are semantic warnings and never block an edit such as deleting its scope.
+    if (semantic)
+      for (var d : sorted(snapshot.diagrams().values(), Diagram::id))
+        env.diagramType(d.type())
+            .filter(t -> !t.graphical())
+            .ifPresent(
+                t -> {
+                  for (var problem : ViewSpecs.check(env, snapshot, d, t))
+                    out.add(
+                        new Finding(
+                            Category.SEMANTIC,
+                            Diagnostic.warning(problem.code(), "", problem.message(), d.id())));
+                });
     for (var n : sorted(snapshot.nodes().values(), NodeView::id)) node(snapshot, n, out);
     for (var e : sorted(snapshot.edges().values(), EdgeView::id)) edge(snapshot, e, out);
     attachmentCycles(snapshot, out);

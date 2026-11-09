@@ -128,8 +128,8 @@ manifests (`LOCK_INCONSISTENT`).
 ```
 
 **Properties** have a `key`, `label`, `type`, `multiplicity` (`1`, `0..1` default, `n..m`,
-`n..*`), `ordered` (default: true when multi-valued), `default`, `derived`, `derivation` and an editor
-`hint` (`multiline`). A derived property is never stored; its `derivation` names an installed
+`n..*`), `ordered` (default: true when multi-valued), `default`, `derived`, `derivation`, an editor
+`hint` (`multiline`) and a `sequence`. A derived property is never stored; its `derivation` names an installed
 derived-value capability the package declares (`UNDECLARED_CAPABILITY` otherwise) that computes it
 (for example `org.architect.uml.text` for a UML operation's signature). Templates, compartments,
 rules and forms read derived values like stored ones; without an implementation the value is
@@ -148,6 +148,19 @@ absent value is an absent key; there is no `null`. Defaults may not contain refe
 properties have no default and are never stored (`DERIVED_STORED`).
 Defaults must satisfy multiplicities and nested required fields (`INVALID_DEFAULT`); an absent
 field may use its own default, and identified structures receive fresh member IDs when instantiated.
+
+**Sequences.** A `sequence` such as `"{n}"` or `"REQ-{n}"` makes a stored, single-valued text
+property without a default an identifier the tool assigns, like a SysML requirement's `id`
+(`INVALID_DEFINITION` otherwise, or when the format has no `{n}`, two of them or another brace).
+A sequence belongs to the stereotype that first declares the key, and its specializations share
+it. Creating an item (by command, recipe or agent) that does not set the property gives it one
+more than the highest number any item of the sequence holds in the format, starting at 1; values
+outside the format (`R1.1`) are kept as written and never counted. A copy gets a new number too.
+Two items of one sequence with the same non-empty value are both reported as `DUPLICATE_VALUE`
+(structural), so an edit, import, paste or merge that would reuse an identifier is rejected,
+while a model that already has duplicates loads and can be repaired. A recipe may not set a
+sequence property (`INVALID_RECIPE`). Numbers are not reserved: deleting the highest-numbered item
+frees its number.
 
 **Inheritance.** `specializes` lists general stereotypes; the compiler computes the C3
 linearization (most specific first; `INCONSISTENT_HIERARCHY` when none exists) and rejects cycles
@@ -440,6 +453,63 @@ drawn regions that can bind recipe context inputs, in innermost-first order; the
 become selectable node views. Drawing, hit testing, sizing and export all use that result. A layout
 that is not installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.
 
+### Tables and matrices
+
+A diagram type of `kind` `table` or `matrix` is not drawn. It is another view of the containment
+tree, and neither UML nor SysML defines it. It has `id`, `label`, `owners` and its presets. It has
+no `presentations`, `palette`, `recipes`, `nesting`, `layout` or `frame`; declaring one of them is
+`INVALID_DEFINITION`. `kind` defaults to `diagram`.
+
+```json
+{"id": "RequirementsTable", "label": "Requirements table", "kind": "table",
+ "owners": ["org.architect.uml:Package"],
+ "table": {"rowTypes": ["Requirement"], "recursive": true, "columns": [
+   {"id": "name", "label": "Name", "property": "name"},
+   {"id": "satisfiedBy", "label": "Satisfied by", "related": "Satisfy", "direction": "incoming"},
+   {"id": "notes", "label": "Notes", "custom": true}]}}
+```
+
+A table has one row per element of `rowTypes` (or a specialization) under its scope. The scope is
+the table's owner unless the user picks another package. With `recursive`, the rows include
+elements in nested packages. Rows appear depth-first in tree order. Relationships are rows only when
+a row type is a relationship. Each column has exactly one source:
+
+- `property`: the value of a property that every row type has. The user can edit single-valued
+  text, number, boolean and enumeration properties in place.
+- `related`: the elements at the other end of a relationship stereotype. With `direction`
+  `outgoing` (the default) the row is the relationship's source, its first role. With `incoming`
+  the row is a target. These cells are read-only.
+- `custom`: free text that the user types. It is kept with the table, keyed by row element, and the
+  element itself is not changed.
+
+```json
+{"id": "SatisfyMatrix", "label": "Satisfy matrix", "kind": "matrix",
+ "owners": ["org.architect.uml:Package"],
+ "matrix": {"rowTypes": ["Block"], "columnTypes": ["Requirement"],
+            "relationships": ["Satisfy"], "recursive": true}}
+```
+
+A matrix has row elements and column elements, each taken from a scope like a table's rows. It
+marks a cell when one of `relationships` (or a specialization) goes from the row element (its first
+role) to the column element. Clicking an empty cell creates the first listed relationship that
+accepts both elements: a concrete specialization if the relationship is abstract. Clicking a marked
+cell deletes the relationships in it, after the user confirms.
+
+A new table or matrix copies its type's presets into the diagram (format v2,
+`architect:table` and `architect:matrix`), so a later change to the profile leaves it as it was.
+Users change the scope, nested elements, element types, columns and relationships per instance. The
+compiler checks presets:
+
+- a stereotype that is not in the closure is `UNKNOWN_STEREOTYPE`;
+- a property column whose key some row type lacks is `UNKNOWN_PROPERTY`;
+- a relationship without a source and a target role is `NOT_A_RELATIONSHIP`;
+- row or column types that can never sit at the relationship's end are `ROLE_TARGET`;
+- a repeated column ID is `DUPLICATE_COLUMN`.
+
+Drawing edits on a table or matrix are rejected as `NOT_GRAPHICAL`. These are adding shapes or
+lines and running recipes. A table or matrix is exported as CSV rather than SVG. It is not written
+to XMI.
+
 ## 9. Rules
 
 A constraint file:
@@ -505,12 +575,13 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL` |
+| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL`, `NOT_A_RELATIONSHIP`, `DUPLICATE_COLUMN` |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
-| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE`, `LIBRARY_ITEM_CHANGED` |
+| Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `DUPLICATE_VALUE`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE`, `LIBRARY_ITEM_CHANGED` |
 | Model structure (category semantic) | `MISSING_CHILD` |
 | Diagrams and views (category structural) | `MISSING_ROOT`, `UNKNOWN_DIAGRAM_TYPE`, `DIAGRAM_OWNER_MISSING`, `DIAGRAM_OWNER_NOT_ALLOWED`, `VIEW_ITEM_MISSING`, `UNKNOWN_PRESENTATION`, `PRESENTATION_MISMATCH`, `PRESENTATION_NOT_ALLOWED`, `INVALID_PARENT`, `VIEW_CYCLE`, `NESTING_NOT_ALLOWED`, `NOT_A_CONNECTION`, `EDGE_ENDPOINT_MISSING`, `EDGE_ENDPOINT_MISMATCH`, `EDGE_ROLE`, `DUPLICATE_EDGE_END`, `ATTACHMENT_CYCLE` |
+| Tables and matrices (category semantic, warnings) | `VIEW_INVALID`, `VIEW_SCOPE_MISSING`, `VIEW_TYPE_UNKNOWN`, `VIEW_COLUMN_INVALID` |
 | Constraint evaluation | the constraint's code, `RULE_LIMIT_EXCEEDED`, `CAPABILITY_UNAVAILABLE` |
 
 ## 11. Libraries

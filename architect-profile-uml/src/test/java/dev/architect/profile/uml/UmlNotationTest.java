@@ -1828,6 +1828,7 @@ class UmlNotationTest {
     assertEquals("sd InteractionOverviewDiagram", scene.diagramFrame().orElseThrow().heading());
     var types =
         editor.state().snapshot().environment().diagramTypes().stream()
+            .filter(dev.architect.profiles.DiagramType::graphical)
             .map(t -> t.id().name())
             .sorted()
             .toList();

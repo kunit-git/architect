@@ -141,6 +141,55 @@ class ProfileModelPanelTest {
         });
   }
 
+  @Test
+  void theDiagramsTabListsDiagramsByTypeAndOpensThem() throws Exception {
+    var dir = temp.resolve("diagrams-tab");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    var map = dev.architect.testkit.ServicesModel.MAP;
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            var primary = panel.primaryTabs();
+            assertEquals("Containment", primary.getTitleAt(0));
+            assertEquals("Diagrams", primary.getTitleAt(1));
+            assertEquals(List.of(), panel.diagramTree().labels());
+            assertTrue(panel.open(dir));
+            var labels = panel.diagramTree().labels();
+            assertEquals(2, labels.size(), labels.toString());
+            assertTrue(labels.get(0).startsWith("["), "a type group first: " + labels);
+            assertEquals("Service map", labels.get(1));
+
+            // Selecting a diagram selects it in the containment tree; Enter opens it.
+            assertTrue(panel.diagramTree().select(map));
+            assertEquals(map, panel.tree().selectedRow().id());
+            var open =
+                panel
+                    .diagramTree()
+                    .getInputMap(JComponent.WHEN_FOCUSED)
+                    .get(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ENTER, 0));
+            panel
+                .diagramTree()
+                .getActionMap()
+                .get(open)
+                .actionPerformed(new java.awt.event.ActionEvent(panel.diagramTree(), 0, ""));
+            assertEquals(map, panel.activeCanvas().orElseThrow().scene().diagram().id());
+
+            // Navigating from elsewhere returns to the containment tab.
+            primary.setSelectedIndex(1);
+            panel.navigate(map);
+            assertEquals(0, primary.getSelectedIndex());
+
+            assertTrue(panel.closeModel());
+            assertEquals(List.of(), panel.diagramTree().labels());
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
   static <T extends Component> T named(Container root, Class<T> type, String name) {
     for (var c : root.getComponents()) {
       if (type.isInstance(c) && name.equals(c.getName())) return type.cast(c);

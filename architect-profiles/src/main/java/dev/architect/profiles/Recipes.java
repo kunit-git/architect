@@ -14,8 +14,9 @@ import java.util.function.Supplier;
  * Runs creation recipes (docs/profile-definition.md). A run is a plan: the items to create and the
  * views to place, checked as one unit against the model. It never changes the model; the command
  * engine applies an accepted outcome as one transaction (milestone 2). Defaults come from the
- * descriptors, then the recipe's {@code set} values; identified structures get new member IDs and
- * ordered items are appended to their order group.
+ * descriptors, then the recipe's {@code set} values, then the next value of each sequence ({@link
+ * Sequences}); identified structures get new member IDs and ordered items are appended to their
+ * order group.
  */
 public final class Recipes {
   private Recipes() {}
@@ -148,6 +149,7 @@ public final class Recipes {
             reused.put(c.as(), match);
             continue;
           }
+          Sequences.assign(env, model.with(created.values()), c.stereotype(), values);
           var item =
               new Item(
                   ids.get(),

@@ -221,6 +221,26 @@ class CompilerTest {
   }
 
   @Test
+  void sequencesAreSingleTextPropertiesWithOneNumberAndNoDefault() {
+    var loaded =
+        compile(
+            test()
+                .file(
+                    "stereotypes/bad.json",
+                    "{'id': 'Bad', 'label': 'B', 'properties': [{'key': 'a', 'label': 'A', 'type': 'text', 'sequence': 'R-{n}'}, {'key': 'b', 'label': 'B', 'type': 'text', 'sequence': 'R'}, {'key': 'c', 'label': 'C', 'type': 'text', 'sequence': '{n}.{n}'}, {'key': 'd', 'label': 'D', 'type': 'integer', 'sequence': '{n}'}, {'key': 'e', 'label': 'E', 'type': 'text', 'multiplicity': '0..*', 'sequence': '{n}'}, {'key': 'f', 'label': 'F', 'type': 'text', 'default': '', 'sequence': '{n}'}]}")
+                .build());
+    var b = AT + "stereotypes/bad.json#";
+    assertEquals(
+        List.of(
+            "INVALID_DEFINITION " + b + "/properties/1/sequence",
+            "INVALID_DEFINITION " + b + "/properties/2/sequence",
+            "INVALID_DEFINITION " + b + "/properties/3/sequence",
+            "INVALID_DEFINITION " + b + "/properties/4/sequence",
+            "INVALID_DEFINITION " + b + "/properties/5/sequence"),
+        errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  @Test
   void definitionShapesAreCheckedStrictlyAtTheirPointer() {
     var loaded =
         compile(
@@ -353,6 +373,92 @@ class CompilerTest {
             "UNKNOWN_RECIPE " + d + "/palette/0/tools/1/recipe",
             "UNKNOWN_RECIPE_INPUT " + r + "1/owner"),
         errors(loaded.problems()).stream().sorted().toList());
+  }
+
+  private static Pkg views() {
+    return test()
+        .file(
+            "stereotypes/pkg.json",
+            "{'id':'Pkg','label':'Package','contains':[{'role':'elements','targets':['Req','Part']}]}")
+        .file(
+            "stereotypes/req.json",
+            "{'id':'Req','label':'Req','properties':[{'key':'name','label':'Name','type':'text'},{'key':'text','label':'Text','type':'text'}]}")
+        .file(
+            "stereotypes/part.json",
+            "{'id':'Part','label':'Part','properties':[{'key':'name','label':'Name','type':'text'}]}")
+        .file(
+            "stereotypes/satisfies.json",
+            "{'id':'Satisfies','label':'Satisfies','properties':[{'key':'supplier','label':'Req','type':{'reference':['Req']},'multiplicity':'1'}],'roles':[{'id':'client','owner':['Part']},{'id':'supplier','property':'supplier'}]}");
+  }
+
+  @Test
+  void tablesAndMatricesAreCheckedAgainstTheirTypesAndRelationships() {
+    var valid =
+        compile(
+            views()
+                .file(
+                    "diagrams/t.json",
+                    "{'id':'T','label':'Requirements','kind':'table','owners':['Pkg'],'table':{'rowTypes':['Req'],'recursive':true,'columns':[{'id':'name','label':'Name','property':'name'},{'id':'by','label':'Satisfied by','related':'Satisfies','direction':'incoming'},{'id':'notes','label':'Notes','custom':true}]}}")
+                .file(
+                    "diagrams/m.json",
+                    "{'id':'M','label':'Satisfy','kind':'matrix','owners':['Pkg'],'matrix':{'rowTypes':['Part'],'columnTypes':['Req'],'relationships':['Satisfies']}}")
+                .build());
+    assertTrue(valid.ok(), () -> valid.problems().toString());
+    var t =
+        valid
+            .environment()
+            .diagramType(dev.architect.model.generic.DiagramTypeId.parse(T + ":T"))
+            .orElseThrow();
+    assertFalse(t.graphical());
+    assertTrue(t.isTable());
+    assertEquals(3, t.table().columns().size());
+    assertInstanceOf(DiagramType.Column.Related.class, t.table().columns().get(1));
+    assertFalse(((DiagramType.Column.Related) t.table().columns().get(1)).outgoing());
+    assertTrue(
+        valid
+            .environment()
+            .diagramType(dev.architect.model.generic.DiagramTypeId.parse(T + ":M"))
+            .orElseThrow()
+            .isMatrix());
+
+    var t2 = AT + "diagrams/t.json#";
+    var m2 = AT + "diagrams/m.json#";
+    var invalid =
+        compile(
+            views()
+                .file(
+                    "diagrams/t.json",
+                    "{'id':'T','label':'T','kind':'table','owners':['Pkg'],'palette':[],'table':{'rowTypes':['Req'],'columns':[{'id':'d','label':'D','property':'name','custom':true}]}}")
+                .file("diagrams/k.json", "{'id':'K','label':'K','kind':'chart','owners':['Pkg']}")
+                .build());
+    assertEquals(
+        List.of(
+            "INVALID_DEFINITION " + AT + "diagrams/k.json#/kind",
+            "INVALID_DEFINITION " + t2 + "/palette",
+            "INVALID_DEFINITION " + t2 + "/table/columns/0"),
+        errors(invalid.problems()).stream().sorted().toList(),
+        "a view is not drawn, and a column has one source");
+
+    var crossChecked =
+        compile(
+            views()
+                .file(
+                    "diagrams/t.json",
+                    "{'id':'T','label':'T','kind':'table','owners':['Pkg'],'table':{'rowTypes':['Req'],'columns':[{'id':'a','label':'A','property':'missing'},{'id':'a','label':'A2','custom':true},{'id':'b','label':'B','related':'Part'},{'id':'c','label':'C','related':'Satisfies'}]}}")
+                .file(
+                    "diagrams/m.json",
+                    "{'id':'M','label':'M','kind':'matrix','owners':['Pkg'],'matrix':{'rowTypes':['Req'],'columnTypes':['Part'],'relationships':['Satisfies']}}")
+                .build());
+    assertEquals(
+        List.of(
+            "DUPLICATE_COLUMN " + t2 + "/table/columns/1/id",
+            "NOT_A_RELATIONSHIP " + t2 + "/table/columns/2/related",
+            "ROLE_TARGET " + m2 + "/matrix/relationships/0",
+            "ROLE_TARGET " + m2 + "/matrix/relationships/0",
+            "ROLE_TARGET " + t2 + "/table/columns/3",
+            "UNKNOWN_PROPERTY " + t2 + "/table/columns/0/property"),
+        errors(crossChecked.problems()).stream().sorted().toList(),
+        "Satisfies goes from a Part to a Req, so Req rows cannot be its source");
   }
 
   @Test

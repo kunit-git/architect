@@ -1,0 +1,54 @@
+{
+  "id": "RequirementsTable",
+  "label": "Requirements table",
+  "kind": "table",
+  "owners": [
+    "org.architect.uml:Package",
+    "Requirement"
+  ],
+  "table": {
+    "rowTypes": [
+      "Requirement"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "requirementId",
+        "label": "Id",
+        "property": "requirementId"
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "name"
+      },
+      {
+        "id": "text",
+        "label": "Text",
+        "property": "text"
+      },
+      {
+        "id": "derivedFrom",
+        "label": "Derived from",
+        "related": "DeriveReqt"
+      },
+      {
+        "id": "satisfiedBy",
+        "label": "Satisfied by",
+        "related": "Satisfy",
+        "direction": "incoming"
+      },
+      {
+        "id": "verifiedBy",
+        "label": "Verified by",
+        "related": "Verify",
+        "direction": "incoming"
+      },
+      {
+        "id": "notes",
+        "label": "Notes",
+        "custom": true
+      }
+    ]
+  }
+}

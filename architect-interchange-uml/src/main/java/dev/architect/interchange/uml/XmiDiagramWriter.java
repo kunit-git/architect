@@ -73,6 +73,9 @@ final class XmiDiagramWriter {
   /** Writes every diagram into the package node nearest its owner; true if there were any. */
   boolean write(Map<UUID, XmlNode> packages, UUID root) {
     var diagrams = new ArrayList<>(model.diagrams().values());
+    // Tables and matrices are not UML diagrams and have no diagram interchange.
+    diagrams.removeIf(
+        d -> model.environment().diagramType(d.type()).map(t -> !t.graphical()).orElse(false));
     diagrams.sort(
         Comparator.comparing(Diagram::name).thenComparing(d -> xmiId(d.id(), d.extensions())));
     // View IDs first, so lines may name views of any diagram element written later. A view

@@ -10,6 +10,7 @@ import dev.architect.model.generic.Value;
 import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
+import dev.architect.profiles.views.ViewSpecs;
 import java.util.*;
 
 /**
@@ -236,7 +237,10 @@ final class Support {
       Map<UUID, UUID> items,
       Map<UUID, UUID> members) {
     var s = scope.snapshot();
-    var copy = new Diagram(copyId, owner, d.type(), name, withoutIdentity(d.extensions()));
+    // A table's or matrix's scope and rows follow the copied elements.
+    var extensions =
+        ViewSpecs.remap(withoutIdentity(d.extensions()), id -> items.getOrDefault(id, id));
+    var copy = new Diagram(copyId, owner, d.type(), name, extensions);
     scope.put(copy);
     var views = new TreeSet<>(scope.index().diagramViews(d.id()));
     var ids = new HashMap<UUID, UUID>();

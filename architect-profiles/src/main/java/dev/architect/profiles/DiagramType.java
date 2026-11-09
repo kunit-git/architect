@@ -9,6 +9,10 @@ import java.util.*;
  * presentations it shows, its palette of creation tools and their recipes, visual nesting, its
  * layout policy ({@code free}, {@code sequence}, or an installed layout capability) and its diagram
  * frame.
+ *
+ * <p>A type of {@link #kind} {@value #TABLE} or {@value #MATRIX} is not drawn: it is a tabular view
+ * over the containment tree, preset by {@link #table} or {@link #matrix}, and has no presentations,
+ * palette, recipes, nesting or frame.
  */
 public record DiagramType(
     DiagramTypeId id,
@@ -20,13 +24,115 @@ public record DiagramType(
     List<Nesting> nesting,
     String layout,
     Frame frame,
+    String kind,
+    Table table,
+    Matrix matrix,
     String source) {
   public DiagramType {
+    kind = kind == null ? DIAGRAM : kind;
     owners = Collections.unmodifiableSortedSet(new TreeSet<>(owners));
     presentations = List.copyOf(presentations);
     palette = List.copyOf(palette);
     recipes = List.copyOf(recipes);
     nesting = List.copyOf(nesting);
+  }
+
+  public DiagramType(
+      DiagramTypeId id,
+      String label,
+      Set<StereotypeId> owners,
+      List<String> presentations,
+      List<PaletteGroup> palette,
+      List<Recipe> recipes,
+      List<Nesting> nesting,
+      String layout,
+      Frame frame,
+      String source) {
+    this(
+        id,
+        label,
+        owners,
+        presentations,
+        palette,
+        recipes,
+        nesting,
+        layout,
+        frame,
+        DIAGRAM,
+        null,
+        null,
+        source);
+  }
+
+  /** The kind of a drawn diagram. */
+  public static final String DIAGRAM = "diagram";
+
+  /** The kind of a table: one row per element of the chosen types under a scope. */
+  public static final String TABLE = "table";
+
+  /** The kind of a matrix: rows and columns of elements, a cell per relationship between them. */
+  public static final String MATRIX = "matrix";
+
+  /** True if diagrams of this type are drawn on a canvas rather than shown as a table or matrix. */
+  public boolean graphical() {
+    return DIAGRAM.equals(kind);
+  }
+
+  public boolean isTable() {
+    return TABLE.equals(kind);
+  }
+
+  public boolean isMatrix() {
+    return MATRIX.equals(kind);
+  }
+
+  /**
+   * One column of a table: a property of the row element, the elements related to it through a
+   * relationship, or free text typed by the user and kept with the table.
+   */
+  public sealed interface Column {
+    String id();
+
+    String label();
+
+    /** The value of property {@code key} of the row element. */
+    record Property(String id, String label, String key) implements Column {}
+
+    /**
+     * The elements at the other end of the {@code relationship} connections the row element takes
+     * part in: as their source (first role) when {@code outgoing}, else as a target.
+     */
+    record Related(String id, String label, StereotypeId relationship, boolean outgoing)
+        implements Column {}
+
+    /** Free text, per row, stored with the table. */
+    record Custom(String id, String label) implements Column {}
+  }
+
+  /**
+   * A table type's presets: its row types, whether the scope is walked recursively, its columns.
+   */
+  public record Table(Set<StereotypeId> rowTypes, boolean recursive, List<Column> columns) {
+    public Table {
+      rowTypes = Collections.unmodifiableSortedSet(new TreeSet<>(rowTypes));
+      columns = List.copyOf(columns);
+    }
+  }
+
+  /**
+   * A matrix type's presets: row and column element types, the relationships shown (rows are their
+   * sources, columns their targets) and whether the scopes are walked recursively.
+   */
+  public record Matrix(
+      Set<StereotypeId> rowTypes,
+      Set<StereotypeId> columnTypes,
+      List<StereotypeId> relationships,
+      boolean recursive) {
+    public Matrix {
+      rowTypes = Collections.unmodifiableSortedSet(new TreeSet<>(rowTypes));
+      columnTypes = Collections.unmodifiableSortedSet(new TreeSet<>(columnTypes));
+      relationships = List.copyOf(relationships);
+    }
   }
 
   public static final String FREE_LAYOUT = "free";

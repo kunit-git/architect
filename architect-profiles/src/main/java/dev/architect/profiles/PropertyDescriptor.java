@@ -8,6 +8,11 @@ import java.util.Objects;
  * a property with {@code upper != 1} holds a {@link Value.Many}. A derived property is computed and
  * never stored; its value comes from the installed derived-value capability named by {@code
  * derivation}, or it has none. {@code hint} is an optional editor hint ({@code multiline}).
+ *
+ * <p>{@code sequence} makes a single-valued text property an identifier the tool assigns: a format
+ * with one {@code {n}} ({@code "{n}"}, {@code "REQ-{n}"}). A created or copied item gets the next
+ * free number of its sequence, and no two items of the stereotype that first declares the key may
+ * share a non-empty value ({@code DUPLICATE_VALUE}, structural). See {@link Sequences}.
  */
 public record PropertyDescriptor(
     String key,
@@ -19,7 +24,8 @@ public record PropertyDescriptor(
     Value defaultValue,
     boolean derived,
     String hint,
-    String derivation) {
+    String derivation,
+    String sequence) {
   public PropertyDescriptor {
     Objects.requireNonNull(key);
     Objects.requireNonNull(label);
@@ -28,6 +34,22 @@ public record PropertyDescriptor(
       throw new IllegalArgumentException("Invalid multiplicity of " + key);
     if (derivation != null && !derived)
       throw new IllegalArgumentException(key + " has a derivation but is not derived");
+    if (sequence != null && !Sequences.validFormat(sequence))
+      throw new IllegalArgumentException(key + " has an invalid sequence " + sequence);
+  }
+
+  public PropertyDescriptor(
+      String key,
+      String label,
+      ValueType type,
+      int lower,
+      int upper,
+      boolean ordered,
+      Value defaultValue,
+      boolean derived,
+      String hint,
+      String derivation) {
+    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, derivation, null);
   }
 
   public PropertyDescriptor(
@@ -40,7 +62,7 @@ public record PropertyDescriptor(
       Value defaultValue,
       boolean derived,
       String hint) {
-    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, null);
+    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, null, null);
   }
 
   public boolean many() {

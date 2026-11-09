@@ -49,6 +49,7 @@ public final class Conformance {
           "ORDER_REQUIRED",
           "ORDER_NOT_ALLOWED",
           "DUPLICATE_ORDER_KEY",
+          "DUPLICATE_VALUE",
           "RULE_LIMIT_EXCEEDED",
           "CAPABILITY_UNAVAILABLE",
           "LIBRARY_ITEM_CHANGED");

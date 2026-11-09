@@ -1529,9 +1529,12 @@ property,InformationFlow,InformationFlow,realizingConnector,reference[]
 property,InformationFlow,InformationFlow,realizingMessage,reference[]
 diagram,ActivityDiagram,,,
 diagram,ClassDiagram,,,
+diagram,ClassTable,,,
 diagram,CommunicationDiagram,,,
 diagram,ComponentDiagram,,,
+diagram,ComponentTable,,,
 diagram,CompositeStructureDiagram,,,
+diagram,DependencyMatrix,,,
 diagram,DeploymentDiagram,,,
 diagram,InteractionOverviewDiagram,,,
 diagram,ObjectDiagram,,,

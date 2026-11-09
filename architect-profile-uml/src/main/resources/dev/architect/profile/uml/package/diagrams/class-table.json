@@ -1,0 +1,41 @@
+{
+  "id": "ClassTable",
+  "label": "Class table",
+  "kind": "table",
+  "owners": [
+    "Package"
+  ],
+  "table": {
+    "rowTypes": [
+      "Class"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "name"
+      },
+      {
+        "id": "isAbstract",
+        "label": "Abstract",
+        "property": "isAbstract"
+      },
+      {
+        "id": "isActive",
+        "label": "Active",
+        "property": "isActive"
+      },
+      {
+        "id": "dependsOn",
+        "label": "Depends on",
+        "related": "Dependency"
+      },
+      {
+        "id": "notes",
+        "label": "Notes",
+        "custom": true
+      }
+    ]
+  }
+}

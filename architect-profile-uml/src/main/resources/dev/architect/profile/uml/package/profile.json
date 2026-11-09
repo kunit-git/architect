@@ -292,9 +292,12 @@
     "diagrams": [
       "diagrams/activity-diagram.json",
       "diagrams/class-diagram.json",
+      "diagrams/class-table.json",
       "diagrams/communication-diagram.json",
       "diagrams/component-diagram.json",
+      "diagrams/component-table.json",
       "diagrams/composite-structure-diagram.json",
+      "diagrams/dependency-matrix.json",
       "diagrams/deployment-diagram.json",
       "diagrams/interaction-overview-diagram.json",
       "diagrams/object-diagram.json",

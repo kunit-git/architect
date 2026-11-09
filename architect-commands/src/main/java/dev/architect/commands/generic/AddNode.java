@@ -42,7 +42,7 @@ public record AddNode(
 
   @Override
   public void execute(EditScope scope) {
-    var d = scope.requireDiagram(diagram);
+    var d = scope.requireGraphical(diagram);
     var target = scope.require(item);
     var env = scope.env();
     var chosen = presentation;

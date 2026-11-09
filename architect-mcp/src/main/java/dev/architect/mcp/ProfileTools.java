@@ -372,9 +372,7 @@ public final class ProfileTools implements McpTools {
 
   /** Tree order: ordered items by key, then by label and ID. */
   public static Comparator<Item> treeOrder(Snapshot s) {
-    return Comparator.comparing((Item i) -> i.order() == null ? "~" : i.order().toString())
-        .thenComparing(i -> label(s, i.id()))
-        .thenComparing(Item::id);
+    return dev.architect.profiles.views.ViewQuery.treeOrder(s);
   }
 
   /**

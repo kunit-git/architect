@@ -102,8 +102,9 @@ class DiagramFamiliesTest {
   }
 
   /**
-   * Every diagram type is offered on an item it may be owned by, is created from the window and
-   * opens; every diagram of the gallery opens and draws without problems.
+   * Every diagram type, tables and matrices included, is offered on an item it may be owned by, is
+   * created from the window and opens; every diagram of the gallery opens and draws without
+   * problems.
    */
   @Test
   void everyFamilyIsCreatedAndOpenedFromTheWindow() throws Exception {
@@ -134,9 +135,14 @@ class DiagramFamiliesTest {
               assertNotNull(id, type.label());
               assertEquals(
                   type.id(), panel.workspace().state().snapshot().diagrams().get(id).type());
+              if (!type.graphical())
+                assertEquals(
+                    id,
+                    panel.activeView().orElseThrow().diagramId(),
+                    type.label() + " opens in a table or matrix editor");
               created.add(type.id().name());
             }
-            assertEquals(14, created.size(), created.toString());
+            assertEquals(14 + 3, created.size(), "drawn families and UML's tables and matrices");
           } finally {
             panel.workspace().close();
           }

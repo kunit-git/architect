@@ -182,6 +182,7 @@ class UmlProfileToolsTest {
       int key = 0;
       var drawn = new TreeSet<String>();
       for (var type : env.diagramTypes()) {
+        if (!type.graphical()) continue; // tables and matrices have no palette to draw with
         var owner =
             snapshot.items().stream()
                 .filter(i -> env.isAnyOf(i.stereotype(), type.owners()))

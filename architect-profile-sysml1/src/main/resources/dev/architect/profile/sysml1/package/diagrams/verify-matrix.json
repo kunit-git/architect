@@ -1,0 +1,21 @@
+{
+  "id": "VerifyMatrix",
+  "label": "Verify matrix",
+  "kind": "matrix",
+  "owners": [
+    "org.architect.uml:Package"
+  ],
+  "matrix": {
+    "rowTypes": [
+      "org.architect.uml:Behavior",
+      "org.architect.uml:Operation"
+    ],
+    "columnTypes": [
+      "Requirement"
+    ],
+    "relationships": [
+      "Verify"
+    ],
+    "recursive": true
+  }
+}

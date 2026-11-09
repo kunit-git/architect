@@ -32,7 +32,10 @@ public final class Validation {
     this.checks = Map.copyOf(all);
   }
 
-  /** Every item of the model, ownership cycles and order keys repeated within a group. */
+  /**
+   * Every item of the model, ownership cycles, order keys repeated within a group and identifiers
+   * repeated within a sequence ({@link Sequences}).
+   */
   public List<Finding> check(ItemLookup model) {
     return check(model, true);
   }
@@ -67,6 +70,7 @@ public final class Validation {
                     "order key " + item.order() + " is also used by " + first,
                     item.id())));
     }
+    out.addAll(Sequences.duplicates(env, model));
     for (var item : model.items()) {
       var seen = new HashSet<UUID>(List.of(item.id()));
       var current = item;

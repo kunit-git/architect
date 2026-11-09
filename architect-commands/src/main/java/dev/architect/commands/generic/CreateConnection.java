@@ -56,6 +56,7 @@ public record CreateConnection(
     for (var e : new TreeMap<>(values).entrySet())
       all.put(
           e.getKey(), scope.withMemberIds(scope.property(stereotype, e.getKey()), e.getValue()));
+    scope.withSequences(stereotype, all);
     UUID storageOwner = owner;
     for (var role : env.roles(stereotype)) {
       var targets = endpoints.getOrDefault(role.id(), List.of());

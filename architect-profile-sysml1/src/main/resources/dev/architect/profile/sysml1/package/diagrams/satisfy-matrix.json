@@ -1,0 +1,20 @@
+{
+  "id": "SatisfyMatrix",
+  "label": "Satisfy matrix",
+  "kind": "matrix",
+  "owners": [
+    "org.architect.uml:Package"
+  ],
+  "matrix": {
+    "rowTypes": [
+      "Block"
+    ],
+    "columnTypes": [
+      "Requirement"
+    ],
+    "relationships": [
+      "Satisfy"
+    ],
+    "recursive": true
+  }
+}

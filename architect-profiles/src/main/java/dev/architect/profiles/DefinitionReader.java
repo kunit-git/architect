@@ -79,7 +79,8 @@ final class DefinitionReader {
                   "default",
                   "derived",
                   "derivation",
-                  "hint")),
+                  "hint",
+                  "sequence")),
           Map.entry("enumType", Set.of("enum")),
           Map.entry("referenceType", Set.of("reference", "onDelete", "onCopy")),
           Map.entry("structureType", Set.of("structure", "identified", "fields")),
@@ -98,8 +99,14 @@ final class DefinitionReader {
                   "recipes",
                   "nesting",
                   "layout",
-                  "frame")),
+                  "frame",
+                  "kind",
+                  "table",
+                  "matrix")),
           Map.entry("frame", Set.of("kind")),
+          Map.entry("table", Set.of("rowTypes", "recursive", "columns")),
+          Map.entry("matrix", Set.of("rowTypes", "columnTypes", "relationships", "recursive")),
+          Map.entry("column", Set.of("id", "label", "property", "related", "direction", "custom")),
           Map.entry("paletteGroup", Set.of("label", "tools")),
           Map.entry("tool", Set.of("id", "label", "recipe")),
           Map.entry("recipe", Set.of("id", "label", "inputs", "steps")),
@@ -459,6 +466,24 @@ final class DefinitionReader {
       error("INVALID_ID", pointer + "/derivation", "not a capability ID: " + derivation);
     if (derivation != null && !derived)
       error("INVALID_DEFINITION", pointer + "/derivation", "only a derived property has one");
+    var sequence = o.string("sequence", false);
+    if (sequence != null) {
+      if (!Sequences.validFormat(sequence))
+        error(
+            "INVALID_DEFINITION",
+            pointer + "/sequence",
+            "a sequence has exactly one {n}, with no other braces: " + sequence);
+      else if (derived || upper != 1 || type != ValueType.Primitive.TEXT)
+        error(
+            "INVALID_DEFINITION",
+            pointer + "/sequence",
+            "only a stored, single-valued text property has a sequence");
+      else if (o.get("default") != null)
+        error(
+            "INVALID_DEFINITION",
+            pointer + "/sequence",
+            "a property with a sequence has no default");
+    }
     var ordered = o.get("ordered") == null ? upper != 1 : o.bool("ordered");
     if (ordered && upper == 1)
       error("INVALID_DEFINITION", pointer + "/ordered", "a single-valued property is not ordered");
@@ -489,7 +514,8 @@ final class DefinitionReader {
         defaultValue,
         derived,
         hint != null && HINTS.contains(hint) ? hint : null,
-        derivation);
+        derivation,
+        sequence);
   }
 
   /**
@@ -704,6 +730,30 @@ final class DefinitionReader {
       var kind = fo == null ? null : fo.string("kind", true);
       if (kind != null) frame = new DiagramType.Frame(kind);
     }
+    var kind = o.string("kind", false);
+    if (kind == null) kind = DiagramType.DIAGRAM;
+    DiagramType.Table table = null;
+    DiagramType.Matrix matrix = null;
+    switch (kind) {
+      case DiagramType.DIAGRAM -> {
+        for (var key : List.of("table", "matrix"))
+          if (o.get(key) != null)
+            error("INVALID_DEFINITION", "/" + key, key + " belongs to a diagram of kind " + key);
+      }
+      case DiagramType.TABLE, DiagramType.MATRIX -> {
+        for (var key : List.of("presentations", "palette", "recipes", "nesting", "layout", "frame"))
+          if (o.get(key) != null)
+            error("INVALID_DEFINITION", "/" + key, "a " + kind + " is not drawn and has no " + key);
+        var other = kind.equals(DiagramType.TABLE) ? "matrix" : "table";
+        if (o.get(other) != null)
+          error("INVALID_DEFINITION", "/" + other, other + " does not belong to a " + kind);
+        if (o.get(kind) == null) error("MISSING_KEY", "/" + kind, kind + " is required");
+        else if (kind.equals(DiagramType.TABLE)) table = table(o.get("table"));
+        else matrix = matrix(o.get("matrix"));
+      }
+      default ->
+          error("INVALID_DEFINITION", "/kind", "expected diagram, table or matrix, not " + kind);
+    }
     if (errorCount(problems) > before || id == null || label == null) return null;
     return new DiagramType(
         id,
@@ -715,7 +765,93 @@ final class DefinitionReader {
         nesting,
         layout == null ? DiagramType.FREE_LAYOUT : layout,
         frame,
+        kind,
+        table,
+        matrix,
         file);
+  }
+
+  private DiagramType.Table table(JsonValue json) {
+    var o = object(json, "/table", "table");
+    if (o == null) return null;
+    var rowTypes = stereotypes(o, "rowTypes", true);
+    var columns = new ArrayList<DiagramType.Column>();
+    for (var c : o.list("columns")) {
+      var column = column(c.json(), c.pointer());
+      if (column != null) columns.add(column);
+    }
+    return new DiagramType.Table(rowTypes, o.bool("recursive"), columns);
+  }
+
+  private DiagramType.Column column(JsonValue json, String pointer) {
+    var o = object(json, pointer, "column");
+    if (o == null) return null;
+    var id = o.string("id", true);
+    var label = o.string("label", true);
+    if (id != null && !Ids.KEY.matcher(id).matches())
+      error("INVALID_ID", pointer + "/id", "not a column key: " + id);
+    var sources = new ArrayList<String>();
+    for (var key : List.of("property", "related", "custom"))
+      if (o.get(key) != null) sources.add(key);
+    if (sources.size() != 1) {
+      error(
+          "INVALID_DEFINITION", pointer, "a column has exactly one of property, related or custom");
+      return null;
+    }
+    var direction = o.string("direction", false);
+    if (direction != null && !sources.getFirst().equals("related"))
+      error("INVALID_DEFINITION", pointer + "/direction", "direction belongs to a related column");
+    if (id == null || label == null) return null;
+    return switch (sources.getFirst()) {
+      case "property" -> {
+        var key = o.string("property", true);
+        if (key != null && !Ids.KEY.matcher(key).matches()) {
+          error("INVALID_ID", pointer + "/property", "not a property key: " + key);
+          yield null;
+        }
+        yield key == null ? null : new DiagramType.Column.Property(id, label, key);
+      }
+      case "related" -> {
+        var name = o.string("related", true);
+        var relationship = name == null ? null : stereotypeId(name, pointer + "/related");
+        if (direction != null && !direction.equals("outgoing") && !direction.equals("incoming")) {
+          error("INVALID_DEFINITION", pointer + "/direction", "expected outgoing or incoming");
+          yield null;
+        }
+        yield relationship == null
+            ? null
+            : new DiagramType.Column.Related(
+                id, label, relationship, !"incoming".equals(direction));
+      }
+      default -> {
+        if (!o.bool("custom")) {
+          error("INVALID_DEFINITION", pointer + "/custom", "custom is true when present");
+          yield null;
+        }
+        yield new DiagramType.Column.Custom(id, label);
+      }
+    };
+  }
+
+  private DiagramType.Matrix matrix(JsonValue json) {
+    var o = object(json, "/matrix", "matrix");
+    if (o == null) return null;
+    var rows = stereotypes(o, "rowTypes", true);
+    var columns = stereotypes(o, "columnTypes", true);
+    // Declaration order matters: the first relationship is the one a cell creates.
+    var relationships = new ArrayList<StereotypeId>();
+    if (o.get("relationships") == null)
+      error("MISSING_KEY", "/matrix/relationships", "relationships is required");
+    for (var r : o.list("relationships")) {
+      var name = text(r);
+      var rid = name == null ? null : stereotypeId(name, r.pointer());
+      if (rid == null) continue;
+      if (relationships.contains(rid)) error("INVALID_DEFINITION", r.pointer(), "repeated " + rid);
+      else relationships.add(rid);
+    }
+    if (o.get("relationships") != null && o.list("relationships").isEmpty())
+      error("INVALID_DEFINITION", "/matrix/relationships", "a matrix shows a relationship");
+    return new DiagramType.Matrix(rows, columns, relationships, o.bool("recursive"));
   }
 
   private Recipe recipe(JsonValue json, String pointer) {

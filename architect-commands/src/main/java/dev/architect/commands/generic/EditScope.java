@@ -73,6 +73,19 @@ public final class EditScope {
     return d;
   }
 
+  /**
+   * The diagram, if it is drawn; a {@code NOT_GRAPHICAL} rejection for a table or matrix, which has
+   * no shapes or lines.
+   */
+  public Diagram requireGraphical(UUID id) {
+    var d = requireDiagram(id);
+    var type = env().diagramType(d.type());
+    if (type.isPresent() && !type.get().graphical())
+      throw Reject.of(
+          Reject.NOT_GRAPHICAL, d.name() + " is a " + type.get().kind() + ", not a drawing", id);
+    return d;
+  }
+
   /** A fresh ID not used by any record or structured member, nor issued in this transaction. */
   public UUID newId() {
     for (int attempt = 0; attempt < 100; attempt++) {
@@ -184,6 +197,15 @@ public final class EditScope {
       if (p.defaultValue() != null && !p.derived())
         out.put(p.key(), withMemberIds(p, p.defaultValue()));
     return out;
+  }
+
+  /**
+   * {@code values} with the next value of each sequence property of {@code stereotype} it does not
+   * set, counting the items already put in this transaction.
+   */
+  public SortedMap<String, Value> withSequences(
+      StereotypeId stereotype, SortedMap<String, Value> values) {
+    return Sequences.assign(env(), snapshot(), stereotype, values);
   }
 
   /** The descriptor of {@code key}, or an {@code UNKNOWN_PROPERTY} rejection. */

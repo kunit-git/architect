@@ -1,0 +1,22 @@
+{
+  "id": "DependencyMatrix",
+  "label": "Dependency matrix",
+  "kind": "matrix",
+  "owners": [
+    "Package"
+  ],
+  "matrix": {
+    "rowTypes": [
+      "Classifier",
+      "Package"
+    ],
+    "columnTypes": [
+      "Classifier",
+      "Package"
+    ],
+    "relationships": [
+      "Dependency"
+    ],
+    "recursive": true
+  }
+}

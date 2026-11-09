@@ -35,6 +35,7 @@ public record CreateItem(
     for (var e : new TreeMap<>(values).entrySet())
       all.put(
           e.getKey(), scope.withMemberIds(scope.property(stereotype, e.getKey()), e.getValue()));
+    scope.withSequences(stereotype, all);
     // A role is stored only when it is not the owner's default role for the item.
     var role = ownerRole;
     if (role != null) {

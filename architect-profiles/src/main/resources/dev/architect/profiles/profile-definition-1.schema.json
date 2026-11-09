@@ -300,6 +300,11 @@
         "derivation": {
           "$ref": "#/$defs/namespace",
           "description": "The installed derived-value capability computing a derived property."
+        },
+        "sequence": {
+          "type": "string",
+          "pattern": "^[^{}]*\\{n\\}[^{}]*$",
+          "description": "Makes a stored, single-valued text property without a default an identifier the tool assigns: the format of its values, with one {n} for the number. Values are unique among the items of the stereotype that first declares the key."
         }
       },
       "additionalProperties": false,
@@ -539,6 +544,20 @@
         },
         "frame": {
           "$ref": "#/$defs/frame"
+        },
+        "kind": {
+          "enum": [
+            "diagram",
+            "table",
+            "matrix"
+          ],
+          "description": "diagram (drawn, the default), table or matrix: tabular views over the containment tree that are not drawn."
+        },
+        "table": {
+          "$ref": "#/$defs/table"
+        },
+        "matrix": {
+          "$ref": "#/$defs/matrix"
         }
       },
       "additionalProperties": false,
@@ -559,6 +578,124 @@
       "additionalProperties": false,
       "required": [
         "kind"
+      ]
+    },
+    "table": {
+      "type": "object",
+      "description": "A table's presets: one row per element of rowTypes under the scope, with its columns.",
+      "properties": {
+        "rowTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "recursive": {
+          "type": "boolean",
+          "description": "Whether nested packages of the scope are included."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rowTypes"
+      ]
+    },
+    "column": {
+      "type": "object",
+      "description": "A property of the row element, the elements related to it, or free text kept with the table.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "type": "string"
+        },
+        "property": {
+          "$ref": "#/$defs/key"
+        },
+        "related": {
+          "$ref": "#/$defs/name",
+          "description": "A relationship stereotype."
+        },
+        "direction": {
+          "enum": [
+            "outgoing",
+            "incoming"
+          ],
+          "description": "outgoing (the default): the row is the relationship's source."
+        },
+        "custom": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "property"
+          ]
+        },
+        {
+          "required": [
+            "related"
+          ]
+        },
+        {
+          "required": [
+            "custom"
+          ]
+        }
+      ]
+    },
+    "matrix": {
+      "type": "object",
+      "description": "A matrix's presets: rows are the sources and columns the targets of the relationships.",
+      "properties": {
+        "rowTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "columnTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "recursive": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rowTypes",
+        "columnTypes",
+        "relationships"
       ]
     },
     "paletteGroup": {

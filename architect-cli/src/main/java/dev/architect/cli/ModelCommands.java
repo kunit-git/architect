@@ -179,6 +179,19 @@ final class ModelCommands {
       for (var d : listed) err.println("  " + d.id() + "  " + d.name());
       return FAILED;
     }
+    var chosen = matches.getFirst();
+    var view =
+        snapshot.environment().diagramType(chosen.type()).filter(t -> !t.graphical()).orElse(null);
+    if (view != null) {
+      // A table or matrix is not drawn: its contents are exported as CSV.
+      var csv =
+          new dev.architect.profiles.views.ViewQuery(
+                  snapshot, dev.architect.profiles.model.Index.of(snapshot))
+              .csv(chosen, view);
+      if (!writeSvg(output, csv, err)) return FAILED;
+      out.println("Exported " + view.kind() + " '" + chosen.name() + "' as CSV to " + output);
+      return OK;
+    }
     var scene =
         dev.architect.diagrams.profile.ProfileScene.of(
             snapshot, matches.getFirst().id(), RUNTIME.layouts());

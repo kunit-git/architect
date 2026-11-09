@@ -33,7 +33,9 @@ public sealed interface Edit
         ImportItems,
         DocumentDiagram,
         SetConnectorStyle,
-        DuplicateDiagram {
+        DuplicateDiagram,
+        SetViewSpec,
+        SetCustomCell {
   void execute(EditScope scope);
 
   /** A short human-readable description for undo menus and activity history. */

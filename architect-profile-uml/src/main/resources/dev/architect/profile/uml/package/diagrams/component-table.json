@@ -1,0 +1,42 @@
+{
+  "id": "ComponentTable",
+  "label": "Component table",
+  "kind": "table",
+  "owners": [
+    "Package"
+  ],
+  "table": {
+    "rowTypes": [
+      "Component"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "name"
+      },
+      {
+        "id": "provided",
+        "label": "Provided",
+        "property": "provided"
+      },
+      {
+        "id": "required",
+        "label": "Required",
+        "property": "required"
+      },
+      {
+        "id": "usedBy",
+        "label": "Used by",
+        "related": "Dependency",
+        "direction": "incoming"
+      },
+      {
+        "id": "notes",
+        "label": "Notes",
+        "custom": true
+      }
+    ]
+  }
+}

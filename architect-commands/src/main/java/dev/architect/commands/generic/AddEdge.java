@@ -33,7 +33,7 @@ public record AddEdge(UUID id, UUID diagram, UUID item, String presentation) imp
   }
 
   static EdgeView project(EditScope scope, UUID diagram, UUID item, String presentation, UUID id) {
-    var d = scope.requireDiagram(diagram);
+    var d = scope.requireGraphical(diagram);
     var connection = scope.require(item);
     var env = scope.env();
     if (!env.isConnection(connection.stereotype()))

@@ -145,7 +145,6 @@
           },
           "set": {
             "name": "Requirement",
-            "requirementId": "1",
             "text": "The system shall ..."
           }
         },
