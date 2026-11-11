@@ -1,6 +1,7 @@
 package dev.architect.diagrams.profile;
 
 import dev.architect.diagrams.Colors;
+import dev.architect.diagrams.OrthogonalRouter;
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.Rect;
 import dev.architect.diagrams.Routing;
@@ -217,6 +218,9 @@ public final class ProfileScene {
   private final List<EdgeLabel> edgeLabels = new ArrayList<>();
   private final Frame frame;
 
+  /** Routes right-angle lines around shapes and earlier lines; null for straight lines. */
+  private final OrthogonalRouter router;
+
   private ProfileScene(
       Snapshot snapshot,
       Diagram diagram,
@@ -244,6 +248,7 @@ public final class ProfileScene {
       if (n.parentId() != null && input.stored().containsKey(n.parentId()))
         nested.computeIfAbsent(n.parentId(), k -> new ArrayList<>()).add(n.id());
     }
+    router = diagram != null && diagram.orthogonal() ? new OrthogonalRouter() : null;
     resolveEdges();
     links();
     frame = frame();
@@ -1390,8 +1395,9 @@ public final class ProfileScene {
     boolean self = sourceView.equals(targetView);
     var path =
         new ArrayList<>(
-            diagram != null && diagram.orthogonal()
-                ? Routing.orthogonal(sourceRect, targetRect, bends, self, 0)
+            router != null
+                ? router.route(
+                    sourceRect, targetRect, bends, self, obstacles(sourceView, targetView))
                 : Routing.route(sourceRect, targetRect, bends, self, 0, 0));
     if (sourceNode != null && path.size() >= 2)
       path.set(
@@ -1405,6 +1411,46 @@ public final class ProfileScene {
               targetNode.shape(), targetRect, Routing.approach(path, false), path.get(last)));
     }
     return path;
+  }
+
+  /**
+   * The shapes a line between two views must go around: every node except the ends themselves, the
+   * nodes enclosing either end and the nodes nested in either end. An end on another line counts as
+   * the line's nearest enclosing nodes: those of the line's own ends are passable too.
+   */
+  private List<Rect> obstacles(UUID sourceView, UUID targetView) {
+    var ends = new HashSet<UUID>();
+    endNodes(sourceView, ends, new HashSet<>());
+    endNodes(targetView, ends, new HashSet<>());
+    var passable = new HashSet<UUID>(ends);
+    for (var end : ends) passable.addAll(ancestors(end));
+    var out = new ArrayList<Rect>();
+    for (var n : nodes.values())
+      if (!passable.contains(n.id()) && Collections.disjoint(ancestors(n.id()), ends))
+        out.add(n.bounds());
+    return out;
+  }
+
+  /** The nodes enclosing a node, innermost first. */
+  private List<UUID> ancestors(UUID node) {
+    var out = new ArrayList<UUID>();
+    var p = nodes.get(node).parentId();
+    while (p != null && nodes.containsKey(p) && out.size() < nodes.size() && !p.equals(node)) {
+      out.add(p);
+      p = nodes.get(p).parentId();
+    }
+    return out;
+  }
+
+  /** The nodes a view stands for as a line's end: itself, or the ends of a line it is. */
+  private void endNodes(UUID view, Set<UUID> out, Set<UUID> seen) {
+    if (!seen.add(view)) return;
+    if (nodes.containsKey(view)) {
+      out.add(view);
+      return;
+    }
+    var edge = snapshot.edges().get(view);
+    if (edge != null) for (var v : edge.endViews()) endNodes(v, out, seen);
   }
 
   /** Where a spoke from {@code toward} meets the view {@code viewId}. */

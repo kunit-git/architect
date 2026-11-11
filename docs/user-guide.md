@@ -195,6 +195,11 @@ Open a diagram from the tree, or create one from an eligible element's context m
 Each committed gesture is one undo step. Canvas selection, tree selection and properties remain
 synchronized. The diagram menu also provides alignment and right-angle connector styles.
 
+With right-angle connectors, lines are routed around the shapes in their way, keep a small
+clearance from them, and avoid crossing or running along other lines where there is a way around.
+Bends you add stay on the line: the route passes through them in order and goes around shapes
+between them. Moving a shape reroutes the lines around it.
+
 
 ### Shapes inside shapes
 
