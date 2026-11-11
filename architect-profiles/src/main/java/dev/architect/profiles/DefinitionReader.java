@@ -100,10 +100,12 @@ final class DefinitionReader {
                   "nesting",
                   "layout",
                   "frame",
+                  "subject",
                   "kind",
                   "table",
                   "matrix")),
           Map.entry("frame", Set.of("kind")),
+          Map.entry("subject", Set.of("stereotype", "presentation", "nameProperty")),
           Map.entry("table", Set.of("rowTypes", "recursive", "columns")),
           Map.entry("matrix", Set.of("rowTypes", "columnTypes", "relationships", "recursive")),
           Map.entry("column", Set.of("id", "label", "property", "related", "direction", "custom")),
@@ -731,6 +733,24 @@ final class DefinitionReader {
       if (kind != null) frame = new DiagramType.Frame(kind);
     }
     var kind = o.string("kind", false);
+    DiagramType.Subject subject = null;
+    if (o.get("subject") != null) {
+      var so = object(o.get("subject"), "/subject", "subject");
+      if (so != null) {
+        var stereotype = so.string("stereotype", true);
+        var presentation = so.string("presentation", true);
+        var nameProperty = so.string("nameProperty", true);
+        var subjectType =
+            stereotype == null ? null : stereotypeId(stereotype, "/subject/stereotype");
+        var subjectPresentation =
+            presentation == null
+                ? null
+                : qualified(presentation, "/subject/presentation", Ids.LOCAL, "presentation")
+                    .orElse(null);
+        if (subjectType != null && subjectPresentation != null && nameProperty != null)
+          subject = new DiagramType.Subject(subjectType, subjectPresentation, nameProperty);
+      }
+    }
     if (kind == null) kind = DiagramType.DIAGRAM;
     DiagramType.Table table = null;
     DiagramType.Matrix matrix = null;
@@ -741,7 +761,8 @@ final class DefinitionReader {
             error("INVALID_DEFINITION", "/" + key, key + " belongs to a diagram of kind " + key);
       }
       case DiagramType.TABLE, DiagramType.MATRIX -> {
-        for (var key : List.of("presentations", "palette", "recipes", "nesting", "layout", "frame"))
+        for (var key :
+            List.of("presentations", "palette", "recipes", "nesting", "layout", "frame", "subject"))
           if (o.get(key) != null)
             error("INVALID_DEFINITION", "/" + key, "a " + kind + " is not drawn and has no " + key);
         var other = kind.equals(DiagramType.TABLE) ? "matrix" : "table";
@@ -765,6 +786,7 @@ final class DefinitionReader {
         nesting,
         layout == null ? DiagramType.FREE_LAYOUT : layout,
         frame,
+        subject,
         kind,
         table,
         matrix,

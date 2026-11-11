@@ -39,6 +39,12 @@ public interface Dialogs {
   /** The index of the chosen option, or -1 if cancelled. */
   int choose(String title, String message, List<String> options);
 
+  /**
+   * The index of the row chosen from a table with these column headings, or -1 if cancelled. For
+   * options that are records rather than a few words, which {@link #choose} would show as buttons.
+   */
+  int chooseRow(String title, String message, List<String> headings, List<List<String>> rows);
+
   void error(String title, String message);
 
   /**

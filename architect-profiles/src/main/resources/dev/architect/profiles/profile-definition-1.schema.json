@@ -545,6 +545,9 @@
         "frame": {
           "$ref": "#/$defs/frame"
         },
+        "subject": {
+          "$ref": "#/$defs/subject"
+        },
         "kind": {
           "enum": [
             "diagram",
@@ -564,6 +567,27 @@
       "required": [
         "id",
         "label"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "description": "The single semantic owner and outer frame, created automatically when necessary.",
+      "properties": {
+        "stereotype": {
+          "$ref": "#/$defs/name"
+        },
+        "presentation": {
+          "$ref": "#/$defs/local"
+        },
+        "nameProperty": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stereotype",
+        "presentation",
+        "nameProperty"
       ]
     },
     "frame": {

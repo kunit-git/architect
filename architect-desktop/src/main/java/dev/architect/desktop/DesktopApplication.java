@@ -15,6 +15,14 @@ public final class DesktopApplication {
 
   private DesktopApplication() {}
 
+  private static final class Preferences {
+    private static final UserSettings SETTINGS = UserSettings.load(UserSettings.defaultDirectory());
+  }
+
+  static UserSettings settings() {
+    return Preferences.SETTINGS;
+  }
+
   /**
    * Shows a window on the event dispatch thread.
    *
@@ -25,7 +33,7 @@ public final class DesktopApplication {
   }
 
   static JFrame open(Path model) {
-    var settings = UserSettings.load(UserSettings.defaultDirectory());
+    var settings = settings();
     var frame =
         ProfileModelFrame.create(
             dev.architect.commands.generic.ProfileRuntime.installed(),

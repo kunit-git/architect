@@ -97,7 +97,8 @@ public final class UmlProfile {
         .with(REGIONS)
         .with(COMMUNICATION)
         .with(TIMING)
-        .withBundled(bundledPackage());
+        .withBundled(bundledPackage())
+        .withFormPresentation(ID, new UmlFormPresentation());
   }
 
   /** {@code base} with the UML diagram layouts. */

@@ -22,6 +22,40 @@ class CompilerTest {
   }
 
   @Test
+  void formGuidanceFollowsTheDeclaringLanguageWithoutChangingProfileIdentity() {
+    var base =
+        new Pkg("com.example.base")
+            .model()
+            .file(
+                "stereotypes/base.json",
+                "{'id':'Base','label':'Base','properties':[{'key':'flag','label':'Flag','type':'boolean'}]}")
+            .build();
+    var child =
+        test()
+            .dependsOn("com.example.base", "1.0.0")
+            .file(
+                "stereotypes/child.json",
+                "{'id':'Child','label':'Child','specializes':['com.example.base:Base'],'properties':[{'key':'name','label':'Name','type':'text'}]}")
+            .build();
+    var guidance = new FormPresentation.Guidance(true, "A specialist setting.");
+    var capabilities =
+        Capabilities.none()
+            .withFormPresentation(
+                new dev.architect.model.generic.ProfileId("com.example.base"), p -> guidance)
+            .and(Capabilities.none());
+    var plain = compile(child, base);
+    var presented = compile(capabilities, child, base);
+    assertTrue(presented.ok(), () -> presented.problems().toString());
+    assertEquals(plain.environment().digest(), presented.environment().digest());
+    var env = presented.environment();
+    var id = sid(T + ":Child");
+    assertEquals(
+        guidance, env.formPresentation(id, env.property(id, "flag").orElseThrow(), "flag"));
+    assertFalse(
+        env.formPresentation(id, env.property(id, "name").orElseThrow(), "name").advanced());
+  }
+
+  @Test
   void unresolvedRecipeOwnersReportDiagnosticsWithoutCrashing() {
     var loaded =
         compile(

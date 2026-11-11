@@ -95,6 +95,13 @@ remembered per diagram type. Hide the palette with the **‹** in its heading, o
 Palette**; a hidden palette leaves a narrow strip whose **›** shows it again. Hiding or showing
 applies to every open diagram and is remembered.
 
+The **Properties** pane keeps common UML fields visible and puts less common settings and
+calculated summaries under **Advanced**. Advanced starts collapsed; expand it to inspect or edit
+those fields. Your choice is remembered across selections, edits and application restarts.
+Hover over a field label or control for an explanation. Calculated fields also explain that their
+source elements or relationships must be edited instead. For example, **Leaf** prevents
+redefinition of an element; **Final specialization** prevents subclasses.
+
 ## 4. Editing
 
 Every edit is one undoable step (Ctrl+Z / Ctrl+Shift+Z) and is shared
@@ -137,6 +144,15 @@ changed files.
   problems found when reading), *Structural* (integrity errors; edits may not add them) and
   *Semantic* (modeling issues you may resolve later). Enter opens the affected element.
 
+### Appearance settings
+
+Open **Edit → Settings…** (Ctrl+, or Cmd+, on macOS) to choose a **Look & feel**
+from the styles supported by your Java runtime, such as Metal, Nimbus, or a native
+platform style. Choose **OK** to apply it to all open windows and remember it for
+future launches. **Cancel** or closing the dialog discards the selection.
+The preference is stored in your user configuration directory, outside model files.
+If a saved style is unavailable on another computer, Architect uses its portable default.
+
 ### Keyboard shortcuts
 
 Ctrl means Cmd on macOS. These shortcuts apply to the profile-driven editor; menu labels expose
@@ -145,6 +161,7 @@ the same actions.
 | Action | Shortcut |
 | --- | --- |
 | New model / Open / Save | Ctrl+N / Ctrl+O / Ctrl+S |
+| Settings | Ctrl+, |
 | Close diagram / Close window | Ctrl+W / Ctrl+Shift+W |
 | New element / Rename / Duplicate | Ctrl+Shift+N / F2 / Ctrl+D |
 | Undo / Redo | Ctrl+Z / Ctrl+Shift+Z |
@@ -595,11 +612,18 @@ few transitions is a warning. The sample's *Order lifecycle* diagram shows the l
 
 ## 5g. Sequence diagrams
 
-An **interaction** describes the messages its participants exchange, in order. Create one with
-**New › Interaction…** on a package, class, component or use case (whose behavior it then is), and
-a **sequence diagram** with **New diagram › Sequence diagram…** on the interaction: everything
-drawn on that diagram belongs to it. On a sequence diagram owned by a package, draw an
-**Interaction** frame first and draw its lifelines inside it.
+An **interaction** describes the messages its participants exchange, in order. Choose
+**New diagram › Sequence diagram…** on a package, class, component or use case: Architect creates
+an Interaction with the diagram's name and opens the diagram with its `sd` frame ready for lifelines.
+Creating the diagram on an existing Interaction reuses it and preserves its name. Creation is one
+undoable step. Each sequence diagram has exactly one owning Interaction and one outer frame;
+the frame cannot be removed separately. Use **Interaction use** (`ref`) to refer to another
+Interaction. Multiple `alt`, `loop`, `par` and `ref` frames may appear inside the outer frame.
+
+In the containment tree an Interaction with a single sequence diagram shows as one row, the
+diagram, with the lifelines and messages under it. Renaming that row renames both, deleting it
+deletes the Interaction, and its properties are the Interaction's. Once the Interaction gets a
+second diagram (a timing or communication diagram, say), it shows as its own row again.
 
 | To | Do |
 | --- | --- |

@@ -10,36 +10,39 @@ import java.util.*;
 import javax.swing.*;
 
 /**
- * Edits a table's columns in a dialog: a list in display order with buttons to add a property, a
- * relationship or a custom column, rename, remove and reorder. Nothing changes until OK.
+ * Edits a table's columns in a dialog: a table of them in display order, with buttons to add a
+ * property, a relationship or a custom column, rename, remove and reorder. Nothing changes until
+ * OK.
  */
 final class ColumnsEditor {
   private final ViewEditor view;
   private final TableSpec spec;
-  final DefaultListModel<Column> columns = new DefaultListModel<>();
-  final JList<Column> list = new JList<>(columns);
+  final List<Column> columns = new ArrayList<>();
+  final RowTable<Column> table;
 
   ColumnsEditor(ViewEditor view, TableSpec spec) {
     this.view = view;
     this.spec = spec;
-    for (var c : spec.columns()) columns.addElement(c);
-    list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-    list.setVisibleRowCount(12);
-    list.setCellRenderer(
-        new DefaultListCellRenderer() {
-          @Override
-          public java.awt.Component getListCellRendererComponent(
-              JList<?> l, Object value, int index, boolean selected, boolean focus) {
-            return super.getListCellRendererComponent(
-                l, describe((Column) value), index, selected, focus);
-          }
-        });
+    columns.addAll(spec.columns());
+    table =
+        new RowTable<>(
+            List.of(
+                new RowTable.Col<>("Heading", Column::label),
+                new RowTable.Col<>("Kind", ColumnsEditor::kind),
+                new RowTable.Col<>("Shows", this::shows)));
+    // The rows are the columns' display order, which the buttons change.
+    table.setRowSorter(null);
+    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    table.getAccessibleContext().setAccessibleName("Columns");
+    table.setRows(columns);
+    table.fit(12);
+    table.onDoubleClick(this::rename);
   }
 
   /** The edited columns, or null when cancelled. */
   List<Column> edit() {
     var panel = new JPanel(new BorderLayout(8, 0));
-    panel.add(new JScrollPane(list), BorderLayout.CENTER);
+    panel.add(new JScrollPane(table), BorderLayout.CENTER);
     var buttons = new JPanel(new GridLayout(0, 1, 0, 4));
     buttons.add(
         ViewEditor.button("Add Property…", "A property of the row element", this::addProperty));
@@ -56,15 +59,26 @@ final class ColumnsEditor {
     panel.putClientProperty("columns", this);
     if (view.host.dialogs().showPanel("Table Columns", panel, List.of("OK", "Cancel")) != 0)
       return null;
-    return Collections.list(columns.elements());
+    return List.copyOf(columns);
   }
 
-  String describe(Column c) {
+  static String kind(Column c) {
     return switch (c) {
-      case Column.Property p -> c.label() + "   property " + p.key();
+      case Column.Property ignored -> "Property";
+      case Column.Related ignored -> "Related";
+      case Column.Custom ignored -> "Custom";
+    };
+  }
+
+  /** What the column's cells hold. */
+  String shows(Column c) {
+    return switch (c) {
+      case Column.Property p -> p.key();
       case Column.Related r ->
-          c.label() + "   " + (r.outgoing() ? "→ " : "← ") + view.typeLabel(r.relationship());
-      case Column.Custom ignored -> c.label() + "   custom text";
+          (r.outgoing() ? "→ " : "← ")
+              + view.typeLabel(r.relationship())
+              + (r.outgoing() ? " targets" : " sources");
+      case Column.Custom ignored -> "text you type in";
     };
   }
 
@@ -94,10 +108,11 @@ final class ColumnsEditor {
     int i =
         view.host
             .dialogs()
-            .choose(
+            .chooseRow(
                 "Add Property Column",
                 "Property:",
-                offered.stream().map(p -> p.label() + " (" + p.key() + ")").toList());
+                List.of("Property", "Key"),
+                offered.stream().map(p -> List.of(p.label(), p.key())).toList());
     if (i < 0) return;
     var p = offered.get(i);
     add(new Column.Property(uniqueId(p.key()), p.label(), p.key()));
@@ -109,10 +124,11 @@ final class ColumnsEditor {
     if (relationships.isEmpty()) return;
     var dialogs = view.host.dialogs();
     int i =
-        dialogs.choose(
+        dialogs.chooseRow(
             "Add Related Column",
             "Relationship:",
-            relationships.stream().map(r -> view.typeLabel(r) + " (" + r + ")").toList());
+            List.of("Relationship", "Profile"),
+            relationships.stream().map(r -> List.of(view.typeLabel(r), r.namespace())).toList());
     if (i < 0) return;
     StereotypeId r = relationships.get(i);
     int direction =
@@ -140,7 +156,7 @@ final class ColumnsEditor {
   }
 
   void rename() {
-    int i = list.getSelectedIndex();
+    int i = table.selectedIndex();
     if (i < 0) return;
     var c = columns.get(i);
     var label = view.host.dialogs().askText("Rename Column", "Heading:", c.label());
@@ -153,27 +169,34 @@ final class ColumnsEditor {
               new Column.Related(r.id(), label.strip(), r.relationship(), r.outgoing());
           case Column.Custom u -> new Column.Custom(u.id(), label.strip());
         });
+    show(i);
   }
 
   void remove() {
-    int i = list.getSelectedIndex();
+    int i = table.selectedIndex();
     if (i < 0) return;
     columns.remove(i);
-    if (!columns.isEmpty()) list.setSelectedIndex(Math.min(i, columns.size() - 1));
+    show(Math.min(i, columns.size() - 1));
   }
 
   void move(int by) {
-    int i = list.getSelectedIndex();
+    int i = table.selectedIndex();
     int j = i + by;
     if (i < 0 || j < 0 || j >= columns.size()) return;
     var c = columns.remove(i);
     columns.add(j, c);
-    list.setSelectedIndex(j);
+    show(j);
   }
 
   private void add(Column c) {
-    columns.addElement(c);
-    list.setSelectedIndex(columns.size() - 1);
+    columns.add(c);
+    show(columns.size() - 1);
+  }
+
+  /** Shows the edited columns with the one at {@code selected} selected. */
+  private void show(int selected) {
+    table.setRows(columns);
+    table.select(selected);
   }
 
   /** A column ID from {@code label}: a key, unique among the columns. */
@@ -188,7 +211,7 @@ final class ColumnsEditor {
     }
     var id = base.isEmpty() || !Character.isLetter(base.charAt(0)) ? "c" + base : base.toString();
     var taken = new HashSet<String>();
-    for (var c : Collections.list(columns.elements())) taken.add(c.id());
+    for (var c : columns) taken.add(c.id());
     var candidate = id;
     for (int n = 2; taken.contains(candidate); n++) candidate = id + n;
     return candidate;

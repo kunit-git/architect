@@ -174,7 +174,9 @@ final class Sysml1Vehicle {
 
   private void sequence() {
     diagram(UML, "SequenceDiagram", id("Vehicle"), "Start up");
-    var startUp = tool("StartUp", "interaction", Map.of("owner", id("Vehicle")), null, 0, 0);
+    var startUp = snapshot().diagrams().get(diagram).ownerId();
+    editor.execute(SetValue.of(startUp, "name", new Text("StartUp")));
+    named.put("StartUp", startUp);
     var driver = tool("driver", "lifeline", Map.of("owner", startUp), viewOf(startUp), 40, 40);
     var vehicle = tool("vehicle", "lifeline", Map.of("owner", startUp), viewOf(startUp), 260, 40);
     var call =

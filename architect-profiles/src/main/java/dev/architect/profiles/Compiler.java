@@ -938,6 +938,45 @@ public final class Compiler {
     if (!DiagramType.builtInLayout(d.layout())) declaredCapability(p, d.layout(), at + "/layout");
     if (d.table() != null) checkTable(d, d.table(), at + "/table");
     if (d.matrix() != null) checkMatrix(d, d.matrix(), at + "/matrix");
+    if (d.subject() != null) checkSubject(d, at + "/subject");
+  }
+
+  private void checkSubject(DiagramType d, String at) {
+    var subject = d.subject();
+    if (d.frame() != null)
+      error("INVALID_DEFINITION", at, "a subject supplies the diagram's frame");
+    if (!known(subject.stereotype(), d.source(), at + "/stereotype")) return;
+    if (stereotypes.get(subject.stereotype()).isAbstract())
+      error("ABSTRACT_STEREOTYPE", at + "/stereotype", "a diagram subject must be concrete");
+    if (d.owners().stream().noneMatch(t -> isA(subject.stereotype(), t)))
+      error(
+          "INVALID_DEFINITION", at + "/stereotype", "the subject must be an allowed diagram owner");
+    for (var owner : d.owners())
+      if (stereotypes.containsKey(owner)
+          && !isA(owner, subject.stereotype())
+          && !canOwn(owner, subject.stereotype()))
+        error(
+            "INVALID_DEFINITION",
+            at + "/stereotype",
+            owner + " cannot contain the diagram subject");
+    var notation = notations.get(subject.presentation());
+    if (!(notation instanceof Notation.Node)
+        || !isA(subject.stereotype(), notation.stereotype())
+        || !d.presentations().contains(subject.presentation()))
+      error(
+          "INVALID_DEFINITION",
+          at + "/presentation",
+          "the subject needs an allowed node presentation");
+    var name =
+        properties.get(subject.stereotype()).stream()
+            .filter(p -> p.key().equals(subject.nameProperty()))
+            .findFirst()
+            .orElse(null);
+    if (name == null || name.derived() || name.many() || name.type() != ValueType.Primitive.TEXT)
+      error(
+          "INVALID_DEFINITION",
+          at + "/nameProperty",
+          "the subject name must be a stored text property");
   }
 
   private void checkTable(DiagramType d, DiagramType.Table t, String at) {

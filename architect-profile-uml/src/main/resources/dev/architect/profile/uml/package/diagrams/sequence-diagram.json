@@ -7,6 +7,7 @@
     "Component",
     "Activity",
     "StateMachine",
+    "UseCase",
     "Interaction"
   ],
   "presentations": [
@@ -107,11 +108,6 @@
     {
       "label": "Participants",
       "tools": [
-        {
-          "id": "interaction",
-          "label": "Interaction",
-          "recipe": "interaction"
-        },
         {
           "id": "lifeline",
           "label": "Lifeline",
@@ -241,39 +237,6 @@
     }
   ],
   "recipes": [
-    {
-      "id": "interaction",
-      "label": "Interaction",
-      "inputs": [
-        {
-          "id": "owner",
-          "label": "Owner",
-          "targets": [
-            "Package",
-            "Class",
-            "Component",
-            "UseCase"
-          ],
-          "context": true
-        }
-      ],
-      "steps": [
-        {
-          "create": "Interaction",
-          "as": "item",
-          "owner": {
-            "$input": "owner"
-          },
-          "set": {
-            "name": "Interaction"
-          }
-        },
-        {
-          "place": "item",
-          "presentation": "Interaction.frame"
-        }
-      ]
-    },
     {
       "id": "lifeline",
       "label": "Lifeline",
@@ -1208,5 +1171,10 @@
       "ownsChild": true
     }
   ],
-  "layout": "org.architect.uml.sequence"
+  "layout": "org.architect.uml.sequence",
+  "subject": {
+    "stereotype": "Interaction",
+    "presentation": "Interaction.frame",
+    "nameProperty": "name"
+  }
 }

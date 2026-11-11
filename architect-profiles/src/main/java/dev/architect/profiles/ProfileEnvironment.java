@@ -190,6 +190,20 @@ public final class ProfileEnvironment {
     return properties(id).stream().filter(p -> p.key().equals(key)).findFirst();
   }
 
+  /** Guidance follows the property's declaring language, including inherited properties. */
+  public FormPresentation.Guidance formPresentation(
+      StereotypeId id, PropertyDescriptor property, String rootKey) {
+    for (var ancestor : linearization(id)) {
+      var declaration = stereotypes.get(ancestor);
+      if (declaration.properties().stream().noneMatch(p -> p.key().equals(rootKey))) continue;
+      var presentation = capabilities.formPresentations().get(ancestor.profile());
+      return presentation == null
+          ? FormPresentation.defaults(property)
+          : presentation.describe(property);
+    }
+    return FormPresentation.defaults(property);
+  }
+
   /** The roles of a connection stereotype, inherited ones included, in declaration order. */
   public List<Role> roles(StereotypeId id) {
     return roles.getOrDefault(id, List.of());

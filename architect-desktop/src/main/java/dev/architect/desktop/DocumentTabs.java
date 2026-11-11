@@ -7,10 +7,10 @@ import javax.swing.*;
 import javax.swing.plaf.basic.BasicTabbedPaneUI;
 
 /**
- * A tabbed pane drawn as editor tabs on every look and feel: tabs sit at the leading edge, the
- * selected tab joins its content and carries an accent line, and tabs that do not fit scroll. The
- * macOS look and feel otherwise draws tabs as a centred segmented control, which reads as a row of
- * buttons.
+ * Shared tabs for documents and docked panels on every look and feel: tabs sit at the leading edge,
+ * the selected tab joins its content and carries an accent line, and tabs that do not fit scroll.
+ * The macOS look and feel otherwise draws tabs as a centred segmented control, which reads as a row
+ * of buttons. Document tabs can opt into a close button through {@link #header}.
  */
 final class DocumentTabs extends JTabbedPane {
   private static final String CLOSE = "documentTabs.close";

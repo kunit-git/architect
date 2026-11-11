@@ -18,6 +18,7 @@ public final class ProfileModelFrame {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
+    panel.restoreLayout();
     if (!panel.open(model)) {
       frame.dispose();
       return null;
@@ -30,6 +31,7 @@ public final class ProfileModelFrame {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
+    panel.restoreLayout();
     if (!panel.newModel()) {
       frame.dispose();
       return null;
@@ -42,6 +44,7 @@ public final class ProfileModelFrame {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
+    panel.restoreLayout();
     panel.previewProfile();
     if (!panel.workspace().isOpen()) {
       frame.dispose();
@@ -59,6 +62,7 @@ public final class ProfileModelFrame {
       UserSettings settings,
       long watchSettleMillis,
       java.util.function.Predicate<Rectangle> onScreen) {
+    Appearance.restore(settings);
     var frame = new JFrame("Architect");
     ApplicationBrand.applyTo(frame);
     frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -106,28 +110,10 @@ public final class ProfileModelFrame {
   }
 
   private static JFrame frame(ProfileRuntime runtime) {
-    var frame = new JFrame("Architect");
-    ApplicationBrand.applyTo(frame);
-    frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-    var panel = new ProfileModelPanel(new ProfileModelWorkspace(runtime), new SwingDialogs(frame));
-    frame.setContentPane(panel);
-    frame.setJMenuBar(panel.menuBar());
-    panel.setTitleListener(
-        title -> {
-          frame.setTitle(title);
-          frame.getRootPane().putClientProperty("Window.documentModified", title.startsWith("*"));
-        });
-    panel.setExitHandler(frame::dispose);
-    ApplicationQuit.register(frame, panel::prepareExit, frame::dispose);
-    frame.addWindowListener(
-        new WindowAdapter() {
-          @Override
-          public void windowClosing(WindowEvent e) {
-            if (panel.prepareExit()) frame.dispose();
-          }
-        });
-    frame.setSize(1200, 760);
-    frame.setLocationByPlatform(true);
-    return frame;
+    return create(
+        runtime,
+        DesktopApplication.settings(),
+        DesktopApplication.WATCH_SETTLE_MILLIS,
+        DesktopApplication::onScreen);
   }
 }

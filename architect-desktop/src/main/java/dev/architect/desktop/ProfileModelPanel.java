@@ -47,10 +47,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private final UserSettings settings;
   private final ProfileModelTree tree = new ProfileModelTree();
   private final ProfileDiagramTree diagramTree = new ProfileDiagramTree();
-  private final JTabbedPane primary = new JTabbedPane();
+  private final JTabbedPane primary = new DocumentTabs();
   private final JTabbedPane tabs = new DocumentTabs();
   private final ProfileModelForm form;
-  private final JTabbedPane bottom = new JTabbedPane();
+  private final JTabbedPane bottom = new DocumentTabs();
   private final ProblemsPanel problemsPanel;
   private final UsagesPanel usages;
   private final SearchPanel search;
@@ -95,7 +95,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     this.workspace = workspace;
     this.dialogs = dialogs;
     this.settings = settings;
-    this.form = new ProfileModelForm(workspace, dialogs, this::rejected);
+    this.form = new ProfileModelForm(workspace, dialogs, this::rejected, settings);
     problemsPanel = new ProblemsPanel(this::navigate);
     usages = new UsagesPanel(this::navigate);
     search = new SearchPanel(this::navigate, this::selectedTreeItem);
@@ -471,7 +471,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** The tree's selected item (not a diagram), or null. */
   private UUID selectedTreeItem() {
     var row = tree.selectedRow();
-    return row == null || row.diagram() ? null : row.id();
+    return row == null ? null : row.item();
   }
 
   /** Shows the bottom panel with {@code view}'s tab selected. */
@@ -1170,9 +1170,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private List<UUID> selectedItems() {
     if (!diagramContext || activeCanvas().isEmpty() || activeCanvas().get().selection().isEmpty()) {
       var row = tree.selectedRow();
-      return row == null || row.id().equals(workspace.state().snapshot().modelId())
+      // A diagram standing for its subject item edits the item: deleting it removes both.
+      var id = row == null ? null : row.subject() != null ? row.subject() : row.id();
+      return id == null || id.equals(workspace.state().snapshot().modelId())
           ? List.of()
-          : List.of(row.id());
+          : List.of(id);
     }
     return activeCanvas().get().selectedItems();
   }
@@ -1210,7 +1212,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       return;
     }
     var row = tree.selectedRow();
-    var target = row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
+    var target =
+        row == null || row.item() == null ? workspace.state().snapshot().modelId() : row.item();
     clipboard.paste(target);
     updateActions();
   }
@@ -1232,7 +1235,19 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (s.diagrams().containsKey(id)) {
       var name = dialogs.askText("Rename diagram", "Name:", s.diagrams().get(id).name());
       if (name == null || name.isBlank()) return;
-      run("Rename diagram", List.of(new RenameDiagram(id, name.strip())));
+      var edits = new ArrayList<Edit>(List.of(new RenameDiagram(id, name.strip())));
+      // A diagram shown as its subject renames the subject too, so the two stay one name.
+      var subject = row != null && id.equals(row.id()) ? row.subject() : null;
+      var nameProperty =
+          subject == null
+              ? null
+              : s.environment()
+                  .diagramType(s.diagrams().get(id).type())
+                  .map(t -> t.subject().nameProperty())
+                  .orElse(null);
+      if (nameProperty != null)
+        edits.add(SetValue.of(subject, nameProperty, new Value.Text(name.strip())));
+      run("Rename diagram", edits);
       return;
     }
     var item = s.item(id).orElse(null);
@@ -1553,7 +1568,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var s = state.snapshot();
     var row = tree.selectedRow();
     var target =
-        row != null && !row.diagram() && format.acceptsImport(s, row.id()) ? row.id() : s.modelId();
+        row != null && row.item() != null && format.acceptsImport(s, row.item())
+            ? row.item()
+            : s.modelId();
     ImportPlan plan;
     try {
       if (Files.size(file) > 256L * 1024 * 1024) {
@@ -1891,6 +1908,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (workspace.isOpen()) documentation.show(workspace.state(), documentationTarget());
     if (row == null) return;
     diagramContext = false;
+    if (row.diagram() && row.subject() != null) form.show(row.subject());
     if (!row.diagram()) {
       form.show(row.id());
       syncing = true;
@@ -1975,6 +1993,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("open", "Open Model…", key(KeyEvent.VK_O, 0), this::openModel);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
     define("saveCopy", "Save a Copy…", null, this::saveCopy);
+    define(
+        "settings",
+        "Settings…",
+        key(KeyEvent.VK_COMMA, 0),
+        () -> SettingsPanel.show(settings, dialogs));
     define(
         "closeDiagram",
         "Close Diagram",
@@ -2198,6 +2221,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
     for (var name : List.of("find", "usages")) edit.add(new JMenuItem(actions.get(name)));
+    edit.addSeparator();
+    edit.add(new JMenuItem(actions.get("settings")));
     bar.add(edit);
 
     var model = new JMenu("Model");
@@ -2281,7 +2306,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** The owner of new content: the tree selection's item, or the model. */
   private UUID creationOwner() {
     var row = tree.selectedRow();
-    return row == null || row.diagram() ? workspace.state().snapshot().modelId() : row.id();
+    return row == null || row.item() == null ? workspace.state().snapshot().modelId() : row.item();
   }
 
   /**

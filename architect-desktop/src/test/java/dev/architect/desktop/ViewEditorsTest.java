@@ -173,8 +173,7 @@ class ViewEditorsTest {
                       var columns = (ColumnsEditor) p.getClientProperty("columns");
                       columns.addCustom();
                       for (int i = 0; i < columns.columns.size(); i++)
-                        if (columns.columns.get(i).id().equals("isActive"))
-                          columns.list.setSelectedIndex(i);
+                        if (columns.columns.get(i).id().equals("isActive")) columns.table.select(i);
                       columns.remove();
                       return 0;
                     },

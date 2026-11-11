@@ -28,8 +28,23 @@ public final class ConflictPanel extends JPanel {
   private final Rows rows = new Rows();
   private final JTable table = new JTable(rows);
   private final JTextArea details = area(8);
-  private final DefaultListModel<String> findings = new DefaultListModel<>();
-  private final JList<String> findingList = new JList<>(findings);
+  private final RowTable<Shown> findingTable =
+      new RowTable<>(
+          List.of(
+              new RowTable.Col<>(
+                  "Severity", f -> f.diagnostic().severity().name().toLowerCase(Locale.ROOT)),
+              new RowTable.Col<>("Code", f -> f.diagnostic().code()),
+              new RowTable.Col<>("Message", f -> f.diagnostic().message()),
+              new RowTable.Col<>("Cause", f -> f.introduced() ? "merge" : "")));
+
+  /** A finding of the merged model, and whether the merge introduced it. */
+  private record Shown(dev.architect.model.Diagnostic diagnostic, boolean introduced) {
+    @Override
+    public String toString() {
+      return (introduced ? "[merge] " : "") + diagnostic;
+    }
+  }
+
   private final JLabel summary = new JLabel();
   private final JButton ours = new JButton("Use ours");
   private final JButton theirs = new JButton("Use theirs");
@@ -82,12 +97,13 @@ public final class ConflictPanel extends JPanel {
     top.add(buttons, BorderLayout.SOUTH);
 
     details.getAccessibleContext().setAccessibleName("Conflict details");
-    findingList.getAccessibleContext().setAccessibleName("Validation of the result");
+    findingTable.getAccessibleContext().setAccessibleName("Validation of the result");
+
     var bottom = new JPanel(new GridLayout(1, 2, 6, 0));
     bottom.add(new JScrollPane(details));
     var validation = new JPanel(new BorderLayout(0, 2));
     validation.add(summary, BorderLayout.NORTH);
-    validation.add(new JScrollPane(findingList), BorderLayout.CENTER);
+    validation.add(new JScrollPane(findingTable), BorderLayout.CENTER);
     bottom.add(validation);
     var split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, top, bottom);
     split.setResizeWeight(0.55);
@@ -153,7 +169,7 @@ public final class ConflictPanel extends JPanel {
   }
 
   public List<String> findings() {
-    return Collections.list(findings.elements());
+    return findingTable.rows().stream().map(Shown::toString).toList();
   }
 
   public String detailsText() {
@@ -226,7 +242,7 @@ public final class ConflictPanel extends JPanel {
   }
 
   private void validateResult() {
-    findings.clear();
+    findingTable.setRows(List.of());
     preview = null;
     problem = null;
     if (undecided() > 0) {
@@ -241,8 +257,10 @@ public final class ConflictPanel extends JPanel {
       return;
     }
     var introduced = new HashSet<>(preview.introduced());
-    for (var f : preview.findings())
-      findings.addElement((introduced.contains(f) ? "[merge] " : "") + f.diagnostic());
+    findingTable.setRows(
+        preview.findings().stream()
+            .map(f -> new Shown(f.diagnostic(), introduced.contains(f)))
+            .toList());
     long errors = preview.findings().stream().filter(f -> f.blocking()).count();
     summary.setText(
         errors == 0

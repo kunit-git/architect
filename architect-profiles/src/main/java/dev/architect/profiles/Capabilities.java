@@ -1,5 +1,6 @@
 package dev.architect.profiles;
 
+import dev.architect.model.generic.ProfileId;
 import java.util.*;
 
 /**
@@ -19,7 +20,8 @@ public record Capabilities(
     SortedMap<String, SortedSet<Integer>> installed,
     Map<String, ConstraintCheck> checks,
     Map<String, Derivation> derivations,
-    List<ProfilePackage> bundled) {
+    List<ProfilePackage> bundled,
+    Map<ProfileId, FormPresentation> formPresentations) {
   public Capabilities {
     var copy = new TreeMap<String, SortedSet<Integer>>();
     installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
@@ -27,8 +29,24 @@ public record Capabilities(
     checks = Map.copyOf(checks);
     derivations = Map.copyOf(derivations);
     bundled = List.copyOf(bundled);
+    formPresentations = Map.copyOf(formPresentations);
     for (var p : bundled)
       if (!p.bundled()) throw new IllegalArgumentException(p.key() + " is not a bundled package");
+  }
+
+  public Capabilities(
+      SortedMap<String, SortedSet<Integer>> installed,
+      Map<String, ConstraintCheck> checks,
+      Map<String, Derivation> derivations,
+      List<ProfilePackage> bundled) {
+    this(installed, checks, derivations, bundled, Map.of());
+  }
+
+  /** Presentation guidance does not alter pinned profile bytes or model semantics. */
+  public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
+    var all = new HashMap<>(formPresentations);
+    all.put(profile, Objects.requireNonNull(presentation));
+    return new Capabilities(installed, checks, derivations, bundled, all);
   }
 
   public Capabilities(
@@ -46,7 +64,7 @@ public record Capabilities(
   public Capabilities withBundled(ProfilePackage p) {
     var all = new ArrayList<>(bundled);
     all.add(p);
-    return new Capabilities(installed, checks, derivations, all);
+    return new Capabilities(installed, checks, derivations, all, formPresentations);
   }
 
   /** The bundled packages as a repository. */
@@ -75,7 +93,7 @@ public record Capabilities(
     var versions = new TreeSet<>(map.getOrDefault(ref.id(), new TreeSet<>()));
     versions.add(ref.version());
     map.put(ref.id(), versions);
-    return new Capabilities(map, checks, derivations, bundled);
+    return new Capabilities(map, checks, derivations, bundled, formPresentations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code check}. */
@@ -83,7 +101,7 @@ public record Capabilities(
     var next = with(ref);
     var map = new HashMap<>(checks);
     map.put(ref.id(), Objects.requireNonNull(check));
-    return new Capabilities(next.installed, map, derivations, bundled);
+    return new Capabilities(next.installed, map, derivations, bundled, formPresentations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code derivation}. */
@@ -91,7 +109,7 @@ public record Capabilities(
     var next = with(ref);
     var map = new HashMap<>(derivations);
     map.put(ref.id(), Objects.requireNonNull(derivation));
-    return new Capabilities(next.installed, checks, map, bundled);
+    return new Capabilities(next.installed, checks, map, bundled, formPresentations);
   }
 
   /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
@@ -106,7 +124,9 @@ public record Capabilities(
     var packages = new ArrayList<>(bundled);
     for (var p : other.bundled)
       if (packages.stream().noneMatch(q -> q.digest().equals(p.digest()))) packages.add(p);
-    return new Capabilities(map, allChecks, allDerivations, packages);
+    var presentations = new HashMap<>(formPresentations);
+    presentations.putAll(other.formPresentations);
+    return new Capabilities(map, allChecks, allDerivations, packages, presentations);
   }
 
   public boolean knows(String id) {

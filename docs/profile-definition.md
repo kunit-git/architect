@@ -437,6 +437,18 @@ headed by `kind` and the diagram's name (`{"kind": "class"}` heads a diagram nam
 content, cannot be selected, and bounds SVG and PNG exports. A diagram type whose owner is drawn
 as a frame view (a UML interaction on a sequence diagram) declares none.
 
+`subject` declares one semantic owner and its required outer frame, for example
+`{"stereotype":"Interaction","presentation":"Interaction.frame","nameProperty":"name"}`.
+Creating a diagram on an item of that stereotype reuses it; otherwise creation makes a subject
+under the requested owner, setting its named text property to the diagram name. The diagram is
+owned by the subject and its frame is placed in the same undoable transaction. `owners` lists both
+the subject and the containers on which creation is offered. The subject must be concrete, its
+name property must be stored scalar text, and its presentation must be an allowed node presentation.
+A subject diagram requires exactly one top-level view of its owner with that presentation;
+views of another subject or its descendants are rejected. References to other subjects are allowed.
+`subject` cannot be combined with `frame` or used on tables or matrices. Existing profiles that
+omit `subject` retain their existing behavior.
+
 `layout` is `free`, `sequence` or a declared layout capability. `sequence` is built in: views
 drawn with the `lifeline` shape are the lifelines of the interaction that owns their items, laid out
 level from their highest stored head; an edge between two lifeline views is a message from its

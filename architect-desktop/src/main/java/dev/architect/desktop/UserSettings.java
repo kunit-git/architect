@@ -7,10 +7,10 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Per-user desktop preferences: recent model locations, window bounds and split positions. They are
- * stored in a properties file in the user's configuration directory, never in model files, so they
- * stay out of Git. A missing or unreadable file yields defaults; a failed write is reported to the
- * caller and never affects a model.
+ * Per-user desktop preferences: appearance, recent model locations, window bounds and split
+ * positions. They are stored in a properties file in the user's configuration directory, never in
+ * model files, so they stay out of Git. A missing or unreadable file yields defaults; a failed
+ * write is reported to the caller and never affects a model.
  *
  * <p>Location: {@code architect.config.dir} system property if set; otherwise {@code
  * %APPDATA%\Architect} on Windows, {@code ~/Library/Application Support/Architect} on macOS and
@@ -64,6 +64,16 @@ public final class UserSettings {
 
   public Path file() {
     return file;
+  }
+
+  /** The selected Swing look and feel, or the portable default. */
+  public synchronized String lookAndFeel() {
+    return values.getProperty(
+        "appearance.lookAndFeel", javax.swing.UIManager.getCrossPlatformLookAndFeelClassName());
+  }
+
+  public synchronized void setLookAndFeel(String className) {
+    values.setProperty("appearance.lookAndFeel", Objects.requireNonNull(className));
   }
 
   /** Most recently used model directories first, without duplicates. */

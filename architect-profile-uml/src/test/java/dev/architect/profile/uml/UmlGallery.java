@@ -223,7 +223,6 @@ public final class UmlGallery {
     var login = item("Interaction", root, "Login");
     var interaction = item("Interaction", root, "Checkout");
     diagram("SequenceDiagram", interaction, "Checkout");
-    shown(interaction, 0, 0, 600, 400);
     var lifelines = new ArrayList<UUID>();
     var names = List.of("shop", "cart", "bank");
     for (int i = 0; i < 3; i++) {

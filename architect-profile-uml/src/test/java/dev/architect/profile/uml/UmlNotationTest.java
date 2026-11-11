@@ -1581,12 +1581,7 @@ class UmlNotationTest {
     var root = editor.state().snapshot().modelId();
     var interaction = create(editor, "Interaction", root, "Checkout");
     var diagram = diagram(editor, "SequenceDiagram", interaction);
-    var frame =
-        editor
-            .execute(
-                new AddNode(diagram, interaction, dev.architect.model.Bounds.of(0, 0, 600, 400)))
-            .created()
-            .getFirst();
+    var frame = snapshotView(editor, diagram, interaction);
     var lifelines = new ArrayList<UUID>();
     var names = List.of("shop", "cart", "bank");
     for (int i = 0; i < 3; i++) {

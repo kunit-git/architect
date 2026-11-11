@@ -30,6 +30,9 @@ public final class SnapshotValidator {
           "UNKNOWN_DIAGRAM_TYPE",
           "DIAGRAM_OWNER_MISSING",
           "DIAGRAM_OWNER_NOT_ALLOWED",
+          "DIAGRAM_SUBJECT_REQUIRED",
+          "DIAGRAM_SUBJECT_FRAME",
+          "VIEW_OUTSIDE_SUBJECT",
           "VIEW_ITEM_MISSING",
           "UNKNOWN_PRESENTATION",
           "PRESENTATION_MISMATCH",
@@ -128,6 +131,26 @@ public final class SnapshotValidator {
               "DIAGRAM_OWNER_NOT_ALLOWED",
               owner.get() + " cannot own a " + type.get().label() + " diagram",
               d.id()));
+    var subject = type.get().subject();
+    if (subject == null) return;
+    if (owner.isPresent() && !env.isA(owner.get(), subject.stereotype()))
+      out.add(
+          structural(
+              "DIAGRAM_SUBJECT_REQUIRED",
+              type.get().label() + " must be owned by one " + subject.stereotype().name(),
+              d.id()));
+    var frames =
+        s.nodes().values().stream()
+            .filter(n -> n.diagramId().equals(d.id()) && n.itemId().equals(d.ownerId()))
+            .toList();
+    if (frames.size() != 1
+        || frames.getFirst().parentId() != null
+        || !frames.getFirst().presentation().equals(subject.presentation()))
+      out.add(
+          structural(
+              "DIAGRAM_SUBJECT_FRAME",
+              type.get().label() + " must show exactly one outer subject frame",
+              d.id()));
   }
 
   private static void node(Snapshot s, NodeView n, List<Finding> out) {
@@ -208,6 +231,26 @@ public final class SnapshotValidator {
     }
     var diagram = s.diagrams().get(diagramId);
     var type = diagram == null ? Optional.<DiagramType>empty() : env.diagramType(diagram.type());
+    if (type.isPresent() && type.get().subject() != null) {
+      var subject = type.get().subject();
+      var seen = new HashSet<UUID>();
+      for (var at = item;
+          at != null && seen.add(at.id());
+          at = at.ownerId() == null ? null : s.item(at.ownerId()).orElse(null)) {
+        if (env.isA(at.stereotype(), subject.stereotype())) {
+          if (!at.id().equals(diagram.ownerId()))
+            out.add(
+                structural(
+                    "VIEW_OUTSIDE_SUBJECT",
+                    "This diagram shows only its owning "
+                        + subject.stereotype().name()
+                        + "; use a reference to show another",
+                    viewId,
+                    item.id()));
+          break;
+        }
+      }
+    }
     if (type.isPresent() && !type.get().presentations().contains(presentation))
       out.add(
           structural(

@@ -32,6 +32,54 @@ class UmlSequenceClickTest {
   }
 
   @Test
+  void aNewSequenceDiagramHasAFrameAndAcceptsTheFirstLifelineClick() throws Exception {
+    var capabilities = UmlProfile.install(Capabilities.none());
+    var env =
+        Profiles.compile(UmlProfile.bundledPackage(), Repository.empty(), capabilities)
+            .environment();
+    var initial = Snapshot.create(UUID.randomUUID(), "Model", env);
+    try (var store = GenericStore.create(temp.resolve("new-sequence"), initial)) {}
+    var runtime =
+        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    SwingUtilities.invokeAndWait(
+        () -> {
+          try (var workspace = new ProfileModelWorkspace(runtime)) {
+            workspace.open(temp.resolve("new-sequence"));
+            var diagram =
+                workspace
+                    .execute(
+                        new CreateDiagram(
+                            new DiagramTypeId("org.architect.uml", "SequenceDiagram"),
+                            initial.modelId(),
+                            "Checkout"))
+                    .created()
+                    .getFirst();
+            var interaction = workspace.state().snapshot().diagrams().get(diagram).ownerId();
+            var failures = new ArrayList<Exception>();
+            var canvas = new ProfileModelCanvas(workspace, diagram, failures::add, null);
+            var frame =
+                canvas.scene().node(canvas.scene().viewsOf(interaction).getFirst()).orElseThrow();
+            assertEquals(dev.architect.profiles.Notation.Shape.FRAME, frame.shape());
+            var tools =
+                canvas.scene().type().palette().stream().flatMap(g -> g.tools().stream()).toList();
+            assertTrue(tools.stream().noneMatch(t -> t.id().equals("interaction")));
+            canvas.useTool(
+                tools.stream().filter(t -> t.id().equals("lifeline")).findFirst().orElseThrow());
+            canvas.toolClick(new Pt(frame.bounds().x() + 60, frame.bounds().y() + 60));
+            assertEquals(List.of(), failures);
+            assertEquals(
+                1,
+                workspace.state().snapshot().children(interaction).stream()
+                    .filter(i -> i.stereotype().equals(kind("Lifeline")))
+                    .count());
+            workspace.save();
+          } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+          }
+        });
+  }
+
+  @Test
   void clicksBindMessagesToUnviewedOperandsIncludingNestedOnes() throws Exception {
     var capabilities = UmlProfile.install(Capabilities.none());
     var env =
@@ -149,5 +197,54 @@ class UmlSequenceClickTest {
     assertEquals(1, messages.size());
     assertEquals(sender, messages.getFirst().ownerId());
     assertEquals(Optional.of(new Ref(receiver)), messages.getFirst().get("receiver"));
+  }
+
+  @Test
+  void theTreeShowsAnInteractionWithOneSequenceDiagramAsTheDiagram() throws Exception {
+    var capabilities = UmlProfile.install(Capabilities.none());
+    var env =
+        Profiles.compile(UmlProfile.bundledPackage(), Repository.empty(), capabilities)
+            .environment();
+    var initial = Snapshot.create(UUID.randomUUID(), "Model", env);
+    try (var store = GenericStore.create(temp.resolve("tree"), initial)) {}
+    var runtime =
+        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    SwingUtilities.invokeAndWait(
+        () -> {
+          try (var workspace = new ProfileModelWorkspace(runtime)) {
+            workspace.open(temp.resolve("tree"));
+            var sequence = new DiagramTypeId("org.architect.uml", "SequenceDiagram");
+            var diagram =
+                workspace
+                    .execute(new CreateDiagram(sequence, initial.modelId(), "Checkout"))
+                    .created()
+                    .getFirst();
+            var interaction = workspace.state().snapshot().diagrams().get(diagram).ownerId();
+            workspace.execute(
+                new CreateItem(kind("Lifeline"), interaction, Map.of("name", new Text("cart"))));
+            var tree = new ProfileModelTree();
+            tree.rebuild(workspace.state().snapshot(), workspace.state().index());
+            // One row for the interaction and its diagram, the lifeline under it.
+            assertEquals(List.of("Model", "Checkout", "cart"), tree.labels());
+            assertTrue(tree.select(interaction));
+            var row = tree.selectedRow();
+            assertEquals(diagram, row.id());
+            assertTrue(row.diagram());
+            assertEquals(interaction, row.item());
+
+            // A second diagram of the interaction shows the interaction again.
+            workspace.execute(
+                new CreateDiagram(
+                    new DiagramTypeId("org.architect.uml", "TimingDiagram"),
+                    interaction,
+                    "Timing"));
+            tree.rebuild(workspace.state().snapshot(), workspace.state().index());
+            assertEquals(List.of("Model", "Checkout", "Checkout", "Timing", "cart"), tree.labels());
+            assertTrue(tree.select(interaction));
+            assertFalse(tree.selectedRow().diagram());
+          } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+          }
+        });
   }
 }

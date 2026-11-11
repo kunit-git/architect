@@ -202,30 +202,26 @@ abstract class ViewEditor extends JPanel {
       String title, Collection<StereotypeId> offered, Set<StereotypeId> current) {
     var ids = new ArrayList<>(offered);
     ids.sort(Comparator.comparing(this::typeLabel).thenComparing(StereotypeId::toString));
-    var list = new JList<>(ids.toArray(StereotypeId[]::new));
-    list.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-    list.setVisibleRowCount(16);
-    list.setCellRenderer(
-        new DefaultListCellRenderer() {
-          @Override
-          public java.awt.Component getListCellRendererComponent(
-              JList<?> l, Object value, int index, boolean selected, boolean focus) {
-            var id = (StereotypeId) value;
-            return super.getListCellRendererComponent(
-                l, typeLabel(id) + "   " + id.namespace(), index, selected, focus);
-          }
-        });
-    var indices = new ArrayList<Integer>();
-    for (int i = 0; i < ids.size(); i++) if (current.contains(ids.get(i))) indices.add(i);
-    list.setSelectedIndices(indices.stream().mapToInt(Integer::intValue).toArray());
-    if (!indices.isEmpty()) list.ensureIndexIsVisible(indices.getFirst());
+    var table =
+        new RowTable<StereotypeId>(
+            List.of(
+                new RowTable.Col<>("Type", this::typeLabel),
+                new RowTable.Col<>("Profile", StereotypeId::namespace)),
+            true);
+    table.getAccessibleContext().setAccessibleName(title);
+    table.setRows(ids);
+    table.check(current::contains);
+    table.fit(16).focusWhenShown();
+    var first = ids.stream().filter(current::contains).findFirst();
+    table.select(first.map(ids::indexOf).orElse(0));
     var panel = new JPanel(new BorderLayout(0, 6));
     panel.add(
-        new JLabel("Elements of these types (and their specializations):"), BorderLayout.NORTH);
-    panel.add(new JScrollPane(list), BorderLayout.CENTER);
-    panel.putClientProperty("list", list);
+        new JLabel("Check the types to include (their specializations are included too):"),
+        BorderLayout.NORTH);
+    panel.add(new JScrollPane(table), BorderLayout.CENTER);
+    panel.putClientProperty("types", table);
     if (host.dialogs().showPanel(title, panel, List.of("OK", "Cancel")) != 0) return null;
-    var chosen = new TreeSet<>(list.getSelectedValuesList());
+    var chosen = new TreeSet<>(table.checkedValues());
     if (chosen.isEmpty()) {
       host.setStatus("Choose at least one element type");
       return null;

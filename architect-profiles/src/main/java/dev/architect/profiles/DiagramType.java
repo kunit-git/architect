@@ -24,6 +24,7 @@ public record DiagramType(
     List<Nesting> nesting,
     String layout,
     Frame frame,
+    Subject subject,
     String kind,
     Table table,
     Matrix matrix,
@@ -58,6 +59,7 @@ public record DiagramType(
         nesting,
         layout,
         frame,
+        null,
         DIAGRAM,
         null,
         null,
@@ -167,6 +169,13 @@ public record DiagramType(
   public Optional<Frame> frameOf() {
     return Optional.ofNullable(frame);
   }
+
+  /**
+   * The single semantic owner and frame of a diagram. Creation reuses an owner of this stereotype,
+   * or creates one under the requested owner, naming it through {@code nameProperty}. Its frame is
+   * created in the same transaction; views of other subjects or their content are not allowed.
+   */
+  public record Subject(StereotypeId stereotype, String presentation, String nameProperty) {}
 
   public record PaletteGroup(String label, List<Tool> tools) {
     public PaletteGroup {

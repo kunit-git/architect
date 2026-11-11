@@ -93,10 +93,11 @@ class UmlRegressionTest {
     editor.execute(new AddNode(diagram, a, Bounds.of(0, 0, 100, 40)));
     editor.execute(new AddNode(diagram, b, Bounds.of(200, 0, 100, 40)));
     var frame =
-        editor
-            .execute(new AddNode(diagram, interaction, Bounds.of(-50, -50, 400, 300)))
-            .created()
-            .getFirst();
+        editor.state().snapshot().nodes().values().stream()
+            .filter(n -> n.diagramId().equals(diagram) && n.itemId().equals(interaction))
+            .findFirst()
+            .orElseThrow()
+            .id();
     var owner = interaction;
     UUID outerView = null;
     for (int i = 0; i < 3; i++) {

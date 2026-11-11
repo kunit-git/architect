@@ -58,6 +58,12 @@ final class ScriptedDialogs implements Dialogs {
   }
 
   @Override
+  public int chooseRow(
+      String title, String message, List<String> headings, List<List<String>> rows) {
+    return (Integer) next("choose row: " + title + ": " + message + " " + rows);
+  }
+
+  @Override
   public void error(String title, String message) {
     asked.add("error: " + title + ": " + message);
     errors.add(title + ": " + message);

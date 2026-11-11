@@ -264,6 +264,14 @@ public final class Catalog {
     o.put("id", str(d.id().toString()));
     o.put("label", str(d.label()));
     o.put("owners", ids(d.owners()));
+    if (d.subject() != null)
+      o.put(
+          "subject",
+          new JsonObject(
+              Map.of(
+                  "stereotype", str(d.subject().stereotype().toString()),
+                  "presentation", str(d.subject().presentation()),
+                  "nameProperty", str(d.subject().nameProperty()))));
     if (!d.graphical()) {
       // A table or matrix is not drawn: it has presets instead of presentations and a palette.
       o.put("kind", str(d.kind()));

@@ -67,7 +67,33 @@ class PackagedSmoke {
 
   static void await(Callable<Boolean> ready) throws Exception {
     long deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos();
-    while (!ready.call()) { if (System.nanoTime() > deadline) throw new AssertionError("UI timed out"); Thread.sleep(50); }
+    while (!ready.call()) { if (System.nanoTime() > deadline) { dumpFocus(); throw new AssertionError("UI timed out"); } Thread.sleep(50); }
+  }
+
+  /**
+   * A dialog's text field has the keyboard focus. JOptionPane moves focus into its field only after
+   * the dialog window gains focus, so waiting for the window alone lets typed keys get lost.
+   */
+  static void awaitDialogInput() throws Exception {
+    await(() -> edt(() -> {
+      var manager = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+      return manager.getFocusedWindow() instanceof JDialog
+          && manager.getFocusOwner() instanceof javax.swing.text.JTextComponent;
+    }));
+  }
+
+  /** What had the focus, and which windows were showing, when a wait timed out. */
+  static void dumpFocus() {
+    try {
+      edt(() -> {
+        var manager = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+        System.err.println("Focused window: " + manager.getFocusedWindow());
+        System.err.println("Focus owner: " + manager.getFocusOwner());
+        for (var w : Window.getWindows())
+          if (w.isShowing()) System.err.println("Showing: " + w.getClass().getName() + " " + (w instanceof Dialog d ? d.getTitle() : w instanceof Frame f ? f.getTitle() : ""));
+        return null;
+      });
+    } catch (Exception e) { System.err.println("Focus dump failed: " + e); }
   }
 
   static Robot robot;
@@ -152,12 +178,12 @@ class PackagedSmoke {
         key(KeyEvent.VK_SHIFT, KeyEvent.VK_F10);                 // context menu
         await(() -> edt(() -> MenuSelectionManager.defaultManager().getSelectedPath().length > 0));
         key(KeyEvent.VK_DOWN); key(KeyEvent.VK_ENTER);         // the first item, "New Element…"
-        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
+        awaitDialogInput();
         type("enumeration"); key(KeyEvent.VK_ENTER);           // the picker: filter to a named element
         await(() -> edt(frame::getTitle).startsWith("*Smoke"));
         focusTree(frame);
         key(KeyEvent.VK_F2);                                      // rename the new item
-        await(() -> edt(() -> KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog));
+        awaitDialogInput();
         key(KeyEvent.VK_CONTROL, KeyEvent.VK_A); type("smoke"); key(KeyEvent.VK_ENTER);
         await(() -> edt(() -> !(KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusedWindow() instanceof JDialog)));
         focusTree(frame);

@@ -102,6 +102,36 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public int chooseRow(
+      String title, String message, List<String> headings, List<List<String>> rows) {
+    if (rows.isEmpty()) return -1;
+    var cols = new ArrayList<RowTable.Col<List<String>>>();
+    for (int i = 0; i < headings.size(); i++) {
+      int column = i;
+      cols.add(new RowTable.Col<>(headings.get(i), row -> row.get(column)));
+    }
+    var table = new RowTable<>(cols);
+    table.getAccessibleContext().setAccessibleName(message);
+    table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    table.setRows(rows);
+    table.fit(Math.min(16, rows.size())).focusWhenShown();
+    table.select(0);
+    var label = new JLabel(message);
+    label.setLabelFor(table);
+    var panel = new JPanel(new BorderLayout(0, 6));
+    panel.add(label, BorderLayout.NORTH);
+    panel.add(new JScrollPane(table), BorderLayout.CENTER);
+    // A double click chooses, like OK.
+    table.onDoubleClick(
+        () -> {
+          var pane = (JOptionPane) SwingUtilities.getAncestorOfClass(JOptionPane.class, table);
+          if (pane != null) pane.setValue("OK");
+        });
+    if (showPanel(title, panel, List.of("OK", "Cancel")) != 0) return -1;
+    return table.selectedIndex();
+  }
+
+  @Override
   public int showPanel(String title, JComponent panel, List<String> buttons) {
     var array = buttons.toArray();
     var pane =

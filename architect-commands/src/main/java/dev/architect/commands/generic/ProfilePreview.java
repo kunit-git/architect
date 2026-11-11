@@ -101,8 +101,10 @@ public final class ProfilePreview {
         steps.add(new Step(typeId, null, Outcome.SKIPPED, "no item may own it", List.of()));
         continue;
       }
-      var diagram =
-          editor.execute(new CreateDiagram(typeId, owner.get(), type.label())).created().getFirst();
+      var result = editor.execute(new CreateDiagram(typeId, owner.get(), type.label()));
+      var diagram = result.created().getFirst();
+      for (var id : result.created())
+        if (editor.state().snapshot().item(id).isPresent()) created.add(id);
       diagrams.add(diagram);
       new Run(env, editor, type, diagram, created, steps).all();
     }

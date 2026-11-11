@@ -17,10 +17,27 @@ import javax.swing.tree.*;
  * name} property, or the stereotype's label when there is none, so a file-defined stereotype shows
  * up without UI code. Expansion and selection survive rebuilds by ID. Items can be dragged onto a
  * diagram.
+ *
+ * <p>An item that exists only to be one diagram's subject (a UML interaction with its single
+ * sequence diagram) shows as one row: the diagram, carrying the item as its {@link Row#subject()},
+ * with the item's children under it. The item stays in the model; the tree just does not show it as
+ * a separate container. Once the item has another diagram, or no diagram, it shows as usual.
  */
 final class ProfileModelTree extends JTree {
-  /** One tree row: an item or a diagram. */
-  record Row(UUID id, String label, String kind, boolean diagram) {
+  /**
+   * One tree row: an item or a diagram. A diagram row may carry the {@code subject} item it stands
+   * for, whose children it lists and whose edits (create, paste, delete, form) it takes.
+   */
+  record Row(UUID id, String label, String kind, boolean diagram, UUID subject) {
+    Row(UUID id, String label, String kind, boolean diagram) {
+      this(id, label, kind, diagram, null);
+    }
+
+    /** The model item this row edits: the item, a diagram's subject, or null for a diagram. */
+    UUID item() {
+      return diagram ? subject : id;
+    }
+
     @Override
     public String toString() {
       return label + "  —  " + kind;
@@ -112,20 +129,43 @@ final class ProfileModelTree extends JTree {
 
   private DefaultMutableTreeNode node(Snapshot s, Index index, UUID id, Set<UUID> seen) {
     var item = s.item(id).orElseThrow();
-    var n = new DefaultMutableTreeNode(new Row(id, label(s, id), kind(s, item), false));
+    var merged = id.equals(s.modelId()) ? null : subjectDiagram(s, index, item);
+    var n =
+        new DefaultMutableTreeNode(
+            merged == null
+                ? new Row(id, label(s, id), kind(s, item), false)
+                : new Row(merged.id(), merged.name(), typeLabel(s, merged), true, id));
     if (!seen.add(id)) return n;
-    var diagrams = new ArrayList<Diagram>();
-    for (var d : index.diagrams(id)) diagrams.add(s.diagrams().get(d));
-    diagrams.sort(Comparator.comparing(Diagram::name).thenComparing(Diagram::id));
-    for (var d : diagrams) {
-      var type = s.environment().diagramType(d.type()).map(DiagramType::label).orElse("Diagram");
-      n.add(new DefaultMutableTreeNode(new Row(d.id(), d.name(), type, true)));
+    if (merged == null) {
+      var diagrams = new ArrayList<Diagram>();
+      for (var d : index.diagrams(id)) diagrams.add(s.diagrams().get(d));
+      diagrams.sort(Comparator.comparing(Diagram::name).thenComparing(Diagram::id));
+      for (var d : diagrams)
+        n.add(new DefaultMutableTreeNode(new Row(d.id(), d.name(), typeLabel(s, d), true)));
     }
     var children = new ArrayList<Item>();
     for (var c : index.children(id)) children.add(s.item(c).orElseThrow());
     children.sort(dev.architect.mcp.ProfileTools.treeOrder(s));
     for (var c : children) n.add(node(s, index, c.id(), seen));
     return n;
+  }
+
+  /**
+   * The one diagram {@code item} owns when that diagram's type declares {@code item}'s stereotype
+   * as its subject, or null: the item is then shown as that diagram.
+   */
+  static Diagram subjectDiagram(Snapshot s, Index index, Item item) {
+    var ids = index.diagrams(item.id());
+    if (ids.size() != 1) return null;
+    var d = s.diagrams().get(ids.iterator().next());
+    var subject = s.environment().diagramType(d.type()).map(DiagramType::subject).orElse(null);
+    return subject != null && s.environment().isA(item.stereotype(), subject.stereotype())
+        ? d
+        : null;
+  }
+
+  private static String typeLabel(Snapshot s, Diagram d) {
+    return s.environment().diagramType(d.type()).map(DiagramType::label).orElse("Diagram");
   }
 
   private static List<TreePath> paths(DefaultMutableTreeNode root) {
@@ -136,10 +176,14 @@ final class ProfileModelTree extends JTree {
     return out;
   }
 
-  /** Selects and reveals the row of {@code id}; false if it is not in the tree. */
+  /**
+   * Selects and reveals the row of {@code id}, or of the diagram standing for it; false if it is
+   * not in the tree.
+   */
   boolean select(UUID id) {
     for (var path : paths((DefaultMutableTreeNode) model.getRoot()))
-      if (row(path.getLastPathComponent()) instanceof Row r && r.id().equals(id)) {
+      if (row(path.getLastPathComponent()) instanceof Row r
+          && (r.id().equals(id) || id.equals(r.subject()))) {
         setSelectionPath(path);
         scrollPathToVisible(path);
         return true;

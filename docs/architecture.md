@@ -98,7 +98,11 @@ Git revisions, not from conflict-marker text in the working tree.
 Views resolve IDs against immutable state; they do not own mutable semantic copies. UI updates
 are dispatched onto Swing's event thread. Dialogs have an interface so recovery, conflict and
 editing flows can be exercised with scripted answers. Pending field edits remain associated
-with the item for which the editor was created.
+with the item for which the editor was created. Installed language form presentations supply
+common/advanced grouping and explanatory hover text through the compiled environment. This
+presentation guidance does not change pinned profile packages or semantic state. File-defined
+properties use generic help and remain visible by default, with derived summaries in Advanced.
+The desktop remembers Advanced expansion in per-user settings.
 
 The shared scene drives screen rendering, hit testing and export. Geometry is presentation
 state; moving a shape does not rewrite semantics. Nesting is checked against the diagram type;
