@@ -29,11 +29,14 @@ class ViewQueryTest {
                   "stereotypes/pkg.json",
                   "{'id':'Pkg','label':'Package','properties':[{'key':'name','label':'Name','type':'text'}],'contains':[{'role':'elements','targets':['Pkg','Req','Part']}]}")
               .file(
+                  "stereotypes/thing.json",
+                  "{'id':'Thing','label':'Thing','abstract':true,'properties':[{'key':'name','label':'Name','type':'text'}]}")
+              .file(
+                  "stereotypes/motor.json", "{'id':'Motor','label':'Motor','specializes':['Part']}")
+              .file(
                   "stereotypes/req.json",
                   "{'id':'Req','label':'Req','properties':[{'key':'name','label':'Name','type':'text'},{'key':'text','label':'Text','type':'text'}],'contains':[{'role':'nested','targets':['Req']}]}")
-              .file(
-                  "stereotypes/part.json",
-                  "{'id':'Part','label':'Part','properties':[{'key':'name','label':'Name','type':'text'}]}")
+              .file("stereotypes/part.json", "{'id':'Part','label':'Part','specializes':['Thing']}")
               .file(
                   "stereotypes/satisfies.json",
                   "{'id':'Satisfies','label':'Satisfies','properties':[{'key':'supplier','label':'Req','type':{'reference':['Req']},'multiplicity':'1'}],'roles':[{'id':'client','owner':['Part']},{'id':'supplier','property':'supplier'}]}")
@@ -85,16 +88,16 @@ class ViewQueryTest {
     var spec = ViewSpecs.preset(type.table());
     assertEquals(
         List.of(a, nested, b, deep),
-        q.rows(pkg.id(), true, spec.rowTypes()),
+        q.rows(pkg.id(), true, spec.rowTypes(), false),
         "depth first in tree order: A, its nested A.1, B, then the sub-package's C");
     assertEquals(
         List.of("A", "A.1", "B", "C"),
-        q.rows(pkg.id(), true, spec.rowTypes()).stream().map(i -> label(i)).toList());
+        q.rows(pkg.id(), true, spec.rowTypes(), false).stream().map(i -> label(i)).toList());
     assertEquals(
         List.of("A", "B"),
-        q.rows(pkg.id(), false, spec.rowTypes()).stream().map(i -> label(i)).toList(),
+        q.rows(pkg.id(), false, spec.rowTypes(), false).stream().map(i -> label(i)).toList(),
         "without recursion only the scope's own children");
-    assertEquals(List.of(deep), q.rows(sub.id(), false, spec.rowTypes()));
+    assertEquals(List.of(deep), q.rows(sub.id(), false, spec.rowTypes(), false));
 
     var by = spec.column("by").orElseThrow();
     assertEquals("Engine", q.text(spec, a, by));
@@ -116,6 +119,9 @@ class ViewQueryTest {
         ViewSpecs.preset(type.table()).withScope(scope, false).withCell(row, "notes", "a, \"b\"");
     var d = ViewSpecs.with(new Diagram(UUID.randomUUID(), scope, type.id(), "Reqs", null), spec);
     assertEquals(spec, ViewSpecs.table(d, type));
+    assertFalse(spec.subtypes(), "subtypes are off by default");
+    var withSubtypes = spec.withSubtypes(true);
+    assertEquals(withSubtypes, ViewSpecs.table(ViewSpecs.with(d, withSubtypes), type));
     assertTrue(
         ViewSpecs.check(env, snapshot, d, type).stream()
             .anyMatch(p -> p.code().equals("VIEW_SCOPE_MISSING")));
@@ -131,6 +137,22 @@ class ViewQueryTest {
     assertEquals(
         "Name,Notes\r\nA,\"a, \"\"b\"\"\"\r\n",
         ViewQuery.csv(List.of("Name", "Notes"), List.of(List.of("A", "a, \"b\""))));
+  }
+
+  @Test
+  void rowsOfAConcreteTypeIncludeSubtypesOnlyWhenAsked() {
+    var root = snapshot.modelId();
+    var part = add("Part", root, "Wheel", Map.of());
+    var motor = add("Motor", root, "Motor", Map.of());
+    var q = new ViewQuery(snapshot, Index.of(snapshot));
+    var parts = Set.of(sid(T + ":Part"));
+
+    assertEquals(List.of(part), q.rows(root, false, parts, false), "a motor is a part, not listed");
+    assertEquals(List.of(motor, part), q.rows(root, false, parts, true));
+    assertEquals(
+        List.of(motor, part),
+        q.rows(root, false, Set.of(sid(T + ":Thing")), false),
+        "an abstract type lists its concrete kinds either way");
   }
 
   @Test

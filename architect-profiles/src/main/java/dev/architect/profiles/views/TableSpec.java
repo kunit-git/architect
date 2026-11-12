@@ -7,13 +7,15 @@ import java.util.*;
 /**
  * The configuration of one table, kept with its diagram as the extension {@value ViewSpecs#TABLE}:
  * the scope whose elements are rows (null: the diagram's owner), whether nested elements are
- * included, the row element types, the columns, and the text of custom cells by row element and
- * column ID.
+ * included, the row element types, whether elements of their subtypes are rows too (otherwise a
+ * concrete row type takes only its own elements), the columns, and the text of custom cells by row
+ * element and column ID.
  */
 public record TableSpec(
     UUID scope,
     boolean recursive,
     Set<StereotypeId> rowTypes,
+    boolean subtypes,
     List<Column> columns,
     SortedMap<UUID, SortedMap<String, String>> cells) {
   public TableSpec {
@@ -45,11 +47,11 @@ public record TableSpec(
   }
 
   public TableSpec withScope(UUID newScope, boolean newRecursive) {
-    return new TableSpec(newScope, newRecursive, rowTypes, columns, cells);
+    return new TableSpec(newScope, newRecursive, rowTypes, subtypes, columns, cells);
   }
 
   public TableSpec withRowTypes(Set<StereotypeId> types) {
-    return new TableSpec(scope, recursive, types, columns, cells);
+    return new TableSpec(scope, recursive, types, subtypes, columns, cells);
   }
 
   /** A copy with {@code newColumns}; cells of columns no longer present are dropped. */
@@ -63,7 +65,11 @@ public record TableSpec(
           v.keySet().retainAll(ids);
           kept.put(row, v);
         });
-    return new TableSpec(scope, recursive, rowTypes, newColumns, kept);
+    return new TableSpec(scope, recursive, rowTypes, subtypes, newColumns, kept);
+  }
+
+  public TableSpec withSubtypes(boolean newSubtypes) {
+    return new TableSpec(scope, recursive, rowTypes, newSubtypes, columns, cells);
   }
 
   /** A copy with the cell set, or removed when {@code text} is empty. */
@@ -73,14 +79,14 @@ public record TableSpec(
     if (text == null || text.isEmpty()) values.remove(column);
     else values.put(column, text);
     copy.put(row, values);
-    return new TableSpec(scope, recursive, rowTypes, columns, copy);
+    return new TableSpec(scope, recursive, rowTypes, subtypes, columns, copy);
   }
 
   /** A copy keeping only the cells of rows {@code keep} accepts. */
   public TableSpec retainRows(java.util.function.Predicate<UUID> keep) {
     var copy = new TreeMap<UUID, SortedMap<String, String>>(cells);
     copy.keySet().removeIf(keep.negate());
-    return new TableSpec(scope, recursive, rowTypes, columns, copy);
+    return new TableSpec(scope, recursive, rowTypes, subtypes, columns, copy);
   }
 
   public Optional<Column> column(String id) {

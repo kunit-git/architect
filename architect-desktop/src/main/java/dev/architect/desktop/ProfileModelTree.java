@@ -25,8 +25,10 @@ import javax.swing.tree.*;
  *
  * <p>An owner's connections (relationships) are listed under one {@link Folder} row after its other
  * children, sorted by type and then in tree order, so an element with many relationships stays easy
- * to navigate. The folder is presentation only: it is not in the model, and an owner without
- * connections has none.
+ * to navigate. Likewise the features a classifier owns in the {@link #MEMBER_FOLDERS} containment
+ * roles (attributes, operations) are listed, in tree order, under one folder per role right after
+ * its diagrams. Folders are presentation only: they are not in the model, and an owner with nothing
+ * to put in one has none.
  */
 final class ProfileModelTree extends JTree {
   /**
@@ -49,14 +51,24 @@ final class ProfileModelTree extends JTree {
     }
   }
 
-  /** The folder grouping {@code owner}'s connections; not a model element. */
-  record Folder(UUID owner, int count) {
-    static final String LABEL = "Relationships";
+  /**
+   * A folder grouping some of {@code owner}'s children under {@code label}; not a model element.
+   */
+  record Folder(UUID owner, String label, int count) {
+    static final String RELATIONSHIPS = "Relationships";
 
     @Override
     public String toString() {
-      return LABEL + "  (" + count + ")";
+      return label + "  (" + count + ")";
     }
+  }
+
+  /** Containment roles whose children are grouped in a folder, in display order, with its label. */
+  static final SequencedMap<String, String> MEMBER_FOLDERS = new LinkedHashMap<>();
+
+  static {
+    MEMBER_FOLDERS.put("ownedAttributes", "Attributes");
+    MEMBER_FOLDERS.put("ownedOperations", "Operations");
   }
 
   private final DefaultTreeModel model = new DefaultTreeModel(new DefaultMutableTreeNode());
@@ -109,14 +121,16 @@ final class ProfileModelTree extends JTree {
     return path == null ? null : row(path.getLastPathComponent());
   }
 
-  /** The owner of the selected relationships folder, or null if no folder is selected. */
-  UUID selectedFolderOwner() {
+  /** The selected folder, or null if no folder is selected. */
+  Folder selectedFolder() {
     var path = getSelectionPath();
-    return path != null
-            && path.getLastPathComponent() instanceof DefaultMutableTreeNode n
-            && n.getUserObject() instanceof Folder f
-        ? f.owner()
-        : null;
+    return path == null ? null : folder(path.getLastPathComponent());
+  }
+
+  /** The owner of the selected folder, or null if no folder is selected. */
+  UUID selectedFolderOwner() {
+    var folder = selectedFolder();
+    return folder == null ? null : folder.owner();
   }
 
   private static Row row(Object node) {
@@ -133,7 +147,7 @@ final class ProfileModelTree extends JTree {
   /** Rebuilds from {@code s}, keeping expansion and selection by ID. */
   void rebuild(Snapshot s, Index index) {
     var expanded = new HashSet<UUID>();
-    var expandedFolders = new HashSet<UUID>();
+    var expandedFolders = new HashSet<List<Object>>();
     var rootNode = (DefaultMutableTreeNode) model.getRoot();
     if (rootNode.getUserObject() instanceof Row) {
       var e = getExpandedDescendants(new TreePath(rootNode));
@@ -141,18 +155,18 @@ final class ProfileModelTree extends JTree {
         while (e.hasMoreElements()) {
           var last = e.nextElement().getLastPathComponent();
           if (row(last) instanceof Row r) expanded.add(r.id());
-          else if (folder(last) instanceof Folder f) expandedFolders.add(f.owner());
+          else if (folder(last) instanceof Folder f) expandedFolders.add(key(f));
         }
     }
     var selected = selectedRow();
-    var selectedFolder = selectedFolderOwner();
+    var selectedFolder = selectedFolder();
     var root = node(s, index, s.modelId(), new HashSet<>());
     model.setRoot(root);
     expandPath(new TreePath(root));
     for (var path : paths(root)) {
       var last = path.getLastPathComponent();
       if ((row(last) instanceof Row r && expanded.contains(r.id()))
-          || (folder(last) instanceof Folder f && expandedFolders.contains(f.owner())))
+          || (folder(last) instanceof Folder f && expandedFolders.contains(key(f))))
         expandPath(path);
     }
     if (selected != null) select(selected.id());
@@ -175,22 +189,47 @@ final class ProfileModelTree extends JTree {
       for (var d : diagrams)
         n.add(new DefaultMutableTreeNode(new Row(d.id(), d.name(), typeLabel(s, d), true)));
     }
+    var env = s.environment();
     var children = new ArrayList<Item>();
     var connections = new ArrayList<Item>();
+    var members = new LinkedHashMap<String, List<Item>>();
+    for (var role : MEMBER_FOLDERS.keySet()) members.put(role, new ArrayList<>());
     for (var c : index.children(id)) {
       var child = s.item(c).orElseThrow();
-      (s.environment().isConnection(child.stereotype()) ? connections : children).add(child);
+      if (env.isConnection(child.stereotype())) connections.add(child);
+      else members.getOrDefault(env.ownerRole(item, child), children).add(child);
     }
     var order = dev.architect.mcp.ProfileTools.treeOrder(s);
+    members.forEach(
+        (role, list) -> {
+          list.sort(order);
+          addFolder(s, index, n, new Folder(id, MEMBER_FOLDERS.get(role), list.size()), list, seen);
+        });
     children.sort(order);
     for (var c : children) n.add(node(s, index, c.id(), seen));
-    if (!connections.isEmpty()) {
-      connections.sort(Comparator.comparing((Item c) -> kind(s, c)).thenComparing(order));
-      var folder = new DefaultMutableTreeNode(new Folder(id, connections.size()));
-      for (var c : connections) folder.add(node(s, index, c.id(), seen));
-      n.add(folder);
-    }
+    connections.sort(Comparator.comparing((Item c) -> kind(s, c)).thenComparing(order));
+    addFolder(
+        s, index, n, new Folder(id, Folder.RELATIONSHIPS, connections.size()), connections, seen);
     return n;
+  }
+
+  /** Adds {@code folder} holding {@code items} under {@code parent}, unless there are none. */
+  private void addFolder(
+      Snapshot s,
+      Index index,
+      DefaultMutableTreeNode parent,
+      Folder folder,
+      List<Item> items,
+      Set<UUID> seen) {
+    if (items.isEmpty()) return;
+    var node = new DefaultMutableTreeNode(folder);
+    for (var c : items) node.add(node(s, index, c.id(), seen));
+    parent.add(node);
+  }
+
+  /** Identifies a folder across rebuilds, whatever its count. */
+  private static List<Object> key(Folder f) {
+    return List.of(f.owner(), f.label());
   }
 
   private static Folder folder(Object node) {
@@ -199,9 +238,9 @@ final class ProfileModelTree extends JTree {
         : null;
   }
 
-  private void selectFolder(UUID owner) {
+  private void selectFolder(Folder folder) {
     for (var path : paths((DefaultMutableTreeNode) model.getRoot()))
-      if (folder(path.getLastPathComponent()) instanceof Folder f && f.owner().equals(owner)) {
+      if (folder(path.getLastPathComponent()) instanceof Folder f && key(f).equals(key(folder))) {
         setSelectionPath(path);
         scrollPathToVisible(path);
         return;
@@ -249,14 +288,14 @@ final class ProfileModelTree extends JTree {
     return false;
   }
 
-  /** Every row label in display order, relationships folders included, for tests and readers. */
+  /** Every row label in display order, folders included, for tests and readers. */
   List<String> labels() {
     var out = new ArrayList<String>();
     var e = ((DefaultMutableTreeNode) model.getRoot()).preorderEnumeration();
     while (e.hasMoreElements()) {
       var node = e.nextElement();
       if (row(node) instanceof Row r) out.add(r.label());
-      else if (folder(node) != null) out.add(Folder.LABEL);
+      else if (folder(node) instanceof Folder f) out.add(f.label());
     }
     return out;
   }

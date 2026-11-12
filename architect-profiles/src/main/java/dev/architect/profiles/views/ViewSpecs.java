@@ -28,7 +28,7 @@ public final class ViewSpecs {
 
   /** The table a new diagram of {@code type} starts with: its presets, scoped to its owner. */
   public static TableSpec preset(DiagramType.Table t) {
-    return new TableSpec(null, t.recursive(), t.rowTypes(), t.columns(), null);
+    return new TableSpec(null, t.recursive(), t.rowTypes(), false, t.columns(), null);
   }
 
   public static MatrixSpec preset(DiagramType.Matrix m) {
@@ -48,7 +48,7 @@ public final class ViewSpecs {
         // Reported by check(); shown with the presets meanwhile.
       }
     return type.table() == null
-        ? new TableSpec(null, false, Set.of(), List.of(), null)
+        ? new TableSpec(null, false, Set.of(), false, List.of(), null)
         : preset(type.table());
   }
 
@@ -91,6 +91,7 @@ public final class ViewSpecs {
     if (t.scope() != null) o.put("scope", new JsonString(t.scope().toString()));
     o.put("recursive", new JsonBoolean(t.recursive()));
     o.put("rowTypes", ids(t.rowTypes()));
+    if (t.subtypes()) o.put("subtypes", new JsonBoolean(true));
     o.put("columns", new JsonArray(t.columns().stream().map(ViewSpecs::encode).toList()));
     if (!t.cells().isEmpty()) {
       var cells = new LinkedHashMap<String, JsonValue>();
@@ -167,6 +168,7 @@ public final class ViewSpecs {
         optionalUuid(o.get("scope")),
         bool(o.get("recursive")),
         types(o.get("rowTypes"), "rowTypes"),
+        bool(o.get("subtypes"), "subtypes"),
         columns,
         cells);
   }
@@ -224,9 +226,13 @@ public final class ViewSpecs {
   }
 
   private static boolean bool(JsonValue json) {
+    return bool(json, "recursive");
+  }
+
+  private static boolean bool(JsonValue json, String what) {
     if (json == null) return false;
     if (json instanceof JsonBoolean b) return b.value();
-    throw new IllegalArgumentException("recursive is not a boolean");
+    throw new IllegalArgumentException(what + " is not a boolean");
   }
 
   private static UUID optionalUuid(JsonValue json) {
@@ -268,6 +274,7 @@ public final class ViewSpecs {
                     t.scope() == null ? null : map.apply(t.scope()),
                     t.recursive(),
                     t.rowTypes(),
+                    t.subtypes(),
                     t.columns(),
                     cells)));
         changed = true;

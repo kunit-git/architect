@@ -65,7 +65,8 @@ class Sysml1ViewsTest {
     var type = snapshot.environment().diagramType(d.type()).orElseThrow();
     var spec = ViewSpecs.table(d, type);
     var q = new ViewQuery(snapshot, editor.state().index());
-    var rows = q.rows(spec.scopeOr(d.ownerId()), spec.recursive(), spec.rowTypes());
+    var rows =
+        q.rows(spec.scopeOr(d.ownerId()), spec.recursive(), spec.rowTypes(), spec.subtypes());
     assertEquals(Set.of(speed, range), Set.copyOf(rows.stream().map(i -> i.id()).toList()));
     var speedRow = rows.stream().filter(i -> i.id().equals(speed)).findFirst().orElseThrow();
     assertEquals("Engine", q.text(spec, speedRow, spec.column("satisfiedBy").orElseThrow()));

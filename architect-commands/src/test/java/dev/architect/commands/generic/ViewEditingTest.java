@@ -102,7 +102,8 @@ class ViewEditingTest {
     assertEquals(ViewSpecs.preset(type.table()), spec);
 
     var q = query();
-    var rows = q.rows(spec.scopeOr(d.ownerId()), spec.recursive(), spec.rowTypes());
+    var rows =
+        q.rows(spec.scopeOr(d.ownerId()), spec.recursive(), spec.rowTypes(), spec.subtypes());
     assertEquals(List.of(api, db), rows.stream().map(i -> i.id()).toList());
     var apiRow = rows.getFirst();
     assertEquals("db", q.text(spec, apiRow, spec.column("dependsOn").orElseThrow()));

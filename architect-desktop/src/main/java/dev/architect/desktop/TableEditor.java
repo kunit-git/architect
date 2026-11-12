@@ -30,6 +30,7 @@ final class TableEditor extends ViewEditor {
       button("", "The package whose elements are rows", this::chooseScope);
   private final JCheckBox nested = new JCheckBox("Include nested");
   private final JButton types = button("", "The element types listed", this::chooseTypes);
+  private final JCheckBox subtypes = new JCheckBox("Include subtypes");
   private TableSpec spec;
   private boolean updating;
 
@@ -70,12 +71,20 @@ final class TableEditor extends ViewEditor {
           if (!updating && spec != null)
             change("Include nested elements", spec.withScope(spec.scope(), nested.isSelected()));
         });
+    subtypes.setToolTipText(
+        "Also list elements whose type specializes a row type (e.g. activities in a class table)");
+    subtypes.addActionListener(
+        e -> {
+          if (!updating && spec != null)
+            change("Include subtypes", spec.withSubtypes(subtypes.isSelected()));
+        });
     var toolbar = toolbarRow();
     toolbar.add(new JLabel("Scope:"));
     toolbar.add(scope);
     toolbar.add(nested);
     toolbar.add(new JLabel("Types:"));
     toolbar.add(types);
+    toolbar.add(subtypes);
     toolbar.add(button("Columns…", "Add, remove and order the columns", this::editColumns));
     var scroll = new JScrollPane(table);
     scroll
@@ -104,8 +113,9 @@ final class TableEditor extends ViewEditor {
       scope.setText(scopeLabel(owner));
       nested.setSelected(spec.recursive());
       types.setText(typesLabel(spec.rowTypes()));
+      subtypes.setSelected(spec.subtypes());
       var q = query();
-      rows.reset(q, spec, q.rows(owner, spec.recursive(), spec.rowTypes()));
+      rows.reset(q, spec, q.rows(owner, spec.recursive(), spec.rowTypes(), spec.subtypes()));
       summary.setText(rows.items.size() + (rows.items.size() == 1 ? " row" : " rows"));
       for (var id : selected) reveal(id);
     } finally {

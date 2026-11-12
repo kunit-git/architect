@@ -2,8 +2,10 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.model.OrderKey;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value.*;
+import dev.architect.profile.uml.UmlModels;
 import dev.architect.profiles.model.Index;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.testkit.Ids;
@@ -12,7 +14,10 @@ import java.util.*;
 import javax.swing.tree.*;
 import org.junit.jupiter.api.Test;
 
-/** The containment tree groups each owner's connections under one relationships folder. */
+/**
+ * The containment tree groups each owner's connections under one relationships folder, and a
+ * classifier's attributes and operations under one folder each.
+ */
 class ProfileModelTreeTest {
   static final UUID ZULU_BUS = Ids.of("tree:zulu-bus");
   static final UUID ALPHA_BUS = Ids.of("tree:alpha-bus");
@@ -34,7 +39,7 @@ class ProfileModelTreeTest {
     for (int i = 0; i < parent.getChildCount(); i++) {
       var n = (DefaultMutableTreeNode) parent.getChildAt(i);
       if (n.getUserObject() instanceof ProfileModelTree.Row r && r.label().equals(label)) return n;
-      if (n.getUserObject() instanceof ProfileModelTree.Folder && label.equals("Relationships"))
+      if (n.getUserObject() instanceof ProfileModelTree.Folder f && f.label().equals(label))
         return n;
     }
     return null;
@@ -44,7 +49,8 @@ class ProfileModelTreeTest {
     var out = new ArrayList<String>();
     for (int i = 0; i < parent.getChildCount(); i++) {
       var o = ((DefaultMutableTreeNode) parent.getChildAt(i)).getUserObject();
-      out.add(o instanceof ProfileModelTree.Row r ? r.label() : "Relationships");
+      out.add(
+          o instanceof ProfileModelTree.Row r ? r.label() : ((ProfileModelTree.Folder) o).label());
     }
     return out;
   }
@@ -86,6 +92,52 @@ class ProfileModelTreeTest {
           assertEquals(ServicesModel.BILLING, tree.selectedFolderOwner());
           tree.rebuild(s, Index.of(s));
           assertEquals(ServicesModel.BILLING, tree.selectedFolderOwner());
+        });
+  }
+
+  @Test
+  void attributesAndOperationsAreGroupedInTreeOrderAfterDiagrams() throws Exception {
+    var ids = Ids.seeded(11);
+    var modelId = ids.get();
+    var order = new ArrayList<OrderKey>();
+    var key = OrderKey.between(null, null);
+    for (int i = 0; i < 4; i++) {
+      order.add(key);
+      key = OrderKey.between(key, null);
+    }
+    var account = ids.get();
+    var nested = ids.get();
+    var empty = ids.get();
+    var b =
+        UmlModels.create(modelId, "Bank")
+            .add(account, modelId, "Class", "name", "Account")
+            .add(ids.get(), account, "Property", order.get(1), "name", "owner")
+            .add(ids.get(), account, "Property", order.get(0), "name", "balance")
+            .add(ids.get(), account, "Operation", order.get(2), "name", "deposit")
+            .add(ids.get(), account, "Operation", order.get(3), "name", "withdraw")
+            .add(nested, account, "Class", "name", "Statement")
+            .add(empty, modelId, "Class", "name", "Empty");
+    var s = b.build();
+    Edt.run(
+        () -> {
+          var tree = new ProfileModelTree();
+          tree.rebuild(s, Index.of(s));
+          var root = (TreeNode) tree.getModel().getRoot();
+          var node = child(root, "Account");
+          assertEquals(List.of("Attributes", "Operations", "Statement"), labels(node));
+          assertEquals(List.of("balance", "owner"), labels(child(node, "Attributes")));
+          assertEquals(List.of("deposit", "withdraw"), labels(child(node, "Operations")));
+          assertEquals(
+              2, ((ProfileModelTree.Folder) child(node, "Operations").getUserObject()).count());
+          assertEquals(List.of(), labels(child(root, "Empty")), "no members, no folders");
+
+          // Selecting a folder makes its owner the target, and survives a rebuild.
+          tree.setSelectionPath(new TreePath(child(node, "Operations").getPath()));
+          assertNull(tree.selectedRow());
+          assertEquals(account, tree.selectedFolderOwner());
+          tree.rebuild(s, Index.of(s));
+          assertEquals("Operations", tree.selectedFolder().label());
+          assertEquals(account, tree.selectedFolderOwner());
         });
   }
 }

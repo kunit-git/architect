@@ -48,10 +48,13 @@ public final class ViewQuery {
 
   /**
    * The elements of {@code types} under {@code scope}: its children, or with {@code recursive} all
-   * its descendants, depth first in tree order. Relationships are rows only if one of {@code types}
-   * is a relationship type.
+   * its descendants, depth first in tree order. With {@code subtypes} an element is a row if its
+   * type is or specializes one of {@code types}; without, only if its type is one of them or
+   * specializes an abstract one of them (a table of UML classes does not list activities, though an
+   * activity is a class). Relationships are rows only if one of {@code types} is a relationship
+   * type.
    */
-  public List<Item> rows(UUID scope, boolean recursive, Set<StereotypeId> types) {
+  public List<Item> rows(UUID scope, boolean recursive, Set<StereotypeId> types, boolean subtypes) {
     var result = new ArrayList<Item>();
     if (scope == null || snapshot.item(scope).isEmpty() || types.isEmpty()) return result;
     var order = treeOrder(snapshot);
@@ -64,11 +67,21 @@ public final class ViewQuery {
     while (!stack.isEmpty()) {
       var item = stack.pop();
       if (!seen.add(item.id())) continue;
-      if (env.isAnyOf(item.stereotype(), types)
+      if (isRowOf(item.stereotype(), types, subtypes)
           && (relationships || !env.isConnection(item.stereotype()))) result.add(item);
       if (recursive) pushChildren(item.id(), order, stack);
     }
     return result;
+  }
+
+  private boolean isRowOf(StereotypeId id, Set<StereotypeId> types, boolean subtypes) {
+    if (subtypes) return env.isAnyOf(id, types);
+    for (var t : types) {
+      if (t.equals(id)) return true;
+      var abstractType = env.stereotype(t).map(Stereotype::isAbstract).orElse(false);
+      if (abstractType && env.isA(id, t)) return true;
+    }
+    return false;
   }
 
   private void pushChildren(UUID owner, Comparator<Item> order, Deque<Item> stack) {
@@ -156,12 +169,14 @@ public final class ViewQuery {
 
   /** What {@code matrix} shows; scopes left out are {@code owner}. */
   public Grid matrix(MatrixSpec matrix, UUID owner) {
-    var rows = rows(matrix.rows().scopeOr(owner), matrix.rows().recursive(), matrix.rows().types());
+    var rows =
+        rows(matrix.rows().scopeOr(owner), matrix.rows().recursive(), matrix.rows().types(), true);
     var columns =
         rows(
             matrix.columns().scopeOr(owner),
             matrix.columns().recursive(),
-            matrix.columns().types());
+            matrix.columns().types(),
+            true);
     var columnIds = new HashSet<UUID>();
     for (var c : columns) columnIds.add(c.id());
     var cells = new HashMap<Cell, List<UUID>>();
@@ -217,7 +232,7 @@ public final class ViewQuery {
       var header = new ArrayList<String>();
       for (var c : t.columns()) header.add(c.label());
       var lines = new ArrayList<List<String>>();
-      for (var row : rows(t.scopeOr(d.ownerId()), t.recursive(), t.rowTypes())) {
+      for (var row : rows(t.scopeOr(d.ownerId()), t.recursive(), t.rowTypes(), t.subtypes())) {
         var line = new ArrayList<String>();
         for (var c : t.columns()) line.add(text(t, row, c));
         lines.add(line);
