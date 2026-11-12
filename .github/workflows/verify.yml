@@ -21,9 +21,11 @@ jobs:
           cache: maven
       - name: Fetch the pinned UML metamodels for the XMI schema tests
         run: python scripts/standards.py fetch --standard UML --metamodels-only
+      - name: Fetch the pinned independent XMI consumer
+        run: python scripts/xmi/fetch.py
       - name: Verify and inventory runtime dependencies
         shell: bash
-        run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime
+        run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime -Darchitect.xmi.required=true
       - name: Check reviewed runtime dependency hashes
         run: python scripts/check-dependencies.py
       - uses: actions/upload-artifact@v7
@@ -34,6 +36,7 @@ jobs:
             **/target/surefire-reports/**
             **/target/failsafe-reports/**
             **/target/site/jacoco/**
+            **/target/xmi-interoperability/**
       - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-24.04'
         with:

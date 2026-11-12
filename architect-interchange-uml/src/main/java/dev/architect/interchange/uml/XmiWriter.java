@@ -53,7 +53,7 @@ final class XmiWriter {
   private final Map<UUID, XmlNode> packageNodes = new HashMap<>();
 
   /** The XMI IDs given to library items, which are referenced by these hrefs, not written. */
-  private final Map<String, String> hrefs = new HashMap<>();
+  private final Map<String, XmlNode.Reference> hrefs = new HashMap<>();
 
   private XmiWriter(Snapshot model) {
     this.model = model;
@@ -257,7 +257,7 @@ final class XmiWriter {
       if (library != null) {
         // A library item is the OMG's own element: referenced by href and never written.
         ids.put(e.id(), id);
-        hrefs.put(id, library);
+        hrefs.put(id, new XmlNode.Reference(library, "uml:" + kind(e)));
         if (kind(e).equals("Profile")) {
           prefixes.put(e.id(), Xmi.ncName(text(e, "name")));
           uris.put(e.id(), text(e, "uri"));
@@ -1179,6 +1179,7 @@ final class XmiWriter {
               .attr("xmi:type", "uml:ElementImport")
               .attr("xmi:id", helper(id(e.id()), "-metaclass_" + metaclass))
               .add("importedElement")
+              .attr("xmi:type", "uml:Class")
               .attr("href", Xmi.UML_METAMODEL + "#" + metaclass);
         contents(n, e);
         for (var child : children(e.id()))
@@ -1205,7 +1206,9 @@ final class XmiWriter {
                   .attr("xmi:id", baseId)
                   .attr("name", "base_" + metaclass(x))
                   .attr("association", id(x.id()));
-          base.add("type").attr("href", Xmi.UML_METAMODEL + "#" + metaclass(x));
+          base.add("type")
+              .attr("xmi:type", "uml:Class")
+              .attr("href", Xmi.UML_METAMODEL + "#" + metaclass(x));
           // Stereotype::base_property_multiplicity_single_extension and _multiple_extension.
           if (extensions.size() > 1) multiplicity(base, baseId, "0..1");
         }

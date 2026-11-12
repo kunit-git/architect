@@ -57,7 +57,7 @@ class XmiLibraryTest {
     assertEquals(List.of(), export.report(), xmi);
     assertTrue(
         xmi.contains(
-            "<type href=\"http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#String\"/>"),
+            "<type xmi:type=\"uml:PrimitiveType\" href=\"http://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#String\"/>"),
         xmi);
     assertTrue(
         xmi.contains(
@@ -66,7 +66,7 @@ class XmiLibraryTest {
     assertTrue(xmi.contains("<StandardProfile:Entity "), xmi);
     assertTrue(
         xmi.contains(
-            "<appliedProfile href=\"http://www.omg.org/spec/UML/20161101/StandardProfile.xmi#StandardProfile\"/>"),
+            "<appliedProfile xmi:type=\"uml:Profile\" href=\"http://www.omg.org/spec/UML/20161101/StandardProfile.xmi#_0\"/>"),
         xmi);
     assertFalse(xmi.contains("name=\"PrimitiveTypes\""), "the library is not written");
     assertFalse(xmi.contains("name=\"StandardProfile\""), "the library is not written");

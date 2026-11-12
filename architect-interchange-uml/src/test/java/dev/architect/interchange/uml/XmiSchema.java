@@ -1,8 +1,11 @@
 package dev.architect.interchange.uml;
 
+import dev.architect.model.json.JsonValue.*;
+import dev.architect.model.json.StrictJson;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.security.MessageDigest;
 import java.util.*;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.*;
@@ -11,8 +14,8 @@ import org.w3c.dom.*;
  * Validates an XMI document against the official machine-readable metamodels of the pinned UML
  * 2.5.1 baseline (docs/standards/artifacts.json): {@code UML.xmi}, {@code PrimitiveTypes.xmi},
  * {@code StandardProfile.xmi}, {@code UMLDI.xmi} and DD 1.1's {@code DI.xmi} and {@code DC.xmi},
- * read from {@code target/standards} where {@code scripts/standards.py fetch} puts them. Nothing of
- * Architect's reader or writer is used.
+ * read from {@code target/standards} where {@code scripts/standards.py fetch} puts them. Validation
+ * does not use Architect's reader or writer; profile name escaping uses the shared NCName helper.
  *
  * <p>The XMI 2.5.1 serialization rules checked: every element's type is a concrete metaclass of a
  * known namespace (from its tag or {@code xmi:type}) conforming to the property that holds it;
@@ -99,6 +102,7 @@ final class XmiSchema {
   private final Map<String, Type> types = new HashMap<>();
   private final Map<String, Type> byNamespace = new HashMap<>();
   private final Map<String, Set<String>> ids = new HashMap<>();
+  private final Map<String, String> externalMetaclasses = new HashMap<>();
   private final Map<String, Prop> props = new HashMap<>();
   private final Map<String, List<String>> associationEnds = new HashMap<>();
 
@@ -113,6 +117,25 @@ final class XmiSchema {
 
   static synchronized XmiSchema load() throws Exception {
     if (instance != null) return instance;
+    var manifest =
+        (JsonObject)
+            StrictJson.parse(
+                Files.readAllBytes(Path.of("..", "docs", "standards", "artifacts.json")));
+    for (var entry : ((JsonArray) manifest.members().get("artifacts")).elements()) {
+      var fields = ((JsonObject) entry).members();
+      var path = ((JsonString) fields.get("path")).value();
+      if (!path.startsWith("UML-2.5.1/")
+          || !DOCUMENTS.containsValue(Path.of(path).getFileName().toString())) continue;
+      var file = CACHE.resolve(Path.of(path).getFileName());
+      var actual =
+          HexFormat.of()
+              .formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file)));
+      if (!actual.equals(((JsonString) fields.get("sha256")).value()))
+        throw new IllegalStateException(
+            "Changed metamodel: "
+                + file
+                + "; run scripts/standards.py fetch --standard UML --metamodels-only");
+    }
     var schema = new XmiSchema();
     for (var file : new TreeSet<>(DOCUMENTS.values())) schema.read(file);
     schema.resolve();
@@ -127,8 +150,16 @@ final class XmiSchema {
     var fileIds = new HashSet<String>();
     var all = doc.getElementsByTagName("*");
     for (int i = 0; i < all.getLength(); i++) {
-      var id = ((Element) all.item(i)).getAttributeNS(XMI, "id");
-      if (!id.isEmpty()) fileIds.add(id);
+      var element = (Element) all.item(i);
+      var id = element.getAttributeNS(XMI, "id");
+      if (!id.isEmpty()) {
+        fileIds.add(id);
+        var metaclass = element.getAttributeNS(XMI, "type");
+        if (metaclass.startsWith("uml:"))
+          externalMetaclasses.put(file + "#" + id, metaclass.substring(4));
+        else if (UML.equals(element.getNamespaceURI()))
+          externalMetaclasses.put(file + "#" + id, element.getLocalName());
+      }
     }
     ids.put(file, fileIds);
     for (var pkg : children(doc.getDocumentElement()))
@@ -304,7 +335,6 @@ final class XmiSchema {
 
   // ---------------------------------------------------------------- documents
 
-  /** What a validation found, and which (type, property) pairs the document uses. */
   /**
    * What a validation found: {@code problems} make the document invalid XMI of the metamodels;
    * {@code incomplete} lists required values a model under construction may still lack (XMI's
@@ -314,7 +344,15 @@ final class XmiSchema {
   record Result(List<String> problems, List<String> incomplete, SortedSet<String> features) {}
 
   Result validate(String xml) throws Exception {
-    return new Run(parse(xml.getBytes(StandardCharsets.UTF_8))).run();
+    // Document-local profile definitions must not leak into a later validation (or another test).
+    var scope = new XmiSchema();
+    scope.types.putAll(types);
+    scope.byNamespace.putAll(byNamespace);
+    scope.ids.putAll(ids);
+    scope.externalMetaclasses.putAll(externalMetaclasses);
+    scope.props.putAll(props);
+    scope.associationEnds.putAll(associationEnds);
+    return scope.new Run(parse(xml.getBytes(StandardCharsets.UTF_8))).run();
   }
 
   private final class Run {
@@ -404,6 +442,10 @@ final class XmiSchema {
         var name = a.getLocalName() == null ? a.getName() : a.getLocalName();
         if (a.getNamespaceURI() != null) continue;
         if (name.startsWith("base_")) {
+          if (!props.containsKey(name)) {
+            problems.add(where(e) + ": «" + stereotype.name + "» has no property " + name);
+            continue;
+          }
           var metaclass = type(UML, name.substring(5));
           var target = byId.get(a.getValue());
           if (target == null) problems.add(where(e) + ": " + name + " names no element");
@@ -433,7 +475,12 @@ final class XmiSchema {
         }
         if (declared != null && !conforms(type, declared.key))
           problems.add(
-              where(e) + ": a " + type + " cannot be a " + declared + " (" + holder.name + ")");
+              where(e)
+                  + ": a "
+                  + type
+                  + " cannot be a "
+                  + declared
+                  + (holder == null ? "" : " (" + holder.name + ")"));
       }
       if (type == null) {
         problems.add(where(e) + ": no type");
@@ -494,12 +541,8 @@ final class XmiSchema {
       for (var p : props.values()) {
         int n = counts.getOrDefault(p.name, 0);
         if (n > p.upper) problems.add(where(e) + ": " + n + " values of " + p.name);
-        if (n == 0
-            && p.lower > 0
-            && !p.derived
-            && !p.container
-            && !p.hasDefault
-            && !redefinedAway(type, p)) incomplete.add(where(e) + ": " + type + " needs " + p.name);
+        if (n < p.lower && !p.derived && !p.container && !p.hasDefault && !redefinedAway(type, p))
+          incomplete.add(where(e) + ": " + type + " needs " + p.name);
       }
     }
 
@@ -570,8 +613,13 @@ final class XmiSchema {
         problems.add(where(e) + ": " + p.name + " refers to an unknown document " + href);
         return;
       }
-      if (!ids.get(file).contains(href.substring(hash + 1)))
+      if (!ids.get(file).contains(href.substring(hash + 1))) {
         problems.add(where(e) + ": " + href + " names nothing");
+        return;
+      }
+      var metaclass = externalMetaclasses.get(file + href.substring(hash));
+      if (metaclass != null && !conforms(type(UML, metaclass), p.type))
+        problems.add(where(e) + ": " + p.name + " cannot name an external " + metaclass);
     }
 
     String owner(Prop p) {

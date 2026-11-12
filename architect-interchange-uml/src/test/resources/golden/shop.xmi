@@ -2425,14 +2425,14 @@ provide and require, and how the Shop system wires its parts together.</body>
         <body>Stereotypes for persisted types.</body>
       </ownedComment>
       <metaclassReference xmi:type="uml:ElementImport" xmi:id="_97d35f1c-b338-43e4-a9f8-4de5181a4368-metaclass_Class">
-        <importedElement href="http://www.omg.org/spec/UML/20161101/UML.xmi#Class"/>
+        <importedElement xmi:type="uml:Class" href="http://www.omg.org/spec/UML/20161101/UML.xmi#Class"/>
       </metaclassReference>
       <packagedElement xmi:type="uml:Stereotype" xmi:id="_13fc9454-e544-46aa-bb2e-70395accb895" name="Entity">
         <ownedComment xmi:type="uml:Comment" xmi:id="_13fc9454-e544-46aa-bb2e-70395accb895-comment" annotatedElement="_13fc9454-e544-46aa-bb2e-70395accb895">
           <body>A persisted class.</body>
         </ownedComment>
         <ownedAttribute xmi:type="uml:Property" xmi:id="_cf0e57dd-3607-382e-8b13-3974f61450fc-base" name="base_Class" association="_cf0e57dd-3607-382e-8b13-3974f61450fc">
-          <type href="http://www.omg.org/spec/UML/20161101/UML.xmi#Class"/>
+          <type xmi:type="uml:Class" href="http://www.omg.org/spec/UML/20161101/UML.xmi#Class"/>
         </ownedAttribute>
         <ownedAttribute xmi:type="uml:Property" xmi:id="_f80df788-fe7f-48d9-b3f6-edfbc7cbb975" name="table" visibility="public" type="_da215a2f-e950-48a3-ad19-563a10ecbc5f">
           <ownedComment xmi:type="uml:Comment" xmi:id="_f80df788-fe7f-48d9-b3f6-edfbc7cbb975-comment" annotatedElement="_f80df788-fe7f-48d9-b3f6-edfbc7cbb975">

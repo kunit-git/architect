@@ -10,9 +10,9 @@ import java.util.*;
  * How the UML standard libraries of the bundled profile (its {@code PrimitiveTypes} and {@code
  * StandardProfile} libraries) appear in XMI: as the OMG's own documents, referenced by {@code href}
  * and never written into an export. A primitive type is {@code .../PrimitiveTypes.xmi#String}, the
- * standard profile {@code .../StandardProfile.xmi#StandardProfile} and its stereotypes {@code
- * StandardProfile-Entity}; applications of standard stereotypes are written in the profile's
- * namespace {@code .../StandardProfile}.
+ * standard profile {@code .../StandardProfile.xmi#_0} and its stereotypes {@code Entity};
+ * applications of standard stereotypes are written in the profile's namespace {@code
+ * .../StandardProfile}.
  */
 final class UmlLibraries {
   static final String PRIMITIVES = "org.architect.uml:PrimitiveTypes";
@@ -28,11 +28,13 @@ final class UmlLibraries {
     var item = env.libraryItem(id).orElse(null);
     if (library == null || item == null) return null;
     return switch (library.id()) {
-      case PRIMITIVES -> PRIMITIVES_DOCUMENT + "#" + name(item);
+      case PRIMITIVES ->
+          PRIMITIVES_DOCUMENT + "#" + (library.roots().contains(item) ? "_0" : name(item));
       case STANDARD -> {
         var path = new ArrayList<String>();
-        for (var at = item; at != null; at = owner(library, at)) path.addFirst(name(at));
-        yield STANDARD_DOCUMENT + "#" + String.join("-", path);
+        for (var at = item; at != null && !library.roots().contains(at); at = owner(library, at))
+          path.addFirst(name(at));
+        yield STANDARD_DOCUMENT + "#" + (path.isEmpty() ? "_0" : String.join("-", path));
       }
       default -> null;
     };

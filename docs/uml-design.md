@@ -391,9 +391,17 @@ the semantic import. Unsupported content produces report entries.
 diagram input. `XmiMetamodelTest` exercises writable properties and semantic round trips;
 `XmiSchemaTest` validates against the pinned OMG metamodels. Those metamodel checks require
 `scripts/standards.py fetch --standard UML --metamodels-only`; without the artifacts, the
-schema-dependent tests are skipped. `XmiIndependentTest` covers the checked-in independent
+schema-dependent tests are skipped in an ordinary local build. CI sets
+`-Darchitect.xmi.required=true`, which makes missing artifacts a failure. `XmiIndependentTest` covers the checked-in independent
 Enterprise Architect exports. Fixture provenance is documented
 [beside the fixtures](../architect-interchange-uml/src/test/resources/fixtures/independent/README.md).
+
+`XmiInteroperabilityIT` loads unchanged semantic exports in an isolated, pinned Eclipse UML2
+consumer, resolves references, runs its UML validator, and compares expected semantic content.
+It covers standard libraries, the standard profile, a custom profile and ignoring Architect
+extensions. Negative controls check lost semantics, unknown attributes, dangling references and
+a semantically invalid operation. [XMI verification](xmi-verification.md) records the consumer
+setup, reproducible commands, evidence, and the separate limits on UMLDI and conformance claims.
 
 The old DI/interchange inventory still needs a row-by-row evidence audit; implementation and
 these tests do not imply blanket support for every vendor dialect. Source-scoped identities,

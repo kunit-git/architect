@@ -7,6 +7,8 @@ import java.util.*;
  * two-space indentation, LF line ends, and a fixed escaping of text and attribute values.
  */
 final class XmlNode {
+  record Reference(String href, String type) {}
+
   private final String name;
   private final List<Map.Entry<String, String>> attributes = new ArrayList<>();
   private final List<XmlNode> children = new ArrayList<>();
@@ -45,7 +47,7 @@ final class XmlNode {
    * becomes a child element of the attribute's name with that {@code href}, as XMI writes a
    * reference into another document, here and in every descendant.
    */
-  void externalReferences(Map<String, String> hrefs) {
+  void externalReferences(Map<String, Reference> hrefs) {
     if (text == null) {
       var external = new ArrayList<XmlNode>();
       var kept = new ArrayList<Map.Entry<String, String>>();
@@ -59,7 +61,8 @@ final class XmlNode {
         for (var token : a.getValue().split(" ")) {
           var href = hrefs.get(token);
           if (href == null) local.add(token);
-          else external.add(new XmlNode(key).attr("href", href));
+          else
+            external.add(new XmlNode(key).attr("xmi:type", href.type()).attr("href", href.href()));
         }
         if (local.size() == a.getValue().split(" ").length) kept.add(a);
         else if (!local.isEmpty()) kept.add(Map.entry(key, String.join(" ", local)));

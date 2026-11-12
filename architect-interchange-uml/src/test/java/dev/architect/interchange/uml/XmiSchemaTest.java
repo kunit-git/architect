@@ -16,10 +16,19 @@ import org.junit.jupiter.api.Test;
  */
 class XmiSchemaTest {
   static XmiSchema schema() throws Exception {
+    if (Boolean.getBoolean("architect.xmi.required"))
+      assertTrue(
+          XmiSchema.available(),
+          "run scripts/standards.py fetch --standard UML --metamodels-only first");
     assumeTrue(
         XmiSchema.available(),
         "run scripts/standards.py fetch --standard UML --metamodels-only first");
     return XmiSchema.load();
+  }
+
+  static void assertComplete(String name, String xmi) throws Exception {
+    assertValid(name, xmi);
+    assertEquals(List.of(), schema().validate(xmi).incomplete(), name);
   }
 
   static void assertValid(String name, String xmi) throws Exception {

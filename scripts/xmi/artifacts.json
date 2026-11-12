@@ -1,0 +1,59 @@
+{
+  "consumer": "Eclipse UML2 5.6.1 release (UML bundle 5.6.0.v20260601-1345)",
+  "artifacts": [
+    {
+      "file": "org.eclipse.uml2.uml_5.6.0.v20260601-1345.jar",
+      "url": "https://download.eclipse.org/modeling/mdt/uml2/builds/release/5.6.1/plugins/org.eclipse.uml2.uml_5.6.0.v20260601-1345.jar",
+      "size": 3676919,
+      "sha256": "7a7bb3a53cb98ea9109690a87ce3353b384295546621718e7d0db55844e35e48"
+    },
+    {
+      "file": "org.eclipse.uml2.uml.resources_5.6.0.v20260601-1345.jar",
+      "url": "https://download.eclipse.org/modeling/mdt/uml2/builds/release/5.6.1/plugins/org.eclipse.uml2.uml.resources_5.6.0.v20260601-1345.jar",
+      "size": 267694,
+      "sha256": "3041e132938bd3ea2d8b77d86c6c33dfe4425e27d8088689999c00af21e9581e"
+    },
+    {
+      "file": "org.eclipse.uml2.uml.profile.standard_1.6.0.v20260601-1345.jar",
+      "url": "https://download.eclipse.org/modeling/mdt/uml2/builds/release/5.6.1/plugins/org.eclipse.uml2.uml.profile.standard_1.6.0.v20260601-1345.jar",
+      "size": 145888,
+      "sha256": "cc5727a30b59fe6b7f9ddbae6d88a8a5fd32444dda087d442ea05f70c7b6eaa1"
+    },
+    {
+      "file": "org.eclipse.uml2.common_2.6.0.v20260601-1345.jar",
+      "url": "https://download.eclipse.org/modeling/mdt/uml2/builds/release/5.6.1/plugins/org.eclipse.uml2.common_2.6.0.v20260601-1345.jar",
+      "size": 102038,
+      "sha256": "64fab0ba7d7d93dc7bc4bfe04067bfd51679bd090fd015064a69aaea57b84986"
+    },
+    {
+      "file": "org.eclipse.uml2.types_2.6.0.v20260601-1345.jar",
+      "url": "https://download.eclipse.org/modeling/mdt/uml2/builds/release/5.6.1/plugins/org.eclipse.uml2.types_2.6.0.v20260601-1345.jar",
+      "size": 22580,
+      "sha256": "33b3ca3dadc170214aca04fb8e4d0a807d9a83bb99b08f169121d84e3ef33d5c"
+    },
+    {
+      "file": "org.eclipse.emf.common-2.31.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.common/2.31.0/org.eclipse.emf.common-2.31.0.jar",
+      "size": 402979,
+      "sha256": "d0d7e3bfb38efffd2736d370839286870e012ffe43de2ffeac4d6e8f0ca2e858"
+    },
+    {
+      "file": "org.eclipse.emf.ecore-2.33.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore/2.33.0/org.eclipse.emf.ecore-2.33.0.jar",
+      "size": 1354694,
+      "sha256": "4e1b092de0dc0ae8f4058b05deeb16a5cba8fb3e1c6869c0b6ad768dd3b8daf6"
+    },
+    {
+      "file": "org.eclipse.emf.ecore.xmi-2.18.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore.xmi/2.18.0/org.eclipse.emf.ecore.xmi-2.18.0.jar",
+      "size": 244413,
+      "sha256": "01726221b54a8962fd193c64b44a486d02789bef39728ebc29d0f10e2a243058"
+    },
+    {
+      "file": "org.eclipse.emf.mapping.ecore2xml-2.11.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/eclipse/emf/org.eclipse.emf.mapping.ecore2xml/2.11.0/org.eclipse.emf.mapping.ecore2xml-2.11.0.jar",
+      "size": 42966,
+      "sha256": "1f1cd1533fb6a7887908ecbd5204d4dc6fabc920c889a86d33cb333e4978e745"
+    }
+  ]
+}
