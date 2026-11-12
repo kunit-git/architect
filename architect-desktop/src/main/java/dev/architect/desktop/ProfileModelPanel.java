@@ -1213,7 +1213,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     var row = tree.selectedRow();
     var target =
-        row == null || row.item() == null ? workspace.state().snapshot().modelId() : row.item();
+        row != null && row.item() != null
+            ? row.item()
+            : tree.selectedFolderOwner() != null
+                ? tree.selectedFolderOwner()
+                : workspace.state().snapshot().modelId();
     clipboard.paste(target);
     updateActions();
   }
@@ -2306,7 +2310,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** The owner of new content: the tree selection's item, or the model. */
   private UUID creationOwner() {
     var row = tree.selectedRow();
-    return row == null || row.item() == null ? workspace.state().snapshot().modelId() : row.item();
+    if (row != null && row.item() != null) return row.item();
+    var folderOwner = tree.selectedFolderOwner();
+    return folderOwner != null ? folderOwner : workspace.state().snapshot().modelId();
   }
 
   /**
