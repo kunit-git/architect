@@ -14,7 +14,7 @@
   <g id="bd72ec17-5f1e-4717-8e56-912c363c9718" role="img">
     <title>Lifeline shop</title>
     <clipPath id="clip-bd72ec17-5f1e-4717-8e56-912c363c9718"><rect x="40" y="40" width="120" height="464"/></clipPath>
-    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M100,80 L100,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <polyline points="100,206 500,340" fill="none" stroke="#334155" stroke-dasharray="2 3"/>
     <path d="M304.74,274.59 L293.67,276.15 L296.85,266.67 Z" fill="#334155" stroke="#334155"/>
@@ -25,7 +25,7 @@
   <g id="e36c94c6-9dbc-4458-8766-0c09a23f4292" role="img">
     <title>Lifeline bank</title>
     <clipPath id="clip-e36c94c6-9dbc-4458-8766-0c09a23f4292"><rect x="440" y="40" width="120" height="464"/></clipPath>
-    <path d="M440,40 L560,40 L560,80 L440,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M440,40 L560,40 L560,80 L440,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M500,80 L500,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <g clip-path="url(#clip-e36c94c6-9dbc-4458-8766-0c09a23f4292)">
       <text x="500" y="58" text-anchor="middle" fill="#0f172a">bank</text>
@@ -34,7 +34,7 @@
   <g id="66ca4ce7-f914-4b97-b527-f85399918cf5" role="img">
     <title>Lifeline cart</title>
     <clipPath id="clip-66ca4ce7-f914-4b97-b527-f85399918cf5"><rect x="240" y="40" width="120" height="464"/></clipPath>
-    <path d="M240,40 L360,40 L360,80 L240,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M240,40 L360,40 L360,80 L240,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M300,80 L300,504" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M295,202 L305,202 L305,394 L295,394 Z" fill="#ffffff" stroke="#334155"/>
     <g clip-path="url(#clip-66ca4ce7-f914-4b97-b527-f85399918cf5)">
@@ -44,7 +44,7 @@
   <g id="743a81cc-cec5-47cd-8c8a-88d9a6c520b1" role="img">
     <title>Interaction use Login</title>
     <clipPath id="clip-743a81cc-cec5-47cd-8c8a-88d9a6c520b1"><rect x="30" y="226" width="540" height="40"/></clipPath>
-    <path d="M30,226 L570,226 L570,266 L30,266 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M30,226 L570,226 L570,266 L30,266 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M30,246 L204,246 L210,240 L210,226" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-743a81cc-cec5-47cd-8c8a-88d9a6c520b1)">
       <text x="300" y="260" text-anchor="middle" fill="#0f172a">Login</text>

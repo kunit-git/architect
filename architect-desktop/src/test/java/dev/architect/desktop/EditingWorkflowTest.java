@@ -734,4 +734,48 @@ class EditingWorkflowTest {
           assertTrue(snapshot().diagrams().get(diagram).orthogonal(), "undo the toggle");
         });
   }
+
+  @Test
+  void theDiagramTurnsBlackAndWhiteAndBackInColour() throws Exception {
+    Edt.run(
+        () -> {
+          var diagram =
+              snapshot().nodes().values().stream()
+                  .map(dev.architect.model.generic.NodeView::diagramId)
+                  .sorted()
+                  .findFirst()
+                  .orElseThrow();
+          var canvas = panel.openDiagram(diagram);
+          java.util.function.Supplier<Set<String>> colours =
+              () -> {
+                var out = new TreeSet<String>();
+                for (var n : canvas.scene().nodes())
+                  for (var m : n.marks())
+                    switch (m) {
+                      case dev.architect.diagrams.profile.Mark.Outline o -> {
+                        if (o.fill() != null) out.add(o.fill());
+                        if (o.stroke() != null) out.add(o.stroke());
+                      }
+                      case dev.architect.diagrams.profile.Mark.Polyline p -> out.add(p.stroke());
+                      case dev.architect.diagrams.profile.Mark.Label l -> {
+                        if (l.color() != null) out.add(l.color());
+                      }
+                      default -> {}
+                    }
+                return out;
+              };
+          assertFalse(snapshot().diagrams().get(diagram).monochrome(), "in colour by default");
+          assertFalse(Set.of("#000000", "#ffffff").containsAll(colours.get()), "coloured");
+
+          run("monochrome");
+          assertTrue(snapshot().diagrams().get(diagram).monochrome());
+          assertEquals(Boolean.TRUE, panel.action("monochrome").getValue(Action.SELECTED_KEY));
+          assertTrue(
+              Set.of("#000000", "#ffffff").containsAll(colours.get()), "black and white only");
+
+          panel.workspace().undo();
+          assertFalse(snapshot().diagrams().get(diagram).monochrome(), "undo the toggle");
+          assertEquals(Boolean.FALSE, panel.action("monochrome").getValue(Action.SELECTED_KEY));
+        });
+  }
 }

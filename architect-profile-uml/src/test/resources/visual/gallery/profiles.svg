@@ -11,7 +11,7 @@
   <g id="a306b029-7434-4cd9-8d9c-06b3a8939933" role="img">
     <title>Profile Profile</title>
     <clipPath id="clip-a306b029-7434-4cd9-8d9c-06b3a8939933"><rect x="0" y="0" width="640" height="420"/></clipPath>
-    <path d="M0,0 L48,0 L48,12 L640,12 L640,420 L0,420 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L48,0 L48,12 L640,12 L640,420 L0,420 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M0,12 L48,12" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-a306b029-7434-4cd9-8d9c-06b3a8939933)">
       <text x="320" y="30" text-anchor="middle" fill="#0f172a">«profile»</text>
@@ -21,7 +21,7 @@
   <g id="2999375b-aafd-465e-80dc-a09257ccdd4a" role="img">
     <title>Package Domain</title>
     <clipPath id="clip-2999375b-aafd-465e-80dc-a09257ccdd4a"><rect x="720" y="0" width="200" height="140"/></clipPath>
-    <path d="M720,0 L768,0 L768,12 L920,12 L920,140 L720,140 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M720,0 L768,0 L768,12 L920,12 L920,140 L720,140 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M720,12 L768,12" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-2999375b-aafd-465e-80dc-a09257ccdd4a)">
       <text x="820" y="30" text-anchor="middle" font-weight="bold" fill="#0f172a">Domain</text>
@@ -30,7 +30,7 @@
   <g id="aa16a678-5102-4eca-9250-27c5ec93dce6" role="img">
     <title>Stereotype Entity</title>
     <clipPath id="clip-aa16a678-5102-4eca-9250-27c5ec93dce6"><rect x="40" y="220" width="180" height="100"/></clipPath>
-    <path d="M40,220 L220,220 L220,320 L40,320 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,220 L220,220 L220,320 L40,320 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="40,260 220,260" fill="none" stroke="#334155"/>
     <polyline points="40,296 220,296" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-aa16a678-5102-4eca-9250-27c5ec93dce6)">
@@ -43,7 +43,7 @@
   <g id="734d774f-97c3-4592-b67a-a60dce2d94aa" role="img">
     <title>Metaclass Class extended by a stereotype</title>
     <clipPath id="clip-734d774f-97c3-4592-b67a-a60dce2d94aa"><rect x="40" y="60" width="140" height="50"/></clipPath>
-    <path d="M40,60 L180,60 L180,110 L40,110 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,60 L180,60 L180,110 L40,110 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-734d774f-97c3-4592-b67a-a60dce2d94aa)">
       <text x="110" y="78" text-anchor="middle" fill="#0f172a">«metaclass»</text>
       <text x="110" y="94" text-anchor="middle" font-weight="bold" fill="#0f172a">Class</text>

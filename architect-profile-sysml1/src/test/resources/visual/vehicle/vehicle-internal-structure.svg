@@ -11,7 +11,7 @@
   <g id="7caff802-d777-4c00-9492-58a3f3ef6d6a" role="img">
     <title>Block Vehicle</title>
     <clipPath id="clip-7caff802-d777-4c00-9492-58a3f3ef6d6a"><rect x="0" y="0" width="640" height="300"/></clipPath>
-    <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-7caff802-d777-4c00-9492-58a3f3ef6d6a)">
       <text x="320" y="18" text-anchor="middle" fill="#0f172a">«block»</text>
       <text x="320" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
@@ -20,7 +20,7 @@
   <g id="5f77f2f2-11e8-4111-9b83-651474349d40" role="img">
     <title>PartProperty transmission</title>
     <clipPath id="clip-5f77f2f2-11e8-4111-9b83-651474349d40"><rect x="400" y="90" width="180" height="110"/></clipPath>
-    <path d="M400,90 L580,90 L580,200 L400,200 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M400,90 L580,90 L580,200 L400,200 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-5f77f2f2-11e8-4111-9b83-651474349d40)">
       <text x="490" y="108" text-anchor="middle" fill="#0f172a">+ transmission : Transmission</text>
     </g>
@@ -28,7 +28,7 @@
   <g id="61444486-37a6-4a12-9e1d-234d7dfc5ec6" role="img">
     <title>PartProperty engine</title>
     <clipPath id="clip-61444486-37a6-4a12-9e1d-234d7dfc5ec6"><rect x="40" y="90" width="180" height="110"/></clipPath>
-    <path d="M40,90 L220,90 L220,200 L40,200 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,90 L220,90 L220,200 L40,200 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-61444486-37a6-4a12-9e1d-234d7dfc5ec6)">
       <text x="130" y="108" text-anchor="middle" fill="#0f172a">+ engine : Engine</text>
     </g>

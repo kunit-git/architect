@@ -14,7 +14,7 @@
   <g id="ede8fe43-baf1-4bdb-ba96-770a7b3feca1" role="img">
     <title>Lifeline driver</title>
     <clipPath id="clip-ede8fe43-baf1-4bdb-ba96-770a7b3feca1"><rect x="40" y="40" width="120" height="170"/></clipPath>
-    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L160,40 L160,80 L40,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M100,80 L100,210" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <g clip-path="url(#clip-ede8fe43-baf1-4bdb-ba96-770a7b3feca1)">
       <text x="100" y="58" text-anchor="middle" fill="#0f172a">driver</text>
@@ -23,7 +23,7 @@
   <g id="4eb07fa8-21a4-4a1d-b49e-d5496c0869c1" role="img">
     <title>Lifeline vehicle</title>
     <clipPath id="clip-4eb07fa8-21a4-4a1d-b49e-d5496c0869c1"><rect x="260" y="40" width="120" height="170"/></clipPath>
-    <path d="M260,40 L380,40 L380,80 L260,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M260,40 L380,40 L380,80 L260,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M320,80 L320,210" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M315,122 L325,122 L325,166 L315,166 Z" fill="#ffffff" stroke="#334155"/>
     <g clip-path="url(#clip-4eb07fa8-21a4-4a1d-b49e-d5496c0869c1)">

@@ -12,6 +12,9 @@
     "width": 80,
     "height": 40
   },
+  "style": {
+    "fill": "#cffafe"
+  },
   "text": [
     {
       "template": "«deploymentSpec»"

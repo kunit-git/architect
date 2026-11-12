@@ -39,6 +39,7 @@ final class DefinitionReader {
                   "baseline",
                   "license",
                   "description",
+                  "defaultFill",
                   "dependencies",
                   "rootStereotype",
                   "capabilities",
@@ -300,6 +301,7 @@ final class DefinitionReader {
     var root = o.string("rootStereotype", true);
     StereotypeId rootId = root == null ? null : r.stereotypeId(root, "/rootStereotype");
     var files = r.files(o.get("files"));
+    var defaultFill = r.colour(o, "defaultFill");
     if (errorCount(problems) > before
         || label == null
         || version == null
@@ -319,7 +321,8 @@ final class DefinitionReader {
         rootId,
         capabilities,
         entryDiagrams,
-        files);
+        files,
+        defaultFill);
   }
 
   private ProfileManifest.Files files(JsonValue json) {

@@ -179,4 +179,22 @@ class ProfileDiagramEditingTest {
     assertEquals(
         ServicesModel.build().diagrams().get(MAP), snapshot().diagrams().get(MAP), "as stored");
   }
+
+  @Test
+  void theColorModeIsADiagramSettingThatCanBeUndone() {
+    assertFalse(snapshot().diagrams().get(MAP).monochrome(), "in colour by default");
+    int steps = editor.history().size();
+    editor.execute(new SetColorMode(MAP, true));
+    assertTrue(snapshot().diagrams().get(MAP).monochrome());
+    assertEquals(List.of(), new SnapshotValidator().structural(snapshot()));
+    assertEquals(steps + 1, editor.history().size());
+
+    editor.execute(new SetColorMode(MAP, true));
+    assertEquals(steps + 1, editor.history().size(), "setting the same mode changes nothing");
+
+    editor.undo();
+    assertFalse(snapshot().diagrams().get(MAP).monochrome());
+    assertEquals(
+        ServicesModel.build().diagrams().get(MAP), snapshot().diagrams().get(MAP), "as stored");
+  }
 }

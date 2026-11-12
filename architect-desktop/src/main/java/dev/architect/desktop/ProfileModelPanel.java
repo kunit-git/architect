@@ -1484,6 +1484,13 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     updateActions();
   }
 
+  /** Switches the active diagram between its colours and black and white only. */
+  void toggleMonochrome() {
+    var d = activeDiagram().orElse(null);
+    if (d != null) run("Set color mode", List.of(new SetColorMode(d.id(), !d.monochrome())));
+    updateActions();
+  }
+
   /** Multiplies the zoom of the active diagram, or resets it for {@code 0}. */
   void zoom(double factor) {
     activeCanvas()
@@ -2079,6 +2086,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         () -> activeCanvas().ifPresent(ProfileModelCanvas::straightenLines));
     define("orthogonalConnectors", "Right-Angle Connectors", null, this::toggleConnectors)
         .putValue(Action.SELECTED_KEY, false);
+    define("monochrome", "Black & White", null, this::toggleMonochrome)
+        .putValue(Action.SELECTED_KEY, false);
     for (var a : Align.values()) define("align" + a.name(), a.label, null, () -> align(a));
     define("zoomIn", "Zoom In", key(KeyEvent.VK_EQUALS, 0), () -> zoom(1.25));
     define("zoomOut", "Zoom Out", key(KeyEvent.VK_MINUS, 0), () -> zoom(0.8));
@@ -2163,6 +2172,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     connectors.setEnabled(canvas);
     connectors.putValue(
         Action.SELECTED_KEY, activeDiagram().map(Diagram::orthogonal).orElse(false));
+    var monochrome = actions.get("monochrome");
+    monochrome.setEnabled(canvas);
+    monochrome.putValue(
+        Action.SELECTED_KEY, activeDiagram().map(Diagram::monochrome).orElse(false));
     if (open) {
       actions
           .get("undo")
@@ -2266,6 +2279,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     diagram.add(new JMenuItem(actions.get("straighten")));
     diagram.addSeparator();
     diagram.add(new JCheckBoxMenuItem(actions.get("orthogonalConnectors")));
+    diagram.add(new JCheckBoxMenuItem(actions.get("monochrome")));
     diagram.addMenuListener(
         new javax.swing.event.MenuListener() {
           @Override

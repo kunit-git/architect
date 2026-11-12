@@ -6,6 +6,7 @@
   "baseline": "SysML 2.0 (KerML 1.0)",
   "license": "Apache-2.0",
   "description": "The SysML v2 modeling language bundled with Architect: definitions and usages of attributes, items, parts, ports, connections, interfaces, allocations, flows, actions, states, calculations, constraints, requirements, cases, views and metadata, with the general, interconnection, action flow, state transition and sequence views.",
+  "defaultFill": "#eef2f6",
   "rootStereotype": "RootNamespace",
   "capabilities": [
     {

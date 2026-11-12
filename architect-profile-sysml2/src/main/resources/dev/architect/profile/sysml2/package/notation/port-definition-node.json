@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#fce7f3"
+  },
   "text": [
     {
       "template": "«port def»"

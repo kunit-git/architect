@@ -93,6 +93,7 @@ as `UML 2.5.1`) and each capability's contract version.
 | `capabilities` | no | `[{"id", "version"}]`, installed capabilities this package uses |
 | `entryPoints` | no | `{"diagrams": [...]}`: diagram types offered for new diagrams; default: the package's own |
 | `baseline`, `description` | no | Free text |
+| `defaultFill` | no | `#rrggbb` (lowercase): the fill of the package's node presentations whose `style` sets no `fill`; default: the theme's neutral fill. Choose a light colour so the default dark text stays legible |
 
 ## 5. Dependencies and the lock
 
@@ -231,7 +232,10 @@ three), `ball` (a closed circle) and `socket` (a half circle, open on the right)
 `socket` on its parent's border (§8) is drawn 18 units beyond it on a stem from the border, a
 socket opening away from the parent: a UML provided interface's ball and a required one's socket
 on their classifier. Text styles are `normal`, `bold`, `italic`, `bold-italic` and `underline`. A
-style's `fill` may be `none`, so what lies behind the shape shows (frames), and its `border` may be
+style's `fill` may be `none`, so what lies behind the shape shows (frames); a node without a
+`fill` takes the manifest's `defaultFill`. A view's own fill colour comes before both, and a diagram
+drawn in black and white (`architect:colors` set to `monochrome`) paints light fills white and dark
+ones black. Its `border` may be
 `none` (only a border: a line or link cannot be invisible, `INVALID_NOTATION`), so the outline is
 not drawn: a UML state's lone region. An empty text line takes
 no space. A text line with `"placement": "outside"` is drawn next to the shape, unclipped: below it,

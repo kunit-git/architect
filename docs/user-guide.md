@@ -200,6 +200,14 @@ clearance from them, and avoid crossing or running along other lines where there
 Bends you add stay on the line: the route passes through them in order and goes around shapes
 between them. Moving a shape reroutes the lines around it.
 
+Shapes are filled with the colours of the model's profile: each kind of classifier (a class, an
+interface, a component, a block, a part definition, …) has its own light colour, and everything
+else uses the profile's default colour; text stays dark and legible on all of them. A custom
+profile sets its default colour with `defaultFill` in its `profile.json` and a colour per
+presentation with the presentation's `style.fill`. **Diagram › Black & White** draws the active
+diagram in black and white only (light fills white, bars and dots black, images grey), for printing
+and documents; the setting is stored with the diagram and can be undone.
+
 
 ### Shapes inside shapes
 

@@ -11,7 +11,7 @@
   <g id="db653ad5-98e7-4f40-bf98-76b5c7d08ccf" role="img">
     <title>Component Checkout</title>
     <clipPath id="clip-db653ad5-98e7-4f40-bf98-76b5c7d08ccf"><rect x="480" y="0" width="200" height="120"/></clipPath>
-    <path d="M480,0 L680,0 L680,120 L480,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M480,0 L680,0 L680,120 L480,120 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M662,7 L673,7 L673,21 L662,21 Z" fill="none" stroke="#334155"/>
     <path d="M659,10 L665,10 L665,13 L659,13 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M659,15 L665,15 L665,18 L659,18 Z" fill="#ffffff" stroke="#334155"/>
@@ -26,7 +26,7 @@
   <g id="37d1a6b7-ffc0-497b-aba5-eb4fd603fd07" role="img">
     <title>Component Store</title>
     <clipPath id="clip-37d1a6b7-ffc0-497b-aba5-eb4fd603fd07"><rect x="0" y="0" width="200" height="120"/></clipPath>
-    <path d="M0,0 L200,0 L200,120 L0,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L200,0 L200,120 L0,120 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M182,7 L193,7 L193,21 L182,21 Z" fill="none" stroke="#334155"/>
     <path d="M179,10 L185,10 L185,13 L179,13 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M179,15 L185,15 L185,18 L179,18 Z" fill="#ffffff" stroke="#334155"/>
@@ -41,7 +41,7 @@
   <g id="4135c24f-61c3-4e4a-8ca7-9296142dd34e" role="img">
     <title>Component Gateway</title>
     <clipPath id="clip-4135c24f-61c3-4e4a-8ca7-9296142dd34e"><rect x="0" y="260" width="200" height="120"/></clipPath>
-    <path d="M0,260 L200,260 L200,380 L0,380 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,260 L200,260 L200,380 L0,380 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M182,267 L193,267 L193,281 L182,281 Z" fill="none" stroke="#334155"/>
     <path d="M179,270 L185,270 L185,273 L179,273 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M179,275 L185,275 L185,278 L179,278 Z" fill="#ffffff" stroke="#334155"/>

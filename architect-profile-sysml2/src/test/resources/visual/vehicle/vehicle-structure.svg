@@ -11,7 +11,7 @@
   <g id="944eea33-9de0-4a67-b327-faa40c2e75b9" role="img">
     <title>Part definition Vehicle</title>
     <clipPath id="clip-944eea33-9de0-4a67-b327-faa40c2e75b9"><rect x="40" y="40" width="220" height="200"/></clipPath>
-    <path d="M40,40 L260,40 L260,240 L40,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L260,40 L260,240 L40,240 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="40,80 260,80" fill="none" stroke="#334155"/>
     <polyline points="40,116 260,116" fill="none" stroke="#334155"/>
     <polyline points="40,184 260,184" fill="none" stroke="#334155"/>
@@ -31,7 +31,7 @@
   <g id="e7ec6d68-cdc2-4ed6-af73-7ca61cbd1ddf" role="img">
     <title>Part definition Engine</title>
     <clipPath id="clip-e7ec6d68-cdc2-4ed6-af73-7ca61cbd1ddf"><rect x="420" y="40" width="200" height="100"/></clipPath>
-    <path d="M420,40 L620,40 L620,140 L420,140 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,40 L620,40 L620,140 L420,140 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="420,80 620,80" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-e7ec6d68-cdc2-4ed6-af73-7ca61cbd1ddf)">
       <text x="520" y="58" text-anchor="middle" fill="#0f172a">«part def»</text>
@@ -43,7 +43,7 @@
   <g id="ff7d2ee7-3071-42c0-b0cd-027dc349b834" role="img">
     <title>Attribute definition MassValue</title>
     <clipPath id="clip-ff7d2ee7-3071-42c0-b0cd-027dc349b834"><rect x="780" y="40" width="200" height="100"/></clipPath>
-    <path d="M780,40 L980,40 L980,140 L780,140 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M780,40 L980,40 L980,140 L780,140 Z" fill="#ccfbf1" stroke="#334155"/>
     <g clip-path="url(#clip-ff7d2ee7-3071-42c0-b0cd-027dc349b834)">
       <text x="880" y="58" text-anchor="middle" fill="#0f172a">«attribute def»</text>
       <text x="880" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">MassValue</text>
@@ -52,7 +52,7 @@
   <g id="10c494a9-4352-4275-ab09-970036031261" role="img">
     <title>Part definition Wheel</title>
     <clipPath id="clip-10c494a9-4352-4275-ab09-970036031261"><rect x="420" y="240" width="200" height="100"/></clipPath>
-    <path d="M420,240 L620,240 L620,340 L420,340 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,240 L620,240 L620,340 L420,340 Z" fill="#dbeafe" stroke="#334155"/>
     <g clip-path="url(#clip-10c494a9-4352-4275-ab09-970036031261)">
       <text x="520" y="258" text-anchor="middle" fill="#0f172a">«part def»</text>
       <text x="520" y="274" text-anchor="middle" font-weight="bold" fill="#0f172a">Wheel</text>
@@ -61,7 +61,7 @@
   <g id="709f534c-95c7-41c0-a22a-8f4a80457b66" role="img">
     <title>Part definition ElectricVehicle</title>
     <clipPath id="clip-709f534c-95c7-41c0-a22a-8f4a80457b66"><rect x="40" y="360" width="200" height="100"/></clipPath>
-    <path d="M40,360 L240,360 L240,460 L40,460 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,360 L240,360 L240,460 L40,460 Z" fill="#dbeafe" stroke="#334155"/>
     <g clip-path="url(#clip-709f534c-95c7-41c0-a22a-8f4a80457b66)">
       <text x="140" y="378" text-anchor="middle" fill="#0f172a">«part def»</text>
       <text x="140" y="394" text-anchor="middle" font-weight="bold" fill="#0f172a">ElectricVehicle</text>
@@ -70,7 +70,7 @@
   <g id="6b07e030-4725-43a0-ac8e-3059f7aef6f2" role="img">
     <title>Part usage vehicleB</title>
     <clipPath id="clip-6b07e030-4725-43a0-ac8e-3059f7aef6f2"><rect x="780" y="240" width="200" height="90"/></clipPath>
-    <path d="M790,240 L970,240 C975.52,240 980,244.48 980,250 L980,320 C980,325.52 975.52,330 970,330 L790,330 C784.48,330 780,325.52 780,320 L780,250 C780,244.48 784.48,240 790,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M790,240 L970,240 C975.52,240 980,244.48 980,250 L980,320 C980,325.52 975.52,330 970,330 L790,330 C784.48,330 780,325.52 780,320 L780,250 C780,244.48 784.48,240 790,240 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-6b07e030-4725-43a0-ac8e-3059f7aef6f2)">
       <text x="880" y="258" text-anchor="middle" fill="#0f172a">«part»</text>
       <text x="880" y="274" text-anchor="middle" fill="#0f172a">vehicleB : Vehicle</text>

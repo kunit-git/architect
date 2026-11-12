@@ -11,7 +11,7 @@
   <g id="97c135d6-23d2-48b1-bdd8-20999298a790" role="img">
     <title>Class Order</title>
     <clipPath id="clip-97c135d6-23d2-48b1-bdd8-20999298a790"><rect x="40" y="40" width="200" height="130"/></clipPath>
-    <path d="M40,40 L240,40 L240,170 L40,170 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L240,40 L240,170 L40,170 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="40,80 240,80" fill="none" stroke="#334155"/>
     <polyline points="40,116 240,116" fill="none" stroke="#334155"/>
     <polyline points="40,120 240,120" fill="none" stroke="#334155"/>

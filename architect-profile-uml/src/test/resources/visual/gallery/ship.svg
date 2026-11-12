@@ -11,7 +11,7 @@
   <g id="3e890772-fae6-4aac-99f9-6949f80f9df1" role="img">
     <title>Partition Warehouse</title>
     <clipPath id="clip-3e890772-fae6-4aac-99f9-6949f80f9df1"><rect x="0" y="0" width="260" height="520"/></clipPath>
-    <path d="M0,0 L260,0 L260,520 L0,520 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L260,0 L260,520 L0,520 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="0,28 260,28" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-3e890772-fae6-4aac-99f9-6949f80f9df1)">
       <text x="130" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Warehouse</text>
@@ -20,7 +20,7 @@
   <g id="d79ae940-cd02-477a-8f0e-51d68fc6d064" role="img">
     <title>Partition Carrier</title>
     <clipPath id="clip-d79ae940-cd02-477a-8f0e-51d68fc6d064"><rect x="260" y="0" width="220" height="520"/></clipPath>
-    <path d="M260,0 L480,0 L480,520 L260,520 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M260,0 L480,0 L480,520 L260,520 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="260,28 480,28" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-d79ae940-cd02-477a-8f0e-51d68fc6d064)">
       <text x="370" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">Carrier</text>
@@ -38,7 +38,7 @@
   <g id="c312aec2-d28f-485b-bfdc-17a2bd5b9b03" role="img">
     <title>Accept event action Order paid</title>
     <clipPath id="clip-c312aec2-d28f-485b-bfdc-17a2bd5b9b03"><rect x="50" y="100" width="140" height="50"/></clipPath>
-    <path d="M50,100 L190,100 L190,150 L50,150 L75,125 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M50,100 L190,100 L190,150 L50,150 L75,125 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-c312aec2-d28f-485b-bfdc-17a2bd5b9b03)">
       <text x="120" y="118" text-anchor="middle" fill="#0f172a">Order paid</text>
     </g>
@@ -46,7 +46,7 @@
   <g id="de2f12a0-bf75-4712-8b89-17e4af3320a4" role="img">
     <title>Action Pack</title>
     <clipPath id="clip-de2f12a0-bf75-4712-8b89-17e4af3320a4"><rect x="50" y="190" width="140" height="50"/></clipPath>
-    <path d="M60,190 L180,190 C185.52,190 190,194.48 190,200 L190,230 C190,235.52 185.52,240 180,240 L60,240 C54.48,240 50,235.52 50,230 L50,200 C50,194.48 54.48,190 60,190 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M60,190 L180,190 C185.52,190 190,194.48 190,200 L190,230 C190,235.52 185.52,240 180,240 L60,240 C54.48,240 50,235.52 50,230 L50,200 C50,194.48 54.48,190 60,190 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-de2f12a0-bf75-4712-8b89-17e4af3320a4)">
       <text x="120" y="208" text-anchor="middle" fill="#0f172a">Pack</text>
     </g>
@@ -59,7 +59,7 @@
   <g id="80de7612-baa3-4f1b-a026-162c49860fb5" role="img">
     <title>Send signal action Notify carrier</title>
     <clipPath id="clip-80de7612-baa3-4f1b-a026-162c49860fb5"><rect x="300" y="190" width="140" height="50"/></clipPath>
-    <path d="M300,190 L415,190 L440,215 L415,240 L300,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M300,190 L415,190 L440,215 L415,240 L300,240 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-80de7612-baa3-4f1b-a026-162c49860fb5)">
       <text x="370" y="208" text-anchor="middle" fill="#0f172a">Notify carrier</text>
     </g>

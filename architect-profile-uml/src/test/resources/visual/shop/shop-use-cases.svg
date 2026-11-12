@@ -11,7 +11,7 @@
   <g id="845fb22a-f312-46d1-b9ce-c8bd30945adf" role="img">
     <title>Component Shop</title>
     <clipPath id="clip-845fb22a-f312-46d1-b9ce-c8bd30945adf"><rect x="180" y="40" width="460" height="360"/></clipPath>
-    <path d="M180,40 L640,40 L640,400 L180,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M180,40 L640,40 L640,400 L180,400 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M622,47 L633,47 L633,61 L622,61 Z" fill="none" stroke="#334155"/>
     <path d="M619,50 L625,50 L625,53 L619,53 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M619,55 L625,55 L625,58 L619,58 Z" fill="#ffffff" stroke="#334155"/>
@@ -23,7 +23,7 @@
   <g id="336fc88f-e4e0-48fa-a5c4-7be1d35ec62d" role="img">
     <title>Use case Place order</title>
     <clipPath id="clip-336fc88f-e4e0-48fa-a5c4-7be1d35ec62d"><rect x="220" y="220" width="180" height="90"/></clipPath>
-    <path d="M400,265 C400,289.85 359.71,310 310,310 C260.29,310 220,289.85 220,265 C220,240.15 260.29,220 310,220 C359.71,220 400,240.15 400,265 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M400,265 C400,289.85 359.71,310 310,310 C260.29,310 220,289.85 220,265 C220,240.15 260.29,220 310,220 C359.71,220 400,240.15 400,265 Z" fill="#ffedd5" stroke="#334155"/>
     <polyline points="220,244 400,244" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-336fc88f-e4e0-48fa-a5c4-7be1d35ec62d)">
       <text x="310" y="238" text-anchor="middle" fill="#0f172a">Place order</text>
@@ -34,7 +34,7 @@
   <g id="7b2330d5-6f19-42f0-bbf6-ef9f676a0ad9" role="img">
     <title>Actor Payment provider</title>
     <clipPath id="clip-7b2330d5-6f19-42f0-bbf6-ef9f676a0ad9"><rect x="700" y="260" width="140" height="90"/></clipPath>
-    <path d="M778.75,268.75 C778.75,273.58 774.83,277.5 770,277.5 C765.17,277.5 761.25,273.58 761.25,268.75 C761.25,263.92 765.17,260 770,260 C774.83,260 778.75,263.92 778.75,268.75 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M778.75,268.75 C778.75,273.58 774.83,277.5 770,277.5 C765.17,277.5 761.25,273.58 761.25,268.75 C761.25,263.92 765.17,260 770,260 C774.83,260 778.75,263.92 778.75,268.75 Z" fill="#fce7f3" stroke="#334155"/>
     <path d="M770,277.5 L770,303.75 M752.5,286.25 L787.5,286.25 M752.5,330 L770,303.75 L787.5,330" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-7b2330d5-6f19-42f0-bbf6-ef9f676a0ad9)">
       <text x="770" y="344" text-anchor="middle" fill="#0f172a">Payment provider</text>
@@ -43,7 +43,7 @@
   <g id="97da87cf-dae3-4555-8d80-15eb919af7b2" role="img">
     <title>Use case Browse catalog</title>
     <clipPath id="clip-97da87cf-dae3-4555-8d80-15eb919af7b2"><rect x="220" y="90" width="170" height="50"/></clipPath>
-    <path d="M390,115 C390,128.81 351.94,140 305,140 C258.06,140 220,128.81 220,115 C220,101.19 258.06,90 305,90 C351.94,90 390,101.19 390,115 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M390,115 C390,128.81 351.94,140 305,140 C258.06,140 220,128.81 220,115 C220,101.19 258.06,90 305,90 C351.94,90 390,101.19 390,115 Z" fill="#ffedd5" stroke="#334155"/>
     <g clip-path="url(#clip-97da87cf-dae3-4555-8d80-15eb919af7b2)">
       <text x="305" y="108" text-anchor="middle" fill="#0f172a">Browse catalog</text>
     </g>
@@ -51,7 +51,7 @@
   <g id="dfd834e6-381e-4c77-abe9-fd70161c28ba" role="img">
     <title>Use case Apply voucher</title>
     <clipPath id="clip-dfd834e6-381e-4c77-abe9-fd70161c28ba"><rect x="450" y="100" width="160" height="50"/></clipPath>
-    <path d="M610,125 C610,138.81 574.18,150 530,150 C485.82,150 450,138.81 450,125 C450,111.19 485.82,100 530,100 C574.18,100 610,111.19 610,125 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M610,125 C610,138.81 574.18,150 530,150 C485.82,150 450,138.81 450,125 C450,111.19 485.82,100 530,100 C574.18,100 610,111.19 610,125 Z" fill="#ffedd5" stroke="#334155"/>
     <g clip-path="url(#clip-dfd834e6-381e-4c77-abe9-fd70161c28ba)">
       <text x="530" y="118" text-anchor="middle" fill="#0f172a">Apply voucher</text>
     </g>
@@ -59,7 +59,7 @@
   <g id="18c0a448-b0d8-475c-8ed4-e0151e46710b" role="img">
     <title>Actor Customer</title>
     <clipPath id="clip-18c0a448-b0d8-475c-8ed4-e0151e46710b"><rect x="40" y="160" width="80" height="90"/></clipPath>
-    <path d="M88.75,168.75 C88.75,173.58 84.83,177.5 80,177.5 C75.17,177.5 71.25,173.58 71.25,168.75 C71.25,163.92 75.17,160 80,160 C84.83,160 88.75,163.92 88.75,168.75 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M88.75,168.75 C88.75,173.58 84.83,177.5 80,177.5 C75.17,177.5 71.25,173.58 71.25,168.75 C71.25,163.92 75.17,160 80,160 C84.83,160 88.75,163.92 88.75,168.75 Z" fill="#fce7f3" stroke="#334155"/>
     <path d="M80,177.5 L80,203.75 M62.5,186.25 L97.5,186.25 M62.5,230 L80,203.75 L97.5,230" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-18c0a448-b0d8-475c-8ed4-e0151e46710b)">
       <text x="80" y="244" text-anchor="middle" fill="#0f172a">Customer</text>
@@ -68,7 +68,7 @@
   <g id="a1529476-2e8f-4114-994e-12c7384b5480" role="img">
     <title>Use case Pay</title>
     <clipPath id="clip-a1529476-2e8f-4114-994e-12c7384b5480"><rect x="460" y="290" width="120" height="50"/></clipPath>
-    <path d="M580,315 C580,328.81 553.14,340 520,340 C486.86,340 460,328.81 460,315 C460,301.19 486.86,290 520,290 C553.14,290 580,301.19 580,315 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M580,315 C580,328.81 553.14,340 520,340 C486.86,340 460,328.81 460,315 C460,301.19 486.86,290 520,290 C553.14,290 580,301.19 580,315 Z" fill="#ffedd5" stroke="#334155"/>
     <g clip-path="url(#clip-a1529476-2e8f-4114-994e-12c7384b5480)">
       <text x="520" y="308" text-anchor="middle" fill="#0f172a">Pay</text>
     </g>

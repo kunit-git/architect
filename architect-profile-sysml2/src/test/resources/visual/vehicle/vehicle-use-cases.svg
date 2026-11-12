@@ -20,7 +20,7 @@
   <g id="763e7158-748f-42ac-8826-3c20bd997794" role="img">
     <title>Reference usage vehicle</title>
     <clipPath id="clip-763e7158-748f-42ac-8826-3c20bd997794"><rect x="520" y="60" width="200" height="90"/></clipPath>
-    <path d="M530,60 L710,60 C715.52,60 720,64.48 720,70 L720,140 C720,145.52 715.52,150 710,150 L530,150 C524.48,150 520,145.52 520,140 L520,70 C520,64.48 524.48,60 530,60 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M530,60 L710,60 C715.52,60 720,64.48 720,70 L720,140 C720,145.52 715.52,150 710,150 L530,150 C524.48,150 520,145.52 520,140 L520,70 C520,64.48 524.48,60 530,60 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-763e7158-748f-42ac-8826-3c20bd997794)">
       <text x="620" y="78" text-anchor="middle" fill="#0f172a">«reference»</text>
       <text x="620" y="94" text-anchor="middle" fill="#0f172a">vehicle : Vehicle</text>
@@ -29,7 +29,7 @@
   <g id="d1443841-77bf-4e2f-9733-768312e1b2db" role="img">
     <title>Use case usage park</title>
     <clipPath id="clip-d1443841-77bf-4e2f-9733-768312e1b2db"><rect x="240" y="260" width="180" height="80"/></clipPath>
-    <path d="M420,300 C420,322.09 379.71,340 330,340 C280.29,340 240,322.09 240,300 C240,277.91 280.29,260 330,260 C379.71,260 420,277.91 420,300 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,300 C420,322.09 379.71,340 330,340 C280.29,340 240,322.09 240,300 C240,277.91 280.29,260 330,260 C379.71,260 420,277.91 420,300 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-d1443841-77bf-4e2f-9733-768312e1b2db)">
       <text x="330" y="294" text-anchor="middle" fill="#0f172a">«use case»</text>
       <text x="330" y="310" text-anchor="middle" fill="#0f172a">park</text>
@@ -38,7 +38,7 @@
   <g id="e67c9bf1-9f99-4be4-a315-33ad0c5d8d68" role="img">
     <title>Use case definition Drive</title>
     <clipPath id="clip-e67c9bf1-9f99-4be4-a315-33ad0c5d8d68"><rect x="240" y="40" width="180" height="80"/></clipPath>
-    <path d="M420,80 C420,102.09 379.71,120 330,120 C280.29,120 240,102.09 240,80 C240,57.91 280.29,40 330,40 C379.71,40 420,57.91 420,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,80 C420,102.09 379.71,120 330,120 C280.29,120 240,102.09 240,80 C240,57.91 280.29,40 330,40 C379.71,40 420,57.91 420,80 Z" fill="#ecfccb" stroke="#334155"/>
     <g clip-path="url(#clip-e67c9bf1-9f99-4be4-a315-33ad0c5d8d68)">
       <text x="330" y="74" text-anchor="middle" fill="#0f172a">«use case def»</text>
       <text x="330" y="90" text-anchor="middle" font-weight="bold" fill="#0f172a">Drive</text>

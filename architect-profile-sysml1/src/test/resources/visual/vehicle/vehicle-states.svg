@@ -5,7 +5,7 @@
   <g id="cd61c008-f610-4ddd-8d48-3e0db95421c9" role="img">
     <title>State machine VehicleStates</title>
     <clipPath id="clip-cd61c008-f610-4ddd-8d48-3e0db95421c9"><rect x="0" y="0" width="560" height="220"/></clipPath>
-    <path d="M10,0 L550,0 C555.52,0 560,4.48 560,10 L560,210 C560,215.52 555.52,220 550,220 L10,220 C4.48,220 0,215.52 0,210 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M10,0 L550,0 C555.52,0 560,4.48 560,10 L560,210 C560,215.52 555.52,220 550,220 L10,220 C4.48,220 0,215.52 0,210 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-cd61c008-f610-4ddd-8d48-3e0db95421c9)">
       <text x="280" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">VehicleStates</text>
     </g>
@@ -13,7 +13,7 @@
   <g id="b35ed64f-0bc4-4443-b017-f8f31383b993" role="img">
     <title>State on</title>
     <clipPath id="clip-b35ed64f-0bc4-4443-b017-f8f31383b993"><rect x="360" y="80" width="140" height="60"/></clipPath>
-    <path d="M370,80 L490,80 C495.52,80 500,84.48 500,90 L500,130 C500,135.52 495.52,140 490,140 L370,140 C364.48,140 360,135.52 360,130 L360,90 C360,84.48 364.48,80 370,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M370,80 L490,80 C495.52,80 500,84.48 500,90 L500,130 C500,135.52 495.52,140 490,140 L370,140 C364.48,140 360,135.52 360,130 L360,90 C360,84.48 364.48,80 370,80 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-b35ed64f-0bc4-4443-b017-f8f31383b993)">
       <text x="430" y="98" text-anchor="middle" font-weight="bold" fill="#0f172a">on</text>
     </g>
@@ -21,7 +21,7 @@
   <g id="cf72ab7e-682b-4eb8-91e1-c44ee1f0a058" role="img">
     <title>State off</title>
     <clipPath id="clip-cf72ab7e-682b-4eb8-91e1-c44ee1f0a058"><rect x="120" y="80" width="140" height="60"/></clipPath>
-    <path d="M130,80 L250,80 C255.52,80 260,84.48 260,90 L260,130 C260,135.52 255.52,140 250,140 L130,140 C124.48,140 120,135.52 120,130 L120,90 C120,84.48 124.48,80 130,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M130,80 L250,80 C255.52,80 260,84.48 260,90 L260,130 C260,135.52 255.52,140 250,140 L130,140 C124.48,140 120,135.52 120,130 L120,90 C120,84.48 124.48,80 130,80 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-cf72ab7e-682b-4eb8-91e1-c44ee1f0a058)">
       <text x="190" y="98" text-anchor="middle" font-weight="bold" fill="#0f172a">off</text>
     </g>

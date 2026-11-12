@@ -26,7 +26,7 @@
   <g id="8342d9bf-14fb-43d1-9563-0c2c1d04320a" role="img">
     <title>Lifeline :PaymentGateway</title>
     <clipPath id="clip-8342d9bf-14fb-43d1-9563-0c2c1d04320a"><rect x="530" y="60" width="140" height="480"/></clipPath>
-    <path d="M530,60 L670,60 L670,100 L530,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M530,60 L670,60 L670,100 L530,100 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M600,100 L600,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M595,242 L605,242 L605,286 L595,286 Z" fill="#ffffff" stroke="#334155"/>
     <g clip-path="url(#clip-8342d9bf-14fb-43d1-9563-0c2c1d04320a)">
@@ -36,7 +36,7 @@
   <g id="9ae185eb-15f5-4b3f-9a42-0c5cfa89604c" role="img">
     <title>Lifeline :OrderService</title>
     <clipPath id="clip-9ae185eb-15f5-4b3f-9a42-0c5cfa89604c"><rect x="210" y="60" width="140" height="480"/></clipPath>
-    <path d="M210,60 L350,60 L350,100 L210,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M210,60 L350,60 L350,100 L210,100 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M280,100 L280,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M275,142 L285,142 L285,496 L275,496 Z" fill="#ffffff" stroke="#334155"/>
     <g clip-path="url(#clip-9ae185eb-15f5-4b3f-9a42-0c5cfa89604c)">
@@ -46,7 +46,7 @@
   <g id="3c94b516-e848-40ca-ba90-ebdc3580a59a" role="img">
     <title>Lifeline customer : Customer</title>
     <clipPath id="clip-3c94b516-e848-40ca-ba90-ebdc3580a59a"><rect x="40" y="60" width="130" height="480"/></clipPath>
-    <path d="M40,60 L170,60 L170,100 L40,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,60 L170,60 L170,100 L40,100 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M105,100 L105,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <g clip-path="url(#clip-3c94b516-e848-40ca-ba90-ebdc3580a59a)">
       <text x="105" y="78" text-anchor="middle" fill="#0f172a">customer : Customer</text>
@@ -55,7 +55,7 @@
   <g id="f039c83f-66b1-4d0c-8487-39dde6dd8f86" role="img">
     <title>Lifeline order : Order</title>
     <clipPath id="clip-f039c83f-66b1-4d0c-8487-39dde6dd8f86"><rect x="390" y="166" width="120" height="374"/></clipPath>
-    <path d="M390,166 L510,166 L510,206 L390,206 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M390,166 L510,166 L510,206 L390,206 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M450,206 L450,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <polyline points="442,432 458,448" fill="none" stroke="#334155"/>
     <polyline points="442,448 458,432" fill="none" stroke="#334155"/>

@@ -11,6 +11,9 @@
     "width": 80,
     "height": 40
   },
+  "style": {
+    "fill": "#ffe4e6"
+  },
   "text": [
     {
       "template": "«signal»"

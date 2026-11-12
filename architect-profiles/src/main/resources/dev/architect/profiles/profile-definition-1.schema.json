@@ -75,6 +75,11 @@
         "description": {
           "type": "string"
         },
+        "defaultFill": {
+          "type": "string",
+          "pattern": "^#[0-9a-f]{6}$",
+          "description": "The fill of the profile's node presentations that set none; light enough for dark text."
+        },
         "dependencies": {
           "type": "array",
           "items": {

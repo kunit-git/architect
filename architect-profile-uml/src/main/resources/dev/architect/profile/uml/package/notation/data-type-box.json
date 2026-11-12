@@ -11,6 +11,9 @@
     "width": 80,
     "height": 40
   },
+  "style": {
+    "fill": "#ccfbf1"
+  },
   "text": [
     {
       "template": "«dataType»"

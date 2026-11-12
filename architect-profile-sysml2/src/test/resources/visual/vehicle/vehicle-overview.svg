@@ -11,7 +11,7 @@
   <g id="70fc6aaf-e468-491f-ab51-35dae42c5ef5" role="img">
     <title>Requirement definition MassRequirement</title>
     <clipPath id="clip-70fc6aaf-e468-491f-ab51-35dae42c5ef5"><rect x="340" y="40" width="280" height="220"/></clipPath>
-    <path d="M340,40 L620,40 L620,260 L340,260 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M340,40 L620,40 L620,260 L340,260 Z" fill="#ffe4e6" stroke="#334155"/>
     <polyline points="340,80 620,80" fill="none" stroke="#334155"/>
     <polyline points="340,132 620,132" fill="none" stroke="#334155"/>
     <polyline points="340,168 620,168" fill="none" stroke="#334155"/>
@@ -30,7 +30,7 @@
   <g id="50b50685-d0a6-4416-95de-7e972a6020be" role="img">
     <title>Part definition Vehicle</title>
     <clipPath id="clip-50b50685-d0a6-4416-95de-7e972a6020be"><rect x="40" y="40" width="220" height="200"/></clipPath>
-    <path d="M40,40 L260,40 L260,240 L40,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L260,40 L260,240 L40,240 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="40,80 260,80" fill="none" stroke="#334155"/>
     <polyline points="40,116 260,116" fill="none" stroke="#334155"/>
     <polyline points="40,184 260,184" fill="none" stroke="#334155"/>
@@ -50,7 +50,7 @@
   <g id="eaac669a-fb1b-44db-bdfb-ecc3b83b6355" role="img">
     <title>Use case definition Drive</title>
     <clipPath id="clip-eaac669a-fb1b-44db-bdfb-ecc3b83b6355"><rect x="40" y="300" width="220" height="120"/></clipPath>
-    <path d="M260,360 C260,393.14 210.75,420 150,420 C89.25,420 40,393.14 40,360 C40,326.86 89.25,300 150,300 C210.75,300 260,326.86 260,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M260,360 C260,393.14 210.75,420 150,420 C89.25,420 40,393.14 40,360 C40,326.86 89.25,300 150,300 C210.75,300 260,326.86 260,360 Z" fill="#ecfccb" stroke="#334155"/>
     <g clip-path="url(#clip-eaac669a-fb1b-44db-bdfb-ecc3b83b6355)">
       <text x="150" y="354" text-anchor="middle" fill="#0f172a">«use case def»</text>
       <text x="150" y="370" text-anchor="middle" font-weight="bold" fill="#0f172a">Drive</text>

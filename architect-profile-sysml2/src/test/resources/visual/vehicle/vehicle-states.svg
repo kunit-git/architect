@@ -11,7 +11,7 @@
   <g id="abfcddbc-90b8-4bb3-bd4e-7f20f897fc40" role="img">
     <title>State definition VehicleStates</title>
     <clipPath id="clip-abfcddbc-90b8-4bb3-bd4e-7f20f897fc40"><rect x="0" y="0" width="700" height="300"/></clipPath>
-    <path d="M0,0 L700,0 L700,300 L0,300 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L700,0 L700,300 L0,300 Z" fill="#fae8ff" stroke="#334155"/>
     <g clip-path="url(#clip-abfcddbc-90b8-4bb3-bd4e-7f20f897fc40)">
       <text x="350" y="18" text-anchor="middle" fill="#0f172a">«state def»</text>
       <text x="350" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">VehicleStates</text>
@@ -20,7 +20,7 @@
   <g id="93a49182-a4c0-4eef-b626-742c7dda8a53" role="img">
     <title>State usage off</title>
     <clipPath id="clip-93a49182-a4c0-4eef-b626-742c7dda8a53"><rect x="120" y="80" width="180" height="80"/></clipPath>
-    <path d="M130,80 L290,80 C295.52,80 300,84.48 300,90 L300,150 C300,155.52 295.52,160 290,160 L130,160 C124.48,160 120,155.52 120,150 L120,90 C120,84.48 124.48,80 130,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M130,80 L290,80 C295.52,80 300,84.48 300,90 L300,150 C300,155.52 295.52,160 290,160 L130,160 C124.48,160 120,155.52 120,150 L120,90 C120,84.48 124.48,80 130,80 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-93a49182-a4c0-4eef-b626-742c7dda8a53)">
       <text x="210" y="98" text-anchor="middle" fill="#0f172a">«state»</text>
       <text x="210" y="114" text-anchor="middle" fill="#0f172a">off</text>
@@ -29,7 +29,7 @@
   <g id="72af75fd-6380-42cb-a403-fc72681539aa" role="img">
     <title>State usage on</title>
     <clipPath id="clip-72af75fd-6380-42cb-a403-fc72681539aa"><rect x="460" y="80" width="180" height="80"/></clipPath>
-    <path d="M470,80 L630,80 C635.52,80 640,84.48 640,90 L640,150 C640,155.52 635.52,160 630,160 L470,160 C464.48,160 460,155.52 460,150 L460,90 C460,84.48 464.48,80 470,80 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M470,80 L630,80 C635.52,80 640,84.48 640,90 L640,150 C640,155.52 635.52,160 630,160 L470,160 C464.48,160 460,155.52 460,150 L460,90 C460,84.48 464.48,80 470,80 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-72af75fd-6380-42cb-a403-fc72681539aa)">
       <text x="550" y="98" text-anchor="middle" fill="#0f172a">«state»</text>
       <text x="550" y="114" text-anchor="middle" fill="#0f172a">on</text>

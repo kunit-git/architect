@@ -11,7 +11,7 @@
   <g id="8e3aa4f8-6568-4065-8414-0d1dbc31bb15" role="img">
     <title>Package Components</title>
     <clipPath id="clip-8e3aa4f8-6568-4065-8414-0d1dbc31bb15"><rect x="40" y="40" width="180" height="90"/></clipPath>
-    <path d="M40,40 L88,40 L88,52 L220,52 L220,130 L40,130 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L88,40 L88,52 L220,52 L220,130 L40,130 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M40,52 L88,52" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-8e3aa4f8-6568-4065-8414-0d1dbc31bb15)">
       <text x="130" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Components</text>
@@ -20,7 +20,7 @@
   <g id="9f0f44b0-8288-4c15-81be-a6c6048ac085" role="img">
     <title>Package Domain</title>
     <clipPath id="clip-9f0f44b0-8288-4c15-81be-a6c6048ac085"><rect x="360" y="240" width="180" height="90"/></clipPath>
-    <path d="M360,240 L408,240 L408,252 L540,252 L540,330 L360,330 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M360,240 L408,240 L408,252 L540,252 L540,330 L360,330 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M360,252 L408,252" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-9f0f44b0-8288-4c15-81be-a6c6048ac085)">
       <text x="450" y="270" text-anchor="middle" font-weight="bold" fill="#0f172a">Domain</text>
@@ -29,7 +29,7 @@
   <g id="4c2edbfe-22b3-41ae-bb2b-c26fdb6f6bf6" role="img">
     <title>Package Interfaces</title>
     <clipPath id="clip-4c2edbfe-22b3-41ae-bb2b-c26fdb6f6bf6"><rect x="360" y="40" width="180" height="90"/></clipPath>
-    <path d="M360,40 L408,40 L408,52 L540,52 L540,130 L360,130 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M360,40 L408,40 L408,52 L540,52 L540,130 L360,130 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M360,52 L408,52" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-4c2edbfe-22b3-41ae-bb2b-c26fdb6f6bf6)">
       <text x="450" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Interfaces</text>

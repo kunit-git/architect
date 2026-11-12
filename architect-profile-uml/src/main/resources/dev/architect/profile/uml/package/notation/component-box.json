@@ -12,6 +12,9 @@
     "width": 100,
     "height": 50
   },
+  "style": {
+    "fill": "#dcfce7"
+  },
   "text": [
     {
       "template": "«component»"

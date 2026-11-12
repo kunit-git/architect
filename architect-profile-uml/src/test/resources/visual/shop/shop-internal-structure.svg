@@ -23,7 +23,7 @@
   <g id="e7999779-b1e1-4676-9f8d-3c3199efef64" role="img">
     <title>Part orderService</title>
     <clipPath id="clip-e7999779-b1e1-4676-9f8d-3c3199efef64"><rect x="160" y="120" width="200" height="150"/></clipPath>
-    <path d="M160,120 L360,120 L360,270 L160,270 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M160,120 L360,120 L360,270 L160,270 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-e7999779-b1e1-4676-9f8d-3c3199efef64)">
       <text x="260" y="138" text-anchor="middle" fill="#0f172a">orderService : OrderService</text>
     </g>

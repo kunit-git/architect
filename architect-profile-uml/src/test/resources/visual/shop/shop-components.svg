@@ -11,7 +11,7 @@
   <g id="c3d1e352-2e9d-451d-be3c-dbf7573a8d0e" role="img">
     <title>Component OrderService</title>
     <clipPath id="clip-c3d1e352-2e9d-451d-be3c-dbf7573a8d0e"><rect x="40" y="40" width="200" height="150"/></clipPath>
-    <path d="M40,40 L240,40 L240,190 L40,190 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L240,40 L240,190 L40,190 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M222,47 L233,47 L233,61 L222,61 Z" fill="none" stroke="#334155"/>
     <path d="M219,50 L225,50 L225,53 L219,53 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M219,55 L225,55 L225,58 L219,58 Z" fill="#ffffff" stroke="#334155"/>
@@ -30,7 +30,7 @@
   <g id="cd5d2511-690a-4136-a92a-d583493f6633" role="img">
     <title>Component Inventory</title>
     <clipPath id="clip-cd5d2511-690a-4136-a92a-d583493f6633"><rect x="40" y="420" width="200" height="100"/></clipPath>
-    <path d="M40,420 L240,420 L240,520 L40,520 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,420 L240,420 L240,520 L40,520 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M222,427 L233,427 L233,441 L222,441 Z" fill="none" stroke="#334155"/>
     <path d="M219,430 L225,430 L225,433 L219,433 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M219,435 L225,435 L225,438 L219,438 Z" fill="#ffffff" stroke="#334155"/>
@@ -45,7 +45,7 @@
   <g id="47159d22-d62d-44db-996b-95e2566a173d" role="img">
     <title>Component PaymentGateway</title>
     <clipPath id="clip-47159d22-d62d-44db-996b-95e2566a173d"><rect x="40" y="260" width="200" height="100"/></clipPath>
-    <path d="M40,260 L240,260 L240,360 L40,360 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,260 L240,260 L240,360 L40,360 Z" fill="#dcfce7" stroke="#334155"/>
     <path d="M222,267 L233,267 L233,281 L222,281 Z" fill="none" stroke="#334155"/>
     <path d="M219,270 L225,270 L225,273 L219,273 Z" fill="#ffffff" stroke="#334155"/>
     <path d="M219,275 L225,275 L225,278 L219,278 Z" fill="#ffffff" stroke="#334155"/>
@@ -60,7 +60,7 @@
   <g id="72abd872-19f1-4683-8727-af014d3e3af2" role="img">
     <title>Interface IPayments</title>
     <clipPath id="clip-72abd872-19f1-4683-8727-af014d3e3af2"><rect x="400" y="260" width="230" height="80"/></clipPath>
-    <path d="M400,260 L630,260 L630,340 L400,340 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M400,260 L630,260 L630,340 L400,340 Z" fill="#ede9fe" stroke="#334155"/>
     <polyline points="400,300 630,300" fill="none" stroke="#334155"/>
     <polyline points="400,304 630,304" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-72abd872-19f1-4683-8727-af014d3e3af2)">
@@ -72,7 +72,7 @@
   <g id="cecd7715-d404-41be-beca-28474534e65e" role="img">
     <title>Interface IInventory</title>
     <clipPath id="clip-cecd7715-d404-41be-beca-28474534e65e"><rect x="400" y="420" width="210" height="80"/></clipPath>
-    <path d="M400,420 L610,420 L610,500 L400,500 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M400,420 L610,420 L610,500 L400,500 Z" fill="#ede9fe" stroke="#334155"/>
     <polyline points="400,460 610,460" fill="none" stroke="#334155"/>
     <polyline points="400,464 610,464" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-cecd7715-d404-41be-beca-28474534e65e)">
@@ -84,7 +84,7 @@
   <g id="f133cadf-ef6c-4cc3-bb67-c1179e762a77" role="img">
     <title>Interface IOrders</title>
     <clipPath id="clip-f133cadf-ef6c-4cc3-bb67-c1179e762a77"><rect x="400" y="40" width="160" height="80"/></clipPath>
-    <path d="M400,40 L560,40 L560,120 L400,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M400,40 L560,40 L560,120 L400,120 Z" fill="#ede9fe" stroke="#334155"/>
     <polyline points="400,80 560,80" fill="none" stroke="#334155"/>
     <polyline points="400,84 560,84" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-f133cadf-ef6c-4cc3-bb67-c1179e762a77)">

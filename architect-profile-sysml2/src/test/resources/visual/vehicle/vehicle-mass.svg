@@ -11,7 +11,7 @@
   <g id="d76c81f7-c5de-415b-bf3e-c23bc5a60925" role="img">
     <title>Part definition Vehicle</title>
     <clipPath id="clip-d76c81f7-c5de-415b-bf3e-c23bc5a60925"><rect x="0" y="0" width="640" height="300"/></clipPath>
-    <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#dbeafe" stroke="#334155"/>
     <g clip-path="url(#clip-d76c81f7-c5de-415b-bf3e-c23bc5a60925)">
       <text x="320" y="18" text-anchor="middle" fill="#0f172a">«part def»</text>
       <text x="320" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
@@ -20,7 +20,7 @@
   <g id="83707289-f9f4-4e50-a11e-283acc91113e" role="img">
     <title>Constraint usage massLimit</title>
     <clipPath id="clip-83707289-f9f4-4e50-a11e-283acc91113e"><rect x="340" y="100" width="200" height="90"/></clipPath>
-    <path d="M350,100 L530,100 C535.52,100 540,104.48 540,110 L540,180 C540,185.52 535.52,190 530,190 L350,190 C344.48,190 340,185.52 340,180 L340,110 C340,104.48 344.48,100 350,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M350,100 L530,100 C535.52,100 540,104.48 540,110 L540,180 C540,185.52 535.52,190 530,190 L350,190 C344.48,190 340,185.52 340,180 L340,110 C340,104.48 344.48,100 350,100 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-83707289-f9f4-4e50-a11e-283acc91113e)">
       <text x="440" y="118" text-anchor="middle" fill="#0f172a">«constraint»</text>
       <text x="440" y="134" text-anchor="middle" fill="#0f172a">massLimit</text>
@@ -30,7 +30,7 @@
   <g id="9a3716f6-d564-4f33-a0cc-47aa04c1d1f2" role="img">
     <title>Attribute usage mass</title>
     <clipPath id="clip-9a3716f6-d564-4f33-a0cc-47aa04c1d1f2"><rect x="40" y="200" width="160" height="60"/></clipPath>
-    <path d="M50,200 L190,200 C195.52,200 200,204.48 200,210 L200,250 C200,255.52 195.52,260 190,260 L50,260 C44.48,260 40,255.52 40,250 L40,210 C40,204.48 44.48,200 50,200 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M50,200 L190,200 C195.52,200 200,204.48 200,210 L200,250 C200,255.52 195.52,260 190,260 L50,260 C44.48,260 40,255.52 40,250 L40,210 C40,204.48 44.48,200 50,200 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-9a3716f6-d564-4f33-a0cc-47aa04c1d1f2)">
       <text x="120" y="218" text-anchor="middle" fill="#0f172a">«attribute»</text>
       <text x="120" y="234" text-anchor="middle" fill="#0f172a">mass : MassValue</text>

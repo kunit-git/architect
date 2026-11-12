@@ -38,7 +38,7 @@ public final class ProfileScene {
   /** Distance between text baselines. */
   public static final double LINE = TextMetrics.LINE_HEIGHT;
 
-  /** Default fill of a node whose presentation and view set none. */
+  /** Default fill of a node whose view, presentation and profile set none. */
   public static final String NODE_FILL = Colors.CLASSIFIER_FILL;
 
   private static final double BASELINE = 12;
@@ -251,7 +251,46 @@ public final class ProfileScene {
     router = diagram != null && diagram.orthogonal() ? new OrthogonalRouter() : null;
     resolveEdges();
     links();
-    frame = frame();
+    var drawnFrame = frame();
+    if (diagram != null && diagram.monochrome()) {
+      nodes.replaceAll((id, n) -> monochrome(n));
+      edges.replaceAll((id, e) -> monochrome(e));
+      edgeLabels.replaceAll(
+          l -> new EdgeLabel(l.view(), l.key(), Monochrome.label(l.mark()), l.offset()));
+      if (drawnFrame != null)
+        drawnFrame =
+            new Frame(drawnFrame.bounds(), drawnFrame.heading(), Monochrome.of(drawnFrame.marks()));
+    }
+    frame = drawnFrame;
+  }
+
+  private static NodeShape monochrome(NodeShape n) {
+    return new NodeShape(
+        n.id(),
+        n.itemId(),
+        n.parentId(),
+        n.presentation(),
+        n.bounds(),
+        n.shape(),
+        n.accessibility(),
+        Monochrome.of(n.marks()),
+        Monochrome.of(n.outside()),
+        n.overflow());
+  }
+
+  private static EdgeShape monochrome(EdgeShape e) {
+    return new EdgeShape(
+        e.id(),
+        e.itemId(),
+        e.presentation(),
+        e.path(),
+        e.hub(),
+        e.spokes(),
+        e.accessibility(),
+        Monochrome.of(e.marks()),
+        e.hubSize(),
+        e.bends(),
+        e.bendable());
   }
 
   /**
@@ -554,7 +593,12 @@ public final class ProfileScene {
     notation =
         (dev.architect.profiles.Notation.Node) Appearance.effective(env, snapshot, notation, item);
     var style = notation.style();
-    var fill = first(view.style().fillColor(), style == null ? null : style.fill(), NODE_FILL);
+    var fill =
+        first(
+            view.style().fillColor(),
+            style == null ? null : style.fill(),
+            env.defaultFill(notation).orElse(null),
+            NODE_FILL);
     if (dev.architect.profiles.Notation.NO_FILL.equals(fill)) fill = null;
     var stroke =
         first(view.style().lineColor(), style == null ? null : style.stroke(), Colors.LINE);

@@ -11,7 +11,7 @@
   <g id="afaa348e-a1f4-4418-9428-9dd0b2a716f1" role="img">
     <title>Package Analysis</title>
     <clipPath id="clip-afaa348e-a1f4-4418-9428-9dd0b2a716f1"><rect x="340" y="40" width="200" height="140"/></clipPath>
-    <path d="M340,40 L388,40 L388,52 L540,52 L540,180 L340,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M340,40 L388,40 L388,52 L540,52 L540,180 L340,180 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M340,52 L388,52" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-afaa348e-a1f4-4418-9428-9dd0b2a716f1)">
       <text x="440" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Analysis</text>
@@ -20,7 +20,7 @@
   <g id="0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1" role="img">
     <title>Package Structure</title>
     <clipPath id="clip-0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1"><rect x="40" y="40" width="200" height="140"/></clipPath>
-    <path d="M40,40 L88,40 L88,52 L240,52 L240,180 L40,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L88,40 L88,52 L240,52 L240,180 L40,180 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M40,52 L88,52" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-0ea700f3-6f0d-4b2b-a156-d14f8b9b4db1)">
       <text x="140" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Structure</text>

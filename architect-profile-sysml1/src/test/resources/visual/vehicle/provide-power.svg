@@ -11,7 +11,7 @@
   <g id="fde1fe9e-4024-4916-b0ce-7ccf39bffd7b" role="img">
     <title>Activity ProvidePower</title>
     <clipPath id="clip-fde1fe9e-4024-4916-b0ce-7ccf39bffd7b"><rect x="0" y="0" width="640" height="200"/></clipPath>
-    <path d="M10,0 L630,0 C635.52,0 640,4.48 640,10 L640,190 C640,195.52 635.52,200 630,200 L10,200 C4.48,200 0,195.52 0,190 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M10,0 L630,0 C635.52,0 640,4.48 640,10 L640,190 C640,195.52 635.52,200 630,200 L10,200 C4.48,200 0,195.52 0,190 L0,10 C0,4.48 4.48,0 10,0 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-fde1fe9e-4024-4916-b0ce-7ccf39bffd7b)">
       <text x="320" y="18" text-anchor="middle" font-weight="bold" fill="#0f172a">ProvidePower</text>
     </g>
@@ -19,7 +19,7 @@
   <g id="fac4a4d4-1ffd-459b-bcee-c05291183115" role="img">
     <title>Action generate torque</title>
     <clipPath id="clip-fac4a4d4-1ffd-459b-bcee-c05291183115"><rect x="120" y="70" width="140" height="50"/></clipPath>
-    <path d="M130,70 L250,70 C255.52,70 260,74.48 260,80 L260,110 C260,115.52 255.52,120 250,120 L130,120 C124.48,120 120,115.52 120,110 L120,80 C120,74.48 124.48,70 130,70 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M130,70 L250,70 C255.52,70 260,74.48 260,80 L260,110 C260,115.52 255.52,120 250,120 L130,120 C124.48,120 120,115.52 120,110 L120,80 C120,74.48 124.48,70 130,70 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-fac4a4d4-1ffd-459b-bcee-c05291183115)">
       <text x="190" y="88" text-anchor="middle" fill="#0f172a">generate torque</text>
     </g>
@@ -27,7 +27,7 @@
   <g id="10d19dea-9188-4620-9262-24c56791a08a" role="img">
     <title>Action amplify torque</title>
     <clipPath id="clip-10d19dea-9188-4620-9262-24c56791a08a"><rect x="340" y="70" width="140" height="50"/></clipPath>
-    <path d="M350,70 L470,70 C475.52,70 480,74.48 480,80 L480,110 C480,115.52 475.52,120 470,120 L350,120 C344.48,120 340,115.52 340,110 L340,80 C340,74.48 344.48,70 350,70 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M350,70 L470,70 C475.52,70 480,74.48 480,80 L480,110 C480,115.52 475.52,120 470,120 L350,120 C344.48,120 340,115.52 340,110 L340,80 C340,74.48 344.48,70 350,70 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-10d19dea-9188-4620-9262-24c56791a08a)">
       <text x="410" y="88" text-anchor="middle" fill="#0f172a">amplify torque</text>
     </g>

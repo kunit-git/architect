@@ -33,6 +33,7 @@ public sealed interface Edit
         ImportItems,
         DocumentDiagram,
         SetConnectorStyle,
+        SetColorMode,
         DuplicateDiagram,
         SetViewSpec,
         SetCustomCell {

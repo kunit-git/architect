@@ -131,6 +131,99 @@ class ProfileSceneTest {
     assertTrue(svg.contains("font-style=\"italic\" fill=\"#0f172a\">«core»</text>"));
   }
 
+  private static String fill(ProfileScene scene, UUID view) {
+    return scene.node(view).orElseThrow().marks().stream()
+        .filter(Mark.Outline.class::isInstance)
+        .map(m -> ((Mark.Outline) m).fill())
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @Test
+  void aProfilesDefaultFillFillsThePresentationsThatSetNone() {
+    var plain = ProfileScene.of(ServicesModel.build(), MAP);
+    assertEquals(ProfileScene.NODE_FILL, fill(plain, PAYMENTS_NODE), "the theme default");
+    assertEquals("#e8f1fb", fill(plain, BILLING_NODE), "the presentation's own fill");
+
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace(
+                          "\"rootStereotype\"",
+                          "\"defaultFill\": \"#fdf2e9\",\n  \"rootStereotype\""));
+              return files;
+            },
+            Capabilities.none());
+    var scene = ProfileScene.of(ServicesModel.build(env), MAP);
+    assertEquals("#fdf2e9", fill(scene, PAYMENTS_NODE));
+    assertEquals("#e8f1fb", fill(scene, BILLING_NODE), "a presentation's fill comes first");
+  }
+
+  @Test
+  void aDefaultFillMustBeALowercaseColour() {
+    var problems =
+        assertThrows(
+            AssertionError.class,
+            () ->
+                TestProfiles.services(
+                    files -> {
+                      files.put(
+                          ProfileManifest.FILE,
+                          files
+                              .get(ProfileManifest.FILE)
+                              .replace(
+                                  "\"rootStereotype\"",
+                                  "\"defaultFill\": \"teal\",\n  \"rootStereotype\""));
+                      return files;
+                    },
+                    Capabilities.none()));
+    assertTrue(problems.getMessage().contains("defaultFill"), problems.getMessage());
+  }
+
+  @Test
+  void aBlackAndWhiteDiagramPaintsOnlyBlackAndWhite() {
+    var model = ServicesModel.build();
+    var scene =
+        ProfileScene.of(
+            model.edit().put(model.diagrams().get(MAP).withMonochrome(true)).build(), MAP);
+    var colours = new TreeSet<String>();
+    var marks = new ArrayList<Mark>();
+    for (var n : scene.nodes()) {
+      marks.addAll(n.marks());
+      marks.addAll(n.outside());
+    }
+    for (var e : scene.edges()) marks.addAll(e.marks());
+    for (var m : marks)
+      switch (m) {
+        case Mark.Outline o -> {
+          if (o.fill() != null) colours.add(o.fill());
+          if (o.stroke() != null) colours.add(o.stroke());
+        }
+        case Mark.Polyline p -> colours.add(p.stroke());
+        case Mark.Label l -> colours.add(l.color());
+        case Mark.Image i -> {}
+      }
+    assertEquals(Set.of("#000000", "#ffffff"), colours);
+    assertEquals("#ffffff", fill(scene, BILLING_NODE), "a light fill turns white");
+    assertEquals(
+        ProfileScene.of(model, MAP).node(BILLING_NODE).orElseThrow().bounds(),
+        scene.node(BILLING_NODE).orElseThrow().bounds(),
+        "only the colours change");
+  }
+
+  @Test
+  void blackAndWhiteKeepsDarkFillsBlackAndLightFillsWhite() {
+    assertEquals("#000000", Monochrome.fill("#2b2b2b"));
+    assertEquals("#ffffff", Monochrome.fill("#dbeafe"));
+    assertEquals("#ffffff", Monochrome.fill("#fffbe6"));
+    assertNull(Monochrome.fill(null));
+    assertEquals("#000000", Monochrome.ink("#94a3b8"));
+  }
+
   @Test
   void aSpecializedLayoutDecidesWhereEverythingIsDrawnAndHit() {
     var env =

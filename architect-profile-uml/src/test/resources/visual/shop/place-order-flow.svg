@@ -11,7 +11,7 @@
   <g id="e983fbe4-327c-49c4-a37b-59686e845dae" role="img">
     <title>Lane of component Shop</title>
     <clipPath id="clip-e983fbe4-327c-49c4-a37b-59686e845dae"><rect x="320" y="20" width="300" height="750"/></clipPath>
-    <path d="M320,20 L620,20 L620,770 L320,770 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M320,20 L620,20 L620,770 L320,770 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="320,64 620,64" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-e983fbe4-327c-49c4-a37b-59686e845dae)">
       <text x="470" y="38" text-anchor="middle" fill="#0f172a">«component»</text>
@@ -21,7 +21,7 @@
   <g id="105ea92b-61fd-4408-8b76-da7b1ed28b60" role="img">
     <title>Lane of actor Customer</title>
     <clipPath id="clip-105ea92b-61fd-4408-8b76-da7b1ed28b60"><rect x="20" y="20" width="300" height="750"/></clipPath>
-    <path d="M20,20 L320,20 L320,770 L20,770 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M20,20 L320,20 L320,770 L20,770 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="20,64 320,64" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-105ea92b-61fd-4408-8b76-da7b1ed28b60)">
       <text x="170" y="38" text-anchor="middle" font-weight="bold" fill="#0f172a">Customer</text>
@@ -30,7 +30,7 @@
   <g id="309530ef-04d1-4f34-8020-231c632cdcf4" role="img">
     <title>Call operation action Reserve stock</title>
     <clipPath id="clip-309530ef-04d1-4f34-8020-231c632cdcf4"><rect x="445" y="450" width="170" height="60"/></clipPath>
-    <path d="M455,450 L605,450 C610.52,450 615,454.48 615,460 L615,500 C615,505.52 610.52,510 605,510 L455,510 C449.48,510 445,505.52 445,500 L445,460 C445,454.48 449.48,450 455,450 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M455,450 L605,450 C610.52,450 615,454.48 615,460 L615,500 C615,505.52 610.52,510 605,510 L455,510 C449.48,510 445,505.52 445,500 L445,460 C445,454.48 449.48,450 455,450 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-309530ef-04d1-4f34-8020-231c632cdcf4)">
       <text x="530" y="468" text-anchor="middle" fill="#0f172a">Reserve stock</text>
       <text x="530" y="484" text-anchor="middle" fill="#0f172a">(IInventory::reserve)</text>
@@ -39,7 +39,7 @@
   <g id="7ed522ad-0eac-4158-987d-1fc2c885b4a4" role="img">
     <title>Central buffer order</title>
     <clipPath id="clip-7ed522ad-0eac-4158-987d-1fc2c885b4a4"><rect x="410" y="640" width="120" height="50"/></clipPath>
-    <path d="M410,640 L530,640 L530,690 L410,690 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M410,640 L530,640 L530,690 L410,690 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-7ed522ad-0eac-4158-987d-1fc2c885b4a4)">
       <text x="470" y="658" text-anchor="middle" fill="#0f172a">«centralBuffer»</text>
       <text x="470" y="674" text-anchor="middle" fill="#0f172a">order : Order</text>
@@ -48,7 +48,7 @@
   <g id="af4daae0-89c3-438c-a3fa-537b9cd04532" role="img">
     <title>Action Fill cart</title>
     <clipPath id="clip-af4daae0-89c3-438c-a3fa-537b9cd04532"><rect x="70" y="120" width="100" height="40"/></clipPath>
-    <path d="M80,120 L160,120 C165.52,120 170,124.48 170,130 L170,150 C170,155.52 165.52,160 160,160 L80,160 C74.48,160 70,155.52 70,150 L70,130 C70,124.48 74.48,120 80,120 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M80,120 L160,120 C165.52,120 170,124.48 170,130 L170,150 C170,155.52 165.52,160 160,160 L80,160 C74.48,160 70,155.52 70,150 L70,130 C70,124.48 74.48,120 80,120 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-af4daae0-89c3-438c-a3fa-537b9cd04532)">
       <text x="120" y="138" text-anchor="middle" fill="#0f172a">Fill cart</text>
     </g>
@@ -56,7 +56,7 @@
   <g id="e972b0b8-ed0d-45db-8669-03afffb694f9" role="img">
     <title>Action Check out</title>
     <clipPath id="clip-e972b0b8-ed0d-45db-8669-03afffb694f9"><rect x="70" y="190" width="100" height="40"/></clipPath>
-    <path d="M80,190 L160,190 C165.52,190 170,194.48 170,200 L170,220 C170,225.52 165.52,230 160,230 L80,230 C74.48,230 70,225.52 70,220 L70,200 C70,194.48 74.48,190 80,190 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M80,190 L160,190 C165.52,190 170,194.48 170,200 L170,220 C170,225.52 165.52,230 160,230 L80,230 C74.48,230 70,225.52 70,220 L70,200 C70,194.48 74.48,190 80,190 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-e972b0b8-ed0d-45db-8669-03afffb694f9)">
       <text x="120" y="208" text-anchor="middle" fill="#0f172a">Check out</text>
     </g>
@@ -64,7 +64,7 @@
   <g id="420a4813-5830-4348-8023-950da28a1a40" role="img">
     <title>Action Apply voucher</title>
     <clipPath id="clip-420a4813-5830-4348-8023-950da28a1a40"><rect x="200" y="330" width="100" height="40"/></clipPath>
-    <path d="M210,330 L290,330 C295.52,330 300,334.48 300,340 L300,360 C300,365.52 295.52,370 290,370 L210,370 C204.48,370 200,365.52 200,360 L200,340 C200,334.48 204.48,330 210,330 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M210,330 L290,330 C295.52,330 300,334.48 300,340 L300,360 C300,365.52 295.52,370 290,370 L210,370 C204.48,370 200,365.52 200,360 L200,340 C200,334.48 204.48,330 210,330 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-420a4813-5830-4348-8023-950da28a1a40)">
       <text x="250" y="348" text-anchor="middle" fill="#0f172a">Apply voucher</text>
     </g>
@@ -72,7 +72,7 @@
   <g id="4ec0bc29-7df1-4032-a965-6dcb65d9438c" role="img">
     <title>Call operation action Confirm order</title>
     <clipPath id="clip-4ec0bc29-7df1-4032-a965-6dcb65d9438c"><rect x="420" y="570" width="100" height="40"/></clipPath>
-    <path d="M430,570 L510,570 C515.52,570 520,574.48 520,580 L520,600 C520,605.52 515.52,610 510,610 L430,610 C424.48,610 420,605.52 420,600 L420,580 C420,574.48 424.48,570 430,570 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M430,570 L510,570 C515.52,570 520,574.48 520,580 L520,600 C520,605.52 515.52,610 510,610 L430,610 C424.48,610 420,605.52 420,600 L420,580 C420,574.48 424.48,570 430,570 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-4ec0bc29-7df1-4032-a965-6dcb65d9438c)">
       <text x="470" y="588" text-anchor="middle" fill="#0f172a">Confirm order</text>
       <text x="470" y="604" text-anchor="middle" fill="#0f172a">(IOrders::place)</text>
@@ -81,7 +81,7 @@
   <g id="5a48162e-7d0c-4de7-9a31-be28f18ced3a" role="img">
     <title>Call behavior action Pay</title>
     <clipPath id="clip-5a48162e-7d0c-4de7-9a31-be28f18ced3a"><rect x="335" y="460" width="100" height="40"/></clipPath>
-    <path d="M345,460 L425,460 C430.52,460 435,464.48 435,470 L435,490 C435,495.52 430.52,500 425,500 L345,500 C339.48,500 335,495.52 335,490 L335,470 C335,464.48 339.48,460 345,460 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M345,460 L425,460 C430.52,460 435,464.48 435,470 L435,490 C435,495.52 430.52,500 425,500 L345,500 C339.48,500 335,495.52 335,490 L335,470 C335,464.48 339.48,460 345,460 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-5a48162e-7d0c-4de7-9a31-be28f18ced3a)">
       <text x="385" y="478" text-anchor="middle" fill="#0f172a">Pay</text>
     </g>

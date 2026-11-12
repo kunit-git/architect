@@ -9,7 +9,9 @@ import java.util.*;
 /**
  * The {@code profile.json} of a package (ADR 0012 §3): identity, versions, licence, dependencies on
  * exact package versions, the root stereotype of models selecting this profile, required
- * capabilities, entry points and the enumerated content files by role.
+ * capabilities, entry points and the enumerated content files by role. {@code defaultFill} ({@code
+ * #rrggbb}, null for the theme default) fills the profile's node presentations that set no fill of
+ * their own.
  */
 public record ProfileManifest(
     ProfileId id,
@@ -23,11 +25,41 @@ public record ProfileManifest(
     StereotypeId rootStereotype,
     List<CapabilityRef> capabilities,
     List<DiagramTypeId> entryDiagrams,
-    Files files) {
+    Files files,
+    String defaultFill) {
   /** The profile-definition schema version this implementation reads. */
   public static final int SCHEMA_VERSION = 1;
 
   public static final String FILE = "profile.json";
+
+  public ProfileManifest(
+      ProfileId id,
+      String label,
+      Version packageVersion,
+      int schemaVersion,
+      String baseline,
+      String license,
+      String description,
+      List<Dependency> dependencies,
+      StereotypeId rootStereotype,
+      List<CapabilityRef> capabilities,
+      List<DiagramTypeId> entryDiagrams,
+      Files files) {
+    this(
+        id,
+        label,
+        packageVersion,
+        schemaVersion,
+        baseline,
+        license,
+        description,
+        dependencies,
+        rootStereotype,
+        capabilities,
+        entryDiagrams,
+        files,
+        null);
+  }
 
   public ProfileManifest {
     Objects.requireNonNull(id);

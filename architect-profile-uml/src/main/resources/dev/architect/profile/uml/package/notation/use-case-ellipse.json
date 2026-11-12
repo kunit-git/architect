@@ -11,6 +11,9 @@
     "width": 80,
     "height": 40
   },
+  "style": {
+    "fill": "#ffedd5"
+  },
   "text": [
     {
       "template": "{keywords}"

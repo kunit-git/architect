@@ -11,7 +11,7 @@
   <g id="e96503c7-6546-47f6-afcf-94d8e30539f1" role="img">
     <title>ConstraintBlock MassLimit</title>
     <clipPath id="clip-e96503c7-6546-47f6-afcf-94d8e30539f1"><rect x="40" y="40" width="220" height="160"/></clipPath>
-    <path d="M40,40 L260,40 L260,200 L40,200 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L260,40 L260,200 L40,200 Z" fill="#ffedd5" stroke="#334155"/>
     <polyline points="40,80 260,80" fill="none" stroke="#334155"/>
     <polyline points="40,116 260,116" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-e96503c7-6546-47f6-afcf-94d8e30539f1)">

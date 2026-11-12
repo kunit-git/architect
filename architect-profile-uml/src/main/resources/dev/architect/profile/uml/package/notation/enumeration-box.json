@@ -11,6 +11,9 @@
     "width": 80,
     "height": 40
   },
+  "style": {
+    "fill": "#fef3c7"
+  },
   "text": [
     {
       "template": "«enumeration»"

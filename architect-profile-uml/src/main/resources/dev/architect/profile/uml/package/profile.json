@@ -6,6 +6,7 @@
   "baseline": "UML 2.5.1",
   "license": "Apache-2.0",
   "description": "The UML modeling language bundled with Architect: the structure, use case, deployment, activity, state machine, interaction and object diagrams Architect supports, with UML profiles and stereotypes as model content.",
+  "defaultFill": "#eef2f6",
   "rootStereotype": "Model",
   "capabilities": [
     {

@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#ffedd5"
+  },
   "text": [
     {
       "template": "«constraint def»"

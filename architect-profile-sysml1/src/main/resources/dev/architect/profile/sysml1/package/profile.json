@@ -6,6 +6,7 @@
   "baseline": "SysML 1.7 (UML 2.5.1)",
   "license": "Apache-2.0",
   "description": "SysML v1 bundled with Architect, derived from its UML: blocks, value types, constraint blocks, requirements, part, reference, value, constraint and flow properties, full and proxy ports, binding connectors and the requirement and allocation relationships, with the block definition, internal block, parametric and requirements diagrams and UML's package, use case, activity, sequence and state machine diagrams.",
+  "defaultFill": "#eef2f6",
   "dependencies": [
     {
       "id": "org.architect.uml",

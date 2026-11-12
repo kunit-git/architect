@@ -11,7 +11,7 @@
   <g id="15821be0-9f3a-431e-b6c4-40314d95a7c8" role="img">
     <title>Block Vehicle</title>
     <clipPath id="clip-15821be0-9f3a-431e-b6c4-40314d95a7c8"><rect x="40" y="40" width="240" height="200"/></clipPath>
-    <path d="M40,40 L280,40 L280,240 L40,240 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L280,40 L280,240 L40,240 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="40,80 280,80" fill="none" stroke="#334155"/>
     <polyline points="40,132 280,132" fill="none" stroke="#334155"/>
     <polyline points="40,168 280,168" fill="none" stroke="#334155"/>
@@ -30,7 +30,7 @@
   <g id="8c5a9ca3-14a5-4ec7-9e77-1cf174966de3" role="img">
     <title>Block ElectricVehicle</title>
     <clipPath id="clip-8c5a9ca3-14a5-4ec7-9e77-1cf174966de3"><rect x="40" y="420" width="200" height="140"/></clipPath>
-    <path d="M40,420 L240,420 L240,560 L40,560 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,420 L240,420 L240,560 L40,560 Z" fill="#dbeafe" stroke="#334155"/>
     <g clip-path="url(#clip-8c5a9ca3-14a5-4ec7-9e77-1cf174966de3)">
       <text x="140" y="438" text-anchor="middle" fill="#0f172a">«block»</text>
       <text x="140" y="454" text-anchor="middle" font-weight="bold" fill="#0f172a">ElectricVehicle</text>
@@ -39,7 +39,7 @@
   <g id="d56fa46b-5744-4f57-a59d-38f8be04dda2" role="img">
     <title>Block Wheel</title>
     <clipPath id="clip-d56fa46b-5744-4f57-a59d-38f8be04dda2"><rect x="760" y="260" width="200" height="140"/></clipPath>
-    <path d="M760,260 L960,260 L960,400 L760,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M760,260 L960,260 L960,400 L760,400 Z" fill="#dbeafe" stroke="#334155"/>
     <g clip-path="url(#clip-d56fa46b-5744-4f57-a59d-38f8be04dda2)">
       <text x="860" y="278" text-anchor="middle" fill="#0f172a">«block»</text>
       <text x="860" y="294" text-anchor="middle" font-weight="bold" fill="#0f172a">Wheel</text>
@@ -48,7 +48,7 @@
   <g id="ed87d5cf-2e2d-41fb-89c4-227e3a11b51a" role="img">
     <title>Block Engine</title>
     <clipPath id="clip-ed87d5cf-2e2d-41fb-89c4-227e3a11b51a"><rect x="420" y="40" width="200" height="140"/></clipPath>
-    <path d="M420,40 L620,40 L620,180 L420,180 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,40 L620,40 L620,180 L420,180 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="420,80 620,80" fill="none" stroke="#334155"/>
     <polyline points="420,116 620,116" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-ed87d5cf-2e2d-41fb-89c4-227e3a11b51a)">
@@ -63,7 +63,7 @@
   <g id="f8fc63da-6dd0-4bac-8efc-fec1b872bb17" role="img">
     <title>Block Transmission</title>
     <clipPath id="clip-f8fc63da-6dd0-4bac-8efc-fec1b872bb17"><rect x="420" y="260" width="200" height="140"/></clipPath>
-    <path d="M420,260 L620,260 L620,400 L420,400 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M420,260 L620,260 L620,400 L420,400 Z" fill="#dbeafe" stroke="#334155"/>
     <polyline points="420,300 620,300" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-f8fc63da-6dd0-4bac-8efc-fec1b872bb17)">
       <text x="520" y="278" text-anchor="middle" fill="#0f172a">«block»</text>
@@ -75,7 +75,7 @@
   <g id="43521ad2-5299-4ee8-ab1e-84d06baecec4" role="img">
     <title>ValueType Mass</title>
     <clipPath id="clip-43521ad2-5299-4ee8-ab1e-84d06baecec4"><rect x="760" y="40" width="160" height="70"/></clipPath>
-    <path d="M760,40 L920,40 L920,110 L760,110 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M760,40 L920,40 L920,110 L760,110 Z" fill="#ccfbf1" stroke="#334155"/>
     <g clip-path="url(#clip-43521ad2-5299-4ee8-ab1e-84d06baecec4)">
       <text x="840" y="58" text-anchor="middle" fill="#0f172a">«valueType»</text>
       <text x="840" y="74" text-anchor="middle" font-weight="bold" fill="#0f172a">Mass</text>

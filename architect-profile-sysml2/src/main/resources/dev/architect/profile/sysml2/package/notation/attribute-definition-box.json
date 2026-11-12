@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#ccfbf1"
+  },
   "text": [
     {
       "template": "«attribute def»"

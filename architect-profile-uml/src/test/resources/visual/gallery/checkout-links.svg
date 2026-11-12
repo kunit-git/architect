@@ -11,7 +11,7 @@
   <g id="9b0dc2a3-293b-4990-93e7-3e249f3db5f7" role="img">
     <title>Lifeline cart</title>
     <clipPath id="clip-9b0dc2a3-293b-4990-93e7-3e249f3db5f7"><rect x="300" y="0" width="120" height="40"/></clipPath>
-    <path d="M300,0 L420,0 L420,40 L300,40 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M300,0 L420,0 L420,40 L300,40 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="346,102 346,126" fill="none" stroke="#334155"/>
     <path d="M349.5,120 L346,126 L342.5,120" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-9b0dc2a3-293b-4990-93e7-3e249f3db5f7)">
@@ -22,7 +22,7 @@
   <g id="f8952231-e990-4e3c-b187-08a82cde8d79" role="img">
     <title>Lifeline shop</title>
     <clipPath id="clip-f8952231-e990-4e3c-b187-08a82cde8d79"><rect x="0" y="0" width="120" height="40"/></clipPath>
-    <path d="M0,0 L120,0 L120,40 L0,40 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M0,0 L120,0 L120,40 L0,40 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="198,6 222,6" fill="none" stroke="#334155"/>
     <path d="M216,2.5 L222,6 L216,9.5 Z" fill="#334155" stroke="#334155"/>
     <g clip-path="url(#clip-f8952231-e990-4e3c-b187-08a82cde8d79)">
@@ -33,7 +33,7 @@
   <g id="24f28c0a-1176-4fda-9470-3282095154a9" role="img">
     <title>Lifeline bank</title>
     <clipPath id="clip-24f28c0a-1176-4fda-9470-3282095154a9"><rect x="300" y="220" width="120" height="40"/></clipPath>
-    <path d="M300,220 L420,220 L420,260 L300,260 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M300,220 L420,220 L420,260 L300,260 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="346,158 346,134" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M342.5,140 L346,134 L349.5,140" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-24f28c0a-1176-4fda-9470-3282095154a9)">

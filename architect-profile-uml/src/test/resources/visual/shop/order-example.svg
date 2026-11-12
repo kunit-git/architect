@@ -11,7 +11,7 @@
   <g id="2b9cf4e7-8e0e-4835-b593-3f81282c7154" role="img">
     <title>Object order42 : Order</title>
     <clipPath id="clip-2b9cf4e7-8e0e-4835-b593-3f81282c7154"><rect x="40" y="40" width="160" height="70"/></clipPath>
-    <path d="M40,40 L200,40 L200,110 L40,110 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M40,40 L200,40 L200,110 L40,110 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="40,64 200,64" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-2b9cf4e7-8e0e-4835-b593-3f81282c7154)">
       <text x="120" y="58" text-anchor="middle" text-decoration="underline" fill="#0f172a">order42 : Order</text>
@@ -22,7 +22,7 @@
   <g id="a8304564-9c91-47b1-9872-45a7c64880ef" role="img">
     <title>Object line1 : OrderLine</title>
     <clipPath id="clip-a8304564-9c91-47b1-9872-45a7c64880ef"><rect x="320" y="40" width="160" height="60"/></clipPath>
-    <path d="M320,40 L480,40 L480,100 L320,100 Z" fill="#f8fafc" stroke="#334155"/>
+    <path d="M320,40 L480,40 L480,100 L320,100 Z" fill="#eef2f6" stroke="#334155"/>
     <polyline points="320,64 480,64" fill="none" stroke="#334155"/>
     <g clip-path="url(#clip-a8304564-9c91-47b1-9872-45a7c64880ef)">
       <text x="400" y="58" text-anchor="middle" text-decoration="underline" fill="#0f172a">line1 : OrderLine</text>

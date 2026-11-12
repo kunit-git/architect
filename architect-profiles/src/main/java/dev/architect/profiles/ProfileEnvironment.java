@@ -413,6 +413,18 @@ public final class ProfileEnvironment {
     return constraints.stream().filter(c -> isAnyOf(id, c.targets())).toList();
   }
 
+  /**
+   * The default fill of the package defining {@code presentation}: its manifest's {@code
+   * defaultFill}, empty when the package sets none.
+   */
+  public Optional<String> defaultFill(Notation presentation) {
+    var namespace = Ids.namespaceOf(presentation.id());
+    return packages.stream()
+        .filter(p -> p.id().value().equals(namespace))
+        .findFirst()
+        .map(p -> p.manifest().defaultFill());
+  }
+
   /** A static asset of the package defining {@code presentation}, for example its symbol. */
   public Optional<byte[]> asset(Notation presentation, String path) {
     var namespace = Ids.namespaceOf(presentation.id());
