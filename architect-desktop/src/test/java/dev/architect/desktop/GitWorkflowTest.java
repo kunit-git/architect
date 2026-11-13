@@ -144,12 +144,17 @@ class GitWorkflowTest {
           assertEquals("staged", git.table().getValueAt(0, 1));
           assertEquals("", git.table().getValueAt(1, 1), "other files are never staged");
         });
-    dialogs.then("Rename Order");
+    dialogs.then(
+        (Function<JComponent, Integer>)
+            c -> {
+              findTextArea(c).setText("Rename Order");
+              return 0;
+            });
     Edt.run(
         () -> {
           panel.action("commit").actionPerformed(null);
           var prompt = dialogs.asked.getLast();
-          assertTrue(prompt.startsWith("text: Commit"), prompt);
+          assertTrue(prompt.startsWith("panel: Commit"), prompt);
           assertEquals(
               List.of("model/" + ModelLayout.element(ORDER)),
               repo.lastCommitPaths(),
@@ -221,9 +226,16 @@ class GitWorkflowTest {
           assertTrue(panel.git().operationText().startsWith("Merge in progress."));
           assertFalse(panel.git().resolveButton().isEnabled(), "no conflicts remain");
         });
-    dialogs.then("Merge feature");
+    dialogs.then(
+        (Function<JComponent, Integer>)
+            c -> {
+              var editor = findTextArea(c);
+              editor.setText("Merge feature\n\nDetailed description");
+              return 0;
+            });
     Edt.run(() -> assertTrue(panel.gitActions().commit()));
-    assertEquals("Merge feature", repo.require("log", "-1", "--format=%s").trim());
+    assertEquals(
+        "Merge feature\n\nDetailed description", repo.require("log", "-1", "--format=%B").trim());
     assertTrue(repo.require("rev-parse", "-q", "--verify", "HEAD^2").length() > 0);
   }
 
@@ -331,5 +343,16 @@ class GitWorkflowTest {
     assertTrue(panel.workspace().isOpen());
     assertEquals("Ours", UmlWindows.name(current(), ORDER));
     assertNotEquals("Unsaved", UmlWindows.name(current(), CUSTOMER));
+  }
+
+  private static javax.swing.JTextArea findTextArea(java.awt.Container container) {
+    for (var component : container.getComponents()) {
+      if (component instanceof javax.swing.JTextArea area) return area;
+      if (component instanceof java.awt.Container child) {
+        var found = findTextArea(child);
+        if (found != null) return found;
+      }
+    }
+    return null;
   }
 }

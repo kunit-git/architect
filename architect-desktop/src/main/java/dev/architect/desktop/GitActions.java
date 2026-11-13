@@ -277,21 +277,10 @@ public final class GitActions {
       }
       var other = new TreeSet<String>();
       for (var f : current.otherFiles()) if (f.staged()) other.add(f.path());
-      var message =
-          dialogs.askText(
-              merge ? "Commit merge" : "Commit",
-              "This commit will contain exactly these "
-                  + staged.size()
-                  + " file(s):\n"
-                  + String.join("\n", staged)
-                  + (other.isEmpty()
-                      ? ""
-                      : "\n\n"
-                          + other.size()
-                          + " of them are outside the model (staged elsewhere).")
-                  + "\nUnstaged changes stay in the work tree.\n\nCommit message:",
-              merge ? "Merge" : "");
-      if (message == null) return false;
+      var panel = new CommitPanel(staged, other.size(), merge ? "Merge" : "");
+      if (dialogs.showPanel(merge ? "Commit merge" : "Commit", panel, List.of("Commit", "Cancel"))
+          != 0) return false;
+      var message = panel.message();
       var commit = git.commit(message, staged);
       status.accept("Committed " + staged.size() + " file(s) as " + commit.substring(0, 7));
       return true;
