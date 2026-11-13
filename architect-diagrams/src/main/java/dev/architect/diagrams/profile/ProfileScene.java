@@ -1639,6 +1639,17 @@ public final class ProfileScene {
         && onBoundary(snapshot, type, snapshot.nodes().get(view.parentId()), view);
   }
 
+  /**
+   * {@code bounds} for the node {@code viewId} moved onto the nearest point of its parent's border,
+   * as it is drawn there; {@code bounds} unchanged if the node is not {@link #attached}.
+   */
+  public Rect onParentBorder(UUID viewId, Rect bounds) {
+    if (!attached(viewId)) return bounds;
+    var view = snapshot.nodes().get(viewId);
+    var parent = nodes.get(view.parentId()).bounds();
+    return onBorder(parent, bounds, stemmed(snapshot, view) ? STUB_LENGTH : -1);
+  }
+
   /** The parent view a node is nested in, if any. */
   public Optional<UUID> parent(UUID viewId) {
     var n = nodes.get(viewId);
@@ -1760,6 +1771,19 @@ public final class ProfileScene {
     for (var id : moving) {
       var r = next.get(id);
       if (r != null) next.put(id, r.translate(dx, dy));
+    }
+    // A port, ball or socket whose parent stays put slides along that parent's border instead of
+    // moving freely.
+    for (var id : views) {
+      var parent = parent(id).orElse(null);
+      var r = next.get(id);
+      if (parent == null || r == null || moving.contains(parent) || !attached(id)) continue;
+      var on = onParentBorder(id, r);
+      double ox = on.x() - r.x(), oy = on.y() - r.y();
+      for (var d : descendants(List.of(id))) {
+        var dr = next.get(d);
+        if (dr != null) next.put(d, dr.translate(ox, oy));
+      }
     }
     var shifts = new HashMap<UUID, Pt>();
     for (var e : linesBetween(moving)) shifts.put(e, new Pt(dx, dy));

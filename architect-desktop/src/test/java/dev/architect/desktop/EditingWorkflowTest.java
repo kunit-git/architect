@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.Arrange;
 import dev.architect.diagrams.Pt;
+import dev.architect.diagrams.Rect;
 import dev.architect.diagrams.Routing;
 import dev.architect.model.Diagnostic;
 import dev.architect.model.generic.EdgeView;
@@ -668,6 +669,118 @@ class EditingWorkflowTest {
 
   static dev.architect.model.generic.StereotypeId Uml(String name) {
     return new dev.architect.model.generic.StereotypeId("org.architect.uml", name);
+  }
+
+  @Test
+  void portsBallsAndSocketsOnlySlideAlongTheirParentsBorder() throws Exception {
+    Edt.run(
+        () -> {
+          // A class with a port and a ball on its border, and another class to the right of it.
+          var w = panel.workspace();
+          var diagram =
+              w.execute(
+                      new CreateDiagram(
+                          dev.architect.model.generic.DiagramTypeId.parse(
+                              "org.architect.uml:CompositeStructureDiagram"),
+                          ORDERING,
+                          "Ports"))
+                  .created()
+                  .getFirst();
+          var portItem =
+              w.execute(new CreateItem(Uml("Port"), ORDER, Map.of("name", new Value.Text("p"))))
+                  .created()
+                  .getFirst();
+          var api =
+              w.execute(
+                      new CreateItem(
+                          Uml("Interface"), ORDERING, Map.of("name", new Value.Text("Api"))))
+                  .created()
+                  .getFirst();
+          var realization =
+              w.execute(
+                      new CreateItem(
+                          Uml("InterfaceRealization"),
+                          ORDER,
+                          Map.of("contract", new Value.Ref(api))))
+                  .created()
+                  .getFirst();
+          var classView =
+              w.execute(
+                      new AddNode(
+                          diagram, ORDER, dev.architect.model.Bounds.of(100, 100, 240, 160)))
+                  .created()
+                  .getFirst();
+          var other =
+              w.execute(
+                      new AddNode(
+                          diagram,
+                          PRIORITY_ORDER,
+                          dev.architect.model.Bounds.of(700, 100, 240, 160)))
+                  .created()
+                  .getFirst();
+          var port =
+              w.execute(
+                      new AddNode(
+                          null,
+                          diagram,
+                          portItem,
+                          null,
+                          classView,
+                          dev.architect.model.Bounds.of(230, 50, 20, 20)))
+                  .created()
+                  .getFirst();
+          var ball =
+              w.execute(
+                      new AddNode(
+                          null,
+                          diagram,
+                          realization,
+                          "org.architect.uml:InterfaceRealization.ball",
+                          classView,
+                          dev.architect.model.Bounds.of(-10, 30, 20, 20)))
+                  .created()
+                  .getFirst();
+          var canvas = panel.openDiagram(diagram);
+
+          for (var id : List.of(port, ball)) {
+            assertTrue(canvas.scene().attached(id), "on the class's border: " + id);
+            var parent = canvas.scene().node(classView).orElseThrow().bounds();
+
+            // Into the other class, where it would otherwise be nested: it lands on the right side.
+            drag(canvas, id, canvas.scene().node(other).orElseThrow().bounds().center());
+            assertOnBorder(canvas, id, classView);
+            var drawn = canvas.scene().node(id).orElseThrow().bounds();
+            assertTrue(
+                drawn.maxX() >= parent.maxX() && drawn.x() <= parent.maxX() + 60,
+                "on the right border: " + drawn + " of " + parent);
+
+            // Into empty space below, where it would otherwise stand free: it lands on the bottom.
+            drag(canvas, id, new Pt(parent.center().x(), parent.maxY() + 300));
+            assertOnBorder(canvas, id, classView);
+            drawn = canvas.scene().node(id).orElseThrow().bounds();
+            assertTrue(
+                drawn.maxY() >= parent.maxY() && drawn.y() <= parent.maxY() + 60,
+                "on the bottom border: " + drawn + " of " + parent);
+          }
+          assertEquals(ORDER, snapshot().item(realization).orElseThrow().ownerId(), "not re-owned");
+        });
+  }
+
+  private static void drag(ProfileModelCanvas canvas, UUID id, Pt to) {
+    canvas.select(List.of(id));
+    canvas.press(canvas.scene().node(id).orElseThrow().bounds().center(), false);
+    canvas.drag(to);
+    canvas.release(to);
+  }
+
+  /** {@code id} is still nested in {@code parentId}, drawn on its border and stored there too. */
+  private void assertOnBorder(ProfileModelCanvas canvas, UUID id, UUID parentId) {
+    assertEquals(parentId, snapshot().nodes().get(id).parentId(), "keeps its parent");
+    assertTrue(canvas.scene().attached(id));
+    var drawn = canvas.scene().node(id).orElseThrow().bounds();
+    var parent = canvas.scene().node(parentId).orElseThrow().bounds();
+    var stored = Rect.of(snapshot().nodes().get(id).bounds()).translate(parent.x(), parent.y());
+    assertEquals(drawn, stored, "stored where it is drawn");
   }
 
   @Test

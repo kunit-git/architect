@@ -38,6 +38,14 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     default void selectionChanged(ProfileModelCanvas canvas) {}
 
     default void status(String text) {}
+
+    /**
+     * The element was double-clicked; true if the listener opened something for it, such as the
+     * diagram it leads to.
+     */
+    default boolean opened(ProfileModelCanvas canvas, UUID itemId) {
+      return false;
+    }
   }
 
   private final ProfileModelWorkspace workspace;
@@ -572,6 +580,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       for (var view : moving) {
         var b = scene.node(view).orElseThrow().bounds().translate(snap(dx), snap(dy));
         var parent = dropParent(view, moved, moving.size() == 1 ? p : b.center());
+        // A port is stored where it is drawn: on the point of its parent's border nearest the drop.
+        if (parent != null
+            && parent.equals(scene.parent(view).orElse(null))
+            && !moved.contains(parent)) b = scene.onParentBorder(view, b);
         edits.add(new PlaceNode(view, parent, stored(parent, b)));
       }
       for (var line : scene.linesBetween(moved)) {
@@ -651,6 +663,22 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     return true;
   }
 
+  /**
+   * Asks the listeners to open what the innermost element under {@code p} leads to; false if there
+   * is no element there or nothing was opened.
+   */
+  boolean openAt(Pt p) {
+    var at = scene.nodesAt(p);
+    var item = at.isEmpty() ? null : scene.itemOf(at.getFirst()).orElse(null);
+    if (item == null) return false;
+    for (var l : List.copyOf(listeners))
+      if (l.opened(this, item)) {
+        pressed = null;
+        return true;
+      }
+    return false;
+  }
+
   /** Removes the bends of the selected lines, so they take the automatic route again. */
   void straightenLines() {
     var edits = new ArrayList<Edit>();
@@ -684,26 +712,18 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
   /**
    * The innermost shape under {@code p} that the diagram type lets hold {@code view}, or null for
-   * the top level. A shape on its parent's border stays with that parent while {@code p} is within
-   * the shape's size of it, so dragging slides it along the border.
+   * the top level. A shape on its parent's border (a port, a ball or a socket) always stays with
+   * that parent, so dragging only slides it along the border.
    */
   UUID dropParent(UUID view, Set<UUID> moving, Pt p) {
     var env = scene.snapshot().environment();
     var item = scene.item(view).orElse(null);
     if (item == null || scene.type() == null) return null;
     var current = scene.parent(view);
-    if (current.isPresent() && !moving.contains(current.get()) && scene.attached(view)) {
-      var size = scene.node(view).orElseThrow().bounds();
-      var border = scene.node(current.get()).orElseThrow().bounds();
-      // A ball or socket hangs beyond the border on a stem; its reach includes that gap.
-      var c = size.center();
-      var gap =
-          Math.hypot(
-              Math.max(0, Math.max(border.x() - c.x(), c.x() - border.maxX())),
-              Math.max(0, Math.max(border.y() - c.y(), c.y() - border.maxY())));
-      var reach = Math.max(size.width(), size.height()) + gap;
-      if (border.grow(reach).contains(p)) return current.get();
-    }
+    // A shape on its parent's border (a port, a ball or a socket) never leaves that parent: it only
+    // slides along the border.
+    if (current.isPresent() && !moving.contains(current.get()) && scene.attached(view))
+      return current.get();
     for (var candidate : scene.nodesAt(p)) {
       if (moving.contains(candidate)) continue;
       var host = scene.item(candidate);
@@ -1052,6 +1072,8 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       // Double-clicking a bend of the selected line removes it.
       if (tool == null && e.getClickCount() == 2 && removeBendAt(toModel(e.getX(), e.getY())))
         return;
+      // Double-clicking an element opens what it leads to, such as an activity's diagram.
+      if (tool == null && e.getClickCount() == 2 && openAt(toModel(e.getX(), e.getY()))) return;
       press(toModel(e.getX(), e.getY()), e.isShiftDown() || e.isMetaDown() || e.isControlDown());
     }
 

@@ -21,6 +21,38 @@ public final class Arrange {
     BOTTOM
   }
 
+  /** Distribute shapes along an axis, keeping the first and last in place. */
+  public static Map<UUID, Rect> distribute(Map<UUID, Rect> nodes, boolean horizontal) {
+    var out = new TreeMap<UUID, Rect>();
+    if (nodes.size() < 3) return out;
+    var sorted = new ArrayList<>(nodes.entrySet());
+    sorted.sort(
+        Comparator.<Map.Entry<UUID, Rect>>comparingDouble(
+                e -> horizontal ? e.getValue().x() : e.getValue().y())
+            .thenComparing(Map.Entry::getKey));
+    var first = sorted.getFirst().getValue();
+    var last = sorted.getLast().getValue();
+    double start = horizontal ? first.x() : first.y();
+    double end = horizontal ? last.maxX() : last.maxY();
+    double total =
+        sorted.stream()
+            .mapToDouble(e -> horizontal ? e.getValue().width() : e.getValue().height())
+            .sum();
+    double gap = (end - start - total) / (sorted.size() - 1);
+    double position = start + (horizontal ? first.width() : first.height());
+    for (var entry : sorted.subList(1, sorted.size() - 1)) {
+      var r = entry.getValue();
+      position += gap;
+      var moved =
+          horizontal
+              ? new Rect(position, r.y(), r.width(), r.height())
+              : new Rect(r.x(), position, r.width(), r.height());
+      if (!moved.toBounds().equals(r.toBounds())) out.put(entry.getKey(), moved);
+      position += horizontal ? r.width() : r.height();
+    }
+    return out;
+  }
+
   /** {@code value} rounded to the nearest grid line. */
   public static double snap(double value) {
     return Math.round(value / GRID) * GRID;

@@ -46,6 +46,16 @@ class ArrangeTest {
   }
 
   @Test
+  void distributionKeepsOuterShapesAndEqualizesGapsForDifferentSizes() {
+    var nodes =
+        Map.of(
+            A, new Rect(0, 0, 20, 10), B, new Rect(30, 25, 40, 20), C, new Rect(120, 100, 10, 30));
+    assertEquals(Map.of(B, new Rect(50, 25, 40, 20)), Arrange.distribute(nodes, true));
+    assertEquals(Map.of(B, new Rect(30, 45, 40, 20)), Arrange.distribute(nodes, false));
+    assertTrue(Arrange.distribute(Map.of(A, nodes.get(A), B, nodes.get(B)), true).isEmpty());
+  }
+
+  @Test
   void freePositionsAvoidExistingShapes() {
     var size = new Rect(0, 0, 100, 60);
     assertEquals(new Pt(40, 40), Arrange.freePosition(new Pt(43, 38), size, List.of()));

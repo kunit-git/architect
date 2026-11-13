@@ -303,7 +303,7 @@ Generalization sets are shown with their names and completeness/disjointness con
 | --- | --- |
 | A component provides an interface | **New relationship › Interface realization to…** from the component, or the palette's *Interface realization* from the component to the interface |
 | A component requires an interface | **New relationship › Usage (required interface) to…**, or the palette's *Usage («use»)* from the component to the interface |
-| Ball-and-socket | Palette *Provided interface (ball)* or *Required interface (socket)*, then click a class or component near the side it should leave by. This creates an interface with the interface realization or usage to it, drawn as a ball or socket on a stem beyond the classifier's border and labelled with the interface (class, component and composite structure diagrams). Drag it to slide it along the border; drop it on another classifier to make that the realizing or requiring one. To name an interface the model already has, set the realization's *Contract* or the usage's *Supplier*. A port typed by an interface or a class shows the same balls and sockets on its own |
+| Ball-and-socket | Palette *Provided interface (ball)* or *Required interface (socket)*, then click a class or component near the side it should leave by. This creates an interface with the interface realization or usage to it, drawn as a ball or socket on a stem beyond the classifier's border and labelled with the interface (class, component and composite structure diagrams). Drag it to slide it along the border; it cannot be dropped away from the border or onto another classifier. To name an interface the model already has, set the realization's *Contract* or the usage's *Supplier*. A port typed by an interface or a class shows the same balls and sockets on its own |
 | One thing uses another | Palette *Usage («use»)*: click the user, then what it uses. This draws a dashed «use» arrow from a class or component to an interface, class or component, or from a socket to a ball. A socket joins only a ball of the same interface; a socket using anything else, or a ball used by anything but a socket, is refused (`USE_INTERFACE_MISMATCH`), and so is a later change that would make a joined socket and ball differ |
 | A port | Palette *Port*, then click on a component shape (the port is created on its boundary); or select the component and choose **New port…** in the diagram context menu; or **New › Port…** in the tree |
 | What a port offers | Set its type: an interface (provided), or a class/component (whatever that type provides and requires) |
@@ -326,8 +326,9 @@ connectors; a **collaboration use** (**New › Collaboration use** under a class
 binds each of its roles to a part (**Role bindings**). The problems view reports unbound roles
 and connected roles whose parts are not connected.
 
-Ports stay on their component's boundary: dragging a port slides it along the edge, moving a
-component moves its ports, and resizing keeps each port on its side. Balls (provided) and
+Ports stay on their component's boundary: dragging a port only slides it along the edge (it
+cannot be dropped away from the border or onto another component), moving a component moves its
+ports, and resizing keeps each port on its side. Balls (provided) and
 sockets (required) are drawn outside the port, labelled with the interface. An assembly connector
 is broken in its middle by a ball held in a socket: the ball on the part that provides the
 interface the other requires, the socket on the requiring part.

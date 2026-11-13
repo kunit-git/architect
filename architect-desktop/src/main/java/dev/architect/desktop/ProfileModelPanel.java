@@ -1478,6 +1478,31 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     run(how.label, edits);
   }
 
+  void distribute(boolean horizontal) {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null) return;
+    var s = workspace.state().snapshot();
+    var nodes = canvas.selection().stream().map(s.nodes()::get).filter(Objects::nonNull).toList();
+    if (nodes.isEmpty()) {
+      setStatus("Select three or more shapes in the same container to distribute");
+      return;
+    }
+    var parent = nodes.getFirst().parentId();
+    var bounds = new java.util.LinkedHashMap<UUID, dev.architect.diagrams.Rect>();
+    for (var node : nodes)
+      if (Objects.equals(node.parentId(), parent))
+        bounds.put(node.id(), dev.architect.diagrams.Rect.of(node.bounds()));
+    if (bounds.size() < 3) {
+      setStatus("Select three or more shapes in the same container to distribute");
+      return;
+    }
+    var edits = new ArrayList<Edit>();
+    dev.architect.diagrams.Arrange.distribute(bounds, horizontal)
+        .forEach((id, rect) -> edits.add(new SetBounds(id, parent, rect.toBounds())));
+    if (!edits.isEmpty())
+      run(horizontal ? "Distribute Horizontally" : "Distribute Vertically", edits);
+  }
+
   /** The diagram of the active tab, as stored. */
   private Optional<Diagram> activeDiagram() {
     if (!workspace.isOpen()) return Optional.empty();
@@ -1668,6 +1693,13 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           public void status(String text) {
             setStatus(text);
           }
+
+          @Override
+          public boolean opened(ProfileModelCanvas c, UUID itemId) {
+            var target = DrillDown.target(workspace.state().snapshot(), itemId, c.diagramId());
+            target.ifPresent(ProfileModelPanel.this::openDiagram);
+            return target.isPresent();
+          }
         });
     var editor = new JPanel(new BorderLayout());
     editor.putClientProperty("canvas", canvas);
@@ -1697,6 +1729,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     align.getAccessibleContext().setAccessibleName("Align");
     align.addActionListener(e -> alignMenu.show(align, 0, align.getHeight()));
     bar.add(align);
+    var distributeMenu = new JPopupMenu();
+    distributeMenu.add(new JMenuItem(actions.get("distributeHorizontal")));
+    distributeMenu.add(new JMenuItem(actions.get("distributeVertical")));
+    var distribute = new JButton("Distribute ▾");
+    distribute.setToolTipText("Space the selected shapes evenly between the outermost two");
+    distribute.getAccessibleContext().setAccessibleName("Distribute");
+    distribute.addActionListener(e -> distributeMenu.show(distribute, 0, distribute.getHeight()));
+    bar.add(distribute);
     var focus = new JToggleButton("Focus");
     focus.setToolTipText(
         "Fade everything except the selection and what it is directly connected to");
@@ -2132,6 +2172,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("monochrome", "Black & White", null, this::toggleMonochrome)
         .putValue(Action.SELECTED_KEY, false);
     for (var a : Align.values()) define("align" + a.name(), a.label, null, () -> align(a));
+    define("distributeHorizontal", "Distribute Horizontally", null, () -> distribute(true));
+    define("distributeVertical", "Distribute Vertically", null, () -> distribute(false));
     define("zoomIn", "Zoom In", key(KeyEvent.VK_EQUALS, 0), () -> zoom(1.25));
     define("zoomOut", "Zoom Out", key(KeyEvent.VK_MINUS, 0), () -> zoom(0.8));
     define("zoomReset", "Actual Size", key(KeyEvent.VK_0, 0), () -> zoom(0));
@@ -2210,6 +2252,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     actions.get("closeDiagram").setEnabled(canvas || open && activeView().isPresent());
     actions.get("exportCsv").setEnabled(open && activeView().isPresent());
     for (var a : Align.values()) actions.get("align" + a.name()).setEnabled(canvas);
+    actions.get("distributeHorizontal").setEnabled(canvas);
+    actions.get("distributeVertical").setEnabled(canvas);
     actions.get("straighten").setEnabled(canvas);
     var connectors = actions.get("orthogonalConnectors");
     connectors.setEnabled(canvas);
@@ -2318,6 +2362,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var align = new JMenu("Align");
     for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
     diagram.add(align);
+    var distribute = new JMenu("Distribute");
+    distribute.add(new JMenuItem(actions.get("distributeHorizontal")));
+    distribute.add(new JMenuItem(actions.get("distributeVertical")));
+    diagram.add(distribute);
     diagram.add(new JMenuItem(actions.get("resetLabels")));
     diagram.add(new JMenuItem(actions.get("straighten")));
     diagram.addSeparator();

@@ -246,7 +246,7 @@ class WindowWorkflowTest {
   // ---- diagrams ---------------------------------------------------------------------------
 
   @Test
-  void aPortSlidesAlongItsComponentsBorderUntilDraggedAwayFromIt() throws Exception {
+  void aPortOnlySlidesAlongItsComponentsBorder() throws Exception {
     var shop = UmlWindows.shop(temp.resolve("shop"));
     var structure = UUID.fromString("960b81a8-f620-44b7-a171-f8e3f2d081af");
     var port = UUID.fromString("05b2f18d-31fd-4512-ab75-2c9a6c184430");
@@ -269,14 +269,15 @@ class WindowWorkflowTest {
           assertEquals(border.x(), slid.x(), 0.01);
           assertEquals(start.y() + 50, slid.y(), 0.01);
 
-          // Dragged well away, it leaves the component.
+          // Dragged well away, it still stays on the component's border, never free-standing.
           var far = slid.plus(-200, 0);
           canvas.press(slid, false);
           canvas.drag(far);
           canvas.release(far);
-          assertEquals(Optional.empty(), canvas.scene().parent(port));
-          panel.workspace().undo();
           assertEquals(Optional.of(component), canvas.scene().parent(port));
+          var kept = canvas.scene().node(port).orElseThrow().bounds().center();
+          assertEquals(border.x(), kept.x(), 0.01);
+          assertEquals(slid.y(), kept.y(), 0.01);
         });
   }
 
