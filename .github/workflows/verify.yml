@@ -95,8 +95,8 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Reference build
-        run: ./mvnw -B clean install -DskipTests
+        run: ./mvnw -B clean install -DskipTests -Darchitect.buildTime=reproducible
       - name: Clean rebuild is byte-identical
-        run: ./mvnw -B clean verify artifact:compare -DskipTests
+        run: ./mvnw -B clean verify artifact:compare -DskipTests -Darchitect.buildTime=reproducible
       - name: Incremental rebuild is byte-identical
-        run: ./mvnw -B verify artifact:compare -DskipTests
+        run: ./mvnw -B verify artifact:compare -DskipTests -Darchitect.buildTime=reproducible

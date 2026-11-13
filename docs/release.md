@@ -15,7 +15,9 @@ capabilities; it is not a claim that a final release or standards certification 
 
 Distribute `architect.jar`, not `original-architect.jar`. CI builds and smoke-tests the packaged
 artifact; the reproducibility job rebuilds cleanly and incrementally and compares every module
-artifact with `artifact:compare`. The
+artifact with `artifact:compare`. Builds record their time for Help ▸ About; the reproducibility
+job pins it with `-Darchitect.buildTime=reproducible` (pass the same flag when comparing builds
+locally). The
 [dependency inventory](dependencies.md) documents bundled libraries and notices.
 
 ## Runtime requirements

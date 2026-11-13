@@ -980,6 +980,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     dialogs.showText("Profile information", "The language of this model", profileText(s));
   }
 
+  /** Help ▸ About: version and build, the open model's statistics and memory use. */
+  void about() {
+    var s = workspace.isOpen() ? workspace.state().snapshot() : null;
+    dialogs.showText("About " + AboutInfo.PRODUCT, AboutInfo.heading(), AboutInfo.text(s));
+  }
+
   String profileText(Snapshot s) {
     var env = s.environment();
     var root = env.root();
@@ -2116,6 +2122,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("copyImage", "Copy Diagram as Image", null, this::copyImage);
     define("exportCsv", "Export Table as CSV…", null, this::exportCsv);
     define("info", "Profile Information…", null, this::profileInfo);
+    define("about", "About " + AboutInfo.PRODUCT + "…", null, this::about);
     define(
         "exit",
         "Close Window",
@@ -2401,6 +2408,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       view.add(item);
     }
     bar.add(view);
+
+    var help = new JMenu("Help");
+    help.setMnemonic('H');
+    help.add(new JMenuItem(actions.get("about")));
+    bar.add(help);
     return bar;
   }
 

@@ -6,6 +6,11 @@
     <version>0.1.0-SNAPSHOT</version>
   </parent>
   <artifactId>architect-desktop</artifactId>
+  <properties>
+    <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
+    <!-- Shown by Help > About; the reproducibility job overrides it to keep rebuilds identical. -->
+    <architect.buildTime>${maven.build.timestamp}</architect.buildTime>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>dev.architect</groupId>
@@ -61,4 +66,16 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- Version information for Help > About; kept apart so binary artwork is never filtered. -->
+      <resource>
+        <directory>src/main/resources-filtered</directory>
+        <filtering>true</filtering>
+      </resource>
+    </resources>
+  </build>
 </project>
