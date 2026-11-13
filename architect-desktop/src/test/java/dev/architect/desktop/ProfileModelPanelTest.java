@@ -267,6 +267,71 @@ class ProfileModelPanelTest {
   }
 
   @Test
+  void focusModeFadesWhatIsNotConnectedToTheSelection() throws Exception {
+    var dir = temp.resolve("focus");
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            dialogs.then(TestProfiles.servicesDir(), dir, "Focus");
+            assertTrue(panel.newModel(), dialogs.asked.toString());
+            var canvas = panel.activeCanvas().orElseThrow();
+            canvas.useTool(tool(canvas, "team"));
+            canvas.toolClick(new Pt(40, 40));
+            var payments = itemNamed(panel, "Team");
+            panel.form().set(ValuePath.of("name"), new Text("Payments"));
+            canvas.useTool(tool(canvas, "service"));
+            canvas.toolClick(new Pt(60, 90));
+            var billing = itemNamed(panel, "Service");
+            panel.form().set(ValuePath.of("name"), new Text("Billing"));
+            canvas.useTool(tool(canvas, "service"));
+            canvas.toolClick(new Pt(240, 90));
+            var ledger = itemNamed(panel, "Service");
+            panel.form().set(ValuePath.of("name"), new Text("Ledger"));
+            canvas.useTool(tool(canvas, "team"));
+            canvas.toolClick(new Pt(40, 700));
+            var ops = itemNamed(panel, "Team");
+            panel.form().set(ValuePath.of("name"), new Text("Ops"));
+            canvas.useTool(tool(canvas, "dependsOn"));
+            canvas.toolClick(centre(canvas, billing));
+            canvas.toolClick(centre(canvas, ledger));
+            var line = canvas.scene().edges().getFirst().id();
+            canvas.cancelTool();
+
+            canvas.select(List.of(viewOf(canvas, billing)));
+            assertEquals(Set.of(), canvas.faded(canvas.scene()), "off by default");
+
+            canvas.setFocusMode(true);
+            assertEquals(
+                Set.of(viewOf(canvas, ops)),
+                canvas.faded(canvas.scene()),
+                "the shape, its container, its line and the line's other end stay");
+
+            canvas.select(List.of(line));
+            assertEquals(
+                Set.of(viewOf(canvas, ops), viewOf(canvas, payments)),
+                canvas.faded(canvas.scene()),
+                "a selected line keeps only itself and its ends");
+
+            canvas.select(List.of(viewOf(canvas, payments)));
+            assertEquals(
+                Set.of(viewOf(canvas, ops)),
+                canvas.faded(canvas.scene()),
+                "a selected container keeps what is nested in it");
+
+            canvas.select(List.of());
+            assertEquals(
+                Set.of(), canvas.faded(canvas.scene()), "nothing faded without a selection");
+            canvas.select(List.of(viewOf(canvas, ops)));
+            canvas.setFocusMode(false);
+            assertEquals(Set.of(), canvas.faded(canvas.scene()));
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  @Test
   void aCustomProfileModelIsBuiltDrawnEditedAndReopenedOffline() throws Exception {
     var dir = temp.resolve("landscape");
     var exported = temp.resolve("map.svg");

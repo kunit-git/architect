@@ -52,6 +52,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private Set<UUID> previewed = Set.of();
 
   private final LinkedHashSet<UUID> selection = new LinkedHashSet<>();
+
+  /** Whether the views away from the selection are drawn faded; a viewing aid, never saved. */
+  private boolean focus;
+
   private ProfileToolBinding binding;
   private DiagramType.Tool tool;
   private double zoom = 1;
@@ -906,7 +910,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       // An armed tool marks the shapes it has picked as the selection would.
       var marked = new LinkedHashSet<>(selection);
       if (binding != null) marked.addAll(binding.picked());
-      ProfileModelPainter.paint(g, shown, marked, dimmed(shown), scrolled, getFont());
+      ProfileModelPainter.paint(g, shown, marked, dimmed(shown), faded(shown), scrolled, getFont());
     } finally {
       g.dispose();
     }
@@ -924,6 +928,68 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     for (var e : shown.edges()) out.add(e.id());
     out.removeAll(previewed);
     return out;
+  }
+
+  boolean focusMode() {
+    return focus;
+  }
+
+  /** Turns the focus mode on or off: see {@link #faded}. */
+  void setFocusMode(boolean on) {
+    if (focus == on) return;
+    focus = on;
+    repaint();
+  }
+
+  /**
+   * In focus mode, the views drawn faded: every view but the selection's {@link #focused}
+   * neighbourhood. None when the mode is off, nothing is selected or a tool is armed (which dims
+   * shapes itself).
+   */
+  Set<UUID> faded(ProfileScene shown) {
+    if (!focus || binding != null || selection.isEmpty()) return Set.of();
+    var keep = focused(shown, selection);
+    var out = new HashSet<UUID>();
+    for (var n : shown.nodes()) if (!keep.contains(n.id())) out.add(n.id());
+    for (var e : shown.edges()) if (!keep.contains(e.id())) out.add(e.id());
+    return out;
+  }
+
+  /**
+   * The views that stay as drawn around {@code selection}. For a selected shape: the shape, the
+   * shapes nested in it, the shapes it is nested in, and every line attached to any of them with
+   * all that line's ends. For a selected line: the line and all its ends (more than two for an
+   * n-ary one). A line end that sits on another shape's boundary (a port) keeps that shape too.
+   */
+  static Set<UUID> focused(ProfileScene scene, Collection<UUID> selection) {
+    var ends = new LinkedHashMap<UUID, List<UUID>>();
+    for (var e : scene.edges()) {
+      var view = scene.snapshot().edges().get(e.id());
+      ends.put(e.id(), view == null ? List.of() : view.endViews());
+    }
+    var keep = new HashSet<UUID>();
+    var reached = new HashSet<UUID>();
+    for (var v : selection) {
+      if (!scene.contains(v)) continue;
+      keep.add(v);
+      if (ends.containsKey(v)) {
+        reached.addAll(ends.get(v));
+        continue;
+      }
+      var own = scene.descendants(List.of(v));
+      keep.addAll(own);
+      for (var p = scene.parent(v); p.isPresent(); p = scene.parent(p.get())) keep.add(p.get());
+      for (var line : ends.entrySet())
+        if (line.getValue().stream().anyMatch(own::contains)) {
+          keep.add(line.getKey());
+          reached.addAll(line.getValue());
+        }
+    }
+    for (var end : reached) {
+      keep.add(end);
+      if (scene.attached(end)) scene.parent(end).ifPresent(keep::add);
+    }
+    return keep;
   }
 
   /** The views the armed tool's preview adds; empty when there is no preview. */

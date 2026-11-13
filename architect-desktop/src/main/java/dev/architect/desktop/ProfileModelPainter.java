@@ -31,6 +31,9 @@ final class ProfileModelPainter {
   private static final Composite DIMMED =
       AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.25f);
 
+  /** How the focus mode draws the views outside the selection's neighbourhood: gray and faint. */
+  private static final Composite FADED = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.3f);
+
   private static final Map<Integer, BufferedImage> IMAGES =
       Collections.synchronizedMap(
           new LinkedHashMap<>(16, 0.75f, true) {
@@ -90,31 +93,48 @@ final class ProfileModelPainter {
       Set<UUID> dimmed,
       Map<UUID, Double> scrolled,
       Font base) {
+    paint(g, scene, selection, dimmed, Set.of(), scrolled, base);
+  }
+
+  /**
+   * Paints the scene with the views in {@code faded} drawn in gray at low opacity, as the canvas's
+   * focus mode shows the views away from the selection; {@code dimmed} takes precedence.
+   */
+  static void paint(
+      Graphics2D g,
+      ProfileScene scene,
+      Set<UUID> selection,
+      Set<UUID> dimmed,
+      Set<UUID> faded,
+      Map<UUID, Double> scrolled,
+      Font base) {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(
         RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
     var font = base.deriveFont(BASE_FONT_SIZE);
     var composite = g.getComposite();
-    scene.diagramFrame().ifPresent(frame -> frame.marks().forEach(m -> mark(g, m, font)));
+    scene.diagramFrame().ifPresent(frame -> frame.marks().forEach(m -> mark(g, m, font, false)));
     for (var node : scene.nodes()) {
-      g.setComposite(dimmed.contains(node.id()) ? DIMMED : composite);
+      boolean gray = !dimmed.contains(node.id()) && faded.contains(node.id());
+      g.setComposite(dimmed.contains(node.id()) ? DIMMED : gray ? FADED : composite);
       var clip = g.getClip();
       double offset = scrolled.getOrDefault(node.id(), 0.0);
       for (var m : node.marks()) {
         if (m instanceof Mark.Label l) {
           var saved = g.getClip();
           g.clip(rect(node.bounds()));
-          label(g, offset == 0 ? l : scrolled(l, offset), font);
+          label(g, offset == 0 ? l : scrolled(l, offset), font, gray);
           g.setClip(saved);
-        } else mark(g, m, font);
+        } else mark(g, m, font, gray);
       }
       g.setClip(clip);
-      for (var m : node.outside()) mark(g, m, font);
+      for (var m : node.outside()) mark(g, m, font, gray);
     }
     for (var edge : scene.edges()) {
-      g.setComposite(dimmed.contains(edge.id()) ? DIMMED : composite);
-      for (var m : edge.marks()) mark(g, m, font);
+      boolean gray = !dimmed.contains(edge.id()) && faded.contains(edge.id());
+      g.setComposite(dimmed.contains(edge.id()) ? DIMMED : gray ? FADED : composite);
+      for (var m : edge.marks()) mark(g, m, font, gray);
     }
     g.setComposite(composite);
     var stroke = g.getStroke();
@@ -149,28 +169,28 @@ final class ProfileModelPainter {
       }
   }
 
-  private static void mark(Graphics2D g, Mark mark, Font font) {
+  private static void mark(Graphics2D g, Mark mark, Font font, boolean gray) {
     switch (mark) {
       case Mark.Outline o -> {
         var path = path(o.path());
         if (o.fill() != null) {
-          g.setColor(color(o.fill()));
+          g.setColor(color(o.fill(), gray));
           g.fill(path);
         }
         if (o.stroke() != null) {
-          g.setColor(color(o.stroke()));
+          g.setColor(color(o.stroke(), gray));
           g.setStroke(stroke(o.line(), (float) o.width()));
           g.draw(path);
         }
       }
       case Mark.Polyline p -> {
-        g.setColor(color(p.stroke()));
+        g.setColor(color(p.stroke(), gray));
         g.setStroke(stroke(p.line(), 1f));
         g.draw(polyline(p.points()));
       }
-      case Mark.Label l -> label(g, l, font);
+      case Mark.Label l -> label(g, l, font, gray);
       case Mark.Image i -> {
-        var image = image(i.png());
+        var image = gray ? grayImage(i.png()) : image(i.png());
         if (image != null) {
           var b = i.bounds();
           g.drawImage(
@@ -220,7 +240,7 @@ final class ProfileModelPainter {
         l.color());
   }
 
-  private static void label(Graphics2D g, Mark.Label l, Font font) {
+  private static void label(Graphics2D g, Mark.Label l, Font font, boolean gray) {
     var f =
         switch (l.style()) {
           case BOLD -> font.deriveFont(Font.BOLD);
@@ -229,7 +249,7 @@ final class ProfileModelPainter {
           case NORMAL, UNDERLINE -> font;
         };
     g.setFont(f);
-    g.setColor(color(l.color() == null ? Colors.TEXT : l.color()));
+    g.setColor(color(l.color() == null ? Colors.TEXT : l.color(), gray));
     double width = g.getFontMetrics().getStringBounds(l.text(), g).getWidth();
     double x =
         switch (l.anchor()) {
@@ -277,6 +297,42 @@ final class ProfileModelPainter {
 
   static Color color(String hex) {
     return new Color(Integer.parseInt(hex.substring(1), 16));
+  }
+
+  /** {@code hex}, or its gray of the same luminance when {@code gray}. */
+  static Color color(String hex, boolean gray) {
+    var c = color(hex);
+    if (!gray) return c;
+    int y = (int) Math.round(0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue());
+    return new Color(y, y, y);
+  }
+
+  private static final Map<Integer, BufferedImage> GRAY_IMAGES =
+      Collections.synchronizedMap(
+          new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Integer, BufferedImage> eldest) {
+              return size() > 64;
+            }
+          });
+
+  /** The image decoded from {@code png} in shades of gray, keeping its transparency. */
+  private static BufferedImage grayImage(byte[] png) {
+    var key = Arrays.hashCode(png);
+    var cached = GRAY_IMAGES.get(key);
+    if (cached != null) return cached;
+    var source = image(png);
+    if (source == null) return null;
+    var out = new BufferedImage(source.getWidth(), source.getHeight(), BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < out.getHeight(); y++)
+      for (int x = 0; x < out.getWidth(); x++) {
+        int argb = source.getRGB(x, y);
+        int r = (argb >> 16) & 0xFF, gr = (argb >> 8) & 0xFF, b = argb & 0xFF;
+        int v = (int) Math.round(0.299 * r + 0.587 * gr + 0.114 * b);
+        out.setRGB(x, y, (argb & 0xFF000000) | (v << 16) | (v << 8) | v);
+      }
+    GRAY_IMAGES.put(key, out);
+    return out;
   }
 
   private static BufferedImage image(byte[] png) {

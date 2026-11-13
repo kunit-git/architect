@@ -1665,12 +1665,35 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     editor.add(
         palette(canvas, s.environment().diagramType(diagram.type()).orElse(null)),
         BorderLayout.WEST);
+    editor.add(diagramToolbar(canvas), BorderLayout.NORTH);
     editor.add(new JScrollPane(canvas), BorderLayout.CENTER);
     canvases.put(diagramId, canvas);
     tabs.addTab(diagram.name(), editor);
     tabs.setTabComponentAt(tabs.indexOfComponent(editor), diagramTab(diagramId, editor));
     tabs.setSelectedComponent(editor);
     return canvas;
+  }
+
+  /**
+   * The configuration bar above a diagram's canvas, laid out like the toolbar of a table. Its
+   * controls use the window's shared actions, so they act on the active diagram and are enabled
+   * with the menu items.
+   */
+  private JPanel diagramToolbar(ProfileModelCanvas canvas) {
+    var bar = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 2));
+    var alignMenu = new JPopupMenu();
+    for (var a : Align.values()) alignMenu.add(new JMenuItem(actions.get("align" + a.name())));
+    var align = new JButton("Align ▾");
+    align.setToolTipText("Line up the selected shapes with the first one selected");
+    align.getAccessibleContext().setAccessibleName("Align");
+    align.addActionListener(e -> alignMenu.show(align, 0, align.getHeight()));
+    bar.add(align);
+    var focus = new JToggleButton("Focus");
+    focus.setToolTipText(
+        "Fade everything except the selection and what it is directly connected to");
+    focus.addActionListener(e -> canvas.setFocusMode(focus.isSelected()));
+    bar.add(focus);
+    return bar;
   }
 
   /** Opens (or shows) the editor of a table or matrix; null if it is not one. */
