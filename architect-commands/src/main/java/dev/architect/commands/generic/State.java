@@ -61,6 +61,11 @@ public final class State {
     return result;
   }
 
+  /** Every finding if already computed, without computing it. */
+  public Optional<List<Finding>> cachedFindings() {
+    return Optional.ofNullable(findings);
+  }
+
   /** Every finding, semantic ones included, sorted. */
   public List<Finding> findings() {
     var result = findings;

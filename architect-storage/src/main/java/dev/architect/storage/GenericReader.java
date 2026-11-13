@@ -79,16 +79,26 @@ public final class GenericReader {
       diagnostics.add(Diagnostic.error("NOT_A_MODEL", null, "Not a directory: " + root));
       return result(null);
     }
+    long start = System.nanoTime();
     var manifest = manifest();
     if (manifest == null) return result(null);
     checkJournal();
     checkRootEntries();
     var env = environment(manifest);
     if (env == null) return result(null);
+    double profileMs = Trace.ms(start);
+    long recordsStart = System.nanoTime();
     var builder = Snapshot.builder(new Binding(manifest, env));
     readItems(env, builder);
+    double itemsMs = Trace.ms(recordsStart);
+    long diagramsStart = System.nanoTime();
     readDiagrams(builder);
-    return result(builder.build());
+    double diagramsMs = Trace.ms(diagramsStart);
+    var snapshot = builder.build();
+    Trace.log(
+        "load %s: %.0f ms (manifest+profile %.0f, items %.0f, diagrams %.0f); %d files read",
+        root.getFileName(), Trace.ms(start), profileMs, itemsMs, diagramsMs, baseline.size());
+    return result(snapshot);
   }
 
   private GenericLoad result(Snapshot snapshot) {

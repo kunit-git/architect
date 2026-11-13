@@ -10,6 +10,22 @@ Java 25.0.4.1 (Eclipse Adoptium), Mac OS X 27.0.1 aarch64, 16 CPUs, max heap 409
 
 Timings are milliseconds as median / p95 / max over the stated iterations.
 
+## Journal flush batching (2026-11-13, profile runtime, same machine)
+
+On APFS each `FileChannel.force` is a full device flush (F_FULLFSYNC, about 6 ms), so a save cost
+about 10 ms per file written. The journal now writes every staged and backup copy before flushing
+them, so a whole batch costs about one device flush. It also flushes the target directories of one
+level concurrently. The commit point and recovery rules are unchanged: every copy is still durable
+before `journal.json` is renamed into place, and every target directory is durable before the
+journal is discarded.
+
+| UML profile, `StorageBenchmark` | Before | After |
+| --- | --- | --- |
+| Journaled creation of every record, 1,001 items (1,276 files) | 13,378 ms | about 1,000 ms |
+| Journaled creation of every record, 10,001 items | about 104,000 ms | 7,529 ms (flush batching only) |
+| Save one rename, 1,001 items (median / p95) | 86.0 / 112.0 ms | 37.2 / 55.2 ms |
+| Save ten renamed classes, 1,001 items (median / p95) | 224.8 / 445.3 ms | 105.0 / 273.3 ms |
+
 ## 1,001 semantic elements
 
 Records: 1,001 elements, 7 diagrams, 136 node views, 129 edge views; 1,274 files in 273 directories; 0.4 MiB (395,823 bytes, 311 bytes/file).

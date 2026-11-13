@@ -520,6 +520,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
               + " the folder was not changed.");
       return false;
     }
+    long start = System.nanoTime();
     try {
       workspace.open(dir);
     } catch (ModelLockedException e) {
@@ -533,9 +534,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       dialogs.error("Cannot open model", String.valueOf(e.getMessage()));
       return false;
     }
+    double sessionMs = Trace.ms(start);
+    var stages = Trace.stages("open in window, after session " + Math.round(sessionMs) + " ms");
     openFirstDiagram();
+    stages.mark("first diagram");
     remember(dir);
+    stages.mark("recent list");
     gitPanel.show(workspace.state());
+    stages.mark("git panel");
+    stages.log();
     var root = workspace.state().snapshot().environment().root();
     setStatus("Opened " + dir + " · profile " + root.id() + "@" + root.packageVersion());
     return true;
@@ -751,7 +758,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (!workspace.isOpen()) return false;
     if (!documentation.commitPendingEdit()) return false;
     try {
+      long start = System.nanoTime();
       var result = workspace.save();
+      Trace.log("save in window (including refresh): %.0f ms", Trace.ms(start));
       setStatus(
           "Saved: "
               + result.written().size()
@@ -1887,8 +1896,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         review.show(null);
         gitPanel.show(null);
       } else {
+        var stages = Trace.stages("refresh");
         tree.rebuild(state.snapshot(), state.index());
+        stages.mark("tree");
         diagramTree.rebuild(state.snapshot());
+        stages.mark("diagram tree");
         for (var it = canvases.entrySet().iterator(); it.hasNext(); ) {
           var e = it.next();
           if (!state.snapshot().diagrams().containsKey(e.getKey())) {
@@ -1915,13 +1927,21 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             if (i >= 0) tabs.setTitleAt(i, d.name());
           }
         }
+        stages.mark("canvases and views");
         form.rebuild();
+        stages.mark("form");
         problemsPanel.show(state, workspace.session().storageDiagnostics());
+        stages.mark("problems");
         if (usages.subject() != null) usages.show(state, usages.subject());
         search.show(state);
+        stages.mark("usages and search");
         documentation.show(state, documentationTarget());
+        stages.mark("documentation");
         review.show(state);
+        stages.mark("review");
         gitPanel.follow(state);
+        stages.mark("git");
+        stages.log();
       }
     } finally {
       syncing = false;

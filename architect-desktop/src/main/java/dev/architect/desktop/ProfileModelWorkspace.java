@@ -79,13 +79,16 @@ final class ProfileModelWorkspace implements AutoCloseable {
 
   void open(Path directory) throws IOException {
     requireNoneOpen();
-    install(
+    long start = System.nanoTime();
+    var opened =
         Session.open(
             directory,
             runtime.capabilities(),
             runtime.checks(),
             UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT));
+            Editor.DEFAULT_HISTORY_LIMIT);
+    dev.architect.storage.Trace.log("session open: %.0f ms", dev.architect.storage.Trace.ms(start));
+    install(opened);
   }
 
   private void install(Session opened) {

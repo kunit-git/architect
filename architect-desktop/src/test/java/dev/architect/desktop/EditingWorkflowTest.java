@@ -634,12 +634,14 @@ class EditingWorkflowTest {
   void theProblemsViewCombinesCategoriesAndFilters() throws Exception {
     Edt.run(
         () -> {
+          panel.problemsPanel().awaitFindings();
           var before = panel.problemsPanel().shownCount();
           panel.tryExecute(
               "dup",
               List.of(
                   new CreateItem(Uml("Class"), ORDERING, Map.of("name", new Value.Text("Order")))));
           var problems = panel.problemsPanel();
+          problems.awaitFindings();
           assertTrue(problems.shownCount() > before, problems.summary());
           problems.severityFilter().setSelectedIndex(2);
           var codes = new ArrayList<Object>();

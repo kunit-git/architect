@@ -5,9 +5,13 @@ import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import dev.architect.model.json.StrictJson;
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Journaled multi-file save under {@code .architect-local/journal/<txid>/}. Staged and backup bytes
@@ -17,6 +21,7 @@ import java.util.*;
 public final class Journal {
   static final String DIRECTORY = "journal";
   private static final String JOURNAL = "journal.json";
+  private static final int SYNC_THREADS = 16;
 
   private Journal() {}
 
@@ -32,12 +37,18 @@ public final class Journal {
   }
 
   static void commit(Path root, List<Operation> operations, Hook hook) throws IOException {
+    long start = System.nanoTime();
     var tx = journalDir(root).resolve(UUID.randomUUID().toString());
     SafePaths.check(root, tx);
     Files.createDirectories(tx.resolve("staged"));
     Files.createDirectories(tx.resolve("backup"));
     var entries = new ArrayList<JsonValue>();
+    // Staged and backup copies are written first and flushed together afterwards: on file systems
+    // that flush the whole volume per call (APFS F_FULLFSYNC), N files then cost about one flush
+    // instead of N. Every copy is still durable before the journal reaches its commit point.
+    var unflushed = new ArrayList<Path>();
     boolean committed = false;
+    double stageMs, flushMs;
     try {
       for (int i = 0; i < operations.size(); i++) {
         var op = operations.get(i);
@@ -50,7 +61,9 @@ public final class Journal {
             "newSha256",
             op.content() == null ? JsonNull.INSTANCE : new JsonString(Hashes.sha256(op.content())));
         if (op.content() != null) {
-          writeDurably(tx.resolve("staged").resolve(Integer.toString(i)), op.content());
+          var staged = tx.resolve("staged").resolve(Integer.toString(i));
+          write(staged, op.content());
+          unflushed.add(staged);
           hook.after("stage:" + i);
         }
         if (op.oldHash() != null) {
@@ -58,11 +71,17 @@ public final class Journal {
           var current = Files.readAllBytes(ModelLayout.resolve(root, op.path()));
           if (!Hashes.sha256(current).equals(op.oldHash()))
             throw new ExternalChangeException(List.of(op.path()));
-          writeDurably(tx.resolve("backup").resolve(Integer.toString(i)), current);
+          var backup = tx.resolve("backup").resolve(Integer.toString(i));
+          write(backup, current);
+          unflushed.add(backup);
           hook.after("backup:" + i);
         }
         entries.add(new JsonObject(entry));
       }
+      stageMs = Trace.ms(start);
+      long flushStart = System.nanoTime();
+      for (var file : unflushed) flush(file);
+      flushMs = Trace.ms(flushStart);
       var journal = new LinkedHashMap<String, JsonValue>();
       journal.put("journalVersion", new JsonNumber("1"));
       journal.put("operations", new JsonArray(entries));
@@ -88,8 +107,13 @@ public final class Journal {
       }
       throw e;
     }
+    double commitMs = Trace.ms(start);
+    long applyStart = System.nanoTime();
     try {
       apply(root, tx, operations.size(), hook);
+      Trace.log(
+          "  journal: %d operations; stage %.0f ms, flush %.0f ms, commit %.0f ms, apply %.0f ms",
+          operations.size(), stageMs, flushMs, commitMs, Trace.ms(applyStart));
     } catch (IOException e) {
       // A real I/O failure after the commit point: try to finish or undo it right away.
       try {
@@ -330,6 +354,11 @@ public final class Journal {
   }
 
   private static void writeDurably(Path file, byte[] bytes) throws IOException {
+    write(file, bytes);
+    flush(file);
+  }
+
+  private static void write(Path file, byte[] bytes) throws IOException {
     try (var channel =
         FileChannel.open(
             file,
@@ -339,6 +368,12 @@ public final class Journal {
             LinkOption.NOFOLLOW_LINKS)) {
       var buffer = java.nio.ByteBuffer.wrap(bytes);
       while (buffer.hasRemaining()) channel.write(buffer);
+    }
+  }
+
+  private static void flush(Path file) throws IOException {
+    try (var channel =
+        FileChannel.open(file, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
       channel.force(true);
     }
   }
@@ -360,20 +395,53 @@ public final class Journal {
     }
   }
 
+  /**
+   * Flushes every directory holding a written or deleted record, deepest level first. A directory
+   * that received renames costs a full device flush each (about 6 ms on APFS), so the directories
+   * of one level are flushed concurrently, which the device coalesces; all are durable before the
+   * journal is discarded.
+   */
   private static void syncTargets(Path root, List<Entry> ops) throws IOException {
-    var dirs =
-        new TreeSet<Path>(
-            Comparator.<Path>comparingInt(Path::getNameCount)
-                .reversed()
-                .thenComparing(Comparator.naturalOrder()));
+    var levels = new TreeMap<Integer, Set<Path>>(Comparator.reverseOrder());
     for (var op : ops) {
       var dir = ModelLayout.resolve(root, op.path).getParent();
       while (dir != null && dir.startsWith(root)) {
-        dirs.add(dir);
+        levels.computeIfAbsent(dir.getNameCount(), k -> new TreeSet<>()).add(dir);
         dir = dir.getParent();
       }
     }
-    for (var dir : dirs) if (Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)) syncDirectory(dir);
+    for (var level : levels.values()) {
+      var dirs =
+          level.stream().filter(d -> Files.isDirectory(d, LinkOption.NOFOLLOW_LINKS)).toList();
+      if (dirs.size() <= 1) {
+        for (var dir : dirs) syncDirectory(dir);
+        continue;
+      }
+      try (var pool = Executors.newFixedThreadPool(Math.min(SYNC_THREADS, dirs.size()))) {
+        var futures = new ArrayList<Future<?>>();
+        for (var dir : dirs)
+          futures.add(
+              pool.submit(
+                  () -> {
+                    syncDirectory(dir);
+                    return null;
+                  }));
+        IOException failure = null;
+        for (var future : futures) {
+          try {
+            future.get();
+          } catch (ExecutionException e) {
+            var cause = e.getCause() instanceof IOException io ? io : new IOException(e.getCause());
+            if (failure == null) failure = cause;
+            else failure.addSuppressed(cause);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new InterruptedIOException("Interrupted while flushing model directories");
+          }
+        }
+        if (failure != null) throw failure;
+      }
+    }
   }
 
   private static void discard(Path tx) throws IOException {

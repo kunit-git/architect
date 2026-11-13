@@ -199,9 +199,25 @@ public final class GenericStore implements AutoCloseable {
 
   synchronized SaveResult save(Snapshot next, Journal.Hook hook) throws IOException {
     checkOpen();
+    long start = System.nanoTime();
     checkSavable(snapshot, next);
+    double checkMs = Trace.ms(start);
+    long diffStart = System.nanoTime();
     var changes = GenericRecords.between(snapshot, next);
+    double diffMs = Trace.ms(diffStart);
+    long writeStart = System.nanoTime();
     var result = write(changes, hook);
+    Trace.log(
+        "save %s: %.0f ms (check %.0f, diff+encode %.0f, journaled write %.0f); %d written, %d"
+            + " deleted",
+        root.getFileName(),
+        Trace.ms(start),
+        checkMs,
+        diffMs,
+        Trace.ms(writeStart),
+        result.written().size(),
+        result.deleted().size());
+    Trace.changes(snapshot, next);
     snapshot = next;
     return result;
   }

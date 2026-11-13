@@ -34,6 +34,7 @@ public final class GitPanel extends JPanel {
   private final JButton resolve = new JButton("Resolve conflicts…");
   private State state;
   private RepositoryStatus status;
+  private final WhenShown deferred = new WhenShown(this, this::refresh);
 
   public GitPanel(GitActions git, Consumer<UUID> navigate) {
     super(new BorderLayout(2, 2));
@@ -98,34 +99,41 @@ public final class GitPanel extends JPanel {
   }
 
   public JTable table() {
+    deferred.flush();
     return table;
   }
 
   public String branchText() {
+    deferred.flush();
     return branch.getText();
   }
 
   public String operationText() {
+    deferred.flush();
     return operation.getText();
   }
 
   /** The repository status last shown, or null. */
   public RepositoryStatus status() {
+    deferred.flush();
     return status;
   }
 
   public JButton resolveButton() {
+    deferred.flush();
     return resolve;
   }
 
   public JButton commitButton() {
+    deferred.flush();
     return commit;
   }
 
   /** Remembers the model state used to name elements, then reads the repository again. */
   public void show(State newState) {
     state = newState;
-    refresh();
+    if (state == null) refresh();
+    else deferred.request();
   }
 
   /**
@@ -135,12 +143,13 @@ public final class GitPanel extends JPanel {
   public void follow(State newState) {
     boolean opened = state == null && newState != null;
     state = newState;
-    if (opened) refresh();
+    if (opened) deferred.request();
     else rows.fireTableDataChanged();
   }
 
   /** Reads the repository status of the open model. */
   public void refresh() {
+    deferred.cancel();
     status = null;
     var repository = git.repository();
     if (state == null) {

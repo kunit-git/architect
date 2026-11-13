@@ -30,6 +30,13 @@ public final class ReviewPanel extends JPanel {
   private String baseRevision;
   private Snapshot base;
   private GenericDiff diff;
+  private final WhenShown deferred =
+      new WhenShown(
+          this,
+          () -> {
+            if (base == null && state != null) load();
+            update();
+          });
 
   public ReviewPanel(GitActions git, Consumer<UUID> navigate) {
     super(new BorderLayout(2, 2));
@@ -79,35 +86,45 @@ public final class ReviewPanel extends JPanel {
   }
 
   public JTable table() {
+    deferred.flush();
     return table;
   }
 
   public String summary() {
+    deferred.flush();
     return summary.getText();
   }
 
   public String detailsText() {
+    deferred.flush();
     return details.getText();
   }
 
   /** The review shown, or null. */
   public GenericDiff diff() {
+    deferred.flush();
     return diff;
   }
 
-  /** Follows the current state; the base revision is read again only when it changes. */
+  /**
+   * Follows the current state; the base revision is read again only when it changes. Reading a
+   * revision and comparing run only while the panel is shown (or its content is read).
+   */
   public void show(State newState) {
     if (newState == null || state == null || !newState.sessionId().equals(state.sessionId())) {
       base = null;
       baseRevision = null;
     }
     state = newState;
-    if (base == null && state != null) load();
-    update();
+    if (state == null) {
+      deferred.cancel();
+      update();
+    } else deferred.request();
   }
 
   /** Reads the revision in the field again and compares. */
   public void compare() {
+    deferred.cancel();
     base = null;
     if (state != null) load();
     update();

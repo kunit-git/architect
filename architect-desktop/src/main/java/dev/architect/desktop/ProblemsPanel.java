@@ -2,11 +2,14 @@ package dev.architect.desktop;
 
 import dev.architect.commands.generic.State;
 import dev.architect.model.Diagnostic;
+import dev.architect.profiles.Finding;
 import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
@@ -49,12 +52,34 @@ public final class ProblemsPanel extends JPanel {
       new JComboBox<>(
           new String[] {"All categories", "Storage", "Value", "Structural", "Semantic"});
   private final Consumer<UUID> navigate;
+  private final Executor validation;
   private State state;
+  private List<Diagnostic> storage = List.of();
   private List<Row> all = List.of();
 
+  /** The state whose findings are being computed in the background, or null. */
+  private volatile State pending;
+
+  /**
+   * Validation runs on a background thread: a full semantic check takes hundreds of milliseconds on
+   * a model of a thousand items and would otherwise block the window on every open and edit.
+   */
   public ProblemsPanel(Consumer<UUID> navigate) {
+    this(navigate, BACKGROUND);
+  }
+
+  private static final Executor BACKGROUND =
+      Executors.newSingleThreadExecutor(
+          r -> {
+            var t = new Thread(r, "architect-validation");
+            t.setDaemon(true);
+            return t;
+          });
+
+  ProblemsPanel(Consumer<UUID> navigate, Executor validation) {
     super(new BorderLayout(2, 2));
     this.navigate = navigate;
+    this.validation = validation;
     table.getAccessibleContext().setAccessibleName("Problems");
     table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     table.setFillsViewportHeight(true);
@@ -129,15 +154,57 @@ public final class ProblemsPanel extends JPanel {
    */
   public void show(State newState, List<Diagnostic> storage) {
     state = newState;
+    this.storage = storage;
     if (newState == null) {
+      pending = null;
       all = List.of();
       filter();
       summary.setText("No model open");
       return;
     }
+    var cached = newState.cachedFindings();
+    if (cached.isPresent()) {
+      pending = null;
+      display(newState, cached.get());
+      return;
+    }
+    // Until validation finishes, the previous findings stay listed with the new storage rows.
+    pending = newState;
+    summary.setText("Checking the model (revision " + newState.revision() + ")…");
+    validation.execute(
+        () -> {
+          if (pending != newState) return;
+          try {
+            newState.findings();
+          } catch (RuntimeException e) {
+            SwingUtilities.invokeLater(
+                () -> {
+                  if (state == newState) summary.setText("Validation failed: " + e.getMessage());
+                });
+            return;
+          }
+          SwingUtilities.invokeLater(
+              () -> {
+                if (state == newState && pending == newState) {
+                  pending = null;
+                  display(newState, newState.findings());
+                }
+              });
+        });
+  }
+
+  /** Completes a pending validation on the calling (event dispatch) thread; for tests. */
+  void awaitFindings() {
+    if (state != null && pending == state) {
+      pending = null;
+      display(state, state.findings());
+    }
+  }
+
+  private void display(State newState, List<Finding> findings) {
     var list = new ArrayList<Row>();
     for (var d : storage) list.add(new Row(d, Category.STORAGE));
-    for (var f : newState.findings())
+    for (var f : findings)
       list.add(
           new Row(
               f.diagnostic(),

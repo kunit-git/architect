@@ -831,6 +831,14 @@ recover (or run `java -jar architect.jar recover my-model`): the save is either 
 undone, never half applied. If a save fails while editing, editing is blocked until you recover;
 **Save a copy…** keeps your unsaved work in another directory.
 
+### Diagnosing slow opens and saves
+
+Start Architect with `java -Darchitect.trace=true -jar architect.jar open my-model` to print
+timings to the terminal. Each open and save reports its stages: profile, items, diagrams, journal
+flush and apply, and the time spent refreshing the window. Each save also lists which records it
+wrote and which fields changed in them. An ordinary edit should write one or a few files. If a
+save writes many files, the listed fields show what changed them.
+
 ## 8. Models with a custom profile
 
 Every model selects the modeling language it is written in, an **Architect profile**: a folder
