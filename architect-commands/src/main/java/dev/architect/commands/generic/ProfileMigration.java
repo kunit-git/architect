@@ -73,8 +73,13 @@ public final class ProfileMigration {
    * since it was planned, and like any transaction when a record would become invalid.
    */
   public static CommitResult apply(Editor editor, Plan plan) {
+    return apply(editor, plan, "");
+  }
+
+  /** {@link #apply(Editor, Plan)} with {@code prefix} before the transaction label. */
+  public static CommitResult apply(Editor editor, Plan plan, String prefix) {
     return editor.execute(
-        label(editor.state().snapshot(), plan.target()),
+        prefix + label(editor.state().snapshot(), plan.target()),
         plan.revision(),
         plan.environment(),
         edits(plan.target(), plan.mapping()));

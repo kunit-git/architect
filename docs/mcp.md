@@ -112,6 +112,8 @@ listing restarts without one, so the pages of one listing always come from one s
 | `save_model` | write | Journaled save of all pending changes (`dryRun` lists them); never a Git commit |
 | `get_operation_status` | write | Recorded outcome of an earlier mutation by `idempotencyKey` or `operationId` |
 | `undo_change_set` | write | Reverts one of this client's change sets if no later edit touched its records |
+| `plan_profile_upgrade` | read | Previews moving the model to another version of its profile (`version`, default the newest bundled one) with an optional `mapping`: `from`, `to`, `impact` (`presentation`, `additive`, `breaking`), the classified `changes`, `ok`, and the `blocking` problems with the `affected` IDs. `UP_TO_DATE` when there is nothing newer |
+| `apply_profile_upgrade` | write | Applies that upgrade with the same `version` and `mapping` as one undoable transaction, guarded like a change set (`expectedSessionId`, `expectedRevision`, `idempotencyKey`); `UPGRADE_BLOCKED` with the plan as details while any record would be invalid. Does not save |
 
 Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
 `ACCESS_DENIED`; a read-only stdio server does not register them at all. Each call reads one

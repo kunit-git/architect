@@ -81,7 +81,9 @@ public final class ProfileTools implements McpTools {
     APPLY_CHANGE_SET("apply_change_set", AccessMode.READ_WRITE, "Apply change set"),
     SAVE_MODEL("save_model", AccessMode.READ_WRITE, "Save model"),
     GET_OPERATION_STATUS("get_operation_status", AccessMode.READ_WRITE, "Operation status"),
-    UNDO_CHANGE_SET("undo_change_set", AccessMode.READ_WRITE, "Undo change set");
+    UNDO_CHANGE_SET("undo_change_set", AccessMode.READ_WRITE, "Undo change set"),
+    PLAN_PROFILE_UPGRADE("plan_profile_upgrade", AccessMode.READ_ONLY, "Plan profile upgrade"),
+    APPLY_PROFILE_UPGRADE("apply_profile_upgrade", AccessMode.READ_WRITE, "Apply profile upgrade");
 
     final String id;
     final AccessMode required;
@@ -153,7 +155,9 @@ public final class ProfileTools implements McpTools {
                     t.title,
                     DESCRIPTIONS.get(t),
                     SCHEMAS.get(t),
-                    t == Tool.APPLY_CHANGE_SET || t == Tool.UNDO_CHANGE_SET))
+                    t == Tool.APPLY_CHANGE_SET
+                        || t == Tool.UNDO_CHANGE_SET
+                        || t == Tool.APPLY_PROFILE_UPGRADE))
         .toList();
   }
 
@@ -183,6 +187,8 @@ public final class ProfileTools implements McpTools {
             case SAVE_MODEL -> save(client, arguments);
             case GET_OPERATION_STATUS -> status(client, arguments);
             case UNDO_CHANGE_SET -> undo(client, arguments);
+            case PLAN_PROFILE_UPGRADE -> planUpgrade(arguments);
+            case APPLY_PROFILE_UPGRADE -> applyUpgrade(client, arguments);
           };
       if (tool.required == AccessMode.READ_ONLY)
         activity.record(
@@ -1050,6 +1056,109 @@ public final class ProfileTools implements McpTools {
     }
   }
 
+  // ------------------------------------------------------------------ profile upgrades
+
+  /** The target version and mapping of an upgrade request; a ToolError when there is none. */
+  private ProfileMigration.Plan upgradePlan(Args a, Editor editor) {
+    var version = a.string("version", false, 32);
+    var snapshot = editor.state().snapshot();
+    var target = ProfileUpgrades.target(snapshot, runtime.capabilities(), List.of(), version);
+    if (!target.found())
+      throw new ToolError(
+          target.loaded() == null && target.problem().startsWith("The model already uses")
+              ? "UP_TO_DATE"
+              : "NO_UPGRADE",
+          target.problem());
+    MigrateRecords.Mapping mapping;
+    try {
+      mapping = ProfileUpgrades.mapping(a.object("mapping", false), target.loaded().environment());
+    } catch (IllegalArgumentException e) {
+      throw ToolError.invalid("Invalid mapping: " + e.getMessage());
+    }
+    return ProfileMigration.plan(editor, target.loaded().environment(), mapping);
+  }
+
+  private Map<String, Object> planUpgrade(Map<String, Object> arguments) {
+    var a = new Args(arguments, "plan_profile_upgrade", Set.of("version", "mapping"));
+    var v = view();
+    var editor = source.session().map(Session::editor).orElseGet(() -> new Editor(v.snapshot()));
+    var plan = upgradePlan(a, editor);
+    var out = envelope(v);
+    out.putAll(ProfileUpgrades.report(plan, v.snapshot()));
+    return out;
+  }
+
+  private Map<String, Object> applyUpgrade(AgentClient client, Map<String, Object> arguments) {
+    var a =
+        new Args(
+            arguments,
+            "apply_profile_upgrade",
+            Set.of(
+                "version",
+                "mapping",
+                "expectedSessionId",
+                "expectedRevision",
+                "expectedEnvironment",
+                "idempotencyKey"));
+    a.integer("expectedRevision", true, 0, Long.MAX_VALUE);
+    a.id("expectedSessionId", true);
+    var key = idempotencyKey(a);
+    var session = writable();
+    var receipt =
+        receipts.begin(
+            client.id(), key, "apply_profile_upgrade", Json.sha256(Json.canonical(arguments)));
+    if (!receipt.fresh) return replay(client, receipt);
+    try {
+      CommitResult result;
+      ProfileSource.View before;
+      ProfileMigration.Plan plan;
+      synchronized (session) {
+        recheck(client);
+        before = view();
+        check(a, before, true);
+        plan = upgradePlan(a, session.editor());
+        if (!plan.ok())
+          throw new ToolError(
+              "UPGRADE_BLOCKED",
+              plan.blocking().size()
+                  + " problem(s) would remain under the new profile; nothing was changed. Extend"
+                  + " the mapping (see plan_profile_upgrade) and retry",
+              ProfileUpgrades.report(plan, before.snapshot()));
+        result = ProfileMigration.apply(session.editor(), plan, "Agent " + client.name() + ": ");
+      }
+      var after = view();
+      var out = envelope(after);
+      out.put("outcome", "applied");
+      out.put("operationId", receipt.operationId.toString());
+      out.put("transactionId", result.transaction().id().toString());
+      out.putAll(ProfileUpgrades.report(plan, before.snapshot()));
+      out.put("changes", changes(result.delta()));
+      out.put("dirty", session.isDirty());
+      out.put("saved", false);
+      receipts.complete(receipt, Receipts.Status.APPLIED, result.transaction().id(), out);
+      activity.record(
+          client,
+          "apply_profile_upgrade",
+          receipt.operationId.toString(),
+          result.transaction().id(),
+          "applied",
+          result.transaction().label(),
+          result.delta().changedIds(),
+          after.revision());
+      return out;
+    } catch (CommandException e) {
+      throw reject(client, receipt, "apply_profile_upgrade", engineError(e));
+    } catch (ToolError e) {
+      throw reject(client, receipt, "apply_profile_upgrade", e);
+    } catch (IllegalStateException e) {
+      throw reject(
+          client,
+          receipt,
+          "apply_profile_upgrade",
+          new ToolError("SESSION_CLOSED", e.getMessage()));
+    }
+  }
+
   private Session writable() {
     return source
         .session()
@@ -1460,6 +1569,46 @@ public final class ProfileTools implements McpTools {
         object(
             "\"operationId\": " + ID + ", " + expected + ", " + key,
             "operationId",
+            "idempotencyKey"));
+    var upgrade =
+        "\"version\": {\"type\": \"string\", \"maxLength\": 32, \"description\": \"The"
+            + " profile version to move to; default the newest bundled one\"}, \"mapping\":"
+            + " {\"type\": \"object\", \"description\": \"How existing records map to the new"
+            + " version: renameStereotypes {old: new}, renameProperties {stereotype: {old: new}},"
+            + " dropProperties {stereotype: [key]}, mapLiterals {stereotype: {key: {old: new}}},"
+            + " defaults {stereotype: {key: canonical value}} (set where missing), delete"
+            + " [stereotype] (deletes its items), renamePresentations {old: new},"
+            + " renameDiagramTypes {old: new}. Stereotype keys of renames, drops and deletes"
+            + " cover their specializations.\", \"additionalProperties\": false, \"properties\":"
+            + " {"
+            + ProfileUpgrades.MAPPING_KEYS.stream()
+                .map(
+                    k ->
+                        "\""
+                            + k
+                            + "\": {\"type\": "
+                            + (k.equals("delete") ? "\"array\"" : "\"object\"")
+                            + "}")
+                .reduce((x, y) -> x + ", " + y)
+                .orElseThrow()
+            + "}}";
+    tool(
+        Tool.PLAN_PROFILE_UPGRADE,
+        "Previews moving the model to another version of its profile (default: the newest"
+            + " bundled one): from/to versions, the profile changes classified as presentation,"
+            + " additive or breaking, and ok plus the blocking problems with the IDs of affected"
+            + " items when records would become invalid. Extend the mapping until ok is true."
+            + " Changes nothing.",
+        object(upgrade));
+    tool(
+        Tool.APPLY_PROFILE_UPGRADE,
+        "Moves the model to another version of its profile with the given mapping, as one"
+            + " undoable transaction; refused with UPGRADE_BLOCKED (nothing changed) while any record"
+            + " would be invalid. Plan it first with plan_profile_upgrade. Does not save.",
+        object(
+            upgrade + ", " + expected + ", " + key,
+            "expectedSessionId",
+            "expectedRevision",
             "idempotencyKey"));
   }
 }

@@ -146,4 +146,166 @@ final class ProfileCommands {
             + " finding(s)");
     return result.complete() ? ModelCommands.OK : ModelCommands.FAILED;
   }
+
+  /**
+   * Upgrades a model's profile ({@code ProfileUpgrades}, {@code ProfileMigration}). Exit 0 when the
+   * model was upgraded (or, with {@code dryRun}, could be), 1 when it is blocked or failed.
+   */
+  static int upgrade(
+      Path dir,
+      List<Path> repositories,
+      String version,
+      Path mappingFile,
+      boolean dryRun,
+      boolean json,
+      PrintStream out,
+      PrintStream err) {
+    var runtime = ModelCommands.RUNTIME;
+    var capabilities = runtime.capabilities();
+    Object mappingJson = null;
+    if (mappingFile != null) {
+      try {
+        mappingJson =
+            dev.architect.commands.generic.ProfileUpgrades.plain(
+                StrictJson.parse(java.nio.file.Files.readAllBytes(mappingFile)));
+      } catch (java.io.IOException | dev.architect.model.json.JsonSyntaxException e) {
+        err.println("Cannot read the mapping " + mappingFile + ": " + e.getMessage());
+        return ModelCommands.FAILED;
+      }
+    }
+    try (var session =
+        dev.architect.commands.generic.Session.open(
+            dir,
+            capabilities,
+            runtime.checks(),
+            java.util.UUID::randomUUID,
+            dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
+      var editor = session.editor();
+      var outcome = upgrade(editor, repositories, version, mappingJson, dryRun, json, out, err);
+      if (outcome != Upgrade.APPLIED) return outcome == Upgrade.FAILED ? ModelCommands.FAILED : 0;
+      var saved = session.save();
+      if (!json)
+        out.println(
+            "Saved: "
+                + saved.written().size()
+                + " file(s) written, "
+                + saved.deleted().size()
+                + " deleted");
+      return ModelCommands.OK;
+    } catch (dev.architect.storage.ModelNotWritableException e) {
+      if (!dev.architect.commands.generic.ProfileUpgrades.needsLegacyLoad(e.diagnostics())) {
+        e.diagnostics().stream().filter(Diagnostic::isError).forEach(err::println);
+        err.println("Cannot upgrade a model with storage errors; fix them first.");
+        return ModelCommands.FAILED;
+      }
+      return upgradeLegacy(dir, repositories, version, mappingJson, dryRun, json, out, err);
+    } catch (dev.architect.storage.ModelLockedException e) {
+      err.println("Cannot upgrade: " + e.getMessage());
+      return ModelCommands.FAILED;
+    } catch (java.io.IOException e) {
+      err.println(e.getMessage());
+      return ModelCommands.FAILED;
+    }
+  }
+
+  /** A model pinned to an unreleased bundled version: read only to migrate, then rewritten. */
+  private static int upgradeLegacy(
+      Path dir,
+      List<Path> repositories,
+      String version,
+      Object mappingJson,
+      boolean dryRun,
+      boolean json,
+      PrintStream out,
+      PrintStream err) {
+    var capabilities = ModelCommands.RUNTIME.capabilities();
+    var load = dev.architect.storage.GenericReader.loadLegacy(dir, capabilities);
+    if (load.snapshot() == null) {
+      load.diagnostics().stream().filter(Diagnostic::isError).forEach(err::println);
+      err.println("Cannot upgrade a model with storage errors; fix them first.");
+      return ModelCommands.FAILED;
+    }
+    if (!json)
+      load.diagnostics().stream()
+          .filter(d -> d.code().equals("LEGACY_BUNDLED_PACKAGE"))
+          .forEach(d -> out.println("Note: " + d.message()));
+    var editor = new dev.architect.commands.generic.Editor(load.snapshot());
+    var outcome = upgrade(editor, repositories, version, mappingJson, dryRun, json, out, err);
+    if (outcome != Upgrade.APPLIED) return outcome == Upgrade.FAILED ? ModelCommands.FAILED : 0;
+    try {
+      var saved =
+          dev.architect.storage.GenericStore.replace(dir, editor.state().snapshot(), capabilities);
+      if (!json)
+        out.println(
+            "Saved: "
+                + saved.written().size()
+                + " file(s) written, "
+                + saved.deleted().size()
+                + " deleted");
+      return ModelCommands.OK;
+    } catch (java.io.IOException | IllegalArgumentException e) {
+      err.println("Cannot save the upgraded model: " + e.getMessage());
+      return ModelCommands.FAILED;
+    }
+  }
+
+  private enum Upgrade {
+    APPLIED,
+    PREVIEWED,
+    FAILED
+  }
+
+  private static Upgrade upgrade(
+      dev.architect.commands.generic.Editor editor,
+      List<Path> repositories,
+      String version,
+      Object mappingJson,
+      boolean dryRun,
+      boolean json,
+      PrintStream out,
+      PrintStream err) {
+    var snapshot = editor.state().snapshot();
+    var target =
+        dev.architect.commands.generic.ProfileUpgrades.target(
+            snapshot, ModelCommands.RUNTIME.capabilities(), repositories, version);
+    if (!target.found()) {
+      var current =
+          target.loaded() == null && target.problem().startsWith("The model already uses");
+      (current ? out : err).println(target.problem());
+      return current ? Upgrade.PREVIEWED : Upgrade.FAILED;
+    }
+    dev.architect.commands.generic.MigrateRecords.Mapping mapping;
+    try {
+      mapping =
+          dev.architect.commands.generic.ProfileUpgrades.mapping(
+              mappingJson, target.loaded().environment());
+    } catch (IllegalArgumentException e) {
+      err.println("Invalid mapping: " + e.getMessage());
+      return Upgrade.FAILED;
+    }
+    var plan =
+        dev.architect.commands.generic.ProfileMigration.plan(
+            editor, target.loaded().environment(), mapping);
+    if (json) {
+      var report = dev.architect.commands.generic.ProfileUpgrades.report(plan, snapshot);
+      report.put("dryRun", dryRun);
+      report.put("applied", plan.ok() && !dryRun);
+      out.print(
+          new String(
+              StrictJson.write(dev.architect.commands.generic.ProfileUpgrades.json(report)),
+              StandardCharsets.UTF_8));
+    } else
+      dev.architect.commands.generic.ProfileUpgrades.text(plan, snapshot).forEach(out::println);
+    if (!plan.ok()) {
+      if (!json) out.println("Nothing was changed.");
+      return Upgrade.FAILED;
+    }
+    if (dryRun) {
+      if (!json) out.println("Dry run: nothing was changed.");
+      return Upgrade.PREVIEWED;
+    }
+    var result = dev.architect.commands.generic.ProfileMigration.apply(editor, plan);
+    if (!json) out.println("Applied: " + result.transaction().label());
+    return Upgrade.APPLIED;
+  }
 }

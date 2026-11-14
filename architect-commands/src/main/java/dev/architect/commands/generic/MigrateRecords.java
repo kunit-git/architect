@@ -10,6 +10,10 @@ import java.util.*;
  * descriptor-checked edits. The transaction's validation still checks every result under the new
  * profile, so a mapping can only make records valid, never smuggle in invalid ones.
  *
+ * <p>A key naming a stereotype of the earlier profile also covers its specializations there
+ * (renaming {@code Service.tier} renames it on an {@code ExternalService} too); stereotype renames
+ * apply to exactly the named stereotype.
+ *
  * <p>Steps, in order: items of a {@linkplain Mapping#delete deleted} stereotype are deleted with
  * {@link DeleteItems} (views, owned items and references follow its rules); stereotypes are
  * renamed; per (old) stereotype, properties are renamed, then dropped, then enumeration literals
@@ -151,27 +155,31 @@ public record MigrateRecords(Mapping mapping) implements Edit {
 
   @Override
   public void execute(EditScope scope) {
+    // Keys naming old stereotypes also cover their specializations, as the earlier profile
+    // defines them: renaming Service.tier renames it on every kind of service.
+    var before = scope.base().snapshot().environment();
     if (!mapping.delete().isEmpty()) {
       var doomed = new TreeSet<UUID>();
       for (var item : scope.snapshot().items())
-        if (mapping.delete().contains(item.stereotype())) doomed.add(item.id());
+        if (covered(before, item.stereotype(), mapping.delete())) doomed.add(item.id());
       if (!doomed.isEmpty()) new DeleteItems(doomed).execute(scope);
     }
     var env = scope.env();
     for (var item : scope.snapshot().items()) {
       var old = item.stereotype();
       var values = new TreeMap<>(item.values());
-      for (var e :
-          mapping.properties().getOrDefault(old, Collections.emptySortedMap()).entrySet()) {
-        var v = values.remove(e.getKey());
-        if (v != null) values.put(e.getValue(), v);
-      }
-      for (var key : mapping.drop().getOrDefault(old, Collections.emptySortedSet()))
-        values.remove(key);
-      for (var e : mapping.literals().getOrDefault(old, Collections.emptySortedMap()).entrySet()) {
-        var v = values.get(e.getKey());
-        if (v != null) values.put(e.getKey(), literals(v, e.getValue()));
-      }
+      for (var renames : applicable(before, old, mapping.properties()))
+        for (var e : renames.entrySet()) {
+          var v = values.remove(e.getKey());
+          if (v != null) values.put(e.getValue(), v);
+        }
+      for (var keys : applicable(before, old, mapping.drop()))
+        for (var key : keys) values.remove(key);
+      for (var byKey : applicable(before, old, mapping.literals()))
+        for (var e : byKey.entrySet()) {
+          var v = values.get(e.getKey());
+          if (v != null) values.put(e.getKey(), literals(v, e.getValue()));
+        }
       var stereotype = mapping.stereotypes().getOrDefault(old, old);
       for (var d : mapping.defaults().entrySet())
         if (env.stereotype(stereotype).isPresent() && env.isA(stereotype, d.getKey()))
@@ -226,6 +234,27 @@ public record MigrateRecords(Mapping mapping) implements Edit {
         var to = mapping.diagramTypes().get(d.type());
         if (to != null) scope.put(new Diagram(d.id(), d.ownerId(), to, d.name(), d.extensions()));
       }
+  }
+
+  /** True if {@code id} is one of {@code keys} or, in {@code env}, a specialization of one. */
+  private static boolean covered(
+      dev.architect.profiles.ProfileEnvironment env, StereotypeId id, Set<StereotypeId> keys) {
+    if (keys.contains(id)) return true;
+    return env.stereotype(id).isPresent() && env.isAnyOf(id, keys);
+  }
+
+  /**
+   * The entries of {@code map} whose stereotype is {@code id} or a general of it in {@code env}.
+   */
+  private static <V> List<V> applicable(
+      dev.architect.profiles.ProfileEnvironment env,
+      StereotypeId id,
+      SortedMap<StereotypeId, V> map) {
+    var out = new ArrayList<V>();
+    for (var e : map.entrySet())
+      if (e.getKey().equals(id) || (env.stereotype(id).isPresent() && env.isA(id, e.getKey())))
+        out.add(e.getValue());
+    return out;
   }
 
   private static Value literals(Value v, Map<String, String> map) {

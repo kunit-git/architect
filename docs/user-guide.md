@@ -881,6 +881,31 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
   run once or twice, with a report of tools that could not run. The sample is deleted when you
   close it. `profile preview <dir> --output <model> --svg <dir>` writes the same sample and its
   diagrams.
+- **Upgrade a model's profile:** a model keeps the profile version it was made with. When a
+  newer bundled version exists, a banner says so when the model opens; **Review upgrade…** shows
+  what the version changes (presentation, additive, or changes that can affect models) and applies
+  it as one edit, which **Undo** reverts and **Save** keeps. A model saved by a development build
+  with a bundled version this Architect does not include is offered a migration to the bundled
+  release before it opens. `java -jar architect.jar profile upgrade <model> [--repository
+  <profile-library>] [--to <version>] [--dry-run]` does the same from the command line, also for
+  custom profiles: put the new version of the profile (with a higher `packageVersion`) in a
+  library folder and pass it with `--repository`. When records would become invalid (a renamed
+  property, a removed stereotype, a new required value) nothing is changed and the affected items
+  are listed; describe how they map with `--mapping <file.json>`:
+
+  ```json
+  {"renameStereotypes": {"ns:Topic": "ns:Channel"},
+   "renameProperties": {"ns:Service": {"tier": "layer"}},
+   "dropProperties": {"ns:Service": ["legacyId"]},
+   "mapLiterals": {"ns:Service": {"layer": {"edge": "front"}}},
+   "defaults": {"ns:Service": {"criticality": "medium"}},
+   "delete": ["ns:Queue"],
+   "renamePresentations": {"ns:Topic.queue": "ns:Channel.queue"},
+   "renameDiagramTypes": {"ns:Map": "ns:ServiceMap"}}
+  ```
+
+  A stereotype named in a rename, drop or deletion covers its specializations. Agents use
+  `plan_profile_upgrade` and `apply_profile_upgrade` ([MCP guide](mcp.md)).
 - **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
   same tools ([MCP guide](mcp.md)).
 - **Standard files:** **File › Import…** and **File › Export Model…** use the formats installed

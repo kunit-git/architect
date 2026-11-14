@@ -545,6 +545,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     stages.log();
     var root = workspace.state().snapshot().environment().root();
     setStatus("Opened " + dir + " · profile " + root.id() + "@" + root.packageVersion());
+    offerUpgrade();
     return true;
   }
 
@@ -590,6 +591,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       setStatus(resolved);
       return true;
     }
+    if (ProfileUpgrades.needsLegacyLoad(e.diagnostics())) return migrateLegacy(dir);
     var errors = e.diagnostics().stream().filter(Diagnostic::isError).limit(10).toList();
     dialogs.error(
         "Model cannot be edited",
@@ -597,6 +599,169 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             + String.join("\n", errors.stream().map(Diagnostic::toString).toList())
             + "\n\nRun 'java -jar architect.jar check <folder>' for the full report.");
     return false;
+  }
+
+  // ------------------------------------------------------------------ profile upgrades
+
+  /** The newest bundled version of the open model's profile, when it is newer than the pinned. */
+  private ProfileUpgrades.Target upgradeTarget() {
+    return ProfileUpgrades.target(
+        workspace.state().snapshot(), workspace.runtime().capabilities(), List.of(), null);
+  }
+
+  /** Shows a banner when a newer bundled version of the model's profile is available. */
+  private void offerUpgrade() {
+    if (previewDirectory != null) return;
+    var target = upgradeTarget();
+    if (!target.found()) return;
+    var manifest = workspace.state().snapshot().manifest();
+    var to = target.loaded().environment().root();
+    showBanner(
+        "This model uses "
+            + to.label()
+            + " "
+            + manifest.version()
+            + "; version "
+            + to.packageVersion()
+            + " is available.",
+        List.of(
+            bannerAction("Review upgrade…", this::reviewUpgrade),
+            bannerAction("Dismiss", this::hideBanner)));
+  }
+
+  /**
+   * Previews the upgrade to the newest bundled version and applies it as one undoable edit; the
+   * model is saved as usual. An upgrade that leaves invalid records is shown, not applied.
+   */
+  void reviewUpgrade() {
+    if (!workspace.isOpen()) return;
+    var target = upgradeTarget();
+    if (!target.found()) {
+      hideBanner();
+      setStatus(target.problem());
+      return;
+    }
+    var editor = workspace.session().editor();
+    var snapshot = workspace.state().snapshot();
+    var plan =
+        ProfileMigration.plan(editor, target.loaded().environment(), MigrateRecords.Mapping.NONE);
+    var lines = ProfileUpgrades.text(plan, snapshot);
+    if (!plan.ok()) {
+      dialogs.showText(
+          "Upgrade needs a mapping",
+          "Some items would be invalid under the new version, so it cannot be applied as is."
+              + " Map them with 'java -jar architect.jar profile upgrade <folder> --mapping"
+              + " <file.json>' (see --dry-run), then reopen the model.",
+          String.join("\n", lines));
+      return;
+    }
+    int choice =
+        dialogs.showPanel(
+            "Upgrade profile",
+            upgradePanel(
+                "The upgrade is one edit: Undo reverts it, and nothing is written until you"
+                    + " save.",
+                lines),
+            List.of("Upgrade", "Cancel"));
+    if (choice != 0) return;
+    try {
+      var result = ProfileMigration.apply(editor, plan);
+      hideBanner();
+      setStatus(result.transaction().label() + " · save to keep it, Undo reverts it");
+    } catch (CommandException ex) {
+      dialogs.error("Upgrade not applied", ex.getMessage());
+    }
+  }
+
+  /**
+   * A model saved by a development build with a bundled profile version this Architect does not
+   * include: offers to migrate it to the bundled release, which rewrites the folder in one
+   * journaled save, then opens it.
+   */
+  private boolean migrateLegacy(Path dir) {
+    var capabilities = workspace.runtime().capabilities();
+    var load = GenericReader.loadLegacy(dir, capabilities);
+    if (load.snapshot() == null) {
+      dialogs.error(
+          "Model cannot be edited",
+          String.join(
+              "\n",
+              load.diagnostics().stream()
+                  .filter(Diagnostic::isError)
+                  .limit(10)
+                  .map(Diagnostic::toString)
+                  .toList()));
+      return false;
+    }
+    var snapshot = load.snapshot();
+    var target = ProfileUpgrades.target(snapshot, capabilities, List.of(), null);
+    if (!target.found()) {
+      dialogs.error("Model cannot be migrated", target.problem());
+      return false;
+    }
+    var editor = new Editor(snapshot);
+    var plan =
+        ProfileMigration.plan(editor, target.loaded().environment(), MigrateRecords.Mapping.NONE);
+    var lines = ProfileUpgrades.text(plan, snapshot);
+    var root = target.loaded().environment().root();
+    var intro =
+        "This model was saved by a development build with "
+            + snapshot.manifest().profile()
+            + " "
+            + snapshot.manifest().version()
+            + ", which this Architect does not include. It opens after migrating it to the"
+            + " bundled "
+            + root.label()
+            + " "
+            + root.packageVersion()
+            + ".";
+    if (!plan.ok()) {
+      dialogs.showText(
+          "Model needs a migration mapping",
+          intro
+              + " Some items would be invalid under that version; map them with 'java -jar"
+              + " architect.jar profile upgrade <folder> --mapping <file.json>'.",
+          String.join("\n", lines));
+      return false;
+    }
+    int choice =
+        dialogs.showPanel(
+            "Migrate model",
+            upgradePanel(
+                intro
+                    + " The folder is rewritten in one journaled save; with Git you can review or"
+                    + " revert the change.",
+                lines),
+            List.of("Migrate and open", "Cancel"));
+    if (choice != 0) return false;
+    try {
+      ProfileMigration.apply(editor, plan);
+      GenericStore.replace(dir, editor.state().snapshot(), capabilities);
+    } catch (CommandException | IOException | IllegalArgumentException ex) {
+      dialogs.error("Migration failed", "Nothing was opened: " + ex.getMessage());
+      return false;
+    }
+    if (!open(dir)) return false;
+    setStatus("Migrated to " + root.id() + "@" + root.packageVersion() + " and opened " + dir);
+    return true;
+  }
+
+  private static JComponent upgradePanel(String intro, List<String> lines) {
+    var panel = new JPanel(new BorderLayout(0, 8));
+    var text = new JTextArea(intro);
+    text.setEditable(false);
+    text.setLineWrap(true);
+    text.setWrapStyleWord(true);
+    text.setOpaque(false);
+    text.setColumns(60);
+    panel.add(text, BorderLayout.NORTH);
+    var details = new JTextArea(String.join("\n", lines));
+    details.setEditable(false);
+    details.setRows(Math.min(16, Math.max(6, lines.size() + 2)));
+    details.setColumns(80);
+    details.getAccessibleContext().setAccessibleName("Upgrade details");
+    panel.add(new JScrollPane(details), BorderLayout.CENTER);
+    return panel;
   }
 
   /** Adds a model folder to the recent models (not previews). */

@@ -55,6 +55,14 @@ public final class Architect {
                                          install (or remove) the field-level merge driver for
                                          this repository only (.git/config, .git/info/attributes)
         merge-driver %O %A %B %L %P      Git merge driver entry point (see git-setup)
+        profile upgrade <model-dir> [--to <version>] [--repository <dir>]...
+                [--mapping <file.json>] [--dry-run] [--json]
+                                         move a model to another (default: the newest) version
+                                         of its profile, bundled or in the profile folders:
+                                         shows what changes and which items block, applies the
+                                         mapping (renames, defaults, deletions) and saves, as
+                                         one undoable transaction; nothing is written while any
+                                         record would be invalid; --dry-run only reports
         profile validate <dir> [--repository <dir>]...
                                          check a profile package (files, dependencies, schema,
                                          stereotypes, diagrams, rules, notation, recipes); the
@@ -272,6 +280,7 @@ public final class Architect {
    * {@code --json} is for {@code inspect} only.
    */
   private static int profile(String[] args, PrintStream out, PrintStream err) {
+    if (args.length >= 2 && args[1].equals("upgrade")) return upgrade(args, out, err);
     if (args.length < 2
         || !(args[1].equals("validate") || args[1].equals("inspect") || args[1].equals("preview")))
       return profileUsage(err);
@@ -314,6 +323,56 @@ public final class Architect {
       case "inspect" -> ProfileCommands.inspect(dir, repositories, json, out, err);
       default -> ProfileCommands.preview(dir, repositories, output, svg, out, err);
     };
+  }
+
+  /**
+   * {@code profile upgrade <model> [--to <version>] [--repository <dir>]... [--mapping <file.json>]
+   * [--dry-run] [--json]}, options in any order.
+   */
+  private static int upgrade(String[] args, PrintStream out, PrintStream err) {
+    var positional = new ArrayList<String>();
+    var repositories = new ArrayList<Path>();
+    String version = null;
+    Path mapping = null;
+    boolean dryRun = false, json = false;
+    for (int i = 2; i < args.length; i++) {
+      switch (args[i]) {
+        case "--repository" -> {
+          if (i + 1 >= args.length) return upgradeUsage(err);
+          repositories.add(Path.of(args[++i]));
+        }
+        case "--to" -> {
+          if (version != null || i + 1 >= args.length) return upgradeUsage(err);
+          version = args[++i];
+        }
+        case "--mapping" -> {
+          if (mapping != null || i + 1 >= args.length) return upgradeUsage(err);
+          mapping = Path.of(args[++i]);
+        }
+        case "--dry-run" -> {
+          if (dryRun) return upgradeUsage(err);
+          dryRun = true;
+        }
+        case "--json" -> {
+          if (json) return upgradeUsage(err);
+          json = true;
+        }
+        default -> {
+          if (args[i].startsWith("--")) return upgradeUsage(err);
+          positional.add(args[i]);
+        }
+      }
+    }
+    if (positional.size() != 1) return upgradeUsage(err);
+    return ProfileCommands.upgrade(
+        Path.of(positional.getFirst()), repositories, version, mapping, dryRun, json, out, err);
+  }
+
+  private static int upgradeUsage(PrintStream err) {
+    err.println(
+        "Usage: java -jar architect.jar profile upgrade <model-dir> [--to <version>] [--repository"
+            + " <dir>]... [--mapping <file.json>] [--dry-run] [--json]");
+    return USAGE;
   }
 
   private static int profileUsage(PrintStream err) {
