@@ -67,6 +67,20 @@ public final class EditScope {
     return item(id).orElseThrow(() -> Reject.of(Reject.NOT_FOUND, "No item " + id, id));
   }
 
+  /**
+   * An item a view may show: one of the model's own, else an item of another model of the project
+   * (docs/projects.md), which is then declared in the root's {@link ForeignRefs} table. Never
+   * editable through this scope; a {@code NOT_FOUND} rejection if neither has it.
+   */
+  public Item requireShown(UUID id) {
+    var own = item(id);
+    if (own.isPresent()) return own.get();
+    var found = base.foreign().find(id);
+    if (found.isEmpty()) throw Reject.of(Reject.NOT_FOUND, "No item " + id, id);
+    declareForeign(Set.of(id));
+    return found.get().item();
+  }
+
   public Diagram requireDiagram(UUID id) {
     var d = snapshot().diagrams().get(id);
     if (d == null) throw Reject.of(Reject.NOT_FOUND, "No diagram " + id, id);
@@ -136,6 +150,11 @@ public final class EditScope {
     if (foreign == dev.architect.profiles.model.ForeignModels.NONE) return;
     var targets = new LinkedHashSet<UUID>();
     for (var v : item.values().values()) refs(v, targets);
+    declareForeign(targets);
+  }
+
+  private void declareForeign(Set<UUID> targets) {
+    var foreign = base.foreign();
     if (targets.isEmpty()) return;
     var current = snapshot();
     var rootId = current.modelId();

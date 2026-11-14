@@ -26,6 +26,28 @@ public final class ModelContext implements ItemLookup {
         : new ModelContext(snapshot, foreign);
   }
 
+  /**
+   * {@code snapshot} as its diagrams show it: with the foreign items its node and edge views show
+   * (declared in its {@link ForeignRefs} table and found in {@code foreign}) added read-only, so a
+   * scene draws them. Only for drawing: validation and edits use the model's own items. {@code
+   * snapshot} itself when no view shows a foreign item.
+   */
+  public static Snapshot shown(Snapshot snapshot, ForeignModels foreign) {
+    if (foreign == ForeignModels.NONE || snapshot.foreignRefs().isEmpty()) return snapshot;
+    var shown = new LinkedHashSet<UUID>();
+    for (var n : snapshot.nodes().values()) shown.add(n.itemId());
+    for (var e : snapshot.edges().values()) shown.add(e.itemId());
+    Snapshot.Builder builder = null;
+    for (var id : shown) {
+      if (snapshot.contains(id) || !snapshot.isForeign(id)) continue;
+      var found = foreign.find(id);
+      if (found.isEmpty()) continue;
+      if (builder == null) builder = snapshot.edit();
+      builder.put(found.get().item());
+    }
+    return builder == null ? snapshot : builder.build();
+  }
+
   public Snapshot snapshot() {
     return snapshot;
   }

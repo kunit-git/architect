@@ -78,6 +78,50 @@ class CrossModelToolsTest {
       assertEquals("applied", result.get("outcome"));
       assertTrue(ForeignRefs.of(session.state().snapshot()).containsKey(ServicesModel.PAYMENTS));
       assertEquals(List.of(), session.state().structuralFindings());
+
+      // A diagram of this model shows the other model's team, read-only.
+      var map =
+          session
+              .execute(
+                  new CreateDiagram(
+                      new dev.architect.model.generic.DiagramTypeId(
+                          TestProfiles.SERVICES, "ServiceMap"),
+                      root,
+                      "Search map"))
+              .created()
+              .getFirst();
+      var shown =
+          tools.call(
+              writer,
+              "apply_change_set",
+              Map.of(
+                  "operations",
+                  List.of(
+                      Map.of(
+                          "op",
+                          "add_node",
+                          "diagramId",
+                          map.toString(),
+                          "itemId",
+                          ServicesModel.PAYMENTS.toString(),
+                          "x",
+                          20,
+                          "y",
+                          20)),
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision(),
+                  "idempotencyKey",
+                  "x2"));
+      assertEquals("applied", shown.get("outcome"), shown.toString());
+      @SuppressWarnings("unchecked")
+      var nodes =
+          (List<Map<String, Object>>)
+              tools.call(writer, "get_diagram", Map.of("id", map.toString())).get("nodes");
+      assertEquals(1, nodes.size());
+      assertEquals(ServicesModel.MODEL.toString(), nodes.getFirst().get("foreignModel"));
+      assertTrue(nodes.getFirst().get("label").toString().contains("Payments"), nodes.toString());
     }
   }
 }

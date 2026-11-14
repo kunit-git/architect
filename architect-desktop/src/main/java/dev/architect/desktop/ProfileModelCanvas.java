@@ -148,7 +148,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   void refresh() {
     var state = workspace.state();
     if (state == null) return;
-    scene = ProfileScene.of(state.snapshot(), diagramId, workspace.runtime().layouts());
+    scene = ProfileScene.of(state.shown(), diagramId, workspace.runtime().layouts());
     preview = null;
     previewed = Set.of();
     if (binding != null) showToolPreview();
@@ -342,6 +342,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     var at = parent == null ? place.getKey() : relative(parent, place.getKey());
     try {
       var trial = new Editor(workspace.state().snapshot());
+      trial.setForeignModels(workspace.state().foreign());
       var result =
           trial.execute(
               new RunRecipe(
@@ -351,8 +352,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
                   at.toPoint(),
                   parent,
                   Map.of()));
-      var shown =
-          ProfileScene.of(result.state().snapshot(), diagramId, workspace.runtime().layouts());
+      var shown = ProfileScene.of(result.state().shown(), diagramId, workspace.runtime().layouts());
       previewed = Set.copyOf(result.created().stream().filter(shown::contains).toList());
       preview = shown;
     } catch (CommandException e) {
@@ -829,7 +829,17 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   void show(UUID item, Pt p) {
     var s = scene.snapshot();
     var env = s.environment();
-    var it = s.item(item).orElse(null);
+    // An element of another model of the project is shown read-only (docs/projects.md).
+    var it =
+        s.item(item)
+            .or(
+                () ->
+                    workspace
+                        .state()
+                        .foreign()
+                        .find(item)
+                        .map(dev.architect.profiles.model.ForeignModels.Foreign::item))
+            .orElse(null);
     if (it == null) return;
     Edit edit;
     if (env.isConnection(it.stereotype())) edit = new AddEdge(diagramId, item);

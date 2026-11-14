@@ -4,6 +4,7 @@ import dev.architect.model.Diagnostic;
 import dev.architect.model.generic.Diagram;
 import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
 import dev.architect.model.generic.NodeView;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
@@ -127,7 +128,8 @@ public final class SnapshotValidator {
                             Category.SEMANTIC,
                             Diagnostic.warning(problem.code(), "", problem.message(), d.id())));
                 });
-    for (var n : sorted(snapshot.nodes().values(), NodeView::id)) node(snapshot, n, out);
+    for (var n : sorted(snapshot.nodes().values(), NodeView::id))
+      node(snapshot, lookup, n, semantic, out);
     for (var e : sorted(snapshot.edges().values(), EdgeView::id)) edge(snapshot, e, out);
     attachmentCycles(snapshot, out);
     out.sort(Finding.ORDER);
@@ -172,8 +174,28 @@ public final class SnapshotValidator {
               d.id()));
   }
 
-  private static void node(Snapshot s, NodeView n, List<Finding> out) {
-    var item = s.item(n.itemId());
+  /**
+   * A node view may show an item of another model of the project, declared in the model's table of
+   * foreign references; {@code lookup} resolves it (docs/projects.md). One the project no longer
+   * has, or a model opened outside its project, is a semantic warning, never an error.
+   */
+  private static void node(
+      Snapshot s, ItemLookup lookup, NodeView n, boolean semantic, List<Finding> out) {
+    var item = lookup.item(n.itemId());
+    if (item.isEmpty() && s.isForeign(n.itemId())) {
+      if (semantic)
+        out.add(
+            new Finding(
+                Category.SEMANTIC,
+                Diagnostic.warning(
+                    "UNRESOLVED_MODEL_REFERENCE",
+                    "",
+                    "the view shows "
+                        + n.itemId()
+                        + ", which is in another model that is not available or no longer has it",
+                    n.id())));
+      return;
+    }
     if (item.isEmpty()) {
       out.add(structural("VIEW_ITEM_MISSING", "no item " + n.itemId(), n.id()));
       return;
@@ -194,18 +216,18 @@ public final class SnapshotValidator {
             out.add(structural("VIEW_CYCLE", "the view is nested in itself", n.id()));
             break;
           }
-        nesting(s, n, parent, item.get(), out);
+        nesting(s, lookup, n, parent, item.get(), out);
       }
     }
   }
 
   /** A view may be drawn inside another only as its diagram type's nesting rules allow. */
   private static void nesting(
-      Snapshot s, NodeView n, NodeView parent, Item item, List<Finding> out) {
+      Snapshot s, ItemLookup lookup, NodeView n, NodeView parent, Item item, List<Finding> out) {
     var env = s.environment();
     var diagram = s.diagrams().get(n.diagramId());
     var type = diagram == null ? Optional.<DiagramType>empty() : env.diagramType(diagram.type());
-    var parentItem = s.item(parent.itemId());
+    var parentItem = lookup.item(parent.itemId());
     if (type.isEmpty() || parentItem.isEmpty()) return;
     if (env.nesting(type.get(), parentItem.get().stereotype(), item.stereotype()).isEmpty())
       out.add(

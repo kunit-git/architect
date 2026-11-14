@@ -196,9 +196,15 @@ final class ModelCommands {
       out.println("Exported " + view.kind() + " '" + chosen.name() + "' as CSV to " + output);
       return OK;
     }
+    // Inside a project a diagram may show other models' items (docs/projects.md).
+    var shown =
+        dev.architect.profiles.model.ModelContext.shown(
+            snapshot,
+            dev.architect.project.ProjectModels.forModel(
+                dir, snapshot.modelId(), RUNTIME.capabilities()));
     var scene =
         dev.architect.diagrams.profile.ProfileScene.of(
-            snapshot, matches.getFirst().id(), RUNTIME.layouts());
+            shown, matches.getFirst().id(), RUNTIME.layouts());
     scene
         .problems()
         .forEach(p -> err.println("warning " + p.code() + " " + p.view() + ": " + p.message()));

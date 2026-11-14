@@ -13,7 +13,8 @@ import java.util.*;
  * item's stereotype lineage that the diagram type allows is used; without a size, the
  * presentation's default size at {@code position} (or the origin if absent). {@code parent} draws
  * it inside another node view; that is presentation only and never changes the item's owner (ADR
- * 0011 §5).
+ * 0011 §5). The item may belong to another model of the project (docs/projects.md): it is then
+ * shown read-only and declared in the model's table of foreign references.
  */
 public record AddNode(
     UUID id,
@@ -43,7 +44,7 @@ public record AddNode(
   @Override
   public void execute(EditScope scope) {
     var d = scope.requireGraphical(diagram);
-    var target = scope.require(item);
+    var target = scope.requireShown(item);
     var env = scope.env();
     var chosen = presentation;
     if (chosen == null)

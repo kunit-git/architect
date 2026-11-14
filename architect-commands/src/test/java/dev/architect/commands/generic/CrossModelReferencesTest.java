@@ -135,4 +135,53 @@ class CrossModelReferencesTest {
     // Editing continues.
     editor.execute(SetValue.of(service, "name", new Text("Indexer 2")));
   }
+
+  @Test
+  void aDiagramShowsAForeignElementReadOnly() {
+    var map =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId(TestProfiles.SERVICES, "ServiceMap"), B, "Search map"))
+            .created()
+            .getFirst();
+    var node =
+        editor
+            .execute(
+                new AddNode(
+                    map, ServicesModel.PAYMENTS, dev.architect.model.Bounds.of(0, 0, 300, 200)))
+            .created()
+            .getFirst();
+    var state = editor.state();
+    assertTrue(ForeignRefs.of(state.snapshot()).containsKey(ServicesModel.PAYMENTS), "declared");
+    assertFalse(state.snapshot().contains(ServicesModel.PAYMENTS), "not copied into the model");
+    assertEquals(List.of(), state.structuralFindings());
+    assertFalse(codes(state.findings()).contains("UNRESOLVED_MODEL_REFERENCE"));
+    assertEquals(
+        "Payments",
+        state
+            .shown()
+            .item(ServicesModel.PAYMENTS)
+            .flatMap(i -> i.get("name"))
+            .map(v -> ((Text) v).value())
+            .orElse(null),
+        "drawn from the other model");
+    assertEquals(ServicesModel.PAYMENTS, state.shown().nodes().get(node).itemId());
+
+    // Outside the project the view is an unresolved warning, not an error.
+    var alone = new SnapshotValidator().all(state.snapshot());
+    assertEquals(
+        List.of(), alone.stream().filter(f -> f.diagnostic().isError()).toList(), alone.toString());
+    assertTrue(codes(alone).contains("UNRESOLVED_MODEL_REFERENCE"), alone.toString());
+
+    // An item no model of the project has is still refused.
+    var missing =
+        assertThrows(
+            CommandException.class,
+            () ->
+                editor.execute(
+                    new AddNode(
+                        map, Ids.of("nowhere"), dev.architect.model.Bounds.of(0, 0, 10, 10))));
+    assertEquals("NOT_FOUND", missing.code());
+  }
 }

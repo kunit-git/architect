@@ -664,7 +664,7 @@ public final class ProfileTools implements McpTools {
     var s = v.snapshot();
     var d = s.diagrams().get(id);
     if (d == null) throw new ToolError("NOT_FOUND", "No diagram " + id);
-    var scene = ProfileScene.of(s, id, runtime.layouts());
+    var scene = ProfileScene.of(v.shown(), id, runtime.layouts());
     var out = envelope(v);
     out.put("diagram", summary(d));
     var nodes = new ArrayList<Map<String, Object>>();
@@ -679,6 +679,8 @@ public final class ProfileTools implements McpTools {
       var r = shape.bounds();
       o.put("drawnAt", List.of(r.x(), r.y(), r.width(), r.height()));
       o.put("label", shape.accessibility());
+      if (s.isForeign(n.itemId()))
+        o.put("foreignModel", s.foreignRefs().get(n.itemId()).model().toString());
       nodes.add(o);
     }
     out.put("nodes", nodes);
@@ -732,7 +734,7 @@ public final class ProfileTools implements McpTools {
     if (!v.snapshot().diagrams().containsKey(id))
       throw new ToolError("NOT_FOUND", "No diagram " + id);
     var out = envelope(v);
-    out.put("svg", ProfileSvg.write(ProfileScene.of(v.snapshot(), id, runtime.layouts())));
+    out.put("svg", ProfileSvg.write(ProfileScene.of(v.shown(), id, runtime.layouts())));
     return out;
   }
 

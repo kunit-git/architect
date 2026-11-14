@@ -1,7 +1,7 @@
 # ADR 0017: Projects
 
-Status: accepted. Projects, the profile library and references between models are implemented;
-foreign elements on diagrams are planned.
+Status: accepted. Projects, the profile library, references between models and foreign elements
+on diagrams are implemented.
 Date: 2026-11-14. Design reference: [projects](../projects.md).
 
 ## Context
@@ -31,8 +31,9 @@ satisfying a requirement kept in another model).
    plain UUIDs and resolve through a lookup of the model plus read-only snapshots of the project's
    other models (`ModelContext`, `ForeignModels`). A foreign target must have a stereotype the referencing profile knows, so only
    models of the same language (or a language built on it) reference each other. Foreign elements
-   may be shown on diagrams but are edited only in their own model; an unresolved foreign reference
-   is a warning, never a reason a model cannot open.
+   may be shown on diagrams (a view of this model, drawn from a snapshot with the shown foreign
+   items added, `ModelContext.shown`) but are edited only in their own model; an unresolved foreign
+   reference or view is a warning, never a reason a model cannot open.
 
 ## Rejected
 

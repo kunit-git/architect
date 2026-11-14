@@ -117,7 +117,30 @@ In the desktop, reference fields and **Add** lists offer matching elements of ot
 "Name — Model ↗"; the form and tree show a foreign target by its last known name with ↗. Agents set
 such references with ordinary change sets.
 
+### On diagrams
+
+A diagram may show another model's element: **Diagram › Show Element from Another Model…** lists
+the elements of the project's other models that the diagram type can draw, grouped by model (a
+foreign element can also be dropped onto the canvas). The view belongs to this model; the element
+is declared in `architect:references` like a referenced target and is not copied.
+
+- It is drawn with its profile notation from its own model as saved, marked ↗ in its top right
+  corner; its accessible text ends "(from another model)", and MCP `get_diagram` gives its
+  `foreignModel`.
+- It can be moved, resized, connected to by this model's relationships and removed from the
+  diagram, but not edited. Double-clicking it opens its model at the element.
+- Only the element itself is shown, not what it owns, and only node shapes: another model's
+  relationships are not drawn.
+- Outside the project, or once its model no longer has it, the view is drawn as a placeholder with
+  its last known name ("↗ Payments (other model not available)") and validation gives an
+  `UNRESOLVED_MODEL_REFERENCE` warning.
+
+`export --diagram` and MCP `get_diagram` / `export_diagram_svg` draw foreign elements the same way
+inside a project.
+
 ## Planned
 
-Showing other models' elements on diagrams (drawn read-only with the profile notation, opening
-their model on double-click) and listing them in the Usages panel.
+- The **Usages** panel listing references from other models (today Find Usages names them in the
+  status bar).
+- Refreshing the cached names in `architect:references` after a rename in the owning model, and
+  pruning entries nothing references any more.

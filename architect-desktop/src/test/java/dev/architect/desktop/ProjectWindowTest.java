@@ -263,4 +263,81 @@ class ProjectWindowTest {
             assertTrue(
                 panel.workspace().state().snapshot().item(payments).isPresent(), "cancelled"));
   }
+
+  @Test
+  void aDiagramShowsAnotherModelsElementAndOpensItsModel() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "Services");
+    project = project.importModel(source, caps).project();
+    var b = project.createModel("Search", dev.architect.testkit.TestProfiles.services());
+    project = b.project();
+    UUID map;
+    try (var session = dev.architect.commands.generic.Session.open(project.folder(b.model()))) {
+      map =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateDiagram(
+                      new dev.architect.model.generic.DiagramTypeId(
+                          dev.architect.testkit.TestProfiles.SERVICES, "ServiceMap"),
+                      session.state().snapshot().modelId(),
+                      "Search map"))
+              .created()
+              .getFirst();
+      session.save();
+    }
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    var search = project.folder(b.model());
+    var shownMap = map;
+    var offered = new ArrayList<Dialogs.Choice>();
+    dialogs.then(
+        (java.util.function.Function<List<Dialogs.Choice>, UUID>)
+            choices -> {
+              offered.addAll(choices);
+              return payments;
+            });
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(search));
+          panel.openDiagram(shownMap);
+          panel.showFromAnotherModel();
+        });
+    assertTrue(
+        offered.stream()
+            .anyMatch(
+                c ->
+                    c.id().equals(payments)
+                        && c.label().equals("Payments — Team")
+                        && c.detail().equals("Shop landscape")),
+        offered.toString());
+    Edt.run(
+        () -> {
+          var scene = panel.activeCanvas().orElseThrow().scene();
+          var node =
+              scene.nodes().stream()
+                  .filter(n -> n.itemId().equals(payments))
+                  .findFirst()
+                  .orElseThrow();
+          assertTrue(node.accessibility().endsWith("(from another model)"), node.accessibility());
+          assertTrue(
+              node.marks().stream()
+                  .anyMatch(
+                      m ->
+                          m instanceof dev.architect.diagrams.profile.Mark.Label l
+                              && l.text()
+                                  .equals(
+                                      dev.architect.diagrams.profile.ProfileScene.FOREIGN_MARK)));
+          assertEquals(List.of(), scene.problems());
+          assertEquals(List.of(), panel.workspace().state().structuralFindings());
+          assertFalse(panel.workspace().state().snapshot().contains(payments), "shown, not copied");
+          assertTrue(panel.save());
+          // Opening it from the diagram opens the model it belongs to, at the element.
+          assertTrue(panel.openForeign(payments));
+          assertEquals("Shop landscape", modelName());
+          assertTrue(panel.workspace().state().snapshot().item(payments).isPresent());
+        });
+  }
 }

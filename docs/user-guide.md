@@ -861,7 +861,10 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
   models and the profile versions they use ([projects](projects.md)). **File › New Project…** and
   **Open Project…** open one; its models are listed in the **Project** tab. Opening a model
   folder outside a project offers to import a copy. `java -jar architect.jar project init`,
-  `import`, `new`, `list` and `validate` do the same from the command line.
+  `import`, `new`, `list` and `validate` do the same from the command line. A model may reference
+  elements of the project's other models (reference fields offer them as "Name — Model ↗") and show
+  them on its diagrams (**Diagram › Show Element from Another Model…**); they stay read-only and
+  open in their own model on double-click.
 - **Create:** **File › New Model…** asks which language the model uses (a bundled profile, or a
   **Profile folder…**, whose problems are reported first), then for an empty folder and a name,
   and opens the new model with a first diagram. `java -jar architect.jar init <dir>` creates a

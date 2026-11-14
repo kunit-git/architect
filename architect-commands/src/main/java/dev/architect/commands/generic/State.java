@@ -59,6 +59,19 @@ public final class State {
     return validator.foreign();
   }
 
+  private volatile Snapshot shown;
+
+  /**
+   * The snapshot as its diagrams show it: with the other models' items its views show, read-only
+   * ({@link dev.architect.profiles.model.ModelContext#shown}). Only for drawing.
+   */
+  public Snapshot shown() {
+    var result = shown;
+    if (result == null)
+      shown = result = dev.architect.profiles.model.ModelContext.shown(snapshot, foreign());
+    return result;
+  }
+
   /** This state validated with {@code foreign} resolving references to other models. */
   State with(dev.architect.profiles.model.ForeignModels foreign) {
     return new State(sessionId, revision, snapshot, index, validator.with(foreign));

@@ -22,10 +22,16 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
 
   /**
    * One consistent state: its session and revision (revisions increase with every change), the
-   * snapshot with its index, and every finding, semantic ones included.
+   * snapshot with its index, every finding, semantic ones included, and the snapshot as its
+   * diagrams show it (with the other models' items they show, docs/projects.md).
    */
   record View(
-      UUID sessionId, long revision, Snapshot snapshot, Index index, List<Finding> findings) {
+      UUID sessionId,
+      long revision,
+      Snapshot snapshot,
+      Index index,
+      List<Finding> findings,
+      Snapshot shown) {
     public String environment() {
       return snapshot.binding().digest();
     }
@@ -68,7 +74,8 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
       if (session.status() == Session.Status.CLOSED)
         throw new ToolError("SESSION_CLOSED", "The model was closed; reconnect to the open model");
       var s = session.state();
-      return new View(s.sessionId(), s.revision(), s.snapshot(), s.index(), s.findings());
+      return new View(
+          s.sessionId(), s.revision(), s.snapshot(), s.index(), s.findings(), s.shown());
     }
 
     @Override
@@ -145,7 +152,8 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
                 revision,
                 snapshot,
                 Index.of(snapshot),
-                new SnapshotValidator(runtime.checks(), foreign).all(snapshot));
+                new SnapshotValidator(runtime.checks(), foreign).all(snapshot),
+                dev.architect.profiles.model.ModelContext.shown(snapshot, foreign));
         baseline = second.baseline();
         diagnostics = second.diagnostics();
         return current;

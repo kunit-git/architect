@@ -239,17 +239,49 @@ class ProjectCommandsTest {
       session.execute(
           dev.architect.commands.generic.SetValue.of(
               service, "onCall", new dev.architect.model.generic.Value.Ref(payments)));
+      var map =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateDiagram(
+                      new dev.architect.model.generic.DiagramTypeId(
+                          "com.example.services", "ServiceMap"),
+                      root,
+                      "Search map"))
+              .created()
+              .getFirst();
+      session.execute(
+          new dev.architect.commands.generic.AddNode(
+              map, payments, dev.architect.model.Bounds.of(20, 20, 300, 200)));
       session.save();
     }
     assertEquals(0, run("validate", project.folder(search).toString()), output());
     assertFalse(output().contains("UNRESOLVED_MODEL_REFERENCE"), output());
     assertEquals(0, run("project", "validate", p.toString()), output());
+    // The diagram draws the other model's team, marked as foreign.
+    var svg = temp.resolve("map.svg");
+    assertEquals(
+        0,
+        run(
+            "export",
+            project.folder(search).toString(),
+            "--diagram",
+            "Search map",
+            "--output",
+            svg.toString()),
+        output());
+    var drawn = java.nio.file.Files.readString(svg);
+    assertTrue(drawn.contains("Payments") && drawn.contains("↗"), drawn);
 
     // A copy outside the project still validates; the reference is an unresolved warning.
     var copy = temp.resolve("copy");
     dev.architect.testkit.DirectoryContents.copy(project.folder(search), copy);
     assertEquals(0, run("validate", copy.toString()), output());
     assertTrue(output().contains("UNRESOLVED_MODEL_REFERENCE"), output());
+    assertEquals(
+        0,
+        run("export", copy.toString(), "--diagram", "Search map", "--output", svg.toString()),
+        output());
+    assertTrue(output().contains("other model not available"), output());
   }
 
   @Test

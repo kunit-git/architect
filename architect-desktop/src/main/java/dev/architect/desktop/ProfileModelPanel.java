@@ -1981,6 +1981,66 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
   }
 
+  /**
+   * Picks an element of another model of the project that the active diagram can draw and does not
+   * show yet, and shows it read-only (docs/projects.md).
+   */
+  void showFromAnotherModel() {
+    var canvas = activeCanvas().orElse(null);
+    if (canvas == null || project == null || !workspace.isOpen()) return;
+    var state = workspace.state();
+    var env = state.snapshot().environment();
+    var choices = new ArrayList<Dialogs.Choice>();
+    for (var f : state.foreign().all()) {
+      var item = f.item();
+      if (env.isConnection(item.stereotype())
+          || !canvas.scene().viewsOf(item.id()).isEmpty()
+          || AddNode.defaultPresentation(env, canvas.scene().type(), item.stereotype()).isEmpty())
+        continue;
+      var name = item.get("name").map(v -> v instanceof Value.Text t ? t.value() : "").orElse("");
+      choices.add(
+          new Dialogs.Choice(
+              item.id(),
+              (name.isBlank() ? item.stereotype().name() : name) + " — " + item.stereotype().name(),
+              f.modelName(),
+              null));
+    }
+    if (choices.isEmpty()) {
+      setStatus("The other models of the project have nothing this diagram can show");
+      return;
+    }
+    choices.sort(Comparator.comparing(Dialogs.Choice::detail).thenComparing(Dialogs.Choice::label));
+    var picked = dialogs.pickGrouped("Show element from another model", choices);
+    if (picked != null) canvas.show(picked, canvas.freePosition());
+  }
+
+  /**
+   * Opens the model that owns a foreign element shown on a diagram, at that element; the current
+   * model is closed first (with the usual prompt to save).
+   */
+  boolean openForeign(UUID itemId) {
+    if (project == null) return false;
+    var found = workspace.state().foreign().find(itemId).orElse(null);
+    if (found == null) {
+      setStatus("The model that owns this element is not in the project");
+      return true;
+    }
+    var entry =
+        project.models().stream()
+            .filter(m -> m.id().equals(found.model()))
+            .findFirst()
+            .orElse(null);
+    if (entry == null || !openProjectModel(entry)) return true;
+    tree.select(itemId);
+    form.show(itemId);
+    setStatus(
+        "Opened "
+            + found.modelName()
+            + " at "
+            + ProfileModelTree.label(workspace.state().snapshot(), itemId));
+    return true;
+  }
+
   /** Items of the project's other models that reference any of {@code ids}, as saved. */
   List<dev.architect.project.ProjectReferences.Incoming> referencesFromOtherModels(Set<UUID> ids) {
     if (project == null || !workspace.isOpen()) return List.of();
@@ -2271,6 +2331,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
           @Override
           public boolean opened(ProfileModelCanvas c, UUID itemId) {
+            if (workspace.state().snapshot().isForeign(itemId)) return openForeign(itemId);
             var target = DrillDown.target(workspace.state().snapshot(), itemId, c.diagramId());
             target.ifPresent(ProfileModelPanel.this::openDiagram);
             return target.isPresent();
@@ -2423,7 +2484,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var file = dialogs.chooseSaveFile("Export diagram as SVG", diagram.name(), ".svg");
     if (file == null) return;
     var scene =
-        ProfileScene.of(workspace.state().snapshot(), diagram.id(), workspace.runtime().layouts());
+        ProfileScene.of(workspace.state().shown(), diagram.id(), workspace.runtime().layouts());
     try {
       Files.writeString(file, ProfileSvg.write(scene), StandardCharsets.UTF_8);
       setStatus("Exported diagram '" + diagram.name() + "' to " + file);
@@ -2468,8 +2529,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   /** The diagram as the PNG export and image copy draw it: from the saved state, at 100%. */
   private java.awt.image.BufferedImage image(UUID diagram) {
-    var scene =
-        ProfileScene.of(workspace.state().snapshot(), diagram, workspace.runtime().layouts());
+    var scene = ProfileScene.of(workspace.state().shown(), diagram, workspace.runtime().layouts());
     return ProfileModelPainter.png(scene, getFont());
   }
 
@@ -2749,6 +2809,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         "Straighten Selected Lines",
         null,
         () -> activeCanvas().ifPresent(ProfileModelCanvas::straightenLines));
+    define("showForeign", "Show Element from Another Model…", null, this::showFromAnotherModel);
     define("orthogonalConnectors", "Right-Angle Connectors", null, this::toggleConnectors)
         .putValue(Action.SELECTED_KEY, false);
     define("monochrome", "Black & White", null, this::toggleMonochrome)
@@ -2837,6 +2898,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     actions.get("distributeHorizontal").setEnabled(canvas);
     actions.get("distributeVertical").setEnabled(canvas);
     actions.get("straighten").setEnabled(canvas);
+    actions.get("showForeign").setEnabled(canvas && project != null);
     var connectors = actions.get("orthogonalConnectors");
     connectors.setEnabled(canvas);
     connectors.putValue(
@@ -2957,6 +3019,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     diagram.add(distribute);
     diagram.add(new JMenuItem(actions.get("resetLabels")));
     diagram.add(new JMenuItem(actions.get("straighten")));
+    diagram.add(new JMenuItem(actions.get("showForeign")));
     diagram.addSeparator();
     diagram.add(new JCheckBoxMenuItem(actions.get("orthogonalConnectors")));
     diagram.add(new JCheckBoxMenuItem(actions.get("monochrome")));

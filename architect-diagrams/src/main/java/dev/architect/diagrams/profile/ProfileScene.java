@@ -200,6 +200,9 @@ public final class ProfileScene {
   /** Space between a diagram frame and the content it encloses. */
   public static final double FRAME_MARGIN = 20;
 
+  /** Marks a node showing an item of another model of the project (docs/projects.md). */
+  public static final String FOREIGN_MARK = "↗";
+
   private final Snapshot snapshot;
   private final Diagram diagram;
   private final DiagramType type;
@@ -571,7 +574,13 @@ public final class ProfileScene {
             : null;
     var marks = new ArrayList<Mark>();
     if (notation == null || item == null) {
-      var reason = item == null ? "missing item" : "unknown presentation " + view.presentation();
+      var foreign = snapshot.foreignRefs().get(view.itemId());
+      var reason =
+          item != null
+              ? "unknown presentation " + view.presentation()
+              : foreign != null
+                  ? FOREIGN_MARK + " " + foreign.name() + " (other model not available)"
+                  : "missing item";
       problems.add(new Problem("VIEW_NOT_DRAWABLE", view.id(), reason));
       marks.add(
           new Mark.Outline(
@@ -782,6 +791,18 @@ public final class ProfileScene {
     }
     if (!cornerLines.isEmpty())
       corner(r, rendered.lines(), cornerLines, notation, stroke, text, outside);
+    var accessibility = rendered.accessibility();
+    // An item of another model of the project is shown read-only, marked in its top right corner.
+    if (snapshot.foreignRefs().containsKey(item.id())) {
+      marks.add(
+          new Mark.Label(
+              FOREIGN_MARK,
+              new Pt(r.maxX() - PADDING, r.y() + PADDING + BASELINE),
+              Mark.Anchor.END,
+              dev.architect.profiles.Notation.TextStyle.NORMAL,
+              text));
+      accessibility += " (from another model)";
+    }
     return new NodeShape(
         view.id(),
         view.itemId(),
@@ -789,7 +810,7 @@ public final class ProfileScene {
         view.presentation(),
         r,
         notation.shape(),
-        rendered.accessibility(),
+        accessibility,
         marks,
         outside,
         overflow);
