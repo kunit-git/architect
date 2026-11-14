@@ -1159,6 +1159,105 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return true;
   }
 
+  /**
+   * Adds a profile folder the user chooses to the project's library as a new version; models adopt
+   * it through an upgrade (the banner, or Upgrade Models of a Profile).
+   */
+  boolean addProfileVersion() {
+    if (project == null) {
+      dialogs.error("No project", "Open or create a project first; profiles are added to it.");
+      return false;
+    }
+    var dir = dialogs.chooseDirectory("Add profile version: choose the profile folder", "Add");
+    if (dir == null) return false;
+    try {
+      var before = project.profiles().repository().all().size();
+      var p = project.addProfile(dir, workspace.runtime().capabilities());
+      project = dev.architect.project.Project.open(project.root());
+      var added = project.profiles().repository().all().size() > before;
+      showProject();
+      setStatus(
+          added
+              ? "Added " + p.key() + " to the project library"
+              : "The project library already has " + p.key());
+      if (workspace.isOpen()) offerUpgrade();
+      return true;
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot add profile", String.valueOf(e.getMessage()));
+      return false;
+    }
+  }
+
+  /**
+   * Moves every model of a profile the user picks to its newest version: a dry run per model is
+   * shown first; models that can take it are upgraded and saved one by one, the others are listed
+   * and left unchanged. The open model is closed (asking about unsaved edits) and reopened.
+   */
+  boolean upgradeProfileModels() {
+    if (project == null) {
+      dialogs.error("No project", "Open a project first.");
+      return false;
+    }
+    var capabilities = workspace.runtime().capabilities();
+    var roots =
+        new ArrayList<>(
+            dev.architect.project.ProjectUpgrade.rootProfiles(project, capabilities).entrySet());
+    if (roots.isEmpty()) {
+      dialogs.error("No models", "The project has no models.");
+      return false;
+    }
+    int choice =
+        dialogs.choose(
+            "Upgrade models",
+            "Upgrade the models of which profile to its newest version?",
+            roots.stream().map(e -> e.getKey() + " (" + e.getValue() + " model(s))").toList());
+    if (choice < 0) return false;
+    var profile = roots.get(choice).getKey();
+    Path reopen = workspace.isOpen() ? workspace.session().root() : null;
+    if (!closeModel()) return false;
+    var checks = workspace.runtime().checks();
+    var plan =
+        dev.architect.project.ProjectUpgrade.run(
+            project, profile, null, null, false, capabilities, checks);
+    var ready =
+        plan.stream()
+            .filter(r -> r.status() == dev.architect.project.ProjectUpgrade.Status.READY)
+            .count();
+    var lines = dev.architect.project.ProjectUpgrade.text(plan);
+    boolean applied = false;
+    if (ready == 0)
+      dialogs.showText(
+          "Nothing to upgrade",
+          "No model of " + profile + " can be upgraded now:",
+          String.join("\n", lines));
+    else if (dialogs.showPanel(
+            "Upgrade models",
+            upgradePanel(
+                "Each ready model is upgraded and saved on its own; blocked models are not"
+                    + " changed (map them with 'profile upgrade <model> --mapping').",
+                lines),
+            List.of("Upgrade " + ready + " model(s)", "Cancel"))
+        == 0) {
+      var done =
+          dev.architect.project.ProjectUpgrade.run(
+              project, profile, null, null, true, capabilities, checks);
+      var upgraded =
+          done.stream()
+              .filter(r -> r.status() == dev.architect.project.ProjectUpgrade.Status.UPGRADED)
+              .count();
+      applied = true;
+      setStatus("Upgraded " + upgraded + " model(s) of " + profile);
+      if (upgraded < done.size())
+        dialogs.showText(
+            "Upgrade results",
+            "Upgraded " + upgraded + " of " + done.size() + " model(s):",
+            String.join("\n", dev.architect.project.ProjectUpgrade.text(done)));
+    }
+    if (reopen != null) open(reopen);
+    else showProject();
+    return applied;
+  }
+
   /** One diagram of the first entry type the model root may own. */
   private void addFirstDiagram(ProfileEnvironment env) {
     var root = workspace.state().snapshot().modelId();
@@ -2531,6 +2630,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("newProject", "New Project…", key(KeyEvent.VK_N, shift), this::newProject);
     define("openProject", "Open Project…", key(KeyEvent.VK_O, shift), this::openProject);
     define("importModel", "Import Model into Project…", null, this::importModel);
+    define("addProfile", "Add Profile Version to Project…", null, this::addProfileVersion);
+    define("upgradeProject", "Upgrade Models of a Profile…", null, this::upgradeProfileModels);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
     define("saveCopy", "Save a Copy…", null, this::saveCopy);
     define(
@@ -2757,6 +2858,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     file.addSeparator();
     var profile = new JMenu("Profile");
     for (var name : List.of("info", "validate", "preview"))
+      profile.add(new JMenuItem(actions.get(name)));
+    profile.addSeparator();
+    for (var name : List.of("addProfile", "upgradeProject"))
       profile.add(new JMenuItem(actions.get(name)));
     file.add(profile);
     file.addSeparator();

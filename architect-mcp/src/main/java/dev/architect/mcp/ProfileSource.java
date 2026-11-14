@@ -17,6 +17,9 @@ import java.util.*;
  * Every call takes one immutable {@link View}.
  */
 public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.Disk {
+  /** The model folder this source reads. */
+  Path root();
+
   /**
    * One consistent state: its session and revision (revisions increase with every change), the
    * snapshot with its index, and every finding, semantic ones included.
@@ -53,6 +56,11 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
     private Live(Session session, String kind) {
       this.session = Objects.requireNonNull(session);
       this.kind = Objects.requireNonNull(kind);
+    }
+
+    @Override
+    public Path root() {
+      return session.root();
     }
 
     @Override
@@ -104,6 +112,11 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
     private Disk(Path root, ProfileRuntime runtime) {
       this.root = Objects.requireNonNull(root);
       this.runtime = Objects.requireNonNull(runtime);
+    }
+
+    @Override
+    public Path root() {
+      return root;
     }
 
     @Override

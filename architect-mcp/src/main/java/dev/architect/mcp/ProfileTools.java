@@ -1062,7 +1062,13 @@ public final class ProfileTools implements McpTools {
   private ProfileMigration.Plan upgradePlan(Args a, Editor editor) {
     var version = a.string("version", false, 32);
     var snapshot = editor.state().snapshot();
-    var target = ProfileUpgrades.target(snapshot, runtime.capabilities(), List.of(), version);
+    // A model of a project also upgrades to versions in the project's profile library.
+    var target =
+        ProfileUpgrades.target(
+            snapshot,
+            runtime.capabilities(),
+            dev.architect.project.Project.libraryFor(source.root()),
+            version);
     if (!target.found())
       throw new ToolError(
           target.loaded() == null && target.problem().startsWith("The model already uses")

@@ -162,6 +162,8 @@ final class ProfileCommands {
       PrintStream err) {
     var runtime = ModelCommands.RUNTIME;
     var capabilities = runtime.capabilities();
+    // A model of a project also upgrades to versions in the project's profile library.
+    if (repositories.isEmpty()) repositories = dev.architect.project.Project.libraryFor(dir);
     Object mappingJson = null;
     if (mappingFile != null) {
       try {

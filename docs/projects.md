@@ -51,9 +51,18 @@ own copy stays authoritative for that model; the library is where new versions c
 - **A version never changes.** The same profile ID and version with different content is refused
   (`PROFILE_VERSION_CONFLICT`): give the changed profile a new `packageVersion`.
 - To evolve a custom profile (add an attribute, a connector), add its next version to the library
-  (`project add-profile`), then upgrade models to it: the desktop banner, `profile upgrade <model>
-  --repository <project>/profiles`, or MCP `plan_profile_upgrade` (see the
-  [user guide](user-guide.md#8-models-with-a-custom-profile)).
+  (`project add-profile`, or **File › Profile › Add Profile Version to Project…**), then upgrade
+  models to it:
+  - **every model of the profile at once:** `project upgrade <project> --profile <id> [--to
+    <version>] [--mapping <file.json>] [--dry-run]` or **File › Profile › Upgrade Models of a
+    Profile…**. Each model is planned on its own; models that can take the upgrade are upgraded and
+    saved one by one, blocked models (records that would become invalid) are listed and left
+    unchanged, and a model open elsewhere is reported as in use. A model that uses the profile only
+    through another profile (for example a derived profile) is listed as `dependent`: upgrade that
+    profile instead.
+  - **one model:** the desktop banner, `profile upgrade <model>`, or MCP `plan_profile_upgrade` /
+    `apply_profile_upgrade`. A model inside a project finds the library's versions without
+    `--repository` (see the [user guide](user-guide.md#8-models-with-a-custom-profile)).
 
 ## Commands
 
@@ -64,6 +73,8 @@ java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]
 java -jar architect.jar project add-profile <project> <profile-dir>
 java -jar architect.jar project list <project>
 java -jar architect.jar project validate <project>      # exit 1 on any error
+java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]
+    [--mapping <file.json>] [--dry-run] [--json]           # exit 1 when a model is blocked
 java -jar architect.jar mcp --project <project> --model <id|folder|name> [--mode read-write]
 ```
 
@@ -75,7 +86,9 @@ inside a project or not.
 **File › New Project…** and **Open Project…** (also **Open Recent**) open a project; the
 **Project** tab of the primary panel lists its models with their profile versions and the library.
 Double-click a model to open it; **File › New Model…**, **Open Model…** and **Import Model into
-Project…** work within the project. Opening a model folder that is not in a project offers to
+Project…** work within the project. **File › Profile › Add Profile Version to Project…** and
+**Upgrade Models of a Profile…** manage the library; the upgrade banner of an open model also
+offers library versions. Opening a model folder that is not in a project offers to
 import a copy into the open project, a new project or another project.
 
 ## Planned

@@ -131,4 +131,52 @@ class ProjectWindowTest {
     assertTrue(real(panel.workspace().session().root()).startsWith(real(dir)));
     assertTrue(Files.exists(outside.resolve("architect-model.json")), "the source stays");
   }
+
+  @Test
+  void aNewProfileVersionIsAddedAndEveryModelOfItUpgraded() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "Services");
+    project = project.importModel(source, caps).project();
+    project = project.createModel("Empty", dev.architect.testkit.TestProfiles.services()).project();
+    var v11 = temp.resolve("services-1.1.0");
+    dev.architect.testkit.DirectoryContents.copy(
+        dev.architect.testkit.TestProfiles.servicesDir(), v11);
+    var manifest = v11.resolve("profile.json");
+    Files.writeString(
+        manifest,
+        Files.readString(manifest)
+            .replace("\"packageVersion\": \"1.0.0\"", "\"packageVersion\": \"1.1.0\""));
+    var root = project.root();
+    var landscape = root.resolve("models/shop-landscape");
+
+    Edt.run(() -> assertTrue(panel.open(landscape)));
+    dialogs.then(v11);
+    Edt.run(() -> assertTrue(panel.addProfileVersion()));
+    assertEquals(2, panel.project().profiles().repository().all().size());
+    Edt.run(
+        () -> assertTrue(panel.bannerText().contains("1.1.0 is available"), panel.bannerText()));
+
+    // The only profile, then the Upgrade button.
+    dialogs.then(0, 0);
+    Edt.run(() -> assertTrue(panel.upgradeProfileModels(), dialogs.asked.toString()));
+    assertTrue(
+        dialogs.asked.stream()
+            .anyMatch(q -> q.startsWith("panel: Upgrade models [Upgrade 2 model(s)")),
+        dialogs.asked.toString());
+    for (var m : Project.open(root).models())
+      assertEquals(
+          "1.1.0",
+          dev.architect.storage.GenericReader.load(Project.open(root).folder(m), caps)
+              .snapshot()
+              .manifest()
+              .version()
+              .toString(),
+          m.path());
+    assertEquals("Shop landscape", modelName(), "the open model is reopened");
+    assertEquals("1.1.0", panel.workspace().state().snapshot().manifest().version().toString());
+  }
 }

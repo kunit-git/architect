@@ -102,6 +102,79 @@ class ProjectCommandsTest {
     assertTrue(output().contains("NOT_A_PROJECT"), output());
   }
 
+  /** The services profile as version {@code version}, with {@code from} replaced everywhere. */
+  Path servicesVersion(String version, String from, String to) throws Exception {
+    var dir = temp.resolve("services-" + version);
+    dev.architect.testkit.DirectoryContents.copy(SAMPLES.resolve("profiles/services"), dir);
+    try (var walk = Files.walk(dir)) {
+      for (var f : walk.filter(Files::isRegularFile).toList()) {
+        var text = Files.readString(f);
+        var next =
+            text.replace(
+                "\"packageVersion\": \"1.0.0\"", "\"packageVersion\": \"" + version + "\"");
+        if (from != null) next = next.replace(from, to);
+        if (!next.equals(text)) Files.writeString(f, next);
+      }
+    }
+    return dir;
+  }
+
+  @Test
+  void everyModelOfAProfileIsUpgradedOrReported() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString()));
+    assertEquals(
+        0,
+        run("project", "import", p.toString(), SAMPLES.resolve("services-landscape").toString()));
+    assertEquals(
+        0,
+        run(
+            "project",
+            "new",
+            p.toString(),
+            "--name",
+            "Empty",
+            "--profile",
+            "com.example.services"));
+
+    // 1.1.0 changes a label only: every model takes it.
+    assertEquals(
+        0,
+        run(
+            "project",
+            "add-profile",
+            p.toString(),
+            servicesVersion("1.1.0", "\"label\": \"Team\"", "\"label\": \"Squad\"").toString()),
+        output());
+    assertEquals(
+        0,
+        run("project", "upgrade", p.toString(), "--profile", "com.example.services", "--dry-run"),
+        output());
+    assertTrue(output().contains("models/empty  Empty  ready"), output());
+    assertEquals(
+        0, run("project", "upgrade", p.toString(), "--profile", "com.example.services"), output());
+    assertTrue(output().contains("models/shop-landscape  Shop landscape  upgraded"), output());
+
+    // 2.0.0 renames the tier: the landscape (which has tiers) is blocked and unchanged.
+    assertEquals(
+        0,
+        run(
+            "project",
+            "add-profile",
+            p.toString(),
+            servicesVersion("2.0.0", "tier", "layer").toString()));
+    assertEquals(
+        1, run("project", "upgrade", p.toString(), "--profile", "com.example.services"), output());
+    assertTrue(output().contains("models/empty  Empty  upgraded"), output());
+    assertTrue(output().contains("Shop landscape  blocked"), output());
+
+    // A model of the project finds library versions without --repository.
+    assertEquals(
+        1, run("profile", "upgrade", p.resolve("models/shop-landscape").toString(), "--dry-run"));
+    assertTrue(output().contains("1.1.0 → 2.0.0"), output());
+    assertTrue(output().contains("Blocked:"), output());
+  }
+
   @Test
   void usageErrors() {
     assertEquals(2, run("project"));

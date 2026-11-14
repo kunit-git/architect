@@ -24,12 +24,16 @@ final class ProjectCommands {
           + "       java -jar architect.jar project import <project> <model-dir>\n"
           + "       java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]\n"
           + "       java -jar architect.jar project add-profile <project> <profile-dir>\n"
-          + "       java -jar architect.jar project list|validate <project>";
+          + "       java -jar architect.jar project list|validate <project>\n"
+          + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]"
+          + " [--mapping <file.json>] [--dry-run] [--json]";
 
   static int run(String[] args, PrintStream out, PrintStream err) {
     if (args.length < 3) return usage(err);
     var positional = new ArrayList<String>();
-    String name = null, profile = null;
+    String name = null, profile = null, version = null;
+    Path mapping = null;
+    boolean dryRun = false, json = false;
     for (int i = 2; i < args.length; i++) {
       switch (args[i]) {
         case "--name" -> {
@@ -40,6 +44,22 @@ final class ProjectCommands {
           if (profile != null || i + 1 >= args.length) return usage(err);
           profile = args[++i];
         }
+        case "--to" -> {
+          if (version != null || i + 1 >= args.length) return usage(err);
+          version = args[++i];
+        }
+        case "--mapping" -> {
+          if (mapping != null || i + 1 >= args.length) return usage(err);
+          mapping = Path.of(args[++i]);
+        }
+        case "--dry-run" -> {
+          if (dryRun) return usage(err);
+          dryRun = true;
+        }
+        case "--json" -> {
+          if (json) return usage(err);
+          json = true;
+        }
         default -> {
           if (args[i].startsWith("--")) return usage(err);
           positional.add(args[i]);
@@ -49,12 +69,15 @@ final class ProjectCommands {
     var command = args[1];
     var expected =
         switch (command) {
-          case "init", "list", "validate", "new" -> 1;
+          case "init", "list", "validate", "new", "upgrade" -> 1;
           case "import", "add-profile" -> 2;
           default -> -1;
         };
     if (expected != positional.size()) return usage(err);
-    if (profile != null && !command.equals("new")) return usage(err);
+    var upgrade = command.equals("upgrade");
+    if (profile != null && !(command.equals("new") || upgrade)) return usage(err);
+    if (upgrade && profile == null) return usage(err);
+    if (!upgrade && (version != null || mapping != null || dryRun || json)) return usage(err);
     if (name != null && !(command.equals("new") || command.equals("init"))) return usage(err);
     if (command.equals("new") && name == null) return usage(err);
     var dir = Path.of(positional.getFirst());
@@ -65,6 +88,8 @@ final class ProjectCommands {
         case "new" -> newModel(Project.open(dir), name, profile, out, err);
         case "add-profile" -> addProfile(Project.open(dir), Path.of(positional.get(1)), out);
         case "list" -> list(Project.open(dir), out);
+        case "upgrade" ->
+            upgrade(Project.open(dir), profile, version, mapping, dryRun, json, out, err);
         default -> validate(Project.open(dir), out);
       };
     } catch (ProjectException e) {
@@ -202,5 +227,91 @@ final class ProjectCommands {
             + result.warnings()
             + " warning(s)");
     return result.hasErrors() ? ModelCommands.FAILED : ModelCommands.OK;
+  }
+
+  /** Upgrades every model of a profile; exit 1 when any model is blocked or failed. */
+  static int upgrade(
+      Project project,
+      String profile,
+      String version,
+      Path mappingFile,
+      boolean dryRun,
+      boolean json,
+      PrintStream out,
+      PrintStream err)
+      throws IOException {
+    ProfileId id;
+    try {
+      id = new ProfileId(profile);
+    } catch (IllegalArgumentException e) {
+      err.println("Not a profile ID: " + profile);
+      return ModelCommands.FAILED;
+    }
+    Object mapping = null;
+    if (mappingFile != null)
+      try {
+        mapping =
+            dev.architect.commands.generic.ProfileUpgrades.plain(
+                dev.architect.model.json.StrictJson.parse(Files.readAllBytes(mappingFile)));
+      } catch (dev.architect.model.json.JsonSyntaxException e) {
+        err.println("Cannot read the mapping " + mappingFile + ": " + e.getMessage());
+        return ModelCommands.FAILED;
+      }
+    var results =
+        dev.architect.project.ProjectUpgrade.run(
+            project,
+            id,
+            version,
+            mapping,
+            !dryRun,
+            ModelCommands.RUNTIME.capabilities(),
+            ModelCommands.RUNTIME.checks());
+    var bad =
+        results.stream()
+            .anyMatch(
+                r ->
+                    r.status() == dev.architect.project.ProjectUpgrade.Status.BLOCKED
+                        || r.status() == dev.architect.project.ProjectUpgrade.Status.FAILED);
+    if (json) {
+      var list = new ArrayList<Object>();
+      for (var r : results) {
+        var m = new LinkedHashMap<String, Object>();
+        m.put("model", r.model().id().toString());
+        m.put("path", r.model().path());
+        m.put("name", r.name());
+        m.put("status", r.status().name().toLowerCase(Locale.ROOT));
+        if (!r.message().isEmpty()) m.put("message", r.message());
+        if (r.plan() != null)
+          m.put(
+              "plan", dev.architect.commands.generic.ProfileUpgrades.report(r.plan(), r.before()));
+        list.add(m);
+      }
+      var root = new LinkedHashMap<String, Object>();
+      root.put("profile", profile);
+      root.put("dryRun", dryRun);
+      root.put("models", list);
+      out.print(
+          new String(
+              dev.architect.model.json.StrictJson.write(
+                  dev.architect.commands.generic.ProfileUpgrades.json(root)),
+              java.nio.charset.StandardCharsets.UTF_8));
+    } else {
+      if (results.isEmpty())
+        out.println("No model of project '" + project.name() + "' uses " + profile);
+      else {
+        out.println(
+            (dryRun ? "Dry run: upgrade of " : "Upgrade of ")
+                + profile
+                + " in project '"
+                + project.name()
+                + "':");
+        dev.architect.project.ProjectUpgrade.text(results).forEach(out::println);
+        if (bad)
+          out.println(
+              "Blocked or failed models were not changed; see 'profile upgrade <model> --dry-run'"
+                  + " and pass a --mapping.");
+      }
+    }
+    return bad ? ModelCommands.FAILED : ModelCommands.OK;
   }
 }

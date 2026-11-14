@@ -24,6 +24,10 @@ public final class Architect {
         project add-profile <project> <profile-dir>
                                          add a profile version to the library
         project list|validate <project>  list the models and profiles / check them all
+        project upgrade <project> --profile <id> [--to <version>] [--mapping <file.json>]
+                [--dry-run] [--json]     move every model of a profile to another (default: the
+                                         newest) version from the library or bundled ones; each
+                                         model is saved on its own; blocked ones are not changed
         init <dir> [--name <name>] [--profile <dir|id> [--repository <dir>]...]
                                          create a new model in an absent or empty directory,
                                          selecting the bundled UML profile, or with --profile

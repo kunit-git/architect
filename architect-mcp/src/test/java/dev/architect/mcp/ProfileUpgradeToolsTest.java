@@ -127,4 +127,37 @@ class ProfileUpgradeToolsTest {
       assertEquals("UP_TO_DATE", current.code(), current.getMessage());
     }
   }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void aModelOfAProjectUpgradesToTheProjectLibrary() throws Exception {
+    var source = temp.resolve("outside/landscape");
+    try (var store = GenericStore.create(source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = dev.architect.project.Project.create(temp.resolve("p"), "P");
+    var imported = project.importModel(source, Capabilities.none());
+    var library =
+        dev.architect.testkit.TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace("\"packageVersion\": \"1.0.0\"", "\"packageVersion\": \"1.2.0\""));
+              return files;
+            },
+            Capabilities.none());
+    imported.project().addProfile(library.packages().getFirst());
+    var folder = imported.project().folder(imported.model());
+    try (var session = Session.open(folder)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "standalone-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              ProfileRuntime.standard());
+      var plan = tools.call(reader, "plan_profile_upgrade", Map.of());
+      assertEquals("1.2.0", ((Map<String, Object>) plan.get("to")).get("version"));
+      assertEquals(true, plan.get("ok"));
+    }
+  }
 }

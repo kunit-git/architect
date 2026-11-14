@@ -37,6 +37,29 @@ public final class Project {
     this.diagnostics = List.copyOf(diagnostics);
   }
 
+  /** The project whose {@code models/} folder holds {@code modelFolder}, if any. */
+  public static Optional<Path> rootOf(Path modelFolder) {
+    var abs = modelFolder.toAbsolutePath().normalize();
+    var models = abs.getParent();
+    if (models == null
+        || models.getFileName() == null
+        || !models.getFileName().toString().equals(MODELS)) return Optional.empty();
+    var root = models.getParent();
+    return root != null && isProject(root) ? Optional.of(root) : Optional.empty();
+  }
+
+  /**
+   * The profile library of the project holding {@code modelFolder}, as a repository list for the
+   * upgrade APIs; empty for a model outside a project.
+   */
+  public static List<Path> libraryFor(Path modelFolder) {
+    return rootOf(modelFolder)
+        .map(r -> r.resolve(PROFILES))
+        .filter(Files::isDirectory)
+        .map(List::of)
+        .orElse(List.of());
+  }
+
   /** True if {@code dir} holds a project file. */
   public static boolean isProject(Path dir) {
     return Files.isRegularFile(dir.resolve(ProjectManifest.FILE), LinkOption.NOFOLLOW_LINKS);
