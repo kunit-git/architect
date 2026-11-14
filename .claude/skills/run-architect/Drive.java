@@ -342,8 +342,18 @@ public class Drive {
       MenuElement next = null;
       for (var e : at.getSubElements()) {
         if (e instanceof JPopupMenu p) {
+          // An exact name wins ("Save" over "Save a Copy…"); else the first containing it.
           for (var x : p.getSubElements())
-            if (x instanceof JMenuItem i && has(i.getText(), part)) next = x;
+            if (x instanceof JMenuItem i && part.equalsIgnoreCase(i.getText())) {
+              next = x;
+              break;
+            }
+          if (next == null)
+            for (var x : p.getSubElements())
+              if (x instanceof JMenuItem i && has(i.getText(), part)) {
+                next = x;
+                break;
+              }
         } else if (e instanceof JMenuItem i && has(i.getText(), part)) next = e;
         if (next != null) break;
       }
