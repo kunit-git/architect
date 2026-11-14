@@ -31,7 +31,10 @@ class ProfileModelPanelTest {
   final ScriptedDialogs dialogs = new ScriptedDialogs();
 
   ProfileModelPanel panel() {
-    return new ProfileModelPanel(new ProfileModelWorkspace(ProfileRuntime.standard()), dialogs);
+    var panel =
+        new ProfileModelPanel(new ProfileModelWorkspace(ProfileRuntime.standard()), dialogs);
+    panel.projectsOnly = false;
+    return panel;
   }
 
   static DiagramType.Tool tool(ProfileModelCanvas canvas, String id) {

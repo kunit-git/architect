@@ -11,7 +11,8 @@ class ArchitectTest {
     var bytes = new ByteArrayOutputStream();
     var out = new PrintStream(bytes);
     assertEquals(0, Architect.run(new String[] {"--help"}, out, out));
-    assertTrue(bytes.toString().contains("mcp --model <dir>"));
+    assertTrue(bytes.toString().contains("mcp [--project <dir>] --model <dir|id|name>"));
+    assertTrue(bytes.toString().contains("project init <dir>"));
     assertTrue(bytes.toString().contains("open <dir>"));
     assertEquals(0, Architect.run(new String[] {"--version"}, out, out));
     for (var args :

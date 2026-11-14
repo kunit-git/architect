@@ -857,6 +857,11 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
 2 ([format-v2.md](format-v2.md)). Models of the earlier format 1 are reported as
 `UNSUPPORTED_FORMAT_VERSION` and never changed.
 
+- **Projects:** models live in a **project**, a folder (usually a Git repository) holding the
+  models and the profile versions they use ([projects](projects.md)). **File › New Project…** and
+  **Open Project…** open one; its models are listed in the **Project** tab. Opening a model
+  folder outside a project offers to import a copy. `java -jar architect.jar project init`,
+  `import`, `new`, `list` and `validate` do the same from the command line.
 - **Create:** **File › New Model…** asks which language the model uses (a bundled profile, or a
   **Profile folder…**, whose problems are reported first), then for an empty folder and a name,
   and opens the new model with a first diagram. `java -jar architect.jar init <dir>` creates a

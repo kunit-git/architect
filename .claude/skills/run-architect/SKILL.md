@@ -29,18 +29,20 @@ build fails on formatting.
 
 ## Run (agent path): the driver
 
-1. Make a throwaway model (never drive `samples/` in place; the editor saves into the
-   model directory on `menu File/Save`):
+1. Make a throwaway model inside a project (never drive `samples/` in place; the editor
+   saves into the model directory on `menu File/Save`). The desktop opens models only from
+   projects: a model folder outside one gets an "import into a project" dialog instead.
 
 ```sh
 S=<scratch dir>; J=architect-cli/target/architect.jar
-# a bundled sample …
-cp -R samples/shop $S/shop
+# a bundled sample, imported into a project (the model is then $S/p/models/shop) …
+java -jar $J project init $S/p
+java -jar $J project import $S/p samples/shop
 # … or a SysML v1 model with requirements, blocks, Satisfy links,
 #   a Requirements table and a Satisfy matrix
-java -jar $J init $S/vehicle --name Vehicle --profile org.architect.sysml1
-java -cp $J .claude/skills/run-architect/Seed.java $S/vehicle
-java -jar $J validate $S/vehicle          # 0 error(s), 0 warning(s)
+java -jar $J project new $S/p --name Vehicle --profile org.architect.sysml1
+java -cp $J .claude/skills/run-architect/Seed.java $S/p/models/vehicle
+java -jar $J validate $S/p/models/vehicle # 0 error(s), 0 warning(s)
 ```
 
 2. Drive it with a script file (or pipe the same lines into stdin):
@@ -63,7 +65,7 @@ table
 ss $S/table.png
 quit
 EOF
-java -cp $J .claude/skills/run-architect/Drive.java $S/vehicle $S/flow.txt 2>&1 | grep -v WARNING
+java -cp $J .claude/skills/run-architect/Drive.java $S/p/models/vehicle $S/flow.txt 2>&1 | grep -v WARNING
 ```
 
 Output echoes each command (`> cell 0 2`) followed by its result; `table` prints rows as
@@ -110,6 +112,10 @@ java -jar $J export $S/shop --diagram Checkout --output $S/checkout.svg     # di
 ```
 
 ## Gotchas
+
+- **Pass a model folder inside a project** (`$S/p/models/<name>`) to open it directly. Passing
+  the project folder opens the project with no model (its models are in the **Project** tab of
+  the primary panel); a folder outside a project shows the import dialog (`windows`/`buttons`).
 
 - **Opening a model opens its first diagram/view in a tab** (here the Requirements table),
   so `tabs` shows one before any `open`. Only the root's children are visible at launch:

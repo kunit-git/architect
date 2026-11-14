@@ -25,6 +25,7 @@ class ModuleBoundariesTest {
           "architect-validation",
           "architect-diagrams",
           "architect-git",
+          "architect-project",
           "architect-interchange",
           "architect-testkit",
           "architect-mcp",

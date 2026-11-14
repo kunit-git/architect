@@ -23,7 +23,10 @@ final class UmlWindows {
 
   /** A window without a file watcher (tests trigger external changes explicitly). */
   static ProfileModelPanel panel(Dialogs dialogs, UserSettings settings) {
-    return new ProfileModelPanel(new ProfileModelWorkspace(runtime(), -1), dialogs, settings);
+    var panel = new ProfileModelPanel(new ProfileModelWorkspace(runtime(), -1), dialogs, settings);
+    // These tests edit model folders directly; project behaviour has its own tests.
+    panel.projectsOnly = false;
+    return panel;
   }
 
   static ProfileModelPanel panel(Dialogs dialogs) {

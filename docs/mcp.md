@@ -42,6 +42,8 @@ Stdio (any client that launches servers):
 ```
 
 Claude Code: `claude mcp add architect -- java -jar /path/architect.jar mcp --model /path/model`.
+A model of a [project](projects.md) can be named instead of given by folder:
+`mcp --project /path/project --model <model ID, folder or name>`.
 
 Desktop attachment: **Add client…** asks for a name and a mode, then shows the endpoint URL,
 the credential (once) and ready-made configurations, for example:

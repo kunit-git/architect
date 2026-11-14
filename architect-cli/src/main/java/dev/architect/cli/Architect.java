@@ -11,7 +11,19 @@ public final class Architect {
       Usage: java -jar architect.jar [command]
 
         (no command)                     open the desktop editor
-        open <dir>                       open the desktop editor with a model directory
+        open <dir>                       open the desktop editor with a project or model directory
+        project init <dir> [--name <name>]
+                                         create a project: a folder for models and the profile
+                                         library they share (docs/projects.md)
+        project import <project> <model-dir>
+                                         copy a model into the project; the custom profile
+                                         versions it uses join the library
+        project new <project> --name <name> [--profile <dir|id>]
+                                         create a model in the project (default: UML; an ID
+                                         selects the newest library or bundled version)
+        project add-profile <project> <profile-dir>
+                                         add a profile version to the library
+        project list|validate <project>  list the models and profiles / check them all
         init <dir> [--name <name>] [--profile <dir|id> [--repository <dir>]...]
                                          create a new model in an absent or empty directory,
                                          selecting the bundled UML profile, or with --profile
@@ -76,7 +88,7 @@ public final class Architect {
                                          build a sample model with every palette tool of a
                                          draft profile and report what each did; optionally
                                          write the sample model and its diagrams as SVG
-        mcp --model <dir> [--mode read-only|read-write]
+        mcp [--project <dir>] --model <dir|id|name> [--mode read-only|read-write]
                                          serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
                                          read-write: takes the model lock, edits need save_model)
@@ -110,6 +122,7 @@ public final class Architect {
     }
     if (args.length > 0 && args[0].equals("mcp")) return mcp(args, err);
     if (args.length > 0 && args[0].equals("profile")) return profile(args, out, err);
+    if (args.length > 0 && args[0].equals("project")) return ProjectCommands.run(args, out, err);
     if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
     if (args.length > 0 && args[0].equals("export-xmi")) return exportXmi(args, out, err);
     if (args.length > 0 && args[0].equals("import-xmi")) return importXmi(args, out, err);
@@ -180,14 +193,20 @@ public final class Architect {
   /** {@code mcp --model <dir> [--mode m]} in either order; stdout is reserved for the protocol. */
   private static int mcp(String[] args, PrintStream err) {
     Path model = null;
+    Path project = null;
+    String modelKey = null;
     var mode = dev.architect.mcp.AccessMode.READ_ONLY;
     var modeGiven = false;
     for (int i = 1; i < args.length; i += 2) {
       if (i + 1 >= args.length) return mcpUsage(err);
       switch (args[i]) {
         case "--model" -> {
-          if (model != null) return mcpUsage(err);
-          model = Path.of(args[i + 1]);
+          if (modelKey != null) return mcpUsage(err);
+          modelKey = args[i + 1];
+        }
+        case "--project" -> {
+          if (project != null) return mcpUsage(err);
+          project = Path.of(args[i + 1]);
         }
         case "--mode" -> {
           if (modeGiven) return mcpUsage(err);
@@ -204,7 +223,28 @@ public final class Architect {
         }
       }
     }
-    if (model == null) return mcpUsage(err);
+    if (modelKey == null) return mcpUsage(err);
+    if (project == null) model = Path.of(modelKey);
+    else {
+      // A model of the project by ID, folder (models/x or x) or name.
+      try {
+        var p = dev.architect.project.Project.open(project);
+        var entry = p.find(modelKey, Installation.RUNTIME.capabilities());
+        if (entry.isEmpty()) {
+          err.println(
+              "No single model '"
+                  + modelKey
+                  + "' in project '"
+                  + p.name()
+                  + "'; see 'project list'");
+          return 1;
+        }
+        model = p.folder(entry.get());
+      } catch (java.io.IOException | dev.architect.project.ProjectException e) {
+        err.println("Cannot open project " + project + ": " + e.getMessage());
+        return 1;
+      }
+    }
     try {
       dev.architect.mcp.StdioServer.run(model, mode, err);
       return 0;
@@ -490,7 +530,9 @@ public final class Architect {
   }
 
   private static int mcpUsage(PrintStream err) {
-    err.println("Usage: java -jar architect.jar mcp --model <dir> [--mode read-only|read-write]");
+    err.println(
+        "Usage: java -jar architect.jar mcp [--project <dir>] --model <dir|id|name>"
+            + " [--mode read-only|read-write]");
     return USAGE;
   }
 

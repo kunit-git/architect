@@ -78,9 +78,38 @@ public final class UserSettings {
 
   /** Most recently used model directories first, without duplicates. */
   public synchronized List<Path> recentModels() {
+    return recent("recent.");
+  }
+
+  /** Most recently used project directories first, without duplicates. */
+  public synchronized List<Path> recentProjects() {
+    return recent("recentProject.");
+  }
+
+  /** Moves {@code model} to the front of the recent models. */
+  public synchronized void addRecent(Path model) {
+    add("recent.", model);
+  }
+
+  /** Moves {@code project} to the front of the recent projects. */
+  public synchronized void addRecentProject(Path project) {
+    add("recentProject.", project);
+  }
+
+  /** Removes {@code path} from both recent lists. */
+  public synchronized void removeRecent(Path path) {
+    var absolute = path.toAbsolutePath().normalize();
+    for (var prefix : List.of("recent.", "recentProject.")) {
+      var list = new ArrayList<>(recent(prefix));
+      list.remove(absolute);
+      set(prefix, list);
+    }
+  }
+
+  private List<Path> recent(String prefix) {
     var result = new ArrayList<Path>();
     for (int i = 0; i < MAX_RECENT; i++) {
-      var value = values.getProperty("recent." + i);
+      var value = values.getProperty(prefix + i);
       if (value == null) break;
       try {
         result.add(Path.of(value));
@@ -91,25 +120,18 @@ public final class UserSettings {
     return List.copyOf(result);
   }
 
-  /** Moves {@code model} to the front of the recent list. */
-  public synchronized void addRecent(Path model) {
-    var absolute = model.toAbsolutePath().normalize();
-    var list = new ArrayList<>(recentModels());
+  private void add(String prefix, Path path) {
+    var absolute = path.toAbsolutePath().normalize();
+    var list = new ArrayList<>(recent(prefix));
     list.remove(absolute);
     list.addFirst(absolute);
-    setRecent(list);
+    set(prefix, list);
   }
 
-  public synchronized void removeRecent(Path model) {
-    var list = new ArrayList<>(recentModels());
-    list.remove(model.toAbsolutePath().normalize());
-    setRecent(list);
-  }
-
-  private void setRecent(List<Path> list) {
-    for (int i = 0; i < MAX_RECENT; i++) values.remove("recent." + i);
+  private void set(String prefix, List<Path> list) {
+    for (int i = 0; i < MAX_RECENT; i++) values.remove(prefix + i);
     for (int i = 0; i < Math.min(MAX_RECENT, list.size()); i++)
-      values.setProperty("recent." + i, list.get(i).toString());
+      values.setProperty(prefix + i, list.get(i).toString());
   }
 
   /** The saved window bounds, if valid. */

@@ -60,10 +60,12 @@ class ProfileUpgradeWindowTest {
     var runtime =
         new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
     Edt.run(
-        () ->
-            panel =
-                new ProfileModelPanel(
-                    new ProfileModelWorkspace(runtime, -1), dialogs, UserSettings.inMemory()));
+        () -> {
+          panel =
+              new ProfileModelPanel(
+                  new ProfileModelWorkspace(runtime, -1), dialogs, UserSettings.inMemory());
+          panel.projectsOnly = false;
+        });
   }
 
   String pinned() {

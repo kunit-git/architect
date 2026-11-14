@@ -30,6 +30,7 @@ class ApplicationQuitTest {
           var dialogs = new ScriptedDialogs();
           var workspace = new ProfileModelWorkspace(ProfileRuntime.standard());
           var panel = new ProfileModelPanel(workspace, dialogs);
+          panel.projectsOnly = false;
           var frame = new JFrame();
           try {
             assertTrue(panel.open(dir));

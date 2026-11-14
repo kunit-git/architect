@@ -25,6 +25,10 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-project</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-interchange</artifactId>
     </dependency>
     <dependency>

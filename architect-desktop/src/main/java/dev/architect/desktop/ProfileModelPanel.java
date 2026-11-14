@@ -78,6 +78,20 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private Consumer<String> titleListener = t -> {};
   private Runnable exitHandler = () -> {};
   private Path previewDirectory;
+
+  /** The open project (docs/projects.md); null when none is open. */
+  private dev.architect.project.Project project;
+
+  /**
+   * True in the application: models open only from a project, and a model folder outside one is
+   * offered for import. Tests of model editing turn it off to open model folders directly.
+   */
+  boolean projectsOnly = true;
+
+  /** Set while opening a temporary preview model, which belongs to no project. */
+  private boolean directOpen;
+
+  private final ProjectPanel projectPanel = new ProjectPanel(e -> openProjectModel(e));
   private boolean syncing;
 
   /**
@@ -124,6 +138,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     tabs.setMinimumSize(MIN_DIAGRAMS);
     primary.addTab("Containment", new JScrollPane(tree));
     primary.addTab("Diagrams", new JScrollPane(diagramTree));
+    primary.addTab("Project", projectPanel);
     for (var panel : List.<JComponent>of(primary, form, bottom))
       panel.setMinimumSize(new Dimension());
     var centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabs, bottom);
@@ -383,6 +398,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return diagramTree;
   }
 
+  private void selectPrimaryTab(String title) {
+    for (int i = 0; i < primary.getTabCount(); i++)
+      if (title.equals(primary.getTitleAt(i))) primary.setSelectedIndex(i);
+  }
+
   JTabbedPane primaryTabs() {
     return primary;
   }
@@ -502,7 +522,19 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** Opens a format-2 model directory; closes the current one first. */
   @Override
   public boolean open(Path dir) {
+    dir = dir.toAbsolutePath().normalize();
+    if (dev.architect.project.Project.isProject(dir)) return openProject(dir);
+    var owner = projectOf(dir);
+    if (owner == null && projectsOnly && !directOpen) return offerImport(dir);
     if (!closeModel()) return false;
+    if (owner != null && (project == null || !project.root().equals(owner))) {
+      try {
+        project = dev.architect.project.Project.open(owner);
+      } catch (IOException | dev.architect.project.ProjectException e) {
+        dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
+        return false;
+      }
+    } else if (owner == null && !directOpen) project = null;
     var version = GenericReader.formatVersion(dir);
     if (version.isEmpty()
         && !Files.isRegularFile(dir.resolve(ModelLayout.MANIFEST), LinkOption.NOFOLLOW_LINKS)) {
@@ -545,6 +577,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     stages.log();
     var root = workspace.state().snapshot().environment().root();
     setStatus("Opened " + dir + " · profile " + root.id() + "@" + root.packageVersion());
+    showProject();
     offerUpgrade();
     return true;
   }
@@ -606,7 +639,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** The newest bundled version of the open model's profile, when it is newer than the pinned. */
   private ProfileUpgrades.Target upgradeTarget() {
     return ProfileUpgrades.target(
-        workspace.state().snapshot(), workspace.runtime().capabilities(), List.of(), null);
+        workspace.state().snapshot(),
+        workspace.runtime().capabilities(),
+        project == null ? List.of() : project.repositories(),
+        null);
   }
 
   /** Shows a banner when a newer bundled version of the model's profile is available. */
@@ -767,7 +803,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** Adds a model folder to the recent models (not previews). */
   private void remember(Path dir) {
     if (previewDirectory != null) return;
-    settings.addRecent(dir.toAbsolutePath().normalize());
+    if (project != null) settings.addRecentProject(project.root());
+    else settings.addRecent(dir.toAbsolutePath().normalize());
     try {
       settings.save();
     } catch (IOException e) {
@@ -777,7 +814,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   private void fillRecent() {
     recentMenu.removeAll();
-    var recent = settings.recentModels();
+    var recent = new ArrayList<>(settings.recentProjects());
+    if (!projectsOnly) recent.addAll(settings.recentModels());
     for (int i = 0; i < recent.size(); i++) {
       var path = recent.get(i);
       var item = new JMenuItem((i + 1) + "  " + path);
@@ -874,6 +912,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
    * model selecting the profile with one diagram of its first entry type, saved, and opens it.
    */
   boolean newModel() {
+    if (project != null || projectsOnly) return newModelInProject();
     if (!closeModel()) return false;
     var loaded = chooseProfile();
     if (loaded == null) return false;
@@ -886,16 +925,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     try {
       workspace.create(dir, name.strip(), loaded.environment());
       gitNote = gitActions.initRepository(dir);
-      var env = loaded.environment();
-      var root = workspace.state().snapshot().modelId();
-      var rootStereotype = workspace.state().snapshot().item(root).orElseThrow().stereotype();
-      for (var typeId : env.entryDiagrams()) {
-        var type = env.diagramType(typeId).orElseThrow();
-        if (env.isAnyOf(rootStereotype, type.owners())) {
-          workspace.execute(new CreateDiagram(typeId, root, type.label()));
-          break;
-        }
-      }
+      addFirstDiagram(loaded.environment());
       workspace.save();
     } catch (IllegalArgumentException | IOException | CommandException e) {
       dialogs.error("Cannot create model", String.valueOf(e.getMessage()));
@@ -913,9 +943,233 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return true;
   }
 
+  /** Opens one of the project's models; without a project, a project (or model) folder. */
   boolean openModel() {
-    var dir = dialogs.chooseDirectory("Open model folder", "Open");
+    if (project == null) {
+      var dir = dialogs.chooseDirectory("Open project folder", "Open");
+      return dir != null && open(dir);
+    }
+    var rows = ProjectPanel.rows(project, workspace.runtime().capabilities());
+    if (rows.isEmpty()) {
+      dialogs.error("No models", "The project '" + project.name() + "' has no models yet.");
+      return false;
+    }
+    int choice =
+        dialogs.choose(
+            "Open model",
+            "Which model of '" + project.name() + "'?",
+            rows.stream().map(ProjectPanel.ModelRow::toString).toList());
+    return choice >= 0 && openProjectModel(rows.get(choice).entry());
+  }
+
+  // ------------------------------------------------------------------ projects
+
+  /** The project whose models/ folder holds {@code dir}, or null. */
+  private static Path projectOf(Path dir) {
+    var models = dir.getParent();
+    if (models == null || models.getFileName() == null) return null;
+    if (!models.getFileName().toString().equals(dev.architect.project.Project.MODELS)) return null;
+    var root = models.getParent();
+    return root != null && dev.architect.project.Project.isProject(root) ? root : null;
+  }
+
+  /** The open project, or null. */
+  dev.architect.project.Project project() {
+    return project;
+  }
+
+  ProjectPanel projectPanel() {
+    return projectPanel;
+  }
+
+  private void showProject() {
+    projectPanel.show(
+        project,
+        workspace.isOpen() ? workspace.state().snapshot().modelId() : null,
+        workspace.runtime().capabilities());
+  }
+
+  /** Opens a project: closes the open model, shows the project's models and profiles. */
+  boolean openProject(Path dir) {
+    if (!closeModel()) return false;
+    try {
+      project = dev.architect.project.Project.open(dir);
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
+      return false;
+    }
+    settings.addRecentProject(project.root());
+    try {
+      settings.save();
+    } catch (IOException e) {
+      // Preferences are a convenience.
+    }
+    showProject();
+    selectPrimaryTab("Project");
+    updateTitle();
+    setStatus(
+        "Opened project '"
+            + project.name()
+            + "' · "
+            + project.models().size()
+            + " model(s); double-click one to open it"
+            + (project.diagnostics().isEmpty()
+                ? ""
+                : " · " + project.diagnostics().size() + " problem(s), see the Project panel"));
+    return true;
+  }
+
+  boolean openProject() {
+    var dir = dialogs.chooseDirectory("Open project folder", "Open");
     return dir != null && open(dir);
+  }
+
+  /** Creates a project in an empty folder the user chooses, with Git, and opens it. */
+  boolean newProject() {
+    if (!closeModel()) return false;
+    var dir = dialogs.chooseDirectory("New project: choose an empty or new folder", "Create");
+    if (dir == null) return false;
+    var defaultName = dir.getFileName() == null ? "Project" : dir.getFileName().toString();
+    var name = dialogs.askText("New project", "Project name:", defaultName);
+    if (name == null || name.isBlank()) return false;
+    String gitNote;
+    try {
+      dev.architect.project.Project.create(dir, name.strip());
+      gitNote = gitActions.initRepository(dir);
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot create project", String.valueOf(e.getMessage()));
+      return false;
+    }
+    if (!openProject(dir.toAbsolutePath().normalize())) return false;
+    if (gitNote != null) setStatus("Created project '" + name.strip() + "'; " + gitNote);
+    return true;
+  }
+
+  boolean openProjectModel(dev.architect.project.ProjectManifest.ModelEntry entry) {
+    return project != null && open(project.folder(entry));
+  }
+
+  /** Copies a model folder the user chooses into the open project and opens it. */
+  boolean importModel() {
+    if (project == null) {
+      dialogs.error("No project", "Open or create a project first; models are imported into it.");
+      return false;
+    }
+    var dir = dialogs.chooseDirectory("Import model: choose the model folder", "Import");
+    return dir != null && importInto(project, dir);
+  }
+
+  /**
+   * A model folder outside any project: Architect keeps models in projects, so it offers to import
+   * a copy into the open project, a new project or another project; the folder itself is not
+   * changed.
+   */
+  private boolean offerImport(Path dir) {
+    if (!Files.isRegularFile(dir.resolve(ModelLayout.MANIFEST), LinkOption.NOFOLLOW_LINKS)) {
+      dialogs.error("Cannot open", dir + " is not an Architect project or model folder.");
+      return false;
+    }
+    var options = new ArrayList<String>();
+    if (project != null) options.add("Import into '" + project.name() + "'");
+    options.add("Import into a new project…");
+    options.add("Import into another project…");
+    options.add("Cancel");
+    int choice =
+        dialogs.choose(
+            "Model outside a project",
+            dir
+                + "\nis not part of a project.\n\nArchitect keeps models in projects, which hold"
+                + " the profiles they use\nand allow references between models. Import a copy?"
+                + " The folder itself is not changed.",
+            options);
+    if (choice < 0 || choice == options.size() - 1) return false;
+    if (project != null && choice == 0) return importInto(project, dir);
+    var label = options.get(choice);
+    if (label.startsWith("Import into a new")) {
+      if (!newProject()) return false;
+      return importInto(project, dir);
+    }
+    var target = dialogs.chooseDirectory("Import model: choose the project folder", "Choose");
+    if (target == null) return false;
+    try {
+      return importInto(dev.architect.project.Project.open(target), dir);
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
+      return false;
+    }
+  }
+
+  private boolean importInto(dev.architect.project.Project target, Path dir) {
+    if (!closeModel()) return false;
+    dev.architect.project.Project.Imported imported;
+    try {
+      imported = target.importModel(dir, workspace.runtime().capabilities());
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot import model", String.valueOf(e.getMessage()));
+      return false;
+    }
+    project = imported.project();
+    if (!open(project.folder(imported.model()))) return false;
+    setStatus(
+        "Imported "
+            + dir
+            + " into '"
+            + project.name()
+            + "' as "
+            + imported.model().path()
+            + (imported.addedProfiles().isEmpty()
+                ? ""
+                : "; added " + String.join(", ", imported.addedProfiles()) + " to the library"));
+    return true;
+  }
+
+  /**
+   * A new model in the open project (a new project first when none is open): a bundled, library or
+   * folder profile, a name, one diagram of the first entry type; saved and opened.
+   */
+  private boolean newModelInProject() {
+    if (!closeModel()) return false;
+    if (project == null && !newProject()) return false;
+    var loaded = chooseProfile();
+    if (loaded == null) return false;
+    var name = dialogs.askText("New model", "Model name:", "Model");
+    if (name == null || name.isBlank()) return false;
+    try {
+      var created = project.createModel(name.strip(), loaded.environment());
+      project = created.project();
+      if (!open(project.folder(created.model()))) return false;
+      addFirstDiagram(loaded.environment());
+      workspace.save();
+      showProject();
+    } catch (IOException
+        | IllegalArgumentException
+        | CommandException
+        | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot create model", String.valueOf(e.getMessage()));
+      return false;
+    }
+    openFirstDiagram();
+    setStatus(
+        "Created model '"
+            + name.strip()
+            + "' in '"
+            + project.name()
+            + "' selecting "
+            + loaded.environment().root().key());
+    return true;
+  }
+
+  /** One diagram of the first entry type the model root may own. */
+  private void addFirstDiagram(ProfileEnvironment env) {
+    var root = workspace.state().snapshot().modelId();
+    var rootStereotype = workspace.state().snapshot().item(root).orElseThrow().stereotype();
+    for (var typeId : env.entryDiagrams()) {
+      var type = env.diagramType(typeId).orElseThrow();
+      if (env.isAnyOf(rootStereotype, type.owners())) {
+        workspace.execute(new CreateDiagram(typeId, root, type.label()));
+        break;
+      }
+    }
   }
 
   @Override
@@ -1040,6 +1294,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var options = new ArrayList<String>();
     var packages = new ArrayList<>(bundled.values());
     for (var p : packages) options.add(p.manifest().label() + " " + p.version() + " (bundled)");
+    var library = project == null ? Repository.empty() : project.profiles().repository();
+    var newest = new TreeMap<String, ProfilePackage>();
+    for (var p : library.all())
+      newest.merge(p.id().value(), p, (a, b) -> a.version().compareTo(b.version()) >= 0 ? a : b);
+    for (var p : newest.values()) {
+      packages.add(p);
+      options.add(p.manifest().label() + " " + p.version() + " (project)");
+    }
     options.add("Profile folder…");
     int choice =
         packages.isEmpty()
@@ -1047,7 +1309,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             : dialogs.choose("New model", "Which language does the new model use?", options);
     if (choice < 0) return null;
     if (choice < packages.size()) {
-      var loaded = Profiles.compile(packages.get(choice), Repository.empty(), capabilities);
+      var loaded = Profiles.compile(packages.get(choice), library, capabilities);
       if (!loaded.ok()) {
         dialogs.showText(
             "Profile has errors",
@@ -1062,7 +1324,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private Profiles.Loaded load(Path profileDir) {
-    var loaded = Profiles.load(profileDir, List.of(), workspace.runtime().capabilities());
+    var loaded =
+        Profiles.load(
+            profileDir,
+            project == null ? List.of() : project.repositories(),
+            workspace.runtime().capabilities());
     if (!loaded.ok()) {
       dialogs.showText(
           "Profile has errors",
@@ -1120,7 +1386,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       dialogs.error("Cannot preview", String.valueOf(e.getMessage()));
       return;
     }
-    if (!open(temp)) return;
+    directOpen = true;
+    try {
+      if (!open(temp)) return;
+    } finally {
+      directOpen = false;
+    }
     previewDirectory = temp;
     updateTitle();
     var report = new ArrayList<String>();
@@ -2224,6 +2495,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             + root.label()
             + " "
             + root.packageVersion()
+            + (project == null ? "" : " — " + project.name())
             + " — Architect");
   }
 
@@ -2256,6 +2528,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     int shift = InputEvent.SHIFT_DOWN_MASK;
     define("new", "New Model…", key(KeyEvent.VK_N, 0), this::newModel);
     define("open", "Open Model…", key(KeyEvent.VK_O, 0), this::openModel);
+    define("newProject", "New Project…", key(KeyEvent.VK_N, shift), this::newProject);
+    define("openProject", "Open Project…", key(KeyEvent.VK_O, shift), this::openProject);
+    define("importModel", "Import Model into Project…", null, this::importModel);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
     define("saveCopy", "Save a Copy…", null, this::saveCopy);
     define(
@@ -2453,8 +2728,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var bar = new JMenuBar();
     var file = new JMenu("File");
     file.setMnemonic('F');
-    for (var name : List.of("new", "open")) file.add(new JMenuItem(actions.get(name)));
+    for (var name : List.of("newProject", "openProject"))
+      file.add(new JMenuItem(actions.get(name)));
     file.add(recentMenu);
+    file.addSeparator();
+    for (var name : List.of("new", "open", "importModel"))
+      file.add(new JMenuItem(actions.get(name)));
     file.addMenuListener(
         new javax.swing.event.MenuListener() {
           @Override

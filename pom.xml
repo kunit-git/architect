@@ -16,6 +16,7 @@
     <module>architect-profile-sysml1</module>
     <module>architect-profile-sysml2</module>
     <module>architect-git</module>
+    <module>architect-project</module>
     <module>architect-interchange</module>
     <module>architect-interchange-uml</module>
     <module>architect-testkit</module>
@@ -93,6 +94,11 @@
       <dependency>
         <groupId>dev.architect</groupId>
         <artifactId>architect-git</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.architect</groupId>
+        <artifactId>architect-project</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

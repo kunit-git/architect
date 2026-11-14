@@ -1,0 +1,113 @@
+package dev.architect.cli;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import dev.architect.project.Project;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** {@code project init|import|new|add-profile|list|validate} on the shipped samples. */
+class ProjectCommandsTest {
+  static final Path SAMPLES = Path.of("..", "samples").toAbsolutePath().normalize();
+
+  @TempDir Path temp;
+  final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+  final PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+
+  int run(String... args) {
+    bytes.reset();
+    return Architect.run(args, out, out);
+  }
+
+  String output() {
+    return bytes.toString(StandardCharsets.UTF_8);
+  }
+
+  @Test
+  void aProjectCollectsModelsAndTheProfilesTheyUse() throws Exception {
+    var p = temp.resolve("demo");
+    assertEquals(0, run("project", "init", p.toString()), output());
+    assertTrue(output().contains("Created project 'demo'"), output());
+
+    assertEquals(
+        0, run("project", "import", p.toString(), SAMPLES.resolve("shop").toString()), output());
+    assertTrue(output().contains("as models/shop"), output());
+    assertEquals(
+        0,
+        run("project", "import", p.toString(), SAMPLES.resolve("services-landscape").toString()),
+        output());
+    assertTrue(output().contains("Added profile com.example.services@1.0.0"), output());
+    assertEquals(1, run("project", "import", p.toString(), SAMPLES.resolve("shop").toString()));
+    assertTrue(output().contains("DUPLICATE_MODEL"), output());
+
+    assertEquals(
+        0,
+        run(
+            "project",
+            "new",
+            p.toString(),
+            "--name",
+            "Vehicle",
+            "--profile",
+            "org.architect.sysml1"),
+        output());
+    assertEquals(
+        0,
+        run("project", "new", p.toString(), "--name", "Ops", "--profile", "com.example.services"),
+        output());
+    assertTrue(output().contains("selecting com.example.services@1.0.0 in models/ops"), output());
+
+    assertEquals(0, run("project", "list", p.toString()), output());
+    for (var line :
+        new String[] {
+          "models/ops  Ops  com.example.services@1.0.0",
+          "models/shop  Shop  org.architect.uml@",
+          "models/vehicle  Vehicle  org.architect.sysml1@",
+          "com.example.services@1.0.0  Services"
+        }) assertTrue(output().contains(line), line + "\n" + output());
+
+    assertEquals(0, run("project", "validate", p.toString()), output());
+    assertTrue(output().contains("Project 'demo': 0 error(s)"), output());
+    // Every model is an ordinary model folder for the model commands.
+    assertEquals(0, run("validate", p.resolve("models/shop").toString()), output());
+  }
+
+  @Test
+  void profileVersionsAreAddedOnceAndProblemsFailValidation() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString(), "--name", "P"));
+    var services = SAMPLES.resolve("profiles/services").toString();
+    assertEquals(0, run("project", "add-profile", p.toString(), services), output());
+    assertTrue(output().contains("Added profile com.example.services@1.0.0"), output());
+    assertEquals(0, run("project", "add-profile", p.toString(), services), output());
+    assertTrue(output().contains("already has"), output());
+
+    assertEquals(
+        0,
+        run("project", "new", p.toString(), "--name", "Gone", "--profile", "com.example.services"));
+    var folder = Project.open(p).models().getFirst();
+    try (var walk = Files.walk(p.resolve(folder.path()))) {
+      for (var f : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(f);
+    }
+    assertEquals(1, run("project", "validate", p.toString()));
+    assertTrue(output().contains("MISSING_MODEL"), output());
+
+    assertEquals(1, run("mcp", "--project", p.toString(), "--model", "nope"));
+    assertTrue(output().contains("No single model 'nope'"), output());
+
+    assertEquals(1, run("project", "list", temp.resolve("nothing").toString()));
+    assertTrue(output().contains("NOT_A_PROJECT"), output());
+  }
+
+  @Test
+  void usageErrors() {
+    assertEquals(2, run("project"));
+    assertEquals(2, run("project", "bogus", "x"));
+    assertEquals(2, run("project", "import", "x"));
+    assertEquals(2, run("project", "new", "x"));
+    assertEquals(2, run("project", "list", "x", "--name", "n"));
+  }
+}
