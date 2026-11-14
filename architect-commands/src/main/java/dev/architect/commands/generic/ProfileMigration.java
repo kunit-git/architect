@@ -1,0 +1,114 @@
+package dev.architect.commands.generic;
+
+import dev.architect.commands.CommandException;
+import dev.architect.model.Diagnostic;
+import dev.architect.profiles.*;
+import dev.architect.profiles.model.Snapshot;
+import java.util.*;
+
+/**
+ * Moves a model to another version of its root profile (ADR 0015 §6): {@link ChangeProfile} plus a
+ * {@link MigrateRecords.Mapping} adapting the records, as one transaction, so it is one undo step
+ * and one save, and nothing is applied unless every record is valid under the new profile.
+ *
+ * <p>{@link #plan} previews without changing anything: the {@link ProfileDiff} explains what the
+ * profile changes, and {@link Plan#blocking()} lists what this model would still violate (an item
+ * of a removed stereotype, a missing required value) with the IDs of the affected items. A caller
+ * extends the mapping until the plan is {@linkplain Plan#ok() ok}, then {@linkplain #apply applies}
+ * it against the same revision and environment.
+ */
+public final class ProfileMigration {
+  private ProfileMigration() {}
+
+  /** A previewed migration. */
+  public record Plan(
+      ProfileEnvironment target,
+      MigrateRecords.Mapping mapping,
+      ProfileDiff diff,
+      List<Diagnostic> blocking,
+      Preview preview,
+      long revision,
+      String environment) {
+    public Plan {
+      blocking = List.copyOf(blocking);
+    }
+
+    /** True when applying would succeed: no record would become invalid. */
+    public boolean ok() {
+      return blocking.isEmpty();
+    }
+
+    /** The IDs of the items and views a blocking problem names, deduplicated, in order. */
+    public List<UUID> affected() {
+      var ids = new LinkedHashSet<UUID>();
+      for (var d : blocking) ids.addAll(d.ids());
+      return List.copyOf(ids);
+    }
+
+    /** The blocking problems grouped by code, for a compact summary. */
+    public SortedMap<String, List<Diagnostic>> byCode() {
+      var map = new TreeMap<String, List<Diagnostic>>();
+      for (var d : blocking) map.computeIfAbsent(d.code(), k -> new ArrayList<>()).add(d);
+      return map;
+    }
+  }
+
+  /** Previews moving the editor's model to {@code target} with {@code mapping}. */
+  public static Plan plan(
+      Editor editor, ProfileEnvironment target, MigrateRecords.Mapping mapping) {
+    var state = editor.state();
+    var diff = ProfileDiff.between(state.snapshot().environment(), target);
+    try {
+      var preview = editor.preview(edits(target, mapping));
+      return new Plan(
+          target, mapping, diff, List.of(), preview, state.revision(), state.environment());
+    } catch (CommandException e) {
+      return new Plan(
+          target, mapping, diff, e.problems(), null, state.revision(), state.environment());
+    }
+  }
+
+  /**
+   * Applies a plan that is {@linkplain Plan#ok() ok}; rejected as stale when the model changed
+   * since it was planned, and like any transaction when a record would become invalid.
+   */
+  public static CommitResult apply(Editor editor, Plan plan) {
+    return editor.execute(
+        label(editor.state().snapshot(), plan.target()),
+        plan.revision(),
+        plan.environment(),
+        edits(plan.target(), plan.mapping()));
+  }
+
+  /** The edits of a migration, in order. */
+  public static List<Edit> edits(ProfileEnvironment target, MigrateRecords.Mapping mapping) {
+    var edits = new ArrayList<Edit>();
+    edits.add(new ChangeProfile(target));
+    if (!mapping.isEmpty()) edits.add(new MigrateRecords(mapping));
+    return List.copyOf(edits);
+  }
+
+  /**
+   * The newest bundled version of the model's root profile when it is newer than the pinned one,
+   * compiled; empty when the root is not bundled or is already the newest.
+   */
+  public static Optional<Profiles.Loaded> newerBundled(
+      Snapshot snapshot, Capabilities capabilities) {
+    var manifest = snapshot.manifest();
+    var newest = Profiles.newestBundled(manifest.profile(), capabilities);
+    if (newest.isEmpty() || newest.get().digest().equals(manifest.digest()))
+      return Optional.empty();
+    if (newest.get().version().compareTo(manifest.version()) < 0) return Optional.empty();
+    return Optional.of(Profiles.compile(newest.get(), Repository.empty(), capabilities));
+  }
+
+  private static String label(Snapshot snapshot, ProfileEnvironment target) {
+    return "Migrate to "
+        + target.root().id()
+        + " "
+        + target.root().packageVersion()
+        + " (from "
+        + snapshot.manifest().version()
+        + ")";
+  }
+}

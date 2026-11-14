@@ -233,6 +233,11 @@ Locking, external-change detection, the journal and recovery are those of format
   the package copies no longer locked (in either form), and writes the changed records, all in
   **one journaled transaction**. Recovery therefore completes or undoes the profile change and its record changes
   together.
+- Upgrading to another version of the root profile is `ProfileMigration`: `ChangeProfile` plus a
+  `MigrateRecords` mapping in one transaction, applied only when no record becomes invalid. A model
+  pinned to a bundled version this Architect does not bundle (`UNKNOWN_BUNDLED_PACKAGE`, an
+  unreleased development build's) can be read with `GenericReader.loadLegacy` only to migrate it
+  (`LEGACY_BUNDLED_PACKAGE` warning); it is never edited under the legacy profile.
 - The journal accepts the lock, package archive and package file paths besides record paths;
   pruning stops at `profiles/packages/`.
 - A save refuses an item whose values its stereotype does not declare instead of dropping them.

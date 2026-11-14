@@ -43,12 +43,14 @@ public final class GenericReader {
 
   private final Path root;
   private final Capabilities capabilities;
+  private final boolean legacy;
   private final List<Diagnostic> diagnostics = new ArrayList<>();
   private final Map<String, String> baseline = new HashMap<>();
 
-  private GenericReader(Path root, Capabilities capabilities) {
+  private GenericReader(Path root, Capabilities capabilities, boolean legacy) {
     this.root = root;
     this.capabilities = capabilities;
+    this.legacy = legacy;
   }
 
   /** Loads with no installed capabilities. */
@@ -57,7 +59,19 @@ public final class GenericReader {
   }
 
   public static GenericLoad load(Path root, Capabilities capabilities) {
-    return new GenericReader(root, capabilities).read();
+    return new GenericReader(root, capabilities, false).read();
+  }
+
+  /**
+   * Loads a model that pins a version of a bundled profile this Architect does not retain (an
+   * unreleased development build's package), only so it can be migrated to a bundled version: the
+   * model's own copy of a reserved-namespace package is trusted when Architect bundles some version
+   * of the same profile ID ({@code LEGACY_BUNDLED_PACKAGE} warning). Everything else is checked as
+   * by {@link #load(Path, Capabilities)}. The result is for {@code ProfileMigration} only; it is
+   * never opened for editing under the legacy profile.
+   */
+  public static GenericLoad loadLegacy(Path root, Capabilities capabilities) {
+    return new GenericReader(root, capabilities, true).read();
   }
 
   /**
@@ -256,14 +270,44 @@ public final class GenericReader {
         }
         loaded = ProfilePackage.of(files, bundled, path);
       }
-      diagnostics.addAll(at(path, loaded.problems()));
-      if (loaded.problems().stream().anyMatch(d -> d.code().equals("RESERVED_NAMESPACE")))
-        diagnostics.add(
-            Diagnostic.error(
-                "UNKNOWN_BUNDLED_PACKAGE",
-                path,
-                "The model pins a package in the reserved namespace that this Architect does not"
-                    + " bundle; it is neither substituted nor interpreted"));
+      if (loaded.problems().stream().anyMatch(d -> d.code().equals("RESERVED_NAMESPACE"))) {
+        // Read it as bundled to learn its ID: a version of a profile Architect bundles can be
+        // migrated; it is trusted only by a legacy load, which exists for that migration.
+        var asBundled =
+            archive
+                ? PackageArchive.read(bytes, true, path)
+                : ProfilePackage.of(packageFilesOrEmpty(path), true, path);
+        var known =
+            asBundled.ok()
+                && !capabilities
+                    .bundledRepository()
+                    .versions(asBundled.profilePackage().id())
+                    .isEmpty();
+        if (legacy && known) {
+          loaded = asBundled;
+          diagnostics.add(
+              Diagnostic.warning(
+                  "LEGACY_BUNDLED_PACKAGE",
+                  path,
+                  "The model pins "
+                      + asBundled.profilePackage().key()
+                      + ", a version this Architect does not bundle; it is read only to migrate"
+                      + " the model to a bundled version"));
+        } else {
+          diagnostics.addAll(at(path, loaded.problems()));
+          diagnostics.add(
+              Diagnostic.error(
+                  "UNKNOWN_BUNDLED_PACKAGE",
+                  path,
+                  known
+                      ? "The model pins "
+                          + asBundled.profilePackage().key()
+                          + ", a version this Architect does not bundle (an unreleased"
+                          + " development build's); migrate the model to a bundled version"
+                      : "The model pins a package in the reserved namespace that this Architect"
+                          + " does not bundle; it is neither substituted nor interpreted"));
+        }
+      } else diagnostics.addAll(at(path, loaded.problems()));
       if (!loaded.ok()) {
         failed = true;
         continue;
@@ -296,6 +340,15 @@ public final class GenericReader {
       packages.add(p);
     }
     return failed ? null : packages;
+  }
+
+  private SortedMap<String, byte[]> packageFilesOrEmpty(String dir) {
+    var files = new TreeMap<String, byte[]>();
+    var before = diagnostics.size();
+    packageFiles(dir, "", 0, files);
+    // Problems were reported by the first read of the same files.
+    while (diagnostics.size() > before) diagnostics.removeLast();
+    return files;
   }
 
   private boolean packageFiles(String dir, String prefix, int depth, Map<String, byte[]> out) {

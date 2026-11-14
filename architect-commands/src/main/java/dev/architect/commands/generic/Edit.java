@@ -30,6 +30,7 @@ public sealed interface Edit
         SetLabelOffset,
         RemoveViews,
         ChangeProfile,
+        MigrateRecords,
         ImportItems,
         DocumentDiagram,
         SetConnectorStyle,
