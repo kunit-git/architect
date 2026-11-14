@@ -119,6 +119,55 @@ public final class EditScope {
     builder.put(item);
     for (var v : item.values().values()) collectMembers(v);
     touch();
+    registerForeign(item);
+  }
+
+  /** The other models of the project, read-only (docs/projects.md). */
+  public dev.architect.profiles.model.ForeignModels foreign() {
+    return base.foreign();
+  }
+
+  /**
+   * Records in the root item's {@link ForeignRefs} table every target of {@code item}'s references
+   * that is an item of another model of the project, so the reference is known to be cross-model.
+   */
+  private void registerForeign(Item item) {
+    var foreign = base.foreign();
+    if (foreign == dev.architect.profiles.model.ForeignModels.NONE) return;
+    var targets = new LinkedHashSet<UUID>();
+    for (var v : item.values().values()) refs(v, targets);
+    if (targets.isEmpty()) return;
+    var current = snapshot();
+    var rootId = current.modelId();
+    var root = current.item(rootId);
+    if (root.isEmpty()) return;
+    var table = new TreeMap<>(ForeignRefs.of(root.get()));
+    boolean changed = false;
+    for (var id : targets) {
+      if (current.itemMap().containsKey(id) || table.containsKey(id)) continue;
+      var found = foreign.find(id);
+      if (found.isEmpty()) continue;
+      var f = found.get();
+      table.put(
+          id,
+          new ForeignRefs.Entry(
+              f.model(),
+              f.item().stereotype(),
+              f.item()
+                  .get("name")
+                  .map(v -> v instanceof Value.Text t ? t.value() : "")
+                  .orElse("")));
+      changed = true;
+    }
+    if (!changed) return;
+    builder.put(ForeignRefs.with(root.get(), table));
+    touch();
+  }
+
+  private static void refs(Value value, Set<UUID> out) {
+    if (value instanceof Value.Ref r) out.add(r.target());
+    else if (value instanceof Many m) m.values().forEach(v -> refs(v, out));
+    else if (value instanceof Struct s) s.fields().values().forEach(v -> refs(v, out));
   }
 
   private void collectMembers(Value value) {

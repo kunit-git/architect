@@ -57,6 +57,14 @@ public final class Editor {
         new State(sessionId, 0, snapshot, Index.of(snapshot), new SnapshotValidator(checks));
   }
 
+  /**
+   * Resolves references to the other models of the project from now on (docs/projects.md); the
+   * revision is unchanged. Undo history stays valid: foreign items are never part of a delta.
+   */
+  public synchronized void setForeignModels(dev.architect.profiles.model.ForeignModels foreign) {
+    state = state.with(foreign);
+  }
+
   public synchronized State state() {
     return state;
   }

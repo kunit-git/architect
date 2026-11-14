@@ -132,6 +132,20 @@ public final class Snapshot implements ItemLookup {
     return result;
   }
 
+  private volatile SortedMap<UUID, ForeignRefs.Entry> foreign;
+
+  /** The foreign targets this model declares ({@link ForeignRefs}), read once. */
+  public SortedMap<UUID, ForeignRefs.Entry> foreignRefs() {
+    var f = foreign;
+    if (f == null) foreign = f = ForeignRefs.of(this);
+    return f;
+  }
+
+  @Override
+  public boolean isForeign(UUID id) {
+    return !items.containsKey(id) && foreignRefs().containsKey(id);
+  }
+
   public boolean contains(UUID id) {
     return items.containsKey(id)
         || diagrams.containsKey(id)

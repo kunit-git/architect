@@ -123,6 +123,11 @@ digest (`LOCK_MISMATCH`).
 | `properties` | always | Values by property key in code-point order |
 | `extensions` | when not empty | Namespaced opaque values, as in format 1 |
 
+The root item's extension `architect:references` lists the items of other models of the
+project that the model references ([projects](projects.md#references-between-models)):
+`{"<item id>": {"model": "<model id>", "name": "<last known name>", "stereotype": "<id>"}}`. A
+reference to an item listed there that cannot be resolved is a warning, not a dangling reference.
+
 Property values are decoded against the compiled descriptors (ADR 0011 §2): `text` and
 enumeration literals are strings, `boolean` is a JSON Boolean, `integer` and `decimal` are numbers
 without exponent, references are UUID strings, multi-valued properties are arrays in stored order,

@@ -554,7 +554,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     long start = System.nanoTime();
     try {
-      workspace.open(dir);
+      var inProject = project;
+      workspace.open(
+          dir,
+          inProject == null
+              ? null
+              : id ->
+                  new dev.architect.project.ProjectModels(
+                      inProject, id, workspace.runtime().capabilities()));
     } catch (ModelLockedException e) {
       dialogs.error(
           "Model is in use",
@@ -1694,6 +1701,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     try {
       if (!items.isEmpty()) {
         var impact = workspace.session().editor().previewDelete(items);
+        var elsewhere = referencesFromOtherModels(new HashSet<>(impact.deleted()));
         if (!dialogs.confirm(
             "Delete from model",
             "Delete "
@@ -1704,7 +1712,19 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
                 + impact.views().size()
                 + " view(s), and update "
                 + impact.updated().size()
-                + " referring item(s)?")) return;
+                + " referring item(s)?"
+                + (elsewhere.isEmpty()
+                    ? ""
+                    : "\n\nOther models of the project reference "
+                        + (elsewhere.size() == 1 ? "it" : "them")
+                        + " ("
+                        + elsewhere.size()
+                        + "):\n  "
+                        + String.join(
+                            "\n  ", elsewhere.stream().limit(10).map(Object::toString).toList())
+                        + (elsewhere.size() > 10 ? "\n  …" : "")
+                        + "\nThey keep an unresolved-reference warning until they are changed.")))
+          return;
       } else if (!dialogs.confirm("Delete diagram", "Delete " + diagrams.size() + " diagram(s)?"))
         return;
       var edits = new ArrayList<Edit>();
@@ -1951,7 +1971,21 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   void findUsages() {
     var id = selectedItems().stream().findFirst().orElse(null);
-    if (id != null && workspace.state().snapshot().contains(id)) showUsages(id);
+    if (id != null && workspace.state().snapshot().contains(id)) {
+      showUsages(id);
+      var elsewhere = referencesFromOtherModels(Set.of(id));
+      if (!elsewhere.isEmpty())
+        setStatus(
+            "Also referenced from other models: "
+                + String.join("; ", elsewhere.stream().map(Object::toString).toList()));
+    }
+  }
+
+  /** Items of the project's other models that reference any of {@code ids}, as saved. */
+  List<dev.architect.project.ProjectReferences.Incoming> referencesFromOtherModels(Set<UUID> ids) {
+    if (project == null || !workspace.isOpen()) return List.of();
+    return dev.architect.project.ProjectReferences.incoming(
+        project, workspace.state().snapshot().modelId(), ids, workspace.runtime().capabilities());
   }
 
   void selectAll() {

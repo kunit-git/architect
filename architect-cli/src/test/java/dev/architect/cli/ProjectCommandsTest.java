@@ -176,6 +176,83 @@ class ProjectCommandsTest {
   }
 
   @Test
+  void validateResolvesReferencesToOtherModelsOfTheProject() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString()));
+    assertEquals(
+        0,
+        run("project", "import", p.toString(), SAMPLES.resolve("services-landscape").toString()));
+    assertEquals(
+        0,
+        run(
+            "project",
+            "new",
+            p.toString(),
+            "--name",
+            "Search",
+            "--profile",
+            "com.example.services"));
+    var project = Project.open(p);
+    var search = project.find("Search", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var landscape =
+        project.find("Shop landscape", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var payments =
+        dev.architect.storage.GenericReader.load(project.folder(landscape))
+            .snapshot()
+            .items()
+            .stream()
+            .filter(
+                i ->
+                    i.get("name")
+                        .equals(
+                            java.util.Optional.of(
+                                new dev.architect.model.generic.Value.Text("Payments"))))
+            .findFirst()
+            .orElseThrow()
+            .id();
+    try (var session = dev.architect.commands.generic.Session.open(project.folder(search))) {
+      session.setForeignModels(
+          new dev.architect.project.ProjectModels(
+              project, search.id(), ModelCommands.RUNTIME.capabilities()));
+      var root = session.state().snapshot().modelId();
+      var team =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      new dev.architect.model.generic.StereotypeId("com.example.services", "Team"),
+                      root,
+                      java.util.Map.of(
+                          "name", new dev.architect.model.generic.Value.Text("Search"))))
+              .created()
+              .getFirst();
+      var service =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      new dev.architect.model.generic.StereotypeId(
+                          "com.example.services", "Service"),
+                      team,
+                      java.util.Map.of(
+                          "name", new dev.architect.model.generic.Value.Text("Indexer"))))
+              .created()
+              .getFirst();
+      session.execute(
+          dev.architect.commands.generic.SetValue.of(
+              service, "onCall", new dev.architect.model.generic.Value.Ref(payments)));
+      session.save();
+    }
+    assertEquals(0, run("validate", project.folder(search).toString()), output());
+    assertFalse(output().contains("UNRESOLVED_MODEL_REFERENCE"), output());
+    assertEquals(0, run("project", "validate", p.toString()), output());
+
+    // A copy outside the project still validates; the reference is an unresolved warning.
+    var copy = temp.resolve("copy");
+    dev.architect.testkit.DirectoryContents.copy(project.folder(search), copy);
+    assertEquals(0, run("validate", copy.toString()), output());
+    assertTrue(output().contains("UNRESOLVED_MODEL_REFERENCE"), output());
+  }
+
+  @Test
   void usageErrors() {
     assertEquals(2, run("project"));
     assertEquals(2, run("project", "bogus", "x"));

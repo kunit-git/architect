@@ -33,6 +33,8 @@ public final class Conformance {
           "DERIVED_STORED",
           "OWNER_DERIVED_STORED",
           "DANGLING_REFERENCE",
+          "UNRESOLVED_MODEL_REFERENCE",
+          "CROSS_MODEL_PROFILE",
           "REFERENCE_TARGET",
           "ROLE_TARGET",
           "ROLE_ENDS",
@@ -254,8 +256,37 @@ public final class Conformance {
           return;
         }
         var target = model.stereotypeOf(ref.target());
-        if (target.isEmpty())
-          add(out, Category.STRUCTURAL, item, "DANGLING_REFERENCE", at, "no item " + ref.target());
+        if (target.isEmpty()) {
+          if (model.isForeign(ref.target()))
+            out.add(
+                new Finding(
+                    Category.SEMANTIC,
+                    Diagnostic.warning(
+                        "UNRESOLVED_MODEL_REFERENCE",
+                        at,
+                        ref.target()
+                            + " is in another model that is not available or no longer"
+                            + " has it",
+                        item.id())));
+          else
+            add(
+                out,
+                Category.STRUCTURAL,
+                item,
+                "DANGLING_REFERENCE",
+                at,
+                "no item " + ref.target());
+        } else if (env.stereotype(target.get()).isEmpty())
+          add(
+              out,
+              Category.STRUCTURAL,
+              item,
+              "CROSS_MODEL_PROFILE",
+              at,
+              ref.target()
+                  + " is a "
+                  + target.get()
+                  + " of another model, which this model's profile does not know");
         else if (!env.isAnyOf(target.get(), r.targets()))
           add(
               out,
@@ -316,7 +347,11 @@ public final class Conformance {
           "the root " + env.rootStereotype() + " has no owner");
       return;
     }
-    var owner = model.stereotypeOf(item.ownerId());
+    // Only the model's own items own; another model's items are referenced, never owners.
+    var owner =
+        model.isForeign(item.ownerId())
+            ? Optional.<StereotypeId>empty()
+            : model.stereotypeOf(item.ownerId());
     if (owner.isEmpty()) {
       add(out, Category.STRUCTURAL, item, "DANGLING_OWNER", "", "no owner " + item.ownerId());
       return;

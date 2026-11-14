@@ -1,6 +1,7 @@
 # ADR 0017: Projects
 
-Status: accepted (P1 implemented; cross-model references planned).
+Status: accepted. Projects, the profile library and references between models are implemented;
+foreign elements on diagrams are planned.
 Date: 2026-11-14. Design reference: [projects](../projects.md).
 
 ## Context
@@ -25,9 +26,10 @@ satisfying a requirement kept in another model).
    library is where versions come from: importing or creating a model adds its custom profile
    versions; a version never changes (same ID and version with different content is refused,
    `PROFILE_VERSION_CONFLICT`); upgrades are explicit, per model or for every model of a profile.
-4. **Cross-model references (planned, P3):** a model declares the project models it references;
-   references stay plain UUIDs and resolve through a lookup of the model plus read-only snapshots
-   of those models. A foreign target must have a stereotype the referencing profile knows, so only
+4. **Cross-model references:** a model records each foreign target it references in its root
+   item's `architect:references` extension (model, stereotype, last known name); references stay
+   plain UUIDs and resolve through a lookup of the model plus read-only snapshots of the project's
+   other models (`ModelContext`, `ForeignModels`). A foreign target must have a stereotype the referencing profile knows, so only
    models of the same language (or a language built on it) reference each other. Foreign elements
    may be shown on diagrams but are edited only in their own model; an unresolved foreign reference
    is a warning, never a reason a model cannot open.

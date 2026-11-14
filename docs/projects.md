@@ -91,8 +91,33 @@ Project…** work within the project. **File › Profile › Add Profile Version
 offers library versions. Opening a model folder that is not in a project offers to
 import a copy into the open project, a new project or another project.
 
+## References between models
+
+A model may reference elements of the project's other models: a property whose type is a
+reference accepts, besides the model's own items, items of other models whose stereotype this
+model's profile knows and the property allows. Models of the same language, or of a language built
+on it (SysML v1 and `uml-services` on UML), can therefore reference each other; a UML model cannot
+point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
+
+- **Read-only.** Another model's elements are never edited or owned from this model; they are
+  changed in their own model.
+- **Recorded in the model.** Each foreign target is listed in the root item's extension
+  `architect:references` (`{"<item id>": {"model", "stereotype", "name"}}`), written by the edit
+  that first references it. The model is therefore self-describing: saved, undone, diffed and merged
+  as usual, no format change.
+- **Validated against the project.** Inside a project (desktop, `validate`, `project validate`,
+  MCP), the target is resolved in its model as saved and checked like any reference. Outside the
+  project, or after the target was deleted in its own model, the reference is an
+  `UNRESOLVED_MODEL_REFERENCE` **warning**, never an error: the model opens and stays editable.
+- **Impact.** Deleting elements in their own model lists the items of other models that reference
+  them (they keep the warning until changed); **Find Usages** names references from other models.
+  Renaming needs no update: references are by ID.
+
+In the desktop, reference fields and **Add** lists offer matching elements of other models as
+"Name — Model ↗"; the form and tree show a foreign target by its last known name with ↗. Agents set
+such references with ordinary change sets.
+
 ## Planned
 
-Cross-model references: a model may point at elements of other models of the project and show
-them on its diagrams; they are edited only in their own model, with impact analysis on delete and
-rename ([ADR 0017](adr/0017-projects.md) §4).
+Showing other models' elements on diagrams (drawn read-only with the profile notation, opening
+their model on double-click) and listing them in the Usages panel.

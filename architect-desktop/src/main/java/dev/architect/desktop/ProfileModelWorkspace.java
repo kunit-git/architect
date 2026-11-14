@@ -78,6 +78,17 @@ final class ProfileModelWorkspace implements AutoCloseable {
   }
 
   void open(Path directory) throws IOException {
+    open(directory, null);
+  }
+
+  /**
+   * Opens a model; {@code foreign} (given the model ID) resolves its references to the other models
+   * of its project, and is installed before anyone sees the session.
+   */
+  void open(
+      Path directory,
+      java.util.function.Function<UUID, dev.architect.profiles.model.ForeignModels> foreign)
+      throws IOException {
     requireNoneOpen();
     long start = System.nanoTime();
     var opened =
@@ -88,6 +99,8 @@ final class ProfileModelWorkspace implements AutoCloseable {
             UUID::randomUUID,
             Editor.DEFAULT_HISTORY_LIMIT);
     dev.architect.storage.Trace.log("session open: %.0f ms", dev.architect.storage.Trace.ms(start));
+    if (foreign != null)
+      opened.setForeignModels(foreign.apply(opened.state().snapshot().modelId()));
     install(opened);
   }
 

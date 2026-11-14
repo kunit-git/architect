@@ -139,6 +139,11 @@ public final class Session implements AutoCloseable {
     return editor.state();
   }
 
+  /** Resolves references to other models of the project from now on (docs/projects.md). */
+  public void setForeignModels(dev.architect.profiles.model.ForeignModels foreign) {
+    editor.setForeignModels(foreign);
+  }
+
   public synchronized CommitResult execute(Edit edit) {
     requireOpen();
     return editor.execute(edit);

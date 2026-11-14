@@ -1,0 +1,25 @@
+package dev.architect.profiles.model;
+
+import dev.architect.model.generic.Item;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * The other models a model may reference (docs/projects.md, cross-model references): the models of
+ * its project, read-only. A model's own items always win; a foreign item is found by its ID, which
+ * is unique across models. {@link #NONE} is a model opened outside a project.
+ */
+public interface ForeignModels {
+  ForeignModels NONE = id -> Optional.empty();
+
+  /** An item of another model and the model it belongs to. */
+  record Foreign(UUID model, String modelName, Item item) {}
+
+  /** The item with this ID in another model of the project, if there is one. */
+  Optional<Foreign> find(UUID item);
+
+  /** Every item of the other models, for reference pickers; empty when not enumerable. */
+  default java.util.List<Foreign> all() {
+    return java.util.List.of();
+  }
+}

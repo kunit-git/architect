@@ -52,6 +52,7 @@ public final class SnapshotValidator {
           "VIEW_COLUMN_INVALID");
 
   private final Map<String, ConstraintCheck> checks;
+  private final ForeignModels foreign;
 
   public SnapshotValidator() {
     this(Map.of());
@@ -59,7 +60,25 @@ public final class SnapshotValidator {
 
   /** {@code checks} are the installed constraint capabilities, by capability ID. */
   public SnapshotValidator(Map<String, ConstraintCheck> checks) {
+    this(checks, ForeignModels.NONE);
+  }
+
+  /**
+   * {@code foreign} resolves references to other models of the project (docs/projects.md); with
+   * {@link ForeignModels#NONE} they are unresolved warnings.
+   */
+  public SnapshotValidator(Map<String, ConstraintCheck> checks, ForeignModels foreign) {
     this.checks = Map.copyOf(checks);
+    this.foreign = java.util.Objects.requireNonNull(foreign);
+  }
+
+  public ForeignModels foreign() {
+    return foreign;
+  }
+
+  /** This validator with {@code models} resolving foreign references. */
+  public SnapshotValidator with(ForeignModels models) {
+    return new SnapshotValidator(checks, models);
   }
 
   /** The findings an edit may not add to: value/type and structural ones. */
@@ -75,8 +94,8 @@ public final class SnapshotValidator {
   private List<Finding> validate(Snapshot snapshot, boolean semantic) {
     var env = snapshot.environment();
     var validation = new Validation(env, checks);
-    var out =
-        new ArrayList<>(semantic ? validation.check(snapshot) : validation.structural(snapshot));
+    var lookup = ModelContext.of(snapshot, foreign);
+    var out = new ArrayList<>(semantic ? validation.check(lookup) : validation.structural(lookup));
     var root = snapshot.item(snapshot.modelId());
     if (root.isEmpty() || !env.isA(root.get().stereotype(), env.rootStereotype()))
       out.add(

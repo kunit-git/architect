@@ -338,6 +338,11 @@ final class ProfileModelForm extends JPanel {
           box.addItem(c);
           if (id.equals(current_)) selected = c;
         }
+        // Elements of the project's other models that fit the reference (docs/projects.md).
+        for (var f : foreignTargets(p.path())) {
+          if (candidates.contains(f.id())) continue;
+          box.addItem(new Choice(f.id(), f.label()));
+        }
         box.setSelectedItem(selected);
         box.setEnabled(p.editable());
         box.addActionListener(
@@ -350,6 +355,43 @@ final class ProfileModelForm extends JPanel {
       }
       default -> throw new IllegalArgumentException(field.toString());
     };
+  }
+
+  /** An element of another model of the project a reference may point at. */
+  record ForeignTarget(UUID id, String label, String detail) {}
+
+  /**
+   * The items of the project's other models that the reference at {@code path} of the current item
+   * accepts: a stereotype this model's profile knows and the reference allows.
+   */
+  java.util.List<ForeignTarget> foreignTargets(ValuePath path) {
+    var current = current();
+    var state = workspace.state();
+    if (current == null || state == null) return java.util.List.of();
+    var env = state.snapshot().environment();
+    var descriptor = env.property(current.stereotype(), path.key()).orElse(null);
+    if (descriptor == null) return java.util.List.of();
+    for (var segment : path.segments().subList(1, path.segments().size()))
+      if (segment instanceof String key && descriptor.type() instanceof ValueType.Structure st)
+        descriptor = st.field(key).orElse(null);
+    if (descriptor == null || !(descriptor.type() instanceof ValueType.Reference reference))
+      return java.util.List.of();
+    var out = new ArrayList<ForeignTarget>();
+    for (var f : state.foreign().all()) {
+      var stereotype = f.item().stereotype();
+      if (env.stereotype(stereotype).isEmpty() || !env.isAnyOf(stereotype, reference.targets()))
+        continue;
+      var name =
+          f.item().get("name").orElse(null) instanceof Text t && !t.value().isBlank()
+              ? t.value()
+              : stereotype.name();
+      out.add(
+          new ForeignTarget(
+              f.item().id(),
+              name + " — " + f.modelName() + " ↗",
+              stereotype.name() + " in " + f.modelName()));
+    }
+    return out;
   }
 
   /** A reference picker entry. */
@@ -442,7 +484,10 @@ final class ProfileModelForm extends JPanel {
                           i.stereotype().name(),
                           null))
               .toList();
-      var selected = dialogs.pick("Add " + c.label(), candidates);
+      var all = new ArrayList<>(candidates);
+      for (var f : foreignTargets(c.path()))
+        all.add(new Dialogs.Choice(f.id(), f.label(), f.detail(), null));
+      var selected = dialogs.pick("Add " + c.label(), all);
       if (selected == null) return;
       var members =
           new ArrayList<Value>(

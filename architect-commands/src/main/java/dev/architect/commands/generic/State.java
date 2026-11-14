@@ -54,6 +54,16 @@ public final class State {
     return snapshot.binding().digest();
   }
 
+  /** The other models of the project, read-only; {@link ForeignModels#NONE} outside one. */
+  public dev.architect.profiles.model.ForeignModels foreign() {
+    return validator.foreign();
+  }
+
+  /** This state validated with {@code foreign} resolving references to other models. */
+  State with(dev.architect.profiles.model.ForeignModels foreign) {
+    return new State(sessionId, revision, snapshot, index, validator.with(foreign));
+  }
+
   /** Value/type and structural findings; an edit may not add to them. */
   public List<Finding> structuralFindings() {
     var result = structural;

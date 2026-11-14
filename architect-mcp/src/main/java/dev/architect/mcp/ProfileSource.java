@@ -136,13 +136,16 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
         if (!first.baseline().equals(second.baseline()) || second.snapshot() == null) continue;
         var snapshot = second.snapshot();
         long revision = current == null ? 0 : current.revision() + 1;
+        var foreign =
+            dev.architect.project.ProjectModels.forModel(
+                root, snapshot.modelId(), runtime.capabilities());
         current =
             new View(
                 sessionId,
                 revision,
                 snapshot,
                 Index.of(snapshot),
-                new SnapshotValidator(runtime.checks()).all(snapshot));
+                new SnapshotValidator(runtime.checks(), foreign).all(snapshot));
         baseline = second.baseline();
         diagnostics = second.diagnostics();
         return current;

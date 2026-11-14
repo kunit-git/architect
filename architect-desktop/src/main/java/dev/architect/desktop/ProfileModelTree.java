@@ -116,6 +116,9 @@ final class ProfileModelTree extends JTree {
   static String label(Snapshot s, UUID id) {
     var item = s.item(id).orElse(null);
     if (item == null) {
+      var foreign = s.foreignRefs().get(id);
+      if (foreign != null)
+        return (foreign.name().isBlank() ? foreign.stereotype().name() : foreign.name()) + " ↗";
       var d = s.diagrams().get(id);
       return d == null ? id.toString() : d.name();
     }

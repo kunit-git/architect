@@ -87,6 +87,10 @@ public final class StdioServer implements AutoCloseable {
                 + ")",
             e);
       }
+      // A model of a project resolves its references to the project's other models.
+      session.setForeignModels(
+          dev.architect.project.ProjectModels.forModel(
+              model, session.state().snapshot().modelId(), runtime.capabilities()));
       source = ProfileSource.live(session, "standalone-session");
     } else {
       source = ProfileSource.disk(model, runtime);

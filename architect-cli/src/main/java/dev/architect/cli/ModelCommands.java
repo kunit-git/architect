@@ -98,8 +98,12 @@ final class ModelCommands {
     var load = GenericReader.load(dir, RUNTIME.capabilities());
     var diagnostics = new ArrayList<>(load.diagnostics());
     if (load.snapshot() != null)
-      for (var f : new SnapshotValidator(RUNTIME.checks()).all(load.snapshot()))
-        diagnostics.add(located(load.snapshot(), f.diagnostic()));
+      for (var f :
+          new SnapshotValidator(
+                  RUNTIME.checks(),
+                  dev.architect.project.ProjectModels.forModel(
+                      dir, load.snapshot().modelId(), RUNTIME.capabilities()))
+              .all(load.snapshot())) diagnostics.add(located(load.snapshot(), f.diagnostic()));
     diagnostics.sort(Diagnostic.ORDER);
     return report(diagnostics, out, d -> d.isError());
   }

@@ -20,6 +20,14 @@ public interface ItemLookup {
     return item(id).map(Item::stereotype);
   }
 
+  /**
+   * True if {@code id} is an item of another model that this model references (docs/projects.md): a
+   * reference to it that cannot be resolved is a warning, not a dangling reference.
+   */
+  default boolean isForeign(UUID id) {
+    return false;
+  }
+
   /** An in-memory lookup of {@code items}; a later item replaces an earlier one with its ID. */
   static ItemLookup of(Collection<Item> items) {
     var byId = new TreeMap<UUID, Item>();

@@ -179,4 +179,88 @@ class ProjectWindowTest {
     assertEquals("Shop landscape", modelName(), "the open model is reopened");
     assertEquals("1.1.0", panel.workspace().state().snapshot().manifest().version().toString());
   }
+
+  @Test
+  void aModelReferencesAnotherModelsElementAndItsDeletionShowsTheImpact() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "Services");
+    project = project.importModel(source, caps).project();
+    var b = project.createModel("Search", dev.architect.testkit.TestProfiles.services());
+    project = b.project();
+    UUID service;
+    try (var session = dev.architect.commands.generic.Session.open(project.folder(b.model()))) {
+      var root = session.state().snapshot().modelId();
+      var team =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      dev.architect.testkit.ServicesModel.stereotype("Team"),
+                      root,
+                      Map.of("name", new dev.architect.model.generic.Value.Text("Search"))))
+              .created()
+              .getFirst();
+      service =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      dev.architect.testkit.ServicesModel.stereotype("Service"),
+                      team,
+                      Map.of("name", new dev.architect.model.generic.Value.Text("Indexer"))))
+              .created()
+              .getFirst();
+      session.save();
+    }
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    var search = project.folder(b.model());
+    var landscape = project.root().resolve("models/shop-landscape");
+
+    Edt.run(() -> assertTrue(panel.open(search)));
+    Edt.run(
+        () -> {
+          panel.navigate(service);
+          var targets =
+              panel.form().foreignTargets(dev.architect.model.generic.ValuePath.of("onCall"));
+          assertTrue(
+              targets.stream()
+                  .anyMatch(
+                      t ->
+                          t.id().equals(payments)
+                              && t.label().equals("Payments — Shop landscape ↗")),
+              targets.toString());
+          assertTrue(
+              targets.stream().noneMatch(t -> t.label().startsWith("Billing")),
+              "only teams fit the on-call reference");
+          panel
+              .form()
+              .set(
+                  dev.architect.model.generic.ValuePath.of("onCall"),
+                  new dev.architect.model.generic.Value.Ref(payments));
+          assertEquals(
+              List.of(),
+              panel.workspace().state().structuralFindings(),
+              "valid against the other model");
+          assertTrue(panel.save());
+        });
+
+    Edt.run(() -> assertTrue(panel.open(landscape)));
+    dialogs.then(false);
+    Edt.run(
+        () -> {
+          panel.navigate(payments);
+          panel.deleteSelection();
+        });
+    assertTrue(
+        dialogs
+            .last()
+            .contains("Other models of the project reference it (1):\n  Search › Indexer (onCall)"),
+        dialogs.last());
+    Edt.run(
+        () ->
+            assertTrue(
+                panel.workspace().state().snapshot().item(payments).isPresent(), "cancelled"));
+  }
 }
