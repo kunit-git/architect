@@ -137,7 +137,10 @@ class UmlSamplesTest {
         List.of(model.resolve("architect-model.json"), model.resolve("profiles/lock.json")))
       Files.writeString(
           file,
-          Files.readString(file, StandardCharsets.UTF_8).replace(old, bundled.digest()),
+          Files.readString(file, StandardCharsets.UTF_8)
+              .replace(old, bundled.digest())
+              // The fixtures lock only the UML package, so every version is its version.
+              .replaceAll("\"version\": \"[^\"]+\"", "\"version\": \"" + bundled.version() + "\""),
           StandardCharsets.UTF_8);
     // The lock lists the capabilities the package declares, by ID.
     var capabilities = new StringBuilder("\"capabilities\": [");

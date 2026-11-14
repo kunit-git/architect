@@ -6,12 +6,14 @@ import dev.architect.model.json.JsonValue.JsonArray;
 import dev.architect.model.json.JsonValue.JsonObject;
 import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
 import dev.architect.profiles.ProfilePackage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -24,13 +26,18 @@ import java.util.TreeMap;
  */
 public final class Sysml1Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml1");
-  public static final Version VERSION = Version.parse("1.0.0");
+  public static final Version VERSION = Version.parse("1.1.0");
   public static final String NS = ID.value();
 
   private static final String RESOURCES = "/dev/architect/profile/sysml1/package/";
   private static final String ARCHIVE =
       "/dev/architect/profile/sysml1/package" + PackageArchive.EXTENSION;
+
+  /** The resource folder of the frozen released versions ({@link BundledReleases}). */
+  public static final String RELEASED = "/dev/architect/profile/sysml1/released/";
+
   private static volatile ProfilePackage bundled;
+  private static volatile List<ProfilePackage> released;
 
   private Sysml1Profile() {}
 
@@ -56,6 +63,13 @@ public final class Sysml1Profile {
     return p;
   }
 
+  /** The released versions Architect keeps, so models pinned to any of them still open. */
+  public static List<ProfilePackage> releasedPackages() {
+    var r = released;
+    if (r == null) released = r = BundledReleases.load(Sysml1Profile.class, RELEASED);
+    return r;
+  }
+
   /** The files of the package folder by package path; development builds and tests only. */
   static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();
@@ -78,7 +92,8 @@ public final class Sysml1Profile {
 
   /** {@code base} with the bundled package; UML must be installed in {@code base} too. */
   public static Capabilities install(Capabilities base) {
-    return base.withBundled(bundledPackage());
+    return BundledReleases.withReleased(
+        base.withBundled(bundledPackage()), bundledPackage(), releasedPackages());
   }
 
   private static byte[] resource(String path) {

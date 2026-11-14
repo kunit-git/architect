@@ -6,6 +6,7 @@ import dev.architect.model.json.JsonValue.JsonArray;
 import dev.architect.model.json.JsonValue.JsonObject;
 import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
@@ -13,6 +14,7 @@ import dev.architect.profiles.ProfileManifest.CapabilityRef;
 import dev.architect.profiles.ProfilePackage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -25,14 +27,19 @@ import java.util.TreeMap;
  */
 public final class Sysml2Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml2");
-  public static final Version VERSION = Version.parse("1.0.0");
+  public static final Version VERSION = Version.parse("1.1.0");
   public static final String NS = ID.value();
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.sysml2.text", 1);
 
   private static final String RESOURCES = "/dev/architect/profile/sysml2/package/";
   private static final String ARCHIVE =
       "/dev/architect/profile/sysml2/package" + PackageArchive.EXTENSION;
+
+  /** The resource folder of the frozen released versions ({@link BundledReleases}). */
+  public static final String RELEASED = "/dev/architect/profile/sysml2/released/";
+
   private static volatile ProfilePackage bundled;
+  private static volatile List<ProfilePackage> released;
 
   private Sysml2Profile() {}
 
@@ -58,6 +65,13 @@ public final class Sysml2Profile {
     return p;
   }
 
+  /** The released versions Architect keeps, so models pinned to any of them still open. */
+  public static List<ProfilePackage> releasedPackages() {
+    var r = released;
+    if (r == null) released = r = BundledReleases.load(Sysml2Profile.class, RELEASED);
+    return r;
+  }
+
   /** The files of the package folder by package path; development builds and tests only. */
   static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();
@@ -80,7 +94,10 @@ public final class Sysml2Profile {
 
   /** {@code base} with the SysML capability, its implementation and the bundled package. */
   public static Capabilities install(Capabilities base) {
-    return base.with(TEXT, new Sysml2Text()).withBundled(bundledPackage());
+    return BundledReleases.withReleased(
+        base.with(TEXT, new Sysml2Text()).withBundled(bundledPackage()),
+        bundledPackage(),
+        releasedPackages());
   }
 
   private static byte[] resource(String path) {

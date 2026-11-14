@@ -42,6 +42,12 @@ other package (a custom profile) is copied as a directory, file by file, so it s
 A bundled package stored as a directory, as models written before archives were introduced, is
 still read; a full rewrite (`GenericStore.replace`) stores it as its archive.
 
+A copy in the reserved namespace is trusted only when its digest is that of a package this
+Architect bundles (`UNKNOWN_BUNDLED_PACKAGE` otherwise). Architect bundles the current version of
+each profile **and every released version** (`BundledReleases`: frozen archives listed in each
+profile module's `released/index.txt`), so a model pinned to an earlier release opens unchanged.
+A released version is never changed; bundled content that differs gets a new `packageVersion`.
+
 ## 2. Canonical text
 
 As format 1 ([format-v1.md §2](format-v1.md#2-canonical-text)): UTF-8 without BOM, two-space

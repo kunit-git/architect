@@ -1,7 +1,7 @@
 {
   "id": "org.architect.uml",
   "label": "UML",
-  "packageVersion": "1.0.0",
+  "packageVersion": "1.1.0",
   "schemaVersion": 1,
   "baseline": "UML 2.5.1",
   "license": "Apache-2.0",

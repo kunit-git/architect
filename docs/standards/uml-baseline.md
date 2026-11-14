@@ -87,7 +87,7 @@ for implemented behavior.
 
 ## 7. Outcomes on the bundled UML profile
 
-Each row's outcome on `org.architect.uml@1.0.0`, with its evidence in `architect-profile-uml`'s
+Each row's outcome on `org.architect.uml@1.1.0`, with its evidence in `architect-profile-uml`'s
 `UmlBehaviorTest` (one test per row, named after it). The following sections retain the representation outcomes. The original simplification list
 above is historical; UMLDI is now implemented, with coverage reconciliation tracked separately
 in the [roadmap](../roadmap.md).

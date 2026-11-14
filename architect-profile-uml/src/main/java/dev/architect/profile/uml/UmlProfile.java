@@ -8,6 +8,7 @@ import dev.architect.model.json.JsonValue.JsonArray;
 import dev.architect.model.json.JsonValue.JsonObject;
 import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
@@ -30,7 +31,7 @@ import java.util.*;
  */
 public final class UmlProfile {
   public static final ProfileId ID = new ProfileId("org.architect.uml");
-  public static final Version VERSION = Version.parse("1.0.0");
+  public static final Version VERSION = Version.parse("1.1.0");
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.uml.text", 1);
   public static final CapabilityRef RULES = new CapabilityRef("org.architect.uml.rules", 1);
   public static final CapabilityRef SEQUENCE = new CapabilityRef("org.architect.uml.sequence", 1);
@@ -43,7 +44,12 @@ public final class UmlProfile {
   private static final String RESOURCES = "/dev/architect/profile/uml/package/";
   private static final String ARCHIVE =
       "/dev/architect/profile/uml/package" + PackageArchive.EXTENSION;
+
+  /** The resource folder of the frozen released versions ({@link BundledReleases}). */
+  public static final String RELEASED = "/dev/architect/profile/uml/released/";
+
   private static volatile ProfilePackage bundled;
+  private static volatile List<ProfilePackage> released;
 
   private UmlProfile() {}
 
@@ -68,6 +74,13 @@ public final class UmlProfile {
     return p;
   }
 
+  /** The released versions Architect keeps, so models pinned to any of them still open. */
+  public static List<ProfilePackage> releasedPackages() {
+    var r = released;
+    if (r == null) released = r = BundledReleases.load(UmlProfile.class, RELEASED);
+    return r;
+  }
+
   /** The files of the package folder by package path; development builds and tests only. */
   static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();
@@ -90,15 +103,17 @@ public final class UmlProfile {
 
   /** {@code base} with the UML capabilities, their implementations and the bundled package. */
   public static Capabilities install(Capabilities base) {
-    return base.with(TEXT, new UmlText())
-        .with(RULES, new UmlChecks())
-        .with(SEQUENCE)
-        .with(ACTIVITY)
-        .with(REGIONS)
-        .with(COMMUNICATION)
-        .with(TIMING)
-        .withBundled(bundledPackage())
-        .withFormPresentation(ID, new UmlFormPresentation());
+    var installed =
+        base.with(TEXT, new UmlText())
+            .with(RULES, new UmlChecks())
+            .with(SEQUENCE)
+            .with(ACTIVITY)
+            .with(REGIONS)
+            .with(COMMUNICATION)
+            .with(TIMING)
+            .withBundled(bundledPackage())
+            .withFormPresentation(ID, new UmlFormPresentation());
+    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
   }
 
   /** {@code base} with the UML diagram layouts. */

@@ -9,7 +9,7 @@
   "dependencies": [
     {
       "id": "org.architect.uml",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ],
   "rootStereotype": "org.architect.uml:Model",
