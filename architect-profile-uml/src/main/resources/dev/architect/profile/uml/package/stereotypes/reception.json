@@ -1,6 +1,7 @@
 {
   "id": "Reception",
   "label": "Reception",
+  "treeIcon": "Rc",
   "specializes": [
     "BehavioralFeature"
   ],

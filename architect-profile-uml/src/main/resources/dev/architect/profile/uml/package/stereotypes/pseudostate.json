@@ -1,6 +1,7 @@
 {
   "id": "Pseudostate",
   "label": "Pseudostate",
+  "treeIcon": "Ps",
   "specializes": [
     "Vertex"
   ],

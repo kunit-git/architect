@@ -1,6 +1,7 @@
 {
   "id": "ValueSpecificationAction",
   "label": "Value specification action",
+  "treeIcon": "Vs",
   "specializes": [
     "Action"
   ],

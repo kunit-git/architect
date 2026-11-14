@@ -1,6 +1,7 @@
 {
   "id": "Port",
   "label": "Port",
+  "treeIcon": "Po",
   "specializes": [
     "ConnectableElement",
     "StructuralFeature"

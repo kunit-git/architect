@@ -1,6 +1,7 @@
 {
   "id": "PrimitiveType",
   "label": "Primitive type",
+  "treeIcon": "Pt",
   "specializes": [
     "DataType"
   ]

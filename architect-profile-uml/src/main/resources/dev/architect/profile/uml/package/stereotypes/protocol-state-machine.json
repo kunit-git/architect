@@ -1,6 +1,7 @@
 {
   "id": "ProtocolStateMachine",
   "label": "Protocol state machine",
+  "treeIcon": "Pm",
   "specializes": [
     "StateMachine"
   ],

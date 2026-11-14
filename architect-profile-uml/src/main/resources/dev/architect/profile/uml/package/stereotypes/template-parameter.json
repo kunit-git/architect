@@ -1,6 +1,7 @@
 {
   "id": "TemplateParameter",
   "label": "Template parameter",
+  "treeIcon": "Tp",
   "specializes": [
     "Element"
   ],

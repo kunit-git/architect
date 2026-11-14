@@ -119,6 +119,7 @@ manifests (`LOCK_INCONSISTENT`).
 {
   "id": "Service",
   "label": "Service",
+  "treeIcon": "S",
   "abstract": false,
   "specializes": ["Element"],
   "properties": [ … ],
@@ -127,6 +128,8 @@ manifests (`LOCK_INCONSISTENT`).
   "roles": [ … ]
 }
 ```
+
+`treeIcon` is an optional mark of one to three characters (one or two read best) drawn in the model tree on a tile in the type's diagram fill: the fill of its first presentation, else the package's `defaultFill`, with the mark in a dark shade of the same hue. It is defined per type and is not inherited; omit it to use the standard tree icon. A connection type ignores it and is drawn as a line, dashed when its presentation's line is.
 
 **Properties** have a `key`, `label`, `type`, `multiplicity` (`1`, `0..1` default, `n..m`,
 `n..*`), `ordered` (default: true when multi-valued), `default`, `derived`, `derivation`, an editor
@@ -373,7 +376,7 @@ is a hub with one spoke per end and its label below. Each view's accessibility l
 ## 8. Diagram types and recipes
 
 ```json
-{ "id": "ServiceMap", "label": "Service map", "owners": ["Landscape"],
+{ "id": "ServiceMap", "label": "Service map", "treeIcon": "SM", "owners": ["Landscape"],
   "presentations": ["Team.frame", "Service.box", "DependsOn.line"],
   "palette": [{"label": "Connections", "tools": [{"id": "dependsOn", "label": "Depends on", "recipe": "dependsOn"}]}],
   "recipes": [{
@@ -386,6 +389,8 @@ is a hub with one spoke per end and its label below. Each view's accessibility l
   "nesting": [{"parent": "Team", "child": "Service", "ownsChild": true}],
   "layout": "free" }
 ```
+
+A diagram type's optional `treeIcon` is the text in the name tab of the small frame the tree draws for its diagrams; without it the tab shows the frame `kind`. Set it where the frame kind is long or shared by several types (UML: `cd` and `cs` both have a `class` frame). Table and matrix types ignore it: they are drawn as grids, a table's header row in the fill of its first row type.
 
 A recipe declares the existing elements it needs (`inputs`, with eligible stereotypes) and an
 atomic sequence of steps. `create` makes an item owned by an input or an earlier step, starting

@@ -1,6 +1,7 @@
 {
   "id": "ObjectDiagram",
   "label": "Object diagram",
+  "treeIcon": "od",
   "owners": [
     "Package",
     "Class",

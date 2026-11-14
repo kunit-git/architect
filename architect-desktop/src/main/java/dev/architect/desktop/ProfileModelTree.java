@@ -5,6 +5,7 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
+import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.datatransfer.Transferable;
 import java.util.*;
@@ -35,10 +36,7 @@ final class ProfileModelTree extends JTree {
    * One tree row: an item or a diagram. A diagram row may carry the {@code subject} item it stands
    * for, whose children it lists and whose edits (create, paste, delete, form) it takes.
    */
-  record Row(UUID id, String label, String kind, boolean diagram, UUID subject) {
-    Row(UUID id, String label, String kind, boolean diagram) {
-      this(id, label, kind, diagram, null);
-    }
+  record Row(UUID id, String label, String kind, boolean diagram, UUID subject, Icon icon) {
 
     /** The model item this row edits: the item, a diagram's subject, or null for a diagram. */
     UUID item() {
@@ -77,6 +75,7 @@ final class ProfileModelTree extends JTree {
     setModel(model);
     setRootVisible(true);
     setShowsRootHandles(true);
+    setCellRenderer(treeRenderer());
     // Throws HeadlessException without a display (CI, tests); dragging needs one anyway.
     if (!GraphicsEnvironment.isHeadless()) setDragEnabled(true);
     getAccessibleContext().setAccessibleName("Model");
@@ -93,6 +92,25 @@ final class ProfileModelTree extends JTree {
             return row == null || row.diagram() ? null : ProfileModelCanvas.transferable(row.id());
           }
         });
+  }
+
+  static TreeCellRenderer treeRenderer() {
+    return new DefaultTreeCellRenderer() {
+      @Override
+      public Component getTreeCellRendererComponent(
+          JTree tree,
+          Object value,
+          boolean selected,
+          boolean expanded,
+          boolean leaf,
+          int row,
+          boolean hasFocus) {
+        super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
+        var entry = ProfileModelTree.row(value);
+        if (entry != null && entry.icon() != null) setIcon(entry.icon());
+        return this;
+      }
+    };
   }
 
   static String label(Snapshot s, UUID id) {
@@ -179,15 +197,18 @@ final class ProfileModelTree extends JTree {
     var n =
         new DefaultMutableTreeNode(
             merged == null
-                ? new Row(id, label(s, id), kind(s, item), false)
-                : new Row(merged.id(), merged.name(), typeLabel(s, merged), true, id));
+                ? new Row(id, label(s, id), kind(s, item), false, null, TreeIcons.forItem(s, item))
+                : new Row(
+                    merged.id(), merged.name(), typeLabel(s, merged), true, id, icon(s, merged)));
     if (!seen.add(id)) return n;
     if (merged == null) {
       var diagrams = new ArrayList<Diagram>();
       for (var d : index.diagrams(id)) diagrams.add(s.diagrams().get(d));
       diagrams.sort(Comparator.comparing(Diagram::name).thenComparing(Diagram::id));
       for (var d : diagrams)
-        n.add(new DefaultMutableTreeNode(new Row(d.id(), d.name(), typeLabel(s, d), true)));
+        n.add(
+            new DefaultMutableTreeNode(
+                new Row(d.id(), d.name(), typeLabel(s, d), true, null, icon(s, d))));
     }
     var env = s.environment();
     var children = new ArrayList<Item>();
@@ -211,6 +232,10 @@ final class ProfileModelTree extends JTree {
     addFolder(
         s, index, n, new Folder(id, Folder.RELATIONSHIPS, connections.size()), connections, seen);
     return n;
+  }
+
+  static Icon icon(Snapshot s, Diagram diagram) {
+    return TreeIcons.forDiagram(s, diagram);
   }
 
   /** Adds {@code folder} holding {@code items} under {@code parent}, unless there are none. */

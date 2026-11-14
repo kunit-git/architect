@@ -1,6 +1,7 @@
 {
   "id": "Trigger",
   "label": "Trigger",
+  "treeIcon": "Tr",
   "specializes": [
     "NamedElement"
   ],

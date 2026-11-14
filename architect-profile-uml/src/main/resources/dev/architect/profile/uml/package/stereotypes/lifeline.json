@@ -1,6 +1,7 @@
 {
   "id": "Lifeline",
   "label": "Lifeline",
+  "treeIcon": "Lf",
   "specializes": [
     "NamedElement"
   ],

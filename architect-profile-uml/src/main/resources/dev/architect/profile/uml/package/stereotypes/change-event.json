@@ -1,6 +1,7 @@
 {
   "id": "ChangeEvent",
   "label": "Change event",
+  "treeIcon": "Ch",
   "specializes": [
     "Event"
   ],

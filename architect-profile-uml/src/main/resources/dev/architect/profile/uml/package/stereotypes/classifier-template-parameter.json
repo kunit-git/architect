@@ -1,6 +1,7 @@
 {
   "id": "ClassifierTemplateParameter",
   "label": "Classifier template parameter",
+  "treeIcon": "Tc",
   "specializes": [
     "TemplateParameter"
   ],

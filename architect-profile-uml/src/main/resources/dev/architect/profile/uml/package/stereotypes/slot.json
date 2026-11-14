@@ -1,6 +1,7 @@
 {
   "id": "Slot",
   "label": "Slot",
+  "treeIcon": "Sl",
   "specializes": [
     "Element"
   ],

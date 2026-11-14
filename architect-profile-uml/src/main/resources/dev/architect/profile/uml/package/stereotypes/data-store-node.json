@@ -1,6 +1,7 @@
 {
   "id": "DataStoreNode",
   "label": "Data store node",
+  "treeIcon": "Ds",
   "specializes": [
     "CentralBufferNode"
   ]

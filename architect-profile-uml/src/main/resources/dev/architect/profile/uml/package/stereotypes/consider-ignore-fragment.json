@@ -1,6 +1,7 @@
 {
   "id": "ConsiderIgnoreFragment",
   "label": "Consider or ignore fragment",
+  "treeIcon": "Ci",
   "specializes": [
     "CombinedFragment"
   ],

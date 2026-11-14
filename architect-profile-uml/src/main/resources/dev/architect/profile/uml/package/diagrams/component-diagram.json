@@ -1,6 +1,7 @@
 {
   "id": "ComponentDiagram",
   "label": "Component diagram",
+  "treeIcon": "cmp",
   "owners": [
     "Package",
     "Class",

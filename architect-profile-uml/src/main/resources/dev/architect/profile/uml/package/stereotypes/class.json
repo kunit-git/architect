@@ -1,6 +1,7 @@
 {
   "id": "Class",
   "label": "Class",
+  "treeIcon": "C",
   "specializes": [
     "BehavioredClassifier",
     "EncapsulatedClassifier"

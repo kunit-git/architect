@@ -226,6 +226,12 @@
         "label": {
           "type": "string"
         },
+        "treeIcon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3,
+          "pattern": "\\S"
+        },
         "abstract": {
           "type": "boolean"
         },
@@ -510,6 +516,12 @@
         },
         "label": {
           "type": "string"
+        },
+        "treeIcon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3,
+          "pattern": "\\S"
         },
         "owners": {
           "type": "array",

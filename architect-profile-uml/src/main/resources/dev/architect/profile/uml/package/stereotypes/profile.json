@@ -1,6 +1,7 @@
 {
   "id": "Profile",
   "label": "Profile",
+  "treeIcon": "Pf",
   "specializes": [
     "Package"
   ],

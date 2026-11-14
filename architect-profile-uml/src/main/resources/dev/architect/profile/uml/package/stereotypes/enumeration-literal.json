@@ -1,6 +1,7 @@
 {
   "id": "EnumerationLiteral",
   "label": "Enumeration literal",
+  "treeIcon": "El",
   "specializes": [
     "InstanceSpecification"
   ],

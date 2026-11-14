@@ -1,6 +1,7 @@
 {
   "id": "StructuredActivityNode",
   "label": "Structured activity node",
+  "treeIcon": "Sa",
   "specializes": [
     "Action",
     "ActivityGroup",

@@ -1,6 +1,7 @@
 {
   "id": "LiteralReal",
   "label": "Real literal",
+  "treeIcon": "Lr",
   "specializes": [
     "LiteralSpecification"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "Signal",
   "label": "Signal",
+  "treeIcon": "Sg",
   "specializes": [
     "Classifier"
   ],

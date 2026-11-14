@@ -1,6 +1,7 @@
 {
   "id": "CreateObjectAction",
   "label": "Create object action",
+  "treeIcon": "Cr",
   "specializes": [
     "Action"
   ],

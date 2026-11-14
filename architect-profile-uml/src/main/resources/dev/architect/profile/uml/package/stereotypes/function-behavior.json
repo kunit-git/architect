@@ -1,6 +1,7 @@
 {
   "id": "FunctionBehavior",
   "label": "Function behavior",
+  "treeIcon": "Fb",
   "specializes": [
     "OpaqueBehavior"
   ]

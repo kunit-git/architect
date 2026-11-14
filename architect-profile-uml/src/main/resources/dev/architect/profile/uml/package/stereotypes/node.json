@@ -1,6 +1,7 @@
 {
   "id": "Node",
   "label": "Node",
+  "treeIcon": "N",
   "specializes": [
     "Class",
     "DeploymentTarget"

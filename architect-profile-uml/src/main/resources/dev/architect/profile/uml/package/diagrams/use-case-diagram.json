@@ -1,6 +1,7 @@
 {
   "id": "UseCaseDiagram",
   "label": "Use case diagram",
+  "treeIcon": "uc",
   "owners": [
     "Package",
     "Class",

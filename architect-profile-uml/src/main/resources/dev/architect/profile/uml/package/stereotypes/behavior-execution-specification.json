@@ -1,6 +1,7 @@
 {
   "id": "BehaviorExecutionSpecification",
   "label": "Behavior execution specification",
+  "treeIcon": "Bx",
   "specializes": [
     "ExecutionSpecification"
   ],

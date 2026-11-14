@@ -1,6 +1,7 @@
 {
   "id": "TemplateParameterSubstitution",
   "label": "Template parameter substitution",
+  "treeIcon": "Tu",
   "specializes": [
     "Element"
   ],

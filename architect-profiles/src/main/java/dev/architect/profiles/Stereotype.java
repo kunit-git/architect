@@ -13,6 +13,7 @@ import java.util.*;
 public record Stereotype(
     StereotypeId id,
     String label,
+    String treeIcon,
     boolean isAbstract,
     List<StereotypeId> specializes,
     List<PropertyDescriptor> properties,

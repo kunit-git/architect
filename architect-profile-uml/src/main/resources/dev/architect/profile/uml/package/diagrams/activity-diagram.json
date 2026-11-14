@@ -1,6 +1,7 @@
 {
   "id": "ActivityDiagram",
   "label": "Activity diagram",
+  "treeIcon": "act",
   "owners": [
     "Package",
     "Class",

@@ -1,6 +1,7 @@
 {
   "id": "Interaction",
   "label": "Interaction",
+  "treeIcon": "In",
   "specializes": [
     "InteractionFragment",
     "Behavior"

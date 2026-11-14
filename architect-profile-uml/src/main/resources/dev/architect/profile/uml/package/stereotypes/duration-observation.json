@@ -1,6 +1,7 @@
 {
   "id": "DurationObservation",
   "label": "Duration observation",
+  "treeIcon": "Do",
   "specializes": [
     "Observation"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "TestIdentityAction",
   "label": "Test identity action",
+  "treeIcon": "Id",
   "specializes": [
     "Action"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "ReadLinkObjectEndAction",
   "label": "Read link object end action",
+  "treeIcon": "Re",
   "specializes": [
     "Action"
   ],

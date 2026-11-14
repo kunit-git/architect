@@ -17,6 +17,7 @@ import java.util.*;
 public record DiagramType(
     DiagramTypeId id,
     String label,
+    String treeIcon,
     Set<StereotypeId> owners,
     List<String> presentations,
     List<PaletteGroup> palette,
@@ -52,6 +53,7 @@ public record DiagramType(
     this(
         id,
         label,
+        null,
         owners,
         presentations,
         palette,

@@ -1,6 +1,7 @@
 {
   "id": "LiteralBoolean",
   "label": "Boolean literal",
+  "treeIcon": "Lb",
   "specializes": [
     "LiteralSpecification"
   ],

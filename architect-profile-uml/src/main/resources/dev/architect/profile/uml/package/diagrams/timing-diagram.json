@@ -1,6 +1,7 @@
 {
   "id": "TimingDiagram",
   "label": "Timing diagram",
+  "treeIcon": "td",
   "owners": [
     "Interaction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "OpaqueAction",
   "label": "Action",
+  "treeIcon": "Oa",
   "specializes": [
     "Action"
   ],

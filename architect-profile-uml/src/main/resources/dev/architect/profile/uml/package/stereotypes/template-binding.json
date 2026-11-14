@@ -1,6 +1,7 @@
 {
   "id": "TemplateBinding",
   "label": "Template binding",
+  "treeIcon": "Tb",
   "specializes": [
     "DirectedRelationship"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "Interval",
   "label": "Interval",
+  "treeIcon": "It",
   "specializes": [
     "ValueSpecification"
   ],

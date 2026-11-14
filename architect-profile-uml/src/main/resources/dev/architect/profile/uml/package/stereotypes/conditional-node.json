@@ -1,6 +1,7 @@
 {
   "id": "ConditionalNode",
   "label": "Conditional node",
+  "treeIcon": "Cn",
   "specializes": [
     "StructuredActivityNode"
   ],

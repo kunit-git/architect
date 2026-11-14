@@ -1,6 +1,7 @@
 {
   "id": "Continuation",
   "label": "Continuation",
+  "treeIcon": "Ct",
   "specializes": [
     "InteractionFragment"
   ],

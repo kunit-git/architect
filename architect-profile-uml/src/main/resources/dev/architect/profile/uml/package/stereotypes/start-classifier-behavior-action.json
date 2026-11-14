@@ -1,6 +1,7 @@
 {
   "id": "StartClassifierBehaviorAction",
   "label": "Start classifier behavior action",
+  "treeIcon": "Sc",
   "specializes": [
     "Action"
   ],

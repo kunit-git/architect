@@ -1,6 +1,7 @@
 {
   "id": "Activity",
   "label": "Activity",
+  "treeIcon": "A",
   "specializes": [
     "Behavior"
   ],

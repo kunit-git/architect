@@ -1,6 +1,7 @@
 {
   "id": "ConnectableElementTemplateParameter",
   "label": "Connectable element template parameter",
+  "treeIcon": "Tk",
   "specializes": [
     "TemplateParameter"
   ],

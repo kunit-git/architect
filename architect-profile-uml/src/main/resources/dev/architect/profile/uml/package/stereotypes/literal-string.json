@@ -1,6 +1,7 @@
 {
   "id": "LiteralString",
   "label": "String literal",
+  "treeIcon": "Ls",
   "specializes": [
     "LiteralSpecification"
   ],

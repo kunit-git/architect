@@ -1,6 +1,7 @@
 {
   "id": "FinalState",
   "label": "Final state",
+  "treeIcon": "Fs",
   "specializes": [
     "State"
   ]

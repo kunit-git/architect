@@ -1,6 +1,7 @@
 {
   "id": "SignalEvent",
   "label": "Signal event",
+  "treeIcon": "Se",
   "specializes": [
     "MessageEvent"
   ],

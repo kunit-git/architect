@@ -1,6 +1,7 @@
 {
   "id": "InteractionOperand",
   "label": "Interaction operand",
+  "treeIcon": "Io",
   "specializes": [
     "InteractionFragment",
     "Namespace"

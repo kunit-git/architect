@@ -1,6 +1,7 @@
 {
   "id": "ClearStructuralFeatureAction",
   "label": "Clear structural feature action",
+  "treeIcon": "Kf",
   "specializes": [
     "StructuralFeatureAction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "ReclassifyObjectAction",
   "label": "Reclassify object action",
+  "treeIcon": "Rk",
   "specializes": [
     "Action"
   ],

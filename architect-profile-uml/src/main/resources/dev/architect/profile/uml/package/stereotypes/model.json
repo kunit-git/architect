@@ -1,6 +1,7 @@
 {
   "id": "Model",
   "label": "Model",
+  "treeIcon": "M",
   "specializes": [
     "Package"
   ],

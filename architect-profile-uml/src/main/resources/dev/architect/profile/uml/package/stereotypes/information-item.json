@@ -1,6 +1,7 @@
 {
   "id": "InformationItem",
   "label": "Information item",
+  "treeIcon": "Ii",
   "specializes": [
     "Classifier"
   ],

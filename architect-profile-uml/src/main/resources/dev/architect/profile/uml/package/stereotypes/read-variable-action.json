@@ -1,6 +1,7 @@
 {
   "id": "ReadVariableAction",
   "label": "Read variable action",
+  "treeIcon": "Rv",
   "specializes": [
     "VariableAction"
   ],

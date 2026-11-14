@@ -1,6 +1,7 @@
 {
   "id": "SendObjectAction",
   "label": "Send object action",
+  "treeIcon": "So",
   "specializes": [
     "InvocationAction"
   ],

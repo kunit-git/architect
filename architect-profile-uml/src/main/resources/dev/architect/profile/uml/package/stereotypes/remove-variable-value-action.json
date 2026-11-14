@@ -1,6 +1,7 @@
 {
   "id": "RemoveVariableValueAction",
   "label": "Remove variable value action",
+  "treeIcon": "Xv",
   "specializes": [
     "WriteVariableAction"
   ],

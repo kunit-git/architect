@@ -1,6 +1,7 @@
 {
   "id": "CreateLinkAction",
   "label": "Create link action",
+  "treeIcon": "Cl",
   "specializes": [
     "WriteLinkAction"
   ],

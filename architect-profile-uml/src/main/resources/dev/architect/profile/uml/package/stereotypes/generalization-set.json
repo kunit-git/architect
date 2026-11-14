@@ -1,6 +1,7 @@
 {
   "id": "GeneralizationSet",
   "label": "Generalization set",
+  "treeIcon": "Gs",
   "specializes": [
     "PackageableElement"
   ],

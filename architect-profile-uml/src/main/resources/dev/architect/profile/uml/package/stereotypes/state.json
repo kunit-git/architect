@@ -1,6 +1,7 @@
 {
   "id": "State",
   "label": "State",
+  "treeIcon": "S",
   "specializes": [
     "Namespace",
     "Vertex"

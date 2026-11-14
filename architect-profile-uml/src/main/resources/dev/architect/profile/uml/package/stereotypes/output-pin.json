@@ -1,6 +1,7 @@
 {
   "id": "OutputPin",
   "label": "Output pin",
+  "treeIcon": "Ou",
   "specializes": [
     "Pin"
   ]

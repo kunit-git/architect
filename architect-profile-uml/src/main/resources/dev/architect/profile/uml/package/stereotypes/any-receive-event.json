@@ -1,6 +1,7 @@
 {
   "id": "AnyReceiveEvent",
   "label": "Any receive event",
+  "treeIcon": "Ay",
   "specializes": [
     "MessageEvent"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "InterruptibleActivityRegion",
   "label": "Interruptible activity region",
+  "treeIcon": "Ir",
   "specializes": [
     "ActivityGroup"
   ]

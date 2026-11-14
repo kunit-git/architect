@@ -1,6 +1,7 @@
 {
   "id": "IntervalConstraint",
   "label": "Interval constraint",
+  "treeIcon": "{v",
   "specializes": [
     "Constraint"
   ],

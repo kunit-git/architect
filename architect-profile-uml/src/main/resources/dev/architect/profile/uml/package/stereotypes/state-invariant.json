@@ -1,6 +1,7 @@
 {
   "id": "StateInvariant",
   "label": "State invariant",
+  "treeIcon": "Si",
   "specializes": [
     "InteractionFragment"
   ],

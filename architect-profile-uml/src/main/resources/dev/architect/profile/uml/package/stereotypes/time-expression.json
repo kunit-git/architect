@@ -1,6 +1,7 @@
 {
   "id": "TimeExpression",
   "label": "Time expression",
+  "treeIcon": "Tx",
   "specializes": [
     "ValueSpecification"
   ],

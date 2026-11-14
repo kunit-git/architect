@@ -1,6 +1,7 @@
 {
   "id": "ReadStructuralFeatureAction",
   "label": "Read structural feature action",
+  "treeIcon": "Rf",
   "specializes": [
     "StructuralFeatureAction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "DurationInterval",
   "label": "Duration interval",
+  "treeIcon": "Di",
   "specializes": [
     "Interval"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "ValuePin",
   "label": "Value pin",
+  "treeIcon": "Vp",
   "specializes": [
     "InputPin"
   ],

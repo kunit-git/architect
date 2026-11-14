@@ -1,6 +1,7 @@
 {
   "id": "StartObjectBehaviorAction",
   "label": "Start object behavior action",
+  "treeIcon": "Sb",
   "specializes": [
     "CallAction"
   ],

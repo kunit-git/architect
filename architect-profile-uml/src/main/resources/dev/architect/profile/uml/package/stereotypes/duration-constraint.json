@@ -1,6 +1,7 @@
 {
   "id": "DurationConstraint",
   "label": "Duration constraint",
+  "treeIcon": "{d",
   "specializes": [
     "IntervalConstraint"
   ],

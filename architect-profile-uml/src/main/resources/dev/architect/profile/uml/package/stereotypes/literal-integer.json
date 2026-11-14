@@ -1,6 +1,7 @@
 {
   "id": "LiteralInteger",
   "label": "Integer literal",
+  "treeIcon": "Li",
   "specializes": [
     "LiteralSpecification"
   ],

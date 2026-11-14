@@ -1,6 +1,7 @@
 {
   "id": "ConnectionPointReference",
   "label": "Connection point reference",
+  "treeIcon": "Cx",
   "specializes": [
     "Vertex"
   ],

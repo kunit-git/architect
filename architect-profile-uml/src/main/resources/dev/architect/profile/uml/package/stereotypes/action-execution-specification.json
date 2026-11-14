@@ -1,6 +1,7 @@
 {
   "id": "ActionExecutionSpecification",
   "label": "Action execution specification",
+  "treeIcon": "Ax",
   "specializes": [
     "ExecutionSpecification"
   ],

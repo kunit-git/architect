@@ -1,6 +1,7 @@
 {
   "id": "OperationTemplateParameter",
   "label": "Operation template parameter",
+  "treeIcon": "Ot",
   "specializes": [
     "TemplateParameter"
   ],

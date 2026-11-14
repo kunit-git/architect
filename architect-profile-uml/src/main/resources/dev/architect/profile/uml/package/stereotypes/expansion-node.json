@@ -1,6 +1,7 @@
 {
   "id": "ExpansionNode",
   "label": "Expansion node",
+  "treeIcon": "Xn",
   "specializes": [
     "ObjectNode"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "DecisionNode",
   "label": "Decision node",
+  "treeIcon": "◇",
   "specializes": [
     "ControlNode"
   ],

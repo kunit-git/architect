@@ -1,6 +1,7 @@
 {
   "id": "Operation",
   "label": "Operation",
+  "treeIcon": "Op",
   "specializes": [
     "TemplateableElement",
     "ParameterableElement",

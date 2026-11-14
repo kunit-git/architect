@@ -1,6 +1,7 @@
 {
   "id": "InteractionConstraint",
   "label": "Interaction constraint",
+  "treeIcon": "{i",
   "specializes": [
     "Constraint"
   ],

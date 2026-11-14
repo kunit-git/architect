@@ -1,6 +1,7 @@
 {
   "id": "Duration",
   "label": "Duration",
+  "treeIcon": "Du",
   "specializes": [
     "ValueSpecification"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "Device",
   "label": "Device",
+  "treeIcon": "Dv",
   "specializes": [
     "Node"
   ]

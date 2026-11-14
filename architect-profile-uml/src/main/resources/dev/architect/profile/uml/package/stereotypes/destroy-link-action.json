@@ -1,6 +1,7 @@
 {
   "id": "DestroyLinkAction",
   "label": "Destroy link action",
+  "treeIcon": "Dl",
   "specializes": [
     "WriteLinkAction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "LiteralUnlimitedNatural",
   "label": "Unlimited natural literal",
+  "treeIcon": "Lu",
   "specializes": [
     "LiteralSpecification"
   ],

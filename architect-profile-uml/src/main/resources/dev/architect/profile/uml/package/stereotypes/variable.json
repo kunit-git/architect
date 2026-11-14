@@ -1,6 +1,7 @@
 {
   "id": "Variable",
   "label": "Variable",
+  "treeIcon": "Va",
   "specializes": [
     "ConnectableElement",
     "MultiplicityElement"

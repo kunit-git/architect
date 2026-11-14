@@ -1,6 +1,7 @@
 {
   "id": "CombinedFragment",
   "label": "Combined fragment",
+  "treeIcon": "Cf",
   "specializes": [
     "InteractionFragment"
   ],

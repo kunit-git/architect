@@ -1,6 +1,7 @@
 {
   "id": "ReadLinkAction",
   "label": "Read link action",
+  "treeIcon": "Rl",
   "specializes": [
     "LinkAction"
   ],

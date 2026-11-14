@@ -1,6 +1,7 @@
 {
   "id": "Interface",
   "label": "Interface",
+  "treeIcon": "I",
   "specializes": [
     "Classifier"
   ],

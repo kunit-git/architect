@@ -1,6 +1,7 @@
 {
   "id": "Clause",
   "label": "Clause",
+  "treeIcon": "Cs",
   "specializes": [
     "Element"
   ],

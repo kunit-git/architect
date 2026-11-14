@@ -1,6 +1,7 @@
 {
   "id": "AddStructuralFeatureValueAction",
   "label": "Add structural feature value action",
+  "treeIcon": "Af",
   "specializes": [
     "WriteStructuralFeatureAction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "Enumeration",
   "label": "Enumeration",
+  "treeIcon": "E",
   "specializes": [
     "DataType"
   ],

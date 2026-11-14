@@ -1,6 +1,7 @@
 {
   "id": "FlowFinalNode",
   "label": "Flow final node",
+  "treeIcon": "⊗",
   "specializes": [
     "FinalNode"
   ]

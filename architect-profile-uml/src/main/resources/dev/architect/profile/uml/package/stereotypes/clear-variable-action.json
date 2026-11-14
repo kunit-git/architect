@@ -1,6 +1,7 @@
 {
   "id": "ClearVariableAction",
   "label": "Clear variable action",
+  "treeIcon": "Kv",
   "specializes": [
     "VariableAction"
   ]

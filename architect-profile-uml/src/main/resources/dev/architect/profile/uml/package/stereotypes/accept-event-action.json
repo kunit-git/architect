@@ -1,6 +1,7 @@
 {
   "id": "AcceptEventAction",
   "label": "Accept event action",
+  "treeIcon": "Ae",
   "specializes": [
     "Action"
   ],

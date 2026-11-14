@@ -1,6 +1,7 @@
 {
   "id": "ActionInputPin",
   "label": "Action input pin",
+  "treeIcon": "Ai",
   "specializes": [
     "InputPin"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "StringExpression",
   "label": "String expression",
+  "treeIcon": "Sx",
   "specializes": [
     "Expression",
     "TemplateableElement"

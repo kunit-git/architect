@@ -1,6 +1,7 @@
 {
   "id": "CallOperationAction",
   "label": "Call operation action",
+  "treeIcon": "Co",
   "specializes": [
     "CallAction"
   ],

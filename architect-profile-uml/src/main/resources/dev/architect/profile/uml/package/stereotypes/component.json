@@ -1,6 +1,7 @@
 {
   "id": "Component",
   "label": "Component",
+  "treeIcon": "Cp",
   "specializes": [
     "Class"
   ],

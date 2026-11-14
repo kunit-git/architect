@@ -1,6 +1,7 @@
 {
   "id": "DeploymentDiagram",
   "label": "Deployment diagram",
+  "treeIcon": "dep",
   "owners": [
     "Package",
     "Class",

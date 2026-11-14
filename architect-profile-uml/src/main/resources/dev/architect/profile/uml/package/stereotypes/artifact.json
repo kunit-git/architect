@@ -1,6 +1,7 @@
 {
   "id": "Artifact",
   "label": "Artifact",
+  "treeIcon": "Ar",
   "specializes": [
     "Classifier",
     "DeployedArtifact"

@@ -1,6 +1,7 @@
 {
   "id": "DestroyObjectAction",
   "label": "Destroy object action",
+  "treeIcon": "Dx",
   "specializes": [
     "Action"
   ],

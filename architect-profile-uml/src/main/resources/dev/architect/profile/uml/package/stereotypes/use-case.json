@@ -1,6 +1,7 @@
 {
   "id": "UseCase",
   "label": "Use case",
+  "treeIcon": "U",
   "specializes": [
     "BehavioredClassifier"
   ],

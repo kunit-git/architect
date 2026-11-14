@@ -1,6 +1,7 @@
 {
   "id": "AcceptCallAction",
   "label": "Accept call action",
+  "treeIcon": "Ac",
   "specializes": [
     "AcceptEventAction"
   ],

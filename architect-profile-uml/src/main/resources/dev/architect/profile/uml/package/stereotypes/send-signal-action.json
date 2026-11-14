@@ -1,6 +1,7 @@
 {
   "id": "SendSignalAction",
   "label": "Send signal action",
+  "treeIcon": "Ss",
   "specializes": [
     "InvocationAction"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "OpaqueBehavior",
   "label": "Opaque behavior",
+  "treeIcon": "Ob",
   "specializes": [
     "Behavior"
   ],

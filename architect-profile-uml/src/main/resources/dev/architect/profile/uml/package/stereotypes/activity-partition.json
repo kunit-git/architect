@@ -1,6 +1,7 @@
 {
   "id": "ActivityPartition",
   "label": "Activity partition",
+  "treeIcon": "Pt",
   "specializes": [
     "ActivityGroup"
   ],

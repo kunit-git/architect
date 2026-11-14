@@ -1,6 +1,7 @@
 {
   "id": "SequenceDiagram",
   "label": "Sequence diagram",
+  "treeIcon": "sd",
   "owners": [
     "Package",
     "Class",

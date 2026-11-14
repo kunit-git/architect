@@ -1,6 +1,7 @@
 {
   "id": "ReadExtentAction",
   "label": "Read extent action",
+  "treeIcon": "Rn",
   "specializes": [
     "Action"
   ],

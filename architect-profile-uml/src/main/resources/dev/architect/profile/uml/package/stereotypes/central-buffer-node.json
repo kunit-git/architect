@@ -1,6 +1,7 @@
 {
   "id": "CentralBufferNode",
   "label": "Central buffer node",
+  "treeIcon": "Bu",
   "specializes": [
     "ObjectNode"
   ],

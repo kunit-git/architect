@@ -1,6 +1,7 @@
 {
   "id": "LiteralNull",
   "label": "Null literal",
+  "treeIcon": "Ln",
   "specializes": [
     "LiteralSpecification"
   ]

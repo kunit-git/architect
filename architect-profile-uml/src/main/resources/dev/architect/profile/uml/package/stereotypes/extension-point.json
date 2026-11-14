@@ -1,6 +1,7 @@
 {
   "id": "ExtensionPoint",
   "label": "Extension point",
+  "treeIcon": "Ep",
   "specializes": [
     "RedefinableElement"
   ],

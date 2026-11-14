@@ -1,6 +1,7 @@
 {
   "id": "ClassDiagram",
   "label": "Class diagram",
+  "treeIcon": "cd",
   "owners": [
     "Package",
     "Class",

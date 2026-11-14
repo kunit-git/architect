@@ -1,6 +1,7 @@
 {
   "id": "StereotypeApplication",
   "label": "Stereotype application",
+  "treeIcon": "«»",
   "specializes": [
     "Element"
   ],

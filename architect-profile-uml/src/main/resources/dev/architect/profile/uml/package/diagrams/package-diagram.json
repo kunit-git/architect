@@ -1,6 +1,7 @@
 {
   "id": "PackageDiagram",
   "label": "Package diagram",
+  "treeIcon": "pkg",
   "owners": [
     "Package",
     "Class",

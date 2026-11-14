@@ -1,6 +1,7 @@
 {
   "id": "ReadLinkObjectEndQualifierAction",
   "label": "Read link object end qualifier action",
+  "treeIcon": "Rq",
   "specializes": [
     "Action"
   ],

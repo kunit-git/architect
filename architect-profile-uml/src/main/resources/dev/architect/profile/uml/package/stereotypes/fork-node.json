@@ -1,6 +1,7 @@
 {
   "id": "ForkNode",
   "label": "Fork node",
+  "treeIcon": "Fk",
   "specializes": [
     "ControlNode"
   ]

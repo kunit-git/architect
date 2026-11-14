@@ -63,6 +63,7 @@ final class DefinitionReader {
               Set.of(
                   "id",
                   "label",
+                  "treeIcon",
                   "abstract",
                   "specializes",
                   "properties",
@@ -94,6 +95,7 @@ final class DefinitionReader {
               Set.of(
                   "id",
                   "label",
+                  "treeIcon",
                   "owners",
                   "presentations",
                   "palette",
@@ -367,6 +369,13 @@ final class DefinitionReader {
     }
   }
 
+  private String treeIcon(Obj o) {
+    var icon = o.string("treeIcon", false);
+    if (icon != null && (icon.isBlank() || icon.codePointCount(0, icon.length()) > 3))
+      error("INVALID_DEFINITION", "/treeIcon", "expected one to three visible characters");
+    return icon;
+  }
+
   // ---------------------------------------------------------------- stereotypes
 
   Stereotype stereotype(JsonValue json) {
@@ -375,6 +384,7 @@ final class DefinitionReader {
     if (o == null) return null;
     var idText = o.string("id", true);
     var label = o.string("label", true);
+    var treeIcon = treeIcon(o);
     var id = idText == null ? null : stereotypeId(idText, "/id");
     var specializes = new ArrayList<StereotypeId>();
     for (var s : o.list("specializes")) {
@@ -421,7 +431,16 @@ final class DefinitionReader {
     }
     if (errorCount(problems) > before || id == null || label == null) return null;
     return new Stereotype(
-        id, label, o.bool("abstract"), specializes, properties, contains, scope, roles, file);
+        id,
+        label,
+        treeIcon,
+        o.bool("abstract"),
+        specializes,
+        properties,
+        contains,
+        scope,
+        roles,
+        file);
   }
 
   /**
@@ -679,6 +698,7 @@ final class DefinitionReader {
     if (o == null) return null;
     var idText = o.string("id", true);
     var label = o.string("label", true);
+    var treeIcon = treeIcon(o);
     var id =
         idText == null
             ? null
@@ -782,6 +802,7 @@ final class DefinitionReader {
     return new DiagramType(
         id,
         label,
+        treeIcon,
         owners,
         presentations,
         palette,

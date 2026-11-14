@@ -1,6 +1,7 @@
 {
   "id": "RemoveStructuralFeatureValueAction",
   "label": "Remove structural feature value action",
+  "treeIcon": "Xf",
   "specializes": [
     "WriteStructuralFeatureAction"
   ],

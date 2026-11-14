@@ -1,6 +1,7 @@
 {
   "id": "ActivityParameterNode",
   "label": "Activity parameter node",
+  "treeIcon": "Ap",
   "specializes": [
     "ObjectNode"
   ],

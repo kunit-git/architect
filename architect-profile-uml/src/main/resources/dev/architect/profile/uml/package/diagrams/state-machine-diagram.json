@@ -1,6 +1,7 @@
 {
   "id": "StateMachineDiagram",
   "label": "State machine diagram",
+  "treeIcon": "stm",
   "owners": [
     "Package",
     "Class",

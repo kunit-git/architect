@@ -1,6 +1,7 @@
 {
   "id": "StateMachine",
   "label": "State machine",
+  "treeIcon": "Sm",
   "specializes": [
     "Behavior"
   ],

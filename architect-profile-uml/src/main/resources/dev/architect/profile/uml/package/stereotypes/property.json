@@ -1,6 +1,7 @@
 {
   "id": "Property",
   "label": "Attribute",
+  "treeIcon": "Pr",
   "specializes": [
     "ConnectableElement",
     "DeploymentTarget",

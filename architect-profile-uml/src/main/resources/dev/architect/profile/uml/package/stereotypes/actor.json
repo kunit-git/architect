@@ -1,6 +1,7 @@
 {
   "id": "Actor",
   "label": "Actor",
+  "treeIcon": "Ac",
   "specializes": [
     "BehavioredClassifier"
   ],

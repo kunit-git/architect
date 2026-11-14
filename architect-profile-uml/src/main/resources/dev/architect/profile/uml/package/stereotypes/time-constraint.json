@@ -1,6 +1,7 @@
 {
   "id": "TimeConstraint",
   "label": "Time constraint",
+  "treeIcon": "{t",
   "specializes": [
     "IntervalConstraint"
   ],

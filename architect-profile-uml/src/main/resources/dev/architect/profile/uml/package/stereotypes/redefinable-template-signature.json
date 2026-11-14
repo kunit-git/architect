@@ -1,6 +1,7 @@
 {
   "id": "RedefinableTemplateSignature",
   "label": "Redefinable template signature",
+  "treeIcon": "Rt",
   "specializes": [
     "RedefinableElement",
     "TemplateSignature"

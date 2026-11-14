@@ -1,6 +1,7 @@
 {
   "id": "TimeEvent",
   "label": "Time event",
+  "treeIcon": "Te",
   "specializes": [
     "Event"
   ],

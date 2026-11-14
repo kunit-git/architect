@@ -1,6 +1,7 @@
 {
   "id": "ReadSelfAction",
   "label": "Read self action",
+  "treeIcon": "Rs",
   "specializes": [
     "Action"
   ],

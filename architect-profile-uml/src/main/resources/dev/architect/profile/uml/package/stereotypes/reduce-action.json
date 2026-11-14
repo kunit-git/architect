@@ -1,6 +1,7 @@
 {
   "id": "ReduceAction",
   "label": "Reduce action",
+  "treeIcon": "Rd",
   "specializes": [
     "Action"
   ],

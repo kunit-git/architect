@@ -1,6 +1,7 @@
 {
   "id": "Constraint",
   "label": "Constraint",
+  "treeIcon": "{}",
   "specializes": [
     "PackageableElement"
   ],

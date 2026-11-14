@@ -1,6 +1,7 @@
 {
   "id": "Expression",
   "label": "Expression",
+  "treeIcon": "Ex",
   "specializes": [
     "ValueSpecification"
   ],

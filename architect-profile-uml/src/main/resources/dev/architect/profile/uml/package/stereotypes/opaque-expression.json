@@ -1,6 +1,7 @@
 {
   "id": "OpaqueExpression",
   "label": "Opaque expression",
+  "treeIcon": "Oe",
   "specializes": [
     "ValueSpecification"
   ],

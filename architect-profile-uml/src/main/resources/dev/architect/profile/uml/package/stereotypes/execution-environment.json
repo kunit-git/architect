@@ -1,6 +1,7 @@
 {
   "id": "ExecutionEnvironment",
   "label": "Execution environment",
+  "treeIcon": "Ee",
   "specializes": [
     "Node"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "RaiseExceptionAction",
   "label": "Raise exception action",
+  "treeIcon": "Rx",
   "specializes": [
     "Action"
   ],

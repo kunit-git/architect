@@ -1,6 +1,7 @@
 {
   "id": "PartDecomposition",
   "label": "Part decomposition",
+  "treeIcon": "Pd",
   "specializes": [
     "InteractionUse"
   ]

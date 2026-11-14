@@ -1,6 +1,7 @@
 {
   "id": "UnmarshallAction",
   "label": "Unmarshall action",
+  "treeIcon": "Um",
   "specializes": [
     "Action"
   ],

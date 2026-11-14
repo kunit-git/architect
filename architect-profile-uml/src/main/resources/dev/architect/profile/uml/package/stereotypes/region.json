@@ -1,6 +1,7 @@
 {
   "id": "Region",
   "label": "Region",
+  "treeIcon": "Rg",
   "specializes": [
     "Namespace",
     "RedefinableElement"

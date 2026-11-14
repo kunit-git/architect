@@ -1,6 +1,7 @@
 {
   "id": "LoopNode",
   "label": "Loop node",
+  "treeIcon": "Lo",
   "specializes": [
     "StructuredActivityNode"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "DeploymentSpecification",
   "label": "Deployment specification",
+  "treeIcon": "Ds",
   "specializes": [
     "Artifact"
   ],

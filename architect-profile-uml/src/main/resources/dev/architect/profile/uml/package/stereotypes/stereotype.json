@@ -1,6 +1,7 @@
 {
   "id": "Stereotype",
   "label": "Stereotype (UML)",
+  "treeIcon": "St",
   "specializes": [
     "Class"
   ],

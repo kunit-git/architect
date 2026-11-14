@@ -1,6 +1,7 @@
 {
   "id": "CompositeStructureDiagram",
   "label": "Composite structure diagram",
+  "treeIcon": "cs",
   "owners": [
     "Package",
     "Class",

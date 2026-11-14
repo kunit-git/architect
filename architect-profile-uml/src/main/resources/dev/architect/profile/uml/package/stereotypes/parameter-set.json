@@ -1,6 +1,7 @@
 {
   "id": "ParameterSet",
   "label": "Parameter set",
+  "treeIcon": "Pe",
   "specializes": [
     "NamedElement"
   ],

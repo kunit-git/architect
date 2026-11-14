@@ -1,6 +1,7 @@
 {
   "id": "SequenceNode",
   "label": "Sequence node",
+  "treeIcon": "Sq",
   "specializes": [
     "StructuredActivityNode"
   ],

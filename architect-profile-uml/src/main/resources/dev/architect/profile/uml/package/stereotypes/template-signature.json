@@ -1,6 +1,7 @@
 {
   "id": "TemplateSignature",
   "label": "Template signature",
+  "treeIcon": "Ts",
   "specializes": [
     "Element"
   ],

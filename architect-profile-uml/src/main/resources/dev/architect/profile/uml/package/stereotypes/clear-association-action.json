@@ -1,6 +1,7 @@
 {
   "id": "ClearAssociationAction",
   "label": "Clear association action",
+  "treeIcon": "Ka",
   "specializes": [
     "Action"
   ],

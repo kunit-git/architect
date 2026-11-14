@@ -1,6 +1,7 @@
 {
   "id": "Parameter",
   "label": "Parameter",
+  "treeIcon": "Pa",
   "specializes": [
     "MultiplicityElement",
     "ConnectableElement"

@@ -1,6 +1,7 @@
 {
   "id": "ExceptionHandler",
   "label": "Exception handler",
+  "treeIcon": "Eh",
   "specializes": [
     "Element"
   ],

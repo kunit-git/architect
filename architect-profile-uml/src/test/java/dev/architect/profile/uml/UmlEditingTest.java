@@ -17,6 +17,27 @@ class UmlEditingTest {
   private final ProfileEnvironment env = UmlSamples.environment();
 
   @Test
+  void treeIconsMarkConcreteElementsAndDiagramTabs() {
+    for (var type : env.stereotypes()) {
+      var mark = type.treeIcon();
+      if (type.isAbstract() || env.isConnection(type.id())) {
+        assertNull(mark, type.id() + ": drawn by kind, or never a tree row");
+        continue;
+      }
+      assertNotNull(mark, type.id().toString());
+      assertTrue(mark.codePointCount(0, mark.length()) <= 2, type.id() + ": " + mark);
+    }
+    for (var c : List.of("Package", "Class", "Interface", "Activity", "State", "UseCase"))
+      assertEquals(1, env.stereotype(Uml.id(c)).orElseThrow().treeIcon().length(), c);
+    var tabs = new HashSet<String>();
+    for (var type : env.diagramTypes()) {
+      if (type.isTable() || type.isMatrix()) assertNull(type.treeIcon(), type.id().toString());
+      else assertTrue(tabs.add(type.treeIcon()), type.id() + ": " + type.treeIcon());
+    }
+    assertTrue(tabs.containsAll(List.of("act", "pkg", "cmp", "uc", "sd", "stm")));
+  }
+
+  @Test
   void everyConcreteStereotypeIsCreatedInTheTreeOrByATool() {
     var tree = new HashSet<StereotypeId>(List.of(env.rootStereotype()));
     var todo = new ArrayDeque<StereotypeId>(tree);

@@ -1,6 +1,7 @@
 {
   "id": "BroadcastSignalAction",
   "label": "Broadcast signal action",
+  "treeIcon": "Bs",
   "specializes": [
     "InvocationAction"
   ],

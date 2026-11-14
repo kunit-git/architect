@@ -1,6 +1,7 @@
 {
   "id": "ReplyAction",
   "label": "Reply action",
+  "treeIcon": "Rp",
   "specializes": [
     "Action"
   ],

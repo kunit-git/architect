@@ -1,6 +1,7 @@
 {
   "id": "ProfileDiagram",
   "label": "Profile diagram",
+  "treeIcon": "pf",
   "owners": [
     "Package"
   ],

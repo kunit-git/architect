@@ -1,6 +1,7 @@
 {
   "id": "TimeInterval",
   "label": "Time interval",
+  "treeIcon": "Ti",
   "specializes": [
     "Interval"
   ],

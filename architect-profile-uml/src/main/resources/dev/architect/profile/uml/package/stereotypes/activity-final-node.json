@@ -1,6 +1,7 @@
 {
   "id": "ActivityFinalNode",
   "label": "Activity final node",
+  "treeIcon": "◉",
   "specializes": [
     "FinalNode"
   ]

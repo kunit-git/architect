@@ -1,6 +1,7 @@
 {
   "id": "InstanceSpecification",
   "label": "Object",
+  "treeIcon": "Is",
   "specializes": [
     "DeploymentTarget",
     "PackageableElement",

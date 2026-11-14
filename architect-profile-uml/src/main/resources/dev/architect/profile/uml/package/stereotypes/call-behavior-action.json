@@ -1,6 +1,7 @@
 {
   "id": "CallBehaviorAction",
   "label": "Call behavior action",
+  "treeIcon": "Cb",
   "specializes": [
     "CallAction"
   ],

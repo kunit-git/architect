@@ -1,6 +1,7 @@
 {
   "id": "Gate",
   "label": "Gate",
+  "treeIcon": "G",
   "specializes": [
     "MessageEnd"
   ]

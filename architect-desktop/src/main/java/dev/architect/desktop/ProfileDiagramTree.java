@@ -21,6 +21,7 @@ final class ProfileDiagramTree extends JTree {
     setModel(model);
     setRootVisible(false);
     setShowsRootHandles(true);
+    setCellRenderer(ProfileModelTree.treeRenderer());
     getAccessibleContext().setAccessibleName("Diagrams");
   }
 
@@ -66,7 +67,8 @@ final class ProfileDiagramTree extends JTree {
       for (var d : diagrams)
         group.add(
             new DefaultMutableTreeNode(
-                new ProfileModelTree.Row(d.id(), d.name(), owner(s, d), true)));
+                new ProfileModelTree.Row(
+                    d.id(), d.name(), owner(s, d), true, null, ProfileModelTree.icon(s, d))));
       newRoot.add(group);
     }
     model.setRoot(newRoot);

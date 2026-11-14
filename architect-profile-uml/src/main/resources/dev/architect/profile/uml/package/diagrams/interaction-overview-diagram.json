@@ -1,6 +1,7 @@
 {
   "id": "InteractionOverviewDiagram",
   "label": "Interaction overview diagram",
+  "treeIcon": "io",
   "owners": [
     "Activity"
   ],

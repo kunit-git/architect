@@ -1,6 +1,7 @@
 {
   "id": "CommunicationDiagram",
   "label": "Communication diagram",
+  "treeIcon": "com",
   "owners": [
     "Interaction"
   ],

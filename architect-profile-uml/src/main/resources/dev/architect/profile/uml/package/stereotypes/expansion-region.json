@@ -1,6 +1,7 @@
 {
   "id": "ExpansionRegion",
   "label": "Expansion region",
+  "treeIcon": "Xr",
   "specializes": [
     "StructuredActivityNode"
   ],

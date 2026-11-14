@@ -290,6 +290,7 @@ public final class UmlGallery {
     var first = tool("interactionReference", Map.of("owner", shopping), null, 30, 60);
     set(first, "behavior", new Ref(login));
     var decision = tool("decisionNode", Map.of("owner", shopping), null, 100, 160);
+    set(decision, "name", new Text("Logged in?"));
     var second = tool("interactionReference", Map.of("owner", shopping), null, 30, 240);
     set(second, "behavior", new Ref(interaction));
     var end = tool("activityFinalNode", Map.of("owner", shopping), null, 100, 340);

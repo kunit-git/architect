@@ -1,6 +1,7 @@
 {
   "id": "Collaboration",
   "label": "Collaboration",
+  "treeIcon": "Cg",
   "specializes": [
     "StructuredClassifier",
     "BehavioredClassifier"

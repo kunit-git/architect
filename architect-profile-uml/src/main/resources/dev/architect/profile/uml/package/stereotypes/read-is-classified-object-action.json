@@ -1,6 +1,7 @@
 {
   "id": "ReadIsClassifiedObjectAction",
   "label": "Read is classified object action",
+  "treeIcon": "Ri",
   "specializes": [
     "Action"
   ],

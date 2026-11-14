@@ -1,6 +1,7 @@
 {
   "id": "AddVariableValueAction",
   "label": "Add variable value action",
+  "treeIcon": "Av",
   "specializes": [
     "WriteVariableAction"
   ],
