@@ -211,6 +211,10 @@ public final class ProfileScene {
   private final Map<UUID, Rect> laidOut;
   private final Map<UUID, Pt> bendShifts;
   private final Map<UUID, List<Pt>> bendOverrides;
+
+  /** The label being dragged drawn at its dragged offset, or null; for previews. */
+  private final LabelMove labelMove;
+
   private final Map<UUID, List<Pt>> routes;
   private final Map<UUID, List<Mark>> decorations;
   private final List<SceneLayout.ContextRegion> contextRegions;
@@ -233,10 +237,12 @@ public final class ProfileScene {
       Map<UUID, Rect> laidOut,
       Map<UUID, Pt> bendShifts,
       Map<UUID, List<Pt>> bendOverrides,
+      LabelMove labelMove,
       List<Problem> earlier) {
     this.snapshot = snapshot;
     this.bendShifts = Map.copyOf(bendShifts);
     this.bendOverrides = Map.copyOf(bendOverrides);
+    this.labelMove = labelMove;
     this.diagram = diagram;
     this.type = type;
     this.layout = layout;
@@ -486,7 +492,7 @@ public final class ProfileScene {
     var arranged = new LinkedHashMap<>(stored);
     arranged.putAll(layout.arrange(in));
     return new ProfileScene(
-        snapshot, diagram, type, layout, in, arranged, Map.of(), Map.of(), problems);
+        snapshot, diagram, type, layout, in, arranged, Map.of(), Map.of(), null, problems);
   }
 
   /**
@@ -1395,10 +1401,33 @@ public final class ProfileScene {
    */
   public record EdgeLabel(UUID view, String key, Mark.Label mark, Pt offset) {}
 
+  /** The label {@code key} of the edge view {@code view} drawn at {@code offset}; for dragging. */
+  private record LabelMove(UUID view, String key, Pt offset) {}
+
+  /**
+   * A preview with the label {@code key} of the line {@code view} drawn moved by {@code offset}
+   * from where it is drawn by default; for dragging the label (UB-S13).
+   */
+  public ProfileScene relabeled(UUID view, String key, Pt offset) {
+    return new ProfileScene(
+        snapshot,
+        diagram,
+        type,
+        layout,
+        input,
+        laidOut,
+        bendShifts,
+        bendOverrides,
+        new LabelMove(view, key, offset),
+        List.of());
+  }
+
   /** {@code label} moved by the offset stored for it, recorded for {@link #labelAt}. */
   private Mark.Label place(EdgeView view, String key, Mark.Label label) {
     var stored = view.labels().get(key);
     var offset = stored == null ? new Pt(0, 0) : Pt.of(stored);
+    if (labelMove != null && labelMove.view().equals(view.id()) && labelMove.key().equals(key))
+      offset = labelMove.offset();
     var moved =
         new Mark.Label(
             label.text(),
@@ -1820,7 +1849,7 @@ public final class ProfileScene {
     var shifts = new HashMap<UUID, Pt>();
     for (var e : linesBetween(moving)) shifts.put(e, new Pt(dx, dy));
     return new ProfileScene(
-        snapshot, diagram, type, layout, input, next, shifts, Map.of(), List.of());
+        snapshot, diagram, type, layout, input, next, shifts, Map.of(), null, List.of());
   }
 
   /** The lines (not hubs) whose two ends are both among {@code views}, whose bends move along. */
@@ -1842,13 +1871,22 @@ public final class ProfileScene {
     var next = new LinkedHashMap<>(laidOut);
     if (next.containsKey(view)) next.put(view, bounds);
     return new ProfileScene(
-        snapshot, diagram, type, layout, input, next, Map.of(), Map.of(), List.of());
+        snapshot, diagram, type, layout, input, next, Map.of(), Map.of(), null, List.of());
   }
 
   /** A preview with the line {@code edge} drawn through {@code bends}; for editing its bends. */
   public ProfileScene rebent(UUID edge, List<Pt> bends) {
     return new ProfileScene(
-        snapshot, diagram, type, layout, input, laidOut, Map.of(), Map.of(edge, bends), List.of());
+        snapshot,
+        diagram,
+        type,
+        layout,
+        input,
+        laidOut,
+        Map.of(),
+        Map.of(edge, bends),
+        null,
+        List.of());
   }
 
   /**

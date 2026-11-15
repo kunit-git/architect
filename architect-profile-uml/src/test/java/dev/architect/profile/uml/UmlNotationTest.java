@@ -1846,6 +1846,16 @@ class UmlNotationTest {
     for (var l : before.edgeLabels())
       if (l.view().equals(view)) defaults.put(l.key(), l.mark().baseline());
     assertTrue(defaults.containsKey("end1"), "an association shows its ends: " + defaults.keySet());
+
+    // While dragging, the preview draws the label at the dragged offset; the others stay.
+    var dragging = before.relabeled(view, "end1", new Pt(10, 5));
+    for (var l : dragging.edgeLabels())
+      if (l.view().equals(view))
+        assertEquals(
+            l.key().equals("end1") ? defaults.get("end1").plus(10, 5) : defaults.get(l.key()),
+            l.mark().baseline(),
+            l.key());
+
     var editor = new Editor(shop);
     editor.execute(new SetLabelOffset(view, "end1", Point.of(15, -20)));
     var moved = editor.state().snapshot();

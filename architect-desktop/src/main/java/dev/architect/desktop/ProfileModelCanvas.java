@@ -525,7 +525,13 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     } else if (draggingBend >= 0) {
       var only = selection.iterator().next();
       preview = scene.rebent(only, bendsDragged(dx, dy));
-    } else if (draggingHub || draggingLabel != null) preview = null;
+    } else if (draggingLabel != null) {
+      preview =
+          scene.relabeled(
+              draggingLabel.view(),
+              draggingLabel.key(),
+              draggingLabel.offset().plus(snap(dx), snap(dy)));
+    } else if (draggingHub) preview = null;
     else {
       var moving = movingNodes();
       if (moving.isEmpty()) return;
