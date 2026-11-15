@@ -198,6 +198,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
                 bounds == null ? 0 : bounds.y + bounds.height);
           }
         };
+    // Enter does what a double-click does: open a diagram row, else expand or collapse.
+    Keys.bindActivate(
+        tree,
+        () -> {
+          var row = tree.selectedRow();
+          if (row == null || !row.diagram()) return false;
+          openDiagram(row.id());
+          return true;
+        });
     var treeKeys = tree.getInputMap(JComponent.WHEN_FOCUSED);
     treeKeys.put(
         KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK), "architect-popup");
@@ -269,22 +278,18 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             if (e.getClickCount() == 2 && row != null) openDiagram(row.id());
           }
         });
+    Keys.bindActivate(
+        diagramTree,
+        () -> {
+          var row = diagramTree.selectedRow();
+          if (row == null) return false;
+          openDiagram(row.id());
+          return true;
+        });
     var keys = diagramTree.getInputMap(JComponent.WHEN_FOCUSED);
-    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "architect-open");
     keys.put(
         KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK), "architect-popup");
     keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_CONTEXT_MENU, 0), "architect-popup");
-    diagramTree
-        .getActionMap()
-        .put(
-            "architect-open",
-            new AbstractAction() {
-              @Override
-              public void actionPerformed(ActionEvent e) {
-                var row = diagramTree.selectedRow();
-                if (row != null) openDiagram(row.id());
-              }
-            });
     diagramTree
         .getActionMap()
         .put(

@@ -165,6 +165,24 @@ class ProfileModelPanelTest {
             assertTrue(labels.get(0).startsWith("["), "a type group first: " + labels);
             assertEquals("Service map", labels.get(1));
 
+            // Enter in the containment tree does what a double-click does: it opens a diagram row
+            // and expands or collapses any other row.
+            var tree = panel.tree();
+            var enter =
+                tree.getActionMap()
+                    .get(
+                        tree.getInputMap(JComponent.WHEN_FOCUSED)
+                            .get(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ENTER, 0)));
+            tree.setSelectionRow(0);
+            assertTrue(tree.isExpanded(0));
+            enter.actionPerformed(new java.awt.event.ActionEvent(tree, 0, ""));
+            assertFalse(tree.isExpanded(0));
+            enter.actionPerformed(new java.awt.event.ActionEvent(tree, 0, ""));
+            assertTrue(tree.isExpanded(0));
+            tree.select(map);
+            enter.actionPerformed(new java.awt.event.ActionEvent(tree, 0, ""));
+            assertEquals(map, panel.activeCanvas().orElseThrow().scene().diagram().id());
+
             // Selecting a diagram selects it in the containment tree; Enter opens it.
             assertTrue(panel.diagramTree().select(map));
             assertEquals(map, panel.tree().selectedRow().id());

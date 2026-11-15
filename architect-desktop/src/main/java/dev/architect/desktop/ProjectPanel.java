@@ -61,25 +61,18 @@ final class ProjectPanel extends JPanel {
             if (e.getClickCount() == 2) openSelected();
           }
         });
-    tree.getInputMap(JComponent.WHEN_FOCUSED)
-        .put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "openModel");
-    tree.getActionMap()
-        .put(
-            "openModel",
-            new AbstractAction() {
-              @Override
-              public void actionPerformed(ActionEvent e) {
-                openSelected();
-              }
-            });
+    Keys.bindActivate(tree, this::openSelected);
     add(new JScrollPane(tree), BorderLayout.CENTER);
   }
 
-  private void openSelected() {
+  /** Opens the selected model; false if no model row is selected. */
+  private boolean openSelected() {
     var path = tree.getSelectionPath();
-    if (path != null
-        && path.getLastPathComponent() instanceof DefaultMutableTreeNode n
-        && n.getUserObject() instanceof ModelRow m) open.accept(m.entry());
+    if (path == null
+        || !(path.getLastPathComponent() instanceof DefaultMutableTreeNode n)
+        || !(n.getUserObject() instanceof ModelRow m)) return false;
+    open.accept(m.entry());
+    return true;
   }
 
   /** Shows {@code project} (null: none) with {@code currentModel} marked. */

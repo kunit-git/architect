@@ -1,6 +1,8 @@
 package dev.architect.desktop;
 
 import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.util.function.BooleanSupplier;
 import javax.swing.*;
 
 /** Key bindings of components. */
@@ -19,5 +21,24 @@ final class Keys {
                 action.run();
               }
             });
+  }
+
+  /**
+   * Enter does what a double-click does on {@code tree}: {@code open} the selected row, and when it
+   * opens nothing, expand or collapse the selected node.
+   */
+  static void bindActivate(JTree tree, BooleanSupplier open) {
+    bind(
+        tree,
+        KeyEvent.VK_ENTER,
+        0,
+        "architect-open",
+        () -> {
+          if (open.getAsBoolean()) return;
+          var path = tree.getLeadSelectionPath();
+          if (path == null || tree.getModel().isLeaf(path.getLastPathComponent())) return;
+          if (tree.isExpanded(path)) tree.collapsePath(path);
+          else tree.expandPath(path);
+        });
   }
 }
