@@ -59,7 +59,7 @@ class Sysml2TextTest {
             "PartUsage",
             Map.of(
                 "name", new Text("engine"),
-                "definition", refs(ENGINE),
+                "types", refs(ENGINE),
                 "multiplicity", new Text("1..2"),
                 "subsets", refs(BASE),
                 "value", new Text("e1")));
@@ -89,7 +89,7 @@ class Sysml2TextTest {
             "PortUsage",
             Map.of(
                 "name", new Text("p"),
-                "definition", refs(PORT, UUID.fromString("00000000-0000-0000-0000-0000000000ff")),
+                "types", refs(PORT, UUID.fromString("00000000-0000-0000-0000-0000000000ff")),
                 "isConjugated", new Bool(true)));
     assertEquals("p : ~DrivePort", Sysml2Text.declaration(model, port));
   }

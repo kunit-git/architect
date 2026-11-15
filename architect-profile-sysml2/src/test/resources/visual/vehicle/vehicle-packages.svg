@@ -8,25 +8,25 @@
     <polyline points="20,10 237,10 243,4 243,-10" fill="none" stroke="#334155"/>
     <text x="26" y="4" font-weight="bold" fill="#0f172a">general view Vehicle packages</text>
   </g>
-  <g id="229fb796-1b5d-487d-9f45-dce422f5afa7" role="img">
-    <title>Package Definitions</title>
-    <clipPath id="clip-229fb796-1b5d-487d-9f45-dce422f5afa7"><rect x="40" y="40" width="220" height="150"/></clipPath>
-    <path d="M40,40 L88,40 L88,52 L260,52 L260,190 L40,190 Z" fill="#eef2f6" stroke="#334155"/>
-    <path d="M40,52 L88,52" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-229fb796-1b5d-487d-9f45-dce422f5afa7)">
-      <text x="150" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Definitions</text>
-    </g>
-  </g>
-  <g id="6062d20a-6048-4620-97d4-15d934185a48" role="img">
+  <g id="879bf743-0af6-41a2-8cd0-9e9c3d0bd1a0" role="img">
     <title>Package Analysis</title>
-    <clipPath id="clip-6062d20a-6048-4620-97d4-15d934185a48"><rect x="340" y="40" width="220" height="150"/></clipPath>
+    <clipPath id="clip-879bf743-0af6-41a2-8cd0-9e9c3d0bd1a0"><rect x="340" y="40" width="220" height="150"/></clipPath>
     <path d="M340,40 L388,40 L388,52 L560,52 L560,190 L340,190 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M340,52 L388,52" fill="none" stroke="#334155"/>
-    <g clip-path="url(#clip-6062d20a-6048-4620-97d4-15d934185a48)">
+    <g clip-path="url(#clip-879bf743-0af6-41a2-8cd0-9e9c3d0bd1a0)">
       <text x="450" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Analysis</text>
     </g>
   </g>
-  <g id="058416d1-8f23-42db-9a25-dce585823a67" role="img">
+  <g id="0fe48a40-9def-4945-b414-06cc1f6ababd" role="img">
+    <title>Package Definitions</title>
+    <clipPath id="clip-0fe48a40-9def-4945-b414-06cc1f6ababd"><rect x="40" y="40" width="220" height="150"/></clipPath>
+    <path d="M40,40 L88,40 L88,52 L260,52 L260,190 L40,190 Z" fill="#eef2f6" stroke="#334155"/>
+    <path d="M40,52 L88,52" fill="none" stroke="#334155"/>
+    <g clip-path="url(#clip-0fe48a40-9def-4945-b414-06cc1f6ababd)">
+      <text x="150" y="70" text-anchor="middle" font-weight="bold" fill="#0f172a">Definitions</text>
+    </g>
+  </g>
+  <g id="1e0d73dc-7f13-46fc-b9e4-5ea0a595b8cb" role="img">
     <title>Namespace import </title>
     <polyline points="340,115 260,115" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M270,110 L260,115 L270,120" fill="none" stroke="#334155"/>

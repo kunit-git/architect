@@ -679,7 +679,7 @@ sysml:Usage::[validateUsageIsReferential],open,,
 sysml:Usage::[validateUsageVariationIsAbstract],open,,
 sysml:Usage::[validateUsageVariationOwnedFeatureMembership],open,,
 sysml:Usage::[validateUsageVariationSpecialization],open,,
-sysml:Usage::definition,partial,Usage.definition,Stored without resolution or type checking (SV2-01)
+sysml:Usage::definition,partial,Usage.types,Stored without resolution or type checking (SV2-01)
 sysml:Usage::directedUsage,open,,
 sysml:Usage::isReference,partial,Usage.isReference,Authored for usages other than attribute and reference usages; the standard derives it as not isComposite (SV2-03 audit of PortUsage pending)
 sysml:Usage::isVariation,partial,Usage.isVariation,Stored without resolution or type checking (SV2-01)

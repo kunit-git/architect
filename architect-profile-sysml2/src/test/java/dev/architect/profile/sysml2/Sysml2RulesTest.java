@@ -29,7 +29,14 @@ class Sysml2RulesTest {
   static UUID create(Sysml2Vehicle v, String kind, UUID owner, Map<String, Value> values) {
     return v.editor
         .execute(
-            new CreateItem(null, new StereotypeId(Sysml2Profile.NS, kind), owner, null, values))
+            new CreateItem(
+                null,
+                kind.contains(":")
+                    ? StereotypeId.parse(kind)
+                    : new StereotypeId(Sysml2Profile.NS, kind),
+                owner,
+                null,
+                values))
         .created()
         .getFirst();
   }
@@ -63,18 +70,23 @@ class Sysml2RulesTest {
             v ->
                 create(
                     v,
-                    "Subclassification",
+                    "org.architect.kerml:Subclassification",
                     v.id("Vehicle"),
-                    Map.of("superclassifier", new Ref(v.id("ElectricVehicle"))))));
+                    Map.of(
+                        "specific",
+                        new Ref(v.id("Vehicle")),
+                        "general",
+                        new Ref(v.id("ElectricVehicle"))))));
     assertEquals(
         List.of("SELF_SPECIALIZATION", "SPECIALIZATION_CYCLE"),
         codes(
             v ->
                 create(
                     v,
-                    "Subclassification",
+                    "org.architect.kerml:Subclassification",
                     v.id("Engine"),
-                    Map.of("superclassifier", new Ref(v.id("Engine"))))));
+                    Map.of(
+                        "specific", new Ref(v.id("Engine")), "general", new Ref(v.id("Engine"))))));
   }
 
   @Test
@@ -99,14 +111,14 @@ class Sysml2RulesTest {
         codes(
             v -> {
               var fuel = create(v, "ItemDefinition", v.root, Map.of("name", new Text("Fuel")));
-              set(v, v.id("engine"), "definition", refs(fuel));
+              set(v, v.id("engine"), "types", refs(fuel));
             }));
     assertEquals(
         List.of(),
         codes(
             v -> {
               var fuel = create(v, "ItemDefinition", v.root, Map.of("name", new Text("Fuel")));
-              set(v, v.id("engine"), "definition", refs(fuel, v.id("Engine")));
+              set(v, v.id("engine"), "types", refs(fuel, v.id("Engine")));
             }));
   }
 
@@ -143,7 +155,8 @@ class Sysml2RulesTest {
   /** A connector end with a fixed member ID. */
   static Struct end(int member, UUID feature) {
     return new Struct(
-        new UUID(0xe0d, member), new TreeMap<String, Value>(Map.of("feature", new Ref(feature))));
+        new UUID(0xe0d, member),
+        new TreeMap<String, Value>(Map.of("chain", new Many(List.of(new Ref(feature))))));
   }
 
   @Test

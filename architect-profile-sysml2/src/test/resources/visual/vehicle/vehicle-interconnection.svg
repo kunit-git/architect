@@ -8,46 +8,46 @@
     <polyline points="-20,-30 302,-30 308,-36 308,-50" fill="none" stroke="#334155"/>
     <text x="-14" y="-36" font-weight="bold" fill="#0f172a">interconnection view Vehicle interconnection</text>
   </g>
-  <g id="ff8cd0bf-27b0-4940-af33-07dc18d33008" role="img">
+  <g id="962e5817-07c0-4648-8667-791f82d16e2e" role="img">
     <title>Part definition Vehicle</title>
-    <clipPath id="clip-ff8cd0bf-27b0-4940-af33-07dc18d33008"><rect x="0" y="0" width="640" height="320"/></clipPath>
+    <clipPath id="clip-962e5817-07c0-4648-8667-791f82d16e2e"><rect x="0" y="0" width="640" height="320"/></clipPath>
     <path d="M0,0 L640,0 L640,320 L0,320 Z" fill="#dbeafe" stroke="#334155"/>
-    <g clip-path="url(#clip-ff8cd0bf-27b0-4940-af33-07dc18d33008)">
+    <g clip-path="url(#clip-962e5817-07c0-4648-8667-791f82d16e2e)">
       <text x="320" y="18" text-anchor="middle" fill="#0f172a">«part def»</text>
       <text x="320" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
     </g>
   </g>
-  <g id="962e5817-07c0-4648-8667-791f82d16e2e" role="img">
+  <g id="8e62cd11-b5bb-41d0-9558-9e2c99575763" role="img">
     <title>Part usage engine</title>
-    <clipPath id="clip-962e5817-07c0-4648-8667-791f82d16e2e"><rect x="40" y="80" width="180" height="120"/></clipPath>
+    <clipPath id="clip-8e62cd11-b5bb-41d0-9558-9e2c99575763"><rect x="40" y="80" width="180" height="120"/></clipPath>
     <path d="M50,80 L210,80 C215.52,80 220,84.48 220,90 L220,190 C220,195.52 215.52,200 210,200 L50,200 C44.48,200 40,195.52 40,190 L40,90 C40,84.48 44.48,80 50,80 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-962e5817-07c0-4648-8667-791f82d16e2e)">
+    <g clip-path="url(#clip-8e62cd11-b5bb-41d0-9558-9e2c99575763)">
       <text x="130" y="98" text-anchor="middle" fill="#0f172a">«part»</text>
       <text x="130" y="114" text-anchor="middle" fill="#0f172a">engine : Engine</text>
     </g>
   </g>
-  <g id="8e62cd11-b5bb-41d0-9558-9e2c99575763" role="img">
+  <g id="79faa25c-184c-4716-b03c-3e0ef9706a34" role="img">
     <title>Part usage transmission</title>
-    <clipPath id="clip-8e62cd11-b5bb-41d0-9558-9e2c99575763"><rect x="400" y="80" width="180" height="80"/></clipPath>
+    <clipPath id="clip-79faa25c-184c-4716-b03c-3e0ef9706a34"><rect x="400" y="80" width="180" height="80"/></clipPath>
     <path d="M410,80 L570,80 C575.52,80 580,84.48 580,90 L580,150 C580,155.52 575.52,160 570,160 L410,160 C404.48,160 400,155.52 400,150 L400,90 C400,84.48 404.48,80 410,80 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-8e62cd11-b5bb-41d0-9558-9e2c99575763)">
+    <g clip-path="url(#clip-79faa25c-184c-4716-b03c-3e0ef9706a34)">
       <text x="490" y="98" text-anchor="middle" fill="#0f172a">«part»</text>
       <text x="490" y="114" text-anchor="middle" fill="#0f172a">transmission</text>
     </g>
   </g>
-  <g id="79faa25c-184c-4716-b03c-3e0ef9706a34" role="img">
+  <g id="6660f795-b74d-4d41-93fa-97e7f6773db3" role="img">
     <title>Port torqueOut</title>
-    <clipPath id="clip-79faa25c-184c-4716-b03c-3e0ef9706a34"><rect x="212" y="130" width="16" height="16"/></clipPath>
+    <clipPath id="clip-6660f795-b74d-4d41-93fa-97e7f6773db3"><rect x="212" y="130" width="16" height="16"/></clipPath>
     <path d="M212,130 L228,130 L228,146 L212,146 Z" fill="#ffffff" stroke="#334155"/>
     <text x="231" y="142" fill="#0f172a">torqueOut</text>
   </g>
-  <g id="6660f795-b74d-4d41-93fa-97e7f6773db3" role="img">
+  <g id="eca0c3d5-6029-4fd7-9bf5-d16e0b468df4" role="img">
     <title>Port torqueIn</title>
-    <clipPath id="clip-6660f795-b74d-4d41-93fa-97e7f6773db3"><rect x="392" y="130" width="16" height="16"/></clipPath>
+    <clipPath id="clip-eca0c3d5-6029-4fd7-9bf5-d16e0b468df4"><rect x="392" y="130" width="16" height="16"/></clipPath>
     <path d="M392,130 L408,130 L408,146 L392,146 Z" fill="#ffffff" stroke="#334155"/>
     <text x="389" y="142" text-anchor="end" fill="#0f172a">torqueIn</text>
   </g>
-  <g id="1bf4d022-4e3a-4745-86e0-b56b36cf5890" role="img">
+  <g id="d76c81f7-c5de-415b-bf3e-c23bc5a60925" role="img">
     <title>Flow usage </title>
     <polyline points="228,138 382,138" fill="none" stroke="#334155"/>
     <path d="M382,143 L392,138 L382,133 Z" fill="#334155" stroke="#334155"/>

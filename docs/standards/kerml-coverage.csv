@@ -312,10 +312,10 @@ kerml:FeatureChainExpression::targetFeature,open,,
 kerml:FeatureChaining,open,,
 kerml:FeatureChaining::chainingFeature,open,,
 kerml:FeatureChaining::featureChained,open,,
-kerml:FeatureDirectionKind,implemented,Usage.direction,On usages; KerML features without a SysML kind are open
-kerml:FeatureDirectionKind::in,implemented,Usage.direction=in,
-kerml:FeatureDirectionKind::inout,implemented,Usage.direction=inout,
-kerml:FeatureDirectionKind::out,implemented,Usage.direction=out,
+kerml:FeatureDirectionKind,implemented,Feature.direction,On usages; KerML features without a SysML kind are open
+kerml:FeatureDirectionKind::in,implemented,Feature.direction=in,
+kerml:FeatureDirectionKind::inout,implemented,Feature.direction=inout,
+kerml:FeatureDirectionKind::out,implemented,Feature.direction=out,
 kerml:FeatureInverting,open,,
 kerml:FeatureInverting::featureInverted,open,,
 kerml:FeatureInverting::invertingFeature,open,,
@@ -588,7 +588,7 @@ kerml:Structure::[validateStructureSpecialization],open,,
 kerml:Subclassification,partial,Subclassification,Stereotype without KerML resolution (SV2-01)
 kerml:Subclassification::owningClassifier,open,,
 kerml:Subclassification::subclassifier,open,,
-kerml:Subclassification::superclassifier,partial,Subclassification.superclassifier,Stored without resolution or type checking (SV2-01)
+kerml:Subclassification::superclassifier,partial,Subclassification.general,Stored without resolution or type checking (SV2-01)
 kerml:Subsetting,open,,
 kerml:Subsetting::[validateSubsettingConstantConformance],open,,
 kerml:Subsetting::[validateSubsettingFeaturingTypes],open,,

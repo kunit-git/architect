@@ -40,6 +40,8 @@ class Sysml2VehicleTest {
     var expected = new TreeSet<Path>();
     var mismatched = new ArrayList<String>();
     for (var d : snapshot.diagrams().values()) {
+      // A text view is not drawn.
+      if (!snapshot.environment().diagramType(d.type()).orElseThrow().graphical()) continue;
       var scene = ProfileScene.of(snapshot, d.id(), Layouts.standard());
       assertEquals(List.of(), scene.problems(), d.name());
       var file = DIR.resolve(d.name().toLowerCase(Locale.ROOT).replace(' ', '-') + ".svg");

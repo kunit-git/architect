@@ -94,7 +94,7 @@ class Sysml2ReferenceTest {
   }
 
   @Test
-  void aModelOfTheEarlierVersionUpgradesWithoutAMapping() {
+  void aModelOfTheEarlierVersionUpgradesTo131WithoutAMapping() {
     var editor = editor(released("1.3.0"));
     var attribute =
         create(
@@ -107,14 +107,13 @@ class Sysml2ReferenceTest {
     var before = editor.state();
 
     var plan =
-        ProfileMigration.plan(
-            editor, Sysml2Environments.sysml(), MigrateRecords.Mapping.NONE, INSTALLED);
+        ProfileMigration.plan(editor, released("1.3.1"), MigrateRecords.Mapping.NONE, INSTALLED);
     assertTrue(plan.ok(), plan.blocking().toString());
     assertNotNull(plan.migration(), "the installed migration is found");
     ProfileMigration.apply(editor, plan);
 
     var snapshot = editor.state().snapshot();
-    assertEquals(Sysml2Profile.VERSION, snapshot.manifest().version());
+    assertEquals(Version.parse("1.3.1"), snapshot.manifest().version());
     assertTrue(snapshot.item(attribute).orElseThrow().get("isReference").isEmpty());
     assertEquals(Optional.of(new Bool(true)), flag(editor, attribute));
     assertEquals(Optional.of(new Bool(true)), flag(editor, part), "a part keeps its flag");
@@ -131,7 +130,7 @@ class Sysml2ReferenceTest {
         editor, "AttributeUsage", Map.of("name", new Text("mass"), "isReference", new Bool(false)));
     var plan =
         ProfileMigration.plan(
-            editor, Sysml2Environments.sysml(), MigrateRecords.Mapping.NONE, Capabilities.none());
+            editor, released("1.3.1"), MigrateRecords.Mapping.NONE, Capabilities.none());
     assertTrue(plan.byCode().containsKey("DERIVED_STORED"), plan.byCode().toString());
   }
 }

@@ -13,8 +13,9 @@ import org.junit.jupiter.api.Test;
  * SV2-14: every row of the KerML 1.0 and SysML 2.0 inventories ({@code
  * docs/standards/inventory/kerml-1.0.csv}, {@code sysml-2.0.csv}) has exactly one row in the
  * reviewed coverage maps {@code docs/standards/kerml-coverage.csv} and {@code sysml-coverage.csv},
- * and the evidence each row names exists in the compiled SysML profile. KerML evidence resolves
- * against the SysML profile until the KerML profile is bundled (ADR 0018).
+ * and the evidence each row names exists in the compiled profiles: KerML rows in {@code
+ * org.architect.kerml}, SysML rows in {@code org.architect.sysml2} or the KerML profile it is built
+ * on (ADR 0018).
  *
  * <p>Outcomes: {@code implemented} (evidence required: the construct and its constraint are
  * enforced as the standard states), {@code partial} (represented, with the missing part in the
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Test;
  * {@link #OPEN_KERML} and {@link #OPEN_SYSML} with each change that maps rows.
  */
 class Sysml2CoverageTest {
+  static final String KERML = dev.architect.profile.kerml.KermlProfile.NS;
   static final Path INVENTORIES = Path.of("..", "docs", "standards", "inventory");
   static final Path STANDARDS = Path.of("..", "docs", "standards");
   static final Set<String> OUTCOMES =
@@ -86,7 +88,12 @@ class Sysml2CoverageTest {
         }
         for (var token : row.evidence().trim().split("\\s+"))
           if (!token.isEmpty()) {
-            var why = CoverageMap.resolve(env, Sysml2Profile.NS, token, SnapshotValidator.CODES);
+            // KerML rows name the KerML profile's evidence; SysML rows the SysML one's, which
+            // includes what it inherits from KerML.
+            var ns = m.coverage().startsWith("kerml") ? KERML : Sysml2Profile.NS;
+            var why = CoverageMap.resolve(env, ns, token, SnapshotValidator.CODES);
+            if (why != null && !ns.equals(KERML))
+              why = CoverageMap.resolve(env, KERML, token, SnapshotValidator.CODES);
             if (why != null) problems.add(row.id() + ": " + token + " " + why);
           }
       }

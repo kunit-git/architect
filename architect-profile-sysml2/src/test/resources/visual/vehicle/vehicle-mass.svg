@@ -8,41 +8,41 @@
     <polyline points="-20,-30 225,-30 231,-36 231,-50" fill="none" stroke="#334155"/>
     <text x="-14" y="-36" font-weight="bold" fill="#0f172a">interconnection view Vehicle mass</text>
   </g>
-  <g id="d76c81f7-c5de-415b-bf3e-c23bc5a60925" role="img">
+  <g id="066f75c8-6755-49cd-9567-8852ea58b5d3" role="img">
     <title>Part definition Vehicle</title>
-    <clipPath id="clip-d76c81f7-c5de-415b-bf3e-c23bc5a60925"><rect x="0" y="0" width="640" height="300"/></clipPath>
+    <clipPath id="clip-066f75c8-6755-49cd-9567-8852ea58b5d3"><rect x="0" y="0" width="640" height="300"/></clipPath>
     <path d="M0,0 L640,0 L640,300 L0,300 Z" fill="#dbeafe" stroke="#334155"/>
-    <g clip-path="url(#clip-d76c81f7-c5de-415b-bf3e-c23bc5a60925)">
+    <g clip-path="url(#clip-066f75c8-6755-49cd-9567-8852ea58b5d3)">
       <text x="320" y="18" text-anchor="middle" fill="#0f172a">«part def»</text>
       <text x="320" y="34" text-anchor="middle" font-weight="bold" fill="#0f172a">Vehicle</text>
     </g>
   </g>
-  <g id="83707289-f9f4-4e50-a11e-283acc91113e" role="img">
+  <g id="d993d9a1-a783-4c5c-a5a4-d43aa0a72945" role="img">
     <title>Constraint usage massLimit</title>
-    <clipPath id="clip-83707289-f9f4-4e50-a11e-283acc91113e"><rect x="340" y="100" width="200" height="90"/></clipPath>
+    <clipPath id="clip-d993d9a1-a783-4c5c-a5a4-d43aa0a72945"><rect x="340" y="100" width="200" height="90"/></clipPath>
     <path d="M350,100 L530,100 C535.52,100 540,104.48 540,110 L540,180 C540,185.52 535.52,190 530,190 L350,190 C344.48,190 340,185.52 340,180 L340,110 C340,104.48 344.48,100 350,100 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-83707289-f9f4-4e50-a11e-283acc91113e)">
+    <g clip-path="url(#clip-d993d9a1-a783-4c5c-a5a4-d43aa0a72945)">
       <text x="440" y="118" text-anchor="middle" fill="#0f172a">«constraint»</text>
       <text x="440" y="134" text-anchor="middle" fill="#0f172a">massLimit</text>
       <text x="346" y="154" fill="#0f172a">total &lt;= 2000</text>
     </g>
   </g>
-  <g id="9a3716f6-d564-4f33-a0cc-47aa04c1d1f2" role="img">
+  <g id="83707289-f9f4-4e50-a11e-283acc91113e" role="img">
     <title>Attribute usage mass</title>
-    <clipPath id="clip-9a3716f6-d564-4f33-a0cc-47aa04c1d1f2"><rect x="40" y="200" width="160" height="60"/></clipPath>
+    <clipPath id="clip-83707289-f9f4-4e50-a11e-283acc91113e"><rect x="40" y="200" width="160" height="60"/></clipPath>
     <path d="M50,200 L190,200 C195.52,200 200,204.48 200,210 L200,250 C200,255.52 195.52,260 190,260 L50,260 C44.48,260 40,255.52 40,250 L40,210 C40,204.48 44.48,200 50,200 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-9a3716f6-d564-4f33-a0cc-47aa04c1d1f2)">
+    <g clip-path="url(#clip-83707289-f9f4-4e50-a11e-283acc91113e)">
       <text x="120" y="218" text-anchor="middle" fill="#0f172a">«attribute»</text>
       <text x="120" y="234" text-anchor="middle" fill="#0f172a">mass : MassValue</text>
     </g>
   </g>
-  <g id="d993d9a1-a783-4c5c-a5a4-d43aa0a72945" role="img">
+  <g id="0265e702-67ff-49f3-bb8b-5fbbb73cc822" role="img">
     <title>Parameter in total</title>
-    <clipPath id="clip-d993d9a1-a783-4c5c-a5a4-d43aa0a72945"><rect x="432" y="182" width="16" height="16"/></clipPath>
+    <clipPath id="clip-0265e702-67ff-49f3-bb8b-5fbbb73cc822"><rect x="432" y="182" width="16" height="16"/></clipPath>
     <path d="M432,182 L448,182 L448,198 L432,198 Z" fill="#ffffff" stroke="#334155"/>
     <text x="440" y="213" text-anchor="middle" fill="#0f172a">in total</text>
   </g>
-  <g id="77de8f21-4bb8-4158-ae0d-b1a5448ed834" role="img">
+  <g id="f64f22a8-03d1-46f2-a028-8a33cea8449e" role="img">
     <title>Binding </title>
     <polyline points="200,220 432,191" fill="none" stroke="#334155"/>
     <text x="316" y="199.5" text-anchor="middle" fill="#0f172a">=</text>

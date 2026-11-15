@@ -45,6 +45,7 @@ final class Sysml2Vehicle {
     v.useCases();
     v.overview();
     v.packages();
+    v.textView();
     v.interconnection();
     v.parametrics();
     v.actionFlow();
@@ -72,17 +73,17 @@ final class Sysml2Vehicle {
     tool(null, "specialization", Map.of("specific", electric, "general", vehicle), null, 0, 0);
     var mass = tool("MassValue", "attributeDefinition", Map.of("owner", root), null, 780, 40);
     tool("fuelIn", "port", Map.of("owner", engine), null, 0, 0);
-    item("engine", "PartUsage", vehicle, null, Map.of("definition", refs(engine)));
+    item("engine", "PartUsage", vehicle, null, Map.of("types", refs(engine)));
     item(
         "wheels",
         "PartUsage",
         vehicle,
         null,
-        Map.of("definition", refs(wheel), "multiplicity", new Text("4")));
-    item("mass", "AttributeUsage", vehicle, null, Map.of("definition", refs(mass)));
+        Map.of("types", refs(wheel), "multiplicity", new Text("4")));
+    item("mass", "AttributeUsage", vehicle, null, Map.of("types", refs(mass)));
     resize(vehicle, 40, 40, 220, 200);
     var vehicleB = tool("vehicleB", "part", Map.of("owner", root), null, 780, 240);
-    set(vehicleB, "definition", refs(vehicle));
+    set(vehicleB, "types", refs(vehicle));
   }
 
   private void requirements() {
@@ -90,16 +91,15 @@ final class Sysml2Vehicle {
     var requirement =
         tool("MassRequirement", "requirementDefinition", Map.of("owner", root), null, 40, 40);
     set(requirement, "shortName", new Text("R1"));
-    set(
-        requirement,
-        "documentation",
-        new Text("The total mass of the vehicle shall not exceed 2000 kg."));
-    item(
-        "vehicle",
-        "ReferenceUsage",
-        requirement,
-        "subject",
-        Map.of("definition", refs(id("Vehicle"))));
+    // Documentation is owned elements (SV2-02).
+    editor.execute(
+        new CreateItem(
+            null,
+            new StereotypeId(dev.architect.profile.kerml.KermlProfile.NS, "Documentation"),
+            requirement,
+            null,
+            Map.of("body", new Text("The total mass of the vehicle shall not exceed 2000 kg."))));
+    item("vehicle", "ReferenceUsage", requirement, "subject", Map.of("types", refs(id("Vehicle"))));
     item(
         "massLimit",
         "ConstraintUsage",
@@ -108,7 +108,7 @@ final class Sysml2Vehicle {
         Map.of("expression", new Text("vehicle.mass <= 2000")));
     resize(requirement, 40, 40, 280, 220);
     var usage = tool("vehicleMass", "requirement", Map.of("owner", root), null, 420, 40);
-    set(usage, "definition", refs(requirement));
+    set(usage, "types", refs(requirement));
     shown(id("vehicleB"), 420, 300, 200, 90);
     tool(
         null,
@@ -124,7 +124,7 @@ final class Sysml2Vehicle {
     var drive = tool("Drive", "useCaseDefinition", Map.of("owner", root), null, 240, 40);
     tool("driver", "actor", Map.of("owner", drive), null, 40, 60);
     var subject = tool("vehicle", "subject", Map.of("owner", drive), null, 520, 60);
-    set(subject, "definition", refs(id("Vehicle")));
+    set(subject, "types", refs(id("Vehicle")));
     var park = tool("park", "useCase", Map.of("owner", root), null, 240, 260);
     tool(null, "include", Map.of("includer", drive, "included", park), null, 0, 0);
   }
@@ -174,7 +174,7 @@ final class Sysml2Vehicle {
     var in = tool("torqueIn", "port", Map.of("owner", transmission), viewOf(transmission), 0, 50);
     var flow =
         tool(null, "flow", Map.of("owner", vehicle, "source", out, "target", in), null, 0, 0);
-    set(flow, "payloadType", refs(torque));
+    set(flow, "payloadTypes", refs(torque));
   }
 
   private void actionFlow() {
@@ -231,6 +231,15 @@ final class Sysml2Vehicle {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  /** The model's members as SysML text (ADR 0018), the view the text editor opens. */
+  private void textView() {
+    editor.execute(
+        new CreateDiagram(
+            new DiagramTypeId(dev.architect.profile.kerml.KermlProfile.NS, "TextView"),
+            root,
+            "Vehicle model text"));
+  }
 
   private void diagram(String type, UUID owner, String name) {
     diagram =

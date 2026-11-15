@@ -28,6 +28,14 @@ import java.util.TreeMap;
 public final class Sysml2Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml2");
   public static final Version VERSION = Version.parse("2.0.0");
+
+  /**
+   * False while {@link #VERSION} is being developed (ADR 0018: 2.0.0 is frozen once its
+   * representation has carried the libraries and the vehicle model through text); the release test
+   * then accepts an unfrozen package. Set it when the version is frozen, and before a release.
+   */
+  public static final boolean FROZEN = false;
+
   public static final String NS = ID.value();
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.sysml2.text", 1);
 

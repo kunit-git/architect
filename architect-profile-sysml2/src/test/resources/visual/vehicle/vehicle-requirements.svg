@@ -27,25 +27,25 @@
       <text x="46" y="198" fill="#0f172a">massLimit</text>
     </g>
   </g>
-  <g id="026ec0dd-d0d0-48a5-bcb9-6aa6d32a2d39" role="img">
+  <g id="94292207-7a07-4b0a-9b90-567ca4a24e02" role="img">
     <title>Requirement usage vehicleMass</title>
-    <clipPath id="clip-026ec0dd-d0d0-48a5-bcb9-6aa6d32a2d39"><rect x="420" y="40" width="240" height="110"/></clipPath>
+    <clipPath id="clip-94292207-7a07-4b0a-9b90-567ca4a24e02"><rect x="420" y="40" width="240" height="110"/></clipPath>
     <path d="M430,40 L650,40 C655.52,40 660,44.48 660,50 L660,140 C660,145.52 655.52,150 650,150 L430,150 C424.48,150 420,145.52 420,140 L420,50 C420,44.48 424.48,40 430,40 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-026ec0dd-d0d0-48a5-bcb9-6aa6d32a2d39)">
+    <g clip-path="url(#clip-94292207-7a07-4b0a-9b90-567ca4a24e02)">
       <text x="540" y="58" text-anchor="middle" fill="#0f172a">«requirement»</text>
       <text x="426" y="74" fill="#0f172a">vehicleMass : &lt;R1&gt; MassRequirement</text>
     </g>
   </g>
-  <g id="94292207-7a07-4b0a-9b90-567ca4a24e02" role="img">
+  <g id="264ce4eb-5ca7-4c66-8bdd-e551421b7e3f" role="img">
     <title>Part usage vehicleB</title>
-    <clipPath id="clip-94292207-7a07-4b0a-9b90-567ca4a24e02"><rect x="420" y="300" width="200" height="90"/></clipPath>
+    <clipPath id="clip-264ce4eb-5ca7-4c66-8bdd-e551421b7e3f"><rect x="420" y="300" width="200" height="90"/></clipPath>
     <path d="M430,300 L610,300 C615.52,300 620,304.48 620,310 L620,380 C620,385.52 615.52,390 610,390 L430,390 C424.48,390 420,385.52 420,380 L420,310 C420,304.48 424.48,300 430,300 Z" fill="#eef2f6" stroke="#334155"/>
-    <g clip-path="url(#clip-94292207-7a07-4b0a-9b90-567ca4a24e02)">
+    <g clip-path="url(#clip-264ce4eb-5ca7-4c66-8bdd-e551421b7e3f)">
       <text x="520" y="318" text-anchor="middle" fill="#0f172a">«part»</text>
       <text x="520" y="334" text-anchor="middle" fill="#0f172a">vehicleB : Vehicle</text>
     </g>
   </g>
-  <g id="f30a5bca-b5b4-472b-9e35-d2e41c5c63f5" role="img">
+  <g id="9f86a871-94c6-4f97-8ee8-6b979bd97fa1" role="img">
     <title>Satisfy requirement usage </title>
     <polyline points="523.6,300 535.6,150" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <path d="M539.79,160.37 L535.6,150 L529.82,159.57" fill="none" stroke="#334155"/>

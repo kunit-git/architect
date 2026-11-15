@@ -20,7 +20,8 @@ class Sysml2PreviewTest {
             .toList();
     assertEquals(List.of(), notRun);
     result.sceneProblems().values().forEach(p -> assertEquals(List.of(), p));
-    assertEquals(5, result.diagrams().size());
+    // The five SysML views and KerML's text view (ADR 0018).
+    assertEquals(6, result.diagrams().size());
     var blocking = result.findings().stream().filter(f -> f.blocking()).toList();
     assertEquals(List.of(), blocking);
   }
