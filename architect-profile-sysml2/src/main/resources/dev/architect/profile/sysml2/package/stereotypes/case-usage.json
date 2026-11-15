@@ -5,19 +5,6 @@
   "specializes": [
     "CalculationUsage"
   ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "CaseDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
-  ],
   "contains": [
     {
       "role": "subject",

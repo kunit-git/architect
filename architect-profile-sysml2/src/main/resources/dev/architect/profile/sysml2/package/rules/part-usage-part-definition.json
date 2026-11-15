@@ -9,12 +9,12 @@
     "implies": [
       {
         "present": {
-          "follow": "definition"
+          "follow": "types"
         }
       },
       {
         "any": {
-          "follow": "definition"
+          "follow": "types"
         },
         "as": "d",
         "satisfies": {
@@ -28,6 +28,6 @@
   },
   "message": "{name} is a part but none of its definitions is a part definition",
   "fields": [
-    "definition"
+    "types"
   ]
 }

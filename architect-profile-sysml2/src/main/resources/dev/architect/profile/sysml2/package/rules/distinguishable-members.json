@@ -3,7 +3,7 @@
   "category": "semantic",
   "severity": "warning",
   "targets": [
-    "Element"
+    "org.architect.kerml:Element"
   ],
   "rule": {
     "implies": [

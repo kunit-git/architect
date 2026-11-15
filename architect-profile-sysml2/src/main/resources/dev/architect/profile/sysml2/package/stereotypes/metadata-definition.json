@@ -3,6 +3,7 @@
   "label": "Metadata definition",
   "treeIcon": "Md",
   "specializes": [
-    "ItemDefinition"
+    "ItemDefinition",
+    "org.architect.kerml:Metaclass"
   ]
 }

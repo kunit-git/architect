@@ -3,24 +3,22 @@
   "category": "semantic",
   "severity": "error",
   "targets": [
-    "Subclassification"
+    "org.architect.kerml:Subclassification"
   ],
   "rule": {
     "not": {
       "eq": [
         {
-          "follow": "superclassifier"
+          "follow": "general"
         },
         {
-          "owner": {
-            "var": "self"
-          }
+          "follow": "specific"
         }
       ]
     }
   },
   "message": "A definition cannot specialize itself",
   "fields": [
-    "superclassifier"
+    "general"
   ]
 }

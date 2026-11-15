@@ -3,8 +3,8 @@
   "label": "Interconnection view",
   "treeIcon": "iv",
   "owners": [
-    "Package",
-    "RootNamespace",
+    "org.architect.kerml:Package",
+    "org.architect.kerml:RootNamespace",
     "ItemDefinition",
     "ItemUsage",
     "PortDefinition",
@@ -131,8 +131,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace"
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace"
           ],
           "context": true
         }
@@ -162,8 +162,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -198,8 +198,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -234,8 +234,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -270,8 +270,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -306,8 +306,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -342,8 +342,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -377,14 +377,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -403,8 +407,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -438,14 +442,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -464,8 +472,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -499,14 +507,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -525,8 +537,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ItemDefinition",
             "ItemUsage",
             "PortDefinition",
@@ -562,14 +574,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -588,14 +604,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Comment",
+          "create": "org.architect.kerml:Comment",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -618,8 +634,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace"
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace"
           ],
           "context": true
         }
@@ -651,8 +667,8 @@
           "targets": [
             "ItemDefinition",
             "ItemUsage",
-            "Package",
-            "RootNamespace"
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace"
           ],
           "context": true
         }
@@ -711,22 +727,22 @@
   ],
   "nesting": [
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ItemDefinition",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ItemDefinition",
       "ownsChild": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ItemUsage",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ItemUsage",
       "ownsChild": true
     },
@@ -780,32 +796,32 @@
       "boundary": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ConstraintDefinition",
       "ownsChild": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ConstraintUsage",
       "ownsChild": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "AttributeUsage",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ConstraintDefinition",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ConstraintUsage",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "AttributeUsage",
       "ownsChild": true
     },

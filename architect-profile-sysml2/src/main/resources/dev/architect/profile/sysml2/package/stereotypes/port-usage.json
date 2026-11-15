@@ -7,17 +7,6 @@
   ],
   "properties": [
     {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "PortDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
       "key": "isConjugated",
       "label": "Conjugated (~)",
       "type": "boolean",

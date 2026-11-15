@@ -3,8 +3,8 @@
   "label": "Action flow view",
   "treeIcon": "afv",
   "owners": [
-    "Package",
-    "RootNamespace",
+    "org.architect.kerml:Package",
+    "org.architect.kerml:RootNamespace",
     "ActionDefinition",
     "ActionUsage"
   ],
@@ -171,8 +171,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace"
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace"
           ],
           "context": true
         }
@@ -202,8 +202,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "ActionDefinition",
             "ActionUsage"
           ],
@@ -828,14 +828,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -885,14 +889,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -911,14 +919,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Comment",
+          "create": "org.architect.kerml:Comment",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -936,22 +944,22 @@
   ],
   "nesting": [
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ActionDefinition",
       "ownsChild": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "ActionUsage",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ActionDefinition",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "ActionUsage",
       "ownsChild": true
     },

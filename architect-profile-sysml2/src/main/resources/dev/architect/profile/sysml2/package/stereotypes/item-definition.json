@@ -3,6 +3,7 @@
   "label": "Item definition",
   "treeIcon": "It",
   "specializes": [
-    "OccurrenceDefinition"
+    "OccurrenceDefinition",
+    "org.architect.kerml:Structure"
   ]
 }

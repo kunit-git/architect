@@ -59,7 +59,7 @@
     {
       "role": "chainFeatures",
       "targets": [
-        "Feature"
+        "ChainFeature"
       ]
     }
   ],

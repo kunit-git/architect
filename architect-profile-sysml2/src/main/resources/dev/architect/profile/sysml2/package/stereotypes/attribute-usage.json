@@ -7,17 +7,6 @@
   ],
   "properties": [
     {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "AttributeDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
       "key": "isReference",
       "label": "Reference (ref)",
       "type": "boolean",

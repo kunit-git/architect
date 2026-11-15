@@ -3,30 +3,7 @@
   "label": "Flow usage",
   "specializes": [
     "ConnectorAsUsage",
-    "ActionUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "FlowDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
-      "key": "payloadType",
-      "label": "Payload",
-      "type": {
-        "reference": [
-          "Definition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
+    "ActionUsage",
+    "org.architect.kerml:Flow"
   ]
 }

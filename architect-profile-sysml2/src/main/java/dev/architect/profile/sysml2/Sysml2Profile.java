@@ -27,7 +27,7 @@ import java.util.TreeMap;
  */
 public final class Sysml2Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml2");
-  public static final Version VERSION = Version.parse("1.3.1");
+  public static final Version VERSION = Version.parse("2.0.0");
   public static final String NS = ID.value();
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.sysml2.text", 1);
 
@@ -97,6 +97,10 @@ public final class Sysml2Profile {
    * released versions, and the record migrations between them.
    */
   public static Capabilities install(Capabilities base) {
+    // SysML v2 is built on KerML (ADR 0018): its package depends on the bundled KerML one.
+    var kerml = dev.architect.profile.kerml.KermlProfile.bundledPackage();
+    if (!base.isBundled(kerml.digest()))
+      base = dev.architect.profile.kerml.KermlProfile.install(base);
     var installed = base.with(TEXT, new Sysml2Text()).withBundled(bundledPackage());
     for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
     return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());

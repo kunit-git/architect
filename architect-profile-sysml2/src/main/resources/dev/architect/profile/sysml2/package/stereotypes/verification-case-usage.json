@@ -7,17 +7,6 @@
   ],
   "properties": [
     {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "VerificationCaseDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
       "key": "verifies",
       "label": "Verifies",
       "type": {

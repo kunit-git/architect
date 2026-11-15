@@ -109,70 +109,60 @@
       "key": "isComposite",
       "label": "Composite",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isPortion",
       "label": "Portion",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isDerived",
       "label": "Derived",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isEnd",
       "label": "End",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isConstant",
       "label": "Constant",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isVariable",
       "label": "Variable",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isOrdered",
       "label": "Ordered",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isUnique",
       "label": "Unique",
       "type": "boolean",
-      "multiplicity": "1",
       "default": true
     },
     {
       "key": "isReturn",
       "label": "Return parameter",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isNonFeatureMember",
       "label": "Member only",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
@@ -184,14 +174,12 @@
       "key": "isDefault",
       "label": "Default value",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isInitial",
       "label": "Initial value",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     }
   ],
@@ -199,7 +187,7 @@
     {
       "role": "crossFeature",
       "targets": [
-        "Feature"
+        "CrossFeature"
       ],
       "multiplicity": "0..1"
     }

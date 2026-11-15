@@ -31,11 +31,13 @@
       "stereotypes/behavior.json",
       "stereotypes/binding-connector.json",
       "stereotypes/boolean-expression.json",
+      "stereotypes/chain-feature.json",
       "stereotypes/class.json",
       "stereotypes/classifier.json",
       "stereotypes/comment.json",
       "stereotypes/conjugation.json",
       "stereotypes/connector.json",
+      "stereotypes/cross-feature.json",
       "stereotypes/data-type.json",
       "stereotypes/dependency.json",
       "stereotypes/disjoining.json",
@@ -95,6 +97,11 @@
       "notation/predicate-box.json",
       "notation/specialization-line.json",
       "notation/structure-box.json"
+    ],
+    "libraries": [
+      "libraries/data-type-library.json",
+      "libraries/function-library.json",
+      "libraries/semantic-library.json"
     ]
   }
 }

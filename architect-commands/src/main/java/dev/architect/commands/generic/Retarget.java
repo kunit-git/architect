@@ -83,7 +83,9 @@ public record Retarget(UUID connection, String role, UUID member, UUID target) i
           new SetValue(
                   connection,
                   ValuePath.of(e.key()).index(index).field(e.typeField()),
-                  new Ref(target))
+                  scope.env().endIsChain(item.stereotype(), e)
+                      ? new Many(List.of(new Ref(target)))
+                      : new Ref(target))
               .execute(scope);
       }
     }

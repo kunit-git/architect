@@ -10,14 +10,12 @@
       "key": "isRecursive",
       "label": "Recursive",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isImportAll",
       "label": "Import all",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {

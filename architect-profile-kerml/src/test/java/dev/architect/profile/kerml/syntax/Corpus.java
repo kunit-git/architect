@@ -13,7 +13,7 @@ import java.util.*;
  * standard library archives and the normative vehicle example). Without the cache the tests that
  * need it are skipped, unless {@code -Darchitect.standards.required=true} (CI) makes them fail.
  */
-final class Corpus {
+public final class Corpus {
   static final Path CACHE = Path.of("..", "target", "standards");
   static final Path FIXTURES = Path.of("..", "scripts", "sysml-study", "fixtures");
 
@@ -56,7 +56,7 @@ final class Corpus {
   }
 
   /** Skips (or, when required, fails) the calling test without the cached artifacts. */
-  static void requireCache() {
+  public static void requireCache() {
     boolean present =
         Files.isRegularFile(CACHE.resolve(EXAMPLE))
             && LIBRARIES.stream().allMatch(l -> Files.isRegularFile(CACHE.resolve(l)));

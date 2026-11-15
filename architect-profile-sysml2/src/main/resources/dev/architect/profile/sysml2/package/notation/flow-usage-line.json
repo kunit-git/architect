@@ -4,6 +4,6 @@
   "kind": "edge",
   "line": "solid",
   "targetEnd": "arrow",
-  "label": "{payloadType}",
+  "label": "{payloadTypes}",
   "accessibility": "Flow usage {name}"
 }

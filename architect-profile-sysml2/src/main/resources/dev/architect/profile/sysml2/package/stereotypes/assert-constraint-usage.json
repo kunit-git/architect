@@ -3,7 +3,8 @@
   "label": "Assert constraint usage",
   "treeIcon": "as",
   "specializes": [
-    "ConstraintUsage"
+    "ConstraintUsage",
+    "org.architect.kerml:Invariant"
   ],
   "properties": [
     {

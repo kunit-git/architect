@@ -7,17 +7,6 @@
   ],
   "properties": [
     {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "OccurrenceDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
       "key": "isIndividual",
       "label": "Individual",
       "type": "boolean",

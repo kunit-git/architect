@@ -3,8 +3,8 @@
   "label": "State transition view",
   "treeIcon": "stv",
   "owners": [
-    "Package",
-    "RootNamespace",
+    "org.architect.kerml:Package",
+    "org.architect.kerml:RootNamespace",
     "StateDefinition",
     "StateUsage"
   ],
@@ -87,8 +87,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace"
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace"
           ],
           "context": true
         }
@@ -118,8 +118,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "StateDefinition",
             "StateUsage"
           ],
@@ -361,14 +361,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Comment",
+          "create": "org.architect.kerml:Comment",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -386,22 +386,22 @@
   ],
   "nesting": [
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "StateDefinition",
       "ownsChild": true
     },
     {
-      "parent": "Package",
+      "parent": "org.architect.kerml:Package",
       "child": "StateUsage",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "StateDefinition",
       "ownsChild": true
     },
     {
-      "parent": "RootNamespace",
+      "parent": "org.architect.kerml:RootNamespace",
       "child": "StateUsage",
       "ownsChild": true
     },

@@ -3,7 +3,8 @@
   "label": "Constraint definition",
   "treeIcon": "Co",
   "specializes": [
-    "OccurrenceDefinition"
+    "OccurrenceDefinition",
+    "org.architect.kerml:Predicate"
   ],
   "properties": [
     {

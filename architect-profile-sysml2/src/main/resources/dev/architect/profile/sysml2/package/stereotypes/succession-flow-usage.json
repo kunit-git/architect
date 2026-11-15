@@ -2,6 +2,7 @@
   "id": "SuccessionFlowUsage",
   "label": "Succession flow usage",
   "specializes": [
-    "FlowUsage"
+    "FlowUsage",
+    "org.architect.kerml:SuccessionFlow"
   ]
 }

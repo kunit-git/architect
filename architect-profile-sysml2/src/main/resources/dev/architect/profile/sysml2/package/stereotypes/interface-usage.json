@@ -3,18 +3,5 @@
   "label": "Interface usage",
   "specializes": [
     "ConnectionUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "InterfaceDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "id": "CrossFeature",
+  "label": "Cross feature",
+  "treeIcon": "Xf",
+  "specializes": [
+    "Feature"
+  ]
+}

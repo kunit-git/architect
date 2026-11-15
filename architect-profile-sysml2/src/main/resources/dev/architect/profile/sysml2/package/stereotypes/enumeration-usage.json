@@ -4,18 +4,5 @@
   "treeIcon": "e",
   "specializes": [
     "AttributeUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "EnumerationDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
   ]
 }

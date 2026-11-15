@@ -4,18 +4,5 @@
   "treeIcon": "u",
   "specializes": [
     "CaseUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "UseCaseDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
   ]
 }

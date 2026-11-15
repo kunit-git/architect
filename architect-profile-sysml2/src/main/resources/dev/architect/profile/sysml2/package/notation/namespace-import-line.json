@@ -1,6 +1,6 @@
 {
   "id": "NamespaceImport.line",
-  "for": "NamespaceImport",
+  "for": "org.architect.kerml:NamespaceImport",
   "kind": "edge",
   "line": "dashed",
   "targetEnd": "open-arrow",

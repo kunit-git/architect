@@ -54,6 +54,24 @@ public final class Kerml {
   private final Map<UUID, List<UUID>> generals = new HashMap<>();
   private final Map<UUID, String> effectiveNames = new HashMap<>();
   private final Set<UUID> unready;
+  private UUID ignored;
+  private Set<UUID> redefining = Set.of();
+  private boolean includeRedefined;
+
+  /**
+   * {@code lookup} seeing inherited features that a general already redefined: the target of a
+   * redefinition or subsetting may be any feature of a general type, not only the visible ones.
+   */
+  public <T> T seeingRedefined(java.util.function.Supplier<T> lookup) {
+    var before = includeRedefined;
+    includeRedefined = true;
+    try {
+      return lookup.get();
+    } finally {
+      includeRedefined = before;
+    }
+  }
+
   private List<Membership> global;
 
   private Kerml(ProfileEnvironment env, ItemLookup model, Implicit implicit, Set<UUID> unready) {
@@ -77,8 +95,32 @@ public final class Kerml {
    * is postponed rather than continued outward.
    */
   public static Kerml reading(
-      ProfileEnvironment env, ItemLookup model, Implicit implicit, Set<UUID> unready) {
-    return new Kerml(env, model, implicit, unready);
+      ProfileEnvironment env,
+      ItemLookup model,
+      Implicit implicit,
+      Set<UUID> unready,
+      Set<UUID> redefining) {
+    var k = new Kerml(env, model, implicit, unready);
+    k.redefining = redefining;
+    return k;
+  }
+
+  /**
+   * {@code lookup} with {@code ns} treated as ready: the namespace whose own imports or generals
+   * are being resolved does not wait for itself.
+   */
+  public <T> T ignoring(UUID ns, java.util.function.Supplier<T> lookup) {
+    var before = ignored;
+    ignored = ns;
+    try {
+      return lookup.get();
+    } finally {
+      ignored = before;
+    }
+  }
+
+  private boolean waits(UUID ns) {
+    return !ns.equals(ignored) && unready.contains(ns);
   }
 
   /** A signal that a lookup must wait for a namespace that is not ready. */
@@ -233,11 +275,20 @@ public final class Kerml {
       for (var c : children(type))
         if (isA(c, "Specialization") && refs(c, "specific").contains(type))
           out.addAll(refs(c, "general"));
-      for (var key : List.of("types", "subsets", "redefines", "references", "conjugates"))
+      boolean feature = isA(item, "Feature");
+      // A feature's typing does not stop its implicit subsetting (of Base::things); its own
+      // subsettings, redefinitions, references and chains do.
+      int typings = 0;
+      if (feature) {
+        typings = refs(item, "types").size();
+        out.addAll(refs(item, "types"));
+      }
+      for (var key : List.of("subsets", "redefines", "references", "conjugates"))
         out.addAll(refs(item, key));
+      if (feature && refs(item, "redefines").isEmpty()) out.addAll(implicitlyRedefined(item));
       var chain = refs(item, "chains");
       if (!chain.isEmpty()) out.add(chain.getLast());
-      if (out.isEmpty()) {
+      if (out.size() == typings) {
         var general = implicit.general(this, item);
         if (general != null && !general.equals(type)) out.add(general);
       }
@@ -254,11 +305,69 @@ public final class Kerml {
     if (!visiting.add(type)) return List.of();
     var out = new ArrayList<Membership>();
     for (var g : generals(type)) {
-      if (unready.contains(g)) throw new Postponed();
+      if (waits(g)) throw new Postponed();
+      // What g's own features redefine is replaced in g, so it is not inherited through g.
+      var hidden = new HashSet<UUID>();
+      for (var m : owned(g)) {
+        if (redefining.contains(m.element())) throw new Postponed();
+        hidden.addAll(redefinedBy(m.element()));
+      }
       for (var m : owned(g)) if (!m.visibility().equals("private")) out.add(m);
-      for (var m : inherited(g, visiting)) if (!m.visibility().equals("private")) out.add(m);
+      for (var m : inherited(g, visiting))
+        if (!m.visibility().equals("private")
+            && (includeRedefined || !hidden.contains(m.element()))) out.add(m);
     }
     visiting.remove(type);
+    return out;
+  }
+
+  /** The features {@code feature} redefines, directly or through what those redefine. */
+  Set<UUID> redefinedBy(UUID feature) {
+    var out = new LinkedHashSet<UUID>();
+    var todo = new ArrayDeque<UUID>(List.of(feature));
+    while (!todo.isEmpty()) {
+      var f = todo.pop();
+      var item = item(f).orElse(null);
+      if (item == null) continue;
+      var explicit = refs(item, "redefines");
+      for (var r : explicit.isEmpty() ? implicitlyRedefined(item) : explicit)
+        if (out.add(r)) todo.push(r);
+    }
+    return out;
+  }
+
+  /**
+   * The features a feature redefines without saying so (KerML 1.0 §8.4.4: the directed features of
+   * a behavior or step redefine those of its generals, and end features redefine the ends of their
+   * owner's generals): the same-named features of the same kind in the owner's generals.
+   */
+  List<UUID> implicitlyRedefined(Item feature) {
+    boolean directed = feature.values().get("direction") != null;
+    boolean end = feature.values().get("isEnd") instanceof Value.Bool b && b.value();
+    if (feature.ownerId() == null || !(directed || end)) return List.of();
+    var name = text(feature, "name");
+    var owner = item(feature.ownerId()).orElse(null);
+    if (name == null || owner == null) return List.of();
+    if (directed && !end && !(isA(owner, "Behavior") || isA(owner, "Step"))) return List.of();
+    var out = new ArrayList<UUID>();
+    var seen = new HashSet<UUID>();
+    var todo = new ArrayDeque<>(generals(owner.id()));
+    while (!todo.isEmpty()) {
+      var g = todo.pop();
+      if (!seen.add(g)) continue;
+      boolean found = false;
+      for (var m : owned(g))
+        if (m.name().equals(name) && !m.element().equals(feature.id())) {
+          var other = item(m.element()).orElse(null);
+          if (other == null) continue;
+          boolean otherEnd = other.values().get("isEnd") instanceof Value.Bool ob && ob.value();
+          if (end ? otherEnd : other.values().get("direction") != null) {
+            out.add(m.element());
+            found = true;
+          }
+        }
+      if (!found) todo.addAll(generals(g));
+    }
     return out;
   }
 
@@ -272,7 +381,7 @@ public final class Kerml {
       boolean recursive = c.values().get("isRecursive") instanceof Value.Bool b && b.value();
       if (isA(c, "NamespaceImport")) {
         for (var target : refs(c, "importedNamespace")) {
-          if (unready.contains(target)) throw new Postponed();
+          if (waits(target)) throw new Postponed();
           for (var m : visibleFromOutside(target, visiting)) {
             out.add(new Membership(m.name(), m.element(), vis));
             if (recursive) out.addAll(recursiveMembers(m.element(), vis, new HashSet<>()));
@@ -354,9 +463,16 @@ public final class Kerml {
   }
 
   private Resolution pick(List<UUID> found, String name) {
+    if (found.size() > 1) {
+      // A feature found together with one that redefines it is replaced by that one.
+      var replaced = new HashSet<UUID>();
+      for (var f : found) replaced.addAll(redefinedBy(f));
+      var kept = found.stream().filter(f -> !replaced.contains(f)).toList();
+      if (!kept.isEmpty()) found = kept;
+    }
     if (found.size() == 1) return Resolution.found(found.getFirst());
-    return new Resolution(
-        null, found, "'" + name + "' is ambiguous: " + found.size() + " elements");
+    var names = found.stream().map(f -> String.valueOf(qualifiedName(f))).toList();
+    return new Resolution(null, found, "'" + name + "' is ambiguous: " + names);
   }
 
   /**
@@ -371,7 +487,7 @@ public final class Kerml {
     if (!inh.isEmpty()) return pick(inh, name);
     var imp = named(imported(ns, new HashSet<>()), name, exclude);
     if (!imp.isEmpty()) return pick(imp, name);
-    if (unready.contains(ns)) throw new Postponed();
+    if (waits(ns)) throw new Postponed();
     return null;
   }
 
@@ -418,7 +534,7 @@ public final class Kerml {
     }
     var found = named(visibleFromOutside(ns, new HashSet<>()), name, exclude);
     if (found.isEmpty()) {
-      if (unready.contains(ns)) throw new Postponed();
+      if (waits(ns)) throw new Postponed();
       return Resolution.missing("'" + name + "' is not a visible member of " + qualifiedName(ns));
     }
     return pick(found, name);

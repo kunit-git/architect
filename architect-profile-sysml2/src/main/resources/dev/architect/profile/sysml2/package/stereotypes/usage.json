@@ -3,9 +3,20 @@
   "label": "Usage",
   "abstract": true,
   "specializes": [
-    "Type"
+    "org.architect.kerml:Feature"
   ],
   "properties": [
+    {
+      "key": "types",
+      "label": "Defined by",
+      "type": {
+        "reference": [
+          "org.architect.kerml:Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
     {
       "key": "isVariation",
       "label": "Variation",
@@ -14,121 +25,8 @@
       "default": false
     },
     {
-      "key": "direction",
-      "label": "Direction",
-      "type": {
-        "enum": [
-          "in",
-          "out",
-          "inout"
-        ]
-      }
-    },
-    {
       "key": "isReference",
       "label": "Reference (ref)",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isDerived",
-      "label": "Derived",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isConstant",
-      "label": "Constant",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isEnd",
-      "label": "End",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isOrdered",
-      "label": "Ordered",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isUnique",
-      "label": "Unique",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": true
-    },
-    {
-      "key": "multiplicity",
-      "label": "Multiplicity",
-      "type": "text"
-    },
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "Definition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
-      "key": "subsets",
-      "label": "Subsets",
-      "type": {
-        "reference": [
-          "Usage"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
-      "key": "redefines",
-      "label": "Redefines",
-      "type": {
-        "reference": [
-          "Usage"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
-      "key": "references",
-      "label": "References",
-      "type": {
-        "reference": [
-          "Usage"
-        ],
-        "onDelete": "clear"
-      }
-    },
-    {
-      "key": "value",
-      "label": "Value",
-      "type": "text"
-    },
-    {
-      "key": "isDefault",
-      "label": "Default value",
-      "type": "boolean",
-      "multiplicity": "1",
-      "default": false
-    },
-    {
-      "key": "isInitial",
-      "label": "Initial value",
       "type": "boolean",
       "multiplicity": "1",
       "default": false
@@ -139,6 +37,102 @@
       "type": "text",
       "derived": true,
       "derivation": "org.architect.sysml2.text"
+    }
+  ],
+  "contains": [
+    {
+      "role": "attributes",
+      "targets": [
+        "AttributeUsage"
+      ]
+    },
+    {
+      "role": "references",
+      "targets": [
+        "ReferenceUsage"
+      ]
+    },
+    {
+      "role": "occurrences",
+      "targets": [
+        "OccurrenceUsage"
+      ]
+    },
+    {
+      "role": "items",
+      "targets": [
+        "ItemUsage"
+      ]
+    },
+    {
+      "role": "parts",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "ports",
+      "targets": [
+        "PortUsage"
+      ]
+    },
+    {
+      "role": "connections",
+      "targets": [
+        "ConnectorAsUsage",
+        "ConnectionUsage",
+        "FlowUsage",
+        "SuccessionAsUsage"
+      ]
+    },
+    {
+      "role": "actions",
+      "targets": [
+        "ActionUsage"
+      ]
+    },
+    {
+      "role": "states",
+      "targets": [
+        "StateUsage"
+      ]
+    },
+    {
+      "role": "transitions",
+      "targets": [
+        "TransitionUsage"
+      ]
+    },
+    {
+      "role": "calculations",
+      "targets": [
+        "CalculationUsage"
+      ]
+    },
+    {
+      "role": "constraints",
+      "targets": [
+        "ConstraintUsage"
+      ]
+    },
+    {
+      "role": "requirements",
+      "targets": [
+        "RequirementUsage"
+      ]
+    },
+    {
+      "role": "cases",
+      "targets": [
+        "CaseUsage"
+      ]
+    },
+    {
+      "role": "views",
+      "targets": [
+        "ViewUsage",
+        "RenderingUsage"
+      ]
     }
   ],
   "orderScope": "owner"

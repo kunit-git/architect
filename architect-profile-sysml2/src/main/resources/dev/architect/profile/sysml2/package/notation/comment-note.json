@@ -1,6 +1,6 @@
 {
   "id": "Comment.note",
-  "for": "Comment",
+  "for": "org.architect.kerml:Comment",
   "kind": "node",
   "shape": "note",
   "size": {

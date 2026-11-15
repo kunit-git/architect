@@ -2,6 +2,7 @@
   "id": "BindingConnectorAsUsage",
   "label": "Binding",
   "specializes": [
-    "ConnectorAsUsage"
+    "ConnectorAsUsage",
+    "org.architect.kerml:BindingConnector"
   ]
 }

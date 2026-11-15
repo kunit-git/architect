@@ -3,7 +3,8 @@
   "label": "Calculation definition",
   "treeIcon": "Ca",
   "specializes": [
-    "ActionDefinition"
+    "ActionDefinition",
+    "org.architect.kerml:Function"
   ],
   "properties": [
     {

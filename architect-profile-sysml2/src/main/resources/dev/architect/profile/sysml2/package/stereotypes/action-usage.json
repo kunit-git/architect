@@ -3,19 +3,7 @@
   "label": "Action usage",
   "treeIcon": "a",
   "specializes": [
-    "OccurrenceUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "ActionDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
+    "OccurrenceUsage",
+    "org.architect.kerml:Step"
   ]
 }

@@ -4,6 +4,6 @@
   "kind": "edge",
   "line": "dashed",
   "targetEnd": "arrow",
-  "label": "{payloadType}",
+  "label": "{payloadTypes}",
   "accessibility": "Succession flow usage {name}"
 }

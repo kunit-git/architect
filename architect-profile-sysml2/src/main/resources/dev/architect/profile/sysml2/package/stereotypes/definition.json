@@ -3,7 +3,7 @@
   "label": "Definition",
   "abstract": true,
   "specializes": [
-    "Type"
+    "org.architect.kerml:Classifier"
   ],
   "properties": [
     {
@@ -12,6 +12,102 @@
       "type": "boolean",
       "multiplicity": "1",
       "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "attributes",
+      "targets": [
+        "AttributeUsage"
+      ]
+    },
+    {
+      "role": "references",
+      "targets": [
+        "ReferenceUsage"
+      ]
+    },
+    {
+      "role": "occurrences",
+      "targets": [
+        "OccurrenceUsage"
+      ]
+    },
+    {
+      "role": "items",
+      "targets": [
+        "ItemUsage"
+      ]
+    },
+    {
+      "role": "parts",
+      "targets": [
+        "PartUsage"
+      ]
+    },
+    {
+      "role": "ports",
+      "targets": [
+        "PortUsage"
+      ]
+    },
+    {
+      "role": "connections",
+      "targets": [
+        "ConnectorAsUsage",
+        "ConnectionUsage",
+        "FlowUsage",
+        "SuccessionAsUsage"
+      ]
+    },
+    {
+      "role": "actions",
+      "targets": [
+        "ActionUsage"
+      ]
+    },
+    {
+      "role": "states",
+      "targets": [
+        "StateUsage"
+      ]
+    },
+    {
+      "role": "transitions",
+      "targets": [
+        "TransitionUsage"
+      ]
+    },
+    {
+      "role": "calculations",
+      "targets": [
+        "CalculationUsage"
+      ]
+    },
+    {
+      "role": "constraints",
+      "targets": [
+        "ConstraintUsage"
+      ]
+    },
+    {
+      "role": "requirements",
+      "targets": [
+        "RequirementUsage"
+      ]
+    },
+    {
+      "role": "cases",
+      "targets": [
+        "CaseUsage"
+      ]
+    },
+    {
+      "role": "views",
+      "targets": [
+        "ViewUsage",
+        "RenderingUsage"
+      ]
     }
   ]
 }

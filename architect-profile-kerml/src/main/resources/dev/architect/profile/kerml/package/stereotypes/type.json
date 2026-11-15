@@ -10,14 +10,12 @@
       "key": "isAbstract",
       "label": "Abstract",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {
       "key": "isSufficient",
       "label": "Sufficient (all)",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {

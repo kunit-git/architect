@@ -1,6 +1,6 @@
 {
   "id": "Package.folder",
-  "for": "Package",
+  "for": "org.architect.kerml:Package",
   "kind": "node",
   "shape": "folder",
   "size": {
@@ -20,7 +20,7 @@
   "variants": [
     {
       "when": {
-        "isA": "LibraryPackage",
+        "isA": "org.architect.kerml:LibraryPackage",
         "of": {
           "var": "self"
         }

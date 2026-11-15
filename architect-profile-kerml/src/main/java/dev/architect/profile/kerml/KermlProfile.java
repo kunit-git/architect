@@ -74,6 +74,38 @@ public final class KermlProfile {
     return r;
   }
 
+  /**
+   * The package compiled without its {@code libraries/}, which {@link
+   * dev.architect.profile.kerml.mapping.LibraryGenerator} generates from the standard library
+   * archives; development builds only (it reads the package folder).
+   */
+  public static dev.architect.profiles.ProfileEnvironment environmentWithoutLibraries() {
+    var files = sourceFiles();
+    files.keySet().removeIf(k -> k.startsWith("libraries/"));
+    JsonObject manifest;
+    try {
+      manifest = (JsonObject) StrictJson.parse(files.get(ProfileManifest.FILE));
+    } catch (dev.architect.model.json.JsonSyntaxException e) {
+      throw new IllegalStateException(e);
+    }
+    var members = new java.util.LinkedHashMap<>(manifest.members());
+    var listed = new java.util.LinkedHashMap<>(((JsonObject) members.get("files")).members());
+    listed.remove("libraries");
+    members.put("files", new JsonObject(listed));
+    files.put(ProfileManifest.FILE, StrictJson.write(new JsonObject(members)));
+    var loaded = ProfilePackage.of(files, true, ID + "@" + VERSION + " without libraries");
+    if (loaded.profilePackage() == null)
+      throw new IllegalStateException("The KerML package is broken: " + loaded.problems());
+    var compiled =
+        dev.architect.profiles.Profiles.compile(
+            loaded.profilePackage(),
+            dev.architect.profiles.Repository.empty(),
+            install(Capabilities.none()));
+    if (!compiled.problems().isEmpty())
+      throw new IllegalStateException("The KerML package is broken: " + compiled.problems());
+    return compiled.environment();
+  }
+
   /** The files of the package folder by package path; development builds and tests only. */
   static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();

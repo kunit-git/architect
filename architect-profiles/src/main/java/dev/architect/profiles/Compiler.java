@@ -601,7 +601,7 @@ public final class Compiler {
                 && property.get().type() instanceof ValueType.Structure st
                 && st.identified()
                 && st.field(e.typeField())
-                    .map(f -> !f.many() && f.type() instanceof ValueType.Reference)
+                    .map(f -> f.type() instanceof ValueType.Reference)
                     .orElse(false);
         if (!valid)
           error(

@@ -3,20 +3,10 @@
   "label": "Constraint usage",
   "treeIcon": "co",
   "specializes": [
-    "OccurrenceUsage"
+    "OccurrenceUsage",
+    "org.architect.kerml:BooleanExpression"
   ],
   "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "ConstraintDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
     {
       "key": "expression",
       "label": "Expression",

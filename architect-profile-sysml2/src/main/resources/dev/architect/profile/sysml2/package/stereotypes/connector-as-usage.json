@@ -3,52 +3,14 @@
   "label": "Connector",
   "abstract": true,
   "specializes": [
-    "Usage"
-  ],
-  "properties": [
-    {
-      "key": "ends",
-      "label": "Ends",
-      "type": {
-        "structure": "ConnectorEnd",
-        "identified": true,
-        "fields": [
-          {
-            "key": "feature",
-            "label": "Feature",
-            "type": {
-              "reference": [
-                "Usage"
-              ],
-              "onDelete": "cascade"
-            },
-            "multiplicity": "1"
-          },
-          {
-            "key": "context",
-            "label": "Through",
-            "type": {
-              "reference": [
-                "Usage"
-              ],
-              "onDelete": "cascade"
-            }
-          },
-          {
-            "key": "multiplicity",
-            "label": "Multiplicity",
-            "type": "text"
-          }
-        ]
-      },
-      "multiplicity": "2..*"
-    }
+    "Usage",
+    "org.architect.kerml:Connector"
   ],
   "roles": [
     {
       "id": "end",
       "ends": "ends",
-      "endpoint": "feature"
+      "endpoint": "chain"
     }
   ]
 }

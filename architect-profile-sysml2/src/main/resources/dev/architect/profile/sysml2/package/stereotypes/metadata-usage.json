@@ -3,30 +3,7 @@
   "label": "Metadata usage",
   "treeIcon": "md",
   "specializes": [
-    "ItemUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "MetadataDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
-      "key": "about",
-      "label": "About",
-      "type": {
-        "reference": [
-          "Element"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
+    "ItemUsage",
+    "org.architect.kerml:MetadataFeature"
   ]
 }

@@ -4,18 +4,5 @@
   "treeIcon": "rn",
   "specializes": [
     "PartUsage"
-  ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "RenderingDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
   ]
 }

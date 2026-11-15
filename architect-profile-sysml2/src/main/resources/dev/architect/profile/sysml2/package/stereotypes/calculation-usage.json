@@ -3,20 +3,10 @@
   "label": "Calculation usage",
   "treeIcon": "ca",
   "specializes": [
-    "ActionUsage"
+    "ActionUsage",
+    "org.architect.kerml:Expression"
   ],
   "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "CalculationDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
     {
       "key": "expression",
       "label": "Expression",

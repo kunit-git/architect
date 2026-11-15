@@ -2,7 +2,18 @@
   "id": "SuccessionAsUsage",
   "label": "Succession",
   "specializes": [
-    "Usage"
+    "Usage",
+    "org.architect.kerml:Succession"
+  ],
+  "roles": [
+    {
+      "id": "first",
+      "property": "first"
+    },
+    {
+      "id": "then",
+      "property": "then"
+    }
   ],
   "properties": [
     {
@@ -26,16 +37,6 @@
         "onDelete": "cascade"
       },
       "multiplicity": "1"
-    }
-  ],
-  "roles": [
-    {
-      "id": "first",
-      "property": "first"
-    },
-    {
-      "id": "then",
-      "property": "then"
     }
   ]
 }

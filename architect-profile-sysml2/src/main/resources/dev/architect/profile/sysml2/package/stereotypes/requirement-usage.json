@@ -5,19 +5,6 @@
   "specializes": [
     "ConstraintUsage"
   ],
-  "properties": [
-    {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "RequirementDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
-  ],
   "contains": [
     {
       "role": "subject",

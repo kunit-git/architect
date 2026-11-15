@@ -3,7 +3,7 @@
   "label": "General view",
   "treeIcon": "gv",
   "owners": [
-    "Namespace"
+    "org.architect.kerml:Namespace"
   ],
   "presentations": [
     "Package.folder",
@@ -406,14 +406,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Package",
+          "create": "org.architect.kerml:Package",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -436,14 +436,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "LibraryPackage",
+          "create": "org.architect.kerml:LibraryPackage",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -466,14 +466,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Comment",
+          "create": "org.architect.kerml:Comment",
           "as": "item",
           "owner": {
             "$input": "owner"
@@ -496,7 +496,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -526,7 +526,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -556,7 +556,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -586,7 +586,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -616,7 +616,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -646,7 +646,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -676,7 +676,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -706,7 +706,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -736,7 +736,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -766,7 +766,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -796,7 +796,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -826,7 +826,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -856,7 +856,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -886,7 +886,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -916,7 +916,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -946,7 +946,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -976,7 +976,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1006,7 +1006,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1036,7 +1036,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1066,7 +1066,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1096,7 +1096,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1126,7 +1126,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1156,7 +1156,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1186,7 +1186,7 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1216,8 +1216,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1248,8 +1249,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1280,8 +1282,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1343,8 +1346,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1375,8 +1379,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1407,8 +1412,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1439,8 +1445,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1471,8 +1478,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1503,8 +1511,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1535,8 +1544,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1567,8 +1577,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1599,8 +1610,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1631,8 +1643,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1663,8 +1676,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1695,8 +1709,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1727,8 +1742,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1759,8 +1775,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1791,8 +1808,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1823,8 +1841,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         }
@@ -1836,7 +1855,7 @@
           "owner": {
             "$input": "owner"
           },
-          "ownerRole": "metadata",
+          "ownerRole": "annotations",
           "set": {
             "name": "metadata"
           }
@@ -2096,13 +2115,16 @@
       ],
       "steps": [
         {
-          "create": "Subclassification",
+          "create": "org.architect.kerml:Subclassification",
           "as": "item",
           "owner": {
             "$input": "specific"
           },
           "set": {
-            "superclassifier": {
+            "specific": {
+              "$input": "specific"
+            },
+            "general": {
               "$input": "general"
             }
           }
@@ -2121,20 +2143,20 @@
           "id": "client",
           "label": "Client",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ]
         },
         {
           "id": "supplier",
           "label": "Supplier",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ]
         }
       ],
       "steps": [
         {
-          "create": "Dependency",
+          "create": "org.architect.kerml:Dependency",
           "as": "item",
           "owner": {
             "$input": "client"
@@ -2143,6 +2165,11 @@
             "supplier": [
               {
                 "$input": "supplier"
+              }
+            ],
+            "client": [
+              {
+                "$input": "client"
               }
             ]
           }
@@ -2161,20 +2188,20 @@
           "id": "importer",
           "label": "Importer",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ]
         },
         {
           "id": "imported",
           "label": "Imported",
           "targets": [
-            "Namespace"
+            "org.architect.kerml:Namespace"
           ]
         }
       ],
       "steps": [
         {
-          "create": "NamespaceImport",
+          "create": "org.architect.kerml:NamespaceImport",
           "as": "item",
           "owner": {
             "$input": "importer"
@@ -2199,7 +2226,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type"
+            "Definition",
+            "Usage"
           ],
           "context": true
         },
@@ -2229,14 +2257,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -2255,8 +2287,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         },
@@ -2286,14 +2319,18 @@
           "set": {
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -2312,8 +2349,9 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Type",
-            "Namespace"
+            "Definition",
+            "Usage",
+            "org.architect.kerml:Namespace"
           ],
           "context": true
         },
@@ -2424,17 +2462,17 @@
   ],
   "nesting": [
     {
-      "parent": "Namespace",
-      "child": "Package",
+      "parent": "org.architect.kerml:Namespace",
+      "child": "org.architect.kerml:Package",
       "ownsChild": true
     },
     {
-      "parent": "Namespace",
+      "parent": "org.architect.kerml:Namespace",
       "child": "Definition",
       "ownsChild": true
     },
     {
-      "parent": "Namespace",
+      "parent": "org.architect.kerml:Namespace",
       "child": "Usage",
       "ownsChild": true
     }

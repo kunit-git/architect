@@ -366,6 +366,19 @@ public final class ProfileEnvironment {
     return false;
   }
 
+  /**
+   * True if the endpoint field of {@code e} is list-valued: a feature chain whose last reference is
+   * the endpoint.
+   */
+  public boolean endIsChain(StereotypeId stereotype, Role.Ends e) {
+    return property(stereotype, e.key())
+        .map(PropertyDescriptor::type)
+        .filter(ValueType.Structure.class::isInstance)
+        .flatMap(s -> ((ValueType.Structure) s).field(e.typeField()))
+        .map(PropertyDescriptor::many)
+        .orElse(false);
+  }
+
   /** The stereotypes an ends role's endpoints may have, from its reference field. */
   public Set<StereotypeId> endTargets(StereotypeId stereotype, Role.Ends e) {
     return property(stereotype, e.key())

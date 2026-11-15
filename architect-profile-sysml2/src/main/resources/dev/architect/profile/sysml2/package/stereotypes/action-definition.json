@@ -3,6 +3,7 @@
   "label": "Action definition",
   "treeIcon": "A",
   "specializes": [
-    "OccurrenceDefinition"
+    "OccurrenceDefinition",
+    "org.architect.kerml:Behavior"
   ]
 }

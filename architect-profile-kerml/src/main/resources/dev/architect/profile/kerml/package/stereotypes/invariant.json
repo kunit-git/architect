@@ -10,7 +10,6 @@
       "key": "isNegated",
       "label": "Negated",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     }
   ]

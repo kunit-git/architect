@@ -1,0 +1,1092 @@
+{
+  "id": "DataTypeLibrary",
+  "label": "Kernel Data Type Library",
+  "description": "Kernel Data Type Library 1.0.0, generated from KerML-1.0/Data-Type-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "Collections"
+      }
+    },
+    {
+      "id": "001d183e-76dd-5a8d-b922-e60001cbea90",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "3",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package defines a standard set of Collection data types. Unlike sequences of values\ndefined directly using multiplicity, these data types allow for the possibility of collections\nas elements of collections."
+      }
+    },
+    {
+      "id": "a66d99be-add4-586c-b7cd-25ce0d05574b",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "6",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "4aaa58d5-2b38-51d7-b705-409ed47e215d",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b111fefe-7d98-5583-abd4-b622c1085fc2",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "A",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f3a3e5fa-6809-52d4-ac58-4b1f45465b2d",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "D",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3e176be8-eb0c-5e43-95b6-2a73f41b1e79",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "dd6e3e0a-36c1-5f43-8340-cbb27a987ba7",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "H",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "c1301108-97b1-59dd-aca8-b9c5fd3649ba",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "865b0160-e0bf-5c85-a0e6-89b56330a1b4",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "K",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "d247ed4a-fd82-52e7-ac3e-61fd6cfcde3d",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "O",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "Collection"
+      }
+    },
+    {
+      "id": "793078d4-48ca-500c-af78-ff48016d4664",
+      "ownerId": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Collection is the top level abstract supertype of all collection types.\nThe name elements is used to denote the members or contents of the collection."
+      }
+    },
+    {
+      "id": "f7dc5dd7-9433-5616-bcd1-130ee7a20ecc",
+      "ownerId": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "elements"
+      }
+    },
+    {
+      "id": "6b817333-0b65-5b2c-8e56-a6747486a972",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "R",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "OrderedCollection"
+      }
+    },
+    {
+      "id": "ff095b45-03c4-5d01-a4bc-53c6d4351bf6",
+      "ownerId": "6b817333-0b65-5b2c-8e56-a6747486a972",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+        "specific": "6b817333-0b65-5b2c-8e56-a6747486a972"
+      }
+    },
+    {
+      "id": "1d136900-7b8a-5089-a3a3-d9af784030d4",
+      "ownerId": "6b817333-0b65-5b2c-8e56-a6747486a972",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "OrderedCollection is the abstract supertype for all ordered collection types."
+      }
+    },
+    {
+      "id": "ff5ad49d-392c-5687-8ece-c8c5d30b631e",
+      "ownerId": "6b817333-0b65-5b2c-8e56-a6747486a972",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "elements",
+        "redefines": [
+          "f7dc5dd7-9433-5616-bcd1-130ee7a20ecc"
+        ]
+      }
+    },
+    {
+      "id": "c6276876-e588-5f11-bf16-4dbbd590c932",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "V",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "UniqueCollection"
+      }
+    },
+    {
+      "id": "61ff212d-4e12-5515-9d3e-886aa98199c3",
+      "ownerId": "c6276876-e588-5f11-bf16-4dbbd590c932",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+        "specific": "c6276876-e588-5f11-bf16-4dbbd590c932"
+      }
+    },
+    {
+      "id": "6a792bc7-5377-5130-ae8d-74d129f13b95",
+      "ownerId": "c6276876-e588-5f11-bf16-4dbbd590c932",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "UniqueCollection is the abstract supertype for all collection types with unique elements."
+      }
+    },
+    {
+      "id": "151ada1b-0185-50b5-87aa-cf8a263c3625",
+      "ownerId": "c6276876-e588-5f11-bf16-4dbbd590c932",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "multiplicity": "0..*",
+        "name": "elements",
+        "redefines": [
+          "f7dc5dd7-9433-5616-bcd1-130ee7a20ecc"
+        ]
+      }
+    },
+    {
+      "id": "98f6b11b-1ec4-5479-b5e9-d8227c8073d7",
+      "ownerId": "151ada1b-0185-50b5-87aa-cf8a263c3625",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Note: Redefinition of 'elements' is unique by default."
+      }
+    },
+    {
+      "id": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "Y",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Array"
+      }
+    },
+    {
+      "id": "304b1011-4012-5526-8a59-6b5802a03329",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6b817333-0b65-5b2c-8e56-a6747486a972",
+        "specific": "bb716a50-9bb2-5968-9b6a-3ae60987e180"
+      }
+    },
+    {
+      "id": "a1b3ec50-a79c-551c-a6e6-f36ae35e500a",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "An Array is a fixed size, multi-dimensional Collection of which the elements are nonunique and ordered.\nIts dimensions specify how many dimensions the array has, and how many elements there are in each dimension.\nThe rank is equal to the number of dimensions. The flattenedSize is equal to the total number of elements\nin the array.\n\nFeature elements is a flattened sequence of all elements of an Array and can be accessed by a tuple of indices.\nThe number of indices is equal to rank. The elements are packed according to row-major convention, as in the C programming language.\n\nThe elements of an Array can be assessed by a tuple of indices. The number of indices in such tuple is equal to rank.\nThe packing of the elements, i.e. the flattened representation, follows the row-major convention,\nas in the C programming language.\n\nNote 1. Feature dimensions may be empty, which denotes a zero dimensional array, allowing an Array to collapse to a single element.\nThis is useful to allow for specialization of an Array into a type restricted to represent a scalar.\nThe flattenedSize of a zero dimensional array is 1.\n\nNote 2: An Array can represent the generalized mathematical concept of an infinite matrix of any rank, i.e. not limited to rank two."
+      }
+    },
+    {
+      "id": "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "dimensions",
+        "types": [
+          "a6a3b295-b0cd-5e06-8424-1b371473c423"
+        ]
+      }
+    },
+    {
+      "id": "60da1c11-10d6-59f9-bdf4-9fdac7542684",
+      "ownerId": "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Feature `dimensions` defines the N-dimensional shape of the Array\nThe alternative name `shape` (as used in many programming languages) is not used as it would interfere with a geometric shape feature."
+      }
+    },
+    {
+      "id": "82d333e7-da43-52b8-bfb4-cc0988dd98bc",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "Z",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "multiplicity": "1",
+        "name": "rank",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ],
+        "value": "size(dimensions)"
+      }
+    },
+    {
+      "id": "17cf5cac-2fcd-56e3-a8f3-030b75f1acf1",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "i",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "multiplicity": "1",
+        "name": "flattenedSize",
+        "types": [
+          "a6a3b295-b0cd-5e06-8424-1b371473c423"
+        ],
+        "value": "dimensions->reduce '*' ?? 1"
+      }
+    },
+    {
+      "id": "4908fc3e-bf43-511e-9d74-b6883533638b",
+      "ownerId": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+      "order": "r",
+      "stereotype": "org.architect.kerml:Invariant",
+      "properties": {
+        "result": "flattenedSize == size(elements)"
+      }
+    },
+    {
+      "id": "63061d95-3899-5c23-8070-a9041aa9a43b",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "b",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Bag"
+      }
+    },
+    {
+      "id": "4b6e3c32-b6d1-5852-9a53-04fc004e1eb1",
+      "ownerId": "63061d95-3899-5c23-8070-a9041aa9a43b",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+        "specific": "63061d95-3899-5c23-8070-a9041aa9a43b"
+      }
+    },
+    {
+      "id": "3913173b-cb6d-5997-b572-ded5cf0dba9b",
+      "ownerId": "63061d95-3899-5c23-8070-a9041aa9a43b",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Bag is a variable-size, unordered collection of nonunique elements."
+      }
+    },
+    {
+      "id": "9584e2be-df82-5298-b7b0-6a7bac136de4",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "f",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Set"
+      }
+    },
+    {
+      "id": "bc879b16-c110-5d88-b2d3-5ddf07a425c2",
+      "ownerId": "9584e2be-df82-5298-b7b0-6a7bac136de4",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c6276876-e588-5f11-bf16-4dbbd590c932",
+        "specific": "9584e2be-df82-5298-b7b0-6a7bac136de4"
+      }
+    },
+    {
+      "id": "13066a96-c4c5-5a85-9a2f-e6f488b0dca5",
+      "ownerId": "9584e2be-df82-5298-b7b0-6a7bac136de4",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Set is a variable-size, unordered collection of unique elements."
+      }
+    },
+    {
+      "id": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "i",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "intersects": [
+          "6b817333-0b65-5b2c-8e56-a6747486a972",
+          "c6276876-e588-5f11-bf16-4dbbd590c932"
+        ],
+        "name": "OrderedSet"
+      }
+    },
+    {
+      "id": "9eddfcef-02aa-5e18-b7da-81aa27690794",
+      "ownerId": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6b817333-0b65-5b2c-8e56-a6747486a972",
+        "specific": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb"
+      }
+    },
+    {
+      "id": "e42e4637-e6c0-55f8-9c7a-8ecc21804d4f",
+      "ownerId": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c6276876-e588-5f11-bf16-4dbbd590c932",
+        "specific": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb"
+      }
+    },
+    {
+      "id": "27e54890-fcd3-57a4-8a27-396d64ed00d6",
+      "ownerId": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "OrderedSet is a variable-size, ordered collection of unique elements."
+      }
+    },
+    {
+      "id": "f098d0d6-9751-5e66-a63a-d486e5c84eef",
+      "ownerId": "191a0fb9-e89d-5d4a-b3e1-bcecab14ccbb",
+      "order": "n",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "0..*",
+        "name": "elements",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e",
+          "151ada1b-0185-50b5-87aa-cf8a263c3625"
+        ]
+      }
+    },
+    {
+      "id": "9afb7402-a9a8-5256-b801-5df6cbad04e6",
+      "ownerId": "f098d0d6-9751-5e66-a63a-d486e5c84eef",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Note: Redefinition of `elements` is unique by default."
+      }
+    },
+    {
+      "id": "f7973ee0-5100-530d-ad1e-a3ef4a969a15",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "m",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "List"
+      }
+    },
+    {
+      "id": "4758eb67-3821-54bc-8e87-6d0e972136dd",
+      "ownerId": "f7973ee0-5100-530d-ad1e-a3ef4a969a15",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6b817333-0b65-5b2c-8e56-a6747486a972",
+        "specific": "f7973ee0-5100-530d-ad1e-a3ef4a969a15"
+      }
+    },
+    {
+      "id": "b505aca8-1c93-5b9a-b2c2-252b00d11e0a",
+      "ownerId": "f7973ee0-5100-530d-ad1e-a3ef4a969a15",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "List is a variable-size, ordered collection of nonunique elements."
+      }
+    },
+    {
+      "id": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "p",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "KeyValuePair"
+      }
+    },
+    {
+      "id": "37dcd9d4-9a1f-5e9c-b9c4-3b4dd588307b",
+      "ownerId": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "KeyValuePair is a tuple of a key and a value for use in Map collections.\nThe key must be immutable."
+      }
+    },
+    {
+      "id": "dce26144-6ea1-5d0a-919e-17ee89009697",
+      "ownerId": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "key",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "faf1229b-b353-56fa-942b-c663d5c632ba",
+      "ownerId": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "val",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "t",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Map"
+      }
+    },
+    {
+      "id": "08153d66-520d-5dc2-b9e3-e582e45e87c9",
+      "ownerId": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "19442f31-968a-5b30-bd5c-125cdaf2321b",
+        "specific": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0"
+      }
+    },
+    {
+      "id": "6d9a84f5-8080-5ca3-affb-7b9d642a236f",
+      "ownerId": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Map is a variable-size, unordered collection of elements that are key-value pairs."
+      }
+    },
+    {
+      "id": "72479c7b-fcd8-5f4f-8610-b1f062dea70e",
+      "ownerId": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "multiplicity": "0..*",
+        "name": "elements",
+        "redefines": [
+          "f7dc5dd7-9433-5616-bcd1-130ee7a20ecc"
+        ],
+        "types": [
+          "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0"
+        ]
+      }
+    },
+    {
+      "id": "4198164b-b20b-51e5-a084-97b05bac2718",
+      "ownerId": "72479c7b-fcd8-5f4f-8610-b1f062dea70e",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Note: Redefinition of `elements` is unique by default.\nThe `key` of any `KeyValuePair` must be unique over the collection of `KeyValuePair`.\nThe `val` does not need to be unique."
+      }
+    },
+    {
+      "id": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+      "ownerId": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+      "order": "w",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "OrderedMap"
+      }
+    },
+    {
+      "id": "bcdf79e2-20d4-5be9-b4cf-8cab1302400f",
+      "ownerId": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bb1025b4-f6f8-531d-90f5-498b6cbe0df0",
+        "specific": "887cb4ff-e806-5246-9551-ff52c04c79b6"
+      }
+    },
+    {
+      "id": "8f77f944-f80f-5b72-aae4-96f57c670bb2",
+      "ownerId": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "OrderedMap is a variable-size, ordered collection of elements that are key-value pairs."
+      }
+    },
+    {
+      "id": "5fdde0ab-c24c-5e25-9955-28e5ab8bfa26",
+      "ownerId": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "0..*",
+        "name": "elements",
+        "redefines": [
+          "72479c7b-fcd8-5f4f-8610-b1f062dea70e"
+        ],
+        "types": [
+          "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0"
+        ]
+      }
+    },
+    {
+      "id": "b99cd05d-ef97-59f6-b634-3771fe001a42",
+      "ownerId": "5fdde0ab-c24c-5e25-9955-28e5ab8bfa26",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Note: Redefinition of `elements` is unique by default."
+      }
+    },
+    {
+      "id": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ScalarValues"
+      }
+    },
+    {
+      "id": "f4301468-419a-571c-bc7a-6ebb9a59646d",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "4",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package contains a basic set of primitive scalar (non-collection) data types.\nThese include Boolean and String types and a hierarchy of concrete Number types, from\nthe most general type of Complex numbers to the most specific type of Positive integers.</p>"
+      }
+    },
+    {
+      "id": "4f19cdcb-6540-5784-8dba-a3bf07ef94bd",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "8",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "fbe27856-1969-58a9-91cb-c93f5a091e26",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "783a7e24-d1cf-565e-aae2-9e76a303d5d4",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "D",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "ScalarValue"
+      }
+    },
+    {
+      "id": "6014f25c-d271-55bf-a66e-a331b62ee5c9",
+      "ownerId": "783a7e24-d1cf-565e-aae2-9e76a303d5d4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "fbe27856-1969-58a9-91cb-c93f5a091e26",
+        "specific": "783a7e24-d1cf-565e-aae2-9e76a303d5d4"
+      }
+    },
+    {
+      "id": "32e8851d-c3e3-5d93-8c95-1866990710a5",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "H",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Boolean"
+      }
+    },
+    {
+      "id": "d843903e-3eeb-57bd-9117-6d7803e8c396",
+      "ownerId": "32e8851d-c3e3-5d93-8c95-1866990710a5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "783a7e24-d1cf-565e-aae2-9e76a303d5d4",
+        "specific": "32e8851d-c3e3-5d93-8c95-1866990710a5"
+      }
+    },
+    {
+      "id": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "M",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "String"
+      }
+    },
+    {
+      "id": "e9280c28-2d4e-53eb-98f0-4dbbdffccbac",
+      "ownerId": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "783a7e24-d1cf-565e-aae2-9e76a303d5d4",
+        "specific": "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+      }
+    },
+    {
+      "id": "96348131-2f11-54c6-afc8-b626783415c4",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "NumericalValue"
+      }
+    },
+    {
+      "id": "1ee87796-4b2f-584c-833e-686ad80deaa6",
+      "ownerId": "96348131-2f11-54c6-afc8-b626783415c4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "783a7e24-d1cf-565e-aae2-9e76a303d5d4",
+        "specific": "96348131-2f11-54c6-afc8-b626783415c4"
+      }
+    },
+    {
+      "id": "8d27989f-fa38-59d9-a204-877a5b9cf6e9",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "Number"
+      }
+    },
+    {
+      "id": "88a88fd6-bf74-5abf-ad6c-7a1ae9576f01",
+      "ownerId": "8d27989f-fa38-59d9-a204-877a5b9cf6e9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "96348131-2f11-54c6-afc8-b626783415c4",
+        "specific": "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+      }
+    },
+    {
+      "id": "d98a02fb-a4c6-5bfb-8b93-5beefa84270e",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "Z",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Complex"
+      }
+    },
+    {
+      "id": "3462f96f-b5c9-5faf-aafb-e8c68aaff560",
+      "ownerId": "d98a02fb-a4c6-5bfb-8b93-5beefa84270e",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "8d27989f-fa38-59d9-a204-877a5b9cf6e9",
+        "specific": "d98a02fb-a4c6-5bfb-8b93-5beefa84270e"
+      }
+    },
+    {
+      "id": "ead33280-672e-54e9-abcd-bbd7c3802104",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "d",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Real"
+      }
+    },
+    {
+      "id": "bcd9cc40-5bd8-5c3d-99fb-a9616c5ddf8f",
+      "ownerId": "ead33280-672e-54e9-abcd-bbd7c3802104",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "d98a02fb-a4c6-5bfb-8b93-5beefa84270e",
+        "specific": "ead33280-672e-54e9-abcd-bbd7c3802104"
+      }
+    },
+    {
+      "id": "2770a5df-e209-5c7e-8379-85775f62e541",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "i",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Rational"
+      }
+    },
+    {
+      "id": "0b82cb53-b209-5840-91a8-9339d1ffcedc",
+      "ownerId": "2770a5df-e209-5c7e-8379-85775f62e541",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "specific": "2770a5df-e209-5c7e-8379-85775f62e541"
+      }
+    },
+    {
+      "id": "09178fae-3aa1-523d-97ec-967f58eba5d5",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "m",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Integer"
+      }
+    },
+    {
+      "id": "cc3df212-1204-52c0-8484-6dc200319015",
+      "ownerId": "09178fae-3aa1-523d-97ec-967f58eba5d5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "2770a5df-e209-5c7e-8379-85775f62e541",
+        "specific": "09178fae-3aa1-523d-97ec-967f58eba5d5"
+      }
+    },
+    {
+      "id": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "r",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Natural"
+      }
+    },
+    {
+      "id": "f77229f6-ae74-5d68-a48a-3799e3039573",
+      "ownerId": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "09178fae-3aa1-523d-97ec-967f58eba5d5",
+        "specific": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+      }
+    },
+    {
+      "id": "a6a3b295-b0cd-5e06-8424-1b371473c423",
+      "ownerId": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+      "order": "v",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "Positive"
+      }
+    },
+    {
+      "id": "6ce18cfb-0657-541a-a1c6-1a298e1ab8dc",
+      "ownerId": "a6a3b295-b0cd-5e06-8424-1b371473c423",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26",
+        "specific": "a6a3b295-b0cd-5e06-8424-1b371473c423"
+      }
+    },
+    {
+      "id": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "VectorValues"
+      }
+    },
+    {
+      "id": "cb0f35e6-22de-5ee2-b21c-7cd30a956441",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a basic model of abstract vectors as well as concrete vectors\nwhose components are numerical values. The package VectorFunctions defines the\ncorresponding vector-space functions."
+      }
+    },
+    {
+      "id": "78440445-31f6-5be7-8f40-b01a29f41998",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "96348131-2f11-54c6-afc8-b626783415c4",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f4511795-d963-5b1d-96a1-12ac24d90f61",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "I",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "18ff054d-4142-50e9-acde-1d4973efddcc",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6937840a-ef8b-538b-bc28-ca6502327861",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "V",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "isAbstract": true,
+        "name": "VectorValue"
+      }
+    },
+    {
+      "id": "f676981f-2f4f-508a-bb92-6cc69ed195d0",
+      "ownerId": "6937840a-ef8b-538b-bc28-ca6502327861",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A VectorValue is an abstract data type whose values may be operated on using\nVectorFunctions."
+      }
+    },
+    {
+      "id": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "b",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "intersects": [
+          "6937840a-ef8b-538b-bc28-ca6502327861",
+          "bb716a50-9bb2-5968-9b6a-3ae60987e180"
+        ],
+        "name": "NumericalVectorValue"
+      }
+    },
+    {
+      "id": "0b9d86f3-3ec8-5061-9b36-35366904b4b7",
+      "ownerId": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6937840a-ef8b-538b-bc28-ca6502327861",
+        "specific": "675049c9-449f-526e-850a-fb6ea6d22176"
+      }
+    },
+    {
+      "id": "2f9a3b29-ef9e-5b06-82d8-57e6aa68b9cb",
+      "ownerId": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "specific": "675049c9-449f-526e-850a-fb6ea6d22176"
+      }
+    },
+    {
+      "id": "14038119-bf0b-539a-ac4d-903906b358d3",
+      "ownerId": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A NumericalVectorValue is a kind of VectorValue that is specifically represented\nas a one-dimensional array of NumericalValues. The dimension is allowed to be empty,\npermitting a NumericalVectorValue of rank 0, which is essentially isomorphic to a\nscalar NumericalValue."
+      }
+    },
+    {
+      "id": "800bb037-b9bf-5a48-8438-ec05280a0852",
+      "ownerId": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "dimension",
+        "redefines": [
+          "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2"
+        ]
+      }
+    },
+    {
+      "id": "61c25b46-4faf-52f8-9529-02a22858b712",
+      "ownerId": "675049c9-449f-526e-850a-fb6ea6d22176",
+      "order": "p",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "96348131-2f11-54c6-afc8-b626783415c4"
+        ]
+      }
+    },
+    {
+      "id": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "h",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "CartesianVectorValue"
+      }
+    },
+    {
+      "id": "460e0f01-f53a-550f-87ea-c927521d9f92",
+      "ownerId": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "675049c9-449f-526e-850a-fb6ea6d22176",
+        "specific": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7"
+      }
+    },
+    {
+      "id": "165227b3-87c8-5081-ba18-d781b062e40b",
+      "ownerId": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CartesianVectorValue is a specialization Numerical VectorValue for which there are\nspecific implementations in VectorFunctions of the abstract vector-space functions.\n\nNote: The restriction of the element type to Real is to facilitate\nthe complete definition of these functions."
+      }
+    },
+    {
+      "id": "e8d6dbdf-57f5-5a72-ba3f-a2930e56a116",
+      "ownerId": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "redefines": [
+          "61c25b46-4faf-52f8-9529-02a22858b712"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "n",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "name": "ThreeVectorValue"
+      }
+    },
+    {
+      "id": "98197bf1-1ee4-5f64-b4ef-d95c4a87a319",
+      "ownerId": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "675049c9-449f-526e-850a-fb6ea6d22176",
+        "specific": "bd7259fd-9b31-54cb-aa8c-1183909e6083"
+      }
+    },
+    {
+      "id": "2e03e5e1-2309-5620-80bf-729993783e26",
+      "ownerId": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A ThreeVectorValue is a NumericalVectorValue that has dimension 3."
+      }
+    },
+    {
+      "id": "19dd8341-f4b3-510e-b524-56d3f521874b",
+      "ownerId": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Feature",
+      "properties": {
+        "redefines": [
+          "800bb037-b9bf-5a48-8438-ec05280a0852"
+        ],
+        "value": "3"
+      }
+    },
+    {
+      "id": "197f4219-0e90-5c2a-aee1-d0b1fb531602",
+      "ownerId": "d020535d-eed9-5dc9-a899-bec507373b45",
+      "order": "t",
+      "stereotype": "org.architect.kerml:DataType",
+      "properties": {
+        "intersects": [
+          "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+          "bd7259fd-9b31-54cb-aa8c-1183909e6083"
+        ],
+        "name": "CartesianThreeVectorValue"
+      }
+    },
+    {
+      "id": "a29c4ce0-9324-55f7-b2d8-04c9ca27e2e4",
+      "ownerId": "197f4219-0e90-5c2a-aee1-d0b1fb531602",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "25ec8114-fb85-5d06-91c5-4e2dd81cc5b7",
+        "specific": "197f4219-0e90-5c2a-aee1-d0b1fb531602"
+      }
+    },
+    {
+      "id": "1d0b946e-f922-58b0-b84d-2b08309f5588",
+      "ownerId": "197f4219-0e90-5c2a-aee1-d0b1fb531602",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+        "specific": "197f4219-0e90-5c2a-aee1-d0b1fb531602"
+      }
+    },
+    {
+      "id": "3fd077a7-3f1e-540a-b077-2cdae6b2d4f5",
+      "ownerId": "197f4219-0e90-5c2a-aee1-d0b1fb531602",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A CartesianThreeVectorValue is a NumericalVectorValue that is both Cartesian and\nhas dimension 3."
+      }
+    }
+  ]
+}

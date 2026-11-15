@@ -3,7 +3,8 @@
   "label": "Occurrence definition",
   "treeIcon": "Oc",
   "specializes": [
-    "Definition"
+    "Definition",
+    "org.architect.kerml:Class"
   ],
   "properties": [
     {

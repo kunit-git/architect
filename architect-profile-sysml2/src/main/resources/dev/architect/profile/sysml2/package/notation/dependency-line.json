@@ -1,6 +1,6 @@
 {
   "id": "Dependency.line",
-  "for": "Dependency",
+  "for": "org.architect.kerml:Dependency",
   "kind": "edge",
   "line": "dashed",
   "targetEnd": "open-arrow",

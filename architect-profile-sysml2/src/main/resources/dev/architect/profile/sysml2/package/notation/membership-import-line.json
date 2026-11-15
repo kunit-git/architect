@@ -1,6 +1,6 @@
 {
   "id": "MembershipImport.line",
-  "for": "MembershipImport",
+  "for": "org.architect.kerml:MembershipImport",
   "kind": "edge",
   "line": "dashed",
   "targetEnd": "open-arrow",

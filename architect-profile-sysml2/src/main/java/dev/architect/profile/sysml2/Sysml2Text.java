@@ -64,7 +64,7 @@ final class Sysml2Text implements Derivation {
 
   static String declaration(ItemLookup model, Item item) {
     var out = new StringBuilder(displayName(item));
-    var types = names(model, item, "definition");
+    var types = names(model, item, "types");
     if (!types.isEmpty()) {
       var prefix = bool(item, "isConjugated") ? "~" : "";
       append(out, ": " + prefix + String.join(", " + prefix, types));

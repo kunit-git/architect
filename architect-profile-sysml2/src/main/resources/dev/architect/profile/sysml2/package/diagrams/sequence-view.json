@@ -3,8 +3,8 @@
   "label": "Sequence view",
   "treeIcon": "sv",
   "owners": [
-    "Package",
-    "RootNamespace",
+    "org.architect.kerml:Package",
+    "org.architect.kerml:RootNamespace",
     "OccurrenceDefinition"
   ],
   "presentations": [
@@ -48,8 +48,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "OccurrenceDefinition"
           ],
           "context": true
@@ -81,8 +81,8 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Package",
-            "RootNamespace",
+            "org.architect.kerml:Package",
+            "org.architect.kerml:RootNamespace",
             "OccurrenceDefinition"
           ],
           "context": true
@@ -114,14 +114,18 @@
             "name": "message",
             "ends": [
               {
-                "feature": {
-                  "$input": "source"
-                }
+                "chain": [
+                  {
+                    "$input": "source"
+                  }
+                ]
               },
               {
-                "feature": {
-                  "$input": "target"
-                }
+                "chain": [
+                  {
+                    "$input": "target"
+                  }
+                ]
               }
             ]
           }
@@ -140,14 +144,14 @@
           "id": "owner",
           "label": "Owner",
           "targets": [
-            "Element"
+            "org.architect.kerml:Element"
           ],
           "context": true
         }
       ],
       "steps": [
         {
-          "create": "Comment",
+          "create": "org.architect.kerml:Comment",
           "as": "item",
           "owner": {
             "$input": "owner"

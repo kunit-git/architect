@@ -87,6 +87,8 @@ public record CreateConnection(
           for (int i = 0; i < targets.size(); i++) {
             var fields = new TreeMap<String, Value>();
             if (i == 0 && e.firstIsOwner()) storageOwner = targets.get(i);
+            else if (env.endIsChain(stereotype, e))
+              fields.put(e.typeField(), new Many(List.of(new Ref(targets.get(i)))));
             else fields.put(e.typeField(), new Ref(targets.get(i)));
             members.add(new Struct(null, fields));
           }

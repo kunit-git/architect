@@ -1,0 +1,8 @@
+{
+  "id": "ChainFeature",
+  "label": "Feature chain",
+  "treeIcon": "Ch",
+  "specializes": [
+    "Feature"
+  ]
+}

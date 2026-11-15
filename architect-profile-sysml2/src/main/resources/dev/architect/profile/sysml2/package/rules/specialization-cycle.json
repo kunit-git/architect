@@ -14,7 +14,7 @@
           },
           "as": "d",
           "step": {
-            "follow": "superclassifier",
+            "follow": "general",
             "of": {
               "select": {
                 "children": {
@@ -23,7 +23,7 @@
               },
               "as": "s",
               "where": {
-                "isA": "Subclassification",
+                "isA": "org.architect.kerml:Subclassification",
                 "of": {
                   "var": "s"
                 }

@@ -3,6 +3,7 @@
   "label": "Attribute definition",
   "treeIcon": "At",
   "specializes": [
-    "Definition"
+    "Definition",
+    "org.architect.kerml:DataType"
   ]
 }

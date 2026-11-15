@@ -3,6 +3,7 @@
   "label": "Connection definition",
   "treeIcon": "Cx",
   "specializes": [
-    "PartDefinition"
+    "PartDefinition",
+    "org.architect.kerml:AssociationStructure"
   ]
 }

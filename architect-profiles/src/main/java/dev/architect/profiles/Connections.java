@@ -59,6 +59,11 @@ public final class Connections {
                 ends.add(new End(e.id(), s.memberId(), item.ownerId(), true));
             } else if (s.fields().get(e.typeField()) instanceof Ref r)
               ends.add(new End(e.id(), s.memberId(), r.target(), false));
+            // A list-valued endpoint field is a feature chain: the end is its last feature.
+            else if (s.fields().get(e.typeField()) instanceof Many chain
+                && !chain.values().isEmpty()
+                && chain.values().getLast() instanceof Ref r)
+              ends.add(new End(e.id(), s.memberId(), r.target(), false));
           }
         }
       }

@@ -7,22 +7,11 @@
   ],
   "properties": [
     {
-      "key": "definition",
-      "label": "Defined by",
-      "type": {
-        "reference": [
-          "ViewDefinition"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    },
-    {
       "key": "exposes",
       "label": "Exposes",
       "type": {
         "reference": [
-          "Element"
+          "org.architect.kerml:Element"
         ],
         "onDelete": "clear"
       },

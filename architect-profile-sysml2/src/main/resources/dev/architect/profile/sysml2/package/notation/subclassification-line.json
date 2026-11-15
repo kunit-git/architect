@@ -1,6 +1,6 @@
 {
   "id": "Subclassification.line",
-  "for": "Subclassification",
+  "for": "org.architect.kerml:Subclassification",
   "kind": "edge",
   "line": "solid",
   "targetEnd": "triangle",
