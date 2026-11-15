@@ -120,8 +120,10 @@ point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
   project, or after the target was deleted in its own model, the reference is an
   `UNRESOLVED_MODEL_REFERENCE` **warning**, never an error: the model opens and stays editable.
 - **Impact.** Deleting elements in their own model lists the items of other models that reference
-  them (they keep the warning until changed); **Find Usages** and MCP `find_usages`
-  (`otherModels`) name references from other models.
+  them (they keep the warning until changed). **Find Usages** lists, after the model's own
+  usages, the items of other models that reference the element and their diagrams that show it
+  (as saved, marked ↗); opening one opens that model there. MCP `find_usages` gives them as
+  `otherModels` and `otherDiagrams`.
   Renaming needs no update: references are by ID.
 
 In the desktop, reference fields and **Add** lists offer matching elements of other models as
@@ -151,7 +153,5 @@ inside a project.
 
 ## Planned
 
-- The **Usages** panel listing references from other models (today Find Usages names them in the
-  status bar).
 - Refreshing the cached names in `architect:references` after a rename in the owning model, and
   pruning entries nothing references any more.

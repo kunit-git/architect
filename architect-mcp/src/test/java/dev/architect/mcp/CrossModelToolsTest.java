@@ -151,6 +151,9 @@ class CrossModelToolsTest {
       assertEquals("Search", use.get("model"));
       assertEquals("Indexer", use.get("source"));
       assertEquals("onCall", use.get("property"));
+      var diagrams = (List<?>) usages.get("otherDiagrams");
+      assertEquals(1, diagrams.size(), usages.toString());
+      assertEquals("Search map", ((Map<?, ?>) diagrams.getFirst()).get("diagram"));
 
       var edits =
           List.of(

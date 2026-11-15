@@ -13,7 +13,8 @@ import javax.swing.*;
 /**
  * Where an item is used: items that reference it (types, targets, tagged values and other reference
  * properties, with the property's path), connections it is an end of (owner-derived ends included),
- * and the diagrams that show it. Enter or a double click navigates to the usage.
+ * and the diagrams that show it; in a project, also the items and diagrams of other models that
+ * reference or show it (as saved, marked ↗). Enter or a double click navigates to the usage.
  */
 public final class UsagesPanel extends JPanel {
   private final DefaultListModel<Dialogs.Choice> items = new DefaultListModel<>();
@@ -21,6 +22,7 @@ public final class UsagesPanel extends JPanel {
   private final JLabel title = new JLabel("Select an item and choose Find usages");
   private final Consumer<UUID> navigate;
   private UUID subject;
+  private List<Dialogs.Choice> elsewhere = List.of();
 
   public UsagesPanel(Consumer<UUID> navigate) {
     super(new BorderLayout(2, 2));
@@ -61,10 +63,19 @@ public final class UsagesPanel extends JPanel {
     return subject;
   }
 
-  /** Lists the usages of {@code id} in {@code state}; refreshes when called again after edits. */
+  /**
+   * Lists the usages of {@code id} in {@code state}; refreshes when called again after edits,
+   * keeping the usages from other models found for the same item.
+   */
   public void show(State state, UUID id) {
+    show(state, id, Objects.equals(id, subject) ? elsewhere : List.of());
+  }
+
+  /** Lists the usages of {@code id} in {@code state}, then {@code fromOtherModels}. */
+  public void show(State state, UUID id, List<Dialogs.Choice> fromOtherModels) {
     items.clear();
     subject = id;
+    elsewhere = List.copyOf(fromOtherModels);
     if (state == null || id == null) {
       title.setText("Select an item and choose Find usages");
       return;
@@ -75,13 +86,15 @@ public final class UsagesPanel extends JPanel {
       return;
     }
     for (var u : usages(state, id)) items.addElement(u);
+    for (var u : elsewhere) items.addElement(u);
     title.setText(
         items.size()
             + " usage(s) of "
             + Names.kind(s, id).toLowerCase(Locale.ROOT)
             + " '"
             + Names.name(s, id)
-            + "'");
+            + "'"
+            + (elsewhere.isEmpty() ? "" : ", " + elsewhere.size() + " in other models"));
   }
 
   /** References by source, then connections, then diagrams showing the item; each by label. */

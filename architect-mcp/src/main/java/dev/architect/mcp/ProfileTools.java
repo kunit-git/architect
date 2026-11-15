@@ -540,6 +540,23 @@ public final class ProfileTools implements McpTools {
               }
             });
     out.put("otherModels", other);
+    var otherDiagrams = new ArrayList<Map<String, Object>>();
+    project()
+        .ifPresent(
+            p -> {
+              for (var d :
+                  dev.architect.project.ProjectReferences.shown(
+                      p, s.modelId(), Set.of(id), runtime.capabilities())) {
+                var o = new LinkedHashMap<String, Object>();
+                o.put("modelId", d.model().id().toString());
+                o.put("model", d.modelName());
+                o.put("diagramId", d.diagram().toString());
+                o.put("diagram", d.diagramName());
+                o.put("views", d.views());
+                otherDiagrams.add(o);
+              }
+            });
+    out.put("otherDiagrams", otherDiagrams);
     return out;
   }
 

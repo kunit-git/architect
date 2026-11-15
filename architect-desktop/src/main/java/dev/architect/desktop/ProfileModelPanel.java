@@ -475,6 +475,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   public void navigate(UUID id) {
     if (!workspace.isOpen() || id == null) return;
     var s = workspace.state().snapshot();
+    var elsewhere = foreignUsages.get(id);
+    if (elsewhere != null && !s.contains(id) && !s.diagrams().containsKey(id)) {
+      // A usage in another model: open that model there.
+      if (openProjectModel(elsewhere)) navigate(id);
+      return;
+    }
     var node = s.nodes().get(id);
     var edge = s.edges().get(id);
     if (node != null || edge != null) {
@@ -501,8 +507,55 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   void showUsages(UUID id) {
-    usages.show(workspace.state(), id);
+    usages.show(workspace.state(), id, usagesInOtherModels(id));
     showBottom(usages);
+  }
+
+  /** Where usages listed from other models live: item or diagram ID → its model. */
+  private final Map<UUID, dev.architect.project.ProjectManifest.ModelEntry> foreignUsages =
+      new HashMap<>();
+
+  /**
+   * The items and diagrams of the project's other models that reference or show {@code id}, as
+   * saved (docs/projects.md), for the Usages panel.
+   */
+  private List<Dialogs.Choice> usagesInOtherModels(UUID id) {
+    foreignUsages.clear();
+    if (project == null || !workspace.isOpen()) return List.of();
+    var out = new ArrayList<Dialogs.Choice>();
+    var state = workspace.state();
+    var env = state.snapshot().environment();
+    for (var u : referencesFromOtherModels(Set.of(id))) {
+      foreignUsages.put(u.item(), u.model());
+      var property =
+          state
+              .foreign()
+              .find(u.item())
+              .flatMap(f -> env.property(f.item().stereotype(), u.property()))
+              .map(p -> p.label().toLowerCase(Locale.ROOT))
+              .orElse(u.property());
+      out.add(
+          new Dialogs.Choice(
+              u.item(),
+              u.modelName() + " › " + u.itemName() + " " + ProfileScene.FOREIGN_MARK,
+              "refers to it as " + property + " (another model)",
+              null));
+    }
+    for (var d :
+        dev.architect.project.ProjectReferences.shown(
+            project,
+            workspace.state().snapshot().modelId(),
+            Set.of(id),
+            workspace.runtime().capabilities())) {
+      foreignUsages.put(d.diagram(), d.model());
+      out.add(
+          new Dialogs.Choice(
+              d.diagram(),
+              d.modelName() + " › Diagram " + d.diagramName() + " " + ProfileScene.FOREIGN_MARK,
+              "shows it" + (d.views() > 1 ? " " + d.views() + " times" : "") + " (another model)",
+              null));
+    }
+    return out;
   }
 
   private void rejected(Exception e) {
@@ -2047,11 +2100,6 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var id = selectedItems().stream().findFirst().orElse(null);
     if (id != null && workspace.state().snapshot().contains(id)) {
       showUsages(id);
-      var elsewhere = referencesFromOtherModels(Set.of(id));
-      if (!elsewhere.isEmpty())
-        setStatus(
-            "Also referenced from other models: "
-                + String.join("; ", elsewhere.stream().map(Object::toString).toList()));
     }
   }
 

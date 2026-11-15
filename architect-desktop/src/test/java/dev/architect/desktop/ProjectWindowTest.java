@@ -326,6 +326,32 @@ class ProjectWindowTest {
                       "Search map"))
               .created()
               .getFirst();
+      session.setForeignModels(
+          new dev.architect.project.ProjectModels(project, b.model().id(), caps));
+      var team =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      dev.architect.testkit.ServicesModel.stereotype("Team"),
+                      session.state().snapshot().modelId(),
+                      Map.of("name", new dev.architect.model.generic.Value.Text("Search"))))
+              .created()
+              .getFirst();
+      var indexer =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      dev.architect.testkit.ServicesModel.stereotype("Service"),
+                      team,
+                      Map.of("name", new dev.architect.model.generic.Value.Text("Indexer"))))
+              .created()
+              .getFirst();
+      session.execute(
+          dev.architect.commands.generic.SetValue.of(
+              indexer,
+              "onCall",
+              new dev.architect.model.generic.Value.Ref(
+                  dev.architect.testkit.ServicesModel.PAYMENTS)));
       session.save();
     }
     var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
@@ -377,6 +403,30 @@ class ProjectWindowTest {
           assertTrue(panel.openForeign(payments));
           assertEquals("Shop landscape", modelName());
           assertTrue(panel.workspace().state().snapshot().item(payments).isPresent());
+
+          // Its usages include the other model's diagram, which opens that model there.
+          panel.showUsages(payments);
+          var listed = panel.usages().usageList().getModel();
+          var elsewhere =
+              java.util.stream.IntStream.range(0, listed.getSize())
+                  .mapToObj(listed::getElementAt)
+                  .filter(c -> c.id().equals(shownMap))
+                  .findFirst()
+                  .orElseThrow(() -> new AssertionError(panel.usages().title()));
+          assertEquals("Search › Diagram Search map ↗", elsewhere.label());
+          assertEquals("shows it (another model)", elsewhere.detail());
+          assertTrue(
+              panel.usages().title().endsWith(", 2 in other models"), panel.usages().title());
+          var reference =
+              java.util.stream.IntStream.range(0, listed.getSize())
+                  .mapToObj(listed::getElementAt)
+                  .filter(c -> c.label().equals("Search › Indexer ↗"))
+                  .findFirst()
+                  .orElseThrow(() -> new AssertionError(panel.usages().title()));
+          assertEquals("refers to it as on-call team (another model)", reference.detail());
+          panel.navigate(shownMap);
+          assertEquals("Search", modelName());
+          assertEquals(shownMap, panel.activeCanvas().orElseThrow().diagramId());
         });
   }
 }

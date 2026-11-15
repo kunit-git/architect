@@ -102,7 +102,7 @@ listing restarts without one, so the pages of one listing always come from one s
 | `list_children` | read | Items and diagrams owned by `ownerId` (default: the root), in tree order |
 | `get_items` | read | Canonical records (the format's item JSON) of up to 100 IDs, with owner paths and views; unknown IDs in `missing` |
 | `search_items` | read | Items and diagrams whose name contains `query`, optionally of `stereotypes` (specializations included) |
-| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views; in a project, `otherModels`: items of the project's other models (as saved) that reference it |
+| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views; in a project, `otherModels` (items of the project's other models, as saved, that reference it) and `otherDiagrams` (their diagrams that show it) |
 | `get_relationships` | read | Connections with an end at item `id` (`direction`: `both`, `outgoing` for the first end, `incoming` for the others), each with its ends by role, item and member |
 | `get_diagram` | read | Node views (stored bounds, `drawnAt`, label), edge views (ends by view, role and member; points or hub) and what the scene could not draw |
 | `export_diagram_svg` | read | The diagram as SVG, the same bytes as the desktop and `export` |

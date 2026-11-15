@@ -57,6 +57,61 @@ public final class ProjectReferences {
     return out;
   }
 
+  /** A diagram of another model that shows {@code target}, with how many views. */
+  public record Shown(
+      ModelEntry model,
+      String modelName,
+      UUID diagram,
+      String diagramName,
+      UUID target,
+      int views) {
+    @Override
+    public String toString() {
+      return modelName + " › " + diagramName;
+    }
+  }
+
+  /**
+   * The diagrams of the project's other models that show any of {@code targets} (items of model
+   * {@code owner}), as saved.
+   */
+  public static List<Shown> shown(
+      Project project, UUID owner, Set<UUID> targets, Capabilities capabilities) {
+    var out = new ArrayList<Shown>();
+    if (targets.isEmpty()) return out;
+    for (var m : project.models()) {
+      if (m.id().equals(owner)) continue;
+      var load = GenericReader.load(project.folder(m), capabilities);
+      if (load.snapshot() == null) continue;
+      var s = load.snapshot();
+      var table = ForeignRefs.of(s);
+      if (table.keySet().stream().noneMatch(targets::contains)) continue;
+      var counts = new TreeMap<UUID, Map<UUID, Integer>>();
+      for (var n : s.nodes().values())
+        if (targets.contains(n.itemId()) && table.containsKey(n.itemId()))
+          counts
+              .computeIfAbsent(n.diagramId(), d -> new TreeMap<>())
+              .merge(n.itemId(), 1, Integer::sum);
+      var modelName = Names.name(s, s.modelId());
+      counts.forEach(
+          (diagram, byTarget) ->
+              byTarget.forEach(
+                  (target, views) ->
+                      out.add(
+                          new Shown(
+                              m,
+                              modelName,
+                              diagram,
+                              s.diagrams().containsKey(diagram)
+                                  ? s.diagrams().get(diagram).name()
+                                  : diagram.toString(),
+                              target,
+                              views))));
+    }
+    out.sort(Comparator.comparing(Shown::modelName).thenComparing(Shown::diagramName));
+    return out;
+  }
+
   /** A model of the project that references or shows items of another model. */
   public record Dependent(ModelEntry model, String modelName, int targets) {
     @Override
