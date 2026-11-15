@@ -1928,6 +1928,103 @@ class UmlNotationTest {
   }
 
   @Test
+  void aNodesOutsideTextMovedByHandFollowsItsNode(
+      @org.junit.jupiter.api.io.TempDir java.nio.file.Path temp) throws Exception {
+    var shop = UmlSamples.shop();
+    ProfileScene before = null;
+    for (var diagram : shop.diagrams().values()) {
+      var scene = ProfileScene.of(shop, diagram.id(), LAYOUTS);
+      if (!scene.nodeLabels().isEmpty()) {
+        before = scene;
+        break;
+      }
+    }
+    assertNotNull(before, "the shop draws a port's name outside it");
+    var view = before.nodeLabels().getFirst().view();
+    var diagramId = shop.nodes().get(view).diagramId();
+    Function<ProfileScene, List<Pt>> outside =
+        sc ->
+            sc.nodeLabels().stream()
+                .filter(l -> l.view().equals(view))
+                .map(l -> l.mark().baseline())
+                .toList();
+    var defaults = outside.apply(before);
+    var shape = before.node(view).orElseThrow();
+    for (var l : before.nodeLabels())
+      if (l.view().equals(view)) assertTrue(shape.outside().contains(l.mark()), "drawn unclipped");
+
+    // While dragging, the preview draws the whole block at the dragged offset.
+    var dragging = before.relabeled(view, NodeView.OUTSIDE, new Pt(10, 5));
+    assertEquals(defaults.stream().map(p -> p.plus(10, 5)).toList(), outside.apply(dragging));
+
+    var editor = new Editor(shop);
+    editor.execute(new SetLabelOffset(view, NodeView.OUTSIDE, Point.of(30, -40)));
+    var after = ProfileScene.of(editor.state().snapshot(), diagramId, LAYOUTS);
+    var placed = outside.apply(after);
+    assertEquals(defaults.stream().map(p -> p.plus(30, -40)).toList(), placed);
+    var grabbed = after.labelAt(placed.getFirst().plus(2, -4), 2).orElseThrow();
+    assertEquals(view, grabbed.view());
+    assertEquals(NodeView.OUTSIDE, grabbed.key());
+    assertEquals(new Pt(30, -40), grabbed.offset());
+    var block = after.outsideLabelBounds(view).orElseThrow();
+    assertTrue(block.contains(placed.getFirst().plus(1, -2)), block.toString());
+
+    // Moving the node moves its text, keeping the offset.
+    var node = editor.state().snapshot().nodes().get(view);
+    var b = node.bounds();
+    editor.execute(
+        new SetBounds(
+            view,
+            node.parentId(),
+            new dev.architect.model.Bounds(
+                b.x(), b.y().add(java.math.BigDecimal.valueOf(50)), b.width(), b.height())));
+    var shifted = editor.state().snapshot();
+    var withOffset = outside.apply(ProfileScene.of(shifted, diagramId, LAYOUTS));
+    var withoutOffset =
+        outside.apply(
+            ProfileScene.of(
+                shifted
+                    .edit()
+                    .put(shifted.nodes().get(view).withLabel(NodeView.OUTSIDE, null))
+                    .build(),
+                diagramId,
+                LAYOUTS));
+    assertEquals(withoutOffset.stream().map(p -> p.plus(30, -40)).toList(), withOffset);
+
+    // Stored with the node view and read back.
+    var dir = temp.resolve("shop");
+    try (var store = dev.architect.storage.GenericStore.create(dir, shifted)) {}
+    var reopened =
+        dev.architect.storage.GenericReader.load(dir, UmlSamples.capabilities()).snapshot();
+    assertEquals(
+        Map.of(NodeView.OUTSIDE, Point.of(30, -40)),
+        Map.copyOf(reopened.nodes().get(view).labels()));
+
+    assertThrows(
+        dev.architect.commands.CommandException.class,
+        () -> editor.execute(new SetLabelOffset(view, "end0", Point.of(1, 1))),
+        "a node's only movable text is outside its shape");
+    editor.execute(new SetLabelOffset(view, NodeView.OUTSIDE, null));
+    assertTrue(editor.state().snapshot().nodes().get(view).labels().isEmpty());
+  }
+
+  @Test
+  void aDecisionNodeIsSmallWithItsNameOutside() {
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
+    var root = editor.state().snapshot().modelId();
+    var activity = create(editor, "Activity", root, "Checkout");
+    var diagram = diagram(editor, "ActivityDiagram", activity);
+    var decision = create(editor, "DecisionNode", activity, "Paid?");
+    editor.execute(new AddNode(null, diagram, decision, null, null, null, Point.of(40, 40)));
+    var scene = ProfileScene.of(editor.state().snapshot(), diagram, LAYOUTS);
+    var shape = scene.node(scene.viewsOf(decision).getFirst()).orElseThrow();
+    assertEquals(36, shape.bounds().width());
+    assertEquals(36, shape.bounds().height());
+    assertEquals(List.of(), labels(shape.marks()), "nothing clipped inside the diamond");
+    assertEquals(List.of("Paid?"), labels(shape.outside()));
+  }
+
+  @Test
   void classifierToolsOnACompositeStructureNestInAClassAndPackageInAPackage() {
     var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Model", UmlEnvironments.uml()));
     var root = editor.state().snapshot().modelId();

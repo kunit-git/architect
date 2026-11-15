@@ -4,8 +4,8 @@
   "kind": "node",
   "shape": "diamond",
   "size": {
-    "width": 100,
-    "height": 50
+    "width": 36,
+    "height": 36
   },
   "minimumSize": {
     "width": 20,
@@ -13,7 +13,8 @@
   },
   "text": [
     {
-      "template": "{name}"
+      "template": "{name}",
+      "placement": "outside"
     }
   ],
   "style": {

@@ -27,7 +27,7 @@ import java.util.TreeMap;
  */
 public final class Sysml2Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml2");
-  public static final Version VERSION = Version.parse("1.2.0");
+  public static final Version VERSION = Version.parse("1.3.0");
   public static final String NS = ID.value();
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.sysml2.text", 1);
 

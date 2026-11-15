@@ -11,6 +11,12 @@
     "width": 20,
     "height": 20
   },
+  "text": [
+    {
+      "template": "{name}",
+      "placement": "outside"
+    }
+  ],
   "style": {
     "fill": "#ffffff"
   },

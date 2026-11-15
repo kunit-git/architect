@@ -124,7 +124,7 @@ final class ProfileModelPainter {
         if (m instanceof Mark.Label l) {
           var saved = g.getClip();
           g.clip(rect(node.bounds()));
-          label(g, offset == 0 ? l : scrolled(l, offset), font, gray);
+          label(g, offset == 0 ? l : scrolled(l, offset), node.bounds(), font, gray);
           g.setClip(saved);
         } else mark(g, m, font, gray);
       }
@@ -147,6 +147,7 @@ final class ProfileModelPainter {
         var b = node.bounds();
         g.fill(
             new Rectangle2D.Double(b.maxX() - HANDLE / 2, b.maxY() - HANDLE / 2, HANDLE, HANDLE));
+        leader(g, b, scene.outsideLabelBounds(node.id()).orElse(null));
         var track = scrollTrack(node);
         if (track != null) {
           g.setColor(SCROLL_TRACK);
@@ -156,6 +157,7 @@ final class ProfileModelPainter {
           g.setColor(SELECTION);
         }
       }
+    for (var label : scene.edgeLabels()) if (selection.contains(label.view())) edgeLeader(g, label);
     for (var edge : scene.edges())
       if (selection.contains(edge.id())) {
         g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -188,7 +190,7 @@ final class ProfileModelPainter {
         g.setStroke(stroke(p.line(), 1f));
         g.draw(polyline(p.points()));
       }
-      case Mark.Label l -> label(g, l, font, gray);
+      case Mark.Label l -> label(g, l, null, font, gray);
       case Mark.Image i -> {
         var image = gray ? grayImage(i.png()) : image(i.png());
         if (image != null) {
@@ -227,6 +229,43 @@ final class ProfileModelPainter {
     return new Rect(track.x(), y, track.width(), height);
   }
 
+  /**
+   * A dashed line from the middle of a selected node's outside text to the nearest point of the
+   * node, so text moved away from it can be told apart from its neighbours'; none when the text
+   * touches the node.
+   */
+  private static void leader(Graphics2D g, Rect node, Rect text) {
+    if (text == null || text.intersects(node.grow(2))) return;
+    var from = text.center();
+    double x = Math.clamp(from.x(), node.x(), node.maxX());
+    double y = Math.clamp(from.y(), node.y(), node.maxY());
+    var stroke = g.getStroke();
+    g.setStroke(
+        new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, LEADER_DASH, 0f));
+    g.draw(new Line2D.Double(from.x(), from.y(), x, y));
+    g.setStroke(stroke);
+  }
+
+  private static final float[] LEADER_DASH = {3f, 3f};
+
+  /**
+   * A dashed line from the middle of a selected line's label moved by hand to the middle of where
+   * it is drawn by default, its place on the line; none while it still overlaps that place.
+   */
+  private static void edgeLeader(Graphics2D g, ProfileScene.ViewLabel label) {
+    var offset = label.offset();
+    if (offset.x() == 0 && offset.y() == 0) return;
+    var at = ProfileScene.extent(label.mark());
+    var home = at.translate(-offset.x(), -offset.y());
+    if (at.intersects(home)) return;
+    var stroke = g.getStroke();
+    g.setStroke(
+        new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10f, LEADER_DASH, 0f));
+    g.draw(
+        new Line2D.Double(at.center().x(), at.center().y(), home.center().x(), home.center().y()));
+    g.setStroke(stroke);
+  }
+
   private static Shape round(Rect r) {
     return new RoundRectangle2D.Double(r.x(), r.y(), r.width(), r.height(), SCROLL_BAR, SCROLL_BAR);
   }
@@ -240,7 +279,8 @@ final class ProfileModelPainter {
         l.color());
   }
 
-  private static void label(Graphics2D g, Mark.Label l, Font font, boolean gray) {
+  /** Draws {@code l}, fitted to {@code bounds} when it is a node's clipped text. */
+  private static void label(Graphics2D g, Mark.Label l, Rect bounds, Font font, boolean gray) {
     var f =
         switch (l.style()) {
           case BOLD -> font.deriveFont(Font.BOLD);
@@ -251,6 +291,7 @@ final class ProfileModelPainter {
     g.setFont(f);
     g.setColor(color(l.color() == null ? Colors.TEXT : l.color(), gray));
     double width = g.getFontMetrics().getStringBounds(l.text(), g).getWidth();
+    if (bounds != null) l = l.fitted(bounds, width, ProfileScene.PADDING);
     double x =
         switch (l.anchor()) {
           case START -> l.baseline().x();

@@ -31,7 +31,7 @@ import java.util.*;
  */
 public final class UmlProfile {
   public static final ProfileId ID = new ProfileId("org.architect.uml");
-  public static final Version VERSION = Version.parse("1.1.0");
+  public static final Version VERSION = Version.parse("1.2.0");
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.uml.text", 1);
   public static final CapabilityRef RULES = new CapabilityRef("org.architect.uml.rules", 1);
   public static final CapabilityRef SEQUENCE = new CapabilityRef("org.architect.uml.sequence", 1);

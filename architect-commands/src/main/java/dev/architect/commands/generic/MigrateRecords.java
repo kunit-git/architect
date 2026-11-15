@@ -210,7 +210,8 @@ public record MigrateRecords(Mapping mapping) implements Edit {
                   n.parentId(),
                   n.bounds(),
                   n.style(),
-                  n.extensions()));
+                  n.extensions(),
+                  n.labels()));
       }
       for (var e : snapshot.edges().values()) {
         var to = mapping.presentations().get(e.presentation());

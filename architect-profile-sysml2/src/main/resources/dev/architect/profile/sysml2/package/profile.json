@@ -1,7 +1,7 @@
 {
   "id": "org.architect.sysml2",
   "label": "SysML v2",
-  "packageVersion": "1.2.0",
+  "packageVersion": "1.3.0",
   "schemaVersion": 1,
   "baseline": "SysML 2.0 (KerML 1.0)",
   "license": "Apache-2.0",

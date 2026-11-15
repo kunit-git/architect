@@ -162,8 +162,11 @@ malformed or outdated configuration is reported as a warning and shown as far as
 ### Node views — `diagrams/<diagramId>/nodes/<id>.json`
 
 `id`, `itemId`, `presentation` (qualified presentation ID), `parentId` (only when nested), `x`,
-`y`, `width`, `height`, then `style` and `extensions` when not empty. Coordinates are relative to
-the parent view when there is one. Nesting is presentation only.
+`y`, `width`, `height`, then `labels`, `style` and `extensions` when not empty. Coordinates are
+relative to the parent view when there is one. Nesting is presentation only. `labels` keeps the
+text moved by hand, as for edge views; its only key is `outside`, the text the presentation draws
+outside the shape (a port's or a decision node's name), which moves as one block and follows its
+node.
 
 ### Edge views — `diagrams/<diagramId>/edges/<id>.json`
 

@@ -222,7 +222,8 @@ public final class ProfileScene {
   private final LinkedHashMap<UUID, EdgeShape> edges = new LinkedHashMap<>();
   private final Map<UUID, List<UUID>> nested = new HashMap<>();
   private final List<Problem> problems = new ArrayList<>();
-  private final List<EdgeLabel> edgeLabels = new ArrayList<>();
+  private final List<ViewLabel> edgeLabels = new ArrayList<>();
+  private final List<ViewLabel> nodeLabels = new ArrayList<>();
   private final Frame frame;
 
   /** Routes right-angle lines around shapes and earlier lines; null for straight lines. */
@@ -265,7 +266,9 @@ public final class ProfileScene {
       nodes.replaceAll((id, n) -> monochrome(n));
       edges.replaceAll((id, e) -> monochrome(e));
       edgeLabels.replaceAll(
-          l -> new EdgeLabel(l.view(), l.key(), Monochrome.label(l.mark()), l.offset()));
+          l -> new ViewLabel(l.view(), l.key(), Monochrome.label(l.mark()), l.offset()));
+      nodeLabels.replaceAll(
+          l -> new ViewLabel(l.view(), l.key(), Monochrome.label(l.mark()), l.offset()));
       if (drawnFrame != null)
         drawnFrame =
             new Frame(drawnFrame.bounds(), drawnFrame.heading(), Monochrome.of(drawnFrame.marks()));
@@ -793,7 +796,9 @@ public final class ProfileScene {
               case LEFT, RIGHT -> Side.BOTTOM;
               case TOP, BOTTOM -> stubSide == Side.RIGHT ? Side.BOTTOM : Side.RIGHT;
             };
-      outside(side, r, lines, styles, text, outside);
+      var block = new ArrayList<Mark>();
+      outside(side, r, lines, styles, text, block);
+      outside.addAll(placeOutside(view, block));
     }
     if (!cornerLines.isEmpty())
       corner(r, rendered.lines(), cornerLines, notation, stroke, text, outside);
@@ -1396,17 +1401,18 @@ public final class ProfileScene {
   }
 
   /**
-   * One label of an edge view as drawn (UB-S13): its key ({@link EdgeView#LABEL} or an end label),
-   * the label mark, and the offset moved by hand from where it is drawn by default.
+   * One label of a view as drawn (UB-S13): its key ({@link EdgeView#LABEL} or an end label of an
+   * edge view, {@link NodeView#OUTSIDE} for each line of a node's outside text), the label mark,
+   * and the offset moved by hand from where it is drawn by default.
    */
-  public record EdgeLabel(UUID view, String key, Mark.Label mark, Pt offset) {}
+  public record ViewLabel(UUID view, String key, Mark.Label mark, Pt offset) {}
 
-  /** The label {@code key} of the edge view {@code view} drawn at {@code offset}; for dragging. */
+  /** The label {@code key} of the view {@code view} drawn at {@code offset}; for dragging. */
   private record LabelMove(UUID view, String key, Pt offset) {}
 
   /**
-   * A preview with the label {@code key} of the line {@code view} drawn moved by {@code offset}
-   * from where it is drawn by default; for dragging the label (UB-S13).
+   * A preview with the label {@code key} of the line or node {@code view} drawn moved by {@code
+   * offset} from where it is drawn by default; for dragging the label (UB-S13).
    */
   public ProfileScene relabeled(UUID view, String key, Pt offset) {
     return new ProfileScene(
@@ -1422,6 +1428,32 @@ public final class ProfileScene {
         List.of());
   }
 
+  /**
+   * The outside text of {@code view}, moved as one block by the offset stored for it, each line
+   * recorded for {@link #labelAt}.
+   */
+  private List<Mark> placeOutside(NodeView view, List<Mark> block) {
+    var stored = view.labels().get(NodeView.OUTSIDE);
+    var offset = stored == null ? new Pt(0, 0) : Pt.of(stored);
+    if (labelMove != null
+        && labelMove.view().equals(view.id())
+        && labelMove.key().equals(NodeView.OUTSIDE)) offset = labelMove.offset();
+    var out = new ArrayList<Mark>();
+    for (var m : block) {
+      var l = (Mark.Label) m;
+      var moved =
+          new Mark.Label(
+              l.text(),
+              l.baseline().plus(offset.x(), offset.y()),
+              l.anchor(),
+              l.style(),
+              l.color());
+      out.add(moved);
+      nodeLabels.add(new ViewLabel(view.id(), NodeView.OUTSIDE, moved, offset));
+    }
+    return out;
+  }
+
   /** {@code label} moved by the offset stored for it, recorded for {@link #labelAt}. */
   private Mark.Label place(EdgeView view, String key, Mark.Label label) {
     var stored = view.labels().get(key);
@@ -1435,7 +1467,7 @@ public final class ProfileScene {
             label.anchor(),
             label.style(),
             label.color());
-    edgeLabels.add(new EdgeLabel(view.id(), key, moved, offset));
+    edgeLabels.add(new ViewLabel(view.id(), key, moved, offset));
     return moved;
   }
 
@@ -1634,16 +1666,32 @@ public final class ProfileScene {
   }
 
   /** The labels of edge views as drawn, in paint order. */
-  public List<EdgeLabel> edgeLabels() {
+  public List<ViewLabel> edgeLabels() {
     return List.copyOf(edgeLabels);
   }
 
-  /** The edge label drawn at {@code p} (within {@code tolerance}), the last painted first. */
-  public Optional<EdgeLabel> labelAt(Pt p, double tolerance) {
-    for (int i = edgeLabels.size() - 1; i >= 0; i--)
-      if (extent(edgeLabels.get(i).mark()).grow(tolerance).contains(p))
-        return Optional.of(edgeLabels.get(i));
+  /** The outside text of node views as drawn, a label per line, in paint order. */
+  public List<ViewLabel> nodeLabels() {
+    return List.copyOf(nodeLabels);
+  }
+
+  /**
+   * The label that can be moved by hand drawn at {@code p} (within {@code tolerance}): an edge
+   * label or a line of a node's outside text, the last painted first.
+   */
+  public Optional<ViewLabel> labelAt(Pt p, double tolerance) {
+    for (var labels : List.of(edgeLabels, nodeLabels))
+      for (int i = labels.size() - 1; i >= 0; i--)
+        if (extent(labels.get(i).mark()).grow(tolerance).contains(p))
+          return Optional.of(labels.get(i));
     return Optional.empty();
+  }
+
+  /** The area of the outside text of the node view {@code view} as drawn, if it has any. */
+  public Optional<Rect> outsideLabelBounds(UUID view) {
+    Rect r = null;
+    for (var l : nodeLabels) if (l.view().equals(view)) r = union(r, extent(l.mark()));
+    return Optional.ofNullable(r);
   }
 
   /** The view at {@code p}: an edge within {@code tolerance}, else the innermost node. */

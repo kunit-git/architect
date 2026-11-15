@@ -77,7 +77,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private boolean addingBend;
   private Pt bendPressed;
   private List<Pt> bendsPressed = List.of();
-  private ProfileScene.EdgeLabel draggingLabel;
+  private ProfileScene.ViewLabel draggingLabel;
 
   /** How far the text of selected nodes that overflow them is scrolled; reset on deselection. */
   private final Map<UUID, Double> scrolled = new HashMap<>();
@@ -489,8 +489,9 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
         }
       }
     }
-    // A line's label is moved by hand (UB-S13); pressing it selects its line.
-    var label = toggle ? Optional.<ProfileScene.EdgeLabel>empty() : scene.labelAt(p, 2);
+    // A line's label or a node's outside text is moved by hand (UB-S13); pressing it selects its
+    // view.
+    var label = toggle ? Optional.<ProfileScene.ViewLabel>empty() : scene.labelAt(p, 2);
     if (label.isPresent()) {
       draggingLabel = label.get();
       if (!selection.contains(draggingLabel.view())) select(List.of(draggingLabel.view()));
@@ -610,13 +611,18 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     refresh();
   }
 
-  /** Puts the labels of the selected lines back where they are drawn by default (UB-S13). */
+  /**
+   * Puts the labels of the selected lines and the outside text of the selected shapes back where
+   * they are drawn by default (UB-S13).
+   */
   void resetLabels() {
     var edits = new ArrayList<Edit>();
     for (var view : selection) {
       var e = scene.snapshot().edges().get(view);
-      if (e == null) continue;
-      for (var key : e.labels().keySet()) edits.add(new SetLabelOffset(view, key, null));
+      var n = scene.snapshot().nodes().get(view);
+      var keys =
+          e != null ? e.labels().keySet() : n != null ? n.labels().keySet() : Set.<String>of();
+      for (var key : keys) edits.add(new SetLabelOffset(view, key, null));
     }
     if (edits.isEmpty()) return;
     try {

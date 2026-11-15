@@ -23,6 +23,19 @@ import org.junit.jupiter.api.Test;
  */
 class ProfileSceneTest {
   @Test
+  void aCentredNameTooLongForItsNodeShowsItsBeginning() {
+    var node = new Rect(100, 0, 60, 40);
+    var name =
+        new Mark.Label("A rather long name", new Pt(130, 20), Mark.Anchor.MIDDLE, null, null);
+    assertEquals(name, name.fitted(node, 40, 6));
+    var fitted = name.fitted(node, 126, 6);
+    assertEquals(Mark.Anchor.START, fitted.anchor());
+    assertEquals(new Pt(106, 20), fitted.baseline());
+    var start = new Mark.Label("x", new Pt(50, 20), Mark.Anchor.START, null, null);
+    assertEquals(start, start.fitted(node, 126, 6));
+  }
+
+  @Test
   void nodesAreDrawnFromTheirPresentationsWithNestingMadeAbsolute() {
     var scene = ProfileScene.of(ServicesModel.build(), MAP);
     assertEquals(List.of(), scene.problems());

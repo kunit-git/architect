@@ -22,7 +22,7 @@
     <clipPath id="clip-5f77f2f2-11e8-4111-9b83-651474349d40"><rect x="400" y="90" width="180" height="110"/></clipPath>
     <path d="M400,90 L580,90 L580,200 L400,200 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-5f77f2f2-11e8-4111-9b83-651474349d40)">
-      <text x="490" y="108" text-anchor="middle" fill="#0f172a">+ transmission : Transmission</text>
+      <text x="406" y="108" fill="#0f172a">+ transmission : Transmission</text>
     </g>
   </g>
   <g id="61444486-37a6-4a12-9e1d-234d7dfc5ec6" role="img">

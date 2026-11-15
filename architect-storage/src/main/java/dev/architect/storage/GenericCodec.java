@@ -138,6 +138,7 @@ public final class GenericCodec {
     o.put("y", decimal(node.bounds().y()));
     o.put("width", decimal(node.bounds().width()));
     o.put("height", decimal(node.bounds().height()));
+    labels(o, node.labels());
     style(o, node.style());
     extensions(o, node.extensions());
     return new JsonObject(o);
@@ -149,6 +150,7 @@ public final class GenericCodec {
     var item = f.uuid("itemId");
     var presentation = f.string("presentation");
     var parent = f.has("parentId") ? f.uuid("parentId") : null;
+    var labels = labels(f, "Node view");
     try {
       var bounds =
           new Bounds(f.decimal("x"), f.decimal("y"), f.decimal("width"), f.decimal("height"));
@@ -161,7 +163,8 @@ public final class GenericCodec {
               parent,
               bounds,
               f.has("style") ? f.style() : Style.DEFAULT,
-              extensions(f));
+              extensions(f),
+              labels);
       f.end();
       return node;
     } catch (IllegalArgumentException e) {
@@ -186,14 +189,29 @@ public final class GenericCodec {
     if (!edge.points().isEmpty())
       o.put("points", new JsonArray(edge.points().stream().map(GenericCodec::point).toList()));
     if (edge.hub() != null) o.put("hub", point(edge.hub()));
-    if (!edge.labels().isEmpty()) {
-      var labels = new LinkedHashMap<String, JsonValue>();
-      edge.labels().forEach((key, offset) -> labels.put(key, point(offset)));
-      o.put("labels", new JsonObject(labels));
-    }
+    labels(o, edge.labels());
     style(o, edge.style());
     extensions(o, edge.extensions());
     return new JsonObject(o);
+  }
+
+  /** Writes the labels moved by hand, when there are any. */
+  private static void labels(Map<String, JsonValue> o, SortedMap<String, Point> labels) {
+    if (labels.isEmpty()) return;
+    var out = new LinkedHashMap<String, JsonValue>();
+    labels.forEach((key, offset) -> out.put(key, point(offset)));
+    o.put("labels", new JsonObject(out));
+  }
+
+  private static TreeMap<String, Point> labels(Fields f, String what) throws FormatException {
+    var labels = new TreeMap<String, Point>();
+    if (f.has("labels")) {
+      if (!(f.raw("labels") instanceof JsonObject lo))
+        throw new FormatException("INVALID_VALUE", what + " labels: expected an object");
+      for (var entry : lo.members().entrySet())
+        labels.put(entry.getKey(), point(entry.getValue(), what + " label"));
+    }
+    return labels;
   }
 
   public static EdgeView decodeEdge(JsonValue json, UUID diagramId) throws FormatException {
@@ -214,13 +232,7 @@ public final class GenericCodec {
     if (f.has("points"))
       for (var value : f.array("points").elements()) points.add(point(value, "Edge view point"));
     var hub = f.has("hub") ? point(f.raw("hub"), "Edge view hub") : null;
-    var labels = new TreeMap<String, Point>();
-    if (f.has("labels")) {
-      if (!(f.raw("labels") instanceof JsonObject lo))
-        throw new FormatException("INVALID_VALUE", "Edge view labels: expected an object");
-      for (var entry : lo.members().entrySet())
-        labels.put(entry.getKey(), point(entry.getValue(), "Edge view label"));
-    }
+    var labels = labels(f, "Edge view");
     try {
       var edge =
           new EdgeView(

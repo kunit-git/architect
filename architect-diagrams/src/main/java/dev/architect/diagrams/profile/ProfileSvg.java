@@ -4,6 +4,7 @@ import static dev.architect.diagrams.Svg.escape;
 import static dev.architect.diagrams.Svg.num;
 
 import dev.architect.diagrams.Colors;
+import dev.architect.diagrams.TextMetrics;
 import dev.architect.profiles.Notation;
 import dev.architect.profiles.VectorSymbol.Segment;
 import java.util.*;
@@ -78,7 +79,8 @@ public final class ProfileSvg {
       }
       if (!labels.isEmpty()) {
         svg.append("    <g clip-path=\"url(#clip-").append(node.id()).append(")\">\n");
-        for (var l : labels) mark(svg, l, "      ");
+        for (var l : labels)
+          mark(svg, l.fitted(b, TextMetrics.textWidth(l.text()), ProfileScene.PADDING), "      ");
         svg.append("    </g>\n");
       }
       for (var m : node.outside()) mark(svg, m, "    ");

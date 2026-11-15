@@ -50,6 +50,17 @@ public sealed interface Mark {
       Objects.requireNonNull(text);
       style = style == null ? Notation.TextStyle.NORMAL : style;
     }
+
+    /**
+     * This label, {@code width} wide, as drawn clipped to {@code bounds}: centred text that would
+     * start left of the padding starts at it instead, so a name too long for its node shows its
+     * beginning rather than its middle.
+     */
+    public Label fitted(Rect bounds, double width, double padding) {
+      if (anchor != Anchor.MIDDLE || baseline.x() - width / 2 >= bounds.x() + padding) return this;
+      return new Label(
+          text, new Pt(bounds.x() + padding, baseline.y()), Anchor.START, style, color);
+    }
   }
 
   /** A packaged PNG symbol drawn into {@code bounds}. */

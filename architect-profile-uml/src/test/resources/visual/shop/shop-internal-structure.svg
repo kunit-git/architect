@@ -25,7 +25,7 @@
     <clipPath id="clip-e7999779-b1e1-4676-9f8d-3c3199efef64"><rect x="160" y="120" width="200" height="150"/></clipPath>
     <path d="M160,120 L360,120 L360,270 L160,270 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-e7999779-b1e1-4676-9f8d-3c3199efef64)">
-      <text x="260" y="138" text-anchor="middle" fill="#0f172a">orderService : OrderService</text>
+      <text x="166" y="138" fill="#0f172a">orderService : OrderService</text>
     </g>
   </g>
   <g id="f6516fd3-8912-4de4-aec4-b567a8be269f" role="img">
@@ -41,7 +41,7 @@
     <clipPath id="clip-13c5c107-735c-4eca-84ce-dccb4edd5b4a"><rect x="460" y="80" width="180" height="100"/></clipPath>
     <path d="M460,80 L640,80 L640,180 L460,180 Z" fill="#dcfce7" stroke="#334155"/>
     <g clip-path="url(#clip-13c5c107-735c-4eca-84ce-dccb4edd5b4a)">
-      <text x="550" y="98" text-anchor="middle" fill="#0f172a">paymentGateway : PaymentGateway</text>
+      <text x="466" y="98" fill="#0f172a">paymentGateway : PaymentGateway</text>
     </g>
   </g>
   <g id="05b2f18d-31fd-4512-ab75-2c9a6c184430" role="img">

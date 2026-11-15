@@ -257,7 +257,8 @@ final class Support {
               n.parentId() == null ? null : ids.get(n.parentId()),
               n.bounds(),
               n.style(),
-              n.extensions()));
+              n.extensions(),
+              n.labels()));
     }
     for (var v : views) {
       var e = s.edges().get(v);

@@ -33,7 +33,7 @@
     <path d="M430,40 L650,40 C655.52,40 660,44.48 660,50 L660,140 C660,145.52 655.52,150 650,150 L430,150 C424.48,150 420,145.52 420,140 L420,50 C420,44.48 424.48,40 430,40 Z" fill="#eef2f6" stroke="#334155"/>
     <g clip-path="url(#clip-026ec0dd-d0d0-48a5-bcb9-6aa6d32a2d39)">
       <text x="540" y="58" text-anchor="middle" fill="#0f172a">«requirement»</text>
-      <text x="540" y="74" text-anchor="middle" fill="#0f172a">vehicleMass : &lt;R1&gt; MassRequirement</text>
+      <text x="426" y="74" fill="#0f172a">vehicleMass : &lt;R1&gt; MassRequirement</text>
     </g>
   </g>
   <g id="94292207-7a07-4b0a-9b90-567ca4a24e02" role="img">

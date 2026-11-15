@@ -49,7 +49,7 @@
     <path d="M40,60 L170,60 L170,100 L40,100 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M105,100 L105,540" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
     <g clip-path="url(#clip-3c94b516-e848-40ca-ba90-ebdc3580a59a)">
-      <text x="105" y="78" text-anchor="middle" fill="#0f172a">customer : Customer</text>
+      <text x="46" y="78" fill="#0f172a">customer : Customer</text>
     </g>
   </g>
   <g id="f039c83f-66b1-4d0c-8487-39dde6dd8f86" role="img">
