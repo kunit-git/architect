@@ -33,6 +33,15 @@ public interface Dialogs {
   /** Text entered by the user, or null if cancelled. */
   String askText(String title, String prompt, String initial);
 
+  /** A new model's name and the index of its profile among the options. */
+  record NewModel(String name, int profile) {}
+
+  /**
+   * A new model's name and profile, asked together: a name field and a drop-down of {@code
+   * profiles}, the first selected; null if cancelled. The name is never blank.
+   */
+  NewModel askNewModel(String title, String initialName, List<String> profiles);
+
   /** True if the user confirmed. */
   boolean confirm(String title, String message);
 

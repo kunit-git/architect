@@ -47,6 +47,19 @@ final class ScriptedDialogs implements Dialogs {
     return answer == null ? null : answer.toString();
   }
 
+  /**
+   * Answers with a {@link Dialogs.NewModel}, or a {@code Function<List<String>, NewModel>} that
+   * picks from the offered profiles.
+   */
+  @Override
+  @SuppressWarnings("unchecked")
+  public NewModel askNewModel(String title, String initialName, List<String> profiles) {
+    var answer = next("new model: " + title + " [" + initialName + "] " + profiles);
+    if (answer instanceof Function<?, ?> f)
+      return ((Function<List<String>, NewModel>) f).apply(profiles);
+    return (NewModel) answer;
+  }
+
   @Override
   public boolean confirm(String title, String message) {
     return (Boolean) next("confirm: " + title + ": " + message);

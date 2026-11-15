@@ -58,8 +58,21 @@ class ProjectWindowTest {
     assertFalse(panel.workspace().isOpen(), "a new project has no model yet");
     assertEquals(dir.toAbsolutePath().normalize(), settings.recentProjects().getFirst());
 
-    // New model: the bundled UML (first option), then a name.
-    dialogs.then(0, "Orders");
+    // New model: a name and the bundled UML from the drop-down, in one dialog.
+    dialogs.then(
+        (java.util.function.Function<List<String>, Dialogs.NewModel>)
+            profiles -> {
+              assertEquals("Profile folder…", profiles.getLast(), profiles.toString());
+              assertEquals(
+                  profiles.subList(0, profiles.size() - 1).stream()
+                      .sorted(String.CASE_INSENSITIVE_ORDER)
+                      .toList(),
+                  profiles.subList(0, profiles.size() - 1),
+                  "bundled profiles are alphabetical");
+              for (int i = 0; i < profiles.size(); i++)
+                if (profiles.get(i).startsWith("UML")) return new Dialogs.NewModel("Orders", i);
+              throw new AssertionError("no bundled UML: " + profiles);
+            });
     Edt.run(() -> assertTrue(panel.newModel(), dialogs.asked.toString()));
     assertEquals("Orders", modelName());
     assertFalse(panel.workspace().session().isDirty(), "the new model is saved");

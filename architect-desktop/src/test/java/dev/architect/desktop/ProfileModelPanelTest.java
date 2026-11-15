@@ -276,7 +276,7 @@ class ProfileModelPanelTest {
         () -> {
           var panel = panel();
           try {
-            dialogs.then(TestProfiles.servicesDir(), dir, "Focus");
+            dialogs.then(new Dialogs.NewModel("Focus", 0), TestProfiles.servicesDir(), dir);
             assertTrue(panel.newModel(), dialogs.asked.toString());
             var canvas = panel.activeCanvas().orElseThrow();
             canvas.useTool(tool(canvas, "team"));
@@ -344,7 +344,7 @@ class ProfileModelPanelTest {
           var panel = panel();
           var titles = new ArrayList<String>();
           panel.setTitleListener(titles::add);
-          dialogs.then(TestProfiles.servicesDir(), dir, "Landscape");
+          dialogs.then(new Dialogs.NewModel("Landscape", 0), TestProfiles.servicesDir(), dir);
           assertTrue(panel.newModel(), dialogs.asked.toString());
           assertFalse(panel.workspace().session().isDirty(), "the new model is saved");
           assertNotEquals("No model open", panel.git().branchText(), "the Git view shows it");
@@ -552,7 +552,7 @@ class ProfileModelPanelTest {
     Edt.run(
         () -> {
           var panel = panel();
-          dialogs.then(broken);
+          dialogs.then(new Dialogs.NewModel("Broken", 0), broken);
           assertFalse(panel.newModel());
           assertTrue(
               dialogs.shownTexts.getLast().contains("UNSUPPORTED_SYMBOL"),

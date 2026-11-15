@@ -79,6 +79,101 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public NewModel askNewModel(String title, String initialName, List<String> profiles) {
+    var owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
+    var dialog = new NewModelDialog(owner, title, initialName, profiles);
+    dialog.setVisible(true);
+    return dialog.result;
+  }
+
+  /** A name field and a profile drop-down; OK needs a name, Enter accepts and Escape cancels. */
+  static final class NewModelDialog extends JDialog {
+    final JTextField name = new JTextField(28);
+    final JComboBox<String> profile;
+    final JButton ok = new JButton("OK");
+    NewModel result;
+
+    NewModelDialog(Window owner, String title, String initialName, List<String> profiles) {
+      super(owner, title, ModalityType.APPLICATION_MODAL);
+      profile = new JComboBox<>(profiles.toArray(String[]::new));
+      profile.setMaximumRowCount(Math.min(20, Math.max(8, profiles.size())));
+      name.setText(initialName == null ? "" : initialName);
+      name.selectAll();
+      var nameLabel = new JLabel("Name:");
+      nameLabel.setDisplayedMnemonic('N');
+      nameLabel.setLabelFor(name);
+      var profileLabel = new JLabel("Profile:");
+      profileLabel.setDisplayedMnemonic('P');
+      profileLabel.setLabelFor(profile);
+      var form = new JPanel(new GridBagLayout());
+      var c = new GridBagConstraints();
+      c.insets = new Insets(4, 4, 4, 4);
+      c.anchor = GridBagConstraints.LINE_START;
+      c.gridx = 0;
+      c.gridy = 0;
+      form.add(nameLabel, c);
+      c.gridy = 1;
+      form.add(profileLabel, c);
+      c.gridx = 1;
+      c.weightx = 1;
+      c.fill = GridBagConstraints.HORIZONTAL;
+      c.gridy = 0;
+      form.add(name, c);
+      c.gridy = 1;
+      form.add(profile, c);
+      var cancel = new JButton("Cancel");
+      ok.addActionListener(e -> accept());
+      cancel.addActionListener(e -> dispose());
+      var buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+      buttons.add(ok);
+      buttons.add(cancel);
+      var content = new JPanel(new BorderLayout(4, 8));
+      content.setBorder(BorderFactory.createEmptyBorder(10, 10, 6, 10));
+      content.add(form, BorderLayout.CENTER);
+      content.add(buttons, BorderLayout.SOUTH);
+      setContentPane(content);
+      getRootPane().setDefaultButton(ok);
+      getRootPane()
+          .registerKeyboardAction(
+              e -> dispose(),
+              KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+              JComponent.WHEN_IN_FOCUSED_WINDOW);
+      name.getDocument()
+          .addDocumentListener(
+              new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                  update();
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                  update();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                  update();
+                }
+              });
+      update();
+      pack();
+      setResizable(false);
+      setLocationRelativeTo(owner);
+    }
+
+    private void update() {
+      ok.setEnabled(!name.getText().isBlank());
+    }
+
+    private void accept() {
+      if (name.getText().isBlank() || profile.getSelectedIndex() < 0) return;
+      result = new NewModel(name.getText().strip(), profile.getSelectedIndex());
+      dispose();
+    }
+  }
+
+  @Override
   public boolean confirm(String title, String message) {
     return JOptionPane.showConfirmDialog(
             parent, text(message), title, JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE)

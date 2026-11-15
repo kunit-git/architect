@@ -1060,19 +1060,19 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
-   * Asks for a profile folder, validates it, then for an empty model folder and a name; creates a
-   * model selecting the profile with one diagram of its first entry type, saved, and opens it.
+   * Asks for a name and a profile in one dialog, validates the profile, then for an empty model
+   * folder; creates a model selecting the profile with one diagram of its first entry type, saved,
+   * and opens it.
    */
   boolean newModel() {
     if (project != null || projectsOnly) return newModelInProject();
     if (!closeModel()) return false;
-    var loaded = chooseProfile();
-    if (loaded == null) return false;
+    var chosen = askNewModel();
+    if (chosen == null) return false;
+    var name = chosen.name();
+    var loaded = chosen.loaded();
     var dir = dialogs.chooseDirectory("New model: choose an empty or new folder", "Create");
     if (dir == null) return false;
-    var defaultName = dir.getFileName() == null ? "Model" : dir.getFileName().toString();
-    var name = dialogs.askText("New model", "Model name:", defaultName);
-    if (name == null) return false;
     String gitNote;
     try {
       workspace.create(dir, name.strip(), loaded.environment());
@@ -1282,10 +1282,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private boolean newModelInProject() {
     if (!closeModel()) return false;
     if (project == null && !newProject()) return false;
-    var loaded = chooseProfile();
-    if (loaded == null) return false;
-    var name = dialogs.askText("New model", "Model name:", "Model");
-    if (name == null || name.isBlank()) return false;
+    var chosen = askNewModel();
+    if (chosen == null) return false;
+    var name = chosen.name();
+    var loaded = chosen.loaded();
     try {
       var created = project.createModel(name.strip(), loaded.environment());
       project = created.project();
@@ -1607,39 +1607,62 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   // ------------------------------------------------------------------ profiles
 
-  /** Loads a profile folder; shows its problems and returns null when it does not compile. */
+  /** A new model's name and its compiled profile. */
+  private record NewModelChoice(String name, Profiles.Loaded loaded) {}
+
   /**
-   * The profile of a new model: one of the profiles bundled with Architect (newest version of
-   * each), or a profile folder the user chooses; null when cancelled or the profile has errors.
+   * The name and profile of a new model, asked in one dialog. The profiles offered are the newest
+   * version of each in the project's library, then of each bundled with Architect, each group
+   * alphabetical, then a profile folder the user chooses next; null when cancelled or the profile
+   * has errors.
    */
-  private Profiles.Loaded chooseProfile() {
+  private NewModelChoice askNewModel() {
     var capabilities = workspace.runtime().capabilities();
-    var bundled = new TreeMap<String, ProfilePackage>();
-    for (var p : capabilities.bundled())
-      bundled.merge(p.id().value(), p, (a, b) -> a.version().compareTo(b.version()) >= 0 ? a : b);
-    var options = new ArrayList<String>();
-    var packages = new ArrayList<>(bundled.values());
-    for (var p : packages) options.add(p.manifest().label() + " " + p.version() + " (bundled)");
     var library = project == null ? Repository.empty() : project.profiles().repository();
-    var newest = new TreeMap<String, ProfilePackage>();
-    for (var p : library.all())
-      newest.merge(p.id().value(), p, (a, b) -> a.version().compareTo(b.version()) >= 0 ? a : b);
-    for (var p : newest.values()) {
+    var packages = new ArrayList<ProfilePackage>();
+    var options = new ArrayList<String>();
+    for (var p : newestByLabel(library.all())) {
       packages.add(p);
       options.add(p.manifest().label() + " " + p.version() + " (project)");
     }
+    for (var p : newestByLabel(capabilities.bundled())) {
+      packages.add(p);
+      options.add(p.manifest().label() + " " + p.version() + " (bundled)");
+    }
     options.add("Profile folder…");
-    int choice =
-        packages.isEmpty()
-            ? 0
-            : dialogs.choose("New model", "Which language does the new model use?", options);
+    var answer = dialogs.askNewModel("New model", "Model", options);
+    if (answer == null || answer.name().isBlank()) return null;
+    int choice = answer.profile();
     if (choice < 0) return null;
-    if (choice < packages.size()) {
-      var loaded = Profiles.compile(packages.get(choice), library, capabilities);
+    var loaded = loadProfile(choice < packages.size() ? packages.get(choice) : null, library);
+    return loaded == null ? null : new NewModelChoice(answer.name().strip(), loaded);
+  }
+
+  /** The newest version of each profile, ordered by label (ignoring case), then ID. */
+  private static List<ProfilePackage> newestByLabel(Collection<ProfilePackage> profiles) {
+    var newest = new HashMap<String, ProfilePackage>();
+    for (var p : profiles)
+      newest.merge(p.id().value(), p, (a, b) -> a.version().compareTo(b.version()) >= 0 ? a : b);
+    var sorted = new ArrayList<>(newest.values());
+    sorted.sort(
+        Comparator.comparing(
+                (ProfilePackage p) -> p.manifest().label(), String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(p -> p.id().value()));
+    return sorted;
+  }
+
+  /**
+   * Compiles a bundled or library profile, or with null loads a profile folder the user chooses;
+   * null when cancelled or the profile has errors.
+   */
+  private Profiles.Loaded loadProfile(ProfilePackage chosen, Repository library) {
+    var capabilities = workspace.runtime().capabilities();
+    if (chosen != null) {
+      var loaded = Profiles.compile(chosen, library, capabilities);
       if (!loaded.ok()) {
         dialogs.showText(
             "Profile has errors",
-            "The bundled profile cannot be used:",
+            "The profile " + chosen.key() + " cannot be used:",
             String.join("\n", loaded.problems().stream().map(Diagnostic::toString).toList()));
         return null;
       }
@@ -1649,6 +1672,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return profileDir == null ? null : load(profileDir);
   }
 
+  /** Loads a profile folder; shows its problems and returns null when it does not compile. */
   private Profiles.Loaded load(Path profileDir) {
     var loaded =
         Profiles.load(
