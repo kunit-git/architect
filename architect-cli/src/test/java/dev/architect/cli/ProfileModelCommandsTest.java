@@ -60,7 +60,13 @@ class ProfileModelCommandsTest {
     var dir = temp.resolve("vehicle");
     assertEquals(
         0, run("init", dir.toString(), "--profile", "org.architect.sysml2", "--name", "Vehicle"));
-    assertTrue(output().contains("selecting org.architect.sysml2@1.3.0"), output());
+    assertTrue(
+        output()
+            .contains(
+                "selecting org.architect.sysml2@"
+                    + dev.architect.profile.sysml2.Sysml2Profile.VERSION
+                    + ""),
+        output());
     var load = GenericReader.load(dir, Installation.RUNTIME.capabilities());
     assertTrue(load.writable(), load.diagnostics().toString());
     assertEquals("org.architect.sysml2", load.snapshot().manifest().profile().value());

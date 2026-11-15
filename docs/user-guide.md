@@ -902,7 +902,10 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
   release before it opens. `java -jar architect.jar profile upgrade <model> [--repository
   <profile-library>] [--to <version>] [--dry-run]` does the same from the command line, also for
   custom profiles: put the new version of the profile (with a higher `packageVersion`) in a
-  library folder and pass it with `--repository`. When records would become invalid (a renamed
+  library folder and pass it with `--repository`. Bundled languages ship the migrations between
+  their own versions (for example SysML v2 1.3.1, where attribute and reference usages are always
+  references and the flag earlier versions stored is dropped), so upgrading to a newer bundled
+  version needs no mapping; the preview names the migration it uses. When records would become invalid (a renamed
   property, a removed stereotype, a new required value), the desktop asks what becomes of them,
   one row per question: items of a stereotype the new version lacks are renamed to another or
   deleted, values of a property it lacks are renamed or dropped, values it no longer allows are

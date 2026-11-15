@@ -57,6 +57,40 @@ public record MigrateRecords(Mapping mapping) implements Edit {
       return equals(NONE);
     }
 
+    /**
+     * This mapping with {@code over} applied on top: an entry of {@code over} replaces the entry of
+     * this mapping with the same key, and lists are united.
+     */
+    public Mapping and(Mapping over) {
+      var s = new TreeMap<>(stereotypes);
+      s.putAll(over.stereotypes);
+      var p = new TreeMap<StereotypeId, SortedMap<String, String>>();
+      properties.forEach((k, v) -> p.put(k, new TreeMap<>(v)));
+      over.properties.forEach((k, v) -> p.computeIfAbsent(k, x -> new TreeMap<>()).putAll(v));
+      var d = new TreeMap<StereotypeId, SortedSet<String>>();
+      drop.forEach((k, v) -> d.put(k, new TreeSet<>(v)));
+      over.drop.forEach((k, v) -> d.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
+      var l = new TreeMap<StereotypeId, SortedMap<String, SortedMap<String, String>>>();
+      for (var source : List.of(literals, over.literals))
+        source.forEach(
+            (k, v) ->
+                v.forEach(
+                    (key, lits) ->
+                        l.computeIfAbsent(k, x -> new TreeMap<>())
+                            .computeIfAbsent(key, x -> new TreeMap<>())
+                            .putAll(lits)));
+      var f = new TreeMap<StereotypeId, SortedMap<String, Value>>();
+      defaults.forEach((k, v) -> f.put(k, new TreeMap<>(v)));
+      over.defaults.forEach((k, v) -> f.computeIfAbsent(k, x -> new TreeMap<>()).putAll(v));
+      var del = new TreeSet<>(delete);
+      del.addAll(over.delete);
+      var pr = new TreeMap<>(presentations);
+      pr.putAll(over.presentations);
+      var dt = new TreeMap<>(diagramTypes);
+      dt.putAll(over.diagramTypes);
+      return new Mapping(s, p, d, l, f, del, pr, dt);
+    }
+
     public static Builder builder() {
       return new Builder();
     }

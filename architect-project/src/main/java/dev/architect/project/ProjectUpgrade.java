@@ -162,7 +162,8 @@ public final class ProjectUpgrade {
         return new ModelResult(
             m, name, from, to, Status.FAILED, "Invalid mapping: " + e.getMessage(), null, snapshot);
       }
-      var plan = ProfileMigration.plan(editor, target.loaded().environment(), mapping);
+      var plan =
+          ProfileMigration.plan(editor, target.loaded().environment(), mapping, capabilities);
       if (!plan.ok())
         return new ModelResult(
             m,

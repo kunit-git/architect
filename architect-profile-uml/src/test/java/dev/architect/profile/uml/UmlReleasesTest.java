@@ -123,7 +123,8 @@ class UmlReleasesTest {
     var editor = new Editor(legacy.snapshot());
     var target = ProfileMigration.newerBundled(legacy.snapshot(), installed).orElseThrow();
     assertTrue(target.ok(), target.problems().toString());
-    var plan = ProfileMigration.plan(editor, target.environment(), MigrateRecords.Mapping.NONE);
+    var plan =
+        ProfileMigration.plan(editor, target.environment(), MigrateRecords.Mapping.NONE, installed);
     assertTrue(plan.ok(), plan.blocking().toString());
     ProfileMigration.apply(editor, plan);
     GenericStore.replace(model, editor.state().snapshot(), installed);

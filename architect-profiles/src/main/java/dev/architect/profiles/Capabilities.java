@@ -10,7 +10,8 @@ import java.util.*;
  * that ship with it. Profiles cannot add capabilities; a profile that requires one that is not
  * installed, or not in that version, does not compile. A capability may be installed without an
  * implementation of one kind (a layout capability has neither); a constraint or derived property
- * naming it then reports that it is unavailable.
+ * naming it then reports that it is unavailable. Record migrations ({@link RecordMigration}) are
+ * installed beside them; they are not referenced by profiles but found by the profile upgrade.
  *
  * <p>Only bundled packages may use the reserved {@code org.architect} namespace. A model's copy of
  * a reserved package is accepted when its digest is that of a bundled package, so a model pins the
@@ -21,7 +22,8 @@ public record Capabilities(
     Map<String, ConstraintCheck> checks,
     Map<String, Derivation> derivations,
     List<ProfilePackage> bundled,
-    Map<ProfileId, FormPresentation> formPresentations) {
+    Map<ProfileId, FormPresentation> formPresentations,
+    List<RecordMigration> migrations) {
   public Capabilities {
     var copy = new TreeMap<String, SortedSet<Integer>>();
     installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
@@ -30,6 +32,21 @@ public record Capabilities(
     derivations = Map.copyOf(derivations);
     bundled = List.copyOf(bundled);
     formPresentations = Map.copyOf(formPresentations);
+    migrations = List.copyOf(migrations);
+    for (int i = 0; i < migrations.size(); i++)
+      for (int j = i + 1; j < migrations.size(); j++)
+        if (RecordMigration.ambiguous(migrations.get(i), migrations.get(j)))
+          throw new IllegalArgumentException(
+              "Two record migrations of "
+                  + migrations.get(i).profile()
+                  + " claim the same upgrade: "
+                  + migrations.get(i).from()
+                  + " -> "
+                  + migrations.get(i).to()
+                  + " and "
+                  + migrations.get(j).from()
+                  + " -> "
+                  + migrations.get(j).to());
     for (var p : bundled)
       if (!p.bundled()) throw new IllegalArgumentException(p.key() + " is not a bundled package");
   }
@@ -39,14 +56,14 @@ public record Capabilities(
       Map<String, ConstraintCheck> checks,
       Map<String, Derivation> derivations,
       List<ProfilePackage> bundled) {
-    this(installed, checks, derivations, bundled, Map.of());
+    this(installed, checks, derivations, bundled, Map.of(), List.of());
   }
 
   /** Presentation guidance does not alter pinned profile bytes or model semantics. */
   public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
     var all = new HashMap<>(formPresentations);
     all.put(profile, Objects.requireNonNull(presentation));
-    return new Capabilities(installed, checks, derivations, bundled, all);
+    return new Capabilities(installed, checks, derivations, bundled, all, migrations);
   }
 
   public Capabilities(
@@ -64,7 +81,7 @@ public record Capabilities(
   public Capabilities withBundled(ProfilePackage p) {
     var all = new ArrayList<>(bundled);
     all.add(p);
-    return new Capabilities(installed, checks, derivations, all, formPresentations);
+    return new Capabilities(installed, checks, derivations, all, formPresentations, migrations);
   }
 
   /** The bundled packages as a repository. */
@@ -93,7 +110,7 @@ public record Capabilities(
     var versions = new TreeSet<>(map.getOrDefault(ref.id(), new TreeSet<>()));
     versions.add(ref.version());
     map.put(ref.id(), versions);
-    return new Capabilities(map, checks, derivations, bundled, formPresentations);
+    return new Capabilities(map, checks, derivations, bundled, formPresentations, migrations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code check}. */
@@ -101,7 +118,8 @@ public record Capabilities(
     var next = with(ref);
     var map = new HashMap<>(checks);
     map.put(ref.id(), Objects.requireNonNull(check));
-    return new Capabilities(next.installed, map, derivations, bundled, formPresentations);
+    return new Capabilities(
+        next.installed, map, derivations, bundled, formPresentations, migrations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code derivation}. */
@@ -109,7 +127,7 @@ public record Capabilities(
     var next = with(ref);
     var map = new HashMap<>(derivations);
     map.put(ref.id(), Objects.requireNonNull(derivation));
-    return new Capabilities(next.installed, checks, map, bundled, formPresentations);
+    return new Capabilities(next.installed, checks, map, bundled, formPresentations, migrations);
   }
 
   /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
@@ -126,7 +144,28 @@ public record Capabilities(
       if (packages.stream().noneMatch(q -> q.digest().equals(p.digest()))) packages.add(p);
     var presentations = new HashMap<>(formPresentations);
     presentations.putAll(other.formPresentations);
-    return new Capabilities(map, allChecks, allDerivations, packages, presentations);
+    var allMigrations = new ArrayList<>(migrations);
+    for (var m : other.migrations) if (!allMigrations.contains(m)) allMigrations.add(m);
+    return new Capabilities(map, allChecks, allDerivations, packages, presentations, allMigrations);
+  }
+
+  /**
+   * These capabilities and {@code migration}, which moves records between versions of a bundled
+   * root profile during an upgrade (ADR 0018). Installing the same migration again changes nothing.
+   */
+  public Capabilities withMigration(RecordMigration migration) {
+    if (migrations.contains(Objects.requireNonNull(migration))) return this;
+    var all = new ArrayList<>(migrations);
+    all.add(migration);
+    return new Capabilities(installed, checks, derivations, bundled, formPresentations, all);
+  }
+
+  /** The installed migration that moves a model of {@code root} from {@code from} to {@code to}. */
+  public Optional<RecordMigration> migration(
+      ProfileId root,
+      dev.architect.model.generic.Version from,
+      dev.architect.model.generic.Version to) {
+    return migrations.stream().filter(m -> m.covers(root, from, to)).findFirst();
   }
 
   public boolean knows(String id) {

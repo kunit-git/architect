@@ -43,8 +43,9 @@ representations; the current format, profile reference and UML design describe t
 | [0013](adr/0013-native-format-v2.md) | Profile-pinned storage |
 | [0014](adr/0014-language-runtime-services.md) | Language services |
 | [0015](adr/0015-one-profile-per-model.md) | One profile per model |
-| [0016](adr/0016-sysml-semantic-backend.md) | Proposed SysML backend |
+| [0016](adr/0016-sysml-semantic-backend.md) | SysML semantic backend |
 | [0017](adr/0017-projects.md) | Projects |
+| [0018](adr/0018-kerml-engine-and-text-notation.md) | KerML profile and engine, text notation, record migrations |
 
 ## Measurements and unfinished work
 

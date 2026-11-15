@@ -1,9 +1,14 @@
 # ADR 0016: SysML 2 semantic backend
 
-Status: proposed. The selection below is made; two gates remain before it
-is accepted: the hands-on fixture run (§Evidence, not yet executed) and the owner's answers to
-questions Q2 and Q3 in [roadmap](../roadmap.md#unresolved-product-decisions). Date: 2026-10-27.
+Status: accepted on 2026-11-15. The owner answered Q2 (keep the SysML 2.0 / KerML 1.0 baseline)
+and Q3 (development and CI may download the checksum-pinned Pilot `2026-04` as a test-only oracle).
+The hands-on fixture run (§Evidence) is part of the oracle suite. Date: 2026-10-27.
 Unfinished work: [SysML roadmap](../roadmap.md#sysml-2-and-kerml).
+
+Update 2026-11-15: [ADR 0018](0018-kerml-engine-and-text-notation.md) refines this decision. KerML
+becomes its own bundled profile with an engine module, the capability of item 2 is renamed
+`org.architect.kerml.semantics/1`, the libraries of item 3 are generated from the `.kpar` sources
+by the engine's parser (not from the XMI, item 1), and JSON interchange is dropped from item 4.
 
 Update 2026-11-08: the bundled profile was written as a native package rather than generated
 one-to-one from the XMI (decision item 1). It folds KerML memberships and owned specializations

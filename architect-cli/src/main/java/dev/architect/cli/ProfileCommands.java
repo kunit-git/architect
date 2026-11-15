@@ -287,7 +287,7 @@ final class ProfileCommands {
     }
     var plan =
         dev.architect.commands.generic.ProfileMigration.plan(
-            editor, target.loaded().environment(), mapping);
+            editor, target.loaded().environment(), mapping, ModelCommands.RUNTIME.capabilities());
     if (json) {
       var report = dev.architect.commands.generic.ProfileUpgrades.report(plan, snapshot);
       report.put("dryRun", dryRun);

@@ -9,7 +9,10 @@ import java.util.*;
 /**
  * Moves a model to another version of its root profile (ADR 0015 §6): {@link ChangeProfile} plus a
  * {@link MigrateRecords.Mapping} adapting the records, as one transaction, so it is one undo step
- * and one save, and nothing is applied unless every record is valid under the new profile.
+ * and one save, and nothing is applied unless every record is valid under the new profile. When the
+ * installed capabilities hold a {@link RecordMigration} for the pinned and target versions (ADR
+ * 0018), its mapping comes first, the caller's mapping is applied on top, and its record rewrite
+ * ({@link RewriteRecords}) follows in the same transaction.
  *
  * <p>{@link #plan} previews without changing anything: the {@link ProfileDiff} explains what the
  * profile changes, and {@link Plan#blocking()} lists what this model would still violate (an item
@@ -24,6 +27,7 @@ public final class ProfileMigration {
   public record Plan(
       ProfileEnvironment target,
       MigrateRecords.Mapping mapping,
+      RecordMigration migration,
       ProfileDiff diff,
       List<Diagnostic> blocking,
       Preview preview,
@@ -53,18 +57,51 @@ public final class ProfileMigration {
     }
   }
 
-  /** Previews moving the editor's model to {@code target} with {@code mapping}. */
+  /**
+   * Previews moving the editor's model to {@code target} with {@code mapping} on top of the record
+   * migration that {@code installed} holds for this upgrade, if any.
+   *
+   * @throws IllegalArgumentException when the installed migration's own mapping is invalid for
+   *     {@code target}, which is a defect of the installation
+   */
   public static Plan plan(
-      Editor editor, ProfileEnvironment target, MigrateRecords.Mapping mapping) {
+      Editor editor,
+      ProfileEnvironment target,
+      MigrateRecords.Mapping mapping,
+      Capabilities installed) {
     var state = editor.state();
-    var diff = ProfileDiff.between(state.snapshot().environment(), target);
+    var from = state.snapshot().environment();
+    var migration =
+        installed
+            .migration(
+                from.root().id(), from.root().packageVersion(), target.root().packageVersion())
+            .orElse(null);
+    var combined =
+        migration == null
+            ? mapping
+            : ProfileUpgrades.mapping(migration.mapping(from, target), target).and(mapping);
+    var diff = ProfileDiff.between(from, target);
     try {
-      var preview = editor.preview(edits(target, mapping));
+      var preview = editor.preview(edits(target, combined, migration));
       return new Plan(
-          target, mapping, diff, List.of(), preview, state.revision(), state.environment());
+          target,
+          combined,
+          migration,
+          diff,
+          List.of(),
+          preview,
+          state.revision(),
+          state.environment());
     } catch (CommandException e) {
       return new Plan(
-          target, mapping, diff, e.problems(), null, state.revision(), state.environment());
+          target,
+          combined,
+          migration,
+          diff,
+          e.problems(),
+          null,
+          state.revision(),
+          state.environment());
     }
   }
 
@@ -82,14 +119,16 @@ public final class ProfileMigration {
         prefix + label(editor.state().snapshot(), plan.target()),
         plan.revision(),
         plan.environment(),
-        edits(plan.target(), plan.mapping()));
+        edits(plan.target(), plan.mapping(), plan.migration()));
   }
 
-  /** The edits of a migration, in order. */
-  public static List<Edit> edits(ProfileEnvironment target, MigrateRecords.Mapping mapping) {
+  /** The edits of a migration, in order; {@code migration} may be null. */
+  public static List<Edit> edits(
+      ProfileEnvironment target, MigrateRecords.Mapping mapping, RecordMigration migration) {
     var edits = new ArrayList<Edit>();
     edits.add(new ChangeProfile(target));
     if (!mapping.isEmpty()) edits.add(new MigrateRecords(mapping));
+    if (migration != null) edits.add(new RewriteRecords(migration));
     return List.copyOf(edits);
   }
 

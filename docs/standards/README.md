@@ -116,3 +116,7 @@ audit, done per language and recorded as added rows with `construct` `notation` 
   `isAbstract` in the published XMI; abstractness of the others must come from the specification
   text, not from the artifact.
 - **UML native coverage** is detailed in [uml-baseline.md](uml-baseline.md).
+- **KerML and SysML coverage** is mapped row by row in [kerml-coverage.csv](kerml-coverage.csv) and
+  [sysml-coverage.csv](sysml-coverage.csv), with outcomes `implemented`, `partial`, `derived`,
+  `folded`, `abstract`, `library`, `scope` and `open` and evidence in the bundled profile.
+  `Sysml2CoverageTest` checks them and lets the number of open rows only fall.

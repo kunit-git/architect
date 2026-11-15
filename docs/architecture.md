@@ -16,8 +16,9 @@ distinct concepts.
 The confirmed language scope is full UML 2.5.1, SysML 1.x and 2.x and BPMN modeling and standard-file
 interchange. Scope is not a claim that every language is implemented or certified. Modeling
 execution-related constructs does not imply an execution or simulation engine. Custom profile
-authoring is file-based; a graphical profile editor and a synchronized SysML source editor are
-outside the initial delivery. No backward compatibility with format-1 models is required.
+authoring is file-based; a graphical profile editor is outside the initial delivery. SysML and
+KerML models can be edited as text as well as graphically, on the same items: text is a generated,
+editable projection applied as one transaction ([ADR 0018](adr/0018-kerml-engine-and-text-notation.md)). No backward compatibility with format-1 models is required.
 
 Models are local directories designed for asynchronous Git collaboration. There is one writer
 per model, no shared network collaboration service, and no runtime download requirement.

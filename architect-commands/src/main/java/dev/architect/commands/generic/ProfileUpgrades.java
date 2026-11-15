@@ -281,7 +281,13 @@ public final class ProfileUpgrades {
             .toList());
     out.put("affected", plan.affected().stream().map(UUID::toString).toList());
     out.put("mapping", mappingJson(plan.mapping()));
+    if (plan.migration() != null) out.put("migration", migrationName(plan.migration()));
     return out;
+  }
+
+  /** How a report names an installed record migration. */
+  public static String migrationName(RecordMigration m) {
+    return m.profile() + " " + m.from() + " -> " + m.to();
   }
 
   private static Map<String, Object> pin(String id, String version, String digest) {
@@ -381,6 +387,9 @@ public final class ProfileUpgrades {
             + " file(s) differ");
     for (var c : breaking) lines.add("  may affect models: " + describe(c));
     for (var c : additive) lines.add("  additive: " + describe(c));
+    if (plan.migration() != null)
+      lines.add(
+          "Records are migrated by the installed migration " + migrationName(plan.migration()));
     if (plan.ok()) lines.add("This model can be upgraded: no record becomes invalid.");
     else {
       lines.add(

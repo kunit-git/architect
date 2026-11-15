@@ -1156,7 +1156,8 @@ public final class ProfileTools implements McpTools {
     } catch (IllegalArgumentException e) {
       throw ToolError.invalid("Invalid mapping: " + e.getMessage());
     }
-    return ProfileMigration.plan(editor, target.loaded().environment(), mapping);
+    return ProfileMigration.plan(
+        editor, target.loaded().environment(), mapping, runtime.capabilities());
   }
 
   private Map<String, Object> planUpgrade(Map<String, Object> arguments) {

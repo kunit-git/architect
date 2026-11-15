@@ -4,5 +4,15 @@
   "treeIcon": "rf",
   "specializes": [
     "Usage"
+  ],
+  "properties": [
+    {
+      "key": "isReference",
+      "label": "Reference (ref)",
+      "type": "boolean",
+      "multiplicity": "1",
+      "derived": true,
+      "derivation": "org.architect.sysml2.text"
+    }
   ]
 }

@@ -745,7 +745,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var editor = workspace.session().editor();
     var snapshot = workspace.state().snapshot();
     var plan =
-        ProfileMigration.plan(editor, target.loaded().environment(), MigrateRecords.Mapping.NONE);
+        ProfileMigration.plan(
+            editor,
+            target.loaded().environment(),
+            MigrateRecords.Mapping.NONE,
+            workspace.runtime().capabilities());
     if (!plan.ok()) {
       plan =
           askMapping(
@@ -807,7 +811,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       ProfileMigration.Plan plan = null;
       String status;
       try {
-        plan = ProfileMigration.plan(editor, target, ProfileUpgrades.mapping(json, target));
+        plan =
+            ProfileMigration.plan(
+                editor,
+                target,
+                ProfileUpgrades.mapping(json, target),
+                workspace.runtime().capabilities());
         status =
             plan.ok()
                 ? "Every item is valid under the new version."
@@ -889,7 +898,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     var editor = new Editor(snapshot);
     var plan =
-        ProfileMigration.plan(editor, target.loaded().environment(), MigrateRecords.Mapping.NONE);
+        ProfileMigration.plan(
+            editor,
+            target.loaded().environment(),
+            MigrateRecords.Mapping.NONE,
+            workspace.runtime().capabilities());
     var lines = ProfileUpgrades.text(plan, snapshot);
     var root = target.loaded().environment().root();
     var intro =

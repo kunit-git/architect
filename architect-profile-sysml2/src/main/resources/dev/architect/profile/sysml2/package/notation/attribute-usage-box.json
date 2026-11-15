@@ -112,26 +112,6 @@
       "hideEmpty": true
     }
   ],
-  "variants": [
-    {
-      "when": {
-        "eq": [
-          {
-            "prop": "isReference"
-          },
-          true
-        ]
-      },
-      "text": [
-        {
-          "template": "«ref attribute»"
-        },
-        {
-          "template": "{declaration}"
-        }
-      ]
-    }
-  ],
   "links": [
     {
       "property": "subsets",

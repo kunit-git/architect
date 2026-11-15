@@ -82,7 +82,7 @@ class ProfileMigrationTest {
     var v2 =
         version(
             "1.0.1", replace(SERVICE, "\"label\": \"Service\"", "\"label\": \"Micro service\""));
-    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     assertEquals(Impact.PRESENTATION, plan.diff().impact(), plan.diff().changes().toString());
     assertTrue(plan.ok(), plan.blocking().toString());
     var before = editor.state();
@@ -106,7 +106,7 @@ class ProfileMigrationTest {
                 PROPERTIES,
                 PROPERTIES
                     + "    {\"key\": \"owner\", \"label\": \"Owner\", \"type\": \"text\"},\n"));
-    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     assertEquals(Impact.ADDITIVE, plan.diff().impact(), plan.diff().changes().toString());
     assertTrue(
         plan.diff().changes().stream()
@@ -133,7 +133,8 @@ class ProfileMigrationTest {
                       path.startsWith("notation/") ? text.replace("{tier}", "{layer}") : text);
               return files;
             });
-    var unmapped = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var unmapped =
+        ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     assertEquals(Impact.BREAKING, unmapped.diff().impact());
     assertFalse(unmapped.ok());
     assertTrue(unmapped.byCode().containsKey("UNKNOWN_PROPERTY"), unmapped.byCode().toString());
@@ -146,7 +147,7 @@ class ProfileMigrationTest {
 
     var mapping =
         MigrateRecords.Mapping.builder().renameProperty(q("Service"), "tier", "layer").build();
-    var plan = ProfileMigration.plan(editor, v2, mapping);
+    var plan = ProfileMigration.plan(editor, v2, mapping, Capabilities.none());
     assertTrue(plan.ok(), plan.blocking().toString());
     ProfileMigration.apply(editor, plan);
     assertEquals(new Literal("edge"), item(billing).get("layer").orElseThrow());
@@ -164,7 +165,8 @@ class ProfileMigrationTest {
                 PROPERTIES
                     + "    {\"key\": \"criticality\", \"label\": \"Criticality\", \"type\": \"text\","
                     + " \"multiplicity\": \"1\"},\n"));
-    var unmapped = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var unmapped =
+        ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     assertTrue(unmapped.byCode().containsKey("MISSING_VALUE"), unmapped.byCode().toString());
     assertTrue(
         unmapped.diff().atLeast(Impact.BREAKING).stream()
@@ -174,7 +176,7 @@ class ProfileMigrationTest {
         MigrateRecords.Mapping.builder()
             .defaultValue(q("Service"), "criticality", new Text("medium"))
             .build();
-    var plan = ProfileMigration.plan(editor, v2, mapping);
+    var plan = ProfileMigration.plan(editor, v2, mapping, Capabilities.none());
     assertTrue(plan.ok(), plan.blocking().toString());
     ProfileMigration.apply(editor, plan);
     assertEquals(new Text("medium"), item(billing).get("criticality").orElseThrow());
@@ -205,7 +207,8 @@ class ProfileMigrationTest {
     assertEquals(q("Topic.queue"), editor.state().snapshot().nodes().get(node).presentation());
 
     var v2 = channels();
-    var unmapped = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var unmapped =
+        ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     assertTrue(unmapped.byCode().containsKey("UNKNOWN_STEREOTYPE"), unmapped.byCode().toString());
 
     var mapping =
@@ -213,7 +216,7 @@ class ProfileMigrationTest {
             .renameStereotype(q("Topic"), q("Channel"))
             .renamePresentation(q("Topic.queue"), q("Channel.queue"))
             .build();
-    var plan = ProfileMigration.plan(editor, v2, mapping);
+    var plan = ProfileMigration.plan(editor, v2, mapping, Capabilities.none());
     assertTrue(plan.ok(), plan.blocking().toString());
     ProfileMigration.apply(editor, plan);
     assertEquals(s("Channel"), item(invoices).stereotype());
@@ -229,7 +232,7 @@ class ProfileMigrationTest {
   void itemsOfARemovedStereotypeCanBeDeletedByTheMapping() {
     editor.execute(SetValue.of(billing, "consumes", new Many(List.of(new Ref(invoices)))));
     var mapping = MigrateRecords.Mapping.builder().delete(q("Topic")).build();
-    var plan = ProfileMigration.plan(editor, channels(), mapping);
+    var plan = ProfileMigration.plan(editor, channels(), mapping, Capabilities.none());
     assertTrue(plan.ok(), plan.blocking().toString());
     ProfileMigration.apply(editor, plan);
     assertTrue(editor.state().snapshot().item(invoices).isEmpty());
@@ -312,7 +315,8 @@ class ProfileMigrationTest {
             .noneMatch(q -> q.subject().equals("tier") && !q.stereotype().equals(q("Service"))),
         questions.toString());
     var json = MappingQuestions.mapping(questions, answers);
-    var plan = ProfileMigration.plan(editor, v2, ProfileUpgrades.mapping(json, v2));
+    var plan =
+        ProfileMigration.plan(editor, v2, ProfileUpgrades.mapping(json, v2), Capabilities.none());
     assertTrue(plan.ok(), plan.blocking() + "\n" + json);
     assertTrue(
         MappingQuestions.of(snapshot, v2, answers).stream()
@@ -329,8 +333,132 @@ class ProfileMigrationTest {
   @Test
   void aPlanIsStaleOnceTheModelChanges() {
     var v2 = version("1.0.1", replace(SERVICE, "\"label\": \"Service\"", "\"label\": \"Svc\""));
-    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);
+    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, Capabilities.none());
     create("Team", MODEL, "Search");
     assertThrows(StaleRevisionException.class, () -> ProfileMigration.apply(editor, plan));
+  }
+
+  /**
+   * A migration that renames {@code tier} to {@code layer} by its mapping and prefixes every
+   * service's name with its team's by a record rewrite, which no mapping file can express.
+   */
+  record Layering(RecordMigration.Range from, RecordMigration.Range to) implements RecordMigration {
+    @Override
+    public ProfileId profile() {
+      return new ProfileId(TestProfiles.SERVICES);
+    }
+
+    @Override
+    public Map<String, Object> mapping(ProfileEnvironment from, ProfileEnvironment to) {
+      return Map.of("renameProperties", Map.of(q("Service"), Map.of("tier", "layer")));
+    }
+
+    @Override
+    public Rewrite rewrite(ProfileEnvironment from, ProfileEnvironment to, ItemLookup model) {
+      var out = new ArrayList<Item>();
+      for (var item : model.items())
+        if (item.stereotype().equals(s("Service"))) {
+          var team = model.item(item.ownerId()).orElseThrow();
+          var values = new TreeMap<>(item.values());
+          values.put(
+              "name",
+              new Text(
+                  ((Text) team.get("name").orElseThrow()).value()
+                      + " "
+                      + ((Text) item.get("name").orElseThrow()).value()));
+          out.add(
+              new Item(
+                  item.id(),
+                  item.ownerId(),
+                  item.ownerRole(),
+                  item.order(),
+                  item.stereotype(),
+                  values,
+                  item.extensions()));
+        }
+      return new Rewrite(out, new TreeSet<>());
+    }
+  }
+
+  static ProfileEnvironment layered() {
+    return version(
+        "2.0.0",
+        files -> {
+          replace(SERVICE, TIER, "\"key\": \"layer\"").apply(files);
+          files.replaceAll(
+              (path, text) ->
+                  path.startsWith("notation/") ? text.replace("{tier}", "{layer}") : text);
+          return files;
+        });
+  }
+
+  @Test
+  void anInstalledMigrationMovesRecordsWithoutAMappingInOneUndoStep() {
+    editor.execute(SetValue.of(billing, "tier", new Literal("edge")));
+    var v2 = layered();
+    var installed =
+        Capabilities.none()
+            .withMigration(
+                new Layering(
+                    RecordMigration.Range.of("1.0.0", "2.0.0"),
+                    RecordMigration.Range.of("2.0.0", "3.0.0")));
+    var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE, installed);
+    assertTrue(plan.ok(), plan.blocking().toString());
+    assertNotNull(plan.migration());
+    assertTrue(
+        ProfileUpgrades.text(plan, editor.state().snapshot()).stream()
+            .anyMatch(l -> l.contains("installed migration")));
+    var before = editor.state();
+
+    ProfileMigration.apply(editor, plan);
+    assertEquals(new Literal("edge"), item(billing).get("layer").orElseThrow());
+    assertEquals(new Text("Payments Billing"), item(billing).get("name").orElseThrow());
+
+    editor.undo();
+    assertEquals(before.snapshot().items(), editor.state().snapshot().items(), "one undo step");
+    assertEquals(V1.digest(), editor.state().environment());
+  }
+
+  @Test
+  void aMigrationForOtherVersionsIsNotUsed() {
+    var installed =
+        Capabilities.none()
+            .withMigration(
+                new Layering(
+                    RecordMigration.Range.of("0.1.0", "1.0.0"),
+                    RecordMigration.Range.of("2.0.0", null)));
+    var plan = ProfileMigration.plan(editor, layered(), MigrateRecords.Mapping.NONE, installed);
+    assertNull(plan.migration());
+  }
+
+  @Test
+  void aUserMappingIsAppliedOnTopOfTheMigration() {
+    editor.execute(SetValue.of(billing, "tier", new Literal("edge")));
+    var installed =
+        Capabilities.none()
+            .withMigration(
+                new Layering(
+                    RecordMigration.Range.of("1.0.0", "2.0.0"),
+                    RecordMigration.Range.of("2.0.0", "3.0.0")));
+    var mine =
+        MigrateRecords.Mapping.builder()
+            .renameProperty(q("Service"), "tier", "description")
+            .build();
+    var plan = ProfileMigration.plan(editor, layered(), mine, installed);
+    assertEquals(
+        "description", plan.mapping().properties().get(s("Service")).get("tier"), "the user wins");
+  }
+
+  @Test
+  void twoMigrationsClaimingOneUpgradeAreRefused() {
+    var a =
+        new Layering(
+            RecordMigration.Range.of("1.0.0", "2.0.0"), RecordMigration.Range.of("2.0.0", "3.0.0"));
+    var b =
+        new Layering(
+            RecordMigration.Range.of("1.5.0", null), RecordMigration.Range.of("2.1.0", null));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> Capabilities.none().withMigration(a).withMigration(b));
   }
 }

@@ -16,6 +16,14 @@
         "onDelete": "clear"
       },
       "multiplicity": "0..*"
+    },
+    {
+      "key": "isReference",
+      "label": "Reference (ref)",
+      "type": "boolean",
+      "multiplicity": "1",
+      "derived": true,
+      "derivation": "org.architect.sysml2.text"
     }
   ]
 }

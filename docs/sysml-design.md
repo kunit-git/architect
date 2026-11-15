@@ -86,7 +86,8 @@ conditionals:
 | `label` (transition) | `trigger [guard] / effect` |
 | `docLines` (every element) | Documentation wrapped at word boundaries to 40 code points, shown in a requirement's `doc` compartment |
 
-There are no layouts: every SysML view uses free layout.
+Every SysML view uses free layout except the sequence view, which uses the shared `sequence`
+layout (below).
 
 ### Semantic representation decisions
 

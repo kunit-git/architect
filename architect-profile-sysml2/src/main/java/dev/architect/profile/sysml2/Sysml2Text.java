@@ -24,6 +24,8 @@ import java.util.Optional;
  *       value is {@code default = v} and an initial one {@code := v}. Conjugated port typings are
  *       prefixed with {@code ~}.
  *   <li>{@code label} of a transition: {@code trigger [guard] / effect}, each part only when set.
+ *   <li>{@code isReference} of an attribute or reference usage: always true, as SysML 2.0 requires
+ *       of both kinds.
  *   <li>{@code docLines} of any element: its documentation as lines for a {@code doc} compartment,
  *       each paragraph wrapped at word boundaries to {@value #DOC_WIDTH} code points (a longer word
  *       stays whole); blank lines are kept between paragraphs.
@@ -34,6 +36,9 @@ final class Sysml2Text implements Derivation {
 
   @Override
   public Value derive(ProfileEnvironment env, ItemLookup model, Item item, PropertyDescriptor p) {
+    // Attribute and reference usages are always referential (validateAttributeUsageIsReference,
+    // validateReferenceUsageIsReference); their descriptors derive the flag here.
+    if (p.key().equals("isReference")) return new Value.Bool(true);
     if (p.key().equals("docLines")) {
       var lines = docLines(text(item, "documentation"));
       return lines.isEmpty()

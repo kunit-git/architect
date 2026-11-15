@@ -31,6 +31,7 @@ public sealed interface Edit
         RemoveViews,
         ChangeProfile,
         MigrateRecords,
+        RewriteRecords,
         ImportItems,
         DocumentDiagram,
         SetConnectorStyle,
