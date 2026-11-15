@@ -178,6 +178,96 @@ class CrossModelReferencesTest {
   }
 
   @Test
+  void anotherModelsElementIsShownWithItsContentsAndRelationships() {
+    var all = new ArrayList<ForeignModels.Foreign>();
+    for (var item : A.items()) all.add(new ForeignModels.Foreign(A.modelId(), "A", item));
+    editor.setForeignModels(
+        new ForeignModels() {
+          @Override
+          public Optional<Foreign> find(UUID id) {
+            return all.stream().filter(f -> f.item().id().equals(id)).findFirst();
+          }
+
+          @Override
+          public List<Foreign> all() {
+            return all;
+          }
+        });
+    var map =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId(TestProfiles.SERVICES, "ServiceMap"), B, "Search map"))
+            .created()
+            .getFirst();
+    var result =
+        editor.execute(
+            new ShowWithContents(
+                map, ServicesModel.PAYMENTS, dev.architect.model.Point.of(20, 20)));
+    var state = editor.state();
+    var s = state.snapshot();
+    var nodes = new HashMap<UUID, dev.architect.model.generic.NodeView>();
+    for (var n : s.nodes().values()) if (n.diagramId().equals(map)) nodes.put(n.itemId(), n);
+    assertEquals(
+        Set.of(ServicesModel.PAYMENTS, ServicesModel.BILLING, ServicesModel.LEDGER),
+        nodes.keySet());
+    var frame = nodes.get(ServicesModel.PAYMENTS);
+    assertNull(frame.parentId());
+    assertEquals(frame.id(), nodes.get(ServicesModel.BILLING).parentId(), "nested in the team");
+    assertEquals(frame.id(), nodes.get(ServicesModel.LEDGER).parentId());
+    var b = nodes.get(ServicesModel.BILLING).bounds();
+    assertTrue(
+        b.x().doubleValue() + b.width().doubleValue() <= frame.bounds().width().doubleValue(),
+        "the frame grew to hold its contents");
+    var edges =
+        s.edges().values().stream()
+            .filter(e -> e.diagramId().equals(map))
+            .map(dev.architect.model.generic.EdgeView::itemId)
+            .toList();
+    assertTrue(edges.contains(ServicesModel.BILLING_TO_LEDGER), edges.toString());
+    // The event bus joins the same two services: it is routed beside the dependency.
+    var lines = s.edges().values().stream().filter(e -> e.diagramId().equals(map)).toList();
+    assertEquals(2, lines.size(), lines.toString());
+    assertEquals(1, lines.stream().filter(e -> !e.points().isEmpty()).count(), lines.toString());
+    assertEquals(nodes.size() + edges.size(), result.created().size());
+    assertTrue(
+        ForeignRefs.of(s)
+            .keySet()
+            .containsAll(
+                List.of(
+                    ServicesModel.PAYMENTS,
+                    ServicesModel.BILLING,
+                    ServicesModel.LEDGER,
+                    ServicesModel.BILLING_TO_LEDGER)),
+        "every shown element is declared");
+    assertFalse(s.contains(ServicesModel.BILLING), "nothing is copied");
+    assertEquals(List.of(), state.structuralFindings());
+    assertFalse(
+        codes(state.findings()).contains("UNRESOLVED_MODEL_REFERENCE"),
+        state.findings().toString());
+    assertTrue(
+        state.shown().item(ServicesModel.BILLING_TO_LEDGER).isPresent(), "the line is drawn");
+
+    // Outside the project every view and line is an unresolved warning, never an error.
+    var alone = new SnapshotValidator().all(s);
+    assertEquals(
+        List.of(), alone.stream().filter(f -> f.diagnostic().isError()).toList(), alone.toString());
+
+    // Saving keeps every shown element, lines included, in the table.
+    editor.execute(new RefreshReferences());
+    assertTrue(
+        ForeignRefs.of(editor.state().snapshot()).containsKey(ServicesModel.BILLING_TO_LEDGER));
+
+    var again =
+        assertThrows(
+            CommandException.class,
+            () -> editor.execute(new ShowWithContents(map, ServicesModel.PAYMENTS, null)));
+    assertEquals("INVALID_PLACEMENT", again.code());
+    editor.undo();
+    assertTrue(editor.state().snapshot().nodes().isEmpty());
+  }
+
+  @Test
   void aDiagramShowsAForeignElementReadOnly() {
     var map =
         editor

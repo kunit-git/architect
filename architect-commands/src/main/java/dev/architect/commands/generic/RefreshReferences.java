@@ -22,6 +22,7 @@ public record RefreshReferences() implements Edit {
     var used = new HashSet<UUID>();
     for (var item : s.items()) for (var v : item.values().values()) refs(v, used);
     for (var n : s.nodes().values()) used.add(n.itemId());
+    for (var e : s.edges().values()) used.add(e.itemId());
     var next = new TreeMap<UUID, ForeignRefs.Entry>();
     table.forEach(
         (id, entry) -> {

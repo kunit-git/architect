@@ -99,7 +99,7 @@ class CrossModelToolsTest {
                   List.of(
                       Map.of(
                           "op",
-                          "add_node",
+                          "show_with_contents",
                           "diagramId",
                           map.toString(),
                           "itemId",
@@ -119,9 +119,17 @@ class CrossModelToolsTest {
       var nodes =
           (List<Map<String, Object>>)
               tools.call(writer, "get_diagram", Map.of("id", map.toString())).get("nodes");
-      assertEquals(1, nodes.size());
-      assertEquals(ServicesModel.MODEL.toString(), nodes.getFirst().get("foreignModel"));
-      assertTrue(nodes.getFirst().get("label").toString().contains("Payments"), nodes.toString());
+      assertEquals(3, nodes.size(), "the team with its two services");
+      assertTrue(
+          nodes.stream()
+              .allMatch(n -> ServicesModel.MODEL.toString().equals(n.get("foreignModel"))),
+          nodes.toString());
+      assertTrue(nodes.toString().contains("Payments"), nodes.toString());
+      @SuppressWarnings("unchecked")
+      var edges =
+          (List<Map<String, Object>>)
+              tools.call(writer, "get_diagram", Map.of("id", map.toString())).get("edges");
+      assertEquals(2, edges.size(), "the dependency and the event bus: " + edges);
       session.save();
     }
 

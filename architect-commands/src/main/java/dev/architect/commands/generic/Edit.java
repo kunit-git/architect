@@ -38,7 +38,8 @@ public sealed interface Edit
         DuplicateDiagram,
         SetViewSpec,
         SetCustomCell,
-        RefreshReferences {
+        RefreshReferences,
+        ShowWithContents {
   void execute(EditScope scope);
 
   /** A short human-readable description for undo menus and activity history. */

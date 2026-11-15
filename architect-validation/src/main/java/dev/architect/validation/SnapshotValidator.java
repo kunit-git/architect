@@ -130,7 +130,8 @@ public final class SnapshotValidator {
                 });
     for (var n : sorted(snapshot.nodes().values(), NodeView::id))
       node(snapshot, lookup, n, semantic, out);
-    for (var e : sorted(snapshot.edges().values(), EdgeView::id)) edge(snapshot, e, out);
+    for (var e : sorted(snapshot.edges().values(), EdgeView::id))
+      edge(snapshot, lookup, e, semantic, out);
     attachmentCycles(snapshot, out);
     out.sort(Finding.ORDER);
     return List.copyOf(out);
@@ -302,9 +303,28 @@ public final class SnapshotValidator {
     return notation.get();
   }
 
-  private static void edge(Snapshot s, EdgeView e, List<Finding> out) {
+  /**
+   * An edge view may show a relationship of another model of the project, declared like a foreign
+   * node (docs/projects.md); unresolved, it is a semantic warning.
+   */
+  private static void edge(
+      Snapshot s, ItemLookup lookup, EdgeView e, boolean semantic, List<Finding> out) {
     var env = s.environment();
-    var item = s.item(e.itemId());
+    var item = lookup.item(e.itemId());
+    if (item.isEmpty() && s.isForeign(e.itemId())) {
+      if (semantic)
+        out.add(
+            new Finding(
+                Category.SEMANTIC,
+                Diagnostic.warning(
+                    "UNRESOLVED_MODEL_REFERENCE",
+                    "",
+                    "the line shows "
+                        + e.itemId()
+                        + ", which is in another model that is not available or no longer has it",
+                    e.id())));
+      return;
+    }
     if (item.isEmpty()) {
       out.add(structural("VIEW_ITEM_MISSING", "no item " + e.itemId(), e.id()));
       return;

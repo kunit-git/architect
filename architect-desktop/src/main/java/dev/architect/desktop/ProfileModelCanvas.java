@@ -860,15 +860,21 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       }
       var size = AddNode.size(notation.get());
       var at = parent == null ? p : relative(parent, p);
-      edit =
-          new AddNode(
-              null,
-              diagramId,
-              item,
-              notation.get().id(),
-              parent,
-              new Rect(at.x(), at.y(), size.width().doubleValue(), size.height().doubleValue())
-                  .toBounds());
+      if (parent == null && !workspace.state().snapshot().contains(item))
+        // Another model's element comes with what it owns and its relationships.
+        edit =
+            new dev.architect.commands.generic.ShowWithContents(
+                diagramId, item, dev.architect.model.Point.of(at.x(), at.y()));
+      else
+        edit =
+            new AddNode(
+                null,
+                diagramId,
+                item,
+                notation.get().id(),
+                parent,
+                new Rect(at.x(), at.y(), size.width().doubleValue(), size.height().doubleValue())
+                    .toBounds());
     }
     try {
       var result = workspace.execute("Show on diagram", List.of(edit));

@@ -151,6 +151,7 @@ Recipes outside the palette (for UML, `attribute` and `operation`) are listed to
 | `delete` / `duplicate` | `ids` / `ids`, `ownerId?` |
 | `create_diagram` / `rename_diagram` | `alias?`, `diagramType`, `ownerId`, `name` / `id`, `name` |
 | `add_node` / `add_edge` | `alias?`, `diagramId`, `itemId`, `presentation?`, and for nodes `parentId?`, `x`, `y`, `width?`, `height?` |
+| `show_with_contents` | `diagramId`, `itemId`, `x`, `y`: the item with what it owns nested inside (as the diagram type's nesting rules allow) and the lines of the relationships whose ends are all drawn; an element of another model of the project comes with its contents and relationships from that model, read-only |
 | `place_node` | `id`, `parentId?`, `x`, `y`, `width`, `height`: a drop; nesting follows the diagram type and may re-own the item |
 | `set_route` / `remove_views` | `id`, `points?`, `hub?` / `ids` (never deletes items) |
 | `add_library` | `library` (an ID of the catalog's `libraries`, such as `org.architect.uml:PrimitiveTypes`), `ownerId`: adds the library's items under the owner with their stable IDs; adding it twice is `DUPLICATE_ID`, and its items cannot be edited (`LIBRARY_ITEM_CHANGED`) |

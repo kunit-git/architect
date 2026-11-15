@@ -579,7 +579,7 @@ public final class ProfileScene {
           item != null
               ? "unknown presentation " + view.presentation()
               : foreign != null
-                  ? FOREIGN_MARK + " " + foreign.name() + " (other model not available)"
+                  ? FOREIGN_MARK + " " + foreignLabel(foreign) + " (other model not available)"
                   : "missing item";
       problems.add(new Problem("VIEW_NOT_DRAWABLE", view.id(), reason));
       marks.add(
@@ -1138,6 +1138,11 @@ public final class ProfileScene {
               "An end is not drawn on this diagram, or the edges end on each other in a cycle"));
   }
 
+  /** A foreign target by its last known name, else its kind (an unnamed relationship). */
+  private static String foreignLabel(dev.architect.profiles.model.ForeignRefs.Entry e) {
+    return e.name().isBlank() ? e.stereotype().name() : e.name();
+  }
+
   private EdgeShape edge(EdgeView view) {
     var env = snapshot.environment();
     var item = snapshot.item(view.itemId()).orElse(null);
@@ -1150,12 +1155,18 @@ public final class ProfileScene {
       notation =
           (dev.architect.profiles.Notation.Edge)
               Appearance.effective(env, snapshot, notation, item);
-    if (notation == null || item == null)
+    if (notation == null || item == null) {
+      var foreign = snapshot.foreignRefs().get(view.itemId());
       problems.add(
           new Problem(
               "VIEW_NOT_DRAWABLE",
               view.id(),
-              item == null ? "missing item" : "unknown presentation " + view.presentation()));
+              item != null
+                  ? "unknown presentation " + view.presentation()
+                  : foreign != null
+                      ? FOREIGN_MARK + " " + foreignLabel(foreign) + " (other model not available)"
+                      : "missing item"));
+    }
     var stroke =
         first(view.style().lineColor(), notation == null ? null : notation.stroke(), Colors.LINE);
     var line =

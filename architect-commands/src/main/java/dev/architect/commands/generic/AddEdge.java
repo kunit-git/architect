@@ -34,7 +34,7 @@ public record AddEdge(UUID id, UUID diagram, UUID item, String presentation) imp
 
   static EdgeView project(EditScope scope, UUID diagram, UUID item, String presentation, UUID id) {
     var d = scope.requireGraphical(diagram);
-    var connection = scope.require(item);
+    var connection = scope.requireShown(item);
     var env = scope.env();
     if (!env.isConnection(connection.stereotype()))
       throw Reject.of(Reject.NOT_A_CONNECTION, connection.stereotype() + " has no roles", item);

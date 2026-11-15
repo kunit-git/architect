@@ -387,6 +387,20 @@ class ProjectWindowTest {
                   .findFirst()
                   .orElseThrow();
           assertTrue(node.accessibility().endsWith("(from another model)"), node.accessibility());
+          // With what the team owns, nested, and the dependency between them.
+          var drawn = scene.nodes().stream().map(n -> n.itemId()).toList();
+          assertTrue(
+              drawn.containsAll(
+                  List.of(
+                      dev.architect.testkit.ServicesModel.BILLING,
+                      dev.architect.testkit.ServicesModel.LEDGER)),
+              drawn.toString());
+          assertTrue(
+              scene.edges().stream()
+                  .anyMatch(
+                      e ->
+                          e.itemId().equals(dev.architect.testkit.ServicesModel.BILLING_TO_LEDGER)),
+              scene.edges().toString());
           assertTrue(
               node.marks().stream()
                   .anyMatch(

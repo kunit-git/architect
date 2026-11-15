@@ -38,6 +38,7 @@ final class ProfileChangeSet {
           "rename_diagram",
           "add_node",
           "add_edge",
+          "show_with_contents",
           "place_node",
           "set_route",
           "set_label",
@@ -100,6 +101,7 @@ final class ProfileChangeSet {
                   "width",
                   "height");
           case "add_edge" -> List.of("alias", "diagramId", "itemId", "presentation");
+          case "show_with_contents" -> List.of("diagramId", "itemId", "x", "y");
           case "place_node" -> List.of("id", "parentId", "x", "y", "width", "height");
           case "set_route" -> List.of("id", "points", "hub");
           case "set_label" -> List.of("id", "label", "offset");
@@ -243,6 +245,11 @@ final class ProfileChangeSet {
             w == null ? null : new Bounds(x, y, w, h),
             new Point(x, y));
       }
+      case "show_with_contents" ->
+          new ShowWithContents(
+              id(op, "diagramId", true, where),
+              id(op, "itemId", true, where),
+              new Point(op.decimal("x", true), op.decimal("y", true)));
       case "add_edge" ->
           new AddEdge(
               alias(op, where, null),

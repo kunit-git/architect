@@ -141,16 +141,19 @@ such references with ordinary change sets.
 
 A diagram may show another model's element: **Diagram › Show Element from Another Model…** lists
 the elements of the project's other models that the diagram type can draw, grouped by model (a
-foreign element can also be dropped onto the canvas). The view belongs to this model; the element
-is declared in `architect:references` like a referenced target and is not copied.
+foreign element can also be dropped onto the canvas). It comes **with its contents**: what it owns
+that the diagram type draws inside it (its nesting rules), recursively, laid out inside it, and the
+lines of the relationships, of either model, whose ends are all on the diagram. The views belong
+to this model; the elements are declared in `architect:references` like referenced targets and are
+not copied. MCP change sets do the same with `show_with_contents`.
 
 - It is drawn with its profile notation from its own model as saved, marked ↗ in its top right
   corner; its accessible text ends "(from another model)", and MCP `get_diagram` gives its
   `foreignModel`.
 - It can be moved, resized, connected to by this model's relationships and removed from the
   diagram, but not edited. Double-clicking it opens its model at the element.
-- Only the element itself is shown, not what it owns, and only node shapes: another model's
-  relationships are not drawn.
+- Showing another element later also draws the relationships between it and what is already on
+  the diagram. Lines can be removed from the diagram like any view.
 - Outside the project, or once its model no longer has it, the view is drawn as a placeholder with
   its last known name ("↗ Payments (other model not available)") and validation gives an
   `UNRESOLVED_MODEL_REFERENCE` warning.
@@ -160,7 +163,6 @@ inside a project.
 
 ## Planned
 
-- Other models' elements on diagrams with what they own, and their relationships drawn.
 - A project-level lock (today each model is locked on its own while it is edited).
 - Editing an upgrade mapping in the desktop, and a graphical profile editor
   ([profile editing](profile-editing.md)).
