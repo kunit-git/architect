@@ -26,12 +26,14 @@ final class ProjectCommands {
           + "       java -jar architect.jar project add-profile <project> <profile-dir>\n"
           + "       java -jar architect.jar project list|validate <project>\n"
           + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]"
-          + " [--mapping <file.json>] [--dry-run] [--json]";
+          + " [--mapping <file.json>] [--dry-run] [--json]\n"
+          + "       java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>"
+          + " [--from <version>] [--to <version>] [--dry-run]";
 
   static int run(String[] args, PrintStream out, PrintStream err) {
     if (args.length < 3) return usage(err);
     var positional = new ArrayList<String>();
-    String name = null, profile = null, version = null;
+    String name = null, profile = null, version = null, from = null;
     Path mapping = null;
     boolean dryRun = false, json = false;
     for (int i = 2; i < args.length; i++) {
@@ -47,6 +49,10 @@ final class ProjectCommands {
         case "--to" -> {
           if (version != null || i + 1 >= args.length) return usage(err);
           version = args[++i];
+        }
+        case "--from" -> {
+          if (from != null || i + 1 >= args.length) return usage(err);
+          from = args[++i];
         }
         case "--mapping" -> {
           if (mapping != null || i + 1 >= args.length) return usage(err);
@@ -70,14 +76,18 @@ final class ProjectCommands {
     var expected =
         switch (command) {
           case "init", "list", "validate", "new", "upgrade" -> 1;
-          case "import", "add-profile" -> 2;
+          case "import", "add-profile", "edit-profile" -> 2;
           default -> -1;
         };
     if (expected != positional.size()) return usage(err);
     var upgrade = command.equals("upgrade");
-    if (profile != null && !(command.equals("new") || upgrade)) return usage(err);
-    if (upgrade && profile == null) return usage(err);
-    if (!upgrade && (version != null || mapping != null || dryRun || json)) return usage(err);
+    var edit = command.equals("edit-profile");
+    if (profile != null && !(command.equals("new") || upgrade || edit)) return usage(err);
+    if ((upgrade || edit) && profile == null) return usage(err);
+    if (from != null && !edit) return usage(err);
+    if (edit && (mapping != null || json)) return usage(err);
+    if (!upgrade && !edit && (version != null || mapping != null || dryRun || json))
+      return usage(err);
     if (name != null && !(command.equals("new") || command.equals("init"))) return usage(err);
     if (command.equals("new") && name == null) return usage(err);
     var dir = Path.of(positional.getFirst());
@@ -88,6 +98,16 @@ final class ProjectCommands {
         case "new" -> newModel(Project.open(dir), name, profile, out, err);
         case "add-profile" -> addProfile(Project.open(dir), Path.of(positional.get(1)), out);
         case "list" -> list(Project.open(dir), out);
+        case "edit-profile" ->
+            editProfile(
+                Project.open(dir),
+                Path.of(positional.get(1)),
+                profile,
+                from,
+                version,
+                dryRun,
+                out,
+                err);
         case "upgrade" ->
             upgrade(Project.open(dir), profile, version, mapping, dryRun, json, out, err);
         default -> validate(Project.open(dir), out);
@@ -313,5 +333,105 @@ final class ProjectCommands {
       }
     }
     return bad ? ModelCommands.FAILED : ModelCommands.OK;
+  }
+
+  /**
+   * Applies an edit file to a library profile and adds the result as its next version; without
+   * {@code --to}, the version is raised by the impact (next major for a breaking change, else next
+   * minor). Exit 1 when the edited profile has errors.
+   */
+  static int editProfile(
+      Project project,
+      Path editsFile,
+      String profile,
+      String from,
+      String to,
+      boolean dryRun,
+      PrintStream out,
+      PrintStream err)
+      throws IOException {
+    var capabilities = ModelCommands.RUNTIME.capabilities();
+    ProfileId id;
+    try {
+      id = new ProfileId(profile);
+    } catch (IllegalArgumentException e) {
+      err.println("Not a profile ID: " + profile);
+      return ModelCommands.FAILED;
+    }
+    dev.architect.profiles.ProfileDraft draft;
+    try {
+      var edits =
+          dev.architect.profiles.ProfileEdit.parse(
+              dev.architect.model.json.StrictJson.parse(Files.readAllBytes(editsFile)));
+      draft =
+          project
+              .draftProfile(
+                  id, from == null ? null : dev.architect.model.generic.Version.parse(from))
+              .apply(edits);
+      if (to != null)
+        draft =
+            draft.apply(
+                new dev.architect.profiles.ProfileEdit.SetVersion(
+                    dev.architect.model.generic.Version.parse(to)));
+    } catch (dev.architect.model.json.JsonSyntaxException e) {
+      err.println("Cannot read the edits " + editsFile + ": " + e.getMessage());
+      return ModelCommands.FAILED;
+    } catch (dev.architect.profiles.ProfileEditException e) {
+      err.println(e.code() + ": " + e.getMessage());
+      return ModelCommands.FAILED;
+    }
+    var checked = project.checkProfile(draft, capabilities);
+    if (to == null
+        && checked.diff() != null
+        && draft.version().compareTo(draft.base().version()) <= 0) {
+      draft =
+          draft.apply(
+              new dev.architect.profiles.ProfileEdit.SetVersion(draft.next(checked.impact())));
+      checked = project.checkProfile(draft, capabilities);
+    }
+    checked.problems().forEach(out::println);
+    if (!checked.ok()) {
+      err.println("The edited profile has errors; nothing was added");
+      return ModelCommands.FAILED;
+    }
+    out.println(
+        "Edited "
+            + id
+            + " "
+            + draft.base().version()
+            + " → "
+            + draft.version()
+            + " ("
+            + checked.impact().name().toLowerCase(Locale.ROOT)
+            + ")");
+    for (var c : checked.diff().changes()) out.println("  " + c);
+    if (dryRun) {
+      out.println("Dry run: nothing was added to the library");
+      return ModelCommands.OK;
+    }
+    project.publishProfile(draft, capabilities);
+    out.println("Added profile " + id + "@" + draft.version() + " to the library");
+    var results =
+        dev.architect.project.ProjectUpgrade.run(
+            project,
+            id,
+            draft.version().toString(),
+            null,
+            false,
+            capabilities,
+            ModelCommands.RUNTIME.checks());
+    if (!results.isEmpty()) {
+      out.println("Models of " + id + ":");
+      dev.architect.project.ProjectUpgrade.text(results).forEach(out::println);
+      out.println(
+          "Upgrade them with 'project upgrade "
+              + project.root()
+              + " --profile "
+              + id
+              + " --to "
+              + draft.version()
+              + "'");
+    }
+    return ModelCommands.OK;
   }
 }

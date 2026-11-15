@@ -176,6 +176,80 @@ class ProjectCommandsTest {
   }
 
   @Test
+  void anEditedProfileBecomesTheNextLibraryVersionModelsUpgradeTo() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString()));
+    assertEquals(
+        0,
+        run("project", "import", p.toString(), SAMPLES.resolve("services-landscape").toString()));
+    var edits = temp.resolve("sla.json");
+    Files.writeString(
+        edits,
+        """
+        {"edits": [
+          {"op": "putProperty", "stereotype": "Service",
+           "property": {"key": "sla", "label": "SLA (%)", "type": "decimal"}}
+        ]}
+        """);
+    var id = "com.example.services";
+    assertEquals(
+        0,
+        run(
+            "project",
+            "edit-profile",
+            p.toString(),
+            edits.toString(),
+            "--profile",
+            id,
+            "--dry-run"),
+        output());
+    assertTrue(output().contains("Edited " + id + " 1.0.0 → 1.1.0 (additive)"), output());
+    assertTrue(output().contains("ADDED PROPERTY " + id + ":Service.sla"), output());
+    assertTrue(output().contains("nothing was added"), output());
+    assertEquals(
+        1,
+        Project.open(p)
+            .profiles()
+            .repository()
+            .versions(new dev.architect.model.generic.ProfileId(id))
+            .size());
+
+    assertEquals(
+        0,
+        run("project", "edit-profile", p.toString(), edits.toString(), "--profile", id),
+        output());
+    assertTrue(output().contains("Added profile " + id + "@1.1.0 to the library"), output());
+    assertTrue(output().contains("models/shop-landscape  Shop landscape  ready"), output());
+    assertTrue(Files.isDirectory(p.resolve("profiles/" + id + "-1.1.0")));
+
+    assertEquals(0, run("project", "upgrade", p.toString(), "--profile", id), output());
+    assertTrue(output().contains("upgraded"), output());
+    assertEquals(0, run("project", "validate", p.toString()), output());
+
+    // Edits that break the profile add nothing.
+    Files.writeString(edits, "[{\"op\": \"remove\", \"kind\": \"stereotype\", \"id\": \"Team\"}]");
+    assertEquals(
+        1, run("project", "edit-profile", p.toString(), edits.toString(), "--profile", id));
+    assertTrue(output().contains("nothing was added"), output());
+    Files.writeString(edits, "[{\"op\": \"rename\"}]");
+    assertEquals(
+        1, run("project", "edit-profile", p.toString(), edits.toString(), "--profile", id));
+    assertTrue(output().contains("INVALID_EDIT"), output());
+    Files.writeString(edits, "[{\"op\": \"setLabel\", \"label\": \"UML\"}]");
+    assertEquals(
+        1,
+        run(
+            "project",
+            "edit-profile",
+            p.toString(),
+            edits.toString(),
+            "--profile",
+            "org.architect.uml"));
+    assertTrue(output().contains("NOT_IN_LIBRARY"), output());
+    assertEquals(2, run("project", "edit-profile", p.toString(), edits.toString()));
+  }
+
+  @Test
   void validateResolvesReferencesToOtherModelsOfTheProject() throws Exception {
     var p = temp.resolve("p");
     assertEquals(0, run("project", "init", p.toString()));

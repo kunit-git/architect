@@ -23,6 +23,9 @@ public final class Architect {
                                          selects the newest library or bundled version)
         project add-profile <project> <profile-dir>
                                          add a profile version to the library
+        project edit-profile <project> <edits.json> --profile <id> [--to <version>] [--dry-run]
+                                         apply edits (new properties, stereotypes, ...) to a
+                                         library profile and add the next version
         project list|validate <project>  list the models and profiles / check them all
         project upgrade <project> --profile <id> [--to <version>] [--mapping <file.json>]
                 [--dry-run] [--json]     move every model of a profile to another (default: the

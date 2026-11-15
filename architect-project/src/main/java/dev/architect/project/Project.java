@@ -1,6 +1,8 @@
 package dev.architect.project;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
@@ -254,6 +256,55 @@ public final class Project {
                   .toList());
     addProfile(loaded.profilePackage());
     return loaded.profilePackage();
+  }
+
+  /**
+   * A draft of the next version of the library's {@code id} at {@code version} (null: the newest),
+   * for {@link #publishProfile}. A {@code NOT_IN_LIBRARY} error if the library has no such version.
+   */
+  public ProfileDraft draftProfile(ProfileId id, Version version) {
+    var versions = profiles().repository().versions(id);
+    var base =
+        version == null
+            ? versions.stream().reduce((a, b) -> b)
+            : versions.stream().filter(p -> p.version().equals(version)).findFirst();
+    if (base.isEmpty())
+      throw new ProjectException(
+          "NOT_IN_LIBRARY",
+          "The profile library has no "
+              + id
+              + (version == null ? "" : "@" + version)
+              + "; add it with 'project add-profile'");
+    try {
+      return ProfileDraft.of(base.get());
+    } catch (ProfileEditException e) {
+      throw new ProjectException(e.code(), e.getMessage());
+    }
+  }
+
+  /** Checks {@code draft} against the library and the bundled profiles. */
+  public ProfileDraft.Checked checkProfile(ProfileDraft draft, Capabilities capabilities) {
+    return draft.check(profiles().repository(), capabilities);
+  }
+
+  /**
+   * Checks {@code draft} and adds it to the library as a new version; models then move to it by an
+   * ordinary profile upgrade. An {@code INVALID_PROFILE} error lists the problems of a draft that
+   * does not check.
+   */
+  public ProfileDraft.Checked publishProfile(ProfileDraft draft, Capabilities capabilities)
+      throws IOException {
+    var checked = checkProfile(draft, capabilities);
+    if (!checked.ok())
+      throw new ProjectException(
+          "INVALID_PROFILE",
+          "The edited profile has errors: "
+              + checked.problems().stream()
+                  .filter(Diagnostic::isError)
+                  .map(Diagnostic::toString)
+                  .toList());
+    addProfile(checked.compiled().profilePackage());
+    return checked;
   }
 
   // ---- models ---------------------------------------------------------------------------------

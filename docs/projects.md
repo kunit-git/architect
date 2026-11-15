@@ -50,9 +50,10 @@ own copy stays authoritative for that model; the library is where new versions c
   never copied.
 - **A version never changes.** The same profile ID and version with different content is refused
   (`PROFILE_VERSION_CONFLICT`): give the changed profile a new `packageVersion`.
-- To evolve a custom profile (add an attribute, a connector), add its next version to the library
-  (`project add-profile`, or **File › Profile › Add Profile Version to Project…**), then upgrade
-  models to it:
+- To evolve a custom profile (add an attribute, a connector), add its next version to the library,
+  either from typed edits (`project edit-profile`, see [profile editing](profile-editing.md)) or as
+  an edited copy of its folder (`project add-profile`, or **File › Profile › Add Profile Version to
+  Project…**), then upgrade models to it:
   - **every model of the profile at once:** `project upgrade <project> --profile <id> [--to
     <version>] [--mapping <file.json>] [--dry-run]` or **File › Profile › Upgrade Models of a
     Profile…**. Each model is planned on its own; models that can take the upgrade are upgraded and
@@ -71,6 +72,8 @@ java -jar architect.jar project init <dir> [--name <name>]
 java -jar architect.jar project import <project> <model-dir>
 java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]
 java -jar architect.jar project add-profile <project> <profile-dir>
+java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>
+    [--from <version>] [--to <version>] [--dry-run]        # exit 1 when the result has errors
 java -jar architect.jar project list <project>
 java -jar architect.jar project validate <project>      # exit 1 on any error
 java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]

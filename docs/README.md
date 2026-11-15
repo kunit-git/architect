@@ -14,6 +14,7 @@
 - [Native format 1](format-v1.md): superseded schemas; shared canonicalization and durability rules remain referenced by format 2.
 - [Profile definitions](profile-definition.md): schema, compiler, rules, recipes, notation and libraries.
 - [Projects](projects.md): models and the profile library they share, in one folder.
+- [Profile editing](profile-editing.md): the next version of a library profile from typed edits.
 - [UML design](uml-design.md): semantic representation decisions and diagnostic mappings.
 - [SysML design](sysml-design.md): the bundled SysML v1 (derived from UML) and SysML v2 profiles: representation, diagrams and rules.
 - [Standards](standards/README.md): pinned artifacts, coverage inventories and UML representation outcomes.
