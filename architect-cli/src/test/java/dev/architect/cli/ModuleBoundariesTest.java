@@ -44,7 +44,7 @@ class ModuleBoundariesTest {
   static final Pattern UML_RECORDS =
       Pattern.compile(
           "\\b(?:Uml[A-Z]\\w*|ElementKind|DiagramKind|ElementProperties|ElementEdits|ModelSnapshot"
-              + "|ModelValidator)\\b|\"org\\.architect\\.uml[:\"]");
+              + "|ModelValidator)\\b|\"org\\.architect\\.(?:uml|kerml|sysml[0-9]*)[:.\"]");
 
   static Path root() {
     return Path.of("..").toAbsolutePath().normalize();
@@ -92,6 +92,10 @@ class ModuleBoundariesTest {
     assertFalse(LANGUAGE_PACKAGE.matcher("import dev.architect.interchange.Formats;").find());
     assertTrue(UML_RECORDS.matcher("var c = new UmlClass(id);").find());
     assertTrue(UML_RECORDS.matcher("StereotypeId.parse(\"org.architect.uml:Class\")").find());
+    assertTrue(UML_RECORDS.matcher("StereotypeId.parse(\"org.architect.kerml:Feature\")").find());
+    assertTrue(UML_RECORDS.matcher("new CapabilityRef(\"org.architect.kerml.text\", 1)").find());
+    assertTrue(UML_RECORDS.matcher("ProfileId(\"org.architect.sysml2\")").find());
+    assertFalse(UML_RECORDS.matcher("\"org.architect.\" + namespace").find());
     assertFalse(UML_RECORDS.matcher("var umlish = 1;").find());
     assertEquals("int x = 1; ", code("int x = 1; // UmlClass"));
     assertEquals("", code(" * {@code org.architect.uml:Class}"));

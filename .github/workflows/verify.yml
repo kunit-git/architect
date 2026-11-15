@@ -21,11 +21,15 @@ jobs:
           cache: maven
       - name: Fetch the pinned UML metamodels for the XMI schema tests
         run: python scripts/standards.py fetch --standard UML --metamodels-only
+      - name: Fetch the pinned KerML and SysML libraries and example for the syntax tests
+        run: |
+          python scripts/standards.py fetch --standard KerML --metamodels-only
+          python scripts/standards.py fetch --standard SysML --metamodels-only
       - name: Fetch the pinned independent XMI consumer
         run: python scripts/xmi/fetch.py
       - name: Verify and inventory runtime dependencies
         shell: bash
-        run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime -Darchitect.xmi.required=true
+        run: ./mvnw -B verify dependency:copy-dependencies -DincludeScope=runtime -Darchitect.xmi.required=true -Darchitect.standards.required=true
       - name: Check reviewed runtime dependency hashes
         run: python scripts/check-dependencies.py
       - uses: actions/upload-artifact@v7

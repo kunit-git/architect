@@ -1,8 +1,10 @@
 # ADR 0018: KerML profile and engine, text notation and record migrations
 
-Status: accepted. Record migrations, SV2-03 (`org.architect.sysml2` 1.3.1) and the KerML/SysML
-coverage maps are implemented. The KerML profile, engine, libraries, text notation, text view,
-edit policies and interchange are the [phased plan](../roadmap.md#sysml-2-and-kerml).
+Status: accepted. Implemented: record migrations, SV2-03 (`org.architect.sysml2` 1.3.1), the
+KerML/SysML coverage maps (phase 1) and the textual notation parser, canonical printer and `.kpar`
+reader in `architect-profile-kerml` (phase 2). The KerML profile, resolver, libraries, text
+notation contract, text view, edit policies and interchange are the
+[phased plan](../roadmap.md#sysml-2-and-kerml).
 Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).
 
 ## Context

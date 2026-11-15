@@ -14,6 +14,7 @@
     <module>architect-diagrams</module>
     <module>architect-profile-uml</module>
     <module>architect-profile-sysml1</module>
+    <module>architect-profile-kerml</module>
     <module>architect-profile-sysml2</module>
     <module>architect-git</module>
     <module>architect-project</module>
@@ -73,6 +74,11 @@
       <dependency>
         <groupId>dev.architect</groupId>
         <artifactId>architect-profile-sysml1</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.architect</groupId>
+        <artifactId>architect-profile-kerml</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

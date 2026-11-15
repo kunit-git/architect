@@ -1,7 +1,7 @@
 id,outcome,evidence,note
 kerml-interchange:JSON interchange (KerML.json schema),open,,
-kerml-interchange:Project interchange (.kpar),open,,
-kerml-interchange:Textual notation (.kerml),open,,
+kerml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
+kerml-interchange:Textual notation (.kerml),partial,,"Parser and canonical printer (architect-profile-kerml CanonicalTextTest, PS-17/18); mapping to items is open"
 kerml-interchange:XMI interchange,open,,
 kerml-lib:Kernel Data Type Library,open,,
 kerml-lib:Kernel Data Type Library::Collections,open,,

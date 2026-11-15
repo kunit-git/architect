@@ -1,7 +1,7 @@
 id,outcome,evidence,note
 sysml-interchange:JSON interchange (SysML.json schema),open,,
-sysml-interchange:Project interchange (.kpar),open,,
-sysml-interchange:Textual notation (.sysml),open,,
+sysml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
+sysml-interchange:Textual notation (.sysml),partial,,"Parser and canonical printer (architect-profile-kerml CanonicalTextTest, PS-17/18); mapping to items is open"
 sysml-interchange:XMI interchange,open,,
 sysml-lib:SysML Analysis Library,open,,
 sysml-lib:SysML Analysis Library::AnalysisTooling,open,,

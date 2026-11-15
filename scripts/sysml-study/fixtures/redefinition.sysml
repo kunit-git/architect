@@ -14,5 +14,5 @@ package Redefinition {
     }
     part def SportsWheel :> Wheel { attribute :>> diameter = 0.48; }
     part car : SportsCar;
-    part derived :> car { attribute extra : Integer; }
+    part 'derived' :> car { attribute extra : Integer; }
 }

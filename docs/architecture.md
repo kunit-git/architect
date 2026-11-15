@@ -36,6 +36,7 @@ User preferences, locks and agent credentials are not shared model content.
 | `architect-diagrams` | Profile scenes, geometry, routing, layout contracts and SVG export |
 | `architect-profile-uml` | UML definitions, semantics, notation services and standard libraries |
 | `architect-profile-sysml1` | SysML 1 as a profile derived from UML; no code beyond loading it |
+| `architect-profile-kerml` | KerML engine (ADR 0018): KerML/SysML textual notation parser and canonical printer, `.kpar` reader; the KerML profile, resolver and item mapping follow |
 | `architect-profile-sysml2` | SysML 2 definitions, notation and its text capability |
 | `architect-git` | Semantic comparison, merge, conflict resolution and installed-Git integration |
 | `architect-interchange` | Import plans and language-independent interchange contracts |
