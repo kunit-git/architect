@@ -1,6 +1,7 @@
 {
   "id": "LibraryPackage",
   "label": "Library package",
+  "treeIcon": "Lb",
   "specializes": [
     "Package"
   ],

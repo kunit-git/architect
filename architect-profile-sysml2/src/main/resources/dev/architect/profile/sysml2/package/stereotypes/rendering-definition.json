@@ -1,6 +1,7 @@
 {
   "id": "RenderingDefinition",
   "label": "Rendering definition",
+  "treeIcon": "Rn",
   "specializes": [
     "PartDefinition"
   ]

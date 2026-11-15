@@ -1,6 +1,7 @@
 {
   "id": "ValueType",
   "label": "Value type",
+  "treeIcon": "Vt",
   "specializes": [
     "org.architect.uml:DataType"
   ],

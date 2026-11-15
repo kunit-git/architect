@@ -1,6 +1,7 @@
 {
   "id": "ConstraintUsage",
   "label": "Constraint usage",
+  "treeIcon": "co",
   "specializes": [
     "OccurrenceUsage"
   ],

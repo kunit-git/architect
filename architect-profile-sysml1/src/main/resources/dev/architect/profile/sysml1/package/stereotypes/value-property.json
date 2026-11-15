@@ -1,6 +1,7 @@
 {
   "id": "ValueProperty",
   "label": "Value property",
+  "treeIcon": "v",
   "specializes": [
     "org.architect.uml:Property"
   ],

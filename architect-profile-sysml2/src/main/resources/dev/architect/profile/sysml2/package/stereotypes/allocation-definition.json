@@ -1,6 +1,7 @@
 {
   "id": "AllocationDefinition",
   "label": "Allocation definition",
+  "treeIcon": "Al",
   "specializes": [
     "ConnectionDefinition"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "MetadataDefinition",
   "label": "Metadata definition",
+  "treeIcon": "Md",
   "specializes": [
     "ItemDefinition"
   ]

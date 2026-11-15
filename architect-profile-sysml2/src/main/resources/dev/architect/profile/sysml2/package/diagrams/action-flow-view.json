@@ -1,6 +1,7 @@
 {
   "id": "ActionFlowView",
   "label": "Action flow view",
+  "treeIcon": "afv",
   "owners": [
     "Package",
     "RootNamespace",

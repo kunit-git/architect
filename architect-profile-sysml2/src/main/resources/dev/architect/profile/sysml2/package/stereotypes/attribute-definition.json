@@ -1,6 +1,7 @@
 {
   "id": "AttributeDefinition",
   "label": "Attribute definition",
+  "treeIcon": "At",
   "specializes": [
     "Definition"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "PartDefinition",
   "label": "Part definition",
+  "treeIcon": "P",
   "specializes": [
     "ItemDefinition"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "AcceptActionUsage",
   "label": "Accept action usage",
+  "treeIcon": "ac",
   "specializes": [
     "ActionUsage"
   ],

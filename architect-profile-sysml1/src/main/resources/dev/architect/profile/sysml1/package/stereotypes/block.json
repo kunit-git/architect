@@ -1,6 +1,7 @@
 {
   "id": "Block",
   "label": "Block",
+  "treeIcon": "B",
   "specializes": [
     "org.architect.uml:Class"
   ],

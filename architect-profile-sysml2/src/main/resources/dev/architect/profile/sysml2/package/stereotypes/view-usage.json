@@ -1,6 +1,7 @@
 {
   "id": "ViewUsage",
   "label": "View usage",
+  "treeIcon": "vw",
   "specializes": [
     "PartUsage"
   ],

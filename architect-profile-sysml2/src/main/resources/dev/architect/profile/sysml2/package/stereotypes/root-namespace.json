@@ -1,6 +1,7 @@
 {
   "id": "RootNamespace",
   "label": "Model",
+  "treeIcon": "Rt",
   "specializes": [
     "Namespace"
   ]

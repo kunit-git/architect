@@ -26,7 +26,7 @@ import java.util.TreeMap;
  */
 public final class Sysml1Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml1");
-  public static final Version VERSION = Version.parse("1.1.0");
+  public static final Version VERSION = Version.parse("1.2.0");
   public static final String NS = ID.value();
 
   private static final String RESOURCES = "/dev/architect/profile/sysml1/package/";

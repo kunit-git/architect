@@ -1,6 +1,7 @@
 {
   "id": "Comment",
   "label": "Comment",
+  "treeIcon": "Cm",
   "specializes": [
     "Element"
   ],

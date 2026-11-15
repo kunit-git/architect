@@ -1,6 +1,7 @@
 {
   "id": "AssignmentActionUsage",
   "label": "Assignment action usage",
+  "treeIcon": ":=",
   "specializes": [
     "ActionUsage"
   ],

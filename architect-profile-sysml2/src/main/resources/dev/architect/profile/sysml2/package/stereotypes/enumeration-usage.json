@@ -1,6 +1,7 @@
 {
   "id": "EnumerationUsage",
   "label": "Enumeration usage",
+  "treeIcon": "e",
   "specializes": [
     "AttributeUsage"
   ],

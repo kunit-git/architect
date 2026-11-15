@@ -1,6 +1,7 @@
 {
   "id": "EventOccurrenceUsage",
   "label": "Event occurrence usage",
+  "treeIcon": "ev",
   "specializes": [
     "OccurrenceUsage"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "MergeNode",
   "label": "Merge node",
+  "treeIcon": "Mg",
   "specializes": [
     "ControlNode"
   ]

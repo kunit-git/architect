@@ -1,6 +1,7 @@
 {
   "id": "AnalysisCaseDefinition",
   "label": "Analysis case definition",
+  "treeIcon": "An",
   "specializes": [
     "CaseDefinition"
   ]

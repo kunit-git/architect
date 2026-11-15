@@ -208,6 +208,11 @@ presentation with the presentation's `style.fill`. **Diagram › Black & White**
 diagram in black and white only (light fills white, bars and dots black, images grey), for printing
 and documents; the setting is stored with the diagram and can be undone.
 
+The model tree shows each element on a small tile in the colour its kind has on diagrams, with a
+one or two letter mark (`C` a class, `B` a block, `P` a part definition), so a row is recognised
+before its label is read. In SysML v2 a definition's mark is capitalised and its usages' is the
+same in lower case on the default colour: `P` a part definition, `p` a part.
+
 
 ### Shapes inside shapes
 

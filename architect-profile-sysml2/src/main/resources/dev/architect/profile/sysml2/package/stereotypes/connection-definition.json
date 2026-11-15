@@ -1,6 +1,7 @@
 {
   "id": "ConnectionDefinition",
   "label": "Connection definition",
+  "treeIcon": "Cx",
   "specializes": [
     "PartDefinition"
   ]

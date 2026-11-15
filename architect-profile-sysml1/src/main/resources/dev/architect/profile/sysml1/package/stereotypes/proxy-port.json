@@ -1,6 +1,7 @@
 {
   "id": "ProxyPort",
   "label": "Proxy port",
+  "treeIcon": "Px",
   "specializes": [
     "org.architect.uml:Port"
   ],

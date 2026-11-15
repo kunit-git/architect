@@ -1,6 +1,7 @@
 {
   "id": "ConstraintBlock",
   "label": "Constraint block",
+  "treeIcon": "Cb",
   "specializes": [
     "org.architect.uml:Class"
   ],

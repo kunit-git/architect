@@ -1,6 +1,7 @@
 {
   "id": "SendActionUsage",
   "label": "Send action usage",
+  "treeIcon": "sd",
   "specializes": [
     "ActionUsage"
   ],

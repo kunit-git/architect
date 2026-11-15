@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#ecfccb"
+  },
   "text": [
     {
       "template": "«analysis def»"

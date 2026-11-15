@@ -1,6 +1,7 @@
 {
   "id": "CaseDefinition",
   "label": "Case definition",
+  "treeIcon": "Cs",
   "specializes": [
     "CalculationDefinition"
   ],

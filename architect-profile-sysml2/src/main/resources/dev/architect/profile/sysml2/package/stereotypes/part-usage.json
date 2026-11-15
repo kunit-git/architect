@@ -1,6 +1,7 @@
 {
   "id": "PartUsage",
   "label": "Part usage",
+  "treeIcon": "p",
   "specializes": [
     "ItemUsage"
   ]

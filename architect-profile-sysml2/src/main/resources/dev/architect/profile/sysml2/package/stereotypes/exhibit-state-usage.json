@@ -1,6 +1,7 @@
 {
   "id": "ExhibitStateUsage",
   "label": "Exhibit state usage",
+  "treeIcon": "ex",
   "specializes": [
     "PerformActionUsage",
     "StateUsage"

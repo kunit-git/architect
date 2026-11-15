@@ -1,6 +1,7 @@
 {
   "id": "StateDefinition",
   "label": "State definition",
+  "treeIcon": "S",
   "specializes": [
     "ActionDefinition"
   ],

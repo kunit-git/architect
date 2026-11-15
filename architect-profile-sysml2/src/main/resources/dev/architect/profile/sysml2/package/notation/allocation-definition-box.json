@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#ede9fe"
+  },
   "text": [
     {
       "template": "«allocation def»"

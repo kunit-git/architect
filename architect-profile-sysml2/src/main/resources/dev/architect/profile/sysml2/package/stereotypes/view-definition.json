@@ -1,6 +1,7 @@
 {
   "id": "ViewDefinition",
   "label": "View definition",
+  "treeIcon": "Vw",
   "specializes": [
     "PartDefinition"
   ]

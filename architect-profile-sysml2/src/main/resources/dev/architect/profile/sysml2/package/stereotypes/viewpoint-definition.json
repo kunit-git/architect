@@ -1,6 +1,7 @@
 {
   "id": "ViewpointDefinition",
   "label": "Viewpoint definition",
+  "treeIcon": "Vp",
   "specializes": [
     "RequirementDefinition"
   ]

@@ -1,6 +1,7 @@
 {
   "id": "CalculationDefinition",
   "label": "Calculation definition",
+  "treeIcon": "Ca",
   "specializes": [
     "ActionDefinition"
   ],

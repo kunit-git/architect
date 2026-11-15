@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#dcfce7"
+  },
   "text": [
     {
       "template": "«calc def»"

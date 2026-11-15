@@ -1,6 +1,7 @@
 {
   "id": "ConstraintProperty",
   "label": "Constraint property",
+  "treeIcon": "c",
   "specializes": [
     "org.architect.uml:Property"
   ],

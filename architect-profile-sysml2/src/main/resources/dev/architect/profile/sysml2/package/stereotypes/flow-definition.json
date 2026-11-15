@@ -1,6 +1,7 @@
 {
   "id": "FlowDefinition",
   "label": "Flow definition",
+  "treeIcon": "F",
   "specializes": [
     "ActionDefinition"
   ]

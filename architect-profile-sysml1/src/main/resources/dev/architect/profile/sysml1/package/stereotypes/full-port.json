@@ -1,6 +1,7 @@
 {
   "id": "FullPort",
   "label": "Full port",
+  "treeIcon": "Fp",
   "specializes": [
     "org.architect.uml:Port"
   ],

@@ -69,6 +69,16 @@
       <artifactId>architect-profile-uml</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-sysml1</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-sysml2</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
   <build>
     <resources>

@@ -1,6 +1,7 @@
 {
   "id": "ReferenceUsage",
   "label": "Reference usage",
+  "treeIcon": "rf",
   "specializes": [
     "Usage"
   ]

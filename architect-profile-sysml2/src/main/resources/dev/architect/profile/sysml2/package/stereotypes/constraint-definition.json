@@ -1,6 +1,7 @@
 {
   "id": "ConstraintDefinition",
   "label": "Constraint definition",
+  "treeIcon": "Co",
   "specializes": [
     "OccurrenceDefinition"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "PerformActionUsage",
   "label": "Perform action usage",
+  "treeIcon": "pf",
   "specializes": [
     "ActionUsage",
     "EventOccurrenceUsage"

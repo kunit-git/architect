@@ -1,6 +1,7 @@
 {
   "id": "StateUsage",
   "label": "State usage",
+  "treeIcon": "s",
   "specializes": [
     "ActionUsage"
   ],

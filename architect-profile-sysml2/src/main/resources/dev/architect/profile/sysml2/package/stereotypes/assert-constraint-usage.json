@@ -1,6 +1,7 @@
 {
   "id": "AssertConstraintUsage",
   "label": "Assert constraint usage",
+  "treeIcon": "as",
   "specializes": [
     "ConstraintUsage"
   ],

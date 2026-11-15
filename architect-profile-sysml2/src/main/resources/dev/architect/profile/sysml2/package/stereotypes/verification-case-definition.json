@@ -1,6 +1,7 @@
 {
   "id": "VerificationCaseDefinition",
   "label": "Verification case definition",
+  "treeIcon": "Ve",
   "specializes": [
     "CaseDefinition"
   ],

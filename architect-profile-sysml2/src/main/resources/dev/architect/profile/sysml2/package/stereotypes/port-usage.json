@@ -1,6 +1,7 @@
 {
   "id": "PortUsage",
   "label": "Port usage",
+  "treeIcon": "po",
   "specializes": [
     "OccurrenceUsage"
   ],

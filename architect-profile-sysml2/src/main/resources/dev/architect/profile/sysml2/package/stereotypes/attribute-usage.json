@@ -1,6 +1,7 @@
 {
   "id": "AttributeUsage",
   "label": "Attribute usage",
+  "treeIcon": "at",
   "specializes": [
     "Usage"
   ],

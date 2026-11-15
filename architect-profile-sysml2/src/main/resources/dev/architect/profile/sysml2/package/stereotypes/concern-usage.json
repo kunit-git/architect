@@ -1,6 +1,7 @@
 {
   "id": "ConcernUsage",
   "label": "Concern usage",
+  "treeIcon": "cn",
   "specializes": [
     "RequirementUsage"
   ],

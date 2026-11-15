@@ -1,6 +1,7 @@
 {
   "id": "InterconnectionView",
   "label": "Interconnection view",
+  "treeIcon": "iv",
   "owners": [
     "Package",
     "RootNamespace",

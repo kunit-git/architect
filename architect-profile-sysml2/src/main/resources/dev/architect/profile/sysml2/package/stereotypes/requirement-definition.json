@@ -1,6 +1,7 @@
 {
   "id": "RequirementDefinition",
   "label": "Requirement definition",
+  "treeIcon": "R",
   "specializes": [
     "ConstraintDefinition"
   ],

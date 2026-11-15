@@ -1,6 +1,7 @@
 {
   "id": "Membership",
   "label": "Alias",
+  "treeIcon": "Mb",
   "specializes": [
     "Element"
   ],

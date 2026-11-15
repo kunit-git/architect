@@ -1,6 +1,7 @@
 {
   "id": "EnumerationDefinition",
   "label": "Enumeration definition",
+  "treeIcon": "E",
   "specializes": [
     "AttributeDefinition"
   ],

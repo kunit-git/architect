@@ -1,6 +1,7 @@
 {
   "id": "InterfaceBlock",
   "label": "Interface block",
+  "treeIcon": "Ib",
   "specializes": [
     "org.architect.uml:Class"
   ],

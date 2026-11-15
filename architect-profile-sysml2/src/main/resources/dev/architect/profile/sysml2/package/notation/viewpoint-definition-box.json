@@ -11,6 +11,9 @@
     "width": 60,
     "height": 30
   },
+  "style": {
+    "fill": "#ffe4e6"
+  },
   "text": [
     {
       "template": "«viewpoint def»"

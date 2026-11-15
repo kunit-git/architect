@@ -1,6 +1,7 @@
 {
   "id": "Requirement",
   "label": "Requirement",
+  "treeIcon": "R",
   "specializes": [
     "org.architect.uml:Class"
   ],

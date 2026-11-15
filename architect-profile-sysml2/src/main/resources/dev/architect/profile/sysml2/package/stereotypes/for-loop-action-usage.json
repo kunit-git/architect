@@ -1,6 +1,7 @@
 {
   "id": "ForLoopActionUsage",
   "label": "For loop action usage",
+  "treeIcon": "for",
   "specializes": [
     "LoopActionUsage"
   ],

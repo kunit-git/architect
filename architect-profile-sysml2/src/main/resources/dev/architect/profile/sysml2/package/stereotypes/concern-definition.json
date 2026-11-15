@@ -1,6 +1,7 @@
 {
   "id": "ConcernDefinition",
   "label": "Concern definition",
+  "treeIcon": "Cn",
   "specializes": [
     "RequirementDefinition"
   ]

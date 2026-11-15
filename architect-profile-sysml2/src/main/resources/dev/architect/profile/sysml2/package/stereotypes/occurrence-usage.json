@@ -1,6 +1,7 @@
 {
   "id": "OccurrenceUsage",
   "label": "Occurrence usage",
+  "treeIcon": "oc",
   "specializes": [
     "Usage"
   ],

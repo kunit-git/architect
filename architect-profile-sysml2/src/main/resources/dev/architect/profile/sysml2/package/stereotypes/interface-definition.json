@@ -1,6 +1,7 @@
 {
   "id": "InterfaceDefinition",
   "label": "Interface definition",
+  "treeIcon": "I",
   "specializes": [
     "ConnectionDefinition"
   ]

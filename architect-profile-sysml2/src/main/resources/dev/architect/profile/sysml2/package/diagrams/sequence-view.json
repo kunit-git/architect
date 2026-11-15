@@ -1,6 +1,7 @@
 {
   "id": "SequenceView",
   "label": "Sequence view",
+  "treeIcon": "sv",
   "owners": [
     "Package",
     "RootNamespace",

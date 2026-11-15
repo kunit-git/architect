@@ -1,6 +1,7 @@
 {
   "id": "ActionUsage",
   "label": "Action usage",
+  "treeIcon": "a",
   "specializes": [
     "OccurrenceUsage"
   ],

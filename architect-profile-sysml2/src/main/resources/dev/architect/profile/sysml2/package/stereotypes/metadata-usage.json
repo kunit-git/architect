@@ -1,6 +1,7 @@
 {
   "id": "MetadataUsage",
   "label": "Metadata usage",
+  "treeIcon": "md",
   "specializes": [
     "ItemUsage"
   ],

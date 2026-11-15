@@ -1,6 +1,7 @@
 {
   "id": "UseCaseUsage",
   "label": "Use case usage",
+  "treeIcon": "u",
   "specializes": [
     "CaseUsage"
   ],

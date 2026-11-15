@@ -1,6 +1,7 @@
 {
   "id": "PartProperty",
   "label": "Part property",
+  "treeIcon": "p",
   "specializes": [
     "org.architect.uml:Property"
   ],

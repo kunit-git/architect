@@ -1,6 +1,7 @@
 {
   "id": "TextualRepresentation",
   "label": "Textual representation",
+  "treeIcon": "Tx",
   "specializes": [
     "Element"
   ],

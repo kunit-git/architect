@@ -1,6 +1,7 @@
 {
   "id": "ItemDefinition",
   "label": "Item definition",
+  "treeIcon": "It",
   "specializes": [
     "OccurrenceDefinition"
   ]

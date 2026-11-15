@@ -1,6 +1,7 @@
 {
   "id": "ActionDefinition",
   "label": "Action definition",
+  "treeIcon": "A",
   "specializes": [
     "OccurrenceDefinition"
   ]

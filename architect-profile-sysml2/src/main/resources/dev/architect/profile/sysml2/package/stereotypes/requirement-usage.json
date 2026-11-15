@@ -1,6 +1,7 @@
 {
   "id": "RequirementUsage",
   "label": "Requirement usage",
+  "treeIcon": "r",
   "specializes": [
     "ConstraintUsage"
   ],

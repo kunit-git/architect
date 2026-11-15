@@ -1,3 +1,4 @@
 # Released versions of this bundled profile: <packageVersion> <digest hex>.
 # Never edit or remove a line; see dev.architect.profiles.BundledReleases.
 1.1.0 15d4754b92cd28051242eae99431e256e938c24b6d96bc2841f8ec59586326da
+1.2.0 c82da5e99fd19bfa636ad5a2d0e57110fc0074ca0ac750f9d92402ecf450cc4d

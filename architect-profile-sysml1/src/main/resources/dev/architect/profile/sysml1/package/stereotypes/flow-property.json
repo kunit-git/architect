@@ -1,6 +1,7 @@
 {
   "id": "FlowProperty",
   "label": "Flow property",
+  "treeIcon": "f",
   "specializes": [
     "org.architect.uml:Property"
   ],

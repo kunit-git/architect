@@ -1,6 +1,7 @@
 {
   "id": "ViewpointUsage",
   "label": "Viewpoint usage",
+  "treeIcon": "vp",
   "specializes": [
     "RequirementUsage"
   ],

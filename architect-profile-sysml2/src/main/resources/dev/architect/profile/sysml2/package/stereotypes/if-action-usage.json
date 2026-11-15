@@ -1,6 +1,7 @@
 {
   "id": "IfActionUsage",
   "label": "If action usage",
+  "treeIcon": "if",
   "specializes": [
     "ActionUsage"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "TerminateActionUsage",
   "label": "Terminate action usage",
+  "treeIcon": "tm",
   "specializes": [
     "ActionUsage"
   ],

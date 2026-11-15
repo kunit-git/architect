@@ -1,6 +1,7 @@
 {
   "id": "RenderingUsage",
   "label": "Rendering usage",
+  "treeIcon": "rn",
   "specializes": [
     "PartUsage"
   ],

@@ -1,6 +1,7 @@
 {
   "id": "ReferenceProperty",
   "label": "Reference property",
+  "treeIcon": "r",
   "specializes": [
     "org.architect.uml:Property"
   ],

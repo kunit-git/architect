@@ -1,6 +1,7 @@
 {
   "id": "StateTransitionView",
   "label": "State transition view",
+  "treeIcon": "stv",
   "owners": [
     "Package",
     "RootNamespace",

@@ -1,6 +1,7 @@
 {
   "id": "CalculationUsage",
   "label": "Calculation usage",
+  "treeIcon": "ca",
   "specializes": [
     "ActionUsage"
   ],
