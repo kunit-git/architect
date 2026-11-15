@@ -24,7 +24,7 @@ final class ProjectCommands {
           + "       java -jar architect.jar project import <project> <model-dir>\n"
           + "       java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]\n"
           + "       java -jar architect.jar project add-profile <project> <profile-dir>\n"
-          + "       java -jar architect.jar project list|validate <project>\n"
+          + "       java -jar architect.jar project list|validate|refresh-references <project>\n"
           + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]"
           + " [--mapping <file.json>] [--dry-run] [--json]\n"
           + "       java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>"
@@ -85,7 +85,7 @@ final class ProjectCommands {
     var command = args[1];
     var expected =
         switch (command) {
-          case "init", "list", "validate", "new", "upgrade" -> 1;
+          case "init", "list", "validate", "new", "upgrade", "refresh-references" -> 1;
           case "import", "add-profile", "edit-profile", "remove" -> 2;
           default -> -1;
         };
@@ -109,6 +109,7 @@ final class ProjectCommands {
         case "new" -> newModel(Project.open(dir), name, profile, out, err);
         case "add-profile" -> addProfile(Project.open(dir), Path.of(positional.get(1)), out);
         case "list" -> list(Project.open(dir), out);
+        case "refresh-references" -> refreshReferences(Project.open(dir), out);
         case "edit-profile" ->
             editProfile(
                 Project.open(dir),
@@ -482,5 +483,20 @@ final class ProjectCommands {
             + ")"
             + (moveTo == null ? "; its folder was deleted" : "; moved to " + moveTo));
     return ModelCommands.OK;
+  }
+
+  /** Refreshes every model's references to other models; exit 1 when a model failed. */
+  static int refreshReferences(Project project, PrintStream out) {
+    var results =
+        dev.architect.project.ProjectReferences.refresh(
+            project, ModelCommands.RUNTIME.capabilities(), ModelCommands.RUNTIME.checks());
+    if (results.isEmpty())
+      out.println("No model of project '" + project.name() + "' references other models");
+    results.forEach(out::println);
+    return results.stream()
+            .anyMatch(
+                r -> r.status() == dev.architect.project.ProjectReferences.Refreshed.Status.FAILED)
+        ? ModelCommands.FAILED
+        : ModelCommands.OK;
   }
 }

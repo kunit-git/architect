@@ -112,6 +112,65 @@ public final class ProjectReferences {
     return out;
   }
 
+  /** The outcome of refreshing one model's reference table. */
+  public record Refreshed(ModelEntry model, String modelName, Status status, String message) {
+    public enum Status {
+      UPDATED,
+      UNCHANGED,
+      FAILED
+    }
+
+    @Override
+    public String toString() {
+      return model.path()
+          + "  "
+          + modelName
+          + "  "
+          + status.name().toLowerCase(Locale.ROOT)
+          + (message.isEmpty() ? "" : ": " + message);
+    }
+  }
+
+  /**
+   * Brings the reference table of every model that references other models up to date ({@link
+   * dev.architect.commands.generic.RefreshReferences}: names after renames, unused entries removed)
+   * and saves the models that change, each in its own journaled save. A model open for editing is
+   * reported and left as it is (it is refreshed by its next save).
+   */
+  public static List<Refreshed> refresh(
+      Project project,
+      Capabilities capabilities,
+      Map<String, dev.architect.profiles.ConstraintCheck> checks) {
+    var out = new ArrayList<Refreshed>();
+    for (var m : project.models()) {
+      var folder = project.folder(m);
+      var load = GenericReader.load(folder, capabilities);
+      if (load.snapshot() == null || ForeignRefs.of(load.snapshot()).isEmpty()) continue;
+      var name = Names.name(load.snapshot(), load.snapshot().modelId());
+      try (var session =
+          dev.architect.commands.generic.Session.open(
+              folder,
+              capabilities,
+              checks,
+              UUID::randomUUID,
+              dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
+        session.setForeignModels(new ProjectModels(project, m.id(), capabilities));
+        var result = session.execute(new dev.architect.commands.generic.RefreshReferences());
+        if (result.transaction().delta().isEmpty()) {
+          out.add(new Refreshed(m, name, Refreshed.Status.UNCHANGED, ""));
+          continue;
+        }
+        session.save();
+        out.add(new Refreshed(m, name, Refreshed.Status.UPDATED, ""));
+      } catch (dev.architect.storage.ModelLockedException e) {
+        out.add(new Refreshed(m, name, Refreshed.Status.FAILED, "in use; refreshed when saved"));
+      } catch (java.io.IOException | RuntimeException e) {
+        out.add(new Refreshed(m, name, Refreshed.Status.FAILED, String.valueOf(e.getMessage())));
+      }
+    }
+    return out;
+  }
+
   /** A model of the project that references or shows items of another model. */
   public record Dependent(ModelEntry model, String modelName, int targets) {
     @Override

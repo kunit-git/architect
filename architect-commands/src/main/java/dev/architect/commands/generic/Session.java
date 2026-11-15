@@ -196,6 +196,7 @@ public final class Session implements AutoCloseable {
   public synchronized SaveResult save() throws IOException {
     requireOpen();
     editor.checkNotNotifying();
+    refreshReferences();
     var snapshot = editor.state().snapshot();
     try {
       var result = saver.save(store, snapshot);
@@ -205,6 +206,20 @@ public final class Session implements AutoCloseable {
     } catch (IOException | RuntimeException e) {
       if (store.isRecoveryRequired()) status = Status.RECOVERY_REQUIRED;
       throw e;
+    }
+  }
+
+  /**
+   * Updates the table of references to other models before a save ({@link RefreshReferences}), as
+   * its own undoable transaction; nothing happens when it is up to date. A rejection (which a
+   * table-only change should never cause) leaves the table as it is.
+   */
+  private void refreshReferences() {
+    if (dev.architect.profiles.model.ForeignRefs.of(editor.state().snapshot()).isEmpty()) return;
+    try {
+      editor.execute(new RefreshReferences());
+    } catch (dev.architect.commands.CommandException e) {
+      // Saved with the table as it is.
     }
   }
 

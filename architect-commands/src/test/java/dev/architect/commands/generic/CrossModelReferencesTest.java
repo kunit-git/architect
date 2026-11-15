@@ -137,6 +137,47 @@ class CrossModelReferencesTest {
   }
 
   @Test
+  void theReferenceTableFollowsRenamesAndDropsUnusedTargets() {
+    editor.execute(SetValue.of(service, "onCall", new Ref(ServicesModel.PAYMENTS)));
+    var label = new RefreshReferences().label();
+    // Up to date: nothing happens.
+    var revision = editor.state().revision();
+    editor.execute(new RefreshReferences());
+    assertEquals(revision, editor.state().revision());
+
+    // Renamed in its own model: the cached name follows.
+    var renamed =
+        A.item(ServicesModel.PAYMENTS).orElseThrow().with("name", new Text("Billing & Payments"));
+    var byId = new HashMap<UUID, ForeignModels.Foreign>();
+    for (var item : A.items())
+      byId.put(
+          item.id(),
+          new ForeignModels.Foreign(
+              A.modelId(), "A", item.id().equals(renamed.id()) ? renamed : item));
+    editor.setForeignModels(id -> Optional.ofNullable(byId.get(id)));
+    var refreshed = editor.execute(new RefreshReferences());
+    assertEquals(label, refreshed.transaction().label());
+    assertEquals(
+        "Billing & Payments",
+        ForeignRefs.of(editor.state().snapshot()).get(ServicesModel.PAYMENTS).name());
+
+    // Unavailable: the last known entry stays while it is used.
+    editor.setForeignModels(id -> Optional.empty());
+    editor.execute(new RefreshReferences());
+    assertEquals(
+        "Billing & Payments",
+        ForeignRefs.of(editor.state().snapshot()).get(ServicesModel.PAYMENTS).name());
+
+    // No longer referenced: removed.
+    editor.execute(SetValue.of(service, "onCall", null));
+    assertTrue(ForeignRefs.of(editor.state().snapshot()).containsKey(ServicesModel.PAYMENTS));
+    editor.execute(new RefreshReferences());
+    assertEquals(Map.of(), ForeignRefs.of(editor.state().snapshot()));
+    editor.undo();
+    assertTrue(ForeignRefs.of(editor.state().snapshot()).containsKey(ServicesModel.PAYMENTS));
+  }
+
+  @Test
   void aDiagramShowsAForeignElementReadOnly() {
     var map =
         editor

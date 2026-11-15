@@ -29,6 +29,9 @@ public final class Architect {
                                          apply edits (new properties, stereotypes, ...) to a
                                          library profile and add the next version
         project list|validate <project>  list the models and profiles / check them all
+        project refresh-references <project>
+                                         update the names of other models' elements that models
+                                         reference, and drop references no longer used
         project upgrade <project> --profile <id> [--to <version>] [--mapping <file.json>]
                 [--dry-run] [--json]     move every model of a profile to another (default: the
                                          newest) version from the library or bundled ones; each

@@ -83,6 +83,7 @@ java -jar architect.jar project edit-profile <project> <edits.json> --profile <i
 java -jar architect.jar project remove <project> <model> [--move-to <dir>] [--force]
 java -jar architect.jar project list <project>
 java -jar architect.jar project validate <project>      # exit 1 on any error
+java -jar architect.jar project refresh-references <project>
 java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]
     [--mapping <file.json>] [--dry-run] [--json]           # exit 1 when a model is blocked
 java -jar architect.jar mcp --project <project> --model <id|folder|name> [--mode read-write]
@@ -115,6 +116,12 @@ point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
   `architect:references` (`{"<item id>": {"model", "stereotype", "name"}}`), written by the edit
   that first references it. The model is therefore self-describing: saved, undone, diffed and merged
   as usual, no format change.
+- **Kept up to date on save.** Before a model is saved (desktop, MCP `save_model`, CLI), the
+  table takes the current names and stereotypes of targets after renames in their models, and
+  drops targets nothing references or shows any more, as one undoable step ("Update references to
+  other models"). A target that cannot be resolved keeps its last known entry. `project
+  refresh-references <project>` does the same for every model of the project and saves those
+  that change (a model open for editing is reported and refreshed by its next save).
 - **Validated against the project.** Inside a project (desktop, `validate`, `project validate`,
   MCP), the target is resolved in its model as saved and checked like any reference. Outside the
   project, or after the target was deleted in its own model, the reference is an
@@ -124,7 +131,7 @@ point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
   usages, the items of other models that reference the element and their diagrams that show it
   (as saved, marked ↗); opening one opens that model there. MCP `find_usages` gives them as
   `otherModels` and `otherDiagrams`.
-  Renaming needs no update: references are by ID.
+  Renaming needs no update: references are by ID; only the cached names follow (see above).
 
 In the desktop, reference fields and **Add** lists offer matching elements of other models as
 "Name — Model ↗"; the form and tree show a foreign target by its last known name with ↗. Agents set
@@ -153,5 +160,7 @@ inside a project.
 
 ## Planned
 
-- Refreshing the cached names in `architect:references` after a rename in the owning model, and
-  pruning entries nothing references any more.
+- Other models' elements on diagrams with what they own, and their relationships drawn.
+- A project-level lock (today each model is locked on its own while it is edited).
+- Editing an upgrade mapping in the desktop, and a graphical profile editor
+  ([profile editing](profile-editing.md)).

@@ -346,6 +346,22 @@ class ProjectCommandsTest {
     var drawn = java.nio.file.Files.readString(svg);
     assertTrue(drawn.contains("Payments") && drawn.contains("↗"), drawn);
 
+    // A rename in the owning model reaches the other model's table with refresh-references.
+    try (var session = dev.architect.commands.generic.Session.open(project.folder(landscape))) {
+      session.execute(
+          dev.architect.commands.generic.SetValue.of(
+              payments, "name", new dev.architect.model.generic.Value.Text("Billing")));
+      session.save();
+    }
+    assertEquals(0, run("project", "refresh-references", p.toString()), output());
+    assertTrue(output().contains("models/search  Search  updated"), output());
+    var table =
+        dev.architect.profiles.model.ForeignRefs.of(
+            dev.architect.storage.GenericReader.load(project.folder(search)).snapshot());
+    assertEquals("Billing", table.get(payments).name());
+    assertEquals(0, run("project", "refresh-references", p.toString()), output());
+    assertTrue(output().contains("models/search  Search  unchanged"), output());
+
     // A copy outside the project still validates; the reference is an unresolved warning.
     var copy = temp.resolve("copy");
     dev.architect.testkit.DirectoryContents.copy(project.folder(search), copy);
