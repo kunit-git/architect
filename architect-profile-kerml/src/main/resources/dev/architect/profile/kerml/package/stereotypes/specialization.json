@@ -1,0 +1,42 @@
+{
+  "id": "Specialization",
+  "label": "Specialization",
+  "treeIcon": "Sp",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "specific",
+      "label": "Specific",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "general",
+      "label": "General",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "specific",
+      "property": "specific"
+    },
+    {
+      "id": "general",
+      "property": "general"
+    }
+  ]
+}

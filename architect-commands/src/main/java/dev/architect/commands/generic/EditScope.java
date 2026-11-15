@@ -62,9 +62,22 @@ public final class EditScope {
     return snapshot().item(id);
   }
 
-  /** The item, or a {@code NOT_FOUND} rejection. */
+  /**
+   * The item, or a {@code NOT_FOUND} rejection; a {@code LIBRARY_READ_ONLY} rejection for an item
+   * of a resident library, which a model shows and references but never edits (ADR 0018).
+   */
   public Item require(UUID id) {
-    return item(id).orElseThrow(() -> Reject.of(Reject.NOT_FOUND, "No item " + id, id));
+    var item = item(id).orElseThrow(() -> Reject.of(Reject.NOT_FOUND, "No item " + id, id));
+    if (snapshot().isResident(id)) throw readOnly(item);
+    return item;
+  }
+
+  private dev.architect.commands.CommandException readOnly(Item item) {
+    var library = env().libraryOf(item.id()).map(Library::label).orElse("a library");
+    return Reject.of(
+        Reject.LIBRARY_READ_ONLY,
+        "The item " + item.id() + " belongs to " + library + " and cannot be edited",
+        item.id());
   }
 
   /**
@@ -116,6 +129,7 @@ public final class EditScope {
    */
   public boolean inUse(UUID id) {
     return base.snapshot().contains(id)
+        || base.snapshot().environment().isResident(id)
         || !base.index().memberOwners(id).isEmpty()
         || issued.contains(id)
         || members.contains(id);
@@ -130,6 +144,7 @@ public final class EditScope {
   }
 
   public void put(Item item) {
+    if (env().isResident(item.id())) throw readOnly(item);
     builder.put(item);
     for (var v : item.values().values()) collectMembers(v);
     touch();

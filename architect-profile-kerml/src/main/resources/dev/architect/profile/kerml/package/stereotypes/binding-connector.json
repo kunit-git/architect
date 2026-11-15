@@ -1,0 +1,8 @@
+{
+  "id": "BindingConnector",
+  "label": "Binding connector",
+  "treeIcon": "Bd",
+  "specializes": [
+    "Connector"
+  ]
+}

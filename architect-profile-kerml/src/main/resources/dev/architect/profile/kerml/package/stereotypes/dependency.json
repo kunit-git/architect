@@ -1,0 +1,42 @@
+{
+  "id": "Dependency",
+  "label": "Dependency",
+  "treeIcon": "Dp",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "client",
+      "label": "Clients",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1..*"
+    },
+    {
+      "key": "supplier",
+      "label": "Suppliers",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1..*"
+    }
+  ],
+  "roles": [
+    {
+      "id": "client",
+      "property": "client"
+    },
+    {
+      "id": "supplier",
+      "property": "supplier"
+    }
+  ]
+}

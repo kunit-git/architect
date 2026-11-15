@@ -1,0 +1,352 @@
+{
+  "id": "GeneralView",
+  "label": "General view",
+  "treeIcon": "gv",
+  "owners": [
+    "Namespace"
+  ],
+  "presentations": [
+    "Package.folder",
+    "Comment.note",
+    "Classifier.box",
+    "DataType.box",
+    "Class.box",
+    "Structure.box",
+    "Association.box",
+    "Behavior.box",
+    "Function.box",
+    "Predicate.box",
+    "Metaclass.box",
+    "Feature.box",
+    "Specialization.line",
+    "Dependency.line",
+    "NamespaceImport.line"
+  ],
+  "palette": [
+    {
+      "label": "Namespaces",
+      "tools": [
+        {
+          "id": "package",
+          "label": "Package",
+          "recipe": "package"
+        },
+        {
+          "id": "comment",
+          "label": "Comment",
+          "recipe": "comment"
+        }
+      ]
+    },
+    {
+      "label": "Types",
+      "tools": [
+        {
+          "id": "classifier",
+          "label": "Classifier",
+          "recipe": "classifier"
+        },
+        {
+          "id": "datatype",
+          "label": "Data type",
+          "recipe": "dataType"
+        },
+        {
+          "id": "class",
+          "label": "Class",
+          "recipe": "class"
+        },
+        {
+          "id": "structure",
+          "label": "Structure",
+          "recipe": "structure"
+        },
+        {
+          "id": "behavior",
+          "label": "Behavior",
+          "recipe": "behavior"
+        },
+        {
+          "id": "function",
+          "label": "Function",
+          "recipe": "function"
+        },
+        {
+          "id": "feature",
+          "label": "Feature",
+          "recipe": "feature"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "package",
+      "label": "Package",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Package",
+          "as": "p",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Package"
+          }
+        },
+        {
+          "place": "p",
+          "presentation": "Package.folder"
+        }
+      ]
+    },
+    {
+      "id": "comment",
+      "label": "Comment",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Element"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Comment",
+          "as": "c",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "body": "Comment"
+          }
+        },
+        {
+          "place": "c",
+          "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "classifier",
+      "label": "Classifier",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Classifier",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Classifier"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Classifier.box"
+        }
+      ]
+    },
+    {
+      "id": "dataType",
+      "label": "Data type",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "DataType",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "DataType"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "DataType.box"
+        }
+      ]
+    },
+    {
+      "id": "class",
+      "label": "Class",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Class",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Class"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Class.box"
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "label": "Structure",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Structure",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Structure"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Structure.box"
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "label": "Behavior",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Behavior",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Behavior"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Behavior.box"
+        }
+      ]
+    },
+    {
+      "id": "function",
+      "label": "Function",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Function",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Function"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Function.box"
+        }
+      ]
+    },
+    {
+      "id": "feature",
+      "label": "Feature",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "Namespace"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Feature",
+          "as": "t",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Feature"
+          }
+        },
+        {
+          "place": "t",
+          "presentation": "Feature.box"
+        }
+      ]
+    }
+  ],
+  "nesting": [
+    {
+      "parent": "Package",
+      "child": "Element",
+      "ownsChild": true
+    }
+  ]
+}

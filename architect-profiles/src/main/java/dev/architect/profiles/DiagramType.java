@@ -12,7 +12,9 @@ import java.util.*;
  *
  * <p>A type of {@link #kind} {@value #TABLE} or {@value #MATRIX} is not drawn: it is a tabular view
  * over the containment tree, preset by {@link #table} or {@link #matrix}, and has no presentations,
- * palette, recipes, nesting or frame.
+ * palette, recipes, nesting or frame. A type of kind {@value #TEXT} is not drawn either: it shows
+ * the members of its owner as textual notation, printed and parsed by the capability {@link #text}
+ * names (ADR 0018), and stores nothing but its owner.
  */
 public record DiagramType(
     DiagramTypeId id,
@@ -29,6 +31,7 @@ public record DiagramType(
     String kind,
     Table table,
     Matrix matrix,
+    Text text,
     String source) {
   public DiagramType {
     kind = kind == null ? DIAGRAM : kind;
@@ -65,6 +68,7 @@ public record DiagramType(
         DIAGRAM,
         null,
         null,
+        null,
         source);
   }
 
@@ -88,6 +92,20 @@ public record DiagramType(
 
   public boolean isMatrix() {
     return MATRIX.equals(kind);
+  }
+
+  /** The kind of a text view: the owner's members as textual notation. */
+  public static final String TEXT = "text";
+
+  public boolean isText() {
+    return TEXT.equals(kind);
+  }
+
+  /** A text view type's preset: the text notation capability that prints and parses it. */
+  public record Text(String notation) {
+    public Text {
+      Objects.requireNonNull(notation, "notation");
+    }
   }
 
   /**

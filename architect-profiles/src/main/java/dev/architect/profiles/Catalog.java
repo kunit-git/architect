@@ -90,6 +90,7 @@ public final class Catalog {
       o.put("id", str(l.id()));
       o.put("label", str(l.label()));
       if (l.description() != null) o.put("description", str(l.description()));
+      if (l.resident()) o.put("resident", new JsonBoolean(true));
       var roots = new ArrayList<JsonValue>();
       for (var r : l.roots()) {
         var root = new LinkedHashMap<String, JsonValue>();
@@ -295,6 +296,8 @@ public final class Catalog {
         m.put("recursive", new JsonValue.JsonBoolean(d.matrix().recursive()));
         o.put("matrix", new JsonObject(m));
       }
+      if (d.text() != null)
+        o.put("text", new JsonObject(Map.of("notation", str(d.text().notation()))));
       return new JsonObject(o);
     }
     o.put("presentations", arr(d.presentations().stream().map(Catalog::str).toList()));

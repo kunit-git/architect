@@ -1,0 +1,21 @@
+{
+  "id": "Membership",
+  "label": "Alias",
+  "treeIcon": "Mb",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "memberElement",
+      "label": "Aliased element",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

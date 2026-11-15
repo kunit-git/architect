@@ -1,0 +1,8 @@
+{
+  "id": "DataType",
+  "label": "Data type",
+  "treeIcon": "Dt",
+  "specializes": [
+    "Classifier"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "Metaclass",
+  "label": "Metaclass",
+  "treeIcon": "Mc",
+  "specializes": [
+    "Structure"
+  ]
+}

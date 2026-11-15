@@ -1,0 +1,8 @@
+{
+  "id": "Relationship",
+  "label": "Relationship",
+  "abstract": true,
+  "specializes": [
+    "Element"
+  ]
+}

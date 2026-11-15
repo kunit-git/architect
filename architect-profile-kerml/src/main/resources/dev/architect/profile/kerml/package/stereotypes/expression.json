@@ -1,0 +1,15 @@
+{
+  "id": "Expression",
+  "label": "Expression",
+  "treeIcon": "Ex",
+  "specializes": [
+    "Step"
+  ],
+  "properties": [
+    {
+      "key": "result",
+      "label": "Result expression",
+      "type": "text"
+    }
+  ]
+}

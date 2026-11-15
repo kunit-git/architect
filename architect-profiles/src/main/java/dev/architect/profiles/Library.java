@@ -12,14 +12,29 @@ import java.util.*;
  * generic check {@code LIBRARY_ITEM_CHANGED} keeps that copy equal to the definition: library items
  * are not editable model content (docs/profile-definition.md §11).
  *
+ * <p>A <em>resident</em> library is not copied (ADR 0018): the environment supplies its items to
+ * every model of the profile and of profiles that depend on it. A model finds them by ID ({@link
+ * dev.architect.profiles.model.Snapshot#item}) but never stores, iterates or edits them, and {@code
+ * AddLibrary} refuses it.
+ *
  * @param id the qualified library ID, {@code <namespace>:<Name>}
  * @param items in definition order, owners before what they own
+ * @param resident supplied by the environment instead of copied into models
  */
 public record Library(
-    String id, String label, String description, List<Item> items, String source) {
+    String id,
+    String label,
+    String description,
+    List<Item> items,
+    String source,
+    boolean resident) {
   public Library {
     Objects.requireNonNull(id);
     items = List.copyOf(items);
+  }
+
+  public Library(String id, String label, String description, List<Item> items, String source) {
+    this(id, label, description, items, source, false);
   }
 
   /** The items without an owner, placed under the item the library is added to. */

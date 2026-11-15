@@ -106,8 +106,10 @@ final class DefinitionReader {
                   "subject",
                   "kind",
                   "table",
-                  "matrix")),
+                  "matrix",
+                  "text")),
           Map.entry("frame", Set.of("kind")),
+          Map.entry("textView", Set.of("notation")),
           Map.entry("subject", Set.of("stereotype", "presentation", "nameProperty")),
           Map.entry("table", Set.of("rowTypes", "recursive", "columns")),
           Map.entry("matrix", Set.of("rowTypes", "columnTypes", "relationships", "recursive")),
@@ -173,7 +175,7 @@ final class DefinitionReader {
               "link",
               Set.of("property", "owner", "self", "to", "label", "line", "sourceEnd", "targetEnd")),
           Map.entry("endDecoration", Set.of("when", "at", "decoration")),
-          Map.entry("library", Set.of("id", "label", "description", "items")),
+          Map.entry("library", Set.of("id", "label", "description", "items", "resident")),
           Map.entry("stub", Set.of("property", "end")),
           Map.entry(
               "constraint",
@@ -777,9 +779,10 @@ final class DefinitionReader {
     if (kind == null) kind = DiagramType.DIAGRAM;
     DiagramType.Table table = null;
     DiagramType.Matrix matrix = null;
+    DiagramType.Text text = null;
     switch (kind) {
       case DiagramType.DIAGRAM -> {
-        for (var key : List.of("table", "matrix"))
+        for (var key : List.of("table", "matrix", "text"))
           if (o.get(key) != null)
             error("INVALID_DEFINITION", "/" + key, key + " belongs to a diagram of kind " + key);
       }
@@ -789,14 +792,39 @@ final class DefinitionReader {
           if (o.get(key) != null)
             error("INVALID_DEFINITION", "/" + key, "a " + kind + " is not drawn and has no " + key);
         var other = kind.equals(DiagramType.TABLE) ? "matrix" : "table";
-        if (o.get(other) != null)
-          error("INVALID_DEFINITION", "/" + other, other + " does not belong to a " + kind);
+        for (var key : List.of(other, "text"))
+          if (o.get(key) != null)
+            error("INVALID_DEFINITION", "/" + key, key + " does not belong to a " + kind);
         if (o.get(kind) == null) error("MISSING_KEY", "/" + kind, kind + " is required");
         else if (kind.equals(DiagramType.TABLE)) table = table(o.get("table"));
         else matrix = matrix(o.get("matrix"));
       }
+      case DiagramType.TEXT -> {
+        for (var key :
+            List.of(
+                "presentations",
+                "palette",
+                "recipes",
+                "nesting",
+                "layout",
+                "frame",
+                "subject",
+                "table",
+                "matrix"))
+          if (o.get(key) != null)
+            error("INVALID_DEFINITION", "/" + key, "a text view is not drawn and has no " + key);
+        if (o.get("text") == null) error("MISSING_KEY", "/text", "text is required");
+        else {
+          var to = object(o.get("text"), "/text", "textView");
+          var notation = to == null ? null : to.string("notation", true);
+          if (notation != null) text = new DiagramType.Text(notation);
+        }
+      }
       default ->
-          error("INVALID_DEFINITION", "/kind", "expected diagram, table or matrix, not " + kind);
+          error(
+              "INVALID_DEFINITION",
+              "/kind",
+              "expected diagram, table, matrix or text, not " + kind);
     }
     if (errorCount(problems) > before || id == null || label == null) return null;
     return new DiagramType(
@@ -814,6 +842,7 @@ final class DefinitionReader {
         kind,
         table,
         matrix,
+        text,
         file);
   }
 
@@ -1313,7 +1342,8 @@ final class DefinitionReader {
   // ---------------------------------------------------------------- constraints and rules
 
   /** A library file before its items are decoded, which needs the compiled stereotypes. */
-  record LibraryFile(String id, String label, String description, List<At> items) {}
+  record LibraryFile(
+      String id, String label, String description, List<At> items, boolean resident) {}
 
   LibraryFile library(JsonValue json) {
     var before = errorCount(problems);
@@ -1325,8 +1355,14 @@ final class DefinitionReader {
     var label = o.string("label", true);
     var items = o.list("items");
     if (o.get("items") == null) error("MISSING_KEY", "/items", "items is required");
+    boolean resident = false;
+    if (o.get("resident") != null) {
+      if (o.get("resident") instanceof JsonBoolean b) resident = b.value();
+      else error("INVALID_DEFINITION", "/resident", "resident is true or false");
+    }
     if (errorCount(problems) > before) return null;
-    return new LibraryFile(namespace + ":" + name, label, o.string("description", false), items);
+    return new LibraryFile(
+        namespace + ":" + name, label, o.string("description", false), items, resident);
   }
 
   Constraint constraint(JsonValue json) {

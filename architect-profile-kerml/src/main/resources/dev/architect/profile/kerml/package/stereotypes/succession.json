@@ -1,0 +1,8 @@
+{
+  "id": "Succession",
+  "label": "Succession",
+  "treeIcon": "Sc",
+  "specializes": [
+    "Connector"
+  ]
+}

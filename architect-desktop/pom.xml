@@ -76,6 +76,11 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-kerml</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-profile-sysml2</artifactId>
       <scope>test</scope>
     </dependency>

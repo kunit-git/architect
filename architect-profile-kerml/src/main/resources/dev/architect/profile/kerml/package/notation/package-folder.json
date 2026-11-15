@@ -1,0 +1,40 @@
+{
+  "id": "Package.folder",
+  "for": "Package",
+  "kind": "node",
+  "shape": "folder",
+  "size": {
+    "width": 220,
+    "height": 150
+  },
+  "minimumSize": {
+    "width": 80,
+    "height": 50
+  },
+  "text": [
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "variants": [
+    {
+      "when": {
+        "isA": "LibraryPackage",
+        "of": {
+          "var": "self"
+        }
+      },
+      "text": [
+        {
+          "template": "«library package»"
+        },
+        {
+          "template": "{displayName}",
+          "style": "bold"
+        }
+      ]
+    }
+  ],
+  "accessibility": "Package {name}"
+}

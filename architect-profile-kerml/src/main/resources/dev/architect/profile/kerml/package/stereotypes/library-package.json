@@ -1,0 +1,17 @@
+{
+  "id": "LibraryPackage",
+  "label": "Library package",
+  "treeIcon": "Lb",
+  "specializes": [
+    "Package"
+  ],
+  "properties": [
+    {
+      "key": "isStandard",
+      "label": "Standard",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

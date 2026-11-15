@@ -31,6 +31,8 @@ public final class ProfileEnvironment {
   private SortedMap<String, Library> libraries = Collections.emptySortedMap();
   private Map<UUID, Library> libraryOfItem = Map.of();
   private Map<UUID, Item> libraryItems = Map.of();
+  private Map<UUID, Item> residentItems = Map.of();
+  private Map<UUID, List<Item>> residentChildren = Map.of();
   private final Capabilities capabilities;
 
   ProfileEnvironment(
@@ -74,8 +76,47 @@ public final class ProfileEnvironment {
       }
     this.libraryOfItem = Map.copyOf(of);
     this.libraryItems = Map.copyOf(items);
+    var resident = new HashMap<UUID, Item>();
+    var children = new HashMap<UUID, List<Item>>();
+    for (var l : libraries.values())
+      if (l.resident())
+        for (var i : l.items()) {
+          resident.put(i.id(), i);
+          if (i.ownerId() != null)
+            children.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
+        }
+    children.replaceAll((k, v) -> List.copyOf(v));
+    this.residentItems = Map.copyOf(resident);
+    this.residentChildren = Map.copyOf(children);
     return this;
   }
+
+  /**
+   * An item of a resident library (ADR 0018), which every model of this environment sees by ID
+   * without storing it.
+   */
+  public Optional<Item> residentItem(UUID id) {
+    return Optional.ofNullable(residentItems.get(id));
+  }
+
+  /** True if {@code id} is an item of a resident library. */
+  public boolean isResident(UUID id) {
+    return residentItems.containsKey(id);
+  }
+
+  /** The items of resident libraries owned by {@code owner}, in definition order. */
+  public List<Item> residentChildren(UUID owner) {
+    return residentChildren.getOrDefault(owner, List.of());
+  }
+
+  /** Every item of the resident libraries, as a lookup (in ID order). */
+  public ItemLookup residentLookup() {
+    var r = residentLookup;
+    if (r == null) residentLookup = r = ItemLookup.of(residentItems.values());
+    return r;
+  }
+
+  private volatile ItemLookup residentLookup;
 
   /** The libraries of every package of the environment, by qualified ID. */
   public SortedMap<String, Library> libraries() {

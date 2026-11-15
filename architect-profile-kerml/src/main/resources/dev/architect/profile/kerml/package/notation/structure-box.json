@@ -1,0 +1,33 @@
+{
+  "id": "Structure.box",
+  "for": "Structure",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«struct»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "struct {name}",
+  "compartments": [
+    {
+      "id": "features",
+      "label": "features",
+      "children": "members",
+      "template": "{displayName}",
+      "hideEmpty": true
+    }
+  ]
+}

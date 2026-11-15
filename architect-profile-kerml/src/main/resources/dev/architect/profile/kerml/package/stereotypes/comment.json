@@ -1,0 +1,33 @@
+{
+  "id": "Comment",
+  "label": "Comment",
+  "treeIcon": "Cm",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "body",
+      "label": "Body",
+      "type": "text",
+      "multiplicity": "1",
+      "hint": "multiline"
+    },
+    {
+      "key": "locale",
+      "label": "Locale",
+      "type": "text"
+    },
+    {
+      "key": "about",
+      "label": "About",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

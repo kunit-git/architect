@@ -59,7 +59,9 @@ public record SetViewSpec(UUID diagram, JsonValue spec) implements Edit {
         if (!next.equals(d)) scope.put(next);
       } else
         throw Reject.of(
-            Reject.NOT_A_VIEW, d.name() + " is a diagram, not a table or matrix", diagram);
+            Reject.NOT_A_VIEW,
+            d.name() + " is a " + type.kind() + ", not a table or matrix",
+            diagram);
     } catch (IllegalArgumentException e) {
       throw invalid(e.getMessage());
     }

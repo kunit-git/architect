@@ -1,0 +1,8 @@
+{
+  "id": "Documentation",
+  "label": "Documentation",
+  "treeIcon": "Dc",
+  "specializes": [
+    "Comment"
+  ]
+}

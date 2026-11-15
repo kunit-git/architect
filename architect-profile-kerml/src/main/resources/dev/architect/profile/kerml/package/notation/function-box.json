@@ -1,0 +1,33 @@
+{
+  "id": "Function.box",
+  "for": "Function",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 180,
+    "height": 80
+  },
+  "minimumSize": {
+    "width": 60,
+    "height": 30
+  },
+  "text": [
+    {
+      "template": "«function»"
+    },
+    {
+      "template": "{displayName}",
+      "style": "bold"
+    }
+  ],
+  "accessibility": "function {name}",
+  "compartments": [
+    {
+      "id": "features",
+      "label": "features",
+      "children": "members",
+      "template": "{displayName}",
+      "hideEmpty": true
+    }
+  ]
+}

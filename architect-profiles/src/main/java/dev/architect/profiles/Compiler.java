@@ -251,7 +251,13 @@ public final class Compiler {
       }
       out.put(
           definition.id(),
-          new Library(definition.id(), definition.label(), definition.description(), items, file));
+          new Library(
+              definition.id(),
+              definition.label(),
+              definition.description(),
+              items,
+              file,
+              definition.resident()));
     }
     // References may name items of the library itself or of libraries the package can see.
     for (var library : out.values()) {
@@ -938,6 +944,7 @@ public final class Compiler {
     if (!DiagramType.builtInLayout(d.layout())) declaredCapability(p, d.layout(), at + "/layout");
     if (d.table() != null) checkTable(d, d.table(), at + "/table");
     if (d.matrix() != null) checkMatrix(d, d.matrix(), at + "/matrix");
+    if (d.text() != null) declaredCapability(p, d.text().notation(), at + "/text/notation");
     if (d.subject() != null) checkSubject(d, at + "/subject");
   }
 

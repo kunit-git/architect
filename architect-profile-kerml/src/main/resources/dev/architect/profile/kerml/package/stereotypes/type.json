@@ -1,0 +1,92 @@
+{
+  "id": "Type",
+  "label": "Type",
+  "treeIcon": "Ty",
+  "specializes": [
+    "Namespace"
+  ],
+  "properties": [
+    {
+      "key": "isAbstract",
+      "label": "Abstract",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isSufficient",
+      "label": "Sufficient (all)",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "multiplicity",
+      "label": "Multiplicity",
+      "type": "text"
+    },
+    {
+      "key": "conjugates",
+      "label": "Conjugates",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "disjointFrom",
+      "label": "Disjoint from",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "unions",
+      "label": "Unions",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "intersects",
+      "label": "Intersects",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "differences",
+      "label": "Differences",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "specializations",
+      "targets": [
+        "Specialization"
+      ]
+    }
+  ]
+}

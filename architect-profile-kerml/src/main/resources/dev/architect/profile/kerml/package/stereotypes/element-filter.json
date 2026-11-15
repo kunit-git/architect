@@ -1,0 +1,16 @@
+{
+  "id": "ElementFilter",
+  "label": "Filter",
+  "treeIcon": "Fl",
+  "specializes": [
+    "Element"
+  ],
+  "properties": [
+    {
+      "key": "condition",
+      "label": "Condition",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

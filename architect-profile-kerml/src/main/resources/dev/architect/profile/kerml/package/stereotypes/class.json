@@ -1,0 +1,8 @@
+{
+  "id": "Class",
+  "label": "Class",
+  "treeIcon": "Cl",
+  "specializes": [
+    "Classifier"
+  ]
+}

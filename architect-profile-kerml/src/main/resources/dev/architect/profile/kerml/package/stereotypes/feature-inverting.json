@@ -1,0 +1,41 @@
+{
+  "id": "FeatureInverting",
+  "label": "Feature inverting",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "featureInverted",
+      "label": "Feature inverted",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "invertingFeature",
+      "label": "Inverting feature",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "featureInverted",
+      "property": "featureInverted"
+    },
+    {
+      "id": "invertingFeature",
+      "property": "invertingFeature"
+    }
+  ]
+}

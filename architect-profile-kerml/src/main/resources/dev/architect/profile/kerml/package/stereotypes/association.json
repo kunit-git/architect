@@ -1,0 +1,9 @@
+{
+  "id": "Association",
+  "label": "Association",
+  "treeIcon": "As",
+  "specializes": [
+    "Classifier",
+    "Relationship"
+  ]
+}

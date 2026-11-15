@@ -1,0 +1,33 @@
+{
+  "id": "MembershipImport",
+  "label": "Membership import",
+  "treeIcon": "Im",
+  "specializes": [
+    "Import"
+  ],
+  "properties": [
+    {
+      "key": "importedMembership",
+      "label": "Imported member",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "importer",
+      "owner": [
+        "Namespace"
+      ]
+    },
+    {
+      "id": "imported",
+      "property": "importedMembership"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "MultiplicityRange",
+  "label": "Multiplicity",
+  "treeIcon": "Mu",
+  "specializes": [
+    "Feature"
+  ],
+  "properties": [
+    {
+      "key": "range",
+      "label": "Range",
+      "type": "text",
+      "multiplicity": "1"
+    }
+  ]
+}

@@ -23,6 +23,12 @@ public record AddLibrary(String library, UUID owner) implements Edit {
         env.library(library)
             .orElseThrow(
                 () -> Reject.of(Reject.NOT_FOUND, "The profile has no library " + library));
+    if (definition.resident())
+      throw Reject.of(
+          Reject.LIBRARY_RESIDENT,
+          "Library "
+              + definition.label()
+              + " is resident: every model of the profile already sees its items");
     var target = scope.require(owner);
     for (var item : definition.items())
       if (scope.item(item.id()).isPresent() || scope.inUse(item.id()))

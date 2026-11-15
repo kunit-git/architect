@@ -1,0 +1,30 @@
+{
+  "id": "Import",
+  "label": "Import",
+  "abstract": true,
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "isRecursive",
+      "label": "Recursive",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isImportAll",
+      "label": "Import all",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "filters",
+      "label": "Filter conditions",
+      "type": "text",
+      "multiplicity": "0..*"
+    }
+  ]
+}

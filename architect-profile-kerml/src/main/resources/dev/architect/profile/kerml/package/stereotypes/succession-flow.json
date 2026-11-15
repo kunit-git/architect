@@ -1,0 +1,9 @@
+{
+  "id": "SuccessionFlow",
+  "label": "Succession flow",
+  "treeIcon": "SF",
+  "specializes": [
+    "Flow",
+    "Succession"
+  ]
+}

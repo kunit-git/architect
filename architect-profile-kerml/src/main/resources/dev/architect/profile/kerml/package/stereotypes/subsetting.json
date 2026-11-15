@@ -1,0 +1,31 @@
+{
+  "id": "Subsetting",
+  "label": "Subsetting",
+  "specializes": [
+    "Specialization"
+  ],
+  "properties": [
+    {
+      "key": "specific",
+      "label": "Subsetting feature",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "general",
+      "label": "Subsetted feature",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

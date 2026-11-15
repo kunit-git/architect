@@ -1,0 +1,41 @@
+{
+  "id": "Conjugation",
+  "label": "Conjugation",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "conjugatedType",
+      "label": "Conjugated type",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "originalType",
+      "label": "Original type",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "conjugatedType",
+      "property": "conjugatedType"
+    },
+    {
+      "id": "originalType",
+      "property": "originalType"
+    }
+  ]
+}

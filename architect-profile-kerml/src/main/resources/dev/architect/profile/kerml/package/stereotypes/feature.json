@@ -1,0 +1,207 @@
+{
+  "id": "Feature",
+  "label": "Feature",
+  "treeIcon": "Ft",
+  "specializes": [
+    "Type"
+  ],
+  "properties": [
+    {
+      "key": "types",
+      "label": "Typed by",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "subsets",
+      "label": "Subsets",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "redefines",
+      "label": "Redefines",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "references",
+      "label": "References",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "crosses",
+      "label": "Crosses",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..1"
+    },
+    {
+      "key": "chains",
+      "label": "Chains",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "inverseOf",
+      "label": "Inverse of",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "featuredBy",
+      "label": "Featured by",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    },
+    {
+      "key": "direction",
+      "label": "Direction",
+      "type": {
+        "enum": [
+          "in",
+          "out",
+          "inout"
+        ]
+      }
+    },
+    {
+      "key": "isComposite",
+      "label": "Composite",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isPortion",
+      "label": "Portion",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isDerived",
+      "label": "Derived",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isEnd",
+      "label": "End",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isConstant",
+      "label": "Constant",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isVariable",
+      "label": "Variable",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isOrdered",
+      "label": "Ordered",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isUnique",
+      "label": "Unique",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": true
+    },
+    {
+      "key": "isReturn",
+      "label": "Return parameter",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isNonFeatureMember",
+      "label": "Member only",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "value",
+      "label": "Value",
+      "type": "text"
+    },
+    {
+      "key": "isDefault",
+      "label": "Default value",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    },
+    {
+      "key": "isInitial",
+      "label": "Initial value",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ],
+  "contains": [
+    {
+      "role": "crossFeature",
+      "targets": [
+        "Feature"
+      ],
+      "multiplicity": "0..1"
+    }
+  ]
+}

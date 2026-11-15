@@ -1,0 +1,8 @@
+{
+  "id": "Step",
+  "label": "Step",
+  "treeIcon": "Sx",
+  "specializes": [
+    "Feature"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "Invariant",
+  "label": "Invariant",
+  "treeIcon": "Iv",
+  "specializes": [
+    "BooleanExpression"
+  ],
+  "properties": [
+    {
+      "key": "isNegated",
+      "label": "Negated",
+      "type": "boolean",
+      "multiplicity": "1",
+      "default": false
+    }
+  ]
+}

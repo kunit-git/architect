@@ -354,6 +354,46 @@ class CompilerTest {
   }
 
   @Test
+  void textViewsNameADeclaredNotationAndAreNotDrawn() {
+    var ok =
+        compile(
+            Capabilities.of(new ProfileManifest.CapabilityRef("com.example.text", 1)),
+            test()
+                .capability("com.example.text", 1)
+                .model()
+                .file(
+                    "diagrams/t.json",
+                    "{'id': 'Text', 'label': 'Text', 'owners': ['Model'], 'kind': 'text',"
+                        + " 'text': {'notation': 'com.example.text'}}")
+                .build());
+    assertTrue(ok.ok(), () -> ok.problems().toString());
+    var type = ok.environment().diagramTypes().iterator().next();
+    assertTrue(type.isText());
+    assertFalse(type.graphical());
+    assertEquals("com.example.text", type.text().notation());
+
+    var bad =
+        compile(
+            test()
+                .model()
+                .file(
+                    "diagrams/t.json",
+                    "{'id': 'Text', 'label': 'Text', 'owners': ['Model'], 'kind': 'text',"
+                        + " 'text': {'notation': 'com.example.text'}, 'layout': 'free'}")
+                .file(
+                    "diagrams/u.json",
+                    "{'id': 'Untyped', 'label': 'U', 'owners': ['Model'], 'kind': 'text'}")
+                .file(
+                    "diagrams/v.json",
+                    "{'id': 'Undeclared', 'label': 'V', 'owners': ['Model'], 'kind': 'text',"
+                        + " 'text': {'notation': 'com.example.text'}}")
+                .build());
+    assertEquals(
+        List.of("INVALID_DEFINITION", "MISSING_KEY", "UNDECLARED_CAPABILITY"),
+        bad.problems().stream().map(d -> d.code()).sorted().toList());
+  }
+
+  @Test
   void diagramTypesRecipesAndPalettesAreChecked() {
     var loaded =
         compile(

@@ -1,0 +1,21 @@
+{
+  "id": "MetadataFeature",
+  "label": "Metadata",
+  "treeIcon": "md",
+  "specializes": [
+    "Feature"
+  ],
+  "properties": [
+    {
+      "key": "about",
+      "label": "About",
+      "type": {
+        "reference": [
+          "Element"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

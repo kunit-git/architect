@@ -1,0 +1,15 @@
+{
+  "id": "Function",
+  "label": "Function",
+  "treeIcon": "Fn",
+  "specializes": [
+    "Behavior"
+  ],
+  "properties": [
+    {
+      "key": "result",
+      "label": "Result expression",
+      "type": "text"
+    }
+  ]
+}

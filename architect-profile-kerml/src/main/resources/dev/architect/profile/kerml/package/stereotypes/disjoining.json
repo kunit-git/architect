@@ -1,0 +1,41 @@
+{
+  "id": "Disjoining",
+  "label": "Disjoining",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "typeDisjoined",
+      "label": "Type disjoined",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "disjoiningType",
+      "label": "Disjoining type",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "typeDisjoined",
+      "property": "typeDisjoined"
+    },
+    {
+      "id": "disjoiningType",
+      "property": "disjoiningType"
+    }
+  ]
+}

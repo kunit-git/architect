@@ -531,6 +531,23 @@ Drawing edits on a table or matrix are rejected as `NOT_GRAPHICAL`. These are ad
 lines and running recipes. A table or matrix is exported as CSV rather than SVG. It is not written
 to XMI.
 
+### Text views
+
+A diagram type of `kind` `text` shows the members of its owner as textual notation, printed and
+parsed by the capability its `text.notation` names
+([ADR 0018](adr/0018-kerml-engine-and-text-notation.md)):
+
+```json
+{"id": "TextView", "label": "Text view", "owners": ["Namespace"], "kind": "text",
+ "text": {"notation": "org.architect.kerml.text"}}
+```
+
+The notation must be one of the package's declared `capabilities` (`UNDECLARED_CAPABILITY`). Like a
+table, a text view is not drawn: `presentations`, `palette`, `recipes`, `nesting`, `layout`,
+`frame`, `subject`, `table` and `matrix` are `INVALID_DEFINITION`, and drawing edits are
+`NOT_GRAPHICAL`. A text view stores only its owner. Opening and exporting one needs the text
+notation contract, which is not available yet; until then the desktop and `export` say so.
+
 ## 9. Rules
 
 A constraint file:
@@ -627,6 +644,15 @@ top-level item with an owner role or order), `ABSTRACT_STEREOTYPE`, `NOT_IN_CLOS
 `DERIVED_STORED`, `DUPLICATE_ID` (across all libraries), `OWNER_NOT_ALLOWED`,
 `INVALID_OWNER_ROLE` and `DANGLING_REFERENCE` (a reference to anything but an item of a library
 the package sees). Defaults are not applied: an item states every value it needs.
+
+A library with `"resident": true` is not added to models. The environment supplies its items to
+every model of its profile and of profiles that depend on it, so a model references them by ID
+without copying them (ADR 0018). A model finds a resident item like its own, for references,
+names, forms and diagrams that show it. It never stores one, and its item list, saves, diffs,
+merges, searches and tables leave them out. Editing, deleting or nesting under a resident item is
+rejected as `LIBRARY_READ_ONLY`, `AddLibrary` refuses a resident library (`LIBRARY_RESIDENT`), and
+a model item with a resident library item's ID is `LIBRARY_ITEM_CHANGED`. An upgrade to a version
+without a referenced resident item is blocked by the dangling reference.
 
 A model **adds** a library once (`AddLibrary`; the desktop's *Model › Add Library*, MCP
 `add_library`; the catalog lists `libraries`): its items are copied under their library IDs, the

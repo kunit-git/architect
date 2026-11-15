@@ -1,0 +1,20 @@
+{
+  "id": "FeatureTyping",
+  "label": "Feature typing",
+  "specializes": [
+    "Specialization"
+  ],
+  "properties": [
+    {
+      "key": "specific",
+      "label": "Typed feature",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

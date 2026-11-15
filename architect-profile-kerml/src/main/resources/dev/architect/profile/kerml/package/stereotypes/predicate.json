@@ -1,0 +1,8 @@
+{
+  "id": "Predicate",
+  "label": "Predicate",
+  "treeIcon": "Pr",
+  "specializes": [
+    "Function"
+  ]
+}

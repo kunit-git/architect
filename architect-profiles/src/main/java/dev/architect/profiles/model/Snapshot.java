@@ -107,8 +107,20 @@ public final class Snapshot implements ItemLookup {
   }
 
   @Override
+  /**
+   * The model's item, or else an item of a resident library of its environment (ADR 0018), which
+   * the model sees but does not hold: {@link #items}, {@link #children} and {@link #itemMap} are
+   * the model's own.
+   */
   public Optional<Item> item(UUID id) {
-    return Optional.ofNullable(items.get(id));
+    var own = items.get(id);
+    if (own != null) return Optional.of(own);
+    return environment().residentItem(id);
+  }
+
+  /** True if {@code id} is not the model's but an item of a resident library. */
+  public boolean isResident(UUID id) {
+    return !items.containsKey(id) && environment().isResident(id);
   }
 
   @Override

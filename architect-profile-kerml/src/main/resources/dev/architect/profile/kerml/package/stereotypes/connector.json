@@ -1,0 +1,43 @@
+{
+  "id": "Connector",
+  "label": "Connector",
+  "treeIcon": "Cn",
+  "specializes": [
+    "Feature",
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "ends",
+      "label": "Ends",
+      "multiplicity": "0..*",
+      "type": {
+        "structure": "ConnectorEnd",
+        "identified": true,
+        "fields": [
+          {
+            "key": "name",
+            "label": "Name",
+            "type": "text"
+          },
+          {
+            "key": "multiplicity",
+            "label": "Multiplicity",
+            "type": "text"
+          },
+          {
+            "key": "chain",
+            "label": "Feature",
+            "type": {
+              "reference": [
+                "Feature"
+              ],
+              "onDelete": "cascade"
+            },
+            "multiplicity": "1..*"
+          }
+        ]
+      }
+    }
+  ]
+}

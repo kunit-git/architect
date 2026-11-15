@@ -1,0 +1,8 @@
+{
+  "id": "BooleanExpression",
+  "label": "Boolean expression",
+  "treeIcon": "Bx",
+  "specializes": [
+    "Expression"
+  ]
+}

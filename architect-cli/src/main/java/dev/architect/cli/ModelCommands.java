@@ -186,6 +186,13 @@ final class ModelCommands {
     var chosen = matches.getFirst();
     var view =
         snapshot.environment().diagramType(chosen.type()).filter(t -> !t.graphical()).orElse(null);
+    if (view != null && view.isText()) {
+      err.println(
+          "'"
+              + chosen.name()
+              + "' is a text view; exporting text views is not available yet (ADR 0018 phase 5)");
+      return FAILED;
+    }
     if (view != null) {
       // A table or matrix is not drawn: its contents are exported as CSV.
       var csv =

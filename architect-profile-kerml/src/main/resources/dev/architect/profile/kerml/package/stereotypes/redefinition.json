@@ -1,0 +1,7 @@
+{
+  "id": "Redefinition",
+  "label": "Redefinition",
+  "specializes": [
+    "Subsetting"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "Specialization.line",
+  "for": "Specialization",
+  "kind": "edge",
+  "line": "solid",
+  "targetEnd": "triangle",
+  "accessibility": "Specialization {name}"
+}

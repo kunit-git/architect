@@ -2649,6 +2649,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var diagram = s.diagrams().get(diagramId);
     var type = diagram == null ? null : s.environment().diagramType(diagram.type()).orElse(null);
     if (type == null || type.graphical()) return null;
+    if (type.isText()) {
+      // The text view editor arrives with the text notation contract (ADR 0018 phases 5 and 6).
+      setStatus(diagram.name() + " is a text view, which this version cannot open yet");
+      return null;
+    }
     ViewEditor editor =
         type.isTable() ? new TableEditor(this, diagramId) : new MatrixEditor(this, diagramId);
     editor.putClientProperty("view", editor);

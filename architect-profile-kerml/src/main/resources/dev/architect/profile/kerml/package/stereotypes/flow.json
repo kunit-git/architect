@@ -1,0 +1,27 @@
+{
+  "id": "Flow",
+  "label": "Flow",
+  "treeIcon": "Fw",
+  "specializes": [
+    "Connector",
+    "Step"
+  ],
+  "properties": [
+    {
+      "key": "payloadName",
+      "label": "Payload name",
+      "type": "text"
+    },
+    {
+      "key": "payloadTypes",
+      "label": "Payload types",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "clear"
+      },
+      "multiplicity": "0..*"
+    }
+  ]
+}

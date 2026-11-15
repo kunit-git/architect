@@ -227,6 +227,8 @@ public final class ViewQuery {
    */
   public String csv(
       dev.architect.model.generic.Diagram d, dev.architect.profiles.DiagramType type) {
+    if (!type.isTable() && !type.isMatrix())
+      throw new IllegalArgumentException(d.name() + " is a " + type.kind() + ", not a table");
     if (type.isTable()) {
       var t = ViewSpecs.table(d, type);
       var header = new ArrayList<String>();

@@ -1,0 +1,31 @@
+{
+  "id": "Subclassification",
+  "label": "Subclassification",
+  "specializes": [
+    "Specialization"
+  ],
+  "properties": [
+    {
+      "key": "specific",
+      "label": "Subclassifier",
+      "type": {
+        "reference": [
+          "Classifier"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "general",
+      "label": "Superclassifier",
+      "type": {
+        "reference": [
+          "Classifier"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ]
+}

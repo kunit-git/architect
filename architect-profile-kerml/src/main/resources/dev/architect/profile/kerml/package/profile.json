@@ -1,0 +1,100 @@
+{
+  "id": "org.architect.kerml",
+  "label": "KerML",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 1,
+  "baseline": "KerML 1.0",
+  "license": "Apache-2.0",
+  "description": "The Kernel Modeling Language bundled with Architect (ADR 0018): namespaces, packages, imports and aliases, classifiers, data types, classes, structures, associations, behaviors, functions, predicates and metaclasses, features, steps, expressions, invariants, connectors, bindings, successions and flows, with documentation, comments, metadata and the KerML standard libraries. The foundation of SysML v2.",
+  "defaultFill": "#eef2f6",
+  "rootStereotype": "RootNamespace",
+  "capabilities": [
+    {
+      "id": "org.architect.kerml.semantics",
+      "version": 1
+    },
+    {
+      "id": "org.architect.kerml.text",
+      "version": 1
+    }
+  ],
+  "entryPoints": {
+    "diagrams": [
+      "GeneralView",
+      "TextView"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/association-structure.json",
+      "stereotypes/association.json",
+      "stereotypes/behavior.json",
+      "stereotypes/binding-connector.json",
+      "stereotypes/boolean-expression.json",
+      "stereotypes/class.json",
+      "stereotypes/classifier.json",
+      "stereotypes/comment.json",
+      "stereotypes/conjugation.json",
+      "stereotypes/connector.json",
+      "stereotypes/data-type.json",
+      "stereotypes/dependency.json",
+      "stereotypes/disjoining.json",
+      "stereotypes/documentation.json",
+      "stereotypes/element-filter.json",
+      "stereotypes/element.json",
+      "stereotypes/expression.json",
+      "stereotypes/feature-inverting.json",
+      "stereotypes/feature-typing.json",
+      "stereotypes/feature.json",
+      "stereotypes/flow.json",
+      "stereotypes/function.json",
+      "stereotypes/import.json",
+      "stereotypes/interaction.json",
+      "stereotypes/invariant.json",
+      "stereotypes/library-package.json",
+      "stereotypes/membership-import.json",
+      "stereotypes/membership.json",
+      "stereotypes/metaclass.json",
+      "stereotypes/metadata-feature.json",
+      "stereotypes/multiplicity-range.json",
+      "stereotypes/namespace-import.json",
+      "stereotypes/namespace.json",
+      "stereotypes/package.json",
+      "stereotypes/predicate.json",
+      "stereotypes/redefinition.json",
+      "stereotypes/relationship.json",
+      "stereotypes/root-namespace.json",
+      "stereotypes/specialization.json",
+      "stereotypes/step.json",
+      "stereotypes/structure.json",
+      "stereotypes/subclassification.json",
+      "stereotypes/subsetting.json",
+      "stereotypes/succession-flow.json",
+      "stereotypes/succession.json",
+      "stereotypes/textual-representation.json",
+      "stereotypes/type-featuring.json",
+      "stereotypes/type.json"
+    ],
+    "diagrams": [
+      "diagrams/general-view.json",
+      "diagrams/text-view.json"
+    ],
+    "notation": [
+      "notation/association-box.json",
+      "notation/behavior-box.json",
+      "notation/class-box.json",
+      "notation/classifier-box.json",
+      "notation/comment-note.json",
+      "notation/data-type-box.json",
+      "notation/dependency-line.json",
+      "notation/feature-box.json",
+      "notation/function-box.json",
+      "notation/metaclass-box.json",
+      "notation/namespace-import-line.json",
+      "notation/package-folder.json",
+      "notation/predicate-box.json",
+      "notation/specialization-line.json",
+      "notation/structure-box.json"
+    ]
+  }
+}

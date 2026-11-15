@@ -1,0 +1,16 @@
+{
+  "id": "Namespace",
+  "label": "Namespace",
+  "treeIcon": "Ns",
+  "specializes": [
+    "Element"
+  ],
+  "contains": [
+    {
+      "role": "members",
+      "targets": [
+        "Element"
+      ]
+    }
+  ]
+}

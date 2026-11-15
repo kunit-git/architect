@@ -1,0 +1,67 @@
+{
+  "id": "Element",
+  "label": "Element",
+  "abstract": true,
+  "properties": [
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "key": "shortName",
+      "label": "Short name",
+      "type": "text"
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": {
+        "enum": [
+          "public",
+          "protected",
+          "private"
+        ]
+      }
+    },
+    {
+      "key": "displayName",
+      "label": "Display name",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics"
+    },
+    {
+      "key": "documentation",
+      "label": "Documentation",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics"
+    },
+    {
+      "key": "docLines",
+      "label": "Documentation lines",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics",
+      "multiplicity": "0..*"
+    }
+  ],
+  "contains": [
+    {
+      "role": "annotations",
+      "targets": [
+        "Comment",
+        "TextualRepresentation",
+        "MetadataFeature"
+      ]
+    },
+    {
+      "role": "chainFeatures",
+      "targets": [
+        "Feature"
+      ]
+    }
+  ],
+  "orderScope": "owner"
+}

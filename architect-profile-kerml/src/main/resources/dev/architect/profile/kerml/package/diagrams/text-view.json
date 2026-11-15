@@ -1,0 +1,12 @@
+{
+  "id": "TextView",
+  "label": "Text view",
+  "treeIcon": "tx",
+  "owners": [
+    "Namespace"
+  ],
+  "kind": "text",
+  "text": {
+    "notation": "org.architect.kerml.text"
+  }
+}

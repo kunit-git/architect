@@ -569,15 +569,19 @@
           "enum": [
             "diagram",
             "table",
-            "matrix"
+            "matrix",
+            "text"
           ],
-          "description": "diagram (drawn, the default), table or matrix: tabular views over the containment tree that are not drawn."
+          "description": "diagram (drawn, the default), table or matrix (tabular views over the containment tree) or text (the owner's members as textual notation); only diagrams are drawn."
         },
         "table": {
           "$ref": "#/$defs/table"
         },
         "matrix": {
           "$ref": "#/$defs/matrix"
+        },
+        "text": {
+          "$ref": "#/$defs/textView"
         }
       },
       "additionalProperties": false,
@@ -2259,6 +2263,10 @@
             ],
             "additionalProperties": false
           }
+        },
+        "resident": {
+          "type": "boolean",
+          "description": "Supplied by the environment to every model of the profile and of profiles that depend on it, instead of copied into a model by AddLibrary (docs/profile-definition.md §11)."
         }
       },
       "additionalProperties": false,
@@ -2267,6 +2275,20 @@
         "label",
         "items"
       ]
+    },
+    "textView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notation"
+      ],
+      "properties": {
+        "notation": {
+          "type": "string",
+          "description": "The ID of the text notation capability that prints and parses the view, declared in the manifest's capabilities."
+        }
+      },
+      "description": "The preset of a text view (kind text)."
     }
   }
 }

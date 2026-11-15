@@ -120,6 +120,18 @@ public final class Conformance {
    */
   private void library(Item item, List<Finding> out) {
     var definition = env.libraryItem(item.id()).orElse(null);
+    if (definition != null && env.isResident(item.id())) {
+      add(
+          out,
+          Category.STRUCTURAL,
+          item,
+          "LIBRARY_ITEM_CHANGED",
+          "",
+          "an item of resident library "
+              + env.libraryOf(item.id()).orElseThrow().id()
+              + " is supplied by the profile, not stored in a model");
+      return;
+    }
     if (definition != null) {
       var library = env.libraryOf(item.id()).orElseThrow().id();
       String changed = null;

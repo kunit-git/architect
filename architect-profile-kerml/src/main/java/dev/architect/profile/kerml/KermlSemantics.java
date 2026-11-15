@@ -1,0 +1,105 @@
+package dev.architect.profile.kerml;
+
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value;
+import dev.architect.profiles.Derivation;
+import dev.architect.profiles.ProfileEnvironment;
+import dev.architect.profiles.PropertyDescriptor;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Capability {@code org.architect.kerml.semantics/1}, its derivations so far (ADR 0018; the
+ * resolver's derived features join it): for a derived property whose {@code derivation} is this
+ * capability, given the snapshot and the item, the value below, or none when it would be empty.
+ * Deterministic, reading only the item and its owned items.
+ *
+ * <ul>
+ *   <li>{@code displayName} of any element: {@code <shortName> name}, either part alone when the
+ *       other is absent.
+ *   <li>{@code documentation} of any element: the bodies of its owned {@code Documentation} items
+ *       in order, separated by a blank line (SV2-02: documentation is owned elements, each with its
+ *       own identity).
+ *   <li>{@code docLines} of any element: that documentation as lines for a {@code doc} compartment,
+ *       each paragraph wrapped at word boundaries to {@value #DOC_WIDTH} code points (a longer word
+ *       stays whole); blank lines are kept between paragraphs.
+ * </ul>
+ */
+public final class KermlSemantics implements Derivation {
+  public static final int DOC_WIDTH = 40;
+
+  @Override
+  public Value derive(ProfileEnvironment env, ItemLookup model, Item item, PropertyDescriptor p) {
+    return switch (p.key()) {
+      case "displayName" -> text(displayName(item));
+      case "documentation" -> text(documentation(env, model, item));
+      case "docLines" -> {
+        var lines = docLines(documentation(env, model, item));
+        yield lines.isEmpty()
+            ? null
+            : new Value.Many(lines.stream().map(l -> (Value) new Value.Text(l)).toList());
+      }
+      default -> null;
+    };
+  }
+
+  private static Value text(String s) {
+    return s.isEmpty() ? null : new Value.Text(s);
+  }
+
+  public static String displayName(Item item) {
+    var shortName = string(item, "shortName");
+    var name = string(item, "name");
+    if (shortName.isEmpty()) return name;
+    return name.isEmpty() ? "<" + shortName + ">" : "<" + shortName + "> " + name;
+  }
+
+  /** The bodies of the owned documentation of {@code item}, in order. */
+  public static String documentation(ProfileEnvironment env, ItemLookup model, Item item) {
+    var documentation =
+        new dev.architect.model.generic.StereotypeId(KermlProfile.NS, "Documentation");
+    var bodies = new ArrayList<String>();
+    for (var child : ordered(env, model, item))
+      if (env.stereotype(child.stereotype()).isPresent()
+          && env.isA(child.stereotype(), documentation)) bodies.add(string(child, "body"));
+    return String.join("\n\n", bodies);
+  }
+
+  private static List<Item> ordered(ProfileEnvironment env, ItemLookup model, Item item) {
+    var children = new ArrayList<>(model.children(item.id()));
+    if (children.isEmpty()) children.addAll(env.residentChildren(item.id()));
+    children.sort(
+        java.util.Comparator.comparing(
+                Item::order,
+                java.util.Comparator.nullsFirst(
+                    java.util.Comparator.<dev.architect.model.OrderKey>naturalOrder()))
+            .thenComparing(Item::id));
+    return children;
+  }
+
+  public static List<String> docLines(String documentation) {
+    var out = new ArrayList<String>();
+    if (documentation.isEmpty()) return out;
+    for (var paragraph : documentation.split("\\R", -1)) {
+      var line = new StringBuilder();
+      for (var word : paragraph.strip().split("\\s+")) {
+        if (word.isEmpty()) continue;
+        if (!line.isEmpty()
+            && line.codePointCount(0, line.length()) + 1 + word.codePointCount(0, word.length())
+                > DOC_WIDTH) {
+          out.add(line.toString());
+          line.setLength(0);
+        }
+        if (!line.isEmpty()) line.append(' ');
+        line.append(word);
+      }
+      out.add(line.toString());
+    }
+    return out;
+  }
+
+  private static String string(Item item, String key) {
+    return item.values().get(key) instanceof Value.Text t ? t.value() : "";
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "Structure",
+  "label": "Structure",
+  "treeIcon": "St",
+  "specializes": [
+    "Class"
+  ]
+}

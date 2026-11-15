@@ -7,6 +7,8 @@ import java.util.UUID;
 /** Rejection codes of the generic commands, in addition to the validator's codes. */
 final class Reject {
   static final String NOT_FOUND = "NOT_FOUND";
+  static final String LIBRARY_READ_ONLY = "LIBRARY_READ_ONLY";
+  static final String LIBRARY_RESIDENT = "LIBRARY_RESIDENT";
   static final String DUPLICATE_ID = "DUPLICATE_ID";
   static final String UNKNOWN_STEREOTYPE = "UNKNOWN_STEREOTYPE";
   static final String ABSTRACT_STEREOTYPE = "ABSTRACT_STEREOTYPE";

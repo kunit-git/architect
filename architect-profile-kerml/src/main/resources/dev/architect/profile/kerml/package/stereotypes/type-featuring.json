@@ -1,0 +1,41 @@
+{
+  "id": "TypeFeaturing",
+  "label": "Type featuring",
+  "specializes": [
+    "Relationship"
+  ],
+  "properties": [
+    {
+      "key": "featureOfType",
+      "label": "Feature of type",
+      "type": {
+        "reference": [
+          "Feature"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    },
+    {
+      "key": "featuringType",
+      "label": "Featuring type",
+      "type": {
+        "reference": [
+          "Type"
+        ],
+        "onDelete": "cascade"
+      },
+      "multiplicity": "1"
+    }
+  ],
+  "roles": [
+    {
+      "id": "featureOfType",
+      "property": "featureOfType"
+    },
+    {
+      "id": "featuringType",
+      "property": "featuringType"
+    }
+  ]
+}

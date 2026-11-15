@@ -1,0 +1,8 @@
+{
+  "id": "Package",
+  "label": "Package",
+  "treeIcon": "Pk",
+  "specializes": [
+    "Namespace"
+  ]
+}

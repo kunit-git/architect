@@ -1,0 +1,9 @@
+{
+  "id": "Interaction",
+  "label": "Interaction",
+  "treeIcon": "In",
+  "specializes": [
+    "Association",
+    "Behavior"
+  ]
+}
