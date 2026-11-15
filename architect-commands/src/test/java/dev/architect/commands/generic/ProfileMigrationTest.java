@@ -237,6 +237,96 @@ class ProfileMigrationTest {
   }
 
   @Test
+  void answeringTheMappingQuestionsGivesAMappingThatUnblocksTheUpgrade() {
+    editor.execute(SetValue.of(billing, "tier", new Literal("edge")));
+    var map =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId(TestProfiles.SERVICES, "ServiceMap"), MODEL, "Map"))
+            .created()
+            .getFirst();
+    editor.execute(new AddNode(map, invoices, Bounds.of(0, 0, 100, 50)));
+    // Topic becomes Channel, tier becomes layer without "edge", and criticality is required.
+    var v2 =
+        version(
+            "2.0.0",
+            files -> {
+              files.replaceAll((path, text) -> text.replace("Topic", "Channel"));
+              replace(SERVICE, TIER, "\"key\": \"layer\"").apply(files);
+              replace(SERVICE, "\"edge\",\n", "").apply(files);
+              replace(
+                      SERVICE,
+                      PROPERTIES,
+                      PROPERTIES
+                          + "    {\"key\": \"criticality\", \"label\": \"Criticality\","
+                          + " \"type\": \"integer\", \"multiplicity\": \"1\"},\n")
+                  .apply(files);
+              files.replaceAll(
+                  (path, text) ->
+                      path.startsWith("notation/") ? text.replace("{tier}", "{layer}") : text);
+              files.replaceAll(
+                  (path, text) ->
+                      path.startsWith("rules/") ? text.replace("\"edge\"", "\"core\"") : text);
+              return files;
+            });
+    var snapshot = editor.state().snapshot();
+    var answers = new HashMap<String, String>();
+    var questions = MappingQuestions.of(snapshot, v2, answers);
+    var kinds = questions.stream().map(MappingQuestions.Question::kind).toList();
+    assertEquals(
+        List.of(
+            MappingQuestions.Kind.STEREOTYPE,
+            MappingQuestions.Kind.PROPERTY,
+            MappingQuestions.Kind.DEFAULT,
+            MappingQuestions.Kind.PRESENTATION),
+        kinds,
+        questions.toString());
+    var topic = questions.getFirst();
+    assertEquals(q("Topic"), topic.subject());
+    assertEquals(
+        List.of(MappingQuestions.DELETE, q("Channel")),
+        topic.options().subList(0, 2),
+        "the same name is offered first");
+    assertEquals("1 item(s) of Topic, which the new version does not have", topic.text());
+
+    answers.put(topic.key(), q("Channel"));
+    answers.put(questions.get(1).key(), "layer");
+    answers.put(questions.get(2).key(), "2");
+    answers.put(questions.get(3).key(), q("Channel.queue"));
+    // Renaming tier to layer reveals that "edge" is no longer a layer.
+    questions = MappingQuestions.of(snapshot, v2, answers);
+    var literalsOf = questions;
+    var literal =
+        questions.stream()
+            .filter(q -> q.kind() == MappingQuestions.Kind.LITERAL)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError(String.valueOf(literalsOf)));
+    assertEquals("edge", literal.subject());
+    assertEquals(List.of("core", "data"), literal.options());
+    answers.put(literal.key(), "core");
+
+    // The answer for Service covers its specializations: no question for them.
+    assertTrue(
+        questions.stream()
+            .noneMatch(q -> q.subject().equals("tier") && !q.stereotype().equals(q("Service"))),
+        questions.toString());
+    var json = MappingQuestions.mapping(questions, answers);
+    var plan = ProfileMigration.plan(editor, v2, ProfileUpgrades.mapping(json, v2));
+    assertTrue(plan.ok(), plan.blocking() + "\n" + json);
+    assertTrue(
+        MappingQuestions.of(snapshot, v2, answers).stream()
+            .allMatch(q -> answers.containsKey(q.key())),
+        "every question is answered");
+    ProfileMigration.apply(editor, plan);
+    assertEquals(new Literal("core"), item(billing).get("layer").orElseThrow());
+    assertEquals(
+        new dev.architect.model.generic.Value.Int(java.math.BigInteger.TWO),
+        item(billing).get("criticality").orElseThrow());
+    assertEquals(s("Channel"), item(invoices).stereotype());
+  }
+
+  @Test
   void aPlanIsStaleOnceTheModelChanges() {
     var v2 = version("1.0.1", replace(SERVICE, "\"label\": \"Service\"", "\"label\": \"Svc\""));
     var plan = ProfileMigration.plan(editor, v2, MigrateRecords.Mapping.NONE);

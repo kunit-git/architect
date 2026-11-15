@@ -43,6 +43,12 @@ uses, so it opens, validates, diffs and merges on its own. The project lists it 
   models reference or show its elements, the command lists them and needs `--force`; their
   references then become `UNRESOLVED_MODEL_REFERENCE` warnings. Profile versions stay in the
   library.
+- **Changes never overwrite each other.** Changing the project file or the library (import, new,
+  remove, adding a profile version) takes the project lock, a file lock in the project's
+  `.architect-local/` (a folder that ignores itself in Git), for as long as the change takes, and
+  applies to the project file as it is then: a desktop and a CLI working on one project keep both
+  changes. A change waits up to ten seconds for another process's, then fails with
+  `PROJECT_IN_USE`. Editing a model uses that model's own lock.
 - Opening a project checks it against its folders: a listed model whose folder is missing
   (`MISSING_MODEL`) or holds another model (`MODEL_ID_MISMATCH`) is an error; a model folder the
   project does not list (`UNLISTED_MODEL`, for example after an interrupted import) is a warning.
@@ -62,7 +68,8 @@ own copy stays authoritative for that model; the library is where new versions c
   Project…**), then upgrade models to it:
   - **every model of the profile at once:** `project upgrade <project> --profile <id> [--to
     <version>] [--mapping <file.json>] [--dry-run]` or **File › Profile › Upgrade Models of a
-    Profile…**. Each model is planned on its own; models that can take the upgrade are upgraded and
+    Profile…**. A mapping for blocked models can be built in the desktop (**Review upgrade…** on
+    one of them, then **Save Mapping…**). Each model is planned on its own; models that can take the upgrade are upgraded and
     saved one by one, blocked models (records that would become invalid) are listed and left
     unchanged, and a model open elsewhere is reported as in use. A model that uses the profile only
     through another profile (for example a derived profile) is listed as `dependent`: upgrade that
@@ -163,6 +170,4 @@ inside a project.
 
 ## Planned
 
-- A project-level lock (today each model is locked on its own while it is edited).
-- Editing an upgrade mapping in the desktop, and a graphical profile editor
-  ([profile editing](profile-editing.md)).
+- A graphical profile editor ([profile editing](profile-editing.md)).

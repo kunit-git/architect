@@ -22,8 +22,9 @@ import java.util.*;
  * library is where new versions come from. A project is typically one Git repository.
  *
  * <p>Instances are immutable views of the project file as read; operations that change the project
- * return the new view. Nothing here holds a lock: model folders are locked by their own sessions,
- * and the project file is replaced atomically.
+ * return the new view. Each change holds the {@link ProjectLock} and applies to the project file as
+ * it is then on disk, so a change made meanwhile by another process (or another view) is kept.
+ * Model folders are locked by their own sessions while they are edited.
  */
 public final class Project {
   public static final String MODELS = "models";
@@ -213,6 +214,12 @@ public final class Project {
    */
   public boolean addProfile(ProfilePackage p) throws IOException {
     if (p.bundled()) return false;
+    try (var lock = ProjectLock.acquire(root)) {
+      return addProfileLocked(p);
+    }
+  }
+
+  private boolean addProfileLocked(ProfilePackage p) throws IOException {
     var existing = profiles().repository().find(p.id(), p.version());
     if (existing.isPresent()) {
       if (existing.get().digest().equals(p.digest())) return false;
@@ -294,17 +301,19 @@ public final class Project {
    */
   public ProfileDraft.Checked publishProfile(ProfileDraft draft, Capabilities capabilities)
       throws IOException {
-    var checked = checkProfile(draft, capabilities);
-    if (!checked.ok())
-      throw new ProjectException(
-          "INVALID_PROFILE",
-          "The edited profile has errors: "
-              + checked.problems().stream()
-                  .filter(Diagnostic::isError)
-                  .map(Diagnostic::toString)
-                  .toList());
-    addProfile(checked.compiled().profilePackage());
-    return checked;
+    try (var lock = ProjectLock.acquire(root)) {
+      var checked = checkProfile(draft, capabilities);
+      if (!checked.ok())
+        throw new ProjectException(
+            "INVALID_PROFILE",
+            "The edited profile has errors: "
+                + checked.problems().stream()
+                    .filter(Diagnostic::isError)
+                    .map(Diagnostic::toString)
+                    .toList());
+      addProfile(checked.compiled().profilePackage());
+      return checked;
+    }
   }
 
   // ---- models ---------------------------------------------------------------------------------
@@ -320,6 +329,12 @@ public final class Project {
    * is not changed.
    */
   public Imported importModel(Path source, Capabilities capabilities) throws IOException {
+    try (var lock = ProjectLock.acquire(root)) {
+      return open(root).importLocked(source, capabilities);
+    }
+  }
+
+  private Imported importLocked(Path source, Capabilities capabilities) throws IOException {
     source = source.toAbsolutePath().normalize();
     if (source.startsWith(root.resolve(MODELS)))
       throw new ProjectException("ALREADY_IN_PROJECT", source + " is already inside the project");
@@ -379,6 +394,12 @@ public final class Project {
    * not yet in the library is added to it.
    */
   public Imported createModel(String name, ProfileEnvironment environment) throws IOException {
+    try (var lock = ProjectLock.acquire(root)) {
+      return open(root).createLocked(name, environment);
+    }
+  }
+
+  private Imported createLocked(String name, ProfileEnvironment environment) throws IOException {
     var library = profiles().repository();
     for (var p : environment.packages()) {
       if (p.bundled()) continue;
@@ -401,6 +422,12 @@ public final class Project {
 
   /** Lists an unlisted model folder (found by {@link #open} as {@code UNLISTED_MODEL}). */
   public Project register(String path) throws IOException {
+    try (var lock = ProjectLock.acquire(root)) {
+      return open(root).registerLocked(path);
+    }
+  }
+
+  private Project registerLocked(String path) throws IOException {
     var id =
         modelId(root.resolve(path))
             .orElseThrow(() -> new ProjectException("MISSING_MODEL", "No model in " + path));
@@ -418,6 +445,12 @@ public final class Project {
    * warnings. Profile versions stay in the library.
    */
   public Project removeModel(UUID id, Path moveTo) throws IOException {
+    try (var lock = ProjectLock.acquire(root)) {
+      return open(root).removeLocked(id, moveTo);
+    }
+  }
+
+  private Project removeLocked(UUID id, Path moveTo) throws IOException {
     var entry =
         manifest
             .model(id)

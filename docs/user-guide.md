@@ -898,8 +898,15 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
   <profile-library>] [--to <version>] [--dry-run]` does the same from the command line, also for
   custom profiles: put the new version of the profile (with a higher `packageVersion`) in a
   library folder and pass it with `--repository`. When records would become invalid (a renamed
-  property, a removed stereotype, a new required value) nothing is changed and the affected items
-  are listed; describe how they map with `--mapping <file.json>`:
+  property, a removed stereotype, a new required value), the desktop asks what becomes of them,
+  one row per question: items of a stereotype the new version lacks are renamed to another or
+  deleted, values of a property it lacks are renamed or dropped, values it no longer allows are
+  mapped, a new required property gets a default, and missing presentations and diagram types
+  are renamed. **Check** shows what is still open (an answer can raise a further question, such as
+  a value the renamed property does not allow); the upgrade button appears once every item would
+  be valid. **Save Mapping…** writes the answers as a mapping file. The command line changes
+  nothing in that case and lists the affected items; describe how they map with `--mapping
+  <file.json>`:
 
   ```json
   {"renameStereotypes": {"ns:Topic": "ns:Channel"},

@@ -131,6 +131,67 @@ class ProjectWindowTest {
   }
 
   @Test
+  void aBlockedUpgradeIsMappedByAnsweringQuestions() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "P").importModel(source, caps).project();
+    // 2.0.0 renames the tier to layer: the landscape's services block the upgrade.
+    var v2 = temp.resolve("services-2.0.0");
+    dev.architect.testkit.DirectoryContents.copy(
+        dev.architect.testkit.TestProfiles.servicesDir(), v2);
+    try (var walk = Files.walk(v2)) {
+      for (var f : walk.filter(Files::isRegularFile).toList()) {
+        var text = Files.readString(f);
+        var next =
+            text.replace("\"packageVersion\": \"1.0.0\"", "\"packageVersion\": \"2.0.0\"")
+                .replace("tier", "layer");
+        if (!next.equals(text)) Files.writeString(f, next);
+      }
+    }
+    project.addProfile(v2, caps);
+    var model = project.folder(project.models().getFirst());
+    Edt.run(() -> assertTrue(panel.open(model)));
+    Edt.run(() -> assertTrue(panel.bannerText().contains("version 2.0.0 is available")));
+
+    var shown = new ArrayList<List<String>>();
+    dialogs.then(
+        (java.util.function.Function<javax.swing.JComponent, Integer>)
+            c -> {
+              var mapping = (MappingPanel) c;
+              shown.add(mapping.questions());
+              assertTrue(
+                  mapping.answer("of Service.tier", "layer"), mapping.questions().toString());
+              return 0; // Check
+            },
+        (java.util.function.Function<javax.swing.JComponent, Integer>)
+            c -> {
+              shown.add(((MappingPanel) c).questions());
+              return 0; // Upgrade, now offered first
+            });
+    Edt.run(() -> panel.reviewUpgrade());
+    assertTrue(
+        dialogs.asked.contains("panel: Upgrade needs a mapping [Check, Save Mapping…, Cancel]"),
+        dialogs.asked.toString());
+    assertEquals(
+        "panel: Upgrade needs a mapping [Upgrade, Check, Save Mapping…, Cancel]", dialogs.last());
+    assertTrue(
+        shown.getFirst().stream().anyMatch(q -> q.contains("value(s) of Service.tier")),
+        shown.toString());
+    var s = panel.workspace().state().snapshot();
+    assertEquals("2.0.0", s.manifest().version().toString());
+    assertEquals(
+        new dev.architect.model.generic.Value.Literal("core"),
+        s.item(dev.architect.testkit.ServicesModel.BILLING)
+            .orElseThrow()
+            .get("layer")
+            .orElseThrow());
+    assertTrue(panel.workspace().session().isDirty(), "saved only when the user saves");
+  }
+
+  @Test
   void openingAProjectOrAModelInsideItSetsTheProject() throws Exception {
     var project = Project.create(temp.resolve("p"), "Shop project");
     var imported =

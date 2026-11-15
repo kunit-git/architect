@@ -741,16 +741,28 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var snapshot = workspace.state().snapshot();
     var plan =
         ProfileMigration.plan(editor, target.loaded().environment(), MigrateRecords.Mapping.NONE);
-    var lines = ProfileUpgrades.text(plan, snapshot);
     if (!plan.ok()) {
-      dialogs.showText(
-          "Upgrade needs a mapping",
-          "Some items would be invalid under the new version, so it cannot be applied as is."
-              + " Map them with 'java -jar architect.jar profile upgrade <folder> --mapping"
-              + " <file.json>' (see --dry-run), then reopen the model.",
-          String.join("\n", lines));
+      plan =
+          askMapping(
+              "Upgrade needs a mapping",
+              "Some items would be invalid under the new version. Say what becomes of them;"
+                  + " Check shows what is still open. The upgrade is one edit: Undo reverts it,"
+                  + " and nothing is written until you save.",
+              snapshot,
+              editor,
+              target.loaded().environment(),
+              "Upgrade");
+      if (plan == null) return;
+      try {
+        var result = ProfileMigration.apply(editor, plan);
+        hideBanner();
+        setStatus(result.transaction().label() + " · save to keep it, Undo reverts it");
+      } catch (CommandException ex) {
+        dialogs.error("Upgrade not applied", ex.getMessage());
+      }
       return;
     }
+    var lines = ProfileUpgrades.text(plan, snapshot);
     int choice =
         dialogs.showPanel(
             "Upgrade profile",
@@ -766,6 +778,81 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       setStatus(result.transaction().label() + " · save to keep it, Undo reverts it");
     } catch (CommandException ex) {
       dialogs.error("Upgrade not applied", ex.getMessage());
+    }
+  }
+
+  /**
+   * Asks for the mapping an upgrade needs (docs/user-guide.md): the questions of {@link
+   * MappingQuestions} in a {@link MappingPanel}, checked again after each round, until the user
+   * applies a plan that leaves every record valid ({@code apply} button) or cancels (null). The
+   * mapping can also be saved as a file for {@code profile upgrade} / {@code project upgrade
+   * --mapping}.
+   */
+  ProfileMigration.Plan askMapping(
+      String title,
+      String intro,
+      dev.architect.profiles.model.Snapshot snapshot,
+      Editor editor,
+      ProfileEnvironment target,
+      String apply) {
+    var answers = new HashMap<String, String>();
+    while (true) {
+      var questions = MappingQuestions.of(snapshot, target, answers);
+      var json = MappingQuestions.mapping(questions, answers);
+      ProfileMigration.Plan plan = null;
+      String status;
+      try {
+        plan = ProfileMigration.plan(editor, target, ProfileUpgrades.mapping(json, target));
+        status =
+            plan.ok()
+                ? "Every item is valid under the new version."
+                : plan.blocking().size()
+                    + " problem(s) remain: "
+                    + String.join(
+                        ", ",
+                        plan.byCode().entrySet().stream()
+                            .map(e -> e.getKey() + " (" + e.getValue().size() + ")")
+                            .toList());
+      } catch (IllegalArgumentException e) {
+        status = "Not a valid answer: " + e.getMessage();
+      }
+      var ready = plan != null && plan.ok();
+      var buttons = new ArrayList<String>();
+      if (ready) buttons.add(apply);
+      buttons.addAll(List.of("Check", "Save Mapping…", "Cancel"));
+      var panel = new MappingPanel(intro, questions, answers, status);
+      int choice = dialogs.showPanel(title, panel, buttons);
+      var chosen = choice < 0 ? "Cancel" : buttons.get(choice);
+      var before = new HashMap<>(answers);
+      var given = panel.answers();
+      for (var key : panel.keys())
+        if (given.containsKey(key)) answers.put(key, given.get(key));
+        else answers.remove(key);
+      switch (chosen) {
+        case "Cancel" -> {
+          return null;
+        }
+        case "Save Mapping…" -> {
+          var file = dialogs.chooseSaveFile("Save upgrade mapping", "mapping.json", ".json");
+          if (file != null)
+            try {
+              java.nio.file.Files.write(
+                  file,
+                  dev.architect.model.json.StrictJson.write(
+                      ProfileUpgrades.json(
+                          MappingQuestions.mapping(
+                              MappingQuestions.of(snapshot, target, answers), answers))));
+              setStatus("Saved the mapping to " + file);
+            } catch (IOException | IllegalArgumentException e) {
+              dialogs.error("Cannot save the mapping", String.valueOf(e.getMessage()));
+            }
+        }
+        case "Check" -> {}
+        default -> {
+          // Apply, unless the answers changed since the check: then check again first.
+          if (ready && answers.equals(before)) return plan;
+        }
+      }
     }
   }
 
@@ -812,24 +899,29 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             + root.packageVersion()
             + ".";
     if (!plan.ok()) {
-      dialogs.showText(
-          "Model needs a migration mapping",
-          intro
-              + " Some items would be invalid under that version; map them with 'java -jar"
-              + " architect.jar profile upgrade <folder> --mapping <file.json>'.",
-          String.join("\n", lines));
-      return false;
+      plan =
+          askMapping(
+              "Model needs a migration mapping",
+              intro
+                  + " Some items would be invalid under that version: say what becomes of them."
+                  + " The folder is rewritten in one journaled save.",
+              snapshot,
+              editor,
+              target.loaded().environment(),
+              "Migrate and open");
+      if (plan == null) return false;
+    } else {
+      int choice =
+          dialogs.showPanel(
+              "Migrate model",
+              upgradePanel(
+                  intro
+                      + " The folder is rewritten in one journaled save; with Git you can review or"
+                      + " revert the change.",
+                  lines),
+              List.of("Migrate and open", "Cancel"));
+      if (choice != 0) return false;
     }
-    int choice =
-        dialogs.showPanel(
-            "Migrate model",
-            upgradePanel(
-                intro
-                    + " The folder is rewritten in one journaled save; with Git you can review or"
-                    + " revert the change.",
-                lines),
-            List.of("Migrate and open", "Cancel"));
-    if (choice != 0) return false;
     try {
       ProfileMigration.apply(editor, plan);
       GenericStore.replace(dir, editor.state().snapshot(), capabilities);
@@ -1368,7 +1460,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "Upgrade models",
             upgradePanel(
                 "Each ready model is upgraded and saved on its own; blocked models are not"
-                    + " changed (map them with 'profile upgrade <model> --mapping').",
+                    + " changed. Open a blocked model and use Review upgrade… to say how its"
+                    + " items map (Save Mapping… writes it for 'project upgrade --mapping').",
                 lines),
             List.of("Upgrade " + ready + " model(s)", "Cancel"))
         == 0) {
