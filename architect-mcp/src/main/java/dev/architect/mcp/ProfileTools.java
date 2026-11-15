@@ -83,7 +83,8 @@ public final class ProfileTools implements McpTools {
     GET_OPERATION_STATUS("get_operation_status", AccessMode.READ_WRITE, "Operation status"),
     UNDO_CHANGE_SET("undo_change_set", AccessMode.READ_WRITE, "Undo change set"),
     PLAN_PROFILE_UPGRADE("plan_profile_upgrade", AccessMode.READ_ONLY, "Plan profile upgrade"),
-    APPLY_PROFILE_UPGRADE("apply_profile_upgrade", AccessMode.READ_WRITE, "Apply profile upgrade");
+    APPLY_PROFILE_UPGRADE("apply_profile_upgrade", AccessMode.READ_WRITE, "Apply profile upgrade"),
+    EDIT_PROFILE("edit_profile", AccessMode.READ_WRITE, "Edit profile");
 
     final String id;
     final AccessMode required;
@@ -189,6 +190,7 @@ public final class ProfileTools implements McpTools {
             case UNDO_CHANGE_SET -> undo(client, arguments);
             case PLAN_PROFILE_UPGRADE -> planUpgrade(arguments);
             case APPLY_PROFILE_UPGRADE -> applyUpgrade(client, arguments);
+            case EDIT_PROFILE -> editProfile(client, arguments);
           };
       if (tool.required == AccessMode.READ_ONLY)
         activity.record(
@@ -291,6 +293,7 @@ public final class ProfileTools implements McpTools {
     access.put("source", source.kind());
     access.put("includesUnsavedEdits", source.includesUnsavedEdits());
     out.put("access", access);
+    project().ifPresent(p -> out.put("project", projectInfo(p, s.modelId())));
     out.put("dirty", source.session().map(Session::isDirty).orElse(false));
     var counts = new LinkedHashMap<String, Object>();
     counts.put("items", s.itemMap().size());
@@ -520,6 +523,54 @@ public final class ProfileTools implements McpTools {
       views.add(o);
     }
     out.put("views", views);
+    var other = new ArrayList<Map<String, Object>>();
+    project()
+        .ifPresent(
+            p -> {
+              for (var u :
+                  dev.architect.project.ProjectReferences.incoming(
+                      p, s.modelId(), Set.of(id), runtime.capabilities())) {
+                var o = new LinkedHashMap<String, Object>();
+                o.put("modelId", u.model().id().toString());
+                o.put("model", u.modelName());
+                o.put("sourceId", u.item().toString());
+                o.put("source", u.itemName());
+                o.put("property", u.property());
+                other.add(o);
+              }
+            });
+    out.put("otherModels", other);
+    return out;
+  }
+
+  /** The project holding the model, if any (docs/projects.md). */
+  private Optional<dev.architect.project.Project> project() {
+    var root = source.root();
+    if (root == null) return Optional.empty();
+    var dir = dev.architect.project.Project.rootOf(root);
+    if (dir.isEmpty()) return Optional.empty();
+    try {
+      return Optional.of(dev.architect.project.Project.open(dir.get()));
+    } catch (java.io.IOException | RuntimeException e) {
+      return Optional.empty();
+    }
+  }
+
+  private Map<String, Object> projectInfo(dev.architect.project.Project p, UUID self) {
+    var out = new LinkedHashMap<String, Object>();
+    out.put("id", p.manifest().id().toString());
+    out.put("name", p.name());
+    var models = new ArrayList<Map<String, Object>>();
+    for (var m : p.models()) {
+      var o = new LinkedHashMap<String, Object>();
+      o.put("id", m.id().toString());
+      o.put("name", p.name(m, runtime.capabilities()));
+      o.put("path", m.path());
+      if (m.id().equals(self)) o.put("current", true);
+      models.add(o);
+    }
+    out.put("models", models);
+    out.put("profiles", p.profiles().repository().all().stream().map(ProfilePackage::key).toList());
     return out;
   }
 
@@ -1167,6 +1218,92 @@ public final class ProfileTools implements McpTools {
     }
   }
 
+  /**
+   * Edits a profile of the project library into its next version and adds it to the library
+   * (docs/profile-editing.md); the model moves to it with plan/apply_profile_upgrade.
+   */
+  private Map<String, Object> editProfile(AgentClient client, Map<String, Object> arguments) {
+    var a =
+        new Args(
+            arguments, "edit_profile", Set.of("edits", "profile", "from", "version", "dryRun"));
+    var edits = a.list("edits", true, 200);
+    var dryRun = Boolean.TRUE.equals(a.raw("dryRun"));
+    var project =
+        project()
+            .orElseThrow(
+                () ->
+                    new ToolError(
+                        "NOT_IN_PROJECT",
+                        "The model is not in a project; profile versions are added to a project's"
+                            + " library"));
+    var v = view();
+    var name = a.string("profile", false, 128);
+    ProfileDraft draft;
+    try {
+      var id =
+          name != null
+              ? new dev.architect.model.generic.ProfileId(name)
+              : v.snapshot().environment().root().id();
+      var from = a.string("from", false, 32);
+      draft =
+          project
+              .draftProfile(
+                  id, from == null ? null : dev.architect.model.generic.Version.parse(from))
+              .apply(ProfileEdit.parse(Json.nativeValue(edits)));
+      var version = a.string("version", false, 32);
+      if (version != null)
+        draft =
+            draft.apply(
+                new ProfileEdit.SetVersion(dev.architect.model.generic.Version.parse(version)));
+    } catch (ProfileEditException e) {
+      throw new ToolError(e.code(), e.getMessage());
+    } catch (dev.architect.project.ProjectException e) {
+      throw new ToolError(e.code(), e.getMessage());
+    } catch (IllegalArgumentException e) {
+      throw ToolError.invalid("edit_profile: " + e.getMessage());
+    }
+    recheck(client);
+    var checked = project.checkProfile(draft, runtime.capabilities());
+    if (a.raw("version") == null
+        && checked.diff() != null
+        && draft.version().compareTo(draft.base().version()) <= 0) {
+      draft = draft.apply(new ProfileEdit.SetVersion(draft.next(checked.impact())));
+      checked = project.checkProfile(draft, runtime.capabilities());
+    }
+    var out = envelope(v);
+    out.put("profile", draft.id().value());
+    out.put("from", draft.base().version().toString());
+    out.put("version", draft.version().toString());
+    out.put("ok", checked.ok());
+    if (checked.diff() != null) {
+      out.put("impact", checked.impact().name().toLowerCase(Locale.ROOT));
+      out.put("changes", checked.diff().changes().stream().map(Object::toString).toList());
+    }
+    out.put("problems", checked.problems().stream().map(d -> Json.diagnostic(d, false)).toList());
+    var added = false;
+    if (checked.ok() && !dryRun) {
+      try {
+        project.publishProfile(draft, runtime.capabilities());
+        added = true;
+      } catch (dev.architect.project.ProjectException e) {
+        throw new ToolError(e.code(), e.getMessage());
+      } catch (java.io.IOException e) {
+        throw new ToolError("WRITE_FAILED", e.getMessage());
+      }
+      activity.record(
+          client,
+          "edit_profile",
+          null,
+          null,
+          "applied",
+          "Added " + draft.id() + "@" + draft.version() + " to the profile library",
+          List.of(),
+          v.revision());
+    }
+    out.put("added", added);
+    return out;
+  }
+
   private Session writable() {
     return source
         .session()
@@ -1618,5 +1755,27 @@ public final class ProfileTools implements McpTools {
             "expectedSessionId",
             "expectedRevision",
             "idempotencyKey"));
+    tool(
+        Tool.EDIT_PROFILE,
+        "Edits a custom profile of the model's project library into its next version and adds"
+            + " that version to the library (docs/profile-editing.md): new or changed properties,"
+            + " stereotypes (connectors are stereotypes with roles), notation, diagram types and"
+            + " rules, written as profile definition JSON. Returns the new version, the impact"
+            + " (presentation, additive or breaking), every change and the problems; with errors or"
+            + " dryRun nothing is added. Without version, it is raised by the impact. The model is"
+            + " not changed: move it with plan_profile_upgrade / apply_profile_upgrade and the"
+            + " returned version.",
+        object(
+            "\"edits\": {\"type\": \"array\", \"maxItems\": 200, \"items\": {\"type\":"
+                + " \"object\", \"required\": [\"op\"], \"properties\": {\"op\": {\"enum\":"
+                + " [\"setVersion\", \"setLabel\", \"setDescription\", \"put\", \"remove\","
+                + " \"putProperty\", \"removeProperty\", \"putAsset\", \"removeAsset\"]},"
+                + " \"kind\": {\"enum\": [\"stereotype\", \"diagram\", \"rule\", \"notation\","
+                + " \"library\"]}}}}, \"profile\": {\"type\": \"string\", \"description\":"
+                + " \"Profile ID; default: the model's profile\"}, \"from\": {\"type\":"
+                + " \"string\", \"description\": \"Library version to start from; default: the"
+                + " newest\"}, \"version\": {\"type\": \"string\"}, \"dryRun\": {\"type\":"
+                + " \"boolean\"}",
+            "edits"));
   }
 }

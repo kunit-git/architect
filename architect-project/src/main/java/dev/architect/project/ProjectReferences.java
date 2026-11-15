@@ -57,6 +57,33 @@ public final class ProjectReferences {
     return out;
   }
 
+  /** A model of the project that references or shows items of another model. */
+  public record Dependent(ModelEntry model, String modelName, int targets) {
+    @Override
+    public String toString() {
+      return modelName + " (" + targets + " element(s))";
+    }
+  }
+
+  /**
+   * The project's other models that reference or show items of model {@code owner}, as saved: what
+   * removing it would leave unresolved.
+   */
+  public static List<Dependent> dependents(Project project, UUID owner, Capabilities capabilities) {
+    var out = new ArrayList<Dependent>();
+    for (var m : project.models()) {
+      if (m.id().equals(owner)) continue;
+      var load = GenericReader.load(project.folder(m), capabilities);
+      if (load.snapshot() == null) continue;
+      var s = load.snapshot();
+      var count =
+          (int) ForeignRefs.of(s).values().stream().filter(e -> owner.equals(e.model())).count();
+      if (count > 0) out.add(new Dependent(m, Names.name(s, s.modelId()), count));
+    }
+    out.sort(Comparator.comparing(Dependent::modelName));
+    return out;
+  }
+
   private static Set<UUID> refs(Value value) {
     var out = new LinkedHashSet<UUID>();
     collect(value, out);

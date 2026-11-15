@@ -1167,6 +1167,80 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
+   * Removes a model the user picks from the project: its folder is deleted or moved out of the
+   * project. Other models that reference it are named first (their references become warnings); the
+   * open model is closed first, asking about unsaved edits.
+   */
+  boolean removeModelFromProject() {
+    if (project == null) {
+      dialogs.error("No project", "Open a project first.");
+      return false;
+    }
+    var capabilities = workspace.runtime().capabilities();
+    var models = project.models();
+    if (models.isEmpty()) {
+      dialogs.error("No models", "The project has no models.");
+      return false;
+    }
+    int pick =
+        dialogs.choose(
+            "Remove model",
+            "Remove which model from '" + project.name() + "'?",
+            models.stream()
+                .map(m -> project.name(m, capabilities) + "  (" + m.path() + ")")
+                .toList());
+    if (pick < 0) return false;
+    var entry = models.get(pick);
+    var name = project.name(entry, capabilities);
+    var dependents =
+        dev.architect.project.ProjectReferences.dependents(project, entry.id(), capabilities);
+    var message =
+        new StringBuilder("Remove '" + name + "' (" + entry.path() + ") from the project?");
+    if (!dependents.isEmpty()) {
+      message.append(
+          "\n\nOther models reference or show its elements; they will show warnings until"
+              + " changed:");
+      for (var d : dependents) message.append("\n  ").append(d);
+    }
+    int how =
+        dialogs.choose(
+            "Remove model",
+            message.toString(),
+            List.of("Delete Its Folder", "Move It Out of the Project…", "Cancel"));
+    if (how < 0 || how == 2) return false;
+    Path target = null;
+    if (how == 1) {
+      var dir = dialogs.chooseDirectory("Move the model into: choose a folder", "Move");
+      if (dir == null) return false;
+      target = dir.resolve(project.folder(entry).getFileName().toString());
+    }
+    if (workspace.isOpen()
+        && sameFolder(workspace.session().root(), project.folder(entry))
+        && !closeModel()) return false;
+    try {
+      project = project.removeModel(entry.id(), target);
+    } catch (IOException | dev.architect.project.ProjectException e) {
+      dialogs.error("Cannot remove model", String.valueOf(e.getMessage()));
+      return false;
+    }
+    showProject();
+    setStatus(
+        "Removed model '"
+            + name
+            + "'"
+            + (target == null ? "; its folder was deleted" : "; moved to " + target));
+    return true;
+  }
+
+  private static boolean sameFolder(Path a, Path b) {
+    try {
+      return a.toRealPath().equals(b.toRealPath());
+    } catch (IOException e) {
+      return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+    }
+  }
+
+  /**
    * Adds a profile folder the user chooses to the project's library as a new version; models adopt
    * it through an upgrade (the banner, or Upgrade Models of a Profile).
    */
@@ -2724,6 +2798,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("newProject", "New Project…", key(KeyEvent.VK_N, shift), this::newProject);
     define("openProject", "Open Project…", key(KeyEvent.VK_O, shift), this::openProject);
     define("importModel", "Import Model into Project…", null, this::importModel);
+    define("removeModel", "Remove Model from Project…", null, this::removeModelFromProject);
     define("addProfile", "Add Profile Version to Project…", null, this::addProfileVersion);
     define("upgradeProject", "Upgrade Models of a Profile…", null, this::upgradeProfileModels);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
@@ -2929,7 +3004,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       file.add(new JMenuItem(actions.get(name)));
     file.add(recentMenu);
     file.addSeparator();
-    for (var name : List.of("new", "open", "importModel"))
+    for (var name : List.of("new", "open", "importModel", "removeModel"))
       file.add(new JMenuItem(actions.get(name)));
     file.addMenuListener(
         new javax.swing.event.MenuListener() {

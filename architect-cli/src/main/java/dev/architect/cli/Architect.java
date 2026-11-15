@@ -23,6 +23,8 @@ public final class Architect {
                                          selects the newest library or bundled version)
         project add-profile <project> <profile-dir>
                                          add a profile version to the library
+        project remove <project> <model> [--move-to <dir>] [--force]
+                                         remove a model: delete its folder or move it out
         project edit-profile <project> <edits.json> --profile <id> [--to <version>] [--dry-run]
                                          apply edits (new properties, stereotypes, ...) to a
                                          library profile and add the next version

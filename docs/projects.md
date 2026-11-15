@@ -37,6 +37,12 @@ uses, so it opens, validates, diffs and merges on its own. The project lists it 
   (`DUPLICATE_MODEL`).
 - **New model** creates one inside the project from a bundled profile, a library profile (newest
   version), or a profile folder (which joins the library).
+- **Remove** takes a model out of the project (`project remove`, or **File › Remove Model from
+  Project…**): its folder is deleted, or moved to a folder outside the project with `--move-to`
+  (without its local state). A model open for editing is refused (`MODEL_IN_USE`). While other
+  models reference or show its elements, the command lists them and needs `--force`; their
+  references then become `UNRESOLVED_MODEL_REFERENCE` warnings. Profile versions stay in the
+  library.
 - Opening a project checks it against its folders: a listed model whose folder is missing
   (`MISSING_MODEL`) or holds another model (`MODEL_ID_MISMATCH`) is an error; a model folder the
   project does not list (`UNLISTED_MODEL`, for example after an interrupted import) is a warning.
@@ -74,6 +80,7 @@ java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]
 java -jar architect.jar project add-profile <project> <profile-dir>
 java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>
     [--from <version>] [--to <version>] [--dry-run]        # exit 1 when the result has errors
+java -jar architect.jar project remove <project> <model> [--move-to <dir>] [--force]
 java -jar architect.jar project list <project>
 java -jar architect.jar project validate <project>      # exit 1 on any error
 java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]
@@ -88,8 +95,8 @@ inside a project or not.
 
 **File › New Project…** and **Open Project…** (also **Open Recent**) open a project; the
 **Project** tab of the primary panel lists its models with their profile versions and the library.
-Double-click a model to open it; **File › New Model…**, **Open Model…** and **Import Model into
-Project…** work within the project. **File › Profile › Add Profile Version to Project…** and
+Double-click a model to open it; **File › New Model…**, **Open Model…**, **Import Model into
+Project…** and **Remove Model from Project…** work within the project. **File › Profile › Add Profile Version to Project…** and
 **Upgrade Models of a Profile…** manage the library; the upgrade banner of an open model also
 offers library versions. Opening a model folder that is not in a project offers to
 import a copy into the open project, a new project or another project.
@@ -113,7 +120,8 @@ point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
   project, or after the target was deleted in its own model, the reference is an
   `UNRESOLVED_MODEL_REFERENCE` **warning**, never an error: the model opens and stays editable.
 - **Impact.** Deleting elements in their own model lists the items of other models that reference
-  them (they keep the warning until changed); **Find Usages** names references from other models.
+  them (they keep the warning until changed); **Find Usages** and MCP `find_usages`
+  (`otherModels`) name references from other models.
   Renaming needs no update: references are by ID.
 
 In the desktop, reference fields and **Add** lists offer matching elements of other models as

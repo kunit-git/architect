@@ -410,6 +410,53 @@ public final class Project {
     return open(root);
   }
 
+  /**
+   * Removes a model from the project: its entry and its folder, which is deleted, or moved to
+   * {@code moveTo} (a new folder outside the project, without its local state). A model open for
+   * editing is refused ({@code MODEL_IN_USE}). References to it from other models are not checked
+   * here ({@link ProjectReferences#dependents}); they become {@code UNRESOLVED_MODEL_REFERENCE}
+   * warnings. Profile versions stay in the library.
+   */
+  public Project removeModel(UUID id, Path moveTo) throws IOException {
+    var entry =
+        manifest
+            .model(id)
+            .orElseThrow(() -> new ProjectException("NOT_FOUND", "The project has no model " + id));
+    var folder = folder(entry);
+    if (moveTo != null) {
+      moveTo = moveTo.toAbsolutePath().normalize();
+      if (moveTo.startsWith(root))
+        throw new ProjectException(
+            "INVALID_TARGET", "Move the model outside the project, not to " + moveTo);
+      if (Files.exists(moveTo))
+        throw new ProjectException("INVALID_TARGET", moveTo + " already exists");
+    }
+    Path staging = null;
+    if (Files.isDirectory(folder)) {
+      try (var lock = dev.architect.storage.ModelLock.acquire(folder)) {
+        // Free: nobody edits the model now. Release before renaming (Windows keeps open files).
+      } catch (dev.architect.storage.ModelLockedException e) {
+        throw new ProjectException("MODEL_IN_USE", e.getMessage());
+      }
+      staging = folder.resolveSibling(".removing-" + folder.getFileName());
+      Files.move(folder, staging, StandardCopyOption.ATOMIC_MOVE);
+    }
+    try {
+      write(root, manifest.without(id));
+    } catch (IOException | RuntimeException e) {
+      if (staging != null) Files.move(staging, folder, StandardCopyOption.ATOMIC_MOVE);
+      throw e;
+    }
+    if (staging != null) {
+      if (moveTo != null) {
+        Files.createDirectories(moveTo.getParent());
+        copyModel(staging, moveTo);
+      }
+      deleteTree(staging);
+    }
+    return open(root);
+  }
+
   // ---- helpers --------------------------------------------------------------------------------
 
   /** {@code models/<slug>}, with a numeric suffix when the folder is taken. */

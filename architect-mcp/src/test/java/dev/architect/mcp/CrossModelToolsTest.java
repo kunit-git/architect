@@ -122,6 +122,68 @@ class CrossModelToolsTest {
       assertEquals(1, nodes.size());
       assertEquals(ServicesModel.MODEL.toString(), nodes.getFirst().get("foreignModel"));
       assertTrue(nodes.getFirst().get("label").toString().contains("Payments"), nodes.toString());
+      session.save();
+    }
+
+    // The other model: its project, the usage from Search, and the next version of its profile.
+    var landscape = b.project().model(ServicesModel.MODEL).orElseThrow();
+    try (var session = Session.open(b.project().folder(landscape))) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "desktop-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              ProfileRuntime.standard());
+      @SuppressWarnings("unchecked")
+      var info =
+          (Map<String, Object>)
+              tools.call(writer, "get_model_info", Map.of("catalog", "none")).get("project");
+      assertEquals("P", info.get("name"));
+      assertEquals(2, ((List<?>) info.get("models")).size());
+      assertEquals(List.of(TestProfiles.SERVICES + "@1.0.0"), info.get("profiles"));
+
+      var usages =
+          tools.call(writer, "find_usages", Map.of("id", ServicesModel.PAYMENTS.toString()));
+      var other = (List<?>) usages.get("otherModels");
+      assertEquals(1, other.size(), usages.toString());
+      var use = (Map<?, ?>) other.getFirst();
+      assertEquals(b.model().id().toString(), use.get("modelId"));
+      assertEquals("Search", use.get("model"));
+      assertEquals("Indexer", use.get("source"));
+      assertEquals("onCall", use.get("property"));
+
+      var edits =
+          List.of(
+              Map.of(
+                  "op",
+                  "putProperty",
+                  "stereotype",
+                  "Service",
+                  "property",
+                  Map.of("key", "sla", "label", "SLA (%)", "type", "decimal")));
+      var dry = tools.call(writer, "edit_profile", Map.of("edits", edits, "dryRun", true));
+      assertEquals("1.1.0", dry.get("version"), dry.toString());
+      assertEquals("additive", dry.get("impact"));
+      assertEquals(false, dry.get("added"));
+      var edited = tools.call(writer, "edit_profile", Map.of("edits", edits));
+      assertEquals(true, edited.get("added"), edited.toString());
+      assertEquals(true, edited.get("ok"));
+      var plan = tools.call(writer, "plan_profile_upgrade", Map.of("version", "1.1.0"));
+      assertEquals(true, plan.get("ok"), plan.toString());
+
+      var bad =
+          assertThrows(
+              ToolError.class,
+              () ->
+                  tools.call(
+                      writer, "edit_profile", Map.of("edits", List.of(Map.of("op", "rename")))));
+      assertEquals("INVALID_EDIT", bad.code());
+      var reader = new AgentClient("r", "Reader", AccessMode.READ_ONLY);
+      assertEquals(
+          "ACCESS_DENIED",
+          assertThrows(
+                  ToolError.class, () -> tools.call(reader, "edit_profile", Map.of("edits", edits)))
+              .code());
     }
   }
 }

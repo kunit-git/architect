@@ -28,14 +28,16 @@ final class ProjectCommands {
           + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]"
           + " [--mapping <file.json>] [--dry-run] [--json]\n"
           + "       java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>"
-          + " [--from <version>] [--to <version>] [--dry-run]";
+          + " [--from <version>] [--to <version>] [--dry-run]\n"
+          + "       java -jar architect.jar project remove <project> <model> [--move-to <dir>]"
+          + " [--force]";
 
   static int run(String[] args, PrintStream out, PrintStream err) {
     if (args.length < 3) return usage(err);
     var positional = new ArrayList<String>();
     String name = null, profile = null, version = null, from = null;
-    Path mapping = null;
-    boolean dryRun = false, json = false;
+    Path mapping = null, moveTo = null;
+    boolean dryRun = false, json = false, force = false;
     for (int i = 2; i < args.length; i++) {
       switch (args[i]) {
         case "--name" -> {
@@ -58,6 +60,14 @@ final class ProjectCommands {
           if (mapping != null || i + 1 >= args.length) return usage(err);
           mapping = Path.of(args[++i]);
         }
+        case "--move-to" -> {
+          if (moveTo != null || i + 1 >= args.length) return usage(err);
+          moveTo = Path.of(args[++i]);
+        }
+        case "--force" -> {
+          if (force) return usage(err);
+          force = true;
+        }
         case "--dry-run" -> {
           if (dryRun) return usage(err);
           dryRun = true;
@@ -76,7 +86,7 @@ final class ProjectCommands {
     var expected =
         switch (command) {
           case "init", "list", "validate", "new", "upgrade" -> 1;
-          case "import", "add-profile", "edit-profile" -> 2;
+          case "import", "add-profile", "edit-profile", "remove" -> 2;
           default -> -1;
         };
     if (expected != positional.size()) return usage(err);
@@ -85,6 +95,7 @@ final class ProjectCommands {
     if (profile != null && !(command.equals("new") || upgrade || edit)) return usage(err);
     if ((upgrade || edit) && profile == null) return usage(err);
     if (from != null && !edit) return usage(err);
+    if ((moveTo != null || force) && !command.equals("remove")) return usage(err);
     if (edit && (mapping != null || json)) return usage(err);
     if (!upgrade && !edit && (version != null || mapping != null || dryRun || json))
       return usage(err);
@@ -108,6 +119,7 @@ final class ProjectCommands {
                 dryRun,
                 out,
                 err);
+        case "remove" -> remove(Project.open(dir), positional.get(1), moveTo, force, out, err);
         case "upgrade" ->
             upgrade(Project.open(dir), profile, version, mapping, dryRun, json, out, err);
         default -> validate(Project.open(dir), out);
@@ -432,6 +444,43 @@ final class ProjectCommands {
               + draft.version()
               + "'");
     }
+    return ModelCommands.OK;
+  }
+
+  /**
+   * Removes a model (by ID, folder or name) from the project, deleting its folder or moving it out
+   * with {@code --move-to}. Refused without {@code --force} while other models reference it.
+   */
+  static int remove(
+      Project project, String key, Path moveTo, boolean force, PrintStream out, PrintStream err)
+      throws IOException {
+    var capabilities = ModelCommands.RUNTIME.capabilities();
+    var entry = project.find(key, capabilities);
+    if (entry.isEmpty()) {
+      err.println("No single model '" + key + "' in project '" + project.name() + "'");
+      return ModelCommands.FAILED;
+    }
+    var name = project.name(entry.get(), capabilities);
+    var dependents =
+        dev.architect.project.ProjectReferences.dependents(project, entry.get().id(), capabilities);
+    if (!dependents.isEmpty()) {
+      (force ? out : err).println("Other models reference or show elements of '" + name + "':");
+      dependents.forEach(d -> (force ? out : err).println("  " + d));
+      if (!force) {
+        err.println(
+            "Nothing was removed; pass --force to remove it anyway (their references become"
+                + " UNRESOLVED_MODEL_REFERENCE warnings)");
+        return ModelCommands.FAILED;
+      }
+    }
+    project.removeModel(entry.get().id(), moveTo);
+    out.println(
+        "Removed model '"
+            + name
+            + "' ("
+            + entry.get().path()
+            + ")"
+            + (moveTo == null ? "; its folder was deleted" : "; moved to " + moveTo));
     return ModelCommands.OK;
   }
 }

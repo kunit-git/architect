@@ -359,6 +359,89 @@ class ProjectCommandsTest {
   }
 
   @Test
+  void aModelIsRemovedUnlessOthersReferenceIt() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString()));
+    assertEquals(
+        0, run("project", "import", p.toString(), SAMPLES.resolve("shop").toString()), output());
+    assertEquals(
+        0,
+        run("project", "import", p.toString(), SAMPLES.resolve("services-landscape").toString()));
+    var out = temp.resolve("out/shop");
+    assertEquals(
+        0, run("project", "remove", p.toString(), "Shop", "--move-to", out.toString()), output());
+    assertTrue(output().contains("Removed model 'Shop' (models/shop); moved to"), output());
+    assertFalse(Files.exists(p.resolve("models/shop")));
+    assertEquals(0, run("validate", out.toString()), output());
+    assertEquals(1, Project.open(p).models().size());
+    assertEquals(0, run("project", "validate", p.toString()), output());
+    assertFalse(output().contains("UNLISTED_MODEL"), output());
+
+    // A model another model references needs --force.
+    assertEquals(
+        0,
+        run(
+            "project",
+            "new",
+            p.toString(),
+            "--name",
+            "Search",
+            "--profile",
+            "com.example.services"));
+    var project = Project.open(p);
+    var search = project.find("Search", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var landscape =
+        project.find("Shop landscape", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var payments =
+        dev.architect.storage.GenericReader.load(project.folder(landscape))
+            .snapshot()
+            .items()
+            .stream()
+            .filter(
+                i ->
+                    i.get("name")
+                        .equals(
+                            java.util.Optional.of(
+                                new dev.architect.model.generic.Value.Text("Payments"))))
+            .findFirst()
+            .orElseThrow()
+            .id();
+    try (var session = dev.architect.commands.generic.Session.open(project.folder(search))) {
+      session.setForeignModels(
+          new dev.architect.project.ProjectModels(
+              project, search.id(), ModelCommands.RUNTIME.capabilities()));
+      var map =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateDiagram(
+                      new dev.architect.model.generic.DiagramTypeId(
+                          "com.example.services", "ServiceMap"),
+                      session.state().snapshot().modelId(),
+                      "Map"))
+              .created()
+              .getFirst();
+      session.execute(
+          new dev.architect.commands.generic.AddNode(
+              map, payments, dev.architect.model.Bounds.of(0, 0, 200, 100)));
+      session.save();
+      // Open models are not removed.
+      assertEquals(1, run("project", "remove", p.toString(), "Search", "--force"));
+      assertTrue(output().contains("MODEL_IN_USE"), output());
+    }
+    assertEquals(1, run("project", "remove", p.toString(), landscape.id().toString()));
+    assertTrue(output().contains("Search (1 element(s))"), output());
+    assertTrue(output().contains("Nothing was removed"), output());
+    assertEquals(
+        0, run("project", "remove", p.toString(), landscape.id().toString(), "--force"), output());
+    assertTrue(output().contains("its folder was deleted"), output());
+    assertFalse(Files.exists(p.resolve(landscape.path())));
+    assertEquals(0, run("project", "validate", p.toString()), output());
+    assertTrue(output().contains("models/search: 0 error(s), 1 warning(s)"), output());
+    assertEquals(1, run("project", "remove", p.toString(), "nope"));
+    assertEquals(2, run("project", "remove", p.toString()));
+  }
+
+  @Test
   void usageErrors() {
     assertEquals(2, run("project"));
     assertEquals(2, run("project", "bogus", "x"));

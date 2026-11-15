@@ -4,7 +4,8 @@ A custom profile evolves by **new versions**: a released version never changes
 ([projects](projects.md#profile-library)). Profile editing prepares the next version of a library
 profile from typed edits, checks it, and adds it to the project's library; models then move to it
 by an ordinary [profile upgrade](projects.md#profile-library). It is the foundation of a future
-graphical profile editor and is used today from the CLI (and from Java).
+graphical profile editor and is used today from the CLI, MCP (`edit_profile`, see
+[MCP](mcp.md)) and Java.
 
 ## Model
 
@@ -75,4 +76,3 @@ Then `project upgrade <project> --profile <id>` moves the models.
 ## Planned
 
 - A graphical profile editor in the desktop on the same drafts.
-- An MCP tool taking the same edits.

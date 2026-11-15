@@ -92,6 +92,45 @@ class ProjectWindowTest {
   }
 
   @Test
+  void aModelIsRemovedFromTheProjectDeletedOrMovedOut() throws Exception {
+    var project = Project.create(temp.resolve("p"), "P");
+    var shop =
+        project.importModel(UmlWindows.shop(temp.resolve("src/shop")), UmlSamples.capabilities());
+    shop.project().createModel("Orders", UmlSamples.environment());
+    var shopFolder = shop.project().folder(shop.model());
+    Edt.run(() -> assertTrue(panel.open(shopFolder)));
+    assertTrue(panel.workspace().isOpen());
+
+    int shopIndex = Project.open(project.root()).models().indexOf(shop.model());
+    // Cancelled at the second question: nothing changes.
+    dialogs.then(shopIndex, 2);
+    Edt.run(() -> assertFalse(panel.removeModelFromProject()));
+    assertEquals(2, Project.open(project.root()).models().size());
+
+    // The open model is closed and its folder deleted.
+    dialogs.then(shopIndex, 0);
+    Edt.run(() -> assertTrue(panel.removeModelFromProject(), dialogs.asked.toString()));
+    assertTrue(dialogs.asked.stream().anyMatch(q -> q.startsWith("choose: Remove model")));
+    assertFalse(panel.workspace().isOpen());
+    assertFalse(Files.exists(shopFolder));
+    assertEquals(1, panel.project().models().size());
+    Edt.run(() -> assertTrue(panel.projectPanel().rowsText().contains("Models (1)")));
+
+    // The other is moved out of the project.
+    var out = temp.resolve("moved");
+    Files.createDirectories(out);
+    var left = panel.project().models().getFirst();
+    dialogs.then(0, 1, out);
+    Edt.run(() -> assertTrue(panel.removeModelFromProject(), dialogs.asked.toString()));
+    assertTrue(panel.project().models().isEmpty());
+    assertTrue(
+        Files.isRegularFile(
+            out.resolve(Path.of(left.path()).getFileName().toString())
+                .resolve(dev.architect.storage.ModelLayout.MANIFEST)));
+    assertFalse(Files.exists(project.root().resolve(left.path())));
+  }
+
+  @Test
   void openingAProjectOrAModelInsideItSetsTheProject() throws Exception {
     var project = Project.create(temp.resolve("p"), "Shop project");
     var imported =
