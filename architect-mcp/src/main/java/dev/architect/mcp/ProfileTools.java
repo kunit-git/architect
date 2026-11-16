@@ -883,6 +883,8 @@ public final class ProfileTools implements McpTools {
         out.put("ids", aliases(built.aliases()));
         out.put("idsAreIllustrative", true);
         out.put("changes", changes(preview.delta()));
+        var dropped = droppedByRetype(built.edits(), preview);
+        if (!dropped.isEmpty()) out.put("droppedValues", dropped);
         out.put("newFindings", preview.newFindings().stream().map(ProfileTools::finding).toList());
       } catch (CommandException e) {
         out.put("outcome", "rejected");
@@ -891,6 +893,27 @@ public final class ProfileTools implements McpTools {
       }
       return out;
     }
+  }
+
+  /** The stored values each retyped item loses: keys it had before the change set and not after. */
+  private static List<Map<String, Object>> droppedByRetype(List<Edit> edits, Preview preview) {
+    var out = new ArrayList<Map<String, Object>>();
+    var seen = new HashSet<UUID>();
+    for (var edit : edits) {
+      if (!(edit instanceof Retype r) || !seen.add(r.item())) continue;
+      var before = preview.base().snapshot().item(r.item());
+      var after = preview.result().snapshot().item(r.item());
+      if (before.isEmpty() || after.isEmpty()) continue;
+      var keys = new TreeSet<>(before.get().values().keySet());
+      keys.removeAll(after.get().values().keySet());
+      if (keys.isEmpty()) continue;
+      var entry = new LinkedHashMap<String, Object>();
+      entry.put("id", r.item().toString());
+      entry.put("stereotype", after.get().stereotype().toString());
+      entry.put("values", List.copyOf(keys));
+      out.add(entry);
+    }
+    return out;
   }
 
   private Map<String, Object> apply(AgentClient client, Map<String, Object> arguments) {
@@ -1823,7 +1846,7 @@ public final class ProfileTools implements McpTools {
         """
         "operations": {
           "type": "array", "minItems": 1, "maxItems": 200,
-          "description": "Typed operations applied in order as one transaction. Ops: create {alias?, stereotype, ownerId, ownerRole?, values?}; connect {alias?, stereotype, endpoints: {role: [ids]}, ownerId?, values?} (an owner-bound role makes its endpoint the owner); run_recipe {diagramId, recipe (a recipe ID of the diagram's type as get_catalog lists it, unqualified), inputs: {inputId: id, or [ids] for an input with a count}, existing?: {step: id}, x?, y?, parentId?} (a palette tool: x, y are relative to parentId when given; existing gives an item a reuse step uses instead of creating one); set {id, path, value|null} (path: key, key[i] or key[i].field); move {id, ownerId, ownerRole?}; delete {ids}; duplicate {ids, ownerId?}; create_diagram {alias?, diagramType, ownerId, name}; rename_diagram {id, name}; add_node {alias?, diagramId, itemId, presentation?, parentId?, x, y, width?, height?}; add_edge {alias?, diagramId, itemId, presentation?}; show_with_contents {diagramId, itemId, x, y} (the item with what it owns nested inside and the relationships among what is drawn; for an element of another model of the project, from that model, read-only); place_node {id, parentId?, x, y, width, height} (a drop: nesting follows the diagram type, which may make the parent's item the owner); set_route {id, points?, hub?}; set_label {id, label, offset|null} (moves a line's label, \\"label\\" or an end's \\"end0\\", \\"end1\\"…, or a node's text drawn outside its shape, \\"outside\\", by offset {x, y} from where it is drawn; null puts it back); remove_views {ids} (never deletes items); add_library {library, ownerId} (adds a library the catalog lists, such as UML's primitive types, under ownerId; its items keep their IDs and cannot be edited). Values use the canonical item JSON of the catalog. IDs, also inside values, may be \\"$alias\\" of an earlier create.",
+          "description": "Typed operations applied in order as one transaction. Ops: create {alias?, stereotype, ownerId, ownerRole?, values?}; connect {alias?, stereotype, endpoints: {role: [ids]}, ownerId?, values?} (an owner-bound role makes its endpoint the owner); run_recipe {diagramId, recipe (a recipe ID of the diagram's type as get_catalog lists it, unqualified), inputs: {inputId: id, or [ids] for an input with a count}, existing?: {step: id}, x?, y?, parentId?} (a palette tool: x, y are relative to parentId when given; existing gives an item a reuse step uses instead of creating one); set {id, path, value|null} (path: key, key[i] or key[i].field); move {id, ownerId, ownerRole?}; retype {id, stereotype} (changes an item to a concrete specialization or generalization of its stereotype, keeping its ID, owner, references and views; values the new type does not declare are dropped, its defaults added); delete {ids}; duplicate {ids, ownerId?}; create_diagram {alias?, diagramType, ownerId, name}; rename_diagram {id, name}; add_node {alias?, diagramId, itemId, presentation?, parentId?, x, y, width?, height?}; add_edge {alias?, diagramId, itemId, presentation?}; show_with_contents {diagramId, itemId, x, y} (the item with what it owns nested inside and the relationships among what is drawn; for an element of another model of the project, from that model, read-only); place_node {id, parentId?, x, y, width, height} (a drop: nesting follows the diagram type, which may make the parent's item the owner); set_route {id, points?, hub?}; set_label {id, label, offset|null} (moves a line's label, \\"label\\" or an end's \\"end0\\", \\"end1\\"…, or a node's text drawn outside its shape, \\"outside\\", by offset {x, y} from where it is drawn; null puts it back); remove_views {ids} (never deletes items); add_library {library, ownerId} (adds a library the catalog lists, such as UML's primitive types, under ownerId; its items keep their IDs and cannot be edited). Values use the canonical item JSON of the catalog. IDs, also inside values, may be \\"$alias\\" of an earlier create.",
           "items": {"type": "object", "required": ["op"], "properties": {"op": {"enum": %s}}}
         }"""
             .formatted(

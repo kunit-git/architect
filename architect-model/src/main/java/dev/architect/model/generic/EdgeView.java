@@ -110,6 +110,11 @@ public record EdgeView(
         id, diagramId, itemId, presentation, ends, points, newHub, style, extensions, labels);
   }
 
+  public EdgeView withPresentation(String newPresentation) {
+    return new EdgeView(
+        id, diagramId, itemId, newPresentation, ends, points, hub, style, extensions, labels);
+  }
+
   public EdgeView withStyle(Style newStyle) {
     return new EdgeView(
         id, diagramId, itemId, presentation, ends, points, hub, newStyle, extensions, labels);

@@ -69,6 +69,84 @@ class UmlProfileToolsTest {
         ProfileSource.disk(dir, runtime()), AccessMode.READ_ONLY, new ActivityLog(), runtime());
   }
 
+  /** An agent changes a class into a component, keeping its ID (PX2 of FIX_ARCH.md). */
+  @Test
+  void anAgentRetypesAnItemAlongItsHierarchy() throws Exception {
+    try (var session =
+        Session.open(
+            shop(),
+            UmlSamples.capabilities(),
+            Map.of(),
+            UUID::randomUUID,
+            Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "standalone-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              runtime());
+      var toComponent =
+          List.of(
+              args(
+                  "op",
+                  "retype",
+                  "id",
+                  ORDER.toString(),
+                  "stereotype",
+                  "org.architect.uml:Component"));
+      var preview =
+          tools.call(
+              reader,
+              "preview_change_set",
+              args(
+                  "operations",
+                  toComponent,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision()));
+      assertEquals("valid", preview.get("outcome"), preview.toString());
+      assertNull(preview.get("droppedValues"), "a component declares every class property");
+      var applied =
+          tools.call(
+              writer,
+              "apply_change_set",
+              args(
+                  "operations",
+                  toComponent,
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision(),
+                  "idempotencyKey",
+                  "retype-1"));
+      assertEquals("applied", applied.get("outcome"), applied.toString());
+      assertEquals(
+          "org.architect.uml:Component",
+          session.state().snapshot().item(ORDER).orElseThrow().stereotype().toString());
+      var unrelated =
+          tools.call(
+              reader,
+              "preview_change_set",
+              args(
+                  "operations",
+                  List.of(
+                      args(
+                          "op",
+                          "retype",
+                          "id",
+                          ORDER.toString(),
+                          "stereotype",
+                          "org.architect.uml:Interface")),
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision()));
+      assertEquals("rejected", unrelated.get("outcome"));
+      assertEquals("INVALID_VALUE", unrelated.get("code"));
+    }
+  }
+
   /** An agent finds UML's standard libraries in the catalog and adds them (milestone 4e). */
   @Test
   void anAgentAddsAStandardLibraryListedInTheCatalog() throws Exception {

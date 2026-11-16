@@ -908,6 +908,12 @@ text (see below). All models use native format
 - **Properties:** the form beside the diagram is generated from the stereotype: text, numbers,
   choices, references offering only valid targets, lists with **Add**, **Remove** and arrows, and
   nested structures. A value the profile's rules refuse is not applied, and the reason is shown.
+- **Change type:** **Edit › Change Type…** (also in the tree's context menu) turns the selected
+  items into a more specific or more general type of their own, such as a UML component into a
+  microservice of a profile derived from UML, and back. The items keep their identity, owner,
+  relationships and diagram shapes; a shape switches to the new type's notation where the old one
+  cannot show it. The choice lists the values each type would drop. Agents use the `retype`
+  change-set operation.
 - **Profile information:** **File › Profile Information…** shows the profile, its versions,
   digests, packages, capabilities and diagnostics.
 - **Author a profile:** **Profile › Validate Profile Folder…** checks a folder; **Profile ›

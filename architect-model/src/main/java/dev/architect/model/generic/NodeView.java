@@ -64,6 +64,11 @@ public record NodeView(
         id, diagramId, itemId, presentation, newParent, b, style, extensions, labels);
   }
 
+  public NodeView withPresentation(String newPresentation) {
+    return new NodeView(
+        id, diagramId, itemId, newPresentation, parentId, bounds, style, extensions, labels);
+  }
+
   public NodeView withStyle(Style newStyle) {
     return new NodeView(
         id, diagramId, itemId, presentation, parentId, bounds, newStyle, extensions, labels);

@@ -288,6 +288,50 @@ class ProfileModelPanelTest {
   }
 
   @Test
+  void changeTypeRetypesTheSelectionAndListsTheValuesItDrops() throws Exception {
+    var dir = temp.resolve("change-type");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    var gateway = dev.architect.testkit.ServicesModel.GATEWAY;
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            assertTrue(panel.open(dir));
+            panel.tree().select(gateway);
+            dialogs.then(0);
+            panel.changeTypeSelection();
+            var asked = dialogs.asked.getLast();
+            assertTrue(asked.contains("com.example.services:Service"), asked);
+            assertTrue(asked.contains("vendor"), asked);
+            var s = panel.workspace().state().snapshot();
+            var item = s.item(gateway).orElseThrow();
+            assertEquals("Service", item.stereotype().name());
+            assertTrue(item.get("vendor").isEmpty());
+            assertTrue(
+                s.nodes().values().stream()
+                    .filter(n -> n.itemId().equals(gateway))
+                    .allMatch(n -> n.presentation().equals("com.example.services:Service.box")),
+                s.nodes().toString());
+            panel.workspace().undo();
+            assertEquals(
+                "ExternalService",
+                panel
+                    .workspace()
+                    .state()
+                    .snapshot()
+                    .item(gateway)
+                    .orElseThrow()
+                    .stereotype()
+                    .name());
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  @Test
   void focusModeFadesWhatIsNotConnectedToTheSelection() throws Exception {
     var dir = temp.resolve("focus");
     Edt.run(

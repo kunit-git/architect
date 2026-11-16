@@ -13,6 +13,7 @@ public sealed interface Edit
         CreateConnection,
         RunRecipe,
         SetValue,
+        Retype,
         MoveItem,
         Retarget,
         Reorder,

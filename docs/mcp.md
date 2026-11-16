@@ -151,6 +151,7 @@ A recipe contract in `get_catalog` lists its `inputs` (`id`, `label`, accepted s
 Recipes outside the palette (for UML, `attribute` and `operation`) are listed too.
 | `set` | `id`, `path` (`key`, `key[i]`, `key[i].field`), `value` or `null` to remove |
 | `move` | `id`, `ownerId`, `ownerRole?` |
+| `retype` | `id`, `stereotype`: a concrete specialization or generalization of the item's stereotype. Keeps the ID, owner, references and views (a view switches to a presentation of the new type where needed); values the new type does not declare or does not accept are dropped, and `preview_change_set` lists them as `droppedValues` |
 | `delete` / `duplicate` | `ids` / `ids`, `ownerId?` |
 | `create_diagram` / `rename_diagram` | `alias?`, `diagramType`, `ownerId`, `name` / `id`, `name` |
 | `add_node` / `add_edge` | `alias?`, `diagramId`, `itemId`, `presentation?`, and for nodes `parentId?`, `x`, `y`, `width?`, `height?` |

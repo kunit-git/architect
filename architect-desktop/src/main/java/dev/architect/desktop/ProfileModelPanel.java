@@ -2192,6 +2192,57 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     run("Move", edits);
   }
 
+  /**
+   * Changes the selected items to a specialization or generalization their stereotypes share,
+   * keeping IDs, references and views; the choice lists the values each type would drop.
+   */
+  void changeTypeSelection() {
+    if (!workspace.isOpen()) return;
+    var s = workspace.state().snapshot();
+    var items =
+        selectedItems().stream()
+            .map(id -> s.item(id).orElse(null))
+            .filter(Objects::nonNull)
+            .toList();
+    if (items.isEmpty()) return;
+    var env = s.environment();
+    var candidates = new ArrayList<>(Retype.candidates(env, items.getFirst().stereotype()));
+    for (var item : items.subList(1, items.size()))
+      candidates.retainAll(Retype.candidates(env, item.stereotype()));
+    candidates.removeIf(c -> items.stream().allMatch(i -> i.stereotype().equals(c)));
+    if (candidates.isEmpty()) {
+      setStatus("The selection has no specialization or generalization to change to");
+      return;
+    }
+    var rows = new ArrayList<List<String>>();
+    for (var c : candidates) {
+      var dropped = new TreeSet<String>();
+      for (var item : items) dropped.addAll(Retype.dropped(env, s, item, c));
+      var label = env.stereotype(c).map(st -> st.label()).orElse(c.name());
+      rows.add(
+          List.of(
+              label,
+              c.toString(),
+              env.isA(c, items.getFirst().stereotype()) ? "more specific" : "more general",
+              dropped.isEmpty() ? "" : String.join(", ", dropped)));
+    }
+    int chosen =
+        dialogs.chooseRow(
+            "Change Type",
+            "Change "
+                + (items.size() == 1
+                    ? Names.kind(s, items.getFirst().id())
+                    : items.size() + " items")
+                + " to:",
+            List.of("Type", "ID", "Direction", "Values dropped"),
+            rows);
+    if (chosen < 0) return;
+    var target = candidates.get(chosen);
+    var edits = new ArrayList<Edit>();
+    for (var item : items) edits.add(new Retype(item.id(), target));
+    run("Change type", edits);
+  }
+
   private static boolean within(Snapshot s, UUID id, UUID ancestor) {
     var seen = new HashSet<UUID>();
     for (var at = id;
@@ -3053,6 +3104,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("duplicate", "Duplicate", key(KeyEvent.VK_D, 0), this::duplicateSelection);
     define("delete", "Delete from Model…", key(KeyEvent.VK_DELETE, 0), this::deleteSelection);
     define("move", "Move to…", null, this::moveSelection);
+    define("changeType", "Change Type…", null, this::changeTypeSelection);
     define("newElement", "New Element…", key(KeyEvent.VK_N, shift), this::newElement);
     define("moveUp", "Move Up", key(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), () -> reorder(-1));
     define(
@@ -3130,6 +3182,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "rename",
             "duplicate",
             "move",
+            "changeType",
             "moveUp",
             "moveDown",
             "find",
@@ -3238,7 +3291,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     for (var name : List.of("cut", "copy", "copyImage", "paste", "pasteViews"))
       edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
-    for (var name : List.of("rename", "duplicate", "delete", "move", "moveUp", "moveDown"))
+    for (var name :
+        List.of("rename", "duplicate", "delete", "move", "changeType", "moveUp", "moveDown"))
       edit.add(new JMenuItem(actions.get(name)));
     edit.addSeparator();
     for (var name : List.of("find", "usages")) edit.add(new JMenuItem(actions.get(name)));
@@ -3461,7 +3515,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     menu.addSeparator();
     for (var name : List.of("cut", "copy", "paste")) menu.add(new JMenuItem(actions.get(name)));
     menu.addSeparator();
-    for (var name : List.of("rename", "duplicate", "move", "moveUp", "moveDown"))
+    for (var name : List.of("rename", "duplicate", "move", "changeType", "moveUp", "moveDown"))
       menu.add(new JMenuItem(actions.get(name)));
     menu.addSeparator();
     menu.add(new JMenuItem(actions.get("usages")));

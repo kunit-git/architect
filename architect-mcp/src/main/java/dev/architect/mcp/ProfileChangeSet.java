@@ -32,6 +32,7 @@ final class ProfileChangeSet {
           "run_recipe",
           "set",
           "move",
+          "retype",
           "delete",
           "duplicate",
           "create_diagram",
@@ -85,6 +86,7 @@ final class ProfileChangeSet {
               List.of("diagramId", "recipe", "inputs", "existing", "x", "y", "parentId");
           case "set" -> List.of("id", "path", "value");
           case "move" -> List.of("id", "ownerId", "ownerRole");
+          case "retype" -> List.of("id", "stereotype");
           case "delete", "remove_views" -> List.of("ids");
           case "duplicate" -> List.of("ids", "ownerId");
           case "create_diagram" -> List.of("alias", "diagramType", "ownerId", "name");
@@ -197,6 +199,7 @@ final class ProfileChangeSet {
               id(op, "id", true, where),
               id(op, "ownerId", true, where),
               op.string("ownerRole", false, 100));
+      case "retype" -> new Retype(id(op, "id", true, where), stereotype(op, where));
       case "delete" -> new DeleteItems(new TreeSet<>(idList(op, where)));
       case "add_library" -> {
         var library = op.string("library", true, 200);
