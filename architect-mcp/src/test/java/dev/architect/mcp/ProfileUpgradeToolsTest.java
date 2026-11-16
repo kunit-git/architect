@@ -160,4 +160,60 @@ class ProfileUpgradeToolsTest {
       assertEquals(true, plan.get("ok"));
     }
   }
+
+  /** A model of an extension of UML drops it by naming UML (PX1 of FIX_ARCH.md). */
+  @Test
+  @SuppressWarnings("unchecked")
+  void anAgentChangesAModelToTheProfileItsProfileExtends() throws Exception {
+    var capabilities = UmlProfile.install(Capabilities.none());
+    var runtime =
+        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var extension = temp.resolve("uml-services");
+    dev.architect.testkit.DirectoryContents.copy(
+        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize(),
+        extension);
+    var manifest = extension.resolve(ProfileManifest.FILE);
+    java.nio.file.Files.writeString(
+        manifest,
+        java.nio.file.Files.readString(manifest)
+            .replaceFirst(
+                "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
+                "$1\"" + UmlProfile.VERSION + "\""));
+    var loaded = Profiles.load(extension, List.of(), capabilities);
+    assertTrue(loaded.ok(), loaded.problems().toString());
+    var dir = temp.resolve("model");
+    try (var store =
+        GenericStore.create(dir, Snapshot.create(UUID.randomUUID(), "M", loaded.environment()))) {}
+    try (var session =
+        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "desktop-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              runtime);
+      var plan = tools.call(reader, "plan_profile_upgrade", Map.of("profile", "org.architect.uml"));
+      assertEquals(true, plan.get("ok"), plan.toString());
+      var applied =
+          tools.call(
+              writer,
+              "apply_profile_upgrade",
+              args(
+                  "profile",
+                  "org.architect.uml",
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  0L,
+                  "idempotencyKey",
+                  "drop-1"));
+      assertEquals("applied", applied.get("outcome"));
+      assertEquals(UmlProfile.ID, session.state().snapshot().manifest().profile());
+      var invalid =
+          assertThrows(
+              ToolError.class,
+              () -> tools.call(reader, "plan_profile_upgrade", Map.of("profile", "../x")));
+      assertEquals("INVALID_ARGUMENT", invalid.code());
+    }
+  }
 }

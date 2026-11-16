@@ -25,7 +25,8 @@ final class ProjectCommands {
           + "       java -jar architect.jar project new <project> --name <name> [--profile <dir|id>]\n"
           + "       java -jar architect.jar project add-profile <project> <profile-dir>\n"
           + "       java -jar architect.jar project list|validate|refresh-references <project>\n"
-          + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]"
+          + "       java -jar architect.jar project upgrade <project> --profile <id> [--to <version> |"
+          + " <profile-id>[@<version>]]"
           + " [--mapping <file.json>] [--dry-run] [--json]\n"
           + "       java -jar architect.jar project edit-profile <project> <edits.json> --profile <id>"
           + " [--from <version>] [--to <version>] [--dry-run]\n"
@@ -262,6 +263,15 @@ final class ProjectCommands {
     return result.hasErrors() ? ModelCommands.FAILED : ModelCommands.OK;
   }
 
+  private static boolean isVersion(String text) {
+    try {
+      dev.architect.model.generic.Version.parse(text);
+      return true;
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+  }
+
   /** Upgrades every model of a profile; exit 1 when any model is blocked or failed. */
   static int upgrade(
       Project project,
@@ -280,6 +290,20 @@ final class ProjectCommands {
       err.println("Not a profile ID: " + profile);
       return ModelCommands.FAILED;
     }
+    // --to is a version of the profile, or another profile's ID (optionally @version) that extends
+    // it or that it extends.
+    ProfileId target = null;
+    if (version != null && !isVersion(version)) {
+      int at = version.lastIndexOf('@');
+      var targetText = at > 0 ? version.substring(0, at) : version;
+      version = at > 0 ? version.substring(at + 1) : null;
+      try {
+        target = new ProfileId(targetText);
+      } catch (IllegalArgumentException e) {
+        err.println("Neither a version nor a profile ID: " + targetText);
+        return ModelCommands.FAILED;
+      }
+    }
     Object mapping = null;
     if (mappingFile != null)
       try {
@@ -294,6 +318,7 @@ final class ProjectCommands {
         dev.architect.project.ProjectUpgrade.run(
             project,
             id,
+            target,
             version,
             mapping,
             !dryRun,

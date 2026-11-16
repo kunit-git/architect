@@ -147,6 +147,8 @@ public final class Editor {
       }
     }
     follow(scope);
+    if (!scope.snapshot().binding().equals(state.snapshot().binding()))
+      ChangeProfile.requireUnused(state.snapshot(), scope.snapshot());
     var delta = scope.delta();
     if (delta.isEmpty()) return new Preview(state, state, delta, scope.createdIds());
     var next = delta.applyTo(state.snapshot());

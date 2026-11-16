@@ -264,4 +264,50 @@ class ProfileUpgradeCommandsTest {
     assertEquals(2, run("profile", "upgrade", "a", "--to"));
     assertEquals(2, run("profile", "upgrade", "a", "--bogus"));
   }
+
+  /**
+   * A UML model adopts an extension of UML from its folder and drops it again by ID (PX1 of
+   * FIX_ARCH.md).
+   */
+  @Test
+  void aModelAdoptsAnExtensionOfItsProfileAndDropsIt() throws IOException {
+    var model = temp.resolve("uml");
+    assertEquals(0, run("init", model.toString(), "--name", "Shop"), output());
+    var extension = temp.resolve("uml-services");
+    DirectoryContents.copy(
+        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize(),
+        extension);
+    var manifest = extension.resolve(ProfileManifest.FILE);
+    Files.writeString(
+        manifest,
+        Files.readString(manifest)
+            .replaceFirst(
+                "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
+                "$1\"" + UmlProfile.VERSION + "\""));
+
+    assertEquals(0, run("profile", "upgrade", model.toString(), "--to", extension.toString()));
+    assertTrue(
+        output().contains("Change profile org.architect.uml " + UmlProfile.VERSION), output());
+    assertEquals(
+        "com.example.umlservices",
+        GenericReader.load(model, ModelCommands.RUNTIME.capabilities())
+            .snapshot()
+            .manifest()
+            .profile()
+            .value());
+
+    assertEquals(
+        0, run("profile", "upgrade", model.toString(), "--to", "org.architect.uml"), output());
+    assertEquals(
+        "org.architect.uml",
+        GenericReader.load(model, ModelCommands.RUNTIME.capabilities())
+            .snapshot()
+            .manifest()
+            .profile()
+            .value());
+
+    assertEquals(
+        1, run("profile", "upgrade", model.toString(), "--to", SERVICES.toString()), output());
+    assertTrue(output().contains("neither extends"), output());
+  }
 }

@@ -1,6 +1,7 @@
 package dev.architect.commands.generic;
 
 import dev.architect.model.Diagnostic;
+import dev.architect.model.generic.ProfileId;
 import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Version;
 import dev.architect.model.json.JsonValue;
@@ -36,21 +37,78 @@ public final class ProfileUpgrades {
    */
   public static Target target(
       Snapshot snapshot, Capabilities capabilities, List<Path> repositories, String version) {
+    return target(snapshot, capabilities, repositories, (ProfileId) null, version);
+  }
+
+  /**
+   * The profile to change the model to: {@code profile} is null for a version of the model's own
+   * root profile, else the ID of another profile, bundled or in {@code repositories}, which must
+   * extend the model's root profile or be one it extends (FIX_ARCH.md PX1, {@link ChangeProfile}).
+   * {@code version} picks a version; the newest is used without one.
+   */
+  public static Target target(
+      Snapshot snapshot,
+      Capabilities capabilities,
+      List<Path> repositories,
+      ProfileId profile,
+      String version) {
     var manifest = snapshot.manifest();
     var scan = Repository.scan(repositories);
     var all = new ArrayList<ProfilePackage>(capabilities.bundled());
     all.addAll(scan.repository().all());
     var repository = Repository.of(all);
-    var versions = repository.versions(manifest.profile());
+    var wanted = profile == null ? manifest.profile() : profile;
+    var versions = repository.versions(wanted);
+    if (!wanted.equals(manifest.profile())) {
+      if (versions.isEmpty())
+        return new Target(
+            null,
+            "No version of "
+                + wanted
+                + " is bundled or in the profile folders"
+                + (repositories.isEmpty() ? "; pass the profile library with --repository" : ""));
+      ProfilePackage chosen;
+      if (version == null) chosen = versions.getLast();
+      else {
+        Version v;
+        try {
+          v = Version.parse(version);
+        } catch (IllegalArgumentException e) {
+          return new Target(null, "Not a version: " + version);
+        }
+        chosen = versions.stream().filter(p -> p.version().equals(v)).findFirst().orElse(null);
+        if (chosen == null)
+          return new Target(
+              null,
+              "No "
+                  + wanted
+                  + "@"
+                  + version
+                  + " is bundled or in the profile folders; available: "
+                  + versions.stream().map(p -> p.version().toString()).toList());
+      }
+      var loaded = Profiles.compile(chosen, scan.repository(), capabilities);
+      if (!loaded.ok())
+        return new Target(
+            loaded,
+            chosen.key()
+                + " does not compile: "
+                + loaded.problems().stream()
+                    .filter(Diagnostic::isError)
+                    .map(Diagnostic::toString)
+                    .toList());
+      return related(snapshot, loaded);
+    }
     ProfilePackage chosen;
     if (version != null) {
-      Version wanted;
+      Version requested;
       try {
-        wanted = Version.parse(version);
+        requested = Version.parse(version);
       } catch (IllegalArgumentException e) {
         return new Target(null, "Not a version: " + version);
       }
-      chosen = versions.stream().filter(p -> p.version().equals(wanted)).findFirst().orElse(null);
+      chosen =
+          versions.stream().filter(p -> p.version().equals(requested)).findFirst().orElse(null);
       if (chosen == null)
         return new Target(
             null,
@@ -97,6 +155,44 @@ public final class ProfileUpgrades {
           chosen.key()
               + " does not compile: "
               + problems.stream().filter(Diagnostic::isError).map(Diagnostic::toString).toList());
+    return new Target(loaded, null);
+  }
+
+  /**
+   * The profile in {@code folder} as the profile to change the model to, when it extends the
+   * model's root profile or is one it extends; its dependencies resolve from the bundled packages
+   * and {@code repositories}.
+   */
+  public static Target targetFolder(
+      Snapshot snapshot, Capabilities capabilities, List<Path> repositories, Path folder) {
+    var loaded = Profiles.load(folder, repositories, capabilities);
+    if (!loaded.ok())
+      return new Target(
+          loaded,
+          folder
+              + " does not compile: "
+              + loaded.problems().stream()
+                  .filter(Diagnostic::isError)
+                  .map(Diagnostic::toString)
+                  .toList());
+    return related(snapshot, loaded);
+  }
+
+  /** {@code loaded} as a target when it extends the model's root profile or is one it extends. */
+  private static Target related(Snapshot snapshot, Profiles.Loaded loaded) {
+    var from = snapshot.environment();
+    var to = loaded.environment();
+    if (to.root().id().equals(from.root().id()) && to.digest().equals(from.digest()))
+      return new Target(null, "The model already uses " + to.root().id());
+    boolean adopts = to.packages().stream().anyMatch(p -> p.id().equals(from.root().id()));
+    boolean drops = from.packages().stream().anyMatch(p -> p.id().equals(to.root().id()));
+    if ((!adopts && !drops) || !from.rootStereotype().equals(to.rootStereotype()))
+      return new Target(
+          null,
+          to.root().id()
+              + " neither extends the model's "
+              + from.root().id()
+              + " nor is extended by it, so the model cannot change to it");
     return new Target(loaded, null);
   }
 
@@ -367,12 +463,14 @@ public final class ProfileUpgrades {
   public static List<String> text(ProfileMigration.Plan plan, Snapshot from) {
     var lines = new ArrayList<String>();
     var root = plan.target().lock().rootPackage();
+    var changesRoot = !root.id().equals(from.manifest().profile());
     lines.add(
-        "Upgrade "
+        (changesRoot ? "Change profile " : "Upgrade ")
             + from.manifest().profile()
             + " "
             + from.manifest().version()
             + " → "
+            + (changesRoot ? root.id() + " " : "")
             + root.version()
             + " ("
             + plan.diff().impact().name().toLowerCase(Locale.ROOT)

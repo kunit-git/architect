@@ -962,6 +962,15 @@ text (see below). All models use native format
   attach to. A stereotype named in a rename, drop, deletion or end-role rename covers its
   specializations. Agents use
   `plan_profile_upgrade` and `apply_profile_upgrade` ([MCP guide](mcp.md)).
+- **Extend a bundled profile:** a custom profile may depend on a bundled one and specialize its
+  types (see [samples/profiles/uml-services](../samples/profiles/uml-services), microservices that
+  are UML components). An existing model takes it up with **Model › Change Profile…**, which lists
+  the bundled and project-library profiles that extend the model's profile, or that it extends.
+  Adopting an extension changes no item; use **Edit › Change Type…** to turn existing items into
+  its types (a component into a microservice). To drop an extension, change its items back to the
+  base types first; the change is refused, naming them, while any item, diagram or view uses the
+  extension. From the command line: `profile upgrade <model> --to <profile-dir>` or `--to
+  <profile-id>[@<version>]`.
 - **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
   same tools ([MCP guide](mcp.md)).
 - **Standard files:** **File › Import…** and **File › Export Model…** use the formats installed

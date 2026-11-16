@@ -77,6 +77,13 @@ own copy stays authoritative for that model; the library is where new versions c
   - **one model:** the desktop banner, `profile upgrade <model>`, or MCP `plan_profile_upgrade` /
     `apply_profile_upgrade`. A model inside a project finds the library's versions without
     `--repository` (see the [user guide](user-guide.md#8-models-with-a-custom-profile)).
+- To start using an **extension** of a model's profile (a library profile that depends on it and
+  specializes its types), or to stop using one, change the model's profile: **Model › Change
+  Profile…**, `profile upgrade <model> --to <profile-id>[@<version>]`, `project upgrade <project>
+  --profile <id> --to <extension-id>` for every model of the profile, or MCP
+  `plan_profile_upgrade` / `apply_profile_upgrade` with `profile`. Adopting an extension changes no
+  record; **Edit › Change Type…** then turns existing items into its types. Dropping one is refused
+  (`PROFILE_IN_USE`) while items, diagrams or views use it.
 
 ## Commands
 
@@ -91,7 +98,8 @@ java -jar architect.jar project remove <project> <model> [--move-to <dir>] [--fo
 java -jar architect.jar project list <project>
 java -jar architect.jar project validate <project>      # exit 1 on any error
 java -jar architect.jar project refresh-references <project>
-java -jar architect.jar project upgrade <project> --profile <id> [--to <version>]
+java -jar architect.jar project upgrade <project> --profile <id>
+    [--to <version> | <profile-id>[@<version>]]
     [--mapping <file.json>] [--dry-run] [--json]           # exit 1 when a model is blocked
 java -jar architect.jar mcp --project <project> --model <id|folder|name> [--mode read-write]
 ```

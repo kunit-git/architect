@@ -28,6 +28,7 @@ final class Reject {
   static final String NO_PRESENTATION = "NO_PRESENTATION";
   static final String EDGE_ENDPOINT_MISSING = "EDGE_ENDPOINT_MISSING";
   static final String PROFILE_CHANGE_UNSUPPORTED = "PROFILE_CHANGE_UNSUPPORTED";
+  static final String PROFILE_IN_USE = "PROFILE_IN_USE";
   static final String NOT_GRAPHICAL = "NOT_GRAPHICAL";
   static final String NOT_A_VIEW = "NOT_A_VIEW";
 

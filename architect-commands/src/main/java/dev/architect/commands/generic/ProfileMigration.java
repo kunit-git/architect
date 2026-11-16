@@ -71,11 +71,7 @@ public final class ProfileMigration {
       Capabilities installed) {
     var state = editor.state();
     var from = state.snapshot().environment();
-    var migration =
-        installed
-            .migration(
-                from.root().id(), from.root().packageVersion(), target.root().packageVersion())
-            .orElse(null);
+    var migration = migration(from, target, installed).orElse(null);
     var combined =
         migration == null
             ? mapping
@@ -103,6 +99,30 @@ public final class ProfileMigration {
           state.revision(),
           state.environment());
     }
+  }
+
+  /**
+   * The installed record migration between the versions of the profile both closures share as a
+   * root: the model's root profile for a version change or an adopted extension, the new root for a
+   * dropped one. Empty when its version does not change or no migration is installed.
+   */
+  static Optional<RecordMigration> migration(
+      ProfileEnvironment from, ProfileEnvironment target, Capabilities installed) {
+    var carried =
+        version(target, from.root().id()).isPresent() ? from.root().id() : target.root().id();
+    var before = version(from, carried);
+    var after = version(target, carried);
+    if (before.isEmpty() || after.isEmpty() || before.get().equals(after.get()))
+      return Optional.empty();
+    return installed.migration(carried, before.get(), after.get());
+  }
+
+  private static Optional<dev.architect.model.generic.Version> version(
+      ProfileEnvironment env, dev.architect.model.generic.ProfileId id) {
+    return env.packages().stream()
+        .filter(p -> p.id().equals(id))
+        .map(ProfilePackage::version)
+        .findFirst();
   }
 
   /**
@@ -147,12 +167,23 @@ public final class ProfileMigration {
   }
 
   private static String label(Snapshot snapshot, ProfileEnvironment target) {
+    var from = snapshot.manifest();
+    if (!from.profile().equals(target.root().id()))
+      return "Change profile to "
+          + target.root().id()
+          + " "
+          + target.root().packageVersion()
+          + " (from "
+          + from.profile()
+          + " "
+          + from.version()
+          + ")";
     return "Migrate to "
         + target.root().id()
         + " "
         + target.root().packageVersion()
         + " (from "
-        + snapshot.manifest().version()
+        + from.version()
         + ")";
   }
 }

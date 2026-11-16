@@ -32,9 +32,11 @@ public final class Architect {
         project refresh-references <project>
                                          update the names of other models' elements that models
                                          reference, and drop references no longer used
-        project upgrade <project> --profile <id> [--to <version>] [--mapping <file.json>]
-                [--dry-run] [--json]     move every model of a profile to another (default: the
-                                         newest) version from the library or bundled ones; each
+        project upgrade <project> --profile <id> [--to <version> | <profile-id>[@<version>]]
+                [--mapping <file.json>] [--dry-run] [--json]
+                                         move every model of a profile to another (default: the
+                                         newest) version from the library or bundled ones, or to
+                                         a profile that extends it or that it extends; each
                                          model is saved on its own; blocked ones are not changed
         init <dir> [--name <name>] [--profile <dir|id> [--repository <dir>]...]
                                          create a new model in an absent or empty directory,
@@ -89,10 +91,11 @@ public final class Architect {
                                          install (or remove) the field-level merge driver for
                                          this repository only (.git/config, .git/info/attributes)
         merge-driver %O %A %B %L %P      Git merge driver entry point (see git-setup)
-        profile upgrade <model-dir> [--to <version>] [--repository <dir>]...
-                [--mapping <file.json>] [--dry-run] [--json]
+        profile upgrade <model-dir> [--to <version> | <profile-id>[@<version>] | <profile-dir>]
+                [--repository <dir>]... [--mapping <file.json>] [--dry-run] [--json]
                                          move a model to another (default: the newest) version
-                                         of its profile, bundled or in the profile folders:
+                                         of its profile, or to a profile that extends it or
+                                         that it extends, bundled or in the profile folders:
                                          shows what changes and which items block, applies the
                                          mapping (renames, defaults, deletions) and saves, as
                                          one undoable transaction; nothing is written while any
@@ -438,13 +441,15 @@ public final class Architect {
   }
 
   /**
-   * {@code profile upgrade <model> [--to <version>] [--repository <dir>]... [--mapping <file.json>]
-   * [--dry-run] [--json]}, options in any order.
+   * {@code profile upgrade <model> [--to <version>|<profile-id>[@<version>]|<profile-dir>]
+   * [--repository <dir>]... [--mapping <file.json>] [--dry-run] [--json]}, options in any order. A
+   * profile ID or folder changes the model to an extension of its profile, or to the profile it
+   * extends.
    */
   private static int upgrade(String[] args, PrintStream out, PrintStream err) {
     var positional = new ArrayList<String>();
     var repositories = new ArrayList<Path>();
-    String version = null;
+    String to = null;
     Path mapping = null;
     boolean dryRun = false, json = false;
     for (int i = 2; i < args.length; i++) {
@@ -454,8 +459,8 @@ public final class Architect {
           repositories.add(Path.of(args[++i]));
         }
         case "--to" -> {
-          if (version != null || i + 1 >= args.length) return upgradeUsage(err);
-          version = args[++i];
+          if (to != null || i + 1 >= args.length) return upgradeUsage(err);
+          to = args[++i];
         }
         case "--mapping" -> {
           if (mapping != null || i + 1 >= args.length) return upgradeUsage(err);
@@ -476,14 +481,40 @@ public final class Architect {
       }
     }
     if (positional.size() != 1) return upgradeUsage(err);
+    // --to is a version of the model's profile, another profile's ID (optionally @version), or a
+    // profile folder.
+    String profile = null, version = to;
+    if (to != null && !isVersion(to)) {
+      int at = to.lastIndexOf('@');
+      profile = at > 0 ? to.substring(0, at) : to;
+      version = at > 0 ? to.substring(at + 1) : null;
+    }
     return ProfileCommands.upgrade(
-        Path.of(positional.getFirst()), repositories, version, mapping, dryRun, json, out, err);
+        Path.of(positional.getFirst()),
+        repositories,
+        profile,
+        version,
+        mapping,
+        dryRun,
+        json,
+        out,
+        err);
+  }
+
+  private static boolean isVersion(String text) {
+    try {
+      dev.architect.model.generic.Version.parse(text);
+      return true;
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
   }
 
   private static int upgradeUsage(PrintStream err) {
     err.println(
-        "Usage: java -jar architect.jar profile upgrade <model-dir> [--to <version>] [--repository"
-            + " <dir>]... [--mapping <file.json>] [--dry-run] [--json]");
+        "Usage: java -jar architect.jar profile upgrade <model-dir> [--to <version> |"
+            + " <profile-id>[@<version>] | <profile-dir>] [--repository <dir>]... [--mapping"
+            + " <file.json>] [--dry-run] [--json]");
     return USAGE;
   }
 

@@ -63,9 +63,27 @@ public final class ProjectUpgrade {
       boolean apply,
       Capabilities capabilities,
       Map<String, ConstraintCheck> checks) {
+    return run(project, profile, null, version, mappingJson, apply, capabilities, checks);
+  }
+
+  /**
+   * {@link #run(Project, ProfileId, String, Object, boolean, Capabilities, Map)} changing the
+   * models of {@code profile} to another profile, {@code target}, that extends it or that it
+   * extends (FIX_ARCH.md PX1); {@code target} null means a version of {@code profile}.
+   */
+  public static List<ModelResult> run(
+      Project project,
+      ProfileId profile,
+      ProfileId target,
+      String version,
+      Object mappingJson,
+      boolean apply,
+      Capabilities capabilities,
+      Map<String, ConstraintCheck> checks) {
     var results = new ArrayList<ModelResult>();
     for (var m : project.models())
-      results.add(one(project, m, profile, version, mappingJson, apply, capabilities, checks));
+      results.add(
+          one(project, m, profile, target, version, mappingJson, apply, capabilities, checks));
     results.removeIf(Objects::isNull);
     return results;
   }
@@ -97,6 +115,7 @@ public final class ProjectUpgrade {
       Project project,
       ModelEntry m,
       ProfileId profile,
+      ProfileId targetProfile,
       String version,
       Object mappingJson,
       boolean apply,
@@ -140,7 +159,9 @@ public final class ProjectUpgrade {
                 snapshot)
             : null;
       }
-      var target = ProfileUpgrades.target(snapshot, capabilities, project.repositories(), version);
+      var target =
+          ProfileUpgrades.target(
+              snapshot, capabilities, project.repositories(), targetProfile, version);
       if (!target.found()) {
         var current =
             target.loaded() == null && target.problem().startsWith("The model already uses");

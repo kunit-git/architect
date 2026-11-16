@@ -154,6 +154,7 @@ final class ProfileCommands {
   static int upgrade(
       Path dir,
       List<Path> repositories,
+      String profile,
       String version,
       Path mappingFile,
       boolean dryRun,
@@ -183,7 +184,8 @@ final class ProfileCommands {
             java.util.UUID::randomUUID,
             dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
       var editor = session.editor();
-      var outcome = upgrade(editor, repositories, version, mappingJson, dryRun, json, out, err);
+      var outcome =
+          upgrade(editor, repositories, profile, version, mappingJson, dryRun, json, out, err);
       if (outcome != Upgrade.APPLIED) return outcome == Upgrade.FAILED ? ModelCommands.FAILED : 0;
       var saved = session.save();
       if (!json)
@@ -200,7 +202,8 @@ final class ProfileCommands {
         err.println("Cannot upgrade a model with storage errors; fix them first.");
         return ModelCommands.FAILED;
       }
-      return upgradeLegacy(dir, repositories, version, mappingJson, dryRun, json, out, err);
+      return upgradeLegacy(
+          dir, repositories, profile, version, mappingJson, dryRun, json, out, err);
     } catch (dev.architect.storage.ModelLockedException e) {
       err.println("Cannot upgrade: " + e.getMessage());
       return ModelCommands.FAILED;
@@ -214,6 +217,7 @@ final class ProfileCommands {
   private static int upgradeLegacy(
       Path dir,
       List<Path> repositories,
+      String profile,
       String version,
       Object mappingJson,
       boolean dryRun,
@@ -232,7 +236,8 @@ final class ProfileCommands {
           .filter(d -> d.code().equals("LEGACY_BUNDLED_PACKAGE"))
           .forEach(d -> out.println("Note: " + d.message()));
     var editor = new dev.architect.commands.generic.Editor(load.snapshot());
-    var outcome = upgrade(editor, repositories, version, mappingJson, dryRun, json, out, err);
+    var outcome =
+        upgrade(editor, repositories, profile, version, mappingJson, dryRun, json, out, err);
     if (outcome != Upgrade.APPLIED) return outcome == Upgrade.FAILED ? ModelCommands.FAILED : 0;
     try {
       var saved =
@@ -260,6 +265,7 @@ final class ProfileCommands {
   private static Upgrade upgrade(
       dev.architect.commands.generic.Editor editor,
       List<Path> repositories,
+      String profile,
       String version,
       Object mappingJson,
       boolean dryRun,
@@ -267,9 +273,32 @@ final class ProfileCommands {
       PrintStream out,
       PrintStream err) {
     var snapshot = editor.state().snapshot();
-    var target =
-        dev.architect.commands.generic.ProfileUpgrades.target(
-            snapshot, ModelCommands.RUNTIME.capabilities(), repositories, version);
+    var capabilities = ModelCommands.RUNTIME.capabilities();
+    dev.architect.commands.generic.ProfileUpgrades.Target target;
+    var folder = profile == null ? null : Path.of(profile);
+    if (folder != null
+        && java.nio.file.Files.isRegularFile(
+            folder.resolve(dev.architect.profiles.ProfileManifest.FILE))) {
+      if (version != null) {
+        err.println("--to selects a version of a profile ID, not of a profile folder");
+        return Upgrade.FAILED;
+      }
+      target =
+          dev.architect.commands.generic.ProfileUpgrades.targetFolder(
+              snapshot, capabilities, repositories, folder);
+    } else {
+      dev.architect.model.generic.ProfileId id = null;
+      if (profile != null)
+        try {
+          id = new dev.architect.model.generic.ProfileId(profile);
+        } catch (IllegalArgumentException e) {
+          err.println("Neither a profile folder nor a profile ID: " + profile);
+          return Upgrade.FAILED;
+        }
+      target =
+          dev.architect.commands.generic.ProfileUpgrades.target(
+              snapshot, capabilities, repositories, id, version);
+    }
     if (!target.found()) {
       var current =
           target.loaded() == null && target.problem().startsWith("The model already uses");

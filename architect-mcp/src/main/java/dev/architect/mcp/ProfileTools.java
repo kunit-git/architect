@@ -1394,6 +1394,14 @@ public final class ProfileTools implements McpTools {
   /** The target version and mapping of an upgrade request; a ToolError when there is none. */
   private ProfileMigration.Plan upgradePlan(Args a, Editor editor) {
     var version = a.string("version", false, 32);
+    var profileText = a.string("profile", false, 200);
+    dev.architect.model.generic.ProfileId profile = null;
+    if (profileText != null)
+      try {
+        profile = new dev.architect.model.generic.ProfileId(profileText);
+      } catch (IllegalArgumentException e) {
+        throw ToolError.invalid("profile: " + e.getMessage());
+      }
     var snapshot = editor.state().snapshot();
     // A model of a project also upgrades to versions in the project's profile library.
     var target =
@@ -1401,6 +1409,7 @@ public final class ProfileTools implements McpTools {
             snapshot,
             runtime.capabilities(),
             dev.architect.project.Project.libraryFor(source.root()),
+            profile,
             version);
     if (!target.found())
       throw new ToolError(
@@ -1419,7 +1428,7 @@ public final class ProfileTools implements McpTools {
   }
 
   private Map<String, Object> planUpgrade(Map<String, Object> arguments) {
-    var a = new Args(arguments, "plan_profile_upgrade", Set.of("version", "mapping"));
+    var a = new Args(arguments, "plan_profile_upgrade", Set.of("profile", "version", "mapping"));
     var v = view();
     var editor = source.session().map(Session::editor).orElseGet(() -> new Editor(v.snapshot()));
     var plan = upgradePlan(a, editor);
@@ -1434,6 +1443,7 @@ public final class ProfileTools implements McpTools {
             arguments,
             "apply_profile_upgrade",
             Set.of(
+                "profile",
                 "version",
                 "mapping",
                 "expectedSessionId",
@@ -2035,7 +2045,13 @@ public final class ProfileTools implements McpTools {
             "operationId",
             "idempotencyKey"));
     var upgrade =
-        "\"version\": {\"type\": \"string\", \"maxLength\": 32, \"description\": \"The"
+        "\"profile\": {\"type\": \"string\", \"maxLength\": 200, \"description\": \"Another"
+            + " profile ID (bundled or in the project's profile library) to change the model to:"
+            + " an extension of its profile, or the profile it extends. Existing items keep their"
+            + " types; retype them afterwards. Dropping an extension is refused with"
+            + " PROFILE_IN_USE while items, diagrams or views use it; default: the model's own"
+            + " profile\"}, "
+            + "\"version\": {\"type\": \"string\", \"maxLength\": 32, \"description\": \"The"
             + " profile version to move to; default the newest bundled one\"}, \"mapping\":"
             + " {\"type\": \"object\", \"description\": \"How existing records map to the new"
             + " version: renameStereotypes {old: new}, renameProperties {stereotype: {old: new}},"
@@ -2060,14 +2076,15 @@ public final class ProfileTools implements McpTools {
     tool(
         Tool.PLAN_PROFILE_UPGRADE,
         "Previews moving the model to another version of its profile (default: the newest"
-            + " bundled one): from/to versions, the profile changes classified as presentation,"
+            + " bundled one), or with profile to an extension of it or the profile it extends: from/to versions, the profile changes classified as presentation,"
             + " additive or breaking, and ok plus the blocking problems with the IDs of affected"
             + " items when records would become invalid. Extend the mapping until ok is true."
             + " Changes nothing.",
         object(upgrade));
     tool(
         Tool.APPLY_PROFILE_UPGRADE,
-        "Moves the model to another version of its profile with the given mapping, as one"
+        "Moves the model to another version of its profile, or to the profile given, with the"
+            + " given mapping, as one"
             + " undoable transaction; refused with UPGRADE_BLOCKED (nothing changed) while any record"
             + " would be invalid. Plan it first with plan_profile_upgrade. Does not save.",
         object(

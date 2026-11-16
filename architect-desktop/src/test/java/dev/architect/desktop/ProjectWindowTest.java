@@ -293,6 +293,56 @@ class ProjectWindowTest {
     assertEquals("1.1.0", panel.workspace().state().snapshot().manifest().version().toString());
   }
 
+  /** A model adopts an extension of its profile from the library and drops it (PX1). */
+  @Test
+  void changeProfileAdoptsAndDropsAnExtensionFromTheLibrary() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "Services");
+    project = project.importModel(source, caps).project();
+    var plus = temp.resolve("services-plus");
+    Files.createDirectories(plus.resolve("stereotypes"));
+    Files.writeString(
+        plus.resolve("profile.json"),
+        """
+        {"id": "com.example.servicesplus", "label": "Services plus", "packageVersion": "1.0.0",
+         "schemaVersion": 1, "license": "CC0-1.0", "description": "An extension of services.",
+         "dependencies": [{"id": "com.example.services", "version": "1.0.0"}],
+         "rootStereotype": "com.example.services:Landscape",
+         "files": {"stereotypes": ["stereotypes/microservice.json"], "diagrams": [],
+                   "rules": [], "notation": [], "assets": [], "examples": []}}
+        """);
+    Files.writeString(
+        plus.resolve("stereotypes/microservice.json"),
+        """
+        {"id": "Microservice", "label": "Microservice",
+         "specializes": ["com.example.services:Service"]}
+        """);
+    project.addProfile(plus, caps);
+    var landscape = project.root().resolve("models/shop-landscape");
+    Edt.run(() -> assertTrue(panel.open(landscape)));
+
+    dialogs.then(0, 0);
+    Edt.run(() -> panel.changeProfile());
+    assertTrue(
+        dialogs.asked.stream().anyMatch(q -> q.contains("extends this model's profile")),
+        dialogs.asked.toString());
+    assertEquals(
+        "com.example.servicesplus",
+        panel.workspace().state().snapshot().manifest().profile().value());
+
+    dialogs.then(0, 0);
+    Edt.run(() -> panel.changeProfile());
+    assertTrue(
+        dialogs.asked.stream().anyMatch(q -> q.contains("this model's profile extends it")),
+        dialogs.asked.toString());
+    assertEquals(
+        "com.example.services", panel.workspace().state().snapshot().manifest().profile().value());
+  }
+
   @Test
   void aModelReferencesAnotherModelsElementAndItsDeletionShowsTheImpact() throws Exception {
     var caps = UmlSamples.capabilities();

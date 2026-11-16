@@ -791,6 +791,98 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
+   * Changes the model to a profile that extends its own or that its own extends (FIX_ARCH.md PX1),
+   * chosen among the bundled profiles and the project library: adopting an extension keeps every
+   * record; dropping one is refused while items, diagrams or views use it.
+   */
+  void changeProfile() {
+    if (!workspace.isOpen()) return;
+    var snapshot = workspace.state().snapshot();
+    var capabilities = workspace.runtime().capabilities();
+    var repositories = project == null ? List.<Path>of() : project.repositories();
+    var ids = new TreeSet<dev.architect.model.generic.ProfileId>();
+    for (var p : capabilities.bundled()) ids.add(p.id());
+    if (project != null) for (var p : project.profiles().repository().all()) ids.add(p.id());
+    ids.remove(snapshot.manifest().profile());
+    var targets = new ArrayList<ProfileUpgrades.Target>();
+    var rows = new ArrayList<List<String>>();
+    for (var id : ids) {
+      var target = ProfileUpgrades.target(snapshot, capabilities, repositories, id, null);
+      if (!target.found()) continue;
+      var root = target.loaded().environment().root();
+      boolean adopts =
+          target.loaded().environment().packages().stream()
+              .anyMatch(p -> p.id().equals(snapshot.manifest().profile()));
+      targets.add(target);
+      rows.add(
+          List.of(
+              root.label(),
+              root.id().value(),
+              root.packageVersion().toString(),
+              adopts ? "extends this model's profile" : "this model's profile extends it"));
+    }
+    if (targets.isEmpty()) {
+      setStatus(
+          "No bundled or library profile extends "
+              + snapshot.manifest().profile()
+              + " or is extended by it");
+      return;
+    }
+    int chosen =
+        dialogs.chooseRow(
+            "Change Profile",
+            "Change the model from "
+                + snapshot.manifest().profile()
+                + " "
+                + snapshot.manifest().version()
+                + " to:",
+            List.of("Profile", "ID", "Version", "Relation"),
+            rows);
+    if (chosen < 0) return;
+    var target = targets.get(chosen).loaded().environment();
+    var editor = workspace.session().editor();
+    var plan = ProfileMigration.plan(editor, target, MigrateRecords.Mapping.NONE, capabilities);
+    if (!plan.ok()) {
+      if (plan.byCode().containsKey("PROFILE_IN_USE")) {
+        dialogs.error(
+            "Profile still in use",
+            plan.byCode().get("PROFILE_IN_USE").getFirst().message()
+                + ". Use Edit › Change Type… on those items first.");
+        return;
+      }
+      plan =
+          askMapping(
+              "Profile change needs a mapping",
+              "Some items would be invalid under the new profile. Say what becomes of them;"
+                  + " Check shows what is still open. The change is one edit: Undo reverts it,"
+                  + " and nothing is written until you save.",
+              snapshot,
+              editor,
+              target,
+              "Change Profile");
+      if (plan == null) return;
+    } else {
+      int choice =
+          dialogs.showPanel(
+              "Change profile",
+              upgradePanel(
+                  "The change is one edit: Undo reverts it, and nothing is written until you"
+                      + " save. Existing items keep their types; use Edit › Change Type… to use"
+                      + " the new profile's types on them.",
+                  ProfileUpgrades.text(plan, snapshot)),
+              List.of("Change Profile", "Cancel"));
+      if (choice != 0) return;
+    }
+    try {
+      var result = ProfileMigration.apply(editor, plan);
+      hideBanner();
+      setStatus(result.transaction().label() + " · save to keep it, Undo reverts it");
+    } catch (CommandException ex) {
+      dialogs.error("Profile not changed", ex.getMessage());
+    }
+  }
+
+  /**
    * Asks for the mapping an upgrade needs (docs/user-guide.md): the questions of {@link
    * MappingQuestions} in a {@link MappingPanel}, checked again after each round, until the user
    * applies a plan that leaves every record valid ({@code apply} button) or cancels (null). The
@@ -3074,6 +3166,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("copyImage", "Copy Diagram as Image", null, this::copyImage);
     define("exportCsv", "Export Table as CSV…", null, this::exportCsv);
     define("info", "Profile Information…", null, this::profileInfo);
+    define("changeProfile", "Change Profile…", null, this::changeProfile);
     define("about", "About " + AboutInfo.PRODUCT + "…", null, this::about);
     define(
         "exit",
@@ -3192,6 +3285,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "stage",
             "commit",
             "resolve",
+            "changeProfile",
             "agentAccess")) actions.get(name).setEnabled(open);
     boolean formats =
         open && !Formats.forModel(workspace.state().snapshot().environment()).isEmpty();
@@ -3312,6 +3406,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             libraryMenu().ifPresent(model::add);
             model.addSeparator();
             model.add(new JMenuItem(actions.get("validateModel")));
+            model.add(new JMenuItem(actions.get("changeProfile")));
             model.addSeparator();
             for (var name : List.of("reviewChanges", "stage", "commit", "resolve"))
               model.add(new JMenuItem(actions.get(name)));
