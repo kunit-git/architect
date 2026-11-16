@@ -27,7 +27,9 @@ public final class ProblemsPanel extends JPanel {
     STORAGE("Storage"),
     VALUE("Value"),
     STRUCTURAL("Structural"),
-    SEMANTIC("Semantic");
+    SEMANTIC("Semantic"),
+    /** Errors in the unapplied text of an open text view. */
+    TEXT("Text");
 
     final String label;
 
@@ -50,11 +52,13 @@ public final class ProblemsPanel extends JPanel {
       new JComboBox<>(new String[] {"Errors and warnings", "Errors only", "Warnings only"});
   private final JComboBox<String> category =
       new JComboBox<>(
-          new String[] {"All categories", "Storage", "Value", "Structural", "Semantic"});
+          new String[] {"All categories", "Storage", "Value", "Structural", "Semantic", "Text"});
   private final Consumer<UUID> navigate;
   private final Executor validation;
   private State state;
   private List<Diagnostic> storage = List.of();
+  private List<Finding> findings = List.of();
+  private final Map<UUID, List<Diagnostic>> text = new LinkedHashMap<>();
   private List<Row> all = List.of();
 
   /** The state whose findings are being computed in the background, or null. */
@@ -157,6 +161,8 @@ public final class ProblemsPanel extends JPanel {
     this.storage = storage;
     if (newState == null) {
       pending = null;
+      findings = List.of();
+      text.clear();
       all = List.of();
       filter();
       summary.setText("No model open");
@@ -201,9 +207,22 @@ public final class ProblemsPanel extends JPanel {
     }
   }
 
+  /**
+   * Lists the diagnostics of the text being edited in the text view {@code view}, replacing its
+   * previous ones; an empty list removes them.
+   */
+  public void showText(UUID view, List<Diagnostic> diagnostics) {
+    var before = text.getOrDefault(view, List.of());
+    if (diagnostics.isEmpty()) text.remove(view);
+    else text.put(view, List.copyOf(diagnostics));
+    if (state != null && !before.equals(diagnostics) && pending != state) display(state, findings);
+  }
+
   private void display(State newState, List<Finding> findings) {
+    this.findings = findings;
     var list = new ArrayList<Row>();
     for (var d : storage) list.add(new Row(d, Category.STORAGE));
+    for (var l : text.values()) for (var d : l) list.add(new Row(d, Category.TEXT));
     for (var f : findings)
       list.add(
           new Row(

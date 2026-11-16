@@ -40,6 +40,8 @@ import javax.swing.tree.TreePath;
  * buttons                list the labelled buttons of the front-most dialog (else the main window)
  * dialog BUTTON          press a button in the front-most dialog, e.g. "OK", "Cancel"
  * type TEXT              type into the focused text field of the front-most dialog
+ * text                   print the text of the visible text view
+ * edit OLD => NEW        replace the first OLD in the visible text view's text by NEW (\n for a line break)
  * status                 print the status bar texts (labels at the bottom of the frame)
  * wait MS                sleep
  * quit                   exit without saving (System.exit)
@@ -195,6 +197,18 @@ public class Drive {
                 if (f == null) throw new IllegalStateException("no text field");
                 f.setText(arg);
               });
+      case "text" -> edt(() -> System.out.println(visibleTextArea().getText()));
+      case "edit" ->
+          edt(
+              () -> {
+                var parts = arg.split(" => ", 2);
+                var area = visibleTextArea();
+                int at = area.getText().indexOf(parts[0]);
+                if (at < 0) throw new IllegalArgumentException("no text " + parts[0]);
+                area.select(at, at + parts[0].length());
+                area.replaceSelection(parts.length > 1 ? parts[1].replace("\\n", "\n") : "");
+                area.requestFocusInWindow();
+              });
       case "status" ->
           edt(
               () -> {
@@ -313,6 +327,14 @@ public class Drive {
     return best;
   }
 
+  static javax.swing.JTextArea visibleTextArea() {
+    javax.swing.JTextArea best = null;
+    for (var t : all(main, javax.swing.JTextArea.class))
+      if (t.isShowing() && (best == null || area(t) > area(best))) best = t;
+    if (best == null) throw new IllegalStateException("no text view showing");
+    return best;
+  }
+
   static JTable visibleTable() {
     JTable best = null;
     for (var t : all(main, JTable.class))
@@ -358,6 +380,9 @@ public class Drive {
         if (next != null) break;
       }
       if (next == null) throw new IllegalArgumentException("no menu item " + part);
+      // Menus filled when they open (the Model menu) are filled now.
+      if (next instanceof JMenu m)
+        for (var l : m.getMenuListeners()) l.menuSelected(new javax.swing.event.MenuEvent(m));
       at = next;
     }
     var item = (JMenuItem) at;

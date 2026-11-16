@@ -15,8 +15,9 @@ context (124 rows, shown as the derived `supertypes`); the rest stay open in the
 Phase 5: the `TextNotation` contract and its KerML/SysML implementation (identity
 matching, deletions), `ImportItems` deletions, binary exports, the `sysml-text`/`kerml-text`
 formats, the CLI `text`, `export --format` and `import --format [--replace]`, and the MCP text
-tools. kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8. The text
-notation contract, text view and interchange are the
+tools. Phase 6: the desktop text view (RSyntaxTextArea; apply, sync, Reload/Re-apply with a
+line merge, text diagnostics in Problems). kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8.
+The text notation contract, text view and interchange are the
 [phased plan](../roadmap.md#sysml-2-and-kerml).
 Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).
 

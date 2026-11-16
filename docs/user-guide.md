@@ -168,6 +168,7 @@ the same actions.
 | Close diagram / Close window | Ctrl+W / Ctrl+Shift+W |
 | New element / Rename / Duplicate | Ctrl+Shift+N / F2 / Ctrl+D |
 | Undo / Redo | Ctrl+Z / Ctrl+Shift+Z |
+| Apply a text view's text | Ctrl+Enter |
 | Cut / Copy / Paste / Paste as views | Ctrl+X / Ctrl+C / Ctrl+V / Ctrl+Shift+V |
 | Delete from model | Ctrl+Delete |
 | Find / Find usages / Validate | Ctrl+Shift+F / Ctrl+Shift+U / Ctrl+F7 |
@@ -861,10 +862,23 @@ SysML's stereotypes: blocks, value types, constraint blocks and requirements, wi
 definition, requirements, package, use case, activity, sequence and state machine diagrams on a
 package, and the internal block and parametric diagrams on a block. **SysML v2**
 (`org.architect.sysml2`) has the general, interconnection, action flow, state transition and
-sequence views; in SysML 2 a block is a *part definition*. All models use native format
+sequence views; in SysML 2 a block is a *part definition*. A SysML v2 or KerML namespace also has
+a **text view**, which shows its members in the SysML or KerML textual notation as an editable
+text (see below). All models use native format
 2 ([format-v2.md](format-v2.md)). Models of the earlier format 1 are reported as
 `UNSUPPORTED_FORMAT_VERSION` and never changed.
 
+- **Text views:** **New › Text view** on a package (or the model) opens its members as text, with
+  highlighting and line numbers. The caret selects the element it is in, and selecting an element
+  in the tree moves the caret to it. **Apply** (Ctrl+Enter) applies the edited text to the model
+  as one undoable edit: renamed elements keep their identity, diagram shapes and documentation;
+  what the text no longer holds is deleted after a confirmation; a changed kind (`part` to
+  `item`) replaces the element. Errors are underlined as you type, listed under **Text** in
+  Problems, and refuse the apply. The text is printed canonically, so spacing and `//` notes are
+  not kept. While the text is unedited it follows the model; when the model changes under edited
+  text, a banner offers **Reload** (discard the edits) or **Re-apply** (merge the edits into the
+  new text line by line and apply them; overlapping changes are refused). Library content is
+  read-only. Ctrl+S still saves the model.
 - **Projects:** models live in a **project**, a folder (usually a Git repository) holding the
   models and the profile versions they use ([projects](projects.md)). **File › New Project…** and
   **Open Project…** open one; its models are listed in the **Project** tab. Opening a model

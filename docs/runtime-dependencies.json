@@ -152,5 +152,12 @@
     "sha256": "0b638c8806112215e02e58e95cbd9e9a69d4bd540991f47553d053919994cc94",
     "notice": "snakeyaml-engine-3.0.1.txt",
     "source": "https://repo.maven.apache.org/maven2/org/snakeyaml/snakeyaml-engine/3.0.1/snakeyaml-engine-3.0.1-sources.jar"
+  },
+  {
+    "coordinate": "com.fifesoft:rsyntaxtextarea:3.5.4",
+    "license": "BSD-3-Clause",
+    "sha256": "596bc21b80775a266cd2257d25fd522e5d720e935610cdfec10ccfca38af7bde",
+    "notice": "rsyntaxtextarea-3.5.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/fifesoft/rsyntaxtextarea/3.5.4/rsyntaxtextarea-3.5.4-sources.jar"
   }
 ]

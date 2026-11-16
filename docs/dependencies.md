@@ -15,6 +15,7 @@ and bundled in the release JAR. This inventory does not assign a license to Arch
 | Jetty 12.1.14 | Embedded loopback Servlet HTTP server | Apache-2.0 option; Jetty notice included |
 | Jakarta Servlet API 6.0.0 | SDK servlet contract | EPL-2.0 option; exact unmodified source linked in notice |
 | SLF4J 2.0.17 | Diagnostics to stderr | MIT |
+| RSyntaxTextArea 3.5.4 | Desktop text view editor (highlighting, squiggles) | BSD-3-Clause |
 
 No selected runtime artifact needs a platform-specific native companion or an external
 installation. Test/build tooling (JUnit, Maven, formatter, JaCoCo) is not shipped.

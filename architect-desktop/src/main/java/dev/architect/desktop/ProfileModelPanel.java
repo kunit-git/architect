@@ -2638,7 +2638,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return bar;
   }
 
-  /** Opens (or shows) the editor of a table or matrix; null if it is not one. */
+  /** Opens (or shows) the editor of a table, matrix or text view; null if it is not one. */
   ViewEditor openView(UUID diagramId) {
     var existing = views.get(diagramId);
     if (existing != null) {
@@ -2649,13 +2649,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var diagram = s.diagrams().get(diagramId);
     var type = diagram == null ? null : s.environment().diagramType(diagram.type()).orElse(null);
     if (type == null || type.graphical()) return null;
+    ViewEditor editor;
     if (type.isText()) {
-      // The text view editor arrives with the text notation contract (ADR 0018 phases 5 and 6).
-      setStatus(diagram.name() + " is a text view, which this version cannot open yet");
-      return null;
-    }
-    ViewEditor editor =
-        type.isTable() ? new TableEditor(this, diagramId) : new MatrixEditor(this, diagramId);
+      var text = new TextEditor(this, diagramId);
+      text.onProblems(found -> problemsPanel.showText(diagramId, found));
+      editor = text;
+    } else
+      editor =
+          type.isTable() ? new TableEditor(this, diagramId) : new MatrixEditor(this, diagramId);
     editor.putClientProperty("view", editor);
     editor.onSelection(this::viewSelected);
     views.put(diagramId, editor);
@@ -2688,6 +2689,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var view = views.remove(diagramId);
     if (view != null) {
       tabs.remove(view);
+      problemsPanel.showText(diagramId, List.of());
       return;
     }
     var canvas = canvases.remove(diagramId);
@@ -2858,6 +2860,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           var d = state.snapshot().diagrams().get(e.getKey());
           if (d == null || !e.getValue().refresh()) {
             tabs.remove(e.getValue());
+            problemsPanel.showText(e.getKey(), List.of());
             it.remove();
           } else {
             int i = tabs.indexOfComponent(e.getValue());
@@ -3328,7 +3331,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   record Creation(String group, String label, Runnable run) {}
 
   static final String DIAGRAMS = "Diagrams";
-  static final String VIEWS = "Tables & matrices";
+  static final String VIEWS = "Tables, matrices & text views";
   static final String GENERAL = "General";
   static final String OTHER = "Other";
 

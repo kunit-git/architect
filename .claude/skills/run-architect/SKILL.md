@@ -82,6 +82,7 @@ Commands (full list in the `Drive.java` header):
 | `cell R C` | select cell and press Space (toggles a matrix relationship) |
 | `button TEXT` / `menu File/Save` | press by text or tooltip / menu path |
 | `windows` / `buttons` / `dialog OK` / `type TEXT` | inspect and answer modal dialogs |
+| `text` / `edit OLD => NEW` | print / edit the visible text view (`\n` for a line break); then `button Apply` |
 | `status` | status-bar texts (rejections and "Created …" messages land here) |
 | `ss FILE` / `ssall PREFIX` | paint main window / every window (dialogs too) to PNG |
 | `wait MS` / `quit` | sleep / exit **without saving** |
@@ -123,6 +124,10 @@ java -jar $J export $S/shop --diagram Checkout --output $S/checkout.svg     # di
   save journal and lock; deleting it changes nothing.)
 - **Tree rows open on double-click only** — there is no Enter binding. `open` synthesizes a
   double-click; `select` alone does not open anything.
+- **Text views** are created from **Model › New Element…**: `select` the owner, then
+  `menu Model/New Element…`, `type Text view`, `dialog OK`, `type <name>`, `dialog OK`.
+  A SysML v2 model to try it on: `project new $S/p --name Cars --profile org.architect.sysml2`,
+  then `import $S/p/models/cars <file.sysml> --format sysml-text`.
 - **Names collide**: "Requirements" is contained in "Vehicle requirements". `select`/`open`
   try the exact name (text before `  —  `) first; use exact names.
 - **Key presses and clicks are dispatched asynchronously** (`invokeLater`) because a modal
