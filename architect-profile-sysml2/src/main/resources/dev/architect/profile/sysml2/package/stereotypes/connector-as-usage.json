@@ -10,7 +10,8 @@
     {
       "id": "end",
       "ends": "ends",
-      "endpoint": "chain"
+      "endpoint": "chain",
+      "min": 0
     }
   ]
 }

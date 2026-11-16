@@ -19,7 +19,7 @@
       "template": "{declaration}"
     },
     {
-      "template": "{expression}",
+      "template": "{result}",
       "placement": "wrap"
     }
   ],

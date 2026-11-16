@@ -22,7 +22,7 @@
       "label": "Satisfied by",
       "type": {
         "reference": [
-          "Usage"
+          "org.architect.kerml:Feature"
         ],
         "onDelete": "cascade"
       },

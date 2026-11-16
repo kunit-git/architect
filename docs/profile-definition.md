@@ -209,7 +209,9 @@ binary projection. Each role is bound to exactly one of:
 | `{"id": "supplier", "property": "supplier"}` | A reference property; a multi-valued one gives one end per reference (a UML information flow's sources), identified in a view by its target, and moving that end replaces the reference |
 | `{"id": "member", "ends": "members", "endpoint": "service", "ownerFirst": false, "min": 2}` | Each member of a list of identified structures, through its reference field; with `ownerFirst` the first end is the owner and its field is not stored |
 
-Two resolved ends project to an edge; one or more than two to a hub with one spoke per end, each
+An ends role's `min` (default 2) may be 0 for a connection whose ends may all be elsewhere (a
+SysML connection usage whose definition's end features connect it). The `endpoint` field may be a
+list of references, a feature chain: the end is its last reference. Two resolved ends project to an edge; one or more than two to a hub with one spoke per end, each
 spoke keeping its role and member ID.
 
 ## 7. Notation

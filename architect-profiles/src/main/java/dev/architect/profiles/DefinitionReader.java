@@ -684,7 +684,9 @@ final class DefinitionReader {
         var key = o.string("ends", true);
         var endpoint = o.string("endpoint", true);
         var min = o.integer("min", false);
-        if (min != null && min < 1) error("INVALID_ROLE", pointer + "/min", "at least one end");
+        // 0 lets a connection have no ends of its own (a SysML connection typed by a definition
+        // whose end features connect it).
+        if (min != null && min < 0) error("INVALID_ROLE", pointer + "/min", "a count of ends");
         yield key == null || endpoint == null
             ? null
             : new Role.Ends(id, key, endpoint, o.bool("ownerFirst"), min == null ? 2 : min);

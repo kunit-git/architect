@@ -1,0 +1,2030 @@
+{
+  "id": "AnalysisLibrary",
+  "label": "SysML Analysis Library",
+  "description": "SysML Analysis Library 2.0.0, generated from SysML-2.0/Analysis-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "148463a0-5574-5312-9dd3-2b9e33cd32d2",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "AnalysisTooling"
+      }
+    },
+    {
+      "id": "7c367160-18e8-50e5-b6ab-d00ab7f8b956",
+      "ownerId": "148463a0-5574-5312-9dd3-2b9e33cd32d2",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package contains definitions for metadata annotations related\nto analysis tool integration."
+      }
+    },
+    {
+      "id": "fa58acc5-abeb-561b-b22d-402423bb964c",
+      "ownerId": "148463a0-5574-5312-9dd3-2b9e33cd32d2",
+      "order": "O",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "89a03840-d372-50ac-8c95-5d053c461835",
+      "ownerId": "148463a0-5574-5312-9dd3-2b9e33cd32d2",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "ToolExecution"
+      }
+    },
+    {
+      "id": "456e38ee-a864-5c6d-9880-bce6d0942ca3",
+      "ownerId": "89a03840-d372-50ac-8c95-5d053c461835",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "ToolExecution metadata identifies an external analysis tool to be\nused to implement the annotated action."
+      }
+    },
+    {
+      "id": "58bfcdcf-1661-59a4-92f4-d753c84a0ace",
+      "ownerId": "89a03840-d372-50ac-8c95-5d053c461835",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "toolName",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "3cfafe67-c33c-505d-a1aa-00a04530fc8b",
+      "ownerId": "89a03840-d372-50ac-8c95-5d053c461835",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "uri",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "7530d066-c9ed-53fa-938c-986a057ba70f",
+      "ownerId": "148463a0-5574-5312-9dd3-2b9e33cd32d2",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "ToolVariable"
+      }
+    },
+    {
+      "id": "c0afc2bf-7a99-5147-9068-607c4dda688b",
+      "ownerId": "7530d066-c9ed-53fa-938c-986a057ba70f",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "ToolVariable metadata is used in the context of an action that has\nbeen annotated with ToolExecution metadata. It is used to annotate\na parameter or other feature of the action with the name of the\nvariable in the tool that is to correspond to the annotated\nfeature."
+      }
+    },
+    {
+      "id": "e64d6c7a-51bc-5076-8fc4-91eabf825acf",
+      "ownerId": "7530d066-c9ed-53fa-938c-986a057ba70f",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "name",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "SampledFunctions"
+      }
+    },
+    {
+      "id": "89583901-4960-5126-97ac-2adc2574bb37",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "3",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a library model of discretely sampled mathematical functions."
+      }
+    },
+    {
+      "id": "2b99ebc0-50e5-530e-93d6-1e7a36379d49",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "e835a6de-36b4-5e4a-9b94-7e487e14e8b5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "da67cd38-2772-52fc-b577-504623eba2d2",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "a6a3b295-b0cd-5e06-8424-1b371473c423",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f05f6f65-13a2-5f91-9b95-6c6f3dc90616",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "E",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "19b61082-22ca-500a-9bc9-5c1556d91e3a",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "I",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f92249d4-87bc-588a-bac2-1e56948707ee",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "L",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3e176be8-eb0c-5e43-95b6-2a73f41b1e79",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4126f5b8-3572-5290-b6fc-e275a5be48c3",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "P",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "53c2c128-75d4-5153-af33-8b815b7d6642",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e87f64f7-b5fa-5132-9eb3-395cc187d31c",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "T",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "2abba737-f16a-5515-b070-58529dca09a7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a81e265e-e996-5010-ac98-f882d40f2394",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "W",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "b38eecae-9c41-52c0-bdb7-8e07053cfff8",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SamplePair"
+      }
+    },
+    {
+      "id": "71cf8dea-17c6-551e-82f7-afca755d6834",
+      "ownerId": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1dbb5b73-5ede-5dca-ad9d-ae498dfa16b0",
+        "specific": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb"
+      }
+    },
+    {
+      "id": "1cc084a2-d4e0-5a06-b957-5bf76a689d7b",
+      "ownerId": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "SamplePair is a key-value pair of a domain-value and a range-value, used as a sample element in SampledFunction."
+      }
+    },
+    {
+      "id": "c0e8571e-c76a-5eca-aa24-013b79e5e3b8",
+      "ownerId": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "domainValue",
+        "redefines": [
+          "dce26144-6ea1-5d0a-919e-17ee89009697"
+        ]
+      }
+    },
+    {
+      "id": "4055167b-17a9-5217-bdb2-50e4cca9988a",
+      "ownerId": "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "rangeValue",
+        "redefines": [
+          "faf1229b-b353-56fa-942b-c663d5c632ba"
+        ]
+      }
+    },
+    {
+      "id": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SampledFunction"
+      }
+    },
+    {
+      "id": "9761740c-fd8b-5803-b717-f1fc32d33a46",
+      "ownerId": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "887cb4ff-e806-5246-9551-ff52c04c79b6",
+        "specific": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c"
+      }
+    },
+    {
+      "id": "473eaaf5-2fd5-5cfd-965b-daedd05defa0",
+      "ownerId": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "SampledFunction is a variable-size, ordered collection of 'SamplePair' elements that represents a generic, discretely sampled,\nuni-variate or multi-variate mathematical function. The function must be montonic, either strictly increasing or strictly\ndecreasing.\n\nIt maps discrete domain values to discrete range values.\nThe domain of the function is represented by the sequence of 'domainValue' of each 'SamplePair' in 'samples', and\nthe range of the function is represented by the sequence of 'rangeValue' of each 'SamplePair' in 'samples'."
+      }
+    },
+    {
+      "id": "e29fcfac-8326-59d5-a984-c463c115540e",
+      "ownerId": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "0..*",
+        "name": "samples",
+        "redefines": [
+          "5fdde0ab-c24c-5e25-9955-28e5ab8bfa26"
+        ],
+        "types": [
+          "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb"
+        ]
+      }
+    },
+    {
+      "id": "04a8d22b-875d-554f-b2bc-267bd8a64b19",
+      "ownerId": "62d2b433-4aa0-5762-b759-a2c7cbe16e2c",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "result": "(1..size(samples) - 1)->forAll { in i; samples.domainValue#(i) < samples.domainValue#(i + 1) } or (1..size(samples) - 1)->forAll { in i; samples.domainValue#(i) > samples.domainValue#(i + 1) }"
+      }
+    },
+    {
+      "id": "510dde79-36d2-5b19-aad0-c8ea9a687f1c",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "Domain"
+      }
+    },
+    {
+      "id": "4c38ebf2-5e93-57a4-87ef-e86ee8482bf1",
+      "ownerId": "510dde79-36d2-5b19-aad0-c8ea9a687f1c",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Domain returns the sequence of the domainValues of all samples in a SampledFunction."
+      }
+    },
+    {
+      "id": "56efa6d1-c04b-5fad-b14d-9b51adc65d96",
+      "ownerId": "510dde79-36d2-5b19-aad0-c8ea9a687f1c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "fn",
+        "types": [
+          "62d2b433-4aa0-5762-b759-a2c7cbe16e2c"
+        ]
+      }
+    },
+    {
+      "id": "c426c60c-e76c-5a94-aa3a-f8d2688ef0a2",
+      "ownerId": "510dde79-36d2-5b19-aad0-c8ea9a687f1c",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "0..*",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ],
+        "value": "fn.samples.domainValue"
+      }
+    },
+    {
+      "id": "2825a289-8849-5eb2-b796-c6a40cd42d80",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "Range"
+      }
+    },
+    {
+      "id": "0322c2b5-a184-5f3d-a1a0-4908d25e30e9",
+      "ownerId": "2825a289-8849-5eb2-b796-c6a40cd42d80",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Range returns the sequence of the rangeValues of all samples in a SampledFunction."
+      }
+    },
+    {
+      "id": "e0bde0ee-977d-5afd-83d6-37dc83894364",
+      "ownerId": "2825a289-8849-5eb2-b796-c6a40cd42d80",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "fn",
+        "types": [
+          "62d2b433-4aa0-5762-b759-a2c7cbe16e2c"
+        ]
+      }
+    },
+    {
+      "id": "7b50e7c2-0dbe-5e5a-9ddf-513a64ecd3fe",
+      "ownerId": "2825a289-8849-5eb2-b796-c6a40cd42d80",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "0..*",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ],
+        "value": "fn.samples.rangeValue"
+      }
+    },
+    {
+      "id": "6f32c5db-9ed8-5d19-be70-9819f044de89",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "Sample"
+      }
+    },
+    {
+      "id": "37c40961-0973-5af8-b1e1-ae4e657b559c",
+      "ownerId": "6f32c5db-9ed8-5d19-be70-9819f044de89",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Sample returns a SampledFunction that samples a given calculation over a sequence of domainValues."
+      }
+    },
+    {
+      "id": "fa39130b-754f-51ea-90c5-1ac2525b6cd1",
+      "ownerId": "6f32c5db-9ed8-5d19-be70-9819f044de89",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "direction": "in",
+        "name": "calculation"
+      }
+    },
+    {
+      "id": "5ed15395-703e-5bb3-a748-56f009871a04",
+      "ownerId": "fa39130b-754f-51ea-90c5-1ac2525b6cd1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "x"
+      }
+    },
+    {
+      "id": "851ca5b7-6d25-531a-8969-819fc4ab1c78",
+      "ownerId": "6f32c5db-9ed8-5d19-be70-9819f044de89",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "0..*",
+        "name": "domainValues"
+      }
+    },
+    {
+      "id": "e52a3617-512e-56f0-baea-e08233819cf7",
+      "ownerId": "6f32c5db-9ed8-5d19-be70-9819f044de89",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "sampling",
+        "value": "new SampledFunction(samples = domainValues->collect { in x; new SamplePair(x, calculation(x)) })"
+      }
+    },
+    {
+      "id": "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "Interpolate"
+      }
+    },
+    {
+      "id": "37098160-86bb-5891-a5a6-59408925b1ee",
+      "ownerId": "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "An Interpolate calculation returns an interpolated range value from a given SampledFunction for a given domain value.\nIf the input domain value is outside the bounds of the domainValues of the SampleFunction, null is returned."
+      }
+    },
+    {
+      "id": "b66fcba9-62eb-56ce-a6e3-3b5113454800",
+      "ownerId": "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "fn",
+        "types": [
+          "62d2b433-4aa0-5762-b759-a2c7cbe16e2c"
+        ]
+      }
+    },
+    {
+      "id": "4e9b3f34-2429-5299-82fa-24e0cc5c5e49",
+      "ownerId": "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "value"
+      }
+    },
+    {
+      "id": "1bf84bd0-1bde-54f4-b1b7-5c2e8383257b",
+      "ownerId": "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "result"
+      }
+    },
+    {
+      "id": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "ownerId": "7f5bb948-f75a-523c-8b17-aaebea95819a",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "interpolateLinear",
+        "types": [
+          "d0a6d638-b30e-54b5-8e51-2c5c5f4f0df1"
+        ]
+      }
+    },
+    {
+      "id": "e9c742f5-e8d1-57d5-9a22-32e4dcafa688",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "interpolateLinear is an Interpolate calculation assuming a linear functional form between SamplePairs."
+      }
+    },
+    {
+      "id": "ff06e7aa-43a6-54f7-b0ac-b86b1d58e31e",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "fn",
+        "types": [
+          "62d2b433-4aa0-5762-b759-a2c7cbe16e2c"
+        ]
+      }
+    },
+    {
+      "id": "56455c10-15e3-5c2e-838f-ac3bad27976b",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "value"
+      }
+    },
+    {
+      "id": "4815b94b-9cdd-5342-82ce-8a02ee58f69f",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "domainValues",
+        "value": "Domain(fn)",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a598eb71-4a8c-543e-bc17-8386136323a2",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "index",
+        "types": [
+          "a6a3b295-b0cd-5e06-8424-1b371473c423"
+        ],
+        "value": "(1..size(domainValues))->select { in i : Positive; domainValues#(i) <= value }#(1)",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "Linear",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4be30edc-b0fc-528d-910e-13a463783ba9",
+      "ownerId": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "order": "A",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "lowerSample",
+        "types": [
+          "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb"
+        ]
+      }
+    },
+    {
+      "id": "07573e31-9f6b-5797-84e4-dffd284f9ec1",
+      "ownerId": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "upperSample",
+        "types": [
+          "6c781cd3-3140-5cd4-a5d5-84c2f17be9eb"
+        ]
+      }
+    },
+    {
+      "id": "e006de46-00b1-5b66-a8cc-957cdd6c3f5e",
+      "ownerId": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "value"
+      }
+    },
+    {
+      "id": "3f3719bf-dd6b-5ab8-8bb5-88c87cad4101",
+      "ownerId": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "f",
+        "value": "(value - lowerSample.domainValue) / (lowerSample.domainValue - upperSample.domainValue)",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "91ce25e2-4db6-5aa6-86dd-833392d47f14",
+      "ownerId": "edd86571-fdb0-585e-82bb-9684badcc8a9",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "result",
+        "value": "upperSample.rangeValue + f * (lowerSample.rangeValue - upperSample.rangeValue)"
+      }
+    },
+    {
+      "id": "f8f11f1d-323d-5414-a118-8e248190733c",
+      "ownerId": "3d39398c-069d-5501-946b-69c6a9c6505a",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "0..1",
+        "name": "result",
+        "value": "if index == null or index == size(domainValues) ? null else if domainValues#(index) < domainValues#(index + 1) ? Linear(fn.samples#(index), fn.samples#(index + 1), value) else Linear(fn.samples#(index + 1), fn.samples#(index), value)"
+      }
+    },
+    {
+      "id": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "StateSpaceRepresentation"
+      }
+    },
+    {
+      "id": "c4d34f0f-88d7-509e-b611-7f2a01d16385",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "3",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a model of the foundational state-space system representation,\ncommonly used in control systems."
+      }
+    },
+    {
+      "id": "8ca836f5-ab58-580b-aae1-ec1ea09d2f88",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "6",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "21ed4f74-458b-57f4-a567-49b40229b187",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "9",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "cc3e4757-d9be-5326-ba8e-e4424ea3becb",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "cbff9de2-0d58-5d4f-a842-ccfb203da29f",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "fe32d4a1-889e-5374-add9-6050585a106f",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "StateSpace"
+      }
+    },
+    {
+      "id": "8fc18c32-8976-5ddc-a6a4-dca963df526c",
+      "ownerId": "fe32d4a1-889e-5374-add9-6050585a106f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "fe32d4a1-889e-5374-add9-6050585a106f"
+      }
+    },
+    {
+      "id": "5bc86a78-4471-581a-85bb-367d3e125bae",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Input"
+      }
+    },
+    {
+      "id": "ba0b1b66-23dc-5781-ac10-dc8e92daed74",
+      "ownerId": "5bc86a78-4471-581a-85bb-367d3e125bae",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "5bc86a78-4471-581a-85bb-367d3e125bae"
+      }
+    },
+    {
+      "id": "16f31888-811c-5df8-bcf8-64e912d329d2",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "L",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Output"
+      }
+    },
+    {
+      "id": "5ec31c9a-c98c-5978-8fde-013fd5e1a51e",
+      "ownerId": "16f31888-811c-5df8-bcf8-64e912d329d2",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "16f31888-811c-5df8-bcf8-64e912d329d2"
+      }
+    },
+    {
+      "id": "1ecc858e-80e2-5c44-b036-a1b567dabd2e",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "GetNextState"
+      }
+    },
+    {
+      "id": "227237b1-d45c-53da-b1fb-8ac685b88a66",
+      "ownerId": "1ecc858e-80e2-5c44-b036-a1b567dabd2e",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "aa53db31-25eb-58a1-a519-a3985a9cbaaf",
+      "ownerId": "1ecc858e-80e2-5c44-b036-a1b567dabd2e",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "b7491942-943f-556b-b2c6-d7d9eefd024c",
+      "ownerId": "1ecc858e-80e2-5c44-b036-a1b567dabd2e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "timeStep",
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "75bedf16-59be-552c-a3bc-3aa284bbdd7b",
+      "ownerId": "1ecc858e-80e2-5c44-b036-a1b567dabd2e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "8dce8996-9455-5562-81a9-dd3219d18e55",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "GetOutput"
+      }
+    },
+    {
+      "id": "97160e8c-4b96-5fcc-9b6a-179e10c80085",
+      "ownerId": "8dce8996-9455-5562-81a9-dd3219d18e55",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "d64a85eb-06e6-58a5-a82c-98933b814dff",
+      "ownerId": "8dce8996-9455-5562-81a9-dd3219d18e55",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "af195e3f-7f33-54af-bd69-423f8f3fad40",
+      "ownerId": "8dce8996-9455-5562-81a9-dd3219d18e55",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "16f31888-811c-5df8-bcf8-64e912d329d2"
+        ]
+      }
+    },
+    {
+      "id": "7712227b-b2ea-5065-8b37-769d77aabfe0",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ActionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "StateSpaceEventDef"
+      }
+    },
+    {
+      "id": "4a223393-aad5-59b5-b670-9987e468726f",
+      "ownerId": "7712227b-b2ea-5065-8b37-769d77aabfe0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Events to be received."
+      }
+    },
+    {
+      "id": "0b3c19f9-f317-5c67-86f6-95362c8cb1af",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:ActionDefinition",
+      "properties": {
+        "name": "ZeroCrossingEventDef"
+      }
+    },
+    {
+      "id": "5b7d784d-f7e4-5352-84e3-cc40ee2c750c",
+      "ownerId": "0b3c19f9-f317-5c67-86f6-95362c8cb1af",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "7712227b-b2ea-5065-8b37-769d77aabfe0",
+        "specific": "0b3c19f9-f317-5c67-86f6-95362c8cb1af"
+      }
+    },
+    {
+      "id": "0d775444-d593-5ccf-85d4-8051eb2210e1",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ItemDefinition",
+      "properties": {
+        "name": "StateSpaceItem"
+      }
+    },
+    {
+      "id": "d1f1f7d8-1b56-5ef7-8e6e-0252ffafc5b2",
+      "ownerId": "0d775444-d593-5ccf-85d4-8051eb2210e1",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Item for SSR connection"
+      }
+    },
+    {
+      "id": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:ActionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "StateSpaceDynamics"
+      }
+    },
+    {
+      "id": "f93a61b4-efa3-5f04-bd35-961c41e18e4a",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "StateSpaceDynamics is the simplest form of State Space Representation,\nand nextState directly computes the stateSpace of the next timestep."
+      }
+    },
+    {
+      "id": "f000abf5-0b89-5e65-b39f-336a5be06445",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "7786897b-2506-5049-8cde-03954ffa3bb9",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "isAbstract": true,
+        "name": "getNextState",
+        "types": [
+          "1ecc858e-80e2-5c44-b036-a1b567dabd2e"
+        ]
+      }
+    },
+    {
+      "id": "f71bc527-9b41-57ac-90b5-98964bb3c4c6",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "isAbstract": true,
+        "name": "getOutput",
+        "types": [
+          "8dce8996-9455-5562-81a9-dd3219d18e55"
+        ]
+      }
+    },
+    {
+      "id": "e481684e-ade5-5026-82d6-11c804fee128",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "095937d4-1a1e-506d-a1bf-eccf32a6d236",
+      "ownerId": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "out",
+        "name": "output",
+        "types": [
+          "16f31888-811c-5df8-bcf8-64e912d329d2"
+        ],
+        "value": "getOutput(input, stateSpace)"
+      }
+    },
+    {
+      "id": "695604ce-f8c0-56d3-bfcc-3021ae4830fb",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "StateDerivative"
+      }
+    },
+    {
+      "id": "768d41a6-04a8-5ef0-8068-af801797224f",
+      "ownerId": "695604ce-f8c0-56d3-bfcc-3021ae4830fb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "695604ce-f8c0-56d3-bfcc-3021ae4830fb"
+      }
+    },
+    {
+      "id": "feb54552-afbc-5eb0-930f-cb7b7294eacc",
+      "ownerId": "695604ce-f8c0-56d3-bfcc-3021ae4830fb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The definition of the time derivative of StateSpace, which means dx/dt, where x is StateSpace"
+      }
+    },
+    {
+      "id": "591c827a-8079-5b22-9d66-fb1243d1d1e6",
+      "ownerId": "695604ce-f8c0-56d3-bfcc-3021ae4830fb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "df58d095-4c46-5579-912d-44920bc54d47",
+      "ownerId": "695604ce-f8c0-56d3-bfcc-3021ae4830fb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ConstraintUsage",
+      "properties": {
+        "result": "stateSpace.order == order"
+      }
+    },
+    {
+      "id": "0192026d-99ae-5bbe-9d32-7e1c04ff0379",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "GetDerivative"
+      }
+    },
+    {
+      "id": "c59d4bf0-48cc-53e3-97fd-15cf12c365c0",
+      "ownerId": "0192026d-99ae-5bbe-9d32-7e1c04ff0379",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Computes the time derivative of stateSpace, which corresponds dx/dt = f(u, x), where u is input and x is stateSpace."
+      }
+    },
+    {
+      "id": "5c6f7b7f-43f7-519d-8ebf-4a11f953bbc7",
+      "ownerId": "0192026d-99ae-5bbe-9d32-7e1c04ff0379",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "50236469-dc05-5c3f-a0fc-387e86d8b46b",
+      "ownerId": "0192026d-99ae-5bbe-9d32-7e1c04ff0379",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "2aca583f-e3aa-58f3-b9cc-f4492361b542",
+      "ownerId": "0192026d-99ae-5bbe-9d32-7e1c04ff0379",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "695604ce-f8c0-56d3-bfcc-3021ae4830fb"
+        ]
+      }
+    },
+    {
+      "id": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Integrate"
+      }
+    },
+    {
+      "id": "e89c6373-f2d5-5f46-947e-791b96fb09e8",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Integrates stateSpace to compute the next stateSpace, which corresponds to x + int dx/dt dt.\nIts actual implementation should be given by a solver."
+      }
+    },
+    {
+      "id": "10dc9654-b395-54f0-8a86-e841186f631f",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "getDerivative",
+        "types": [
+          "0192026d-99ae-5bbe-9d32-7e1c04ff0379"
+        ]
+      }
+    },
+    {
+      "id": "ae9b74ff-eedb-5cda-8355-2cdf882017cb",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "0366ea01-787c-5cf8-a7e0-baf747e20447",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "initialState",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "26ac3b3b-8d17-58f9-9716-564228d3c6e1",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "timeInterval",
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "a4eb786e-52c4-5c52-939b-e8135c4995da",
+      "ownerId": "31e79136-bc79-5890-a1be-eb1e8631a4ed",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "result",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:ActionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "ContinuousStateSpaceDynamics"
+      }
+    },
+    {
+      "id": "a86ce7c5-f1c8-52c8-b139-e09c7fd4154b",
+      "ownerId": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+        "specific": "2f673f29-f15d-5bf5-a5ba-5499e74efa45"
+      }
+    },
+    {
+      "id": "e4d13ae4-3cc0-5031-acc0-f5724d977a7f",
+      "ownerId": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "ContinuousStateSpaceDynamics represents continuous behavior.\nderivative needs to return a time derivative of stateSpace, i.e. dx/dt."
+      }
+    },
+    {
+      "id": "f146ba20-7083-5f16-9c10-75edbf2d2553",
+      "ownerId": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "isAbstract": true,
+        "name": "getDerivative",
+        "types": [
+          "0192026d-99ae-5bbe-9d32-7e1c04ff0379"
+        ]
+      }
+    },
+    {
+      "id": "3caa0d1a-2274-5103-ae47-dbe7ad85bf8b",
+      "ownerId": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "redefines": [
+          "7786897b-2506-5049-8cde-03954ffa3bb9"
+        ],
+        "types": [
+          "1ecc858e-80e2-5c44-b036-a1b567dabd2e"
+        ]
+      }
+    },
+    {
+      "id": "bc92464e-511b-5694-8abb-58912380c2c1",
+      "ownerId": "3caa0d1a-2274-5103-ae47-dbe7ad85bf8b",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "We compute nextState by Integrate defined above by giving derivative calc."
+      }
+    },
+    {
+      "id": "bc501560-92b2-5b33-ac47-1e3cacf1d335",
+      "ownerId": "3caa0d1a-2274-5103-ae47-dbe7ad85bf8b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "integrate",
+        "types": [
+          "31e79136-bc79-5890-a1be-eb1e8631a4ed"
+        ]
+      }
+    },
+    {
+      "id": "31a558cd-46b5-5b47-b5bd-c366b1c441d5",
+      "ownerId": "bc501560-92b2-5b33-ac47-1e3cacf1d335",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "getDerivative",
+        "value": "ContinuousStateSpaceDynamics::getDerivative"
+      }
+    },
+    {
+      "id": "9ccde0a4-c377-5273-b092-5c5f970accce",
+      "ownerId": "bc501560-92b2-5b33-ac47-1e3cacf1d335",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "value": "GetNextState::input"
+      }
+    },
+    {
+      "id": "43bac7f0-363b-5a5a-8f5a-d838c57f6b21",
+      "ownerId": "bc501560-92b2-5b33-ac47-1e3cacf1d335",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "initialState",
+        "value": "GetNextState::stateSpace"
+      }
+    },
+    {
+      "id": "0adb1738-0c7b-5731-8e8d-7b74340a9864",
+      "ownerId": "bc501560-92b2-5b33-ac47-1e3cacf1d335",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "timeInterval",
+        "value": "GetNextState::timeStep"
+      }
+    },
+    {
+      "id": "c343e1c9-546f-540e-83b0-10f368fef7fa",
+      "ownerId": "3caa0d1a-2274-5103-ae47-dbe7ad85bf8b",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "result",
+        "value": "integrate.result"
+      }
+    },
+    {
+      "id": "1daff4de-3ac5-5833-869f-748f2e234e49",
+      "ownerId": "2f673f29-f15d-5bf5-a5ba-5499e74efa45",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:EventOccurrenceUsage",
+      "properties": {
+        "multiplicity": "0..*",
+        "name": "zeroCrossingEvents",
+        "types": [
+          "0b3c19f9-f317-5c67-86f6-95362c8cb1af"
+        ]
+      }
+    },
+    {
+      "id": "c67af190-84d4-50a5-af30-01fc9914dd5a",
+      "ownerId": "1daff4de-3ac5-5833-869f-748f2e234e49",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ContinuousStateSpaceDynamics may cause zero crossings anomaly."
+      }
+    },
+    {
+      "id": "aa18d900-df6f-5467-a1b3-a444655ea287",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "GetDifference"
+      }
+    },
+    {
+      "id": "95e14de4-d7c4-535e-9c42-3a076c774567",
+      "ownerId": "aa18d900-df6f-5467-a1b3-a444655ea287",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Computes difference of stateSpace by one timestep, that is x(k+1) - x(k),\nwhere k is the timestep number."
+      }
+    },
+    {
+      "id": "aa2eff77-84c5-5de3-a75d-5bd3c673a7b4",
+      "ownerId": "aa18d900-df6f-5467-a1b3-a444655ea287",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "input",
+        "types": [
+          "5bc86a78-4471-581a-85bb-367d3e125bae"
+        ]
+      }
+    },
+    {
+      "id": "b5f9e03d-8304-5b1a-a297-07ab80988c87",
+      "ownerId": "aa18d900-df6f-5467-a1b3-a444655ea287",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "stateSpace",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "4f0833da-244c-540d-8319-c24af5a1b310",
+      "ownerId": "aa18d900-df6f-5467-a1b3-a444655ea287",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ]
+      }
+    },
+    {
+      "id": "ad391c27-d539-506e-b374-aebb4d5ace58",
+      "ownerId": "d5d4c372-1590-5c7d-83fc-bb358b45965a",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:ActionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "DiscreteStateSpaceDynamics"
+      }
+    },
+    {
+      "id": "b979dc0c-109a-5809-9526-6c96d08c1988",
+      "ownerId": "ad391c27-d539-506e-b374-aebb4d5ace58",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "14b38ef1-59d8-56a5-aeb7-2d827328c3e4",
+        "specific": "ad391c27-d539-506e-b374-aebb4d5ace58"
+      }
+    },
+    {
+      "id": "bfe42aa4-ae16-5d29-9658-69188bac5393",
+      "ownerId": "ad391c27-d539-506e-b374-aebb4d5ace58",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "DiscreteStateSpaceDynamics represents discrete behavior.\ndifferences needs to return difference of the stateSpace for each timestep."
+      }
+    },
+    {
+      "id": "335f4f8a-5e60-5bd9-8990-fd95fd20da6f",
+      "ownerId": "ad391c27-d539-506e-b374-aebb4d5ace58",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "isAbstract": true,
+        "name": "getDifference",
+        "types": [
+          "aa18d900-df6f-5467-a1b3-a444655ea287"
+        ]
+      }
+    },
+    {
+      "id": "79bb2476-27ee-5585-b85b-5285e24d92c5",
+      "ownerId": "ad391c27-d539-506e-b374-aebb4d5ace58",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "redefines": [
+          "7786897b-2506-5049-8cde-03954ffa3bb9"
+        ],
+        "types": [
+          "1ecc858e-80e2-5c44-b036-a1b567dabd2e"
+        ]
+      }
+    },
+    {
+      "id": "eeddaf3c-f4e0-590e-a156-20b6bb30506e",
+      "ownerId": "79bb2476-27ee-5585-b85b-5285e24d92c5",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "diff",
+        "types": [
+          "fe32d4a1-889e-5374-add9-6050585a106f"
+        ],
+        "value": "getDifference(input, stateSpace)"
+      }
+    },
+    {
+      "id": "86aeea1a-f2c5-5547-aebb-e33e981fc97b",
+      "ownerId": "79bb2476-27ee-5585-b85b-5285e24d92c5",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "result",
+        "value": "stateSpace + diff"
+      }
+    },
+    {
+      "id": "34fa114e-df24-548e-a509-53a056b26808",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "TradeStudies"
+      }
+    },
+    {
+      "id": "09186dcb-ec0f-5b21-afce-297de726df9d",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a simple framework for defining trade-off study analysis cases."
+      }
+    },
+    {
+      "id": "57a071eb-067c-5fa9-ba9e-55db82a34e76",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "B",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "e835a6de-36b4-5e4a-9b94-7e487e14e8b5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "760ff0ea-359a-509b-a8a6-7967c25db2c8",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "G",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1eea005f-026a-5d1f-8a51-73588c77e245",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "M",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "89b52201-a675-563a-982d-ddab532f1fb1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "921f0a6a-c4f3-530e-9a93-345dfea1426d",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "S",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "d247ed4a-fd82-52e7-ac3e-61fd6cfcde3d",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "36a2ec46-666d-52b6-a5e2-f8664243ec4d",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "EvaluationFunction"
+      }
+    },
+    {
+      "id": "03df0e7c-7456-5b05-8857-9afb0784871c",
+      "ownerId": "36a2ec46-666d-52b6-a5e2-f8664243ec4d",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "An EvaluationFunction is a calculation that evaluates a TradeStudy alternative,\nproducing a ScalarValue that can be comparted with the evaluation of other\nalternatives."
+      }
+    },
+    {
+      "id": "e361c639-8c43-5746-ab79-f1a62722c8e9",
+      "ownerId": "36a2ec46-666d-52b6-a5e2-f8664243ec4d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "alternative",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "aceeae7f-0ffd-535b-b6a4-01fc35f495d8",
+      "ownerId": "e361c639-8c43-5746-ab79-f1a62722c8e9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The alternative to be evaluated."
+      }
+    },
+    {
+      "id": "a875d9a6-df0a-5458-913a-ed8fc8d8e0ba",
+      "ownerId": "36a2ec46-666d-52b6-a5e2-f8664243ec4d",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "name": "result",
+        "types": [
+          "783a7e24-d1cf-565e-aae2-9e76a303d5d4"
+        ]
+      }
+    },
+    {
+      "id": "df400eb7-2d75-57fa-9496-40d572867415",
+      "ownerId": "a875d9a6-df0a-5458-913a-ed8fc8d8e0ba",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A ScalarValue representing the evaluation of the given alternative."
+      }
+    },
+    {
+      "id": "78781556-5543-598a-8270-974f8cf7cba2",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:RequirementDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "TradeStudyObjective"
+      }
+    },
+    {
+      "id": "efeb23e2-77f1-548f-b9e5-2abc1f87648b",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A TradeStudyObjective is the base definition for the objective of a TradeStudy.\nThe requirement is to choose from a given set of alternatives the selectedAlternative\nfor that has the best evaluation according to a given EvaluationFunction. What\nvalue is considered \"best\" is not defined in the abstract base definition but must be\ncomputed in any concrete specialization."
+      }
+    },
+    {
+      "id": "b4cd0cfc-c773-5117-9451-c50a393fee97",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "ownerRole": "subject",
+      "properties": {
+        "name": "selectedAlternative",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "b1888bb2-feb2-5ea9-aa66-464b6256ab19",
+      "ownerId": "b4cd0cfc-c773-5117-9451-c50a393fee97",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The alternative that should be selected, as evaluated using the given\nObjectiveFunction."
+      }
+    },
+    {
+      "id": "47f06412-062d-5de4-aea5-bd88606f5bb7",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1..*",
+        "name": "alternatives",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "dfc4949e-d8d5-59c7-ae64-3cf3711a78b8",
+      "ownerId": "47f06412-062d-5de4-aea5-bd88606f5bb7",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The alternatives being considered in the TradeStudy for which this TradeStudyObjective\nis the objective."
+      }
+    },
+    {
+      "id": "10ce6d0c-7611-58ec-aa84-f401ba444016",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "direction": "in",
+        "name": "eval",
+        "types": [
+          "36a2ec46-666d-52b6-a5e2-f8664243ec4d"
+        ]
+      }
+    },
+    {
+      "id": "eb62c61f-0f13-5584-8b12-98808f750ea6",
+      "ownerId": "10ce6d0c-7611-58ec-aa84-f401ba444016",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The EvaluationFunction to be used in evaluating the given alternatives."
+      }
+    },
+    {
+      "id": "e039a405-5724-5cd9-84c5-c33f097553c8",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "out",
+        "name": "best",
+        "types": [
+          "783a7e24-d1cf-565e-aae2-9e76a303d5d4"
+        ]
+      }
+    },
+    {
+      "id": "0f8c69e1-d120-57b8-8d0e-eb6c4fae2087",
+      "ownerId": "e039a405-5724-5cd9-84c5-c33f097553c8",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Out of the evaluation results of all the given alternatives, the one that is considered\n\"best\", in the sense that it is the value the selectedAlternative should have. This\nvalue must be computed in any concrete specialization of TradeStudyObjective."
+      }
+    },
+    {
+      "id": "ec5b31b6-f999-5254-af7a-089da4e36aca",
+      "ownerId": "78781556-5543-598a-8270-974f8cf7cba2",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:ConstraintUsage",
+      "ownerRole": "requiredConstraints",
+      "properties": {
+        "result": "eval(selectedAlternative) == best"
+      }
+    },
+    {
+      "id": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:RequirementDefinition",
+      "properties": {
+        "name": "MinimizeObjective"
+      }
+    },
+    {
+      "id": "68078c5e-f8c4-5d7d-803b-5d99e1ca691f",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "78781556-5543-598a-8270-974f8cf7cba2",
+        "specific": "2ca0849d-57b0-5dec-8642-244eb847d099"
+      }
+    },
+    {
+      "id": "354e0bef-4c97-5fdb-9956-f5dd961cf7f4",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A MinimizeObjective is a TradeStudyObjective that requires that the\nselectedAlternative have the minimum ObjectiveFunction value of all the\ngiven alternatives."
+      }
+    },
+    {
+      "id": "ddbf2c40-78d9-5378-990f-7d3c742d39ae",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "ownerRole": "subject",
+      "properties": {
+        "redefines": [
+          "b4cd0cfc-c773-5117-9451-c50a393fee97"
+        ]
+      }
+    },
+    {
+      "id": "d9cdfe3d-3e75-5aa6-9753-9e7ad776bf51",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "47f06412-062d-5de4-aea5-bd88606f5bb7"
+        ]
+      }
+    },
+    {
+      "id": "b68ff984-05c0-54b6-94b5-c4a1f4ca15fc",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "10ce6d0c-7611-58ec-aa84-f401ba444016"
+        ]
+      }
+    },
+    {
+      "id": "e6786f9a-1872-56a8-8169-43d71f7ff000",
+      "ownerId": "2ca0849d-57b0-5dec-8642-244eb847d099",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "out",
+        "redefines": [
+          "e039a405-5724-5cd9-84c5-c33f097553c8"
+        ],
+        "value": "alternatives->minimize {\n    doc /* For a MinimizeObjective, the best value is the minimum one. */\n    in x;\n    fn(x)\n}"
+      }
+    },
+    {
+      "id": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:RequirementDefinition",
+      "properties": {
+        "name": "MaximizeObjective"
+      }
+    },
+    {
+      "id": "ca018992-f4ea-57e0-8b34-82ed80af8d55",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "78781556-5543-598a-8270-974f8cf7cba2",
+        "specific": "964013ac-c30c-5e36-a9b6-e4ef76c28c52"
+      }
+    },
+    {
+      "id": "a8ad1c1f-d11e-5c22-a3be-f34406457408",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A MaximizeObjective is a TradeStudyObjective that requires that the\nselectedAlternative have the maximum ObjectiveFunction value of all the\ngiven alternatives."
+      }
+    },
+    {
+      "id": "7df8e581-415a-5bae-a5dd-a33cc26a2232",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "ownerRole": "subject",
+      "properties": {
+        "redefines": [
+          "b4cd0cfc-c773-5117-9451-c50a393fee97"
+        ]
+      }
+    },
+    {
+      "id": "6fd957d0-5864-5fe8-9a5b-e57850d88dbb",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "47f06412-062d-5de4-aea5-bd88606f5bb7"
+        ]
+      }
+    },
+    {
+      "id": "270c02f1-a695-5cb3-b90e-00af9234ea71",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "10ce6d0c-7611-58ec-aa84-f401ba444016"
+        ]
+      }
+    },
+    {
+      "id": "30988cd1-2067-53dd-9bed-aef747846cdd",
+      "ownerId": "964013ac-c30c-5e36-a9b6-e4ef76c28c52",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "direction": "out",
+        "redefines": [
+          "e039a405-5724-5cd9-84c5-c33f097553c8"
+        ],
+        "value": "alternatives->maximize {\n    doc /* For a MinimizeObjective, the best value is the maximum one. */\n    in x;\n    fn(x)\n}"
+      }
+    },
+    {
+      "id": "98aa11d7-2998-5082-944f-241438fd470a",
+      "ownerId": "34fa114e-df24-548e-a509-53a056b26808",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AnalysisCaseDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "TradeStudy"
+      }
+    },
+    {
+      "id": "356a2892-266d-57cf-b9fd-0192576e4e58",
+      "ownerId": "98aa11d7-2998-5082-944f-241438fd470a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A TradeStudy is an analysis case whose subject is a set of alternatives\n(at least one) and whose result is a selection of one of those alternatives.\nThe alternatives are evaluated based on a given ObjectiveFunction and the\nselection is made such that it satisfies the objective of the TradeStudy\n(which must be a TradeStudyObjective)."
+      }
+    },
+    {
+      "id": "033923f8-ea90-5a15-8d6e-30277940ef5a",
+      "ownerId": "98aa11d7-2998-5082-944f-241438fd470a",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "ownerRole": "subject",
+      "properties": {
+        "multiplicity": "1..*",
+        "name": "studyAlternatives",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "c5861ba5-7c9e-58e5-b328-d103e75050f7",
+      "ownerId": "033923f8-ea90-5a15-8d6e-30277940ef5a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The set of alternatives being considered in this TradeStudy.\n\nIn a TradeStudy usage, bind this feature to the actual collection of\nalternatives to be considered."
+      }
+    },
+    {
+      "id": "7e555ba2-ff5e-5e50-96e9-0027584d6bcc",
+      "ownerId": "98aa11d7-2998-5082-944f-241438fd470a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "isAbstract": true,
+        "name": "evaluationFunction",
+        "types": [
+          "36a2ec46-666d-52b6-a5e2-f8664243ec4d"
+        ]
+      }
+    },
+    {
+      "id": "bc776b52-3b65-5f65-be44-28b06717a5bf",
+      "ownerId": "7e555ba2-ff5e-5e50-96e9-0027584d6bcc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The EvaluationFunction to be used to evaluate the alternatives.\n\nIn a TradeStudy usage, redefine this feature to provide the desired\ncalculation (or bind it to a calculation usage that does so)."
+      }
+    },
+    {
+      "id": "18aefc76-cb2a-50d8-b874-3fb6a5d83a80",
+      "ownerId": "98aa11d7-2998-5082-944f-241438fd470a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "ownerRole": "objective",
+      "properties": {
+        "name": "tradeStudyObjective",
+        "types": [
+          "78781556-5543-598a-8270-974f8cf7cba2"
+        ]
+      }
+    },
+    {
+      "id": "b1a6f1f4-b5e6-521c-b40d-f29ea1f93f84",
+      "ownerId": "18aefc76-cb2a-50d8-b874-3fb6a5d83a80",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The objective of this TradeStudy.\n\nRedefine this feature to give it a definition that is a concrete\nspecialization of TradeStudyObjective. That can either be one of the\nspecializations provided in this package, or a more specific user-\ndefined one."
+      }
+    },
+    {
+      "id": "f372465a-93d8-5b2b-80da-7917a1f4b5a0",
+      "ownerId": "18aefc76-cb2a-50d8-b874-3fb6a5d83a80",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "ownerRole": "subject",
+      "properties": {
+        "redefines": [
+          "b4cd0cfc-c773-5117-9451-c50a393fee97"
+        ]
+      }
+    },
+    {
+      "id": "da2c13ac-2946-5d11-9e1b-17b16dc83269",
+      "ownerId": "18aefc76-cb2a-50d8-b874-3fb6a5d83a80",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "47f06412-062d-5de4-aea5-bd88606f5bb7"
+        ],
+        "value": "studyAlternatives"
+      }
+    },
+    {
+      "id": "1781a155-dc7e-5507-adf8-8f228bf9fe07",
+      "ownerId": "18aefc76-cb2a-50d8-b874-3fb6a5d83a80",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "direction": "in",
+        "redefines": [
+          "10ce6d0c-7611-58ec-aa84-f401ba444016"
+        ],
+        "value": "evaluationFunction"
+      }
+    },
+    {
+      "id": "6862e976-12ba-5232-aef9-a3115af13ef5",
+      "ownerId": "98aa11d7-2998-5082-944f-241438fd470a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "selectedAlternative",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ],
+        "value": "studyAlternatives->selectOne {\n    in ref a {\n        doc /*\n         * The alternative selected by this TradeStudy, which is the one that meets the\n         * requirement of the tradeStudyObjective.\n         */\n    }\n    tradeStudyObjective(selectedAlternative = a)\n}"
+      }
+    }
+  ]
+}

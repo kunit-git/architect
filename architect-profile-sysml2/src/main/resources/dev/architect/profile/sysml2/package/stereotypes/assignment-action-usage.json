@@ -9,8 +9,12 @@
     {
       "key": "target",
       "label": "Target",
-      "type": "text",
-      "multiplicity": "1"
+      "type": {
+        "reference": [
+          "Usage"
+        ],
+        "onDelete": "cascade"
+      }
     },
     {
       "key": "assignedValue",

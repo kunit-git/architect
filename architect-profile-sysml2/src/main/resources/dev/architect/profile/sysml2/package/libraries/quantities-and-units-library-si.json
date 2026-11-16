@@ -1,0 +1,5181 @@
+{
+  "id": "QuantitiesAndUnitsLibrarySI",
+  "label": "SysML Quantities and Units Library: SI",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "SI"
+      }
+    },
+    {
+      "id": "6e327f72-1548-566d-8b87-27bb06a728f0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "0D",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International System of (Measurement) Units -- Système International d'Unités (SI), as defined in ISO/IEC 80000\n\nNote 1: In accordance with ISO/IEC 80000 en-GB spelling is used for the names and definitions of the units.\nNote 2: This is a representative but not yet complete list of measurement units."
+      }
+    },
+    {
+      "id": "58433d9c-1ba9-5f93-8245-e1ab3c067868",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "0R",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ef2e8dd5-7641-5483-bb64-3d064bf41539",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "0f",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "1090ac17-d71e-54cd-820a-6926011143dc",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "55d29be7-f0d2-5e15-a16a-948aebe1ff1d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "0s",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "dd3f3f98-7f8c-53d2-98b4-4b9e95d0aaaa",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "16",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "SI simple unit needed in support of creation of the base units"
+      }
+    },
+    {
+      "id": "9b362261-1277-5573-8e95-d9f7ad80ab07",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "1K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gram",
+        "shortName": "g",
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "1992652c-a895-559c-a9ab-d0d52ec586ff",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "1Y",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "SI base units"
+      }
+    },
+    {
+      "id": "65f80dee-812e-56f6-8602-aa4c05b0dfb5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "1l",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre",
+        "shortName": "m",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "dcde69e9-af3f-5935-aee1-2aff4dd01511",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "1z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram",
+        "shortName": "kg",
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "3a0be044-7eaf-5200-b69b-df5cd7dbebe9",
+      "ownerId": "dcde69e9-af3f-5935-aee1-2aff4dd01511",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "6ba071c3-5ae3-588e-87ee-9a2eab328acb",
+      "ownerId": "3a0be044-7eaf-5200-b69b-df5cd7dbebe9",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "kilo"
+      }
+    },
+    {
+      "id": "f4201772-6dc1-5c05-934f-242ad89fd593",
+      "ownerId": "3a0be044-7eaf-5200-b69b-df5cd7dbebe9",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "g"
+      }
+    },
+    {
+      "id": "9c37f7d8-cb4f-517b-b0f4-8439d94831db",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "2D",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second",
+        "shortName": "s",
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "2136a69e-9b42-5d28-b026-b6b80ccab2d6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "2R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere",
+        "shortName": "A",
+        "types": [
+          "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855"
+        ]
+      }
+    },
+    {
+      "id": "91553168-79de-5fa0-b216-4eb9551694db",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "2e",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kelvin",
+        "shortName": "K",
+        "types": [
+          "fd9aea74-1ce6-5685-a8c4-dd95961e4417",
+          "5753b3e9-b5ba-563c-85b1-20b55670f35c"
+        ]
+      }
+    },
+    {
+      "id": "72a547ce-65d5-5d99-81b7-a6f7cfd42049",
+      "ownerId": "91553168-79de-5fa0-b216-4eb9551694db",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "temperatureOfWaterAtTriplePointInK",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "86a6fabf-0e75-5281-a48f-04baf4707f38",
+      "ownerId": "72a547ce-65d5-5d99-81b7-a6f7cfd42049",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "4f236076-d1cd-57ea-86be-efdb40fca697"
+        ],
+        "value": "27316 / 100"
+      }
+    },
+    {
+      "id": "1570d016-a55b-58fd-9174-a218aa78e0fb",
+      "ownerId": "72a547ce-65d5-5d99-81b7-a6f7cfd42049",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "1467547f-5870-5bb6-a211-9bc5cc780c6d"
+        ],
+        "value": "\"temperature in kelvin of pure water at the triple point\""
+      }
+    },
+    {
+      "id": "fe4bbf55-c631-5876-aa9f-ff59010c22ce",
+      "ownerId": "91553168-79de-5fa0-b216-4eb9551694db",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "2b9920ee-e5cb-5a73-a526-97c50cf7a31d"
+        ],
+        "value": "temperatureOfWaterAtTriplePointInK"
+      }
+    },
+    {
+      "id": "27e6368c-4d93-57b0-b87a-451de3628260",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "2s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole",
+        "shortName": "mol",
+        "types": [
+          "8e5d8ac5-4853-5209-ae64-db75c4039cf1"
+        ]
+      }
+    },
+    {
+      "id": "beece720-685f-5cdf-921a-8d178d93d2a5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "36",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela",
+        "shortName": "cd",
+        "types": [
+          "079351a4-b1c6-525d-902b-a7ac812d8846"
+        ]
+      }
+    },
+    {
+      "id": "63c86d36-1181-5d72-878f-29b644ac01e4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "3J",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Declare the SI system of units with its explicit base units\nand its associated system of quantities, the ISQ."
+      }
+    },
+    {
+      "id": "ebdef554-5236-5782-bdc8-537b3d0ae6a0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "3X",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ISO/IEC 80000 International System of Units",
+        "shortName": "si",
+        "types": [
+          "6c2f125b-9a6f-5559-a006-cbcc40ea1240"
+        ]
+      }
+    },
+    {
+      "id": "e6520cae-4193-56ee-a412-79c096fe3cb7",
+      "ownerId": "ebdef554-5236-5782-bdc8-537b3d0ae6a0",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "e273f4a6-127b-57a0-8faf-466daeb737b7"
+        ],
+        "value": "isq"
+      }
+    },
+    {
+      "id": "de40d33b-951e-5212-903f-474a99fcab98",
+      "ownerId": "ebdef554-5236-5782-bdc8-537b3d0ae6a0",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "430c1c08-8b4c-5a55-8c63-070f62a8df6d"
+        ],
+        "value": "(m, kg, s, A, K, mol, cd)"
+      }
+    },
+    {
+      "id": "b832f467-e237-5e6f-94e2-5a9fc89dbec6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "3l",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Units with special names"
+      }
+    },
+    {
+      "id": "8c917500-4fe8-5dec-babe-4ad2da8f571c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "3z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "byte",
+        "shortName": "B",
+        "types": [
+          "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "957914d1-334b-5626-8ff0-79ef485a8c36",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "4C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "baud",
+        "shortName": "Bd",
+        "types": [
+          "62e31452-6849-5296-bd09-f02455b85ce4"
+        ],
+        "value": "s ^ -1"
+      }
+    },
+    {
+      "id": "365eec05-34c7-5fec-888a-217eca5603cb",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "4Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "bit",
+        "shortName": "bit",
+        "types": [
+          "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "248bd52d-fc1f-5765-b4c7-7c99296ae020",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "4e",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "becquerel",
+        "shortName": "Bq",
+        "types": [
+          "6f4c5e3d-d2e8-5928-81d6-c2e15ab7e0cf"
+        ],
+        "value": "s ^ -1"
+      }
+    },
+    {
+      "id": "c9ee581b-24e7-5ab4-8a81-aa77104b1bab",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "4s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb",
+        "shortName": "C",
+        "types": [
+          "eedf2f6b-b4fa-57e8-b72a-68ca44e0a111"
+        ],
+        "value": "A * s"
+      }
+    },
+    {
+      "id": "b9afc422-d62a-57ba-bd2c-bd2868ad6639",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "55",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "decibel",
+        "shortName": "dB",
+        "types": [
+          "3cf03b4b-d564-5a2e-a77a-e69b13eccb6a"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "d07197d9-fb65-5e87-b043-f8e68d188627",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "5J",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "decade",
+        "shortName": "dec",
+        "types": [
+          "948c013e-707b-53bb-be31-ab10ec5770e0"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "b5639534-5c0d-54c9-b7bd-ffb4830294b1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "5X",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "erlang",
+        "shortName": "E",
+        "types": [
+          "13eaa3b9-f262-547f-b443-e8b13600aff3"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "a069c21c-5eb4-569b-ae00-fee4a6e3894c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "5k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "farad",
+        "shortName": "F",
+        "types": [
+          "ab245561-c7a4-52f0-97e5-9d643a00cb01"
+        ],
+        "value": "C / V"
+      }
+    },
+    {
+      "id": "89364f86-6bd5-568d-901c-9d5d9d5ca5e9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "5y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gray",
+        "shortName": "Gy",
+        "types": [
+          "50430c2f-6ef6-5bd3-b08f-7809cb579508"
+        ],
+        "value": "J / kg"
+      }
+    },
+    {
+      "id": "30b616d0-a507-5abd-bb0c-a7996d3f7847",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "6C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "henry",
+        "shortName": "H",
+        "types": [
+          "45b17fce-759a-558f-9b13-c5477637fd25",
+          "9035fdd5-966e-542a-bff5-d76c7c09bbe2"
+        ],
+        "value": "Wb / A"
+      }
+    },
+    {
+      "id": "9a65ab04-8c72-5af2-946c-1d67afb8dccd",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "6Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hartley",
+        "shortName": "Hart",
+        "types": [
+          "502ffc2f-2d68-56b7-b364-15213b0240ed"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "d99ca996-1065-526b-8861-0a08b0b17517",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "6d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hertz",
+        "shortName": "Hz",
+        "types": [
+          "40165840-43e7-5804-a0aa-855dd93034f2"
+        ],
+        "value": "s ^ -1"
+      }
+    },
+    {
+      "id": "b3b25692-5c00-54d8-9b79-69d927db3896",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "6r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule",
+        "shortName": "J",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ],
+        "value": "N * m"
+      }
+    },
+    {
+      "id": "24788b7b-49f7-58b4-9132-1c8876643204",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "75",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lumen",
+        "shortName": "lm",
+        "types": [
+          "344f5be8-7076-55a6-bd58-7a1d74c6b2a6"
+        ],
+        "value": "cd * sr"
+      }
+    },
+    {
+      "id": "a3b5de42-f481-5eb7-bf3e-88fd35054b6e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "7J",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lux",
+        "shortName": "lx",
+        "types": [
+          "0a2f3892-938e-5322-be06-c860f1a62854"
+        ],
+        "value": "lm / m ^ 2"
+      }
+    },
+    {
+      "id": "d4c76190-db82-5d91-bba6-ee000d202cb1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "7W",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton",
+        "shortName": "N",
+        "types": [
+          "644bbe7e-5d50-59d3-ab3b-c23b882848b1"
+        ],
+        "value": "kg * m / s ^ 2"
+      }
+    },
+    {
+      "id": "1a899376-da09-527a-90f1-926db953366a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "7k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "natural unit of information",
+        "shortName": "nat",
+        "types": [
+          "502ffc2f-2d68-56b7-b364-15213b0240ed"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "e6394b11-ade7-506e-abcc-92c71b94c670",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "7y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "octet",
+        "shortName": "o",
+        "types": [
+          "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "71ff4ead-decc-55c2-b2d7-a0299f03815e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "8B",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "octave",
+        "shortName": "oct",
+        "types": [
+          "948c013e-707b-53bb-be31-ab10ec5770e0"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "4f7e33b5-f659-5ad4-952b-f524c53143a8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "8P",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal",
+        "shortName": "Pa",
+        "types": [
+          "020f48b0-a5c5-5748-95d7-9ac26a882a2c"
+        ],
+        "value": "N / m ^ 2"
+      }
+    },
+    {
+      "id": "89a19027-81bf-5511-9643-faf128dda90d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "8d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian",
+        "shortName": "rad",
+        "types": [
+          "21b43a15-caca-554b-85aa-5b9ae1236a68"
+        ],
+        "value": "m / m"
+      }
+    },
+    {
+      "id": "36fd11d7-62c8-59d1-b1c7-67c55fafb803",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "8r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "siemens",
+        "shortName": "S",
+        "types": [
+          "57126cda-2a82-5da6-9203-9a34408aa4dc"
+        ],
+        "value": "'Ω' ^ -1"
+      }
+    },
+    {
+      "id": "4b64dce5-7225-55a5-a8c7-a5db36451bea",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "94",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "shannon",
+        "shortName": "Sh",
+        "types": [
+          "502ffc2f-2d68-56b7-b364-15213b0240ed"
+        ],
+        "value": "one"
+      }
+    },
+    {
+      "id": "5503cf08-a521-59d8-9139-efdd07664d4f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "9I",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "steradian",
+        "shortName": "sr",
+        "types": [
+          "6b8eed40-6a94-5b4d-b480-14a8e93a8e95"
+        ],
+        "value": "m ^ 2 / m ^ 2"
+      }
+    },
+    {
+      "id": "2b4b393e-27c1-56fc-83df-0019d8c560b4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "9W",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "sievert",
+        "shortName": "Sv",
+        "types": [
+          "88b1f6c3-c508-5913-86b8-cdeba44db193"
+        ],
+        "value": "J / kg"
+      }
+    },
+    {
+      "id": "0fc8154e-0147-50f1-a87b-6fb21b853d93",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "9k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "tesla",
+        "shortName": "T",
+        "types": [
+          "f61b4162-6c80-561b-95f4-631ff873e2af"
+        ],
+        "value": "Wb / m ^ 2"
+      }
+    },
+    {
+      "id": "b5188878-942f-5269-b24b-ce782662f752",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "9x",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt",
+        "shortName": "V",
+        "types": [
+          "46299246-577d-5ed8-8a74-828d59deed2c"
+        ],
+        "value": "W / A"
+      }
+    },
+    {
+      "id": "027136ff-9492-56d5-a0f0-15d34c4633d9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "AB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt",
+        "shortName": "W",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ],
+        "value": "J / s"
+      }
+    },
+    {
+      "id": "306b7cf2-e3fe-575d-ada3-9ff488dd6bfd",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "AP",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "weber",
+        "shortName": "Wb",
+        "types": [
+          "cd60b589-ae9d-56b1-9d08-d703ee00425d"
+        ],
+        "value": "V * s"
+      }
+    },
+    {
+      "id": "f616cb10-1d29-57ad-8bea-d0ac886d9eca",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ac",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ohm",
+        "shortName": "Ω",
+        "types": [
+          "158cdda1-2663-5f76-ae66-a24dc131e98a"
+        ],
+        "value": "V / A"
+      }
+    },
+    {
+      "id": "38056ee2-0ff2-5325-9d36-35b1ff1dab68",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Aq",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Units recognized in SI as specified in ISO 80000-1:2009"
+      }
+    },
+    {
+      "id": "ecb28be7-cb3f-5393-b56c-9692fe109705",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "B4",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ångström",
+        "shortName": "Å",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "ff0d4997-6300-502f-86c3-ff0401cd9f4c",
+      "ownerId": "ecb28be7-cb3f-5393-b56c-9692fe109705",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "82ebc297-d517-5fab-89ef-56689b332db7",
+      "ownerId": "ff0d4997-6300-502f-86c3-ff0401cd9f4c",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "e069d16b-177c-595e-a0cb-abef1f627516",
+      "ownerId": "ff0d4997-6300-502f-86c3-ff0401cd9f4c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0e-10"
+      }
+    },
+    {
+      "id": "606312a6-5f28-5526-85a0-6e7075453596",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "BI",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "barn",
+        "shortName": "b",
+        "types": [
+          "23e03c8b-8650-5c29-a2b0-2992fbdbd723"
+        ]
+      }
+    },
+    {
+      "id": "b39a7262-b471-5382-828e-96b1aa37ebe7",
+      "ownerId": "606312a6-5f28-5526-85a0-6e7075453596",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "4f0851a1-a23e-526b-ac16-309bc593e406",
+      "ownerId": "b39a7262-b471-5382-828e-96b1aa37ebe7",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "'m²'"
+      }
+    },
+    {
+      "id": "dc8f2622-f976-525c-94fd-df74dd165550",
+      "ownerId": "b39a7262-b471-5382-828e-96b1aa37ebe7",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0e-28"
+      }
+    },
+    {
+      "id": "cd3d1e31-2a31-545a-860e-035d097b4938",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "BV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "day",
+        "shortName": "d",
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "0d85c957-ec4d-5224-b856-f9219356c597",
+      "ownerId": "cd3d1e31-2a31-545a-860e-035d097b4938",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "3e9a559f-192b-559e-a8c1-0314ef62bfdb",
+      "ownerId": "0d85c957-ec4d-5224-b856-f9219356c597",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "hour"
+      }
+    },
+    {
+      "id": "47470601-6afe-54c1-b6c8-8b5fedf7a4c8",
+      "ownerId": "0d85c957-ec4d-5224-b856-f9219356c597",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "24"
+      }
+    },
+    {
+      "id": "d30cf9e9-374e-5d4b-8f5e-295c9efc9a8a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Bj",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "dalton",
+        "shortName": "Da",
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "6fa3811a-3d4d-50eb-a8af-a707d4df031c",
+      "ownerId": "d30cf9e9-374e-5d4b-8f5e-295c9efc9a8a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "fa46dce0-0eb1-54b9-86d7-2dffc5f34f34",
+      "ownerId": "6fa3811a-3d4d-50eb-a8af-a707d4df031c",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "kg"
+      }
+    },
+    {
+      "id": "cf5d2e76-2b7f-599c-9a39-95aa9b38aaa0",
+      "ownerId": "6fa3811a-3d4d-50eb-a8af-a707d4df031c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.66053906660e-27"
+      }
+    },
+    {
+      "id": "fc954c19-e62a-5cd7-b317-9a1d94574a72",
+      "ownerId": "6fa3811a-3d4d-50eb-a8af-a707d4df031c",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "7cddc8ca-44e9-5465-9ca0-b7bfa7545c45",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Bx",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronvolt",
+        "shortName": "eV",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ]
+      }
+    },
+    {
+      "id": "09ecd4da-d588-57f6-9282-35e91770bcc0",
+      "ownerId": "7cddc8ca-44e9-5465-9ca0-b7bfa7545c45",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "517749b4-db87-56da-904e-6e531f59b190",
+      "ownerId": "09ecd4da-d588-57f6-9282-35e91770bcc0",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "J"
+      }
+    },
+    {
+      "id": "27df9044-114d-5cb6-b0e1-3abe35a53c9a",
+      "ownerId": "09ecd4da-d588-57f6-9282-35e91770bcc0",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.602176487e-19"
+      }
+    },
+    {
+      "id": "5ecb504b-f43d-5f2a-972a-218f691099bd",
+      "ownerId": "09ecd4da-d588-57f6-9282-35e91770bcc0",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "37ecced3-dc96-5975-9590-e73221326186",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "CB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hour",
+        "shortName": "h",
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "c01d8644-2125-56b3-8799-8fd4e3f635b5",
+      "ownerId": "37ecced3-dc96-5975-9590-e73221326186",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "10f80889-a5d4-5fdb-8c06-48e3f60d947d",
+      "ownerId": "c01d8644-2125-56b3-8799-8fd4e3f635b5",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "min"
+      }
+    },
+    {
+      "id": "585fa359-0855-5b4e-b58c-2c45607686e8",
+      "ownerId": "c01d8644-2125-56b3-8799-8fd4e3f635b5",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "60"
+      }
+    },
+    {
+      "id": "888ce7c5-ff12-5b1e-af90-b0cd8511cf9c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "CO",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "minute",
+        "shortName": "min",
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "0b3d622c-06aa-594f-b480-9391db6462de",
+      "ownerId": "888ce7c5-ff12-5b1e-af90-b0cd8511cf9c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "39d7084b-9f30-59cb-84bc-fb6f5991064e",
+      "ownerId": "0b3d622c-06aa-594f-b480-9391db6462de",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "s"
+      }
+    },
+    {
+      "id": "b59aaee9-a0a3-5940-b383-1302efdaa255",
+      "ownerId": "0b3d622c-06aa-594f-b480-9391db6462de",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "60"
+      }
+    },
+    {
+      "id": "cd7214cf-de1c-5820-a639-9f135c15653b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Cc",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "litre",
+        "shortName": "L",
+        "types": [
+          "45b1f384-e82b-5d2c-9908-644a2124112b"
+        ]
+      }
+    },
+    {
+      "id": "19631357-f887-5028-94e3-3daca51b0af0",
+      "ownerId": "cd7214cf-de1c-5820-a639-9f135c15653b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "ca3d05be-580e-57e8-aeaa-730ef89288c1",
+      "ownerId": "19631357-f887-5028-94e3-3daca51b0af0",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "'m³'"
+      }
+    },
+    {
+      "id": "eb13ab51-b4ff-5a3b-a74a-44db432080c5",
+      "ownerId": "19631357-f887-5028-94e3-3daca51b0af0",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0e-3"
+      }
+    },
+    {
+      "id": "ee29b8a3-0bb8-5e5e-90c0-70a60e383d65",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Cq",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "tonne",
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "5e82d764-8649-5c9c-9f2c-9d566d7f0d17",
+      "ownerId": "ee29b8a3-0bb8-5e5e-90c0-70a60e383d65",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "7e252f35-3585-523a-a491-bd63ad65110c",
+      "ownerId": "5e82d764-8649-5c9c-9f2c-9d566d7f0d17",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "kg"
+      }
+    },
+    {
+      "id": "60669172-3be1-5172-9c53-e6a1a4becc6c",
+      "ownerId": "5e82d764-8649-5c9c-9f2c-9d566d7f0d17",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0e-3"
+      }
+    },
+    {
+      "id": "c9651076-e8df-5d70-982b-8f51f2b07d7f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "D3",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "ee29b8a3-0bb8-5e5e-90c0-70a60e383d65",
+        "name": "metric ton"
+      }
+    },
+    {
+      "id": "cc3d354b-7928-5e45-a377-47997aa94414",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "DH",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "atomic mass unit",
+        "shortName": "u",
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "8285b5b5-e9e1-57f3-a194-b68a9a7ecdfc",
+      "ownerId": "cc3d354b-7928-5e45-a377-47997aa94414",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "4600c680-a625-5672-9cd4-9555073b4d43",
+      "ownerId": "8285b5b5-e9e1-57f3-a194-b68a9a7ecdfc",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "Da"
+      }
+    },
+    {
+      "id": "06f90b25-986d-55c9-b172-09e948b5e51c",
+      "ownerId": "8285b5b5-e9e1-57f3-a194-b68a9a7ecdfc",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0"
+      }
+    },
+    {
+      "id": "e8e84597-fea7-51e0-bbfe-c90471c3c185",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "DV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "astronomical unit",
+        "shortName": "ua",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "c22e3dd2-1c18-5606-b11d-9f19bf3a6432",
+      "ownerId": "e8e84597-fea7-51e0-bbfe-c90471c3c185",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "1c416886-52a0-5b21-a166-13cbdc03ecc7",
+      "ownerId": "c22e3dd2-1c18-5606-b11d-9f19bf3a6432",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "f2a25a7d-bf99-56cc-bbaa-bde62cf7177f",
+      "ownerId": "c22e3dd2-1c18-5606-b11d-9f19bf3a6432",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "149597870691e11"
+      }
+    },
+    {
+      "id": "ae077929-a934-5cff-bfbd-cd3e1bc4eadb",
+      "ownerId": "c22e3dd2-1c18-5606-b11d-9f19bf3a6432",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "0c4787da-c9da-5e0f-9728-75c896e99d11",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Dj",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt ampere reactive",
+        "shortName": "var",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ]
+      }
+    },
+    {
+      "id": "d6910c5e-a3b5-5d77-a11d-1bccd9e50738",
+      "ownerId": "0c4787da-c9da-5e0f-9728-75c896e99d11",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "8776dae1-1e4c-56ed-bc0f-4282289d85d6",
+      "ownerId": "d6910c5e-a3b5-5d77-a11d-1bccd9e50738",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "V * A"
+      }
+    },
+    {
+      "id": "709d8849-20c1-5a44-bba6-275fd1c2507a",
+      "ownerId": "d6910c5e-a3b5-5d77-a11d-1bccd9e50738",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.0"
+      }
+    },
+    {
+      "id": "1d06d047-a8aa-5e54-8990-41c7a3f4bc56",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Dw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "degree",
+        "shortName": "°",
+        "types": [
+          "21b43a15-caca-554b-85aa-5b9ae1236a68"
+        ]
+      }
+    },
+    {
+      "id": "748d484e-a11e-580b-90d5-ff6f7eea6ceb",
+      "ownerId": "1d06d047-a8aa-5e54-8990-41c7a3f4bc56",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "9c7acdc5-8b89-545d-b36b-090ad336b104",
+      "ownerId": "748d484e-a11e-580b-90d5-ff6f7eea6ceb",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "rad"
+      }
+    },
+    {
+      "id": "03b29f05-a8f6-520b-88eb-b5f968fcc1b3",
+      "ownerId": "748d484e-a11e-580b-90d5-ff6f7eea6ceb",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1.745329E-02"
+      }
+    },
+    {
+      "id": "5d9341fa-60e3-51c5-a315-5aa30c152c5a",
+      "ownerId": "748d484e-a11e-580b-90d5-ff6f7eea6ceb",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "58387545-4e2b-5509-876d-6f2c18f2a966",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "EA",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "minute (angle)",
+        "shortName": "′",
+        "types": [
+          "21b43a15-caca-554b-85aa-5b9ae1236a68"
+        ]
+      }
+    },
+    {
+      "id": "3e0a66d0-7ee6-593f-b5f7-8d0a3fe262db",
+      "ownerId": "58387545-4e2b-5509-876d-6f2c18f2a966",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "9b11b7fe-b8d4-5f18-b334-459558863fba",
+      "ownerId": "3e0a66d0-7ee6-593f-b5f7-8d0a3fe262db",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "rad"
+      }
+    },
+    {
+      "id": "a1abfaf9-3dc5-5349-82b6-f09984a23ee8",
+      "ownerId": "3e0a66d0-7ee6-593f-b5f7-8d0a3fe262db",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "2.908882E-04"
+      }
+    },
+    {
+      "id": "be55c898-6fb2-56e8-9c90-d012bfd26c30",
+      "ownerId": "3e0a66d0-7ee6-593f-b5f7-8d0a3fe262db",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "b0698035-3f8f-583b-8de2-dea6549317af",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "EO",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "58387545-4e2b-5509-876d-6f2c18f2a966",
+        "name": "arcmin"
+      }
+    },
+    {
+      "id": "528e2a2a-187c-5e57-b59f-9ee719dbb6d7",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ec",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second (angle)",
+        "shortName": "″",
+        "types": [
+          "21b43a15-caca-554b-85aa-5b9ae1236a68"
+        ]
+      }
+    },
+    {
+      "id": "3de6dc39-c4e2-5747-af58-91090ce97072",
+      "ownerId": "528e2a2a-187c-5e57-b59f-9ee719dbb6d7",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "fdc1a45b-b166-5050-9a93-bcb99073aa4f",
+      "ownerId": "3de6dc39-c4e2-5747-af58-91090ce97072",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "rad"
+      }
+    },
+    {
+      "id": "4fd4f999-c0fa-5108-9165-2311305c0f97",
+      "ownerId": "3de6dc39-c4e2-5747-af58-91090ce97072",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "4.848137E-06"
+      }
+    },
+    {
+      "id": "13b57491-d0dd-5600-97ac-81552844ad51",
+      "ownerId": "3de6dc39-c4e2-5747-af58-91090ce97072",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "00e5d8bc-c734-549a-8b8c-559300d7e3bb"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "23c93910-3753-50de-879f-0103f496726d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ep",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "528e2a2a-187c-5e57-b59f-9ee719dbb6d7",
+        "name": "arcsec"
+      }
+    },
+    {
+      "id": "87e00aae-dca4-5aa9-abe9-740de277ac88",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "F3",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Derived units used in parts 3 to 12 of ISO/IEC 80000"
+      }
+    },
+    {
+      "id": "232df6ad-c936-57c5-9656-1cd7530bbe7e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "FH",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere metre to the power minus 2 kelvin to the power minus 2",
+        "shortName": "A⋅m⁻²⋅K⁻²",
+        "types": [
+          "736aa51a-9252-5e4c-870e-087a8fe5630a"
+        ],
+        "value": "A * m ^ -2 * K ^ -2"
+      }
+    },
+    {
+      "id": "0f808b3f-e6f0-5d42-ba09-b8bf5ba1e1db",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "FV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere metre squared",
+        "shortName": "A⋅m²",
+        "types": [
+          "02c38906-b77a-5f68-ba55-bc8350246b77"
+        ],
+        "value": "A * m ^ 2"
+      }
+    },
+    {
+      "id": "47ce625a-28aa-5c01-bb60-1fb56f582efc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Fi",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere metre squared joule to the power minus 1 second to the power minus 1",
+        "shortName": "A⋅m²⋅J⁻¹⋅s⁻¹",
+        "types": [
+          "4dd8b37b-671f-5f04-895a-4b374811988a"
+        ],
+        "value": "A * m ^ 2 * J ^ -1 * s ^ -1"
+      }
+    },
+    {
+      "id": "fbc573c5-8e9d-58df-809a-261f1903f934",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Fw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere second per kilogram",
+        "shortName": "A⋅s/kg",
+        "types": [
+          "4dd8b37b-671f-5f04-895a-4b374811988a"
+        ],
+        "value": "A * s / kg"
+      }
+    },
+    {
+      "id": "68817f6b-88a7-5286-b0bb-81c4ff44cb1c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "GA",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere per metre",
+        "shortName": "A/m",
+        "types": [
+          "a05d9802-058f-553a-af0c-8f6e4c10e94b"
+        ],
+        "value": "A / m"
+      }
+    },
+    {
+      "id": "e7ca84bc-4bd4-54cf-8d82-909b6f27f914",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "GN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ampere per square metre",
+        "shortName": "A/m²",
+        "types": [
+          "3ef49e80-4e67-5894-b0f2-0feee782deda"
+        ],
+        "value": "A / m ^ 2"
+      }
+    },
+    {
+      "id": "194b8d3b-66fb-5687-a45a-824a6d358f5d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Gb",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "byte per second",
+        "shortName": "B/s",
+        "types": [
+          "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd"
+        ],
+        "value": "B / s"
+      }
+    },
+    {
+      "id": "5087112b-409c-518b-a952-8cb9763a6c69",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Gp",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "bit per second",
+        "shortName": "bit/s",
+        "types": [
+          "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6"
+        ],
+        "value": "bit / s"
+      }
+    },
+    {
+      "id": "d6612393-f69e-5c14-8b6d-74f7b7fa2cc0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "H3",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "becquerel per kilogram",
+        "shortName": "Bq/kg",
+        "types": [
+          "9d839a26-7f65-57df-890a-f92cf608fbf4"
+        ],
+        "value": "Bq / kg"
+      }
+    },
+    {
+      "id": "399e867c-7ffa-5935-8c39-d7cdbe1e85dc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "HG",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "becquerel per square metre",
+        "shortName": "Bq/m²",
+        "types": [
+          "6cd059f4-bdd6-593e-be88-feb2df3b27b1"
+        ],
+        "value": "Bq / m ^ 2"
+      }
+    },
+    {
+      "id": "ee6b85ad-163c-50b3-973a-04ca9a4a9e72",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "HU",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "becquerel per cubic metre",
+        "shortName": "Bq/m³",
+        "types": [
+          "494a360e-81d5-5a5f-9c44-f32c16515b2a"
+        ],
+        "value": "Bq / m ^ 3"
+      }
+    },
+    {
+      "id": "4517ae92-01c2-5812-8b5f-3c008e40d7c7",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Hi",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb metre",
+        "shortName": "C⋅m",
+        "types": [
+          "c11af61c-72f5-5011-914d-59a9a480a6cb"
+        ],
+        "value": "C * m"
+      }
+    },
+    {
+      "id": "5d4510ef-d20e-592d-bb16-987e888aeb7a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Hw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb per kilogram second",
+        "shortName": "C/(kg⋅s)",
+        "types": [
+          "078f4132-68bf-5c43-9e64-22b4d9d13fa0"
+        ],
+        "value": "C / (kg * s)"
+      }
+    },
+    {
+      "id": "76cc1c46-95f0-5786-acda-20b77976b92e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "I9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb per kilogram",
+        "shortName": "C/kg",
+        "types": [
+          "532a4ad8-a8cc-5043-9357-97959104e652"
+        ],
+        "value": "C / kg"
+      }
+    },
+    {
+      "id": "3a41bc5c-2273-578e-b188-79d63ecb3c4c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "IN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb per metre",
+        "shortName": "C/m",
+        "types": [
+          "9d41bf13-f1f7-5db6-ad00-5681a3e51f82"
+        ],
+        "value": "C / m"
+      }
+    },
+    {
+      "id": "320ebe18-ba7a-57be-a79b-154a4c9b1a4f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ib",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb per square metre",
+        "shortName": "C/m²",
+        "types": [
+          "b1ac737e-7d70-5735-baaa-078a4183a2a2"
+        ],
+        "value": "C / m ^ 2"
+      }
+    },
+    {
+      "id": "66e37905-0b15-5ece-90d1-88a12dd8b376",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Io",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coulomb per cubic metre",
+        "shortName": "C/m³",
+        "types": [
+          "e9c8b6b0-36c2-585b-92f4-729913e2ba21"
+        ],
+        "value": "C / m ^ 3"
+      }
+    },
+    {
+      "id": "8b78423a-e58b-5831-a356-532906e72eb3",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "J2",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela metre to the power minus 2",
+        "shortName": "cd⋅m⁻²",
+        "types": [
+          "d3ada197-a3c7-5fca-a834-d780da2aa0c4"
+        ],
+        "value": "cd * m ^ -2"
+      }
+    },
+    {
+      "id": "6d703b4e-b0f1-538b-a9dc-3e0309531265",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "JG",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela steradian",
+        "shortName": "cd⋅sr",
+        "types": [
+          "344f5be8-7076-55a6-bd58-7a1d74c6b2a6"
+        ],
+        "value": "cd * sr"
+      }
+    },
+    {
+      "id": "17b0a3a5-9da8-5ac5-baa4-241f876e72c9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "JU",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela steradian kilogram to the power minus 1 metre to the power minus 2 second to the power 3",
+        "shortName": "cd⋅sr⋅kg⁻¹⋅m⁻²⋅s³",
+        "types": [
+          "099de003-364a-567a-9389-9f70dbc12e7f"
+        ],
+        "value": "cd * sr * kg ^ -1 * m ^ -2 * s ^ 3"
+      }
+    },
+    {
+      "id": "94691448-0967-5e75-9210-d8d0a38a83c2",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Jh",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela steradian metre to the power minus 2",
+        "shortName": "cd⋅sr⋅m⁻²",
+        "types": [
+          "0a2f3892-938e-5322-be06-c860f1a62854"
+        ],
+        "value": "cd * sr * m ^ -2"
+      }
+    },
+    {
+      "id": "c02b573e-3799-5fb6-94e0-ce9313d64cfd",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Jv",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela steradian metre to the power minus 2 second",
+        "shortName": "cd⋅sr⋅m⁻²⋅s",
+        "types": [
+          "ed2f677a-077e-51c1-92d6-5b334acb871a"
+        ],
+        "value": "cd * sr * m ^ -2 * s"
+      }
+    },
+    {
+      "id": "ccf87b4e-88e3-56e8-ab52-7e3d1db008ba",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "K9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "candela steradian second",
+        "shortName": "cd⋅sr⋅s",
+        "types": [
+          "ca1152d0-5e6c-59a0-b763-35909a25c947"
+        ],
+        "value": "cd * sr * s"
+      }
+    },
+    {
+      "id": "a7709ff4-4389-5239-96f1-77ee3c789a60",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "KN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronvolt joule kilogram metre squared second to the power minus 2",
+        "shortName": "eV⋅J⋅kg⋅m²⋅s⁻²",
+        "types": [
+          "ee32cdf6-8361-5b50-b06f-8b672f2d85e2"
+        ],
+        "value": "eV * J * kg * m ^ 2 * s ^ -2"
+      }
+    },
+    {
+      "id": "30f7d9b5-63bf-5022-9eb5-9c2737e5c113",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ka",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronvolt metre to the power minus 2 per kilogram",
+        "shortName": "eV⋅m⁻²/kg",
+        "types": [
+          "fcf5813c-f3d2-53cd-9743-4f99ce01177d"
+        ],
+        "value": "eV * m ^ -2 / kg"
+      }
+    },
+    {
+      "id": "016edb09-db71-5d8d-9806-b7d4a3ef8a7e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ko",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronvolt per metre",
+        "shortName": "eV/m",
+        "types": [
+          "b784a8a4-078f-56d4-99f1-7e5d472e067a"
+        ],
+        "value": "eV / m"
+      }
+    },
+    {
+      "id": "61eaf332-8250-571a-8db0-55a43353fb47",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "L2",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronvolt per square metre",
+        "shortName": "eV/m²",
+        "types": [
+          "a60ab7bc-10f6-5c88-abe4-b7ff0e33f3e1"
+        ],
+        "value": "eV / m ^ 2"
+      }
+    },
+    {
+      "id": "0e9359d3-90f5-5ade-ace0-04433069c2f0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "LF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "farad per metre",
+        "shortName": "F/m",
+        "types": [
+          "e4783ef8-aa91-5c8e-8525-667a623a6c00"
+        ],
+        "value": "F / m"
+      }
+    },
+    {
+      "id": "de5ee386-58e7-5c5f-b972-9f7236515a18",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "LT",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "g per l",
+        "shortName": "g/L",
+        "types": [
+          "a42637cd-afe1-520f-a9cb-47531873a9e3"
+        ],
+        "value": "g / L"
+      }
+    },
+    {
+      "id": "dd1aa0ab-365f-58c7-87cb-ebf1d7d7543f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Lh",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "g per mole",
+        "shortName": "g/mol",
+        "types": [
+          "4abf8195-4504-528f-87c8-7bd70ccac472"
+        ],
+        "value": "g / mol"
+      }
+    },
+    {
+      "id": "bc7f2562-788a-56e5-bcd3-539adfd88fa0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Lv",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gray per second",
+        "shortName": "Gy/s",
+        "types": [
+          "922b8962-8b8e-5904-bafb-d5dc07102201"
+        ],
+        "value": "Gy / s"
+      }
+    },
+    {
+      "id": "10da6d64-11aa-560d-9de1-4b3fbe6874b5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "M8",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "henry per metre",
+        "shortName": "H/m",
+        "types": [
+          "cd407ebf-d377-55bd-921a-475aa4502b64"
+        ],
+        "value": "H / m"
+      }
+    },
+    {
+      "id": "c6b68626-8da0-5a13-a5e6-6cca0a296ff2",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "MM",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "henry to the power minus 1",
+        "shortName": "H⁻¹",
+        "types": [
+          "e83be7cb-d34e-5c0c-a67d-fae539683048"
+        ],
+        "value": "H ^ -1"
+      }
+    },
+    {
+      "id": "1ce6c1fe-5697-574c-b630-238d622a4153",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ma",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hartley per second",
+        "shortName": "Hart/s",
+        "types": [
+          "a83545a6-7989-5a29-9d04-5b8b15dc673b"
+        ],
+        "value": "Hart / s"
+      }
+    },
+    {
+      "id": "d817350f-ba13-563b-a702-aa7e1c42c4d5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Mo",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule metre squared per kilogram",
+        "shortName": "J⋅m²/kg",
+        "types": [
+          "fcf5813c-f3d2-53cd-9743-4f99ce01177d"
+        ],
+        "value": "J * m ^ 2 / kg"
+      }
+    },
+    {
+      "id": "f397e5bc-9fb4-5718-99eb-3c61d2d1c0a9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "N1",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule second",
+        "shortName": "J⋅s",
+        "types": [
+          "81bea40e-5a15-56bf-9e8b-f9ddce11a9c3"
+        ],
+        "value": "J * s"
+      }
+    },
+    {
+      "id": "3e026d1f-fe15-59cb-a5b9-f718516d8dc1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "NF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule second electronvolt second",
+        "shortName": "J⋅s⋅eV⋅s",
+        "types": [
+          "a443bf92-632e-59f6-8ed5-81e1959970ce"
+        ],
+        "value": "J * s * eV * s"
+      }
+    },
+    {
+      "id": "4db28174-9ca1-59c5-940f-46c19c7f30f4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "NT",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule second to the power minus 1",
+        "shortName": "J⋅s⁻¹",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ],
+        "value": "J * s ^ -1"
+      }
+    },
+    {
+      "id": "bec43677-4e28-5e31-afdd-2ad711f61032",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ng",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per kilogram kelvin",
+        "shortName": "J/(kg⋅K)",
+        "types": [
+          "a135b792-708e-569d-b970-d4a32a7b193e"
+        ],
+        "value": "J / (kg * K)"
+      }
+    },
+    {
+      "id": "3b6141ec-e721-5d34-b8be-467a88b88e15",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Nu",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per square metre nm",
+        "shortName": "J/(m²⋅nm)",
+        "types": [
+          "16bb60a9-7542-5959-81c8-d9e6ed99c5ad"
+        ],
+        "value": "J / (m ^ 2 * nm)"
+      }
+    },
+    {
+      "id": "158f44a0-69f7-5e10-a94e-a140ccbf28f0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "O8",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per cubic metre nm",
+        "shortName": "J/(m³⋅nm)",
+        "types": [
+          "009a6086-6850-5de0-9966-f8fa778230d9"
+        ],
+        "value": "J / (m ^ 3 * nm)"
+      }
+    },
+    {
+      "id": "4c293e88-b52c-5150-b13b-e2972b9288e9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "OM",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per mole kelvin",
+        "shortName": "J/(mol⋅K)",
+        "types": [
+          "748eb4e7-6881-557b-9b7c-fcb2fb08cacb"
+        ],
+        "value": "J / (mol * K)"
+      }
+    },
+    {
+      "id": "9e5e278a-2478-57d9-8cc1-45d1f281dea5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "OZ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per kelvin",
+        "shortName": "J/K",
+        "types": [
+          "c692f56c-e50d-5d7a-9aed-e923e02304fe"
+        ],
+        "value": "J / K"
+      }
+    },
+    {
+      "id": "0e652610-9494-5136-b3bc-45e0b19227d4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "On",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per kilogram",
+        "shortName": "J/kg",
+        "types": [
+          "7cbe822f-5559-53b0-aa51-30b81d18cb4b"
+        ],
+        "value": "J / kg"
+      }
+    },
+    {
+      "id": "785af317-2da7-5ed9-92d8-6a594561b73e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "P1",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per metre",
+        "shortName": "J/m",
+        "types": [
+          "b784a8a4-078f-56d4-99f1-7e5d472e067a"
+        ],
+        "value": "J / m"
+      }
+    },
+    {
+      "id": "eb778ec3-a038-58cc-a7d9-a452d5c0f8f9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "PF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per square metre",
+        "shortName": "J/m²",
+        "types": [
+          "4e7cd1b8-1924-50ed-97b5-76d261f89eeb"
+        ],
+        "value": "J / m ^ 2"
+      }
+    },
+    {
+      "id": "8eb3bf5c-b30a-5e50-bdbe-912db70559a2",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "PS",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per cubic metre",
+        "shortName": "J/m³",
+        "types": [
+          "4448e152-7c89-5cdc-b4fd-15c4c60448fa"
+        ],
+        "value": "J / m ^ 3"
+      }
+    },
+    {
+      "id": "589edaeb-f29f-5779-be41-7eca0d143701",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Pg",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per mole",
+        "shortName": "J/mol",
+        "types": [
+          "ce2ea0ca-2ed7-5eed-b849-0492ed70404b"
+        ],
+        "value": "J / mol"
+      }
+    },
+    {
+      "id": "4ea262a0-f5d3-5891-ac1a-e251636e3932",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Pu",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per nm",
+        "shortName": "J/nm",
+        "types": [
+          "0fe9faba-4a8f-5900-bad9-f1e7bc868a38"
+        ],
+        "value": "J / nm"
+      }
+    },
+    {
+      "id": "168cd4e1-3437-51c4-a53c-14ecbfef7e5f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Q7",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule per second",
+        "shortName": "J/s",
+        "types": [
+          "3fb1c534-dfa4-586d-b81c-0579b990598b"
+        ],
+        "value": "J / s"
+      }
+    },
+    {
+      "id": "0bef9d9e-721a-5587-b8a2-ca511b423351",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "QL",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "joule to the power minus 1 metre to the power minus 3 electronvolt to the power minus 1 metre to the power minus 3",
+        "shortName": "J⁻¹⋅m⁻³⋅eV⁻¹⋅m⁻³",
+        "types": [
+          "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93"
+        ],
+        "value": "J ^ -1 * m ^ -3 * eV ^ -1 * m ^ -3"
+      }
+    },
+    {
+      "id": "e0166984-2376-540f-a54d-c16045f9cb63",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "QZ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kelvin per pascal",
+        "shortName": "K/Pa",
+        "types": [
+          "5759c4d4-51cf-50df-976f-7d097e68d12c"
+        ],
+        "value": "K / Pa"
+      }
+    },
+    {
+      "id": "08f3cb7f-779d-571d-a5ea-c7a10965e3b4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Qn",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kelvin per watt",
+        "shortName": "K/W",
+        "types": [
+          "a0f52443-8a00-504e-a21f-6a0b60b649a5"
+        ],
+        "value": "K / W"
+      }
+    },
+    {
+      "id": "07414f58-4339-5d61-9f15-bec3741a2b62",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kelvin to the power minus 1",
+        "shortName": "K⁻¹",
+        "types": [
+          "111268fc-7bc5-58f4-81d3-db47274f2a5b"
+        ],
+        "value": "K ^ -1"
+      }
+    },
+    {
+      "id": "d997767c-ec41-5901-88c4-3c69c4bcac52",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "RE",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre second to the power minus 1",
+        "shortName": "kg⋅m⋅s⁻¹",
+        "types": [
+          "a3316248-08ff-56fe-8b19-47711447e30d"
+        ],
+        "value": "kg * m * s ^ -1"
+      }
+    },
+    {
+      "id": "9e6c066e-71cb-515d-9661-b7e0fc857b9d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "RS",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre second to the power minus 2",
+        "shortName": "kg⋅m⋅s⁻²",
+        "types": [
+          "644bbe7e-5d50-59d3-ab3b-c23b882848b1"
+        ],
+        "value": "kg * m * s ^ -2"
+      }
+    },
+    {
+      "id": "97352a3d-6370-58db-9af7-67a660bdac6a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Rg",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre second to the power minus 3",
+        "shortName": "kg⋅m⋅s⁻³",
+        "types": [
+          "75445950-8317-5408-a180-1804b776b2ac"
+        ],
+        "value": "kg * m * s ^ -3"
+      }
+    },
+    {
+      "id": "49d95da4-8dc0-5eeb-b483-92f26cc4e7e8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Rt",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre second to the power minus 3 kelvin to the power minus 1",
+        "shortName": "kg⋅m⋅s⁻³⋅K⁻¹",
+        "types": [
+          "1cd845ca-a5fb-5f47-9d1d-7b93b150f26b"
+        ],
+        "value": "kg * m * s ^ -3 * K ^ -1"
+      }
+    },
+    {
+      "id": "8c9c99e7-0393-5daf-9d6b-0657e1f60fc1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "S7",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre second to the power minus 3 steradian to the power minus 1",
+        "shortName": "kg⋅m⋅s⁻³⋅sr⁻¹",
+        "types": [
+          "0272715a-a17e-5e88-b32c-85bdfec7cecc"
+        ],
+        "value": "kg * m * s ^ -3 * sr ^ -1"
+      }
+    },
+    {
+      "id": "4febb6a0-7aad-5fed-a659-6142b764a785",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "SL",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1",
+        "shortName": "kg⋅m⁻¹",
+        "types": [
+          "e11b169c-b4aa-52d3-b2bb-f742c8a63c3b"
+        ],
+        "value": "kg * m ^ -1"
+      }
+    },
+    {
+      "id": "3ce29629-f16f-5b7d-8db1-646e1eaa594d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "SY",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1 second to the power minus 1",
+        "shortName": "kg⋅m⁻¹⋅s⁻¹",
+        "types": [
+          "8fde6a32-5464-540d-9a47-f9e18366edea"
+        ],
+        "value": "kg * m ^ -1 * s ^ -1"
+      }
+    },
+    {
+      "id": "1d84a524-26b1-59b7-9b96-366fc0a74f4b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Sm",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1 second to the power minus 2",
+        "shortName": "kg⋅m⁻¹⋅s⁻²",
+        "types": [
+          "020f48b0-a5c5-5748-95d7-9ac26a882a2c"
+        ],
+        "value": "kg * m ^ -1 * s ^ -2"
+      }
+    },
+    {
+      "id": "acf09165-f1c6-53e7-bc86-a04e4770aa93",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1 second to the power minus 2 kelvin to the power minus 1",
+        "shortName": "kg⋅m⁻¹⋅s⁻²⋅K⁻¹",
+        "types": [
+          "56f9d981-83a9-5340-9c90-60a92ba7a17d"
+        ],
+        "value": "kg * m ^ -1 * s ^ -2 * K ^ -1"
+      }
+    },
+    {
+      "id": "89548443-3360-5e0a-bd8b-85efe7552795",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "TE",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1 second to the power minus 3",
+        "shortName": "kg⋅m⁻¹⋅s⁻³",
+        "types": [
+          "1a17ed17-94f8-5a64-8c1e-3b984dd084cb"
+        ],
+        "value": "kg * m ^ -1 * s ^ -3"
+      }
+    },
+    {
+      "id": "c12414f9-30fd-5289-9921-c1e34e9f36b6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "TR",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 1 second to the power minus 3 steradian to the power minus 1",
+        "shortName": "kg⋅m⁻¹⋅s⁻³⋅sr⁻¹",
+        "types": [
+          "5a6cce85-7497-5016-955d-8fac7a4ae081"
+        ],
+        "value": "kg * m ^ -1 * s ^ -3 * sr ^ -1"
+      }
+    },
+    {
+      "id": "b49bf066-2b45-550d-9c9e-da74906dc536",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Tf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 2",
+        "shortName": "kg⋅m⁻²",
+        "types": [
+          "49e7b4a3-95db-52f2-9aaa-8ec208228700"
+        ],
+        "value": "kg * m ^ -2"
+      }
+    },
+    {
+      "id": "0a9a2d4e-4fc8-5f82-a3aa-fc3cf3bb3de5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Tt",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 2 second to the power minus 1",
+        "shortName": "kg⋅m⁻²⋅s⁻¹",
+        "types": [
+          "019be322-d07d-56df-94e0-d4c6aebc5295"
+        ],
+        "value": "kg * m ^ -2 * s ^ -1"
+      }
+    },
+    {
+      "id": "177fae9b-e582-52ad-8ec0-eadc2ed3bc3d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "U7",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 2 second to the power minus 2",
+        "shortName": "kg⋅m⁻²⋅s⁻²",
+        "types": [
+          "009a6086-6850-5de0-9966-f8fa778230d9"
+        ],
+        "value": "kg * m ^ -2 * s ^ -2"
+      }
+    },
+    {
+      "id": "31eac9ee-cddf-5e17-a40b-5921ee7c5969",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "UK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 3",
+        "shortName": "kg⋅m⁻³",
+        "types": [
+          "775284fd-7fd1-5761-bda3-b59e3b67b0ff"
+        ],
+        "value": "kg * m ^ -3"
+      }
+    },
+    {
+      "id": "0940eb45-f1db-54f9-bc11-cb38d30f59ca",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "UY",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre to the power minus 4 second to the power minus 1",
+        "shortName": "kg⋅m⁻⁴⋅s⁻¹",
+        "types": [
+          "a230158e-d440-59e4-89ef-0f7f9adfb60b"
+        ],
+        "value": "kg * m ^ -4 * s ^ -1"
+      }
+    },
+    {
+      "id": "0b482b5d-a69e-5576-ac44-ba8cfc460db5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Um",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared",
+        "shortName": "kg⋅m²",
+        "types": [
+          "b83be027-d0d3-5120-95ac-46c4c051c798"
+        ],
+        "value": "kg * m ^ 2"
+      }
+    },
+    {
+      "id": "5e3eed39-9e40-55a9-bdcc-b78cc250ff3d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻¹",
+        "types": [
+          "588b4ba2-21c1-509d-8644-8e193ed01e70"
+        ],
+        "value": "kg * m ^ 2 * s ^ -1"
+      }
+    },
+    {
+      "id": "77eca6ab-c3e2-57fa-857c-63703f51f97b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "VD",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 2",
+        "shortName": "kg⋅m²⋅s⁻²",
+        "types": [
+          "1a5422cb-6d5e-5fe3-89be-f0b31260f9d2"
+        ],
+        "value": "kg * m ^ 2 * s ^ -2"
+      }
+    },
+    {
+      "id": "fbcb6d46-b749-5918-8a5e-76a3d5e56491",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "VR",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 2 kelvin to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻²⋅K⁻¹",
+        "types": [
+          "c692f56c-e50d-5d7a-9aed-e923e02304fe"
+        ],
+        "value": "kg * m ^ 2 * s ^ -2 * K ^ -1"
+      }
+    },
+    {
+      "id": "e0325301-5860-5d3c-ac2d-12b80f183809",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Vf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 2 kelvin to the power minus 1 mole to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻²⋅K⁻¹⋅mol⁻¹",
+        "types": [
+          "748eb4e7-6881-557b-9b7c-fcb2fb08cacb"
+        ],
+        "value": "kg * m ^ 2 * s ^ -2 * K ^ -1 * mol ^ -1"
+      }
+    },
+    {
+      "id": "7455dfa5-bc5e-5d51-b46f-7d29288dbdb6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Vs",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 2 mole to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻²⋅mol⁻¹",
+        "types": [
+          "ce2ea0ca-2ed7-5eed-b849-0492ed70404b"
+        ],
+        "value": "kg * m ^ 2 * s ^ -2 * mol ^ -1"
+      }
+    },
+    {
+      "id": "fe9a33e7-f330-5e86-a759-89c4fc6af988",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "W6",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 3",
+        "shortName": "kg⋅m²⋅s⁻³",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ],
+        "value": "kg * m ^ 2 * s ^ -3"
+      }
+    },
+    {
+      "id": "678866fe-5ff8-5a35-a754-7c71c5c6491d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "WK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 3 ampere to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻³⋅A⁻¹",
+        "types": [
+          "1212871a-30ca-53d6-af1c-a765c37d6b80"
+        ],
+        "value": "kg * m ^ 2 * s ^ -3 * A ^ -1"
+      }
+    },
+    {
+      "id": "0060a1ae-b897-5960-afca-2aeeb5dc2c72",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "WY",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 3 ampere to the power minus 1 kelvin to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻³⋅A⁻¹⋅K⁻¹",
+        "types": [
+          "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e"
+        ],
+        "value": "kg * m ^ 2 * s ^ -3 * A ^ -1 * K ^ -1"
+      }
+    },
+    {
+      "id": "af361698-4128-556c-8f2b-a1acc05889c3",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Wl",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 3 kelvin to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻³⋅K⁻¹",
+        "types": [
+          "5eda20bb-6891-507e-83db-9e6f11b29d11"
+        ],
+        "value": "kg * m ^ 2 * s ^ -3 * K ^ -1"
+      }
+    },
+    {
+      "id": "13dbb39e-ae3e-567f-aea5-ef4aa8d66724",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Wz",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre squared second to the power minus 3 steradian to the power minus 1",
+        "shortName": "kg⋅m²⋅s⁻³⋅sr⁻¹",
+        "types": [
+          "4caada45-cc79-54dc-bd9f-8a91a8c47650"
+        ],
+        "value": "kg * m ^ 2 * s ^ -3 * sr ^ -1"
+      }
+    },
+    {
+      "id": "202777a7-87a7-534f-816f-56866ce8064a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "XD",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram metre cubed second to the power minus 3 ampere to the power minus 2",
+        "shortName": "kg⋅m³⋅s⁻³⋅A⁻²",
+        "types": [
+          "294a9133-0c8e-5db5-b788-7e5d982b86a1"
+        ],
+        "value": "kg * m ^ 3 * s ^ -3 * A ^ -2"
+      }
+    },
+    {
+      "id": "e2dbf8b6-96c8-5a93-9709-80a619abd717",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "XR",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram mole to the power minus 1",
+        "shortName": "kg⋅mol⁻¹",
+        "types": [
+          "4abf8195-4504-528f-87c8-7bd70ccac472"
+        ],
+        "value": "kg * mol ^ -1"
+      }
+    },
+    {
+      "id": "dcdaa00c-5872-5267-8fd8-c9645ca06005",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Xe",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 1",
+        "shortName": "kg⋅s⁻¹",
+        "types": [
+          "f086ea94-59df-506d-b872-52572856d784"
+        ],
+        "value": "kg * s ^ -1"
+      }
+    },
+    {
+      "id": "dc559e5b-6d63-5dbd-96cf-d3ae56da005f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Xs",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 2",
+        "shortName": "kg⋅s⁻²",
+        "types": [
+          "cf395757-51ea-5ab0-873c-fc6b496c94aa"
+        ],
+        "value": "kg * s ^ -2"
+      }
+    },
+    {
+      "id": "e72547f6-9507-590b-b705-ab1fb77e98fb",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Y6",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 2 ampere to the power minus 1",
+        "shortName": "kg⋅s⁻²⋅A⁻¹",
+        "types": [
+          "f61b4162-6c80-561b-95f4-631ff873e2af"
+        ],
+        "value": "kg * s ^ -2 * A ^ -1"
+      }
+    },
+    {
+      "id": "fc8f6552-efe7-5a03-984b-ee9a42478b33",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "YJ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 3",
+        "shortName": "kg⋅s⁻³",
+        "types": [
+          "7aedf387-0583-53a4-9d2e-2c2eb681c3d6"
+        ],
+        "value": "kg * s ^ -3"
+      }
+    },
+    {
+      "id": "7682ace2-11df-57d1-b003-9846e69ded22",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "YX",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 3 kelvin to the power minus 1",
+        "shortName": "kg⋅s⁻³⋅K⁻¹",
+        "types": [
+          "4cbd47a0-bb0d-5227-a057-93b695b0b0cb"
+        ],
+        "value": "kg * s ^ -3 * K ^ -1"
+      }
+    },
+    {
+      "id": "1c7fdcc1-a84e-5b01-b86d-121dd701e28d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Yl",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram second to the power minus 3 steradian to the power minus 1",
+        "shortName": "kg⋅s⁻³⋅sr⁻¹",
+        "types": [
+          "7286c311-be81-51bb-aa42-5f8061325758"
+        ],
+        "value": "kg * s ^ -3 * sr ^ -1"
+      }
+    },
+    {
+      "id": "1f561a1a-97b3-5011-9da0-0fa43602c73a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Yz",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 ampere",
+        "shortName": "kg⁻¹⋅A",
+        "types": [
+          "078f4132-68bf-5c43-9e64-22b4d9d13fa0"
+        ],
+        "value": "kg ^ -1 * A"
+      }
+    },
+    {
+      "id": "07458cf6-76da-529c-844d-e303417ae06a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ZC",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre second to the power 2",
+        "shortName": "kg⁻¹⋅m⋅s²",
+        "types": [
+          "53759069-93bd-53a3-9693-c2f344dbe6cc"
+        ],
+        "value": "kg ^ -1 * m * s ^ 2"
+      }
+    },
+    {
+      "id": "07e5c32e-2924-50e1-b7e7-c151fb50ad7d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ZQ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre second to the power 2 kelvin",
+        "shortName": "kg⁻¹⋅m⋅s²⋅K",
+        "types": [
+          "5759c4d4-51cf-50df-976f-7d097e68d12c"
+        ],
+        "value": "kg ^ -1 * m * s ^ 2 * K"
+      }
+    },
+    {
+      "id": "98ae6b14-acc9-52a6-85dd-0e15789d1f70",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Ze",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre to the power minus 2 second to the power 3 kelvin",
+        "shortName": "kg⁻¹⋅m⁻²⋅s³⋅K",
+        "types": [
+          "a0f52443-8a00-504e-a21f-6a0b60b649a5"
+        ],
+        "value": "kg ^ -1 * m ^ -2 * s ^ 3 * K"
+      }
+    },
+    {
+      "id": "46ae1a7f-5a9b-5e64-a015-faa03d9a82a0",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "Zs",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre to the power minus 3 second to the power 3 ampere to the power 2",
+        "shortName": "kg⁻¹⋅m⁻³⋅s³⋅A²",
+        "types": [
+          "7386042a-10f4-5c3e-bd35-5366c8a90988"
+        ],
+        "value": "kg ^ -1 * m ^ -3 * s ^ 3 * A ^ 2"
+      }
+    },
+    {
+      "id": "f649b28a-22e5-59c2-b4f5-b597ca16b63b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "a5",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre to the power minus 5 second to the power 2",
+        "shortName": "kg⁻¹⋅m⁻⁵⋅s²",
+        "types": [
+          "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93"
+        ],
+        "value": "kg ^ -1 * m ^ -5 * s ^ 2"
+      }
+    },
+    {
+      "id": "a493cb21-45a0-5ca0-a441-c56ddfb68143",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "aJ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre squared",
+        "shortName": "kg⁻¹⋅m²",
+        "types": [
+          "1ca86093-dbf0-5d71-9bf3-c930de2c9b14"
+        ],
+        "value": "kg ^ -1 * m ^ 2"
+      }
+    },
+    {
+      "id": "b8f31775-23cf-549b-84e9-5f52095a7432",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "aX",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 metre cubed",
+        "shortName": "kg⁻¹⋅m³",
+        "types": [
+          "f215600c-a410-52ef-964f-7abc925ed881"
+        ],
+        "value": "kg ^ -1 * m ^ 3"
+      }
+    },
+    {
+      "id": "99ae6f38-4d1e-5ca0-a555-ab9878a6e558",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ak",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second ampere",
+        "shortName": "kg⁻¹⋅s⋅A",
+        "types": [
+          "4dd8b37b-671f-5f04-895a-4b374811988a"
+        ],
+        "value": "kg ^ -1 * s * A"
+      }
+    },
+    {
+      "id": "eaab3e86-0dbe-5e4f-9692-976c598cc77b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ay",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second to the power minus 1",
+        "shortName": "kg⁻¹⋅s⁻¹",
+        "types": [
+          "9d839a26-7f65-57df-890a-f92cf608fbf4"
+        ],
+        "value": "kg ^ -1 * s ^ -1"
+      }
+    },
+    {
+      "id": "8b904575-2a0c-54c5-931a-faf63576eda3",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "bC",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second to the power 2",
+        "shortName": "kg⁻¹⋅s²",
+        "types": [
+          "cb50d412-f764-5f11-9b89-ec2f93f3edef"
+        ],
+        "value": "kg ^ -1 * s ^ 2"
+      }
+    },
+    {
+      "id": "1b6ef883-8fa1-5e0d-aea7-c9f4a16c4b1f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "bQ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second to the power 2 ampere",
+        "shortName": "kg⁻¹⋅s²⋅A",
+        "types": [
+          "096d4980-dc4b-584b-842d-ffb38c763a78"
+        ],
+        "value": "kg ^ -1 * s ^ 2 * A"
+      }
+    },
+    {
+      "id": "da7d2522-035e-5983-953d-4e97da8eac58",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "bd",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second to the power 3 ampere to the power 2 mole to the power minus 1",
+        "shortName": "kg⁻¹⋅s³⋅A²⋅mol⁻¹",
+        "types": [
+          "5920da6e-937e-53b5-a210-914f5b89b25d"
+        ],
+        "value": "kg ^ -1 * s ^ 3 * A ^ 2 * mol ^ -1"
+      }
+    },
+    {
+      "id": "af9c04c8-639f-53b0-ad53-d56991898108",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "br",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power minus 1 second to the power 3 kelvin",
+        "shortName": "kg⁻¹⋅s³⋅K",
+        "types": [
+          "d7049042-5e98-55ba-acf9-1395aa73b62c"
+        ],
+        "value": "kg ^ -1 * s ^ 3 * K"
+      }
+    },
+    {
+      "id": "32c236ef-b90c-5c74-aa44-e5da9afb07fc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "c5",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power 2 metre to the power minus 2 second to the power minus 3",
+        "shortName": "kg²⋅m⁻²⋅s⁻³",
+        "types": [
+          "d765e407-725b-5ce0-85c1-dece59195adf"
+        ],
+        "value": "kg ^ 2 * m ^ -2 * s ^ -3"
+      }
+    },
+    {
+      "id": "f2eeee28-cd0c-53dd-8a4e-f7c706a222c3",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "cJ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilogram to the power 2 metre to the power 4 second to the power minus 6 ampere to the power minus 2 kelvin to the power minus 2",
+        "shortName": "kg²⋅m⁴⋅s⁻⁶⋅A⁻²⋅K⁻²",
+        "types": [
+          "e567976a-fbdb-5b10-be1e-489457e24251"
+        ],
+        "value": "kg ^ 2 * m ^ 4 * s ^ -6 * A ^ -2 * K ^ -2"
+      }
+    },
+    {
+      "id": "52a4f24b-76c9-5381-9338-a93a6bdc263a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "cW",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lumen second",
+        "shortName": "lm⋅s",
+        "types": [
+          "ca1152d0-5e6c-59a0-b763-35909a25c947"
+        ],
+        "value": "lm * s"
+      }
+    },
+    {
+      "id": "f38a7e0e-c110-5e30-bbf2-29c4afee3662",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ck",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lumen per square metre",
+        "shortName": "lm/m²",
+        "types": [
+          "54d90685-840d-58fc-adca-9ef8a1b8f5b0"
+        ],
+        "value": "lm / m ^ 2"
+      }
+    },
+    {
+      "id": "0b524326-f6a4-5a1f-8384-a7753636d563",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "cy",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lumen per watt",
+        "shortName": "lm/W",
+        "types": [
+          "099de003-364a-567a-9389-9f70dbc12e7f"
+        ],
+        "value": "lm / W"
+      }
+    },
+    {
+      "id": "44e4ff0e-dbd0-57ff-b0b5-5eca1326753f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "dB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lux second",
+        "shortName": "lx⋅s",
+        "types": [
+          "ed2f677a-077e-51c1-92d6-5b334acb871a"
+        ],
+        "value": "lx * s"
+      }
+    },
+    {
+      "id": "1896c5ad-5a0b-5be9-88a7-cee4367ea23f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "dP",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre second to the power minus 1",
+        "shortName": "m⋅s⁻¹",
+        "types": [
+          "2b41a1e6-9181-51c6-9ea7-21b6f3b12f04"
+        ],
+        "value": "m * s ^ -1"
+      }
+    },
+    {
+      "id": "f3ca30dd-c21d-56b6-a5b3-37e38326144c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "dd",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre second to the power minus 2",
+        "shortName": "m⋅s⁻²",
+        "types": [
+          "85098142-6193-5cc1-b7dd-15b9710164d5"
+        ],
+        "value": "m * s ^ -2"
+      }
+    },
+    {
+      "id": "d7c7d008-b37d-5f90-95c0-e6b2b6ac5b51",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "dr",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre per second",
+        "shortName": "m/s",
+        "types": [
+          "2b41a1e6-9181-51c6-9ea7-21b6f3b12f04"
+        ],
+        "value": "m / s"
+      }
+    },
+    {
+      "id": "bf17948c-20a3-5142-9cd3-05cb3ac16997",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "e4",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 1",
+        "shortName": "m⁻¹",
+        "types": [
+          "df72e8e4-b69e-57c1-8e93-1627f89334d3"
+        ],
+        "value": "m ^ -1"
+      }
+    },
+    {
+      "id": "c5e1c347-6cdc-5d9c-abf8-7b7742df23a7",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "eI",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 2",
+        "shortName": "m⁻²",
+        "types": [
+          "2a863d7d-4414-5205-a2dd-13b4eb14e3e5"
+        ],
+        "value": "m ^ -2"
+      }
+    },
+    {
+      "id": "2fee127e-e4b4-5002-867a-a9594239baaa",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "eW",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 2 second to the power minus 1",
+        "shortName": "m⁻²⋅s⁻¹",
+        "types": [
+          "114bd830-6e9b-53c6-9acd-d70be7c3625f"
+        ],
+        "value": "m ^ -2 * s ^ -1"
+      }
+    },
+    {
+      "id": "908d0f89-d743-5a6f-8a5a-aea80c3c01cf",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ek",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 2 second to the power minus 1 steradian to the power minus 1",
+        "shortName": "m⁻²⋅s⁻¹⋅sr⁻¹",
+        "types": [
+          "c0f727f1-d2a9-5431-9942-a17b967b9845"
+        ],
+        "value": "m ^ -2 * s ^ -1 * sr ^ -1"
+      }
+    },
+    {
+      "id": "03515d8f-91d0-5ec1-88fc-c2540be62ede",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ex",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 3",
+        "shortName": "m⁻³",
+        "types": [
+          "2a1b8db6-b152-5f9e-8610-55ae8999d066"
+        ],
+        "value": "m ^ -3"
+      }
+    },
+    {
+      "id": "c565168d-6c03-5213-85d4-699c887de513",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "fB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 3 second",
+        "shortName": "m⁻³⋅s",
+        "types": [
+          "9f2d8166-69a1-5515-a1e2-42a2d860fff8"
+        ],
+        "value": "m ^ -3 * s"
+      }
+    },
+    {
+      "id": "289beb41-b4ef-543b-8119-1aaf5d4ecf37",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "fP",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power minus 3 second to the power minus 1",
+        "shortName": "m⁻³⋅s⁻¹",
+        "types": [
+          "494a360e-81d5-5a5f-9c44-f32c16515b2a"
+        ],
+        "value": "m ^ -3 * s ^ -1"
+      }
+    },
+    {
+      "id": "27fd0df4-1417-5a88-b220-3ffe2f16404a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "fc",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared",
+        "shortName": "m²",
+        "types": [
+          "23e03c8b-8650-5c29-a2b0-2992fbdbd723"
+        ],
+        "value": "m ^ 2"
+      }
+    },
+    {
+      "id": "5359bef6-1085-5487-98b7-d68ed25f82b1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "fq",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared ampere",
+        "shortName": "m²⋅A",
+        "types": [
+          "10f705ca-a35f-54bf-8002-9df7cd4a7cf7"
+        ],
+        "value": "m ^ 2 * A"
+      }
+    },
+    {
+      "id": "1bd869dd-ffb5-5511-a677-4e2cde77cb10",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "g4",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared kelvin per watt",
+        "shortName": "m²⋅K/W",
+        "types": [
+          "d7049042-5e98-55ba-acf9-1395aa73b62c"
+        ],
+        "value": "m ^ 2 * K / W"
+      }
+    },
+    {
+      "id": "9c4f7a14-c411-517d-a02a-5ee9328594e4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "gI",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared mole to the power minus 1",
+        "shortName": "m²⋅mol⁻¹",
+        "types": [
+          "e57f032e-4b19-53a6-ab92-1e9442a36268"
+        ],
+        "value": "m ^ 2 * mol ^ -1"
+      }
+    },
+    {
+      "id": "9699e32f-586b-5737-be8c-22503980c8b2",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "gV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared second to the power minus 1",
+        "shortName": "m²⋅s⁻¹",
+        "types": [
+          "6178c4da-5a9e-5645-8a70-a9e746c712a7"
+        ],
+        "value": "m ^ 2 * s ^ -1"
+      }
+    },
+    {
+      "id": "6e71bc00-f79a-5052-a3cc-bc03e2732711",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "gj",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared second to the power minus 2",
+        "shortName": "m²⋅s⁻²",
+        "types": [
+          "7cbe822f-5559-53b0-aa51-30b81d18cb4b"
+        ],
+        "value": "m ^ 2 * s ^ -2"
+      }
+    },
+    {
+      "id": "3c5ae104-9c82-5c6a-b7e6-c74d1cec35a1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "gx",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared second to the power minus 2 kelvin to the power minus 1",
+        "shortName": "m²⋅s⁻²⋅K⁻¹",
+        "types": [
+          "a135b792-708e-569d-b970-d4a32a7b193e"
+        ],
+        "value": "m ^ 2 * s ^ -2 * K ^ -1"
+      }
+    },
+    {
+      "id": "0e8e46e3-f77e-5e35-a434-ec74fede06c2",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "hB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared second to the power minus 3",
+        "shortName": "m²⋅s⁻³",
+        "types": [
+          "88b1f6c3-c508-5913-86b8-cdeba44db193"
+        ],
+        "value": "m ^ 2 * s ^ -3"
+      }
+    },
+    {
+      "id": "a3def424-af3d-51aa-b96b-cb90a7cf9112",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "hO",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared steradian to the power minus 1",
+        "shortName": "m²⋅sr⁻¹",
+        "types": [
+          "f1ecdd36-3e99-52ea-8e30-7f220cd0ea1f"
+        ],
+        "value": "m ^ 2 * sr ^ -1"
+      }
+    },
+    {
+      "id": "969f4446-e851-5b3b-bcda-3548ae0784f7",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "hc",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared per joule steradian",
+        "shortName": "m²/(J⋅sr)",
+        "types": [
+          "d0ff8a14-b642-5d7f-a61b-451686863bca"
+        ],
+        "value": "m ^ 2 / (J * sr)"
+      }
+    },
+    {
+      "id": "9a814cc1-e9ab-579e-b198-8418a7b29f21",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "hq",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared per volt second",
+        "shortName": "m²/(V⋅s)",
+        "types": [
+          "096d4980-dc4b-584b-842d-ffb38c763a78"
+        ],
+        "value": "m ^ 2 / (V * s)"
+      }
+    },
+    {
+      "id": "14c6c2f1-d0d7-57b9-ba4b-d027de7735ee",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "i3",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre squared per joule",
+        "shortName": "m²/J",
+        "types": [
+          "cb50d412-f764-5f11-9b89-ec2f93f3edef"
+        ],
+        "value": "m ^ 2 / J"
+      }
+    },
+    {
+      "id": "0c887395-5e9b-5d15-9043-fa7ad8eb003d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "iH",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre cubed",
+        "shortName": "m³",
+        "types": [
+          "45b1f384-e82b-5d2c-9908-644a2124112b"
+        ],
+        "value": "m ^ 3"
+      }
+    },
+    {
+      "id": "24e7cf02-76cd-59f6-87c9-7243cf8c1455",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "iV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre cubed mole to the power minus 1",
+        "shortName": "m³⋅mol⁻¹",
+        "types": [
+          "8b549883-a85d-5c2e-a084-9d4bd999dc79"
+        ],
+        "value": "m ^ 3 * mol ^ -1"
+      }
+    },
+    {
+      "id": "91ef63ac-5f31-5560-86c5-c0878a8028ec",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ij",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre cubed second to the power minus 1",
+        "shortName": "m³⋅s⁻¹",
+        "types": [
+          "9200cfd0-06bb-5a8d-b63f-147809fbfccc"
+        ],
+        "value": "m ^ 3 * s ^ -1"
+      }
+    },
+    {
+      "id": "3c008cf4-6122-5a10-8c04-19314d88c133",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "iw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre cubed per coulomb cubic metre second to the power minus 1 ampere to the power minus 1",
+        "shortName": "m³/C⋅m³⋅s⁻¹⋅A⁻¹",
+        "types": [
+          "acd90e30-230d-5132-8d02-277e4e4652e9"
+        ],
+        "value": "m ^ 3 / C * m ^ 3 * s ^ -1 * A ^ -1"
+      }
+    },
+    {
+      "id": "73ddf0e5-f349-5b14-83e0-1320bc5228bf",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "jA",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power 4",
+        "shortName": "m⁴",
+        "types": [
+          "735ce5bb-145c-54d7-abb5-43260967b21a"
+        ],
+        "value": "m ^ 4"
+      }
+    },
+    {
+      "id": "3e9dc626-4628-5e2e-9e9d-9f6c9b928acc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "jO",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "metre to the power 4 second to the power minus 2",
+        "shortName": "m⁴⋅s⁻²",
+        "types": [
+          "fcf5813c-f3d2-53cd-9743-4f99ce01177d"
+        ],
+        "value": "m ^ 4 * s ^ -2"
+      }
+    },
+    {
+      "id": "bae2dc4b-91a7-5196-b6a4-a9909f2d6f05",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "jc",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ml per l",
+        "shortName": "mL/L ",
+        "types": [
+          "a5b60365-17ff-5aba-bf9e-01c11e9cc57b"
+        ],
+        "value": "mL / L"
+      }
+    },
+    {
+      "id": "e53bbf91-4318-5ccd-a046-b5147cdc2a13",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "jp",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole kilogram to the power minus 1",
+        "shortName": "mol⋅kg⁻¹",
+        "types": [
+          "539e94d8-1365-5128-999b-2f4091babd86"
+        ],
+        "value": "mol * kg ^ -1"
+      }
+    },
+    {
+      "id": "5abb4f99-b64f-502b-9460-5549f79932dc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "k3",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole metre to the power minus 3",
+        "shortName": "mol⋅m⁻³",
+        "types": [
+          "ef9b6d5a-c780-5fea-b755-a5b4cdf2e2e5"
+        ],
+        "value": "mol * m ^ -3"
+      }
+    },
+    {
+      "id": "199485bf-7e6c-554e-84a6-8010072a48c4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "kH",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole per kilogram",
+        "shortName": "mol/kg",
+        "types": [
+          "c18fa840-7280-599a-a538-26900bc9cdb0"
+        ],
+        "value": "mol / kg"
+      }
+    },
+    {
+      "id": "3d10dbfc-a32a-50e6-9118-6495b3407e2e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "kV",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole per l",
+        "shortName": "mol/L",
+        "types": [
+          "ef9b6d5a-c780-5fea-b755-a5b4cdf2e2e5"
+        ],
+        "value": "mol / L"
+      }
+    },
+    {
+      "id": "b8755ecc-e5ee-5357-98be-a48909590c84",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ki",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mole per cubic metre",
+        "shortName": "mol/m³",
+        "types": [
+          "906f8aa6-69c7-5196-9688-5453d0c9c3fa"
+        ],
+        "value": "mol / m ^ 3"
+      }
+    },
+    {
+      "id": "4d86dc3a-9edf-5896-82be-e9548ea23afe",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "kw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton metre",
+        "shortName": "N⋅m",
+        "types": [
+          "1a5422cb-6d5e-5fe3-89be-f0b31260f9d2",
+          "d81ed861-c73a-5d0e-885e-7a31a852d57a"
+        ],
+        "value": "N * m"
+      }
+    },
+    {
+      "id": "952cabb3-81cf-5170-843d-8f96bec5e5d8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "lA",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton metre second",
+        "shortName": "N⋅m⋅s",
+        "types": [
+          "7910796f-3cdb-5bd7-8442-660ad88c4b2f"
+        ],
+        "value": "N * m * s"
+      }
+    },
+    {
+      "id": "e6db9f89-bd10-55cc-a4ce-f190fa688111",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "lN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton metre second to the power minus 1",
+        "shortName": "N⋅m⋅s⁻¹",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ],
+        "value": "N * m * s ^ -1"
+      }
+    },
+    {
+      "id": "7140cf04-f8fe-5675-bc10-0498d8e07c73",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "lb",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton metre to the power minus 1",
+        "shortName": "N⋅m⁻¹",
+        "types": [
+          "cf395757-51ea-5ab0-873c-fc6b496c94aa"
+        ],
+        "value": "N * m ^ -1"
+      }
+    },
+    {
+      "id": "69fed35d-8f64-550c-a79e-5424a0ceffa5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "lp",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton metre to the power minus 2",
+        "shortName": "N⋅m⁻²",
+        "types": [
+          "020f48b0-a5c5-5748-95d7-9ac26a882a2c"
+        ],
+        "value": "N * m ^ -2"
+      }
+    },
+    {
+      "id": "980a6d73-2c50-5011-ab75-0a7bb2853971",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "m3",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "newton second",
+        "shortName": "N⋅s",
+        "types": [
+          "69d862f5-aaf4-5101-964d-8880eacf8a94"
+        ],
+        "value": "N * s"
+      }
+    },
+    {
+      "id": "b19bee78-46e0-542b-a804-33f386bf15fb",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "mG",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "natural unit of information per second",
+        "shortName": "nat/s",
+        "types": [
+          "a83545a6-7989-5a29-9d04-5b8b15dc673b"
+        ],
+        "value": "nat / s"
+      }
+    },
+    {
+      "id": "ba39d35a-2ce7-5fde-8746-89833e31a82d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "mU",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "octet per second",
+        "shortName": "o/s",
+        "types": [
+          "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd"
+        ],
+        "value": "o / s"
+      }
+    },
+    {
+      "id": "3f0a0fae-17f7-5fe4-a97d-c450af59ff92",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "mi",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal second",
+        "shortName": "Pa⋅s",
+        "types": [
+          "8fde6a32-5464-540d-9a47-f9e18366edea"
+        ],
+        "value": "Pa * s"
+      }
+    },
+    {
+      "id": "5aa42a60-dde9-5995-879e-596abd18750f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "mw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal second per metre",
+        "shortName": "Pa⋅s/m",
+        "types": [
+          "156a0e51-6db1-529a-982d-b9e272ea6c39"
+        ],
+        "value": "Pa * s / m"
+      }
+    },
+    {
+      "id": "054e117f-95e3-5b01-8719-6ee3b41eb083",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "n9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal second per cubic metre",
+        "shortName": "Pa⋅s/m³",
+        "types": [
+          "a230158e-d440-59e4-89ef-0f7f9adfb60b"
+        ],
+        "value": "Pa * s / m ^ 3"
+      }
+    },
+    {
+      "id": "cd0cb6c5-20b4-55ac-86f9-275c72ed4d0c",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "nN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal per kelvin",
+        "shortName": "Pa/K",
+        "types": [
+          "56f9d981-83a9-5340-9c90-60a92ba7a17d"
+        ],
+        "value": "Pa / K"
+      }
+    },
+    {
+      "id": "0614e269-66e1-5dc5-a350-cf220a872b5e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "nb",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal to the power minus 1",
+        "shortName": "Pa⁻¹",
+        "types": [
+          "53759069-93bd-53a3-9693-c2f344dbe6cc"
+        ],
+        "value": "Pa ^ -1"
+      }
+    },
+    {
+      "id": "c6b83383-c423-5500-bd5b-d4cc76768849",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "no",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pascal to the power 2 second",
+        "shortName": "Pa²⋅s",
+        "types": [
+          "d765e407-725b-5ce0-85c1-dece59195adf"
+        ],
+        "value": "Pa ^ 2 * s"
+      }
+    },
+    {
+      "id": "2a34c06d-5882-5655-acc0-9e34f205e08e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "o2",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian metre squared per kilogram to the power 1",
+        "shortName": "rad⋅m²/kg¹",
+        "types": [
+          "4d410e04-5b34-57bc-a5f6-9ea18b61f37d"
+        ],
+        "value": "rad * m ^ 2 / kg ^ 1"
+      }
+    },
+    {
+      "id": "dfbe84e3-3fec-51b4-ac91-f7a281f94adf",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "oG",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian metre squared per mole",
+        "shortName": "rad⋅m²/mol",
+        "types": [
+          "5f392d1e-b0ca-5dfe-ab87-41571f4fc139"
+        ],
+        "value": "rad * m ^ 2 / mol"
+      }
+    },
+    {
+      "id": "7bdb9bfe-14dd-506b-8925-0da0133276ca",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "oU",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian second to the power minus 1",
+        "shortName": "rad⋅s⁻¹",
+        "types": [
+          "ce436b3e-941c-5541-ad57-b9bb9750cb1c"
+        ],
+        "value": "rad * s ^ -1"
+      }
+    },
+    {
+      "id": "27034e07-f3ad-56cc-926d-7f104823f614",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "oh",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian second to the power minus 2",
+        "shortName": "rad⋅s⁻²",
+        "types": [
+          "f6e6e653-6014-532d-b860-a9dcd8798120"
+        ],
+        "value": "rad * s ^ -2"
+      }
+    },
+    {
+      "id": "ed64ad82-c4c2-51f8-ad98-0651aaf231df",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ov",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "radian per metre",
+        "shortName": "rad/m",
+        "types": [
+          "321ec5ea-7348-57d2-a30b-09c8751cdc2d"
+        ],
+        "value": "rad / m"
+      }
+    },
+    {
+      "id": "ce949d2e-fef6-52eb-93da-8bd06a31dfc8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "p9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second ampere",
+        "shortName": "s⋅A",
+        "types": [
+          "eedf2f6b-b4fa-57e8-b72a-68ca44e0a111"
+        ],
+        "value": "s * A"
+      }
+    },
+    {
+      "id": "364b6496-8390-583b-a4fb-b7eb3bde9185",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "pN",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "siemens metre squared per mole",
+        "shortName": "S⋅m²/mol",
+        "types": [
+          "5920da6e-937e-53b5-a210-914f5b89b25d"
+        ],
+        "value": "S * m ^ 2 / mol"
+      }
+    },
+    {
+      "id": "046cd218-5973-59de-a68d-8f99bb1f081b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "pa",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "siemens per metre",
+        "shortName": "S/m",
+        "types": [
+          "43855ef3-c6ef-5c56-ac30-84a48a73c55b"
+        ],
+        "value": "S / m"
+      }
+    },
+    {
+      "id": "6815d29a-79ea-53ad-8bf8-b66c65d14bc5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "po",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second to the power minus 1",
+        "shortName": "s⁻¹",
+        "types": [
+          "ce436b3e-941c-5541-ad57-b9bb9750cb1c"
+        ],
+        "value": "s ^ -1"
+      }
+    },
+    {
+      "id": "9e9342c9-d5ab-5be0-a34c-437bcde44ef3",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "q2",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second to the power minus 1 steradian to the power minus 1",
+        "shortName": "s⁻¹⋅sr⁻¹",
+        "types": [
+          "ab6538e2-e8e0-57b7-aec4-24251bbe641e"
+        ],
+        "value": "s ^ -1 * sr ^ -1"
+      }
+    },
+    {
+      "id": "b2ba56ff-384e-582f-8e47-5ad9d4083e07",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "qF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second to the power minus 2",
+        "shortName": "s⁻²",
+        "types": [
+          "f6e6e653-6014-532d-b860-a9dcd8798120"
+        ],
+        "value": "s ^ -2"
+      }
+    },
+    {
+      "id": "c5fcd272-4fe8-5b37-9236-81dbd150f534",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "qT",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "shannon per second",
+        "shortName": "Sh/s",
+        "types": [
+          "a83545a6-7989-5a29-9d04-5b8b15dc673b"
+        ],
+        "value": "Sh / s"
+      }
+    },
+    {
+      "id": "e7c8e00a-f2ea-5a65-97f7-f891657611fc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "qh",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "sievert per second",
+        "shortName": "Sv/s",
+        "types": [
+          "88b1f6c3-c508-5913-86b8-cdeba44db193"
+        ],
+        "value": "Sv / s"
+      }
+    },
+    {
+      "id": "032e6417-4bec-5297-a85d-fa919c8d9c86",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "qv",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt ampere",
+        "shortName": "V⋅A",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ],
+        "value": "V * A"
+      }
+    },
+    {
+      "id": "930215c2-0f4a-55af-bc1c-62c964c0493b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "r8",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt per kelvin",
+        "shortName": "V/K",
+        "types": [
+          "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e"
+        ],
+        "value": "V / K"
+      }
+    },
+    {
+      "id": "52dcdb8e-031d-557d-b8ea-6204f58563e8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "rM",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt per metre",
+        "shortName": "V/m",
+        "types": [
+          "770e0845-5c2f-5ff6-a2ad-048ea8ffc4bc"
+        ],
+        "value": "V / m"
+      }
+    },
+    {
+      "id": "6403728c-bf7c-5115-b43c-1ec30ac5d868",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ra",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volt to the power 2 per kelvin to the power 2",
+        "shortName": "V²/K²",
+        "types": [
+          "e567976a-fbdb-5b10-be1e-489457e24251"
+        ],
+        "value": "V ^ 2 / K ^ 2"
+      }
+    },
+    {
+      "id": "c1e436b4-e4d4-5d31-82cd-b2ae18ed3e80",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ro",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt hour",
+        "shortName": "W⋅h",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ],
+        "value": "W * h"
+      }
+    },
+    {
+      "id": "e2056a7f-25af-5b0e-ba76-01c3b40104e4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "s1",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per metre kelvin",
+        "shortName": "W/(m⋅K)",
+        "types": [
+          "1cd845ca-a5fb-5f47-9d1d-7b93b150f26b"
+        ],
+        "value": "W / (m * K)"
+      }
+    },
+    {
+      "id": "da9e19dd-7842-59bc-b4e9-c95aedc33ffa",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "sF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per square metre kelvin",
+        "shortName": "W/(m²⋅K)",
+        "types": [
+          "4cbd47a0-bb0d-5227-a057-93b695b0b0cb"
+        ],
+        "value": "W / (m ^ 2 * K)"
+      }
+    },
+    {
+      "id": "ee42f738-82f5-59f2-af98-51be9592dc38",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "sT",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per square metre nm",
+        "shortName": "W/(m²⋅nm)",
+        "types": [
+          "1a17ed17-94f8-5a64-8c1e-3b984dd084cb"
+        ],
+        "value": "W / (m ^ 2 * nm)"
+      }
+    },
+    {
+      "id": "9f0ffd08-5888-50d1-a9a7-8bb4e4cde2e4",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "sg",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per steradian square metre",
+        "shortName": "W/(sr⋅m²)",
+        "types": [
+          "7286c311-be81-51bb-aa42-5f8061325758"
+        ],
+        "value": "W / (sr * m ^ 2)"
+      }
+    },
+    {
+      "id": "bec7c8b9-983a-5084-b211-b0ac10edbf05",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "su",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per steradian square metre nm",
+        "shortName": "W/(sr⋅m²⋅nm)",
+        "types": [
+          "5a6cce85-7497-5016-955d-8fac7a4ae081"
+        ],
+        "value": "W / (sr * m ^ 2 * nm)"
+      }
+    },
+    {
+      "id": "03a75763-cbe1-5b4b-9824-21e627e4c465",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "t8",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per steradian nm",
+        "shortName": "W/(sr⋅nm)",
+        "types": [
+          "0272715a-a17e-5e88-b32c-85bdfec7cecc"
+        ],
+        "value": "W / (sr * nm)"
+      }
+    },
+    {
+      "id": "dba4ba26-5a8f-5e05-9d9a-9d20414d07bd",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "tM",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per kelvin",
+        "shortName": "W/K",
+        "types": [
+          "5eda20bb-6891-507e-83db-9e6f11b29d11"
+        ],
+        "value": "W / K"
+      }
+    },
+    {
+      "id": "fce712b4-9050-5a58-98a7-3fd95401ae68",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "tZ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per kilogram",
+        "shortName": "W/kg",
+        "types": [
+          "88b1f6c3-c508-5913-86b8-cdeba44db193"
+        ],
+        "value": "W / kg"
+      }
+    },
+    {
+      "id": "09890225-4d33-516b-89ef-e9b8d1009ff6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "tn",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per square metre",
+        "shortName": "W/m²",
+        "types": [
+          "7aedf387-0583-53a4-9d2e-2c2eb681c3d6"
+        ],
+        "value": "W / m ^ 2"
+      }
+    },
+    {
+      "id": "5ee56aa8-c294-56c0-a08d-fb1075f99bbd",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "u1",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per nm",
+        "shortName": "W/nm",
+        "types": [
+          "75445950-8317-5408-a180-1804b776b2ac"
+        ],
+        "value": "W / nm"
+      }
+    },
+    {
+      "id": "1c8d5607-3ad7-5d3a-b72e-bba95dd9707e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "uF",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "watt per steradian",
+        "shortName": "W/sr",
+        "types": [
+          "4caada45-cc79-54dc-bd9f-8a91a8c47650"
+        ],
+        "value": "W / sr"
+      }
+    },
+    {
+      "id": "492b003b-3aed-5f13-853f-4a4c5183231f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "uS",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "weber metre",
+        "shortName": "Wb⋅m",
+        "types": [
+          "10f705ca-a35f-54bf-8002-9df7cd4a7cf7"
+        ],
+        "value": "Wb * m"
+      }
+    },
+    {
+      "id": "2fae365a-f2f1-5760-ba5d-87c1954b763a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "ug",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "weber per metre",
+        "shortName": "Wb/m",
+        "types": [
+          "c837668f-11bb-5883-9f53-d611bcc79fda"
+        ],
+        "value": "Wb / m"
+      }
+    },
+    {
+      "id": "b39ec9e2-6bf5-584a-bec8-5cf03140056a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "uu",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ohm metre",
+        "shortName": "Ω⋅m",
+        "types": [
+          "294a9133-0c8e-5db5-b788-7e5d982b86a1"
+        ],
+        "value": "'Ω' * m"
+      }
+    },
+    {
+      "id": "fa0b3b51-087f-5602-8e6c-d210493607f5",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "v7",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "f3ca30dd-c21d-56b6-a5b3-37e38326144c",
+        "name": "m/s²"
+      }
+    },
+    {
+      "id": "de9956f6-d65a-52ae-a316-b2557f44555a",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "vL",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Prefixed units"
+      }
+    },
+    {
+      "id": "bb0a51d7-eb76-5d6e-9692-6a4f6a12de3e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "vZ",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Length"
+      }
+    },
+    {
+      "id": "a176d612-345a-5bdd-ae68-6f759853af93",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "vn",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "nanometre",
+        "shortName": "nm",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "1b7e30c0-60fa-56fa-a20c-d63e3e4f13d2",
+      "ownerId": "a176d612-345a-5bdd-ae68-6f759853af93",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "4de6f845-742a-51fc-b4db-c2ece1f4ecca",
+      "ownerId": "1b7e30c0-60fa-56fa-a20c-d63e3e4f13d2",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "nano"
+      }
+    },
+    {
+      "id": "724522c2-386a-554c-a1cc-76532d9bb409",
+      "ownerId": "1b7e30c0-60fa-56fa-a20c-d63e3e4f13d2",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "be7d7fbc-eda1-5e9b-b03d-6a6351289826",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "millimetre",
+        "shortName": "mm",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "0f16d16d-5208-513b-9fef-215c9fb2c49b",
+      "ownerId": "be7d7fbc-eda1-5e9b-b03d-6a6351289826",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "871299ea-0f79-51bf-8c27-bff2058f3b38",
+      "ownerId": "0f16d16d-5208-513b-9fef-215c9fb2c49b",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "milli"
+      }
+    },
+    {
+      "id": "94071acc-2a17-538d-b090-f254bf388681",
+      "ownerId": "0f16d16d-5208-513b-9fef-215c9fb2c49b",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "f51edbbd-8c00-5f91-bd00-d00de67a6a3b",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "wE",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "centimetre",
+        "shortName": "cm",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "e6620ed9-2dd3-53db-9103-08fb78a60c7d",
+      "ownerId": "f51edbbd-8c00-5f91-bd00-d00de67a6a3b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "42d6760c-4dad-5b5f-b478-6b5e7eb4c3e6",
+      "ownerId": "e6620ed9-2dd3-53db-9103-08fb78a60c7d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "centi"
+      }
+    },
+    {
+      "id": "9a0df978-4d50-5793-81ed-7abaf55af522",
+      "ownerId": "e6620ed9-2dd3-53db-9103-08fb78a60c7d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "5bfb3472-9374-5bda-8968-b26eb0df6256",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "wS",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilometre",
+        "shortName": "km",
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "b17691c3-9d33-5d4e-8d54-7fd895cc6cd8",
+      "ownerId": "5bfb3472-9374-5bda-8968-b26eb0df6256",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "3c8357c7-983d-565a-845e-bb64210dd5d2",
+      "ownerId": "b17691c3-9d33-5d4e-8d54-7fd895cc6cd8",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "kilo"
+      }
+    },
+    {
+      "id": "c4074bca-dea6-5ddc-ba9f-3897812a7d0b",
+      "ownerId": "b17691c3-9d33-5d4e-8d54-7fd895cc6cd8",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "m"
+      }
+    },
+    {
+      "id": "09d980a8-113d-5bca-a3df-90c1fce111d9",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "wg",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Volume"
+      }
+    },
+    {
+      "id": "1b3c3ad8-fec0-5581-95de-e838d07795ab",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "wt",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "millilitre",
+        "shortName": "mL",
+        "types": [
+          "45b1f384-e82b-5d2c-9908-644a2124112b"
+        ]
+      }
+    },
+    {
+      "id": "113f4c0e-5f49-50e2-9e43-84337beb9ca3",
+      "ownerId": "1b3c3ad8-fec0-5581-95de-e838d07795ab",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "2cdde83d-ccae-5f5e-83e8-a2a3961fa8b3",
+      "ownerId": "113f4c0e-5f49-50e2-9e43-84337beb9ca3",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "milli"
+      }
+    },
+    {
+      "id": "656e93a3-f5bd-530b-9c72-51ede7245d0f",
+      "ownerId": "113f4c0e-5f49-50e2-9e43-84337beb9ca3",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "L"
+      }
+    },
+    {
+      "id": "097e405f-ebbe-5e96-9c9d-1b5a2e288cc6",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "x7",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Force"
+      }
+    },
+    {
+      "id": "c0501e26-c4b2-5348-9de0-d45db798e1a8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "xL",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "millinewton",
+        "shortName": "mN",
+        "types": [
+          "644bbe7e-5d50-59d3-ab3b-c23b882848b1"
+        ]
+      }
+    },
+    {
+      "id": "9633094f-8ebe-5401-953b-524c1e21b3be",
+      "ownerId": "c0501e26-c4b2-5348-9de0-d45db798e1a8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "76add41f-e8f2-5a45-abdd-c27cee2ca1d1",
+      "ownerId": "9633094f-8ebe-5401-953b-524c1e21b3be",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "milli"
+      }
+    },
+    {
+      "id": "eafa12cb-ed8e-554e-b595-41e1d1ba1831",
+      "ownerId": "9633094f-8ebe-5401-953b-524c1e21b3be",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "N"
+      }
+    },
+    {
+      "id": "5a35c127-389a-5a61-9da2-a9470f4a1b64",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "xY",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Energy"
+      }
+    },
+    {
+      "id": "a283df77-ce05-5304-962d-a31b84fd7884",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "xm",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilojoule",
+        "shortName": "kJ",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ]
+      }
+    },
+    {
+      "id": "df54d496-87fc-5bbd-82d8-774074a0d2de",
+      "ownerId": "a283df77-ce05-5304-962d-a31b84fd7884",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "916d53be-6f6c-54bd-9314-6d47856c3757",
+      "ownerId": "df54d496-87fc-5bbd-82d8-774074a0d2de",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "kilo"
+      }
+    },
+    {
+      "id": "4911a8df-0a17-5f86-a310-bd2e3644b84c",
+      "ownerId": "df54d496-87fc-5bbd-82d8-774074a0d2de",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "J"
+      }
+    },
+    {
+      "id": "070434e6-97e1-5c94-b542-875f8982d23d",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "megajoule",
+        "shortName": "MJ",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ]
+      }
+    },
+    {
+      "id": "82a68de6-04de-525a-8e60-4580123ebc83",
+      "ownerId": "070434e6-97e1-5c94-b542-875f8982d23d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "3d25232b-1dd6-5bc1-bcfb-8831a2c469cd",
+      "ownerId": "82a68de6-04de-525a-8e60-4580123ebc83",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "mega"
+      }
+    },
+    {
+      "id": "4d8be3c8-6cc7-5b63-af55-2ad8e0c21c78",
+      "ownerId": "82a68de6-04de-525a-8e60-4580123ebc83",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "J"
+      }
+    },
+    {
+      "id": "c9e9ab24-1f83-5b1e-b147-21814e72ffc8",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "yE",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gigajoule",
+        "shortName": "GJ",
+        "types": [
+          "ea1fac96-2a42-58ea-8ea7-e6fff97fc36d"
+        ]
+      }
+    },
+    {
+      "id": "25b3111e-fe2c-5b87-9462-bc32453b5d82",
+      "ownerId": "c9e9ab24-1f83-5b1e-b147-21814e72ffc8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "777130ee-8074-57cb-969a-c0aa49908432",
+      "ownerId": "25b3111e-fe2c-5b87-9462-bc32453b5d82",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "giga"
+      }
+    },
+    {
+      "id": "cecd53c5-3911-54b0-b6fc-602d0d5295c0",
+      "ownerId": "25b3111e-fe2c-5b87-9462-bc32453b5d82",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "J"
+      }
+    },
+    {
+      "id": "db49ded8-2720-53d1-be79-203c02ffe4bc",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "yR",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Power"
+      }
+    },
+    {
+      "id": "9c61f200-3483-5342-a616-3939d4744ba1",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "yf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilowatt",
+        "shortName": "kW",
+        "types": [
+          "643b7dc9-5454-503f-94b2-b3245219137e"
+        ]
+      }
+    },
+    {
+      "id": "31b7b8de-7a79-5095-9e02-0c300fe36c3d",
+      "ownerId": "9c61f200-3483-5342-a616-3939d4744ba1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "67294d16-7320-5f2a-bf90-6c950c443bd1"
+        ]
+      }
+    },
+    {
+      "id": "fce8b051-ec0a-5efe-8c1e-fe6f8c7885a1",
+      "ownerId": "31b7b8de-7a79-5095-9e02-0c300fe36c3d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ac735bca-9a33-5ae4-ab5a-139883686455"
+        ],
+        "value": "kilo"
+      }
+    },
+    {
+      "id": "633aa5b9-aff5-592e-a927-4427efda1bfb",
+      "ownerId": "31b7b8de-7a79-5095-9e02-0c300fe36c3d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "W"
+      }
+    },
+    {
+      "id": "e5011bb1-fead-5aaf-8463-03a561727b08",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "yt",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Speed"
+      }
+    },
+    {
+      "id": "bfc9e6ad-1404-50ab-b8fe-1b184747ad1e",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "z7",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilometre per hour",
+        "shortName": "km/h",
+        "types": [
+          "2b41a1e6-9181-51c6-9ea7-21b6f3b12f04"
+        ],
+        "value": "km / h"
+      }
+    },
+    {
+      "id": "076d01e5-5d95-590a-b326-e8937d96c988",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "zK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Celsius units"
+      }
+    },
+    {
+      "id": "68108587-965a-5c1e-a153-fced6576d656",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "zY",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "degree celsius (temperature difference)",
+        "shortName": "°C",
+        "types": [
+          "5753b3e9-b5ba-563c-85b1-20b55670f35c"
+        ]
+      }
+    },
+    {
+      "id": "86a72f0c-e830-550e-80e0-94fa7f569600",
+      "ownerId": "68108587-965a-5c1e-a153-fced6576d656",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "degree Celsius unit for temperature interval (i.e. temperature difference) quantities"
+      }
+    },
+    {
+      "id": "c6803584-35d1-5bfb-9707-1cb884ddd19e",
+      "ownerId": "68108587-965a-5c1e-a153-fced6576d656",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "bee8d13d-11c4-57a0-98d1-d0cf36d5880c"
+        ],
+        "types": [
+          "9be361ce-a639-5349-8cab-9f82d40c054d"
+        ]
+      }
+    },
+    {
+      "id": "909bb2ab-26e3-50e5-a703-911308350957",
+      "ownerId": "c6803584-35d1-5bfb-9707-1cb884ddd19e",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0791c8e2-e0ba-5991-9757-2d9ff26f0f30"
+        ],
+        "value": "K"
+      }
+    },
+    {
+      "id": "a08b3b35-7bd4-5715-bd7d-24479a8e0112",
+      "ownerId": "c6803584-35d1-5bfb-9707-1cb884ddd19e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "ownerId": "34209550-e27e-5cb7-92f6-90b3a9662c8a",
+      "order": "zm",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "degree celsius (absolute temperature scale)",
+        "shortName": "°C_abs",
+        "types": [
+          "3060a506-4c92-55a9-937c-395bc9233ad0"
+        ]
+      }
+    },
+    {
+      "id": "b671edc6-ed25-5930-a7cf-98c13e0f042e",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "degree Celsius interval scale for absolute (thermodynamic) temperature quantities\n\nThe interval scale is defined with an explicit transformation with respect to\nthe kelvin thermodynamic temperature scale that specifies the zero shift."
+      }
+    },
+    {
+      "id": "8b045dcd-84d9-5904-ac43-c60a165773bc",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "B",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "28a34c7d-c56d-55ac-a9fc-294dadd53a6a"
+        ],
+        "value": "'°C'"
+      }
+    },
+    {
+      "id": "ccba1d64-0b82-5fb9-a38b-737cd75e067c",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "G",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "temperatureWaterAtFreezingPointInC",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "9b2e4c1f-8693-5d29-9986-5b7dba8a9917",
+      "ownerId": "ccba1d64-0b82-5fb9-a38b-737cd75e067c",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "4f236076-d1cd-57ea-86be-efdb40fca697"
+        ],
+        "value": "0"
+      }
+    },
+    {
+      "id": "c33cefc8-085f-5019-a61c-72ef5b6dddf1",
+      "ownerId": "ccba1d64-0b82-5fb9-a38b-737cd75e067c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "1467547f-5870-5bb6-a211-9bc5cc780c6d"
+        ],
+        "value": "\"temperature in degree Celsius of pure water at freezing point\""
+      }
+    },
+    {
+      "id": "56ff70ee-3b5e-5eb6-9066-7d7c5cc8b289",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "temperatureWaterAtTriplePointInC",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "16117a94-53ec-5ac7-ac26-664b33e2e941",
+      "ownerId": "56ff70ee-3b5e-5eb6-9066-7d7c5cc8b289",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "4f236076-d1cd-57ea-86be-efdb40fca697"
+        ],
+        "value": "1 / 100"
+      }
+    },
+    {
+      "id": "e0298a5d-68be-540a-9bdd-20c2834e637b",
+      "ownerId": "56ff70ee-3b5e-5eb6-9066-7d7c5cc8b289",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "1467547f-5870-5bb6-a211-9bc5cc780c6d"
+        ],
+        "value": "\"temperature in degree Celsius of pure water at the triple point\""
+      }
+    },
+    {
+      "id": "f5bf1deb-fb73-5cc7-80f3-edbec464e41d",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "celsiusToKelvinScaleMapping",
+        "types": [
+          "445e17f3-7661-5d29-a5a6-4da6fd5960f9"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d1977c04-898c-504a-b20e-fc61978367d4",
+      "ownerId": "f5bf1deb-fb73-5cc7-80f3-edbec464e41d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "acf964b6-8f16-526a-b5ef-11783b698046"
+        ],
+        "value": "temperatureWaterAtTriplePointInC"
+      }
+    },
+    {
+      "id": "3ac346c8-d546-5511-9a5c-3a6efba63aa4",
+      "ownerId": "f5bf1deb-fb73-5cc7-80f3-edbec464e41d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "2af52cdb-80c9-5e6c-8927-0e5a5c404ead"
+        ],
+        "value": "K.temperatureOfWaterAtTriplePointInK"
+      }
+    },
+    {
+      "id": "1ab6e5b3-2f77-5b48-af2b-f9b31c0b3db5",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "2b9920ee-e5cb-5a73-a526-97c50cf7a31d"
+        ],
+        "value": "(temperatureWaterAtTriplePointInC, temperatureWaterAtFreezingPointInC)"
+      }
+    },
+    {
+      "id": "b4b55a03-7eca-596d-86a8-4a83d6f41837",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "e70df126-cc9e-555b-9acc-6d732fb1e9f1"
+        ],
+        "value": "celsiusToKelvinScaleMapping"
+      }
+    },
+    {
+      "id": "8ec2d695-2067-54b2-8e45-b990bbc90238",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "j",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "CoordinateFramePlacement (zero shift) w.r.t. the kelvin thermodynamic temperature scale"
+      }
+    },
+    {
+      "id": "156da74b-3143-5b46-a179-2e1f99bb7010",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "zeroDegreeCelsiusInKelvin",
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ],
+        "value": "273.15 [K]",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "27e4f491-1d15-5d8e-9ecb-097b3369eb73",
+      "ownerId": "042d88bc-a4f4-5e2b-abfb-4669a982f96f",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "zeroDegreeCelsiusToKelvinShift",
+        "redefines": [
+          "0a8ab09d-d6cd-552e-80e7-f1f0cc7c6a87"
+        ],
+        "types": [
+          "2a6eca1b-6f04-5023-940f-e3f9f99f94f0"
+        ]
+      }
+    },
+    {
+      "id": "3b1c3bf7-9fa1-5694-afc5-dbee9b1d27a6",
+      "ownerId": "27e4f491-1d15-5d8e-9ecb-097b3369eb73",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "412bee28-49e0-565c-ad18-19845251c84e"
+        ],
+        "value": "K"
+      }
+    },
+    {
+      "id": "8c86fd6f-a656-5f19-a7d2-eaf4dbc07346",
+      "ownerId": "27e4f491-1d15-5d8e-9ecb-097b3369eb73",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "65b951d1-22c6-5922-be9c-9eac2c5fd372"
+        ],
+        "value": "zeroDegreeCelsiusInKelvin"
+      }
+    }
+  ]
+}

@@ -5,13 +5,5 @@
   "specializes": [
     "OccurrenceUsage",
     "org.architect.kerml:BooleanExpression"
-  ],
-  "properties": [
-    {
-      "key": "expression",
-      "label": "Expression",
-      "type": "text",
-      "hint": "multiline"
-    }
   ]
 }

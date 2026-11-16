@@ -96,21 +96,37 @@ class Sysml2TextTest {
 
   @Test
   void transitionLabelsShowTriggerGuardAndEffect() {
+    var env = Sysml2Environments.sysml();
+    var t = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+    var transition = item(t, "TransitionUsage", Map.of());
+    var trigger = child(t, "trigger", "AcceptActionUsage", Map.of("payload", new Text("Start")));
+    var guard =
+        new Item(
+            UUID.fromString("00000000-0000-0000-0000-0000000000a3"),
+            t,
+            "guard",
+            new StereotypeId(dev.architect.profile.kerml.KermlProfile.NS, "BooleanExpression"),
+            new TreeMap<String, Value>(Map.of("result", new Text("ready"))));
+    var effect = child(t, "effect", "SendActionUsage", Map.of("payload", new Text("new Log()")));
+    var all = ItemLookup.of(List.of(transition, trigger, guard, effect));
     assertEquals(
-        "accept Start [ready] / log",
-        Sysml2Text.transitionLabel(
-            item(
-                PART,
-                "TransitionUsage",
-                Map.of(
-                    "trigger", new Text("accept Start"),
-                    "guard", new Text("ready"),
-                    "effect", new Text("log")))));
+        "accept Start [ready] / send new Log()", Sysml2Text.transitionLabel(env, all, transition));
     assertEquals(
         "[ready]",
-        Sysml2Text.transitionLabel(
-            item(PART, "TransitionUsage", Map.of("guard", new Text("ready")))));
-    assertEquals("", Sysml2Text.transitionLabel(item(PART, "TransitionUsage", Map.of())));
+        Sysml2Text.transitionLabel(env, ItemLookup.of(List.of(transition, guard)), transition));
+    assertEquals(
+        "", Sysml2Text.transitionLabel(env, ItemLookup.of(List.of(transition)), transition));
+  }
+
+  private static int children;
+
+  static Item child(UUID owner, String role, String kind, Map<String, Value> values) {
+    return new Item(
+        new UUID(0xc41d, ++children),
+        owner,
+        role,
+        new StereotypeId(Sysml2Profile.NS, kind),
+        new TreeMap<>(values));
   }
 
   @Test

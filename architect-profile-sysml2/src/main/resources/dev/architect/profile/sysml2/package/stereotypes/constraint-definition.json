@@ -5,13 +5,5 @@
   "specializes": [
     "OccurrenceDefinition",
     "org.architect.kerml:Predicate"
-  ],
-  "properties": [
-    {
-      "key": "expression",
-      "label": "Expression",
-      "type": "text",
-      "hint": "multiline"
-    }
   ]
 }

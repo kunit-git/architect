@@ -28,26 +28,17 @@
       "multiplicity": "1"
     },
     {
-      "key": "trigger",
-      "label": "Trigger",
-      "type": "text"
-    },
-    {
-      "key": "guard",
-      "label": "Guard",
-      "type": "text"
-    },
-    {
-      "key": "effect",
-      "label": "Effect",
-      "type": "text"
-    },
-    {
       "key": "label",
       "label": "Label",
       "type": "text",
       "derived": true,
       "derivation": "org.architect.sysml2.text"
+    },
+    {
+      "key": "isShorthand",
+      "label": "Written as a target transition",
+      "type": "boolean",
+      "default": false
     }
   ],
   "roles": [
@@ -58,6 +49,29 @@
     {
       "id": "target",
       "property": "target"
+    }
+  ],
+  "contains": [
+    {
+      "role": "trigger",
+      "targets": [
+        "AcceptActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "guard",
+      "targets": [
+        "org.architect.kerml:Expression"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "effect",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
     }
   ]
 }

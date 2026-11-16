@@ -29,7 +29,7 @@ class TreeIconsTest {
   private final ProfileEnvironment env = UmlSamples.environment();
 
   static Stream<String> bundled() {
-    return Stream.of("uml", "sysml1", "sysml2");
+    return Stream.of("uml", "sysml1", "kerml", "sysml2");
   }
 
   private static final Map<String, ProfileEnvironment> ENVIRONMENTS = new HashMap<>();
@@ -44,6 +44,10 @@ class TreeIconsTest {
                   compile(
                       Sysml1Profile.bundledPackage(),
                       Sysml1Profile.install(UmlProfile.install(Capabilities.none())));
+              case "kerml" ->
+                  compile(
+                      dev.architect.profile.kerml.KermlProfile.bundledPackage(),
+                      dev.architect.profile.kerml.KermlProfile.install(Capabilities.none()));
               case "sysml2" ->
                   compile(
                       Sysml2Profile.bundledPackage(), Sysml2Profile.install(Capabilities.none()));

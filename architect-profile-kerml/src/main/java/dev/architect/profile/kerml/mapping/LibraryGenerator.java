@@ -57,6 +57,31 @@ public final class LibraryGenerator {
       Path cache,
       List<Archive> archives)
       throws IOException {
+    var kerml = Language.KERML;
+    return generate(
+        env,
+        new Language(
+            kerml.name(),
+            kerml.dialect(),
+            kerml.kinds(),
+            kerml.roles(),
+            kerml.flags(),
+            kerml.literals(),
+            kerml.heads(),
+            implicit),
+        context,
+        cache,
+        archives);
+  }
+
+  /** {@link #generate(ProfileEnvironment, Implicit, ItemLookup, Path, List)} in a language. */
+  public static Generated generate(
+      ProfileEnvironment env,
+      Language language,
+      ItemLookup context,
+      Path cache,
+      List<Archive> archives)
+      throws IOException {
     var problems = new ArrayList<String>();
     var sources = new ArrayList<TextReader.Source>();
     var archiveOfTop = new HashMap<String, Archive>();
@@ -79,7 +104,7 @@ public final class LibraryGenerator {
     var read =
         TextReader.read(
             env,
-            implicit,
+            language,
             context,
             sources,
             "",
@@ -114,34 +139,89 @@ public final class LibraryGenerator {
     for (var e : perArchive.entrySet()) {
       var a = e.getKey();
       var kpar = labels.get(a);
-      var items = new ArrayList<JsonValue>();
-      for (var item : e.getValue()) {
-        var json = ValueCodec.encode(env, item);
-        if (item.ownerId() == null) {
-          // A top-level item takes no order: the global namespace is not ordered.
-          var members = new LinkedHashMap<>(json.members());
-          members.remove("order");
-          json = new JsonObject(members);
-        }
-        items.add(json);
+      var whole = file(env, a.id(), kpar.name(), kpar, a, e.getValue());
+      if (whole.length <= MAX_FILE_BYTES) {
+        files.put("libraries/" + a.file(), whole);
+        continue;
       }
-      var o = new LinkedHashMap<String, JsonValue>();
-      o.put("id", new JsonString(a.id()));
-      o.put("label", new JsonString(kpar.name()));
-      o.put(
-          "description",
-          new JsonString(
-              kpar.name()
-                  + " "
-                  + kpar.version()
-                  + ", generated from "
-                  + a.path()
-                  + " by LibraryGenerator; do not edit."));
-      o.put("resident", new JsonBoolean(true));
-      o.put("items", new JsonArray(items));
-      files.put("libraries/" + a.file(), StrictJson.write(new JsonObject(o)));
+      // Over the package's per-file limit: one library per top-level package, in its own file.
+      var byTop = new TreeMap<String, List<Item>>();
+      for (var item : e.getValue()) {
+        var top = byId.get(topOf.get(item.id()));
+        byTop.computeIfAbsent(text(top, "name"), k -> new ArrayList<>()).add(item);
+      }
+      var stem = a.file().replaceFirst("\\.json$", "");
+      for (var t : byTop.entrySet()) {
+        var part =
+            file(
+                env,
+                a.id() + upperCamel(t.getKey()),
+                kpar.name() + ": " + t.getKey(),
+                kpar,
+                a,
+                t.getValue());
+        if (part.length > MAX_FILE_BYTES)
+          problems.add("library package " + t.getKey() + " is larger than " + MAX_FILE_BYTES);
+        files.put("libraries/" + stem + "-" + kebab(t.getKey()) + ".json", part);
+      }
     }
     return new Generated(files, problems);
+  }
+
+  /** A generated file's size limit: the package's per-file limit with a margin. */
+  static final long MAX_FILE_BYTES =
+      dev.architect.profiles.ProfilePackage.MAX_FILE_BYTES - 32 * 1024;
+
+  private static byte[] file(
+      ProfileEnvironment env, String id, String label, Kpar kpar, Archive a, List<Item> members) {
+    var items = new ArrayList<JsonValue>();
+    for (var item : members) {
+      var json = ValueCodec.encode(env, item);
+      if (item.ownerId() == null) {
+        // A top-level item takes no order: the global namespace is not ordered.
+        var m = new LinkedHashMap<>(json.members());
+        m.remove("order");
+        json = new JsonObject(m);
+      }
+      items.add(json);
+    }
+    var o = new LinkedHashMap<String, JsonValue>();
+    o.put("id", new JsonString(id));
+    o.put("label", new JsonString(label));
+    o.put(
+        "description",
+        new JsonString(
+            kpar.name()
+                + " "
+                + kpar.version()
+                + ", generated from "
+                + a.path()
+                + " by LibraryGenerator; do not edit."));
+    o.put("resident", new JsonBoolean(true));
+    o.put("items", new JsonArray(items));
+    return StrictJson.write(new JsonObject(o));
+  }
+
+  private static String text(Item item, String key) {
+    return item.values().get(key) instanceof dev.architect.model.generic.Value.Text t
+        ? t.value()
+        : "";
+  }
+
+  /** A package name as an UpperCamel library ID suffix ({@code ISQSpaceTime} stays). */
+  static String upperCamel(String name) {
+    var out = new StringBuilder();
+    for (var w : name.split("[^A-Za-z0-9]+"))
+      if (!w.isEmpty()) out.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+    return out.toString();
+  }
+
+  /** A package name as a file name part: {@code ISQSpaceTime} as {@code isq-space-time}. */
+  static String kebab(String name) {
+    return name.replaceAll("([a-z0-9])([A-Z])", "$1-$2")
+        .replaceAll("([A-Z]+)([A-Z][a-z])", "$1-$2")
+        .replaceAll("[^A-Za-z0-9]+", "-")
+        .toLowerCase(Locale.ROOT);
   }
 
   public static void main(String[] args) throws IOException {
@@ -159,9 +239,17 @@ public final class LibraryGenerator {
             ItemLookup.of(List.of()),
             cache,
             KERML);
+    System.exit(write(generated, folder, check));
+  }
+
+  /**
+   * Writes generated library files into the package folder, or with {@code check} compares them
+   * with it; the exit status: 0 when written or equal, 1 otherwise.
+   */
+  public static int write(Generated generated, Path folder, boolean check) throws IOException {
     var errors = generated.problems().stream().filter(p -> !p.startsWith("note: ")).toList();
     generated.problems().forEach(System.err::println);
-    if (!errors.isEmpty()) System.exit(1);
+    if (!errors.isEmpty()) return 1;
     int differ = 0;
     for (var e : generated.files().entrySet()) {
       var path = folder.resolve(e.getKey());
@@ -176,6 +264,6 @@ public final class LibraryGenerator {
         System.out.println("wrote " + path + " (" + e.getValue().length + " bytes)");
       }
     }
-    if (differ > 0) System.exit(1);
+    return differ > 0 ? 1 : 0;
   }
 }

@@ -1,0 +1,767 @@
+{
+  "id": "QuantitiesAndUnitsLibraryTensorCalculations",
+  "label": "SysML Quantities and Units Library: TensorCalculations",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "TensorCalculations"
+      }
+    },
+    {
+      "id": "6d79cab6-f4e8-5253-b356-ec6df713f641",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "2",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package package defines calculations for the construction of and computations on TensorQuantityValues."
+      }
+    },
+    {
+      "id": "94129ae8-deea-5045-9789-54016df23eb7",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "4",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "32e8851d-c3e3-5d93-8c95-1866990710a5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "532dafc1-d6e6-578c-abe9-e3e89022bc40",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "8d27989f-fa38-59d9-a204-877a5b9cf6e9",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "50dfd378-2321-5aac-ad4e-f6ec55c5ea12",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "9",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "02e2bef4-704c-5dc1-9678-0f0d315ede53",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "18f9ee96-21f6-5936-a1f7-d841f873f0d6",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "E",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "40bd547c-a769-5261-b88c-9821adc35781",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5c867219-9ef3-5c81-b1f3-c99fe6080fca",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "H",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "44317803-6bef-5e0d-a2f2-59aee8c489c2",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "J",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "["
+      }
+    },
+    {
+      "id": "41f5460d-ec7a-541c-a8e0-64ebea0e71eb",
+      "ownerId": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6098b956-5993-5ef6-a734-38555b7cdc2c",
+        "specific": "0574b784-e4bf-5c79-bf2e-4eee72da34f3"
+      }
+    },
+    {
+      "id": "ab0a7915-3e0e-58f6-9591-715f0940d52f",
+      "ownerId": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "isOrdered": true,
+        "multiplicity": "1..n",
+        "name": "elements",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "25f0cd17-d4ce-5db4-90a1-8230d1b0ada6",
+      "ownerId": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "mRef",
+        "types": [
+          "9327add5-c4af-5b00-90b3-1510edb55f8e"
+        ]
+      }
+    },
+    {
+      "id": "1a68d8ca-2b11-5f6b-a30b-622957050b6c",
+      "ownerId": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "name": "quantity",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "3958cfda-7b6a-58e2-978d-599bef348884",
+      "ownerId": "0574b784-e4bf-5c79-bf2e-4eee72da34f3",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "n",
+        "value": "mRef.flattenedSize",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "36855f7f-21fb-56df-9258-dc271bb01066",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "isZeroTensorQuantity"
+      }
+    },
+    {
+      "id": "c9e17634-220d-5df2-a085-1c0120f6fb2a",
+      "ownerId": "36855f7f-21fb-56df-9258-dc271bb01066",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "345c13f8-056a-5c41-9e82-4a5f65d5022c",
+      "ownerId": "36855f7f-21fb-56df-9258-dc271bb01066",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "8b192aa9-e0a7-5839-a72b-0088f2124bfc",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "isUnitTensorQuantity"
+      }
+    },
+    {
+      "id": "9efdfe9f-a50e-595c-901e-5a99e8724f8f",
+      "ownerId": "8b192aa9-e0a7-5839-a72b-0088f2124bfc",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "c22e4ec4-5b4d-5adc-b740-cc4b2a04c42d",
+      "ownerId": "8b192aa9-e0a7-5839-a72b-0088f2124bfc",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "6704333d-6ab9-5cc8-91f2-b52dc0ccf940",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "T",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Addition and subtraction"
+      }
+    },
+    {
+      "id": "21ca4e5b-7256-5864-8565-75e2030e517c",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "+"
+      }
+    },
+    {
+      "id": "cb34470b-cf96-5185-8aa7-d56b7f09abcd",
+      "ownerId": "21ca4e5b-7256-5864-8565-75e2030e517c",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "fe4e2a3d-96cd-5969-80d9-a0dd5f4eab55",
+        "specific": "21ca4e5b-7256-5864-8565-75e2030e517c"
+      }
+    },
+    {
+      "id": "cb2d5fee-08bb-582c-a409-388def97caca",
+      "ownerId": "21ca4e5b-7256-5864-8565-75e2030e517c",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "fd7ec6ef-cce4-5f7c-8852-d2f3d20766af",
+      "ownerId": "21ca4e5b-7256-5864-8565-75e2030e517c",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "f1565b7e-8aec-5414-999b-ad2ac55c2f5e",
+      "ownerId": "21ca4e5b-7256-5864-8565-75e2030e517c",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "-"
+      }
+    },
+    {
+      "id": "e0038006-85fa-554d-ba81-444edccdb75e",
+      "ownerId": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "76012ecd-4b8c-5974-9533-bf8b04634f96",
+        "specific": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1"
+      }
+    },
+    {
+      "id": "5b70f113-3818-5012-b326-eb6a549520cb",
+      "ownerId": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "fdb48991-fe7c-5f5b-8120-fdc5de0e64d2",
+      "ownerId": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "c1957355-67d6-5859-b1cd-7063cb39b928",
+      "ownerId": "ec321c1c-e7c1-52c4-b850-dbdb25265ec1",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "0e911715-f7ec-59cd-960a-c0eca1e60725",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Multiplication and division"
+      }
+    },
+    {
+      "id": "54653b56-d5c8-5ee0-a2e8-5908e3c94fc8",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "scalarTensorMult"
+      }
+    },
+    {
+      "id": "21862c59-a26b-5d04-bbfe-25916026c121",
+      "ownerId": "54653b56-d5c8-5ee0-a2e8-5908e3c94fc8",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "d42a06ec-43ea-5013-80cb-6e89fb4c9534",
+      "ownerId": "54653b56-d5c8-5ee0-a2e8-5908e3c94fc8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "5d9707c6-db17-53e3-aa53-eb8f163d9128",
+      "ownerId": "54653b56-d5c8-5ee0-a2e8-5908e3c94fc8",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "a19b96ce-b98f-5719-8478-38cac8d080a9",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "TensorScalarMult"
+      }
+    },
+    {
+      "id": "946de58f-1939-561c-81ba-9695fb6fa106",
+      "ownerId": "a19b96ce-b98f-5719-8478-38cac8d080a9",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "0fa2dc1f-f00e-57d3-b0df-dc2654764eba",
+      "ownerId": "a19b96ce-b98f-5719-8478-38cac8d080a9",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "f1f35991-7aa9-5f82-ab12-7d02508aed75",
+      "ownerId": "a19b96ce-b98f-5719-8478-38cac8d080a9",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "760c651e-23fc-5937-9d86-53e77d52ba6e",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "scalarQuantityTensorMult"
+      }
+    },
+    {
+      "id": "483aea80-b307-570a-9733-f0748ee328bd",
+      "ownerId": "760c651e-23fc-5937-9d86-53e77d52ba6e",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "a73cb168-16ea-5b25-9d8d-e88ebf41f46b",
+      "ownerId": "760c651e-23fc-5937-9d86-53e77d52ba6e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "e801c974-0e9a-5661-b0a6-3e933c5fe995",
+      "ownerId": "760c651e-23fc-5937-9d86-53e77d52ba6e",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "23a800e8-67df-5973-8400-2b32c3fd5357",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "TensorScalarQuantityMult"
+      }
+    },
+    {
+      "id": "ad00b4fb-707d-5e24-836f-6fba04c698f1",
+      "ownerId": "23a800e8-67df-5973-8400-2b32c3fd5357",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "3efde349-4547-5b85-ab58-9a175a6359a7",
+      "ownerId": "23a800e8-67df-5973-8400-2b32c3fd5357",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "6a2df264-edd7-5f2c-bfcc-101f15a7ee81",
+      "ownerId": "23a800e8-67df-5973-8400-2b32c3fd5357",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "d07a8fff-6dd9-5244-9444-b71bfebc9eef",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "tensorVectorMult"
+      }
+    },
+    {
+      "id": "1a202b7b-9950-5dbc-8470-448cfa51aab9",
+      "ownerId": "d07a8fff-6dd9-5244-9444-b71bfebc9eef",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "1debfe06-3a9d-5e1e-93cb-fedb32bc793b",
+      "ownerId": "d07a8fff-6dd9-5244-9444-b71bfebc9eef",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "f2b7b556-0d98-5613-9b37-00e4c11e3431",
+      "ownerId": "d07a8fff-6dd9-5244-9444-b71bfebc9eef",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "3e165b37-6634-5923-80c1-e133a6b5d5ee",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "vectorTensorMult"
+      }
+    },
+    {
+      "id": "2a42e8a2-9321-5d62-8e52-11e355bffce4",
+      "ownerId": "3e165b37-6634-5923-80c1-e133a6b5d5ee",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "e8d7878a-85a6-53f3-8714-e63b08242067",
+      "ownerId": "3e165b37-6634-5923-80c1-e133a6b5d5ee",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "ffc5a7b0-9ffb-547a-8bef-88fc3713015e",
+      "ownerId": "3e165b37-6634-5923-80c1-e133a6b5d5ee",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "a9fff043-f85c-514a-af17-acac0ab5c116",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "tensorTensorMult"
+      }
+    },
+    {
+      "id": "57b04fed-0f63-5e27-91b9-db6ae2a0942a",
+      "ownerId": "a9fff043-f85c-514a-af17-acac0ab5c116",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "1d327726-e730-55e1-a5ff-8e07efc77422",
+      "ownerId": "a9fff043-f85c-514a-af17-acac0ab5c116",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "97b91ceb-aae3-52dc-aaed-49493e048aec",
+      "ownerId": "a9fff043-f85c-514a-af17-acac0ab5c116",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "3e59c91d-1615-54fd-830e-d4dcf98e0e22",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "v",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Tensor transformation"
+      }
+    },
+    {
+      "id": "cc8c86e6-dc91-55a3-9256-5548ae05039a",
+      "ownerId": "9b92b4f3-587e-5c6e-aa03-de044ca70a16",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "transform"
+      }
+    },
+    {
+      "id": "dc1ebc4d-35c4-5c0c-9dbd-ae045e729a64",
+      "ownerId": "cc8c86e6-dc91-55a3-9256-5548ae05039a",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "transformation",
+        "types": [
+          "fa5d6ea6-06de-596a-80b0-778a5c77c2eb"
+        ]
+      }
+    },
+    {
+      "id": "89b81e32-1fc7-58e1-b3de-ced16edd2bd3",
+      "ownerId": "cc8c86e6-dc91-55a3-9256-5548ae05039a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "sourceTensor",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "055abb7e-d327-546f-bf8c-686627a8f27a",
+      "ownerId": "cc8c86e6-dc91-55a3-9256-5548ae05039a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "targetTensor",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    }
+  ]
+}

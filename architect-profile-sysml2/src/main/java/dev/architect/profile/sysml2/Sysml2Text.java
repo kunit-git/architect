@@ -49,7 +49,7 @@ final class Sysml2Text implements Derivation {
         switch (p.key()) {
           case "displayName" -> displayName(item);
           case "declaration" -> declaration(model, item);
-          case "label" -> transitionLabel(item);
+          case "label" -> transitionLabel(env, model, item);
           default -> "";
         };
     return text.isEmpty() ? null : new Value.Text(text);
@@ -82,13 +82,40 @@ final class Sysml2Text implements Derivation {
     return out.toString();
   }
 
-  static String transitionLabel(Item item) {
-    var out = new StringBuilder(text(item, "trigger"));
-    var guard = text(item, "guard");
+  /**
+   * {@code trigger [guard] / effect} of a transition, from its owned trigger, guard and effect
+   * (SV2-10): an accept action's {@code accept payload}, a guard expression's text, and an effect
+   * action's declaration ({@code send payload}, or the action it performs).
+   */
+  static String transitionLabel(ProfileEnvironment env, ItemLookup model, Item item) {
+    String trigger = "", guard = "", effect = "";
+    for (var child : model.children(item.id())) {
+      var role =
+          child.ownerRole() != null
+              ? child.ownerRole()
+              : env.defaultRole(item.stereotype(), child.stereotype());
+      switch (role == null ? "" : role) {
+        case "trigger" -> trigger = "accept " + text(child, "payload");
+        case "guard" -> guard = text(child, "result");
+        case "effect" -> effect = actionText(model, child);
+        default -> {}
+      }
+    }
+    var out = new StringBuilder(trigger.strip());
     if (!guard.isEmpty()) append(out, "[" + guard + "]");
-    var effect = text(item, "effect");
     if (!effect.isEmpty()) append(out, "/ " + effect);
     return out.toString();
+  }
+
+  private static String actionText(ItemLookup model, Item action) {
+    if (!text(action, "payload").isEmpty()) {
+      var s = "send " + text(action, "payload");
+      if (!text(action, "to").isEmpty()) s += " to " + text(action, "to");
+      return s;
+    }
+    var names = names(model, action, "references");
+    if (!names.isEmpty()) return String.join(", ", names);
+    return displayName(action);
   }
 
   static List<String> docLines(String documentation) {

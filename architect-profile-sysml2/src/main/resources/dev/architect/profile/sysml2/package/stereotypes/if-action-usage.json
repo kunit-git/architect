@@ -12,5 +12,21 @@
       "type": "text",
       "multiplicity": "1"
     }
+  ],
+  "contains": [
+    {
+      "role": "thenAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    },
+    {
+      "role": "elseAction",
+      "targets": [
+        "ActionUsage"
+      ],
+      "multiplicity": "0..1"
+    }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "GeneralView",
   "label": "General view",
-  "treeIcon": "gv",
+  "treeIcon": "kg",
   "owners": [
     "Namespace"
   ],

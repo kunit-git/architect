@@ -1,0 +1,1266 @@
+{
+  "id": "QuantitiesAndUnitsLibraryTime",
+  "label": "SysML Quantities and Units Library: Time",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "Time"
+      }
+    },
+    {
+      "id": "ab59489a-c948-56cd-a67f-42789dd2326d",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "1",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package specifies concepts to support time-related quantities and metrology, beyond\nthe quantities duration and time as defined in [ISO 80000-3]. Representations of the\nGregorian calendar date and time of day as specified by the [ISO 8601-1] standard are used."
+      }
+    },
+    {
+      "id": "76133d0b-dd35-5763-a0a6-c807856bc238",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "3",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "55d600f3-ab31-50f6-866a-29fc2eaf7e1b",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5907ed31-e695-5f8b-810b-24b6542a4839",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "5",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "02891616-7997-50a5-879e-b2fff9e2529b",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "09178fae-3aa1-523d-97ec-967f58eba5d5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "bad445d8-37c0-5690-9d5c-b53096821a85",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "8",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ce0f9dff-f71b-5939-addb-d8da74cc3857",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "A",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "68051054-57a5-57af-9f46-6e09ae0e0631",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "0170bc19-631b-57a2-a8ab-73dd3206d89f",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "E",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b71ebe8e-9f00-5f79-9109-dd91549b4c50",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "F",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8689d606-f003-584a-89de-190c693644a3",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "H",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "67492d6b-ca4d-5749-b7ea-8ed9abd4586b",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "J",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1370a438-ce15-56ad-827a-10f44442e59a",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bb147b47-a2dc-5516-9d45-78bf61471fea",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "L",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "251863d5-f0d3-53ef-8a3d-9dc7ea886878",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "d6912b34-0a45-57fe-a865-14c8ef69e415",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "N",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "136e2a4b-41e7-5cbb-adcb-eb8b5913368e",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "1e58ee4d-1d7f-5fb1-b071-f54c95a5c387",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "e55a3c01-e4b4-5b98-9108-91344c047652",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "5c7a32bd-06da-5ebd-8414-c75db38347c8",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "68839325-f9af-5300-a795-735f9a075853",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "3b374288-24f1-53c5-ad18-9260f4a123b0",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:PartUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "universalClock",
+        "subsets": [
+          "b1c50100-b307-52bc-974b-57da960b841a"
+        ],
+        "types": [
+          "06cb9e68-25be-55ae-a758-dbf3b4407214"
+        ]
+      }
+    },
+    {
+      "id": "9af94780-5fd6-532d-b71f-b52e853a7815",
+      "ownerId": "3b374288-24f1-53c5-ad18-9260f4a123b0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "universalClock is a single Clock that can be used as a default universal time reference."
+      }
+    },
+    {
+      "id": "06cb9e68-25be-55ae-a758-dbf3b4407214",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "U",
+      "stereotype": "org.architect.sysml2:PartDefinition",
+      "properties": {
+        "name": "Clock"
+      }
+    },
+    {
+      "id": "43d580fa-1948-595e-a8c3-8fb177f0d11f",
+      "ownerId": "06cb9e68-25be-55ae-a758-dbf3b4407214",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "a94da5b3-d30d-5f30-bbe2-f07c9481023e",
+        "specific": "06cb9e68-25be-55ae-a758-dbf3b4407214"
+      }
+    },
+    {
+      "id": "b85ee81a-be95-5285-89a8-b9511d35f12b",
+      "ownerId": "06cb9e68-25be-55ae-a758-dbf3b4407214",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A Clock provides a currentTime as a TimeInstantValue that advances montonically over its lifetime."
+      }
+    },
+    {
+      "id": "a59e34b7-9b37-5bb7-ad54-cf5ba9ef430f",
+      "ownerId": "06cb9e68-25be-55ae-a758-dbf3b4407214",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "dcc7492c-94fc-55ae-8e72-5a9ad5090e26"
+        ],
+        "types": [
+          "24056788-240e-5097-9e5b-c0cf102000d7"
+        ]
+      }
+    },
+    {
+      "id": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "TimeOf"
+      }
+    },
+    {
+      "id": "195ad5a8-c22c-5c9f-8997-b032254fd32d",
+      "ownerId": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "d3867f96-b952-5adf-839b-1f3593fff775",
+        "specific": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa"
+      }
+    },
+    {
+      "id": "34a99d35-0d7d-5f6a-9bc1-88d1a7eb7239",
+      "ownerId": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "TimeOf returns a TimeInstantValue for a given Occurrence relative to a given Clock. This TimeInstantValue is the\ntime of the start of the Occurrence, which is considered to be synchronized with the snapshot of the Clock with a\ncurrentTime equal to the returned timeInstant."
+      }
+    },
+    {
+      "id": "baac69de-9302-5fed-bad3-5ebedf3a0c5d",
+      "ownerId": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "o",
+        "types": [
+          "55d600f3-ab31-50f6-866a-29fc2eaf7e1b"
+        ]
+      }
+    },
+    {
+      "id": "605d3de0-897d-5a3b-8bc3-ee37104814c4",
+      "ownerId": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "isDefault": true,
+        "multiplicity": "1",
+        "name": "clock",
+        "types": [
+          "06cb9e68-25be-55ae-a758-dbf3b4407214"
+        ],
+        "value": "localClock"
+      }
+    },
+    {
+      "id": "3b6d3fa8-c321-5c2c-a74a-9d3a2df7d79f",
+      "ownerId": "8c233d82-268a-55cd-8f9a-8a6636a6c8aa",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "name": "timeInstant",
+        "types": [
+          "24056788-240e-5097-9e5b-c0cf102000d7"
+        ]
+      }
+    },
+    {
+      "id": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "DurationOf"
+      }
+    },
+    {
+      "id": "0ab870b8-c486-5499-bcf7-a5b06d3355d1",
+      "ownerId": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "4a955b74-1caf-59d8-a877-70610195a28a",
+        "specific": "5a772760-bd76-5065-87bc-ef3274e9780d"
+      }
+    },
+    {
+      "id": "69ddbab9-ba92-50de-bd3c-f4961726b32a",
+      "ownerId": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "DurationOf returns the duration of a given Occurrence relative to a given Clock, which is equal to the TimeOf\nthe end snapshot of the Occurrence minus the TimeOf its start snapshot."
+      }
+    },
+    {
+      "id": "76dab8ae-1779-5124-b527-3be89c8a12ab",
+      "ownerId": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "o",
+        "types": [
+          "55d600f3-ab31-50f6-866a-29fc2eaf7e1b"
+        ]
+      }
+    },
+    {
+      "id": "bbf15db0-18ef-52a7-8a6d-aed5c46b99eb",
+      "ownerId": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "isDefault": true,
+        "multiplicity": "1",
+        "name": "clock",
+        "types": [
+          "06cb9e68-25be-55ae-a758-dbf3b4407214"
+        ],
+        "value": "localClock"
+      }
+    },
+    {
+      "id": "4fe436ee-2bf4-5149-a709-7a480d2ab6fd",
+      "ownerId": "5a772760-bd76-5065-87bc-ef3274e9780d",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "name": "duration",
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TimeScale"
+      }
+    },
+    {
+      "id": "4f7f6e14-bb70-5b87-90c5-7deae20218c3",
+      "ownerId": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3060a506-4c92-55a9-937c-395bc9233ad0",
+        "specific": "4830b222-bb5d-51e9-981c-713e97f5b242"
+      }
+    },
+    {
+      "id": "7ef0e949-3fec-5ff3-8764-e1c36609a73b",
+      "ownerId": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Generic time scale to express a time instant, including a textual definition of the meaning of zero time instant value\n\nAttribute definitionalEpoch captures the specification of the time instant with value zero, also known as the (reference) epoch."
+      }
+    },
+    {
+      "id": "fa8bfe2c-aa53-5193-ad18-dd7c5a254fef",
+      "ownerId": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "28a34c7d-c56d-55ac-a9fc-294dadd53a6a"
+        ],
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "3328982b-51d6-523d-a3e8-9bc611dc39aa",
+      "ownerId": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "definitionalEpoch",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "ec2ba269-b95a-56b8-b376-34e9993e8cf2",
+      "ownerId": "4830b222-bb5d-51e9-981c-713e97f5b242",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "2b9920ee-e5cb-5a73-a526-97c50cf7a31d"
+        ],
+        "value": "definitionalEpoch"
+      }
+    },
+    {
+      "id": "24056788-240e-5097-9e5b-c0cf102000d7",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TimeInstantValue"
+      }
+    },
+    {
+      "id": "dd0a1d4b-f13a-5310-8b2e-d15eb82d66f2",
+      "ownerId": "24056788-240e-5097-9e5b-c0cf102000d7",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "24056788-240e-5097-9e5b-c0cf102000d7"
+      }
+    },
+    {
+      "id": "e5b8e435-b6de-54a1-b8c7-bc6c8f55bca2",
+      "ownerId": "24056788-240e-5097-9e5b-c0cf102000d7",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a time instant quantity\n\nAlso known as instant (of time), or, point in time."
+      }
+    },
+    {
+      "id": "61ec82b8-8188-571a-b325-d78eea9dec70",
+      "ownerId": "24056788-240e-5097-9e5b-c0cf102000d7",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "94bcd78d-74b2-5478-8ce9-2ce279db4d45",
+      "ownerId": "24056788-240e-5097-9e5b-c0cf102000d7",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "4830b222-bb5d-51e9-981c-713e97f5b242"
+        ]
+      }
+    },
+    {
+      "id": "95467083-9975-580b-82fd-0b81e87b28c5",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "timeInstant",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "24056788-240e-5097-9e5b-c0cf102000d7"
+        ]
+      }
+    },
+    {
+      "id": "f78f6f62-82d7-53af-bdc8-bfb29fe91107",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "DateTime"
+      }
+    },
+    {
+      "id": "dbf4854b-a84a-5a8d-8775-b6f13fbec923",
+      "ownerId": "f78f6f62-82d7-53af-bdc8-bfb29fe91107",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "24056788-240e-5097-9e5b-c0cf102000d7",
+        "specific": "f78f6f62-82d7-53af-bdc8-bfb29fe91107"
+      }
+    },
+    {
+      "id": "34032057-9a72-5959-b959-5587452b5488",
+      "ownerId": "f78f6f62-82d7-53af-bdc8-bfb29fe91107",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Generic representation of a time instant as a calendar date and time of day"
+      }
+    },
+    {
+      "id": "d2df5306-9696-5459-97b8-65cb7286d05d",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Date"
+      }
+    },
+    {
+      "id": "359c61f5-1609-59cc-b1e7-d4f433b0690d",
+      "ownerId": "d2df5306-9696-5459-97b8-65cb7286d05d",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "24056788-240e-5097-9e5b-c0cf102000d7",
+        "specific": "d2df5306-9696-5459-97b8-65cb7286d05d"
+      }
+    },
+    {
+      "id": "33c0e676-fb2c-565c-857f-f8f1b5d543e7",
+      "ownerId": "d2df5306-9696-5459-97b8-65cb7286d05d",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Generic representation of a time instant as a calendar date"
+      }
+    },
+    {
+      "id": "227c1999-0537-5701-9eba-9ae9d71aa306",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "TimeOfDay"
+      }
+    },
+    {
+      "id": "2308148e-f46c-5bb3-b986-bebdaff072a8",
+      "ownerId": "227c1999-0537-5701-9eba-9ae9d71aa306",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "24056788-240e-5097-9e5b-c0cf102000d7",
+        "specific": "227c1999-0537-5701-9eba-9ae9d71aa306"
+      }
+    },
+    {
+      "id": "0790327f-099b-59b1-8cd3-f06c36b137a8",
+      "ownerId": "227c1999-0537-5701-9eba-9ae9d71aa306",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Generic representation of a time instant as a time of day"
+      }
+    },
+    {
+      "id": "6c0aff93-5866-5ae9-a845-be9ce3219c70",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "Coordinated Universal Time",
+        "shortName": "UTC",
+        "types": [
+          "4830b222-bb5d-51e9-981c-713e97f5b242"
+        ]
+      }
+    },
+    {
+      "id": "8bcda667-01e3-5191-9eac-9e522577006f",
+      "ownerId": "6c0aff93-5866-5ae9-a845-be9ce3219c70",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of the Coordinated Universal Time (UTC) time scale\n\nUTC is the primary time standard by which the world regulates clocks and time. It is within about 1 second of mean solar time\nat 0° longitude and is not adjusted for daylight saving time.\nUTC is obtained from International Atomic Time (TAI) by the insertion of leap seconds according to the advice of\nthe International Earth Rotation and Reference Systems Service (IERS) to ensure approximate agreement\nwith the time derived from the rotation of the Earth.\n\nReferences:\nITU-R TF.460-6 (see https://www.itu.int/rec/R-REC-TF.460/en)\nBIPM technical services: Time Metrology (see https://www.bipm.org/en/time-metrology)\n\nIntroductions:\nFor UTC see https://en.wikipedia.org/wiki/Coordinated_Universal_Time\nFor TAI see https://en.wikipedia.org/wiki/International_Atomic_Time"
+      }
+    },
+    {
+      "id": "2e87da94-f9d8-53a9-a92e-9ee0e7287dc5",
+      "ownerId": "6c0aff93-5866-5ae9-a845-be9ce3219c70",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "fa8bfe2c-aa53-5193-ad18-dd7c5a254fef"
+        ],
+        "value": "SI::s"
+      }
+    },
+    {
+      "id": "254d3772-8fe4-5fa9-add9-e412a53b9b8e",
+      "ownerId": "6c0aff93-5866-5ae9-a845-be9ce3219c70",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "3328982b-51d6-523d-a3e8-9bc611dc39aa"
+        ],
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "03da8b3b-b76d-589c-a661-aedbefcda927",
+      "ownerId": "254d3772-8fe4-5fa9-add9-e412a53b9b8e",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "4f236076-d1cd-57ea-86be-efdb40fca697"
+        ],
+        "value": "0"
+      }
+    },
+    {
+      "id": "dce51e85-fbd4-53d3-8bc1-53b28b48c11c",
+      "ownerId": "254d3772-8fe4-5fa9-add9-e412a53b9b8e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "1467547f-5870-5bb6-a211-9bc5cc780c6d"
+        ],
+        "value": "\"UTC epoch at 1 January 1958 at 0 hour 0 minute 0 second\""
+      }
+    },
+    {
+      "id": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "UtcTimeInstantValue"
+      }
+    },
+    {
+      "id": "9a8fe586-6979-5e4b-a3b7-e119e4423d83",
+      "ownerId": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "f78f6f62-82d7-53af-bdc8-bfb29fe91107",
+        "specific": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf"
+      }
+    },
+    {
+      "id": "838d0244-db13-55cb-ac4e-70c1b51c45f4",
+      "ownerId": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "94bcd78d-74b2-5478-8ce9-2ce279db4d45"
+        ],
+        "value": "UTC"
+      }
+    },
+    {
+      "id": "2f3ef739-59e1-5329-b7b5-83eeea87b469",
+      "ownerId": "838d0244-db13-55cb-ac4e-70c1b51c45f4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a time instant expressed on the Coordinated Universal Time (UTC) time scale"
+      }
+    },
+    {
+      "id": "08ca1a5f-f4c1-5bc0-bdee-261b6cc8122c",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "utcTimeInstant",
+        "subsets": [
+          "95467083-9975-580b-82fd-0b81e87b28c5"
+        ],
+        "types": [
+          "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf"
+        ]
+      }
+    },
+    {
+      "id": "f5fc2296-5b0b-54ec-a259-85b0c3f89396",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "p",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Representations of a Gregorian calendar date and time of day as specified by the ISO 8601-1 standard.\n\nAs explained in ISO 8601-1 clause 4.2.1:\nISO 8601-1 uses the Gregorian calendar for the identification of calendar days.\n\nThe Gregorian calendar provides a time scale consisting of a series of contiguous calendar years,\neach identified by a year number represented by an integer, greater than that of the\nimmediately preceding calendar year by 1. ISO 8601-1 allows the identification of calendar years\nby their year number for years both before and after the introduction of the Gregorian calendar.\n\nThe Gregorian calendar distinguishes common years of 365 consecutive calendar days and leap years\nof 366 consecutive calendar days.\n\nIn the Gregorian calendar each calendar year is divided into 12 sequential calendar months,\neach consisting of a specific number of calendar days in the range 28 to 31. Usage of the Gregorian calendar\nfor identifying dates preceding its introduction (15 October 1582) should only be by mutual agreement\nof the communicating partners.\n\nReference: ISO 8601-1:2019 (First edition)\n\"Date and time — Representations for information interchange — Part 1: Basic rules\"\n(see https://www.iso.org/standard/70907.html)"
+      }
+    },
+    {
+      "id": "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Iso8601DateTimeEncoding"
+      }
+    },
+    {
+      "id": "d623256e-6a3d-55d6-b1f1-1c99500da37d",
+      "ownerId": "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+        "specific": "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce"
+      }
+    },
+    {
+      "id": "374b11db-937e-5b68-aa1c-22936d431f90",
+      "ownerId": "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Extended string encoding of an ISO 8601-1 date and time\n\nThe format of the string must comply with the following EBNF production:\n['+' | '-'] YYYY '-' MM '-' DD 'T' hh ':' mm ':' ss ['.' fff [fff]] ('Z' | timezoneOffset )\nwhere:\n  YYYY is 4-or-more-digit year number, which can be negative for years before 0000;\n  MM is 2-digit month in year number, in which 01 is January, 02 is February, ..., 12 is December;\n  DD is 2-digit day in month number in range 01 to 28, 29, 30, 31 depending on month and leap year;\n  hh is 2-digit hour in day number in range 00 to 23;\n  mm is 2-digit minute in hour in range 00 to 59;\n  ss is 2-digit second in minute in range 00 to 60, in  in case of leap second;\n  ['.' fff [fff]] is an optional 3-digit millisecond or 6-digit microsecond fraction;\n  timezoneOffset is ('+' | '-') hhOffset ':' mmOffset, denoting the local timezone hour and minute offset w.r.t. UTC,\n  in which '+' specifies an offset ahead of UTC and '-' specifies an offset behind UTC;\n\nNote 1: All components are expressed with leading zeros.\nNote 2: 'Z' instead of timezoneOffset denotes a UTC time, i.e. zero time offset.\nNote 3: The ss value may only be 60 when a leap second is inserted.\n\nExamples of such a date and time value are:\n2021-08-30T12:30:24Z (UTC date and time with second precision)\n2018-01-23T23:14:44.304827Z (UTC date and time with microsecond precision)\n1969-07-20T20:17:00Z (UTC date and time with second precision)\n1969-07-20T15:17:00-05:00 (local date and time with second precision for a timezone 5 hour behind UTC)\n1969-07-20T22:17:00+02:00 (local date and time with second precision for a timezone 2 hour ahead of UTC)"
+      }
+    },
+    {
+      "id": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Iso8601DateTime"
+      }
+    },
+    {
+      "id": "0d19e0b4-cf34-56aa-997e-97a773f7da1d",
+      "ownerId": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf",
+        "specific": "8563c7d1-af23-56a1-89c0-623cdc14494a"
+      }
+    },
+    {
+      "id": "25ae4f69-5ac3-5f39-8a67-5bf6b80cb263",
+      "ownerId": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of an ISO 8601-1 date and time in extended string format"
+      }
+    },
+    {
+      "id": "fec9bc6e-38ab-5934-b305-b25d25970b16",
+      "ownerId": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "val",
+        "types": [
+          "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce"
+        ]
+      }
+    },
+    {
+      "id": "da612708-1b08-5d27-9fdf-dd4321063581",
+      "ownerId": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61ec82b8-8188-571a-b325-d78eea9dec70"
+        ],
+        "value": "getElapsedUtcTime(val)"
+      }
+    },
+    {
+      "id": "38b9cd55-551f-5505-9b29-e52225c0c442",
+      "ownerId": "8563c7d1-af23-56a1-89c0-623cdc14494a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "getElapsedUtcTime",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "7e8d1193-c773-548d-8d63-2623d3cb8db1",
+      "ownerId": "38b9cd55-551f-5505-9b29-e52225c0c442",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "iso8601DateTime",
+        "types": [
+          "7592a1d5-dff3-5ba7-8c95-ae12bf00e8ce"
+        ]
+      }
+    },
+    {
+      "id": "f07a9264-b7f9-53d3-99d7-c976e6013b70",
+      "ownerId": "38b9cd55-551f-5505-9b29-e52225c0c442",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Return the number of seconds elapsed since the UTC epoch.\nCan be negative when the date and time is earlier than the epoch."
+      }
+    },
+    {
+      "id": "46100667-2e7a-5a4c-954e-5d2a07f92ed0",
+      "ownerId": "38b9cd55-551f-5505-9b29-e52225c0c442",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Iso8601DateTimeStructure"
+      }
+    },
+    {
+      "id": "ce31b314-59bc-5647-8ab9-71cd159e89af",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "4",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "dd1420dc-5ca0-5b24-8458-2a44aef4d3bf",
+        "specific": "a197e6c4-2df3-5659-9757-0855d2e5bc6d"
+      }
+    },
+    {
+      "id": "589d8efe-54f1-57ca-bba1-9e66cf6709d0",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of an ISO 8601 date and time with explicit date and time component attributes\n\nThe total time offset is equal to the summation of hourOffset and minuteOffset."
+      }
+    },
+    {
+      "id": "157ebf44-0890-5835-b513-089868cf6cc0",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "D",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "year",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "d63e3b74-0171-5997-b277-507bc5990704",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "month",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "925bc88f-9507-5c86-971b-70b1f8eacc86",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "day",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "c536b9a7-65b9-5ec1-bb07-fdfa1e16b13f",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hour",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "f9d53e33-f962-5e62-bfef-a5e246bd952c",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "minute",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "faa51d8d-5319-5690-a7c3-1fac776cab61",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "second",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "4b025d02-6ef8-5f46-be2e-bc08b917f59b",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "microsecond",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "ee810112-e085-5b82-b304-5e04f5e823a6",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hourOffset",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "0fc0fc56-0e66-59fa-802a-2a498edeeaf0",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "m",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "minuteOffset",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "e2a2e377-6d92-5796-bfce-684c0d7e7baf",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61ec82b8-8188-571a-b325-d78eea9dec70"
+        ],
+        "value": "getElapsedUtcTime(year, month, day, hour, minute, second, microsecond, hourOffset, minuteOffset)"
+      }
+    },
+    {
+      "id": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "ownerId": "a197e6c4-2df3-5659-9757-0855d2e5bc6d",
+      "order": "v",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "getElapsedUtcTime",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b6fd3c7c-5e50-5f22-8aad-1f5a1be70d17",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "5",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "year",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "3fedc9f8-5b7e-5db0-91b5-a6cbbabd3098",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "B",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "month",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "ebc601e8-a4a7-54f5-ad1f-2280bd3783d1",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "G",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "day",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "abcf776d-fc3a-5128-86e6-f6ea646f6912",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "hour",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "d8410f5b-52d4-52e1-9b49-9ad13bf19300",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "minute",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "1168d31b-759b-503c-a8d7-974499694c02",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "second",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "bea79749-76e8-5902-bf19-39a0737c78cb",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "microsecond",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "5a03282a-b7ac-5f61-9338-19b2057a3aca",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "hourOffset",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "2f13a9ad-f757-5a1e-926d-b23e6b5f6676",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "minuteOffest",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "3ae14a6b-e21f-588d-afff-d67c6ccade3c",
+      "ownerId": "584d7527-bf9a-51ac-a843-f85087b582f6",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "4109c978-b654-5cc2-9617-d6c8202ae6e9",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "convertIso8601DateTimeToStructure"
+      }
+    },
+    {
+      "id": "b5a1081c-ad46-5780-b124-5b51cf7c014c",
+      "ownerId": "4109c978-b654-5cc2-9617-d6c8202ae6e9",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Calculation to convert an ISO 8601 date and time instant from string to component structure representation"
+      }
+    },
+    {
+      "id": "7981d9a6-a603-54cc-8679-686ccdea1689",
+      "ownerId": "4109c978-b654-5cc2-9617-d6c8202ae6e9",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "iso8601DateTime",
+        "types": [
+          "8563c7d1-af23-56a1-89c0-623cdc14494a"
+        ]
+      }
+    },
+    {
+      "id": "16e09292-175f-52f3-adb9-1cbbe7446e76",
+      "ownerId": "4109c978-b654-5cc2-9617-d6c8202ae6e9",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Parse ISO 8601 string encoding to date and time components"
+      }
+    },
+    {
+      "id": "ebcaadbe-9732-5feb-8775-3e32afc233c8",
+      "ownerId": "4109c978-b654-5cc2-9617-d6c8202ae6e9",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "a197e6c4-2df3-5659-9757-0855d2e5bc6d"
+        ]
+      }
+    },
+    {
+      "id": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "ownerId": "2f4d0beb-7c80-57b4-8e53-83380d343604",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:CalculationUsage",
+      "properties": {
+        "name": "convertIso8601StructureToDateTime"
+      }
+    },
+    {
+      "id": "619728fe-5241-5c95-94e6-764e043f591b",
+      "ownerId": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Calculation to convert an ISO 8601 date and time instant from component structure to string representation"
+      }
+    },
+    {
+      "id": "9cf3c54e-3d4b-5e03-888e-2c87cc47c02e",
+      "ownerId": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "iso8601DateTimeStructure",
+        "types": [
+          "a197e6c4-2df3-5659-9757-0855d2e5bc6d"
+        ]
+      }
+    },
+    {
+      "id": "d60a400b-2c63-54ed-b185-3f058a7159f0",
+      "ownerId": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "x",
+        "types": [
+          "8563c7d1-af23-56a1-89c0-623cdc14494a"
+        ]
+      }
+    },
+    {
+      "id": "22250627-4c42-51a2-abba-0b186ea003b1",
+      "ownerId": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Concatenate ISO 8601 date and time components to string\n    year-month-dayThour:minute:second±hourOffset:minuteOffset"
+      }
+    },
+    {
+      "id": "b42f4d04-a577-5842-a328-02e5049d8673",
+      "ownerId": "7cafa433-4d50-5b76-80d1-50cf791cc2b5",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "8563c7d1-af23-56a1-89c0-623cdc14494a"
+        ]
+      }
+    }
+  ]
+}

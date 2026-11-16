@@ -41,7 +41,16 @@ public final class Kerml {
   }
 
   /** A membership: the name it gives, its element and its visibility. */
-  record Membership(String name, UUID element, String visibility) {}
+  /** A membership; {@code depth} is how many generalizations away an inherited one comes from. */
+  record Membership(String name, UUID element, String visibility, int depth) {
+    Membership(String name, UUID element, String visibility) {
+      this(name, element, visibility, 0);
+    }
+
+    Membership deeper() {
+      return new Membership(name, element, visibility, depth + 1);
+    }
+  }
 
   /** Roles whose children are not memberships of their owner. */
   static final Set<String> NOT_MEMBERS = Set.of("chainFeatures", "specializations", "crossFeature");
@@ -89,6 +98,11 @@ public final class Kerml {
     return new Kerml(env, model, Implicit.kerml(), Set.of());
   }
 
+  /** The index with a language's implicit specializations (SysML's, for SysML models). */
+  public static Kerml of(ProfileEnvironment env, ItemLookup model, Implicit implicit) {
+    return new Kerml(env, model, implicit, Set.of());
+  }
+
   /**
    * An index for resolving references while they are being read: namespaces in {@code unready}
    * still have unresolved imports or generals, so a lookup that would pass them by without a match
@@ -121,6 +135,32 @@ public final class Kerml {
 
   private boolean waits(UUID ns) {
     return !ns.equals(ignored) && unready.contains(ns);
+  }
+
+  /**
+   * The target of a redefinition, subsetting, reference or cross subsetting (with {@code feature}):
+   * what the name denotes as usual, else a feature of a general that another one already redefined
+   * (KerML allows redefining it again, {@code assoc InsideOf ... redefines source}).
+   */
+  public static Resolution featureTarget(
+      Kerml kerml, boolean feature, List<String> name, UUID context, UUID exclude) {
+    var before = kerml.targetLookup;
+    kerml.targetLookup = feature;
+    try {
+      return featureTargetLookup(kerml, feature, name, context, exclude);
+    } finally {
+      kerml.targetLookup = before;
+    }
+  }
+
+  private boolean targetLookup;
+
+  private static Resolution featureTargetLookup(
+      Kerml kerml, boolean feature, List<String> name, UUID context, UUID exclude) {
+    var r = kerml.resolve(name, context, exclude);
+    if (!feature || r.ok() || !r.candidates().isEmpty()) return r;
+    var hidden = kerml.seeingRedefined(() -> kerml.resolve(name, context, exclude));
+    return hidden.ok() ? hidden : r;
   }
 
   /** A signal that a lookup must wait for a namespace that is not ready. */
@@ -166,6 +206,15 @@ public final class Kerml {
     return env.stereotype(item.stereotype()).isPresent()
         && env.stereotype(stereotype).isPresent()
         && env.isA(item.stereotype(), stereotype);
+  }
+
+  /** True if {@code item} relates exactly two ends: its own end features, or its connector ends. */
+  boolean isBinary(Item item) {
+    if (item.values().get("ends") instanceof Value.Many m) return m.values().size() == 2;
+    int ends = 0;
+    for (var c : children(item.id()))
+      if (c.values().get("isEnd") instanceof Value.Bool b && b.value()) ends++;
+    return ends == 2;
   }
 
   private final Map<List<String>, Optional<UUID>> implicitTargets = new HashMap<>();
@@ -223,6 +272,19 @@ public final class Kerml {
         var redefined = refs(item, "redefines");
         if (!redefined.isEmpty()) name = effectiveName(redefined.getFirst());
       }
+      // A chained feature is named by its last chaining feature (KerML 1.0 §8.3.3.3.4); a usage
+      // only referencing another (SysML 'perform startVehicle.turnVehicleOn') by what it
+      // references.
+      var chain = refs(item, "chains");
+      if (name == null && !chain.isEmpty()) name = effectiveName(chain.getLast());
+      if (name == null)
+        for (var key : implicit.referenceProperties()) {
+          var r = refs(item, key);
+          if (!r.isEmpty()) {
+            name = effectiveName(r.getFirst());
+            break;
+          }
+        }
     }
     effectiveNames.put(id, name);
     return name;
@@ -240,7 +302,15 @@ public final class Kerml {
         k -> {
           var out = new ArrayList<Membership>();
           for (var c : children(k)) {
-            if (NOT_MEMBERS.contains(role(c))) continue;
+            var role = role(c);
+            // A transition's trigger payload is a feature of the transition (SysML 2.0).
+            if ("trigger".equals(role)) {
+              for (var p : children(c.id()))
+                if ("payloadParameter".equals(role(p)) && effectiveName(p.id()) != null)
+                  out.add(new Membership(effectiveName(p.id()), p.id(), "public"));
+              continue;
+            }
+            if (role != null && NOT_MEMBERS.contains(role)) continue;
             if (isA(c, "Import")) continue;
             var vis = visibility(c);
             if (isA(c, "Membership")) {
@@ -285,12 +355,22 @@ public final class Kerml {
       }
       for (var key : List.of("subsets", "redefines", "references", "conjugates"))
         out.addAll(refs(item, key));
+      for (var key : implicit.referenceProperties()) out.addAll(refs(item, key));
       if (feature && refs(item, "redefines").isEmpty()) out.addAll(implicitlyRedefined(item));
       var chain = refs(item, "chains");
       if (!chain.isEmpty()) out.add(chain.getLast());
-      if (out.size() == typings) {
-        var general = implicit.general(this, item);
-        if (general != null && !general.equals(type)) out.add(general);
+      // The implied general (Parts::Part for a part definition) is added unless the type
+      // already specializes it through its own generals (SysML 2.0 §8.4, KerML 1.0 §8.4). A
+      // feature keeps KerML's rule: its typings alone do not count.
+      var general = implicit.general(this, item);
+      if (general != null && !general.equals(type)) {
+        boolean needed =
+            feature
+                    && isA(item, new StereotypeId(KermlProfile.NS, "Feature"))
+                    && implicitOnlyWhenBare(item)
+                ? out.size() == typings
+                : !reaches(type, out, general);
+        if (needed) out.add(general);
       }
     }
     var result = List.copyOf(new LinkedHashSet<>(out));
@@ -298,27 +378,80 @@ public final class Kerml {
     return result;
   }
 
+  /** KerML features take their implied subsetting only without subsettings of their own. */
+  private boolean implicitOnlyWhenBare(Item item) {
+    return item.stereotype().namespace().equals(KermlProfile.NS);
+  }
+
+  private final Set<UUID> computingGenerals = new HashSet<>();
+
+  /** True if one of {@code from} is {@code target} or specializes it, transitively. */
+  private boolean reaches(UUID type, List<UUID> from, UUID target) {
+    if (!computingGenerals.add(type)) return true; // a cycle: add nothing more
+    try {
+      var seen = new HashSet<UUID>();
+      var todo = new ArrayDeque<>(from);
+      while (!todo.isEmpty()) {
+        var g = todo.pop();
+        if (g.equals(target)) return true;
+        if (!seen.add(g) || computingGenerals.contains(g)) continue;
+        todo.addAll(generals(g));
+      }
+      return false;
+    } finally {
+      computingGenerals.remove(type);
+    }
+  }
+
   /**
    * The memberships {@code type} inherits from its generals: their non-private ones, transitively.
    */
+  private final Map<UUID, List<Membership>> inheritedCache = new HashMap<>();
+
+  private final Map<UUID, List<Membership>> inheritedAllCache = new HashMap<>();
+  private final Map<UUID, List<Membership>> importedCache = new HashMap<>();
+
   List<Membership> inherited(UUID type, Set<UUID> visiting) {
+    // A complete answer (no postponement, no cycle cut short) is kept for this index.
+    var cache = includeRedefined ? inheritedAllCache : inheritedCache;
+    var cached = cache.get(type);
+    if (cached != null) return cached;
+    boolean top = visiting.isEmpty();
+    var result = inheritedUncached(type, visiting);
+    if (top) cache.put(type, result);
+    return result;
+  }
+
+  private List<Membership> inheritedUncached(UUID type, Set<UUID> visiting) {
     if (!visiting.add(type)) return List.of();
     var out = new ArrayList<Membership>();
     for (var g : generals(type)) {
       if (waits(g)) throw new Postponed();
       // What g's own features redefine is replaced in g, so it is not inherited through g.
       var hidden = new HashSet<UUID>();
-      for (var m : owned(g)) {
-        if (redefining.contains(m.element())) throw new Postponed();
-        hidden.addAll(redefinedBy(m.element()));
-      }
-      for (var m : owned(g)) if (!m.visibility().equals("private")) out.add(m);
+      if (pendingRedefinition(g, null)) throw new Postponed();
+      for (var m : owned(g)) hidden.addAll(redefinedBy(m.element()));
+      for (var m : owned(g)) if (!m.visibility().equals("private")) out.add(m.deeper());
       for (var m : inherited(g, visiting))
         if (!m.visibility().equals("private")
-            && (includeRedefined || !hidden.contains(m.element()))) out.add(m);
+            && (includeRedefined || !hidden.contains(m.element()))) out.add(m.deeper());
     }
     visiting.remove(type);
     return out;
+  }
+
+  /**
+   * True if an unnamed member of {@code ns} other than {@code exclude} redefines a feature not
+   * resolved yet: its name (and so what it hides) is not known until then.
+   */
+  private boolean pendingRedefinition(UUID ns, UUID exclude) {
+    if (redefining.isEmpty()) return false;
+    for (var c : children(ns))
+      if (!c.id().equals(exclude)
+          && !c.id().equals(ignored)
+          && redefining.contains(c.id())
+          && text(c, "name") == null) return true;
+    return false;
   }
 
   /** The features {@code feature} redefines, directly or through what those redefine. */
@@ -373,6 +506,15 @@ public final class Kerml {
 
   /** The memberships the imports of {@code ns} bring in, with the visibility of each import. */
   List<Membership> imported(UUID ns, Set<UUID> visiting) {
+    var cached = importedCache.get(ns);
+    if (cached != null) return cached;
+    boolean top = visiting.isEmpty();
+    var result = importedUncached(ns, visiting);
+    if (top) importedCache.put(ns, result);
+    return result;
+  }
+
+  private List<Membership> importedUncached(UUID ns, Set<UUID> visiting) {
     if (!visiting.add(ns)) return List.of();
     var out = new ArrayList<Membership>();
     for (var c : children(ns)) {
@@ -389,6 +531,14 @@ public final class Kerml {
         }
       } else if (isA(c, "MembershipImport")) {
         for (var target : refs(c, "importedMembership")) {
+          // An import of an alias imports the alias: its name for its element (SV2-02).
+          var imported = item(target).orElse(null);
+          if (imported != null && isA(imported, "Membership")) {
+            var element = refs(imported, "memberElement");
+            if (!element.isEmpty() && text(imported, "name") != null)
+              out.add(new Membership(text(imported, "name"), element.getFirst(), vis));
+            continue;
+          }
           var name = effectiveName(target);
           if (name != null) out.add(new Membership(name, target, vis));
           if (recursive) out.addAll(recursiveMembers(target, vis, new HashSet<>()));
@@ -415,9 +565,14 @@ public final class Kerml {
     var out = new ArrayList<Membership>();
     for (var m : owned(ns)) if (m.visibility().equals("public")) out.add(m);
     for (var m : inherited(ns, new HashSet<>())) if (m.visibility().equals("public")) out.add(m);
-    for (var m : imported(ns, visiting)) if (m.visibility().equals("public")) out.add(m);
+    // Imported members come after inherited ones.
+    for (var m : imported(ns, visiting))
+      if (m.visibility().equals("public"))
+        out.add(new Membership(m.name(), m.element(), m.visibility(), IMPORTED));
     return out;
   }
+
+  static final int IMPORTED = 1000;
 
   /** The top-level members of every root namespace, public ones only. */
   List<Membership> global() {
@@ -483,12 +638,53 @@ public final class Kerml {
   private Resolution local(UUID ns, String name, UUID exclude) {
     var own = named(owned(ns), name, exclude);
     if (!own.isEmpty()) return pick(own, name);
-    var inh = named(inherited(ns, new HashSet<>()), name, exclude);
-    if (!inh.isEmpty()) return pick(inh, name);
+    // An unnamed redefinition still being read may turn out to have the name. A redefinition's
+    // own target is inherited, so siblings do not wait for each other.
+    if (!targetLookup && pendingRedefinition(ns, exclude)) throw new Postponed();
+    var inh = nearest(inherited(ns, new HashSet<>()), name, exclude);
+    if (!inh.isEmpty()) return firstOf(inh, name, "generals");
     var imp = named(imported(ns, new HashSet<>()), name, exclude);
-    if (!imp.isEmpty()) return pick(imp, name);
+    if (!imp.isEmpty()) return firstImported(imp, name);
     if (waits(ns)) throw new Postponed();
     return null;
+  }
+
+  /**
+   * The elements named {@code name} among inherited memberships that come from the nearest
+   * generals: a general's own features before what it inherits (KerML's lookup order).
+   */
+  private static List<UUID> nearest(List<Membership> ms, String name, UUID exclude) {
+    int best = Integer.MAX_VALUE;
+    for (var m : ms)
+      if (m.name().equals(name) && !m.element().equals(exclude)) best = Math.min(best, m.depth());
+    var out = new LinkedHashSet<UUID>();
+    for (var m : ms)
+      if (m.name().equals(name) && !m.element().equals(exclude) && m.depth() == best)
+        out.add(m.element());
+    return List.copyOf(out);
+  }
+
+  /**
+   * Imports that bring in different elements of the same name: the first import's, with a note
+   * naming the others (reported, not guessed silently).
+   */
+  private Resolution firstImported(List<UUID> found, String name) {
+    return firstOf(found, name, "imports");
+  }
+
+  /**
+   * Several {@code from} (generals at the same distance, or imports) bring in different elements
+   * named {@code name}: KerML's order decides (the first specialization, the first import), and a
+   * note names the others.
+   */
+  private Resolution firstOf(List<UUID> found, String name, String from) {
+    var r = pick(found, name);
+    if (r.ok()) return r;
+    var names = found.stream().map(f -> String.valueOf(qualifiedName(f))).toList();
+    return new Resolution(
+        found.getFirst(),
+        found,
+        "'" + name + "' comes from several " + from + "; the first is used: " + names);
   }
 
   /**
@@ -532,12 +728,34 @@ public final class Kerml {
           ? r
           : Resolution.missing("'" + name + "' is not a member of " + qualifiedName(ns));
     }
-    var found = named(visibleFromOutside(ns, new HashSet<>()), name, exclude);
+    var visible = visibleFromOutside(ns, new HashSet<>());
+    var found = named(visible.stream().filter(m -> m.depth() == 0).toList(), name, exclude);
+    if (found.isEmpty()) {
+      found = nearest(visible, name, exclude);
+      if (!found.isEmpty()) return firstOf(found, name, "generals");
+    }
     if (found.isEmpty()) {
       if (waits(ns)) throw new Postponed();
       return Resolution.missing("'" + name + "' is not a visible member of " + qualifiedName(ns));
     }
     return pick(found, name);
+  }
+
+  /**
+   * What an import by membership of {@code segments} imports: the alias membership when the last
+   * name is an alias, else the element (SV2-02: an import of an alias keeps the alias).
+   */
+  public Resolution importTarget(List<String> segments, UUID context) {
+    var r = resolve(segments, context, null);
+    if (!r.ok() || segments.size() < 2) return r;
+    var ns = resolve(segments.subList(0, segments.size() - 1), context, null);
+    if (!ns.ok()) return r;
+    var last = segments.getLast();
+    for (var c : children(ns.element()))
+      if (isA(c, "Membership")
+          && last.equals(text(c, "name"))
+          && refs(c, "memberElement").contains(r.element())) return Resolution.found(c.id());
+    return r;
   }
 
   /** The qualified name of an element, from its outermost named namespace; null for unnamed. */

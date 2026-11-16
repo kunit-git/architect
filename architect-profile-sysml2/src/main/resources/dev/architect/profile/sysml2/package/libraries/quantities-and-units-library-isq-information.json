@@ -1,0 +1,4394 @@
+{
+  "id": "QuantitiesAndUnitsLibraryISQInformation",
+  "label": "SysML Quantities and Units Library: ISQInformation",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ISQInformation"
+      }
+    },
+    {
+      "id": "e2c559a1-7574-5d07-a9e8-2081edaabd06",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "0K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International System of Quantities and Units\nGenerated on 2025-03-13T15:00:05Z from standard IEC-80000-13:2008 \"Information science and technology\"\nsee also https://www.iso.org/obp/ui/#iso:std:iec:80000:-13:ed-1:v1:en\n\nNote 1: In documentation comments, AsciiMath notation (see http://asciimath.org/) is used for mathematical concepts,\nwith Greek letters in Unicode encoding. In running text, AsciiMath is placed between backticks.\nNote 2: For vector and tensor quantities currently the unit and quantity value type for their (scalar) magnitude is\ndefined, as well as their typical Cartesian 3d VectorMeasurementReference (i.e. coordinate system)\nor TensorMeasurementReference."
+      }
+    },
+    {
+      "id": "79129db2-d2d9-5011-a193-8b48a0720d73",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "0f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "be135199-7c5f-5e82-ad9a-f8fe76d95df1",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "1",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "81b0296f-8813-514b-9e15-8fd372143cd7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b8526e8b-cd60-5471-8d1e-5c4f86155818",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "1K",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "c3b0a055-341a-5b63-9fed-661d55e1a2b9",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "1f",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "cef8b334-d450-5256-9daa-61e6612e29eb",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a84db087-3055-5294-a2c0-12ff823053b1",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "2",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Quantity definitions referenced from other ISQ packages"
+      }
+    },
+    {
+      "id": "decf2e33-5652-527e-b732-86b90e300899",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "2K",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3f0118cc-00cc-581d-b29b-e41ab8b6a3ba",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "47f9e495-107e-5f55-ba1c-1cb6fb358d68",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "2f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ed5372c5-85ea-5154-9b17-58519b5c6261",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4f784bc2-384a-5b27-a960-d9bab4f4b908",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "3",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "83e3d873-d19e-52d0-9280-0e3ca7ff198d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "3K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-1 traffic intensity"
+      }
+    },
+    {
+      "id": "67a5fa74-f499-5f56-a789-a98ee0f6eda8",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "3f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficIntensityValue"
+      }
+    },
+    {
+      "id": "5f40775b-dfae-5ae3-a35f-7ae3fa55b434",
+      "ownerId": "67a5fa74-f499-5f56-a789-a98ee0f6eda8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "67a5fa74-f499-5f56-a789-a98ee0f6eda8"
+      }
+    },
+    {
+      "id": "989df24d-efe6-5ea3-97a1-0274f47122f0",
+      "ownerId": "67a5fa74-f499-5f56-a789-a98ee0f6eda8",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-1 traffic intensity\nsymbol(s): `A`\napplication domain: generic\nname: TrafficIntensity\nquantity dimension: 1\nmeasurement unit(s): E\ntensor order: 0\ndefinition: number of simultaneously busy resources in a particular pool of resources\nremarks: See IEC 60050-715, item 715-05-02. The name \"erlang\" was given to the traffic intensity unit in 1946 by the CCIF, in honour of the Danish mathematician, A. K. Erlang (1878-1929), who was the founder of traffic theory in telephony."
+      }
+    },
+    {
+      "id": "616a6c3c-330d-5625-83a2-868f92f85898",
+      "ownerId": "67a5fa74-f499-5f56-a789-a98ee0f6eda8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "16b1bfce-2d37-5905-ac35-0c4540b64be2",
+      "ownerId": "67a5fa74-f499-5f56-a789-a98ee0f6eda8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "13eaa3b9-f262-547f-b443-e8b13600aff3"
+        ]
+      }
+    },
+    {
+      "id": "d92eb9de-0593-5701-97ea-6fdaa6090776",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "4",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "trafficIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "67a5fa74-f499-5f56-a789-a98ee0f6eda8"
+        ]
+      }
+    },
+    {
+      "id": "13eaa3b9-f262-547f-b443-e8b13600aff3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "4K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficIntensityUnit"
+      }
+    },
+    {
+      "id": "3437b3aa-234c-56f7-b130-da117a027be9",
+      "ownerId": "13eaa3b9-f262-547f-b443-e8b13600aff3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "13eaa3b9-f262-547f-b443-e8b13600aff3"
+      }
+    },
+    {
+      "id": "66c0f6e6-d8a9-553e-96fe-addbda600c27",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "4f",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-2 traffic offered intensity"
+      }
+    },
+    {
+      "id": "f497dfd1-179f-5683-b1c9-329f0ff98822",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "5",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficOfferedIntensityValue"
+      }
+    },
+    {
+      "id": "7358a023-bd97-5f0d-917b-f24346a6caa3",
+      "ownerId": "f497dfd1-179f-5683-b1c9-329f0ff98822",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "f497dfd1-179f-5683-b1c9-329f0ff98822"
+      }
+    },
+    {
+      "id": "c6976a79-14fc-5e8a-a80d-5b161210a2cd",
+      "ownerId": "f497dfd1-179f-5683-b1c9-329f0ff98822",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-2 traffic offered intensity\nsymbol(s): `A_o`\napplication domain: generic\nname: TrafficOfferedIntensity\nquantity dimension: 1\nmeasurement unit(s): E\ntensor order: 0\ndefinition: traffic intensity (item 13-1) of the traffic that would have been generated by the users of a pool of resources if their use had not been limited by the size of the pool\nremarks: See IEC 60050-715, item 715-05-05. See 13-1 for unit E."
+      }
+    },
+    {
+      "id": "65638ba7-6d7d-531b-825d-fd8c1fe1cc6f",
+      "ownerId": "f497dfd1-179f-5683-b1c9-329f0ff98822",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "1fdd1358-0db1-58da-beb2-9b244b73851d",
+      "ownerId": "f497dfd1-179f-5683-b1c9-329f0ff98822",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "f904fc64-3842-59d5-83fe-5596fec250e9"
+        ]
+      }
+    },
+    {
+      "id": "b01cb3fb-2f90-5ec8-b7b9-cafa580e2aa3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "5K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "trafficOfferedIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f497dfd1-179f-5683-b1c9-329f0ff98822"
+        ]
+      }
+    },
+    {
+      "id": "f904fc64-3842-59d5-83fe-5596fec250e9",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "5f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficOfferedIntensityUnit"
+      }
+    },
+    {
+      "id": "2a446b6d-a5cd-5c3a-9cb2-94c16e9b9bdb",
+      "ownerId": "f904fc64-3842-59d5-83fe-5596fec250e9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "f904fc64-3842-59d5-83fe-5596fec250e9"
+      }
+    },
+    {
+      "id": "d2fa5bb2-9315-5a64-a795-49c30090e9ee",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-3 traffic carried intensity, traffic load"
+      }
+    },
+    {
+      "id": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "6K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficCarriedIntensityValue"
+      }
+    },
+    {
+      "id": "17de6f27-d4b7-5ff5-9330-c81dfaa8b60f",
+      "ownerId": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009"
+      }
+    },
+    {
+      "id": "7caa19a0-f980-5615-8d5a-cc8e88f0bff5",
+      "ownerId": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-3 traffic carried intensity, traffic load\nsymbol(s): `Y`\napplication domain: generic\nname: TrafficCarriedIntensity\nquantity dimension: 1\nmeasurement unit(s): E\ntensor order: 0\ndefinition: traffic intensity (item 13-1) of the traffic served by a particular pool of resources\nremarks: General practice is to estimate the traffic intensity as an average over a specified time interval, e.g. the busy hour. See IEC 60050-715, item 715-05-04. See 13-1 for unit E."
+      }
+    },
+    {
+      "id": "c91af445-9a9c-5194-8191-27bdb21047ee",
+      "ownerId": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "38a61039-c5a9-5ef3-951f-9955ff030247",
+      "ownerId": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "e26f6ccc-f1ec-5759-95cd-24bb76d2720c"
+        ]
+      }
+    },
+    {
+      "id": "7a8db650-e5d9-5311-a929-0cfed56231a0",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "6f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "trafficCarriedIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009"
+        ]
+      }
+    },
+    {
+      "id": "e26f6ccc-f1ec-5759-95cd-24bb76d2720c",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "7",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TrafficCarriedIntensityUnit"
+      }
+    },
+    {
+      "id": "97d18c3a-bab4-58d7-a9fd-f87a19559e5d",
+      "ownerId": "e26f6ccc-f1ec-5759-95cd-24bb76d2720c",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "e26f6ccc-f1ec-5759-95cd-24bb76d2720c"
+      }
+    },
+    {
+      "id": "8819484a-1ca0-5f13-b1e3-828435324c7d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "7K",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "e26f6ccc-f1ec-5759-95cd-24bb76d2720c",
+        "name": "TrafficLoadUnit"
+      }
+    },
+    {
+      "id": "1ba61412-01fc-5470-800f-f343bc468f12",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "7f",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "a72c3ff9-b9e6-5e2c-bdb9-62701a2bb009",
+        "name": "TrafficLoadValue"
+      }
+    },
+    {
+      "id": "205259df-25a1-5dcc-8513-0c1e34eded80",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "7a8db650-e5d9-5311-a929-0cfed56231a0",
+        "name": "trafficLoad"
+      }
+    },
+    {
+      "id": "0f8547cd-e51c-5744-9c14-f617497479d5",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "8K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-4 mean queue length"
+      }
+    },
+    {
+      "id": "4ebe083b-402f-59c1-80d4-88f7fbc51a07",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "8f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MeanQueueLengthValue"
+      }
+    },
+    {
+      "id": "49ffe654-f2c9-56b7-9cbf-d02c987bb5d2",
+      "ownerId": "4ebe083b-402f-59c1-80d4-88f7fbc51a07",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "4ebe083b-402f-59c1-80d4-88f7fbc51a07"
+      }
+    },
+    {
+      "id": "b068e398-dc2f-5adf-8605-03e788fcb75b",
+      "ownerId": "4ebe083b-402f-59c1-80d4-88f7fbc51a07",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-4 mean queue length\nsymbol(s): `L`, `(Ω)`\napplication domain: generic\nname: MeanQueueLength (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: time average of queue length\nremarks: None."
+      }
+    },
+    {
+      "id": "3b8ca358-6151-5cc4-b507-4043fdf34cb6",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "meanQueueLength",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "4ebe083b-402f-59c1-80d4-88f7fbc51a07"
+        ]
+      }
+    },
+    {
+      "id": "622b6ebc-63e6-548b-879a-8c9d69694c91",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "9K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-5 loss probability"
+      }
+    },
+    {
+      "id": "43353867-c8dc-52e4-ad4d-63ad157b2509",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "9f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LossProbabilityValue"
+      }
+    },
+    {
+      "id": "2fdbba0e-d054-53a0-829f-f88ab558ad11",
+      "ownerId": "43353867-c8dc-52e4-ad4d-63ad157b2509",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "43353867-c8dc-52e4-ad4d-63ad157b2509"
+      }
+    },
+    {
+      "id": "0681ebbf-2657-5d8d-95f7-a4d8bd81fc9f",
+      "ownerId": "43353867-c8dc-52e4-ad4d-63ad157b2509",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-5 loss probability\nsymbol(s): `B`\napplication domain: generic\nname: LossProbability (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: probability for losing a call attempt\nremarks: None."
+      }
+    },
+    {
+      "id": "9aa54150-0855-59a3-a401-be81eb84894b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "A",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lossProbability",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "43353867-c8dc-52e4-ad4d-63ad157b2509"
+        ]
+      }
+    },
+    {
+      "id": "22e981e2-bed2-5925-9dc1-c2a27269e4e5",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "AK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-6 waiting probability"
+      }
+    },
+    {
+      "id": "34d78d32-d19a-5492-a05c-5c07243e050b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Af",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "WaitingProbabilityValue"
+      }
+    },
+    {
+      "id": "2490ff49-fe69-5441-ad5e-fb1a74dbe6e8",
+      "ownerId": "34d78d32-d19a-5492-a05c-5c07243e050b",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "34d78d32-d19a-5492-a05c-5c07243e050b"
+      }
+    },
+    {
+      "id": "d15ff957-2e2c-538a-b575-9711604945f4",
+      "ownerId": "34d78d32-d19a-5492-a05c-5c07243e050b",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-6 waiting probability\nsymbol(s): `W`\napplication domain: generic\nname: WaitingProbability (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: probability for waiting for a resource\nremarks: None."
+      }
+    },
+    {
+      "id": "1a7715ef-07d4-5b45-9c0a-1c7ad92b9f9d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "B",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "waitingProbability",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "34d78d32-d19a-5492-a05c-5c07243e050b"
+        ]
+      }
+    },
+    {
+      "id": "beb347cc-5600-5376-b9d6-3c01d8ef5a37",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "BK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-7 call intensity, calling rate"
+      }
+    },
+    {
+      "id": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Bf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CallIntensityValue"
+      }
+    },
+    {
+      "id": "fd234ab4-0878-51c8-94a2-ba31e0f96e14",
+      "ownerId": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "53441700-f2cd-5768-ac22-67e01e1fa2aa"
+      }
+    },
+    {
+      "id": "8b4d538a-f083-5405-8ef6-299cb110e7e6",
+      "ownerId": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-7 call intensity, calling rate\nsymbol(s): `λ`\napplication domain: generic\nname: CallIntensity\nquantity dimension: T^-1\nmeasurement unit(s): s^-1\ntensor order: 0\ndefinition: number of call attempts over a specified time interval divided by the duration (ISO 80000-3, item 3-7) of this interval\nremarks: See IEC 60050-715, item 715-03-13."
+      }
+    },
+    {
+      "id": "e05b8b8e-4a56-53e9-961d-8b39724792f2",
+      "ownerId": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "ef75e9f5-9eaa-58b3-86c6-742a99a93be5",
+      "ownerId": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "b4fd0ffb-6985-5a07-9921-5c501bd973fe"
+        ]
+      }
+    },
+    {
+      "id": "99e01fcd-b01d-5b10-a4c5-aabe1a54532e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "callIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "53441700-f2cd-5768-ac22-67e01e1fa2aa"
+        ]
+      }
+    },
+    {
+      "id": "b4fd0ffb-6985-5a07-9921-5c501bd973fe",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "CK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CallIntensityUnit"
+      }
+    },
+    {
+      "id": "efee0e36-a632-589d-b200-fd34200b5a5f",
+      "ownerId": "b4fd0ffb-6985-5a07-9921-5c501bd973fe",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "b4fd0ffb-6985-5a07-9921-5c501bd973fe"
+      }
+    },
+    {
+      "id": "55274acf-4169-573c-84c2-034532adad72",
+      "ownerId": "b4fd0ffb-6985-5a07-9921-5c501bd973fe",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4f368dcf-4f84-5ca8-9768-d9292b8a7ab6",
+      "ownerId": "55274acf-4169-573c-84c2-034532adad72",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "08fcb187-d580-5b0b-9a2d-a392e51f63d9",
+      "ownerId": "55274acf-4169-573c-84c2-034532adad72",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "32334e74-f01d-507c-99e0-a8caceb91069",
+      "ownerId": "b4fd0ffb-6985-5a07-9921-5c501bd973fe",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "a3aa9238-bed4-54fe-9ce2-c7368305be4a",
+      "ownerId": "32334e74-f01d-507c-99e0-a8caceb91069",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "1637cd9a-29de-5d1a-84d9-f1c550e4ca48",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Cf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "b4fd0ffb-6985-5a07-9921-5c501bd973fe",
+        "name": "CallingRateUnit"
+      }
+    },
+    {
+      "id": "125d9a4d-5a96-5208-9c0c-55d4e7395d9b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "D",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "53441700-f2cd-5768-ac22-67e01e1fa2aa",
+        "name": "CallingRateValue"
+      }
+    },
+    {
+      "id": "3e1a8af0-79f8-576a-8da9-cc9b3d339203",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "DK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "99e01fcd-b01d-5b10-a4c5-aabe1a54532e",
+        "name": "callingRate"
+      }
+    },
+    {
+      "id": "3885f8e8-b721-57b5-b114-a8e28f581dce",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Df",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-8 completed call intensity"
+      }
+    },
+    {
+      "id": "3cb96a8c-ff05-5cc7-98cf-c595060bb153",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "E",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CompletedCallIntensityValue"
+      }
+    },
+    {
+      "id": "fb934232-83aa-52f3-a95e-75aeccfc7506",
+      "ownerId": "3cb96a8c-ff05-5cc7-98cf-c595060bb153",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "3cb96a8c-ff05-5cc7-98cf-c595060bb153"
+      }
+    },
+    {
+      "id": "38f87c87-c425-5ba5-a5e6-b3baab51ec90",
+      "ownerId": "3cb96a8c-ff05-5cc7-98cf-c595060bb153",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-8 completed call intensity\nsymbol(s): `μ`\napplication domain: generic\nname: CompletedCallIntensity\nquantity dimension: T^-1\nmeasurement unit(s): s^-1\ntensor order: 0\ndefinition: call intensity (item 13-7) for the call attempts that result in the transmission of an answer signal\nremarks: For a definition of the complete call attempt, see IEC 60050-715, item 715-03-11."
+      }
+    },
+    {
+      "id": "407fbfc9-a8a2-5180-b70b-50bbfb51ae31",
+      "ownerId": "3cb96a8c-ff05-5cc7-98cf-c595060bb153",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "05401af6-d485-56be-8059-f5125599e39c",
+      "ownerId": "3cb96a8c-ff05-5cc7-98cf-c595060bb153",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "39221e9b-186b-5cca-94f8-48e06293a9cc"
+        ]
+      }
+    },
+    {
+      "id": "35b2a97a-e1d6-541f-af84-abe3544c36b9",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "EK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "completedCallIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3cb96a8c-ff05-5cc7-98cf-c595060bb153"
+        ]
+      }
+    },
+    {
+      "id": "39221e9b-186b-5cca-94f8-48e06293a9cc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Ef",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CompletedCallIntensityUnit"
+      }
+    },
+    {
+      "id": "535713c8-63ba-5ae4-a0fa-0c73459763c2",
+      "ownerId": "39221e9b-186b-5cca-94f8-48e06293a9cc",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "39221e9b-186b-5cca-94f8-48e06293a9cc"
+      }
+    },
+    {
+      "id": "47251ac1-0a34-5175-a080-e8be790141c2",
+      "ownerId": "39221e9b-186b-5cca-94f8-48e06293a9cc",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "38acdfba-b6ff-576e-8f44-86e29ab15182",
+      "ownerId": "47251ac1-0a34-5175-a080-e8be790141c2",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "a286def4-058d-534f-988a-83a4c1efe4f7",
+      "ownerId": "47251ac1-0a34-5175-a080-e8be790141c2",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "4900395f-beb5-52ea-8681-5b0d6cacbc78",
+      "ownerId": "39221e9b-186b-5cca-94f8-48e06293a9cc",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "816180c9-2bfe-5e33-ba15-5cf9ea41798c",
+      "ownerId": "4900395f-beb5-52ea-8681-5b0d6cacbc78",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "cb9fe1fe-a92d-56e7-92af-eedcfc8270d5",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-9 storage capacity, storage size"
+      }
+    },
+    {
+      "id": "7de610c7-9297-5753-807b-a306b9fa258d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "FK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "StorageCapacityValue"
+      }
+    },
+    {
+      "id": "c21eea14-8072-582f-b771-591b2dabd69f",
+      "ownerId": "7de610c7-9297-5753-807b-a306b9fa258d",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "7de610c7-9297-5753-807b-a306b9fa258d"
+      }
+    },
+    {
+      "id": "56d60b7d-352e-5210-a0be-32dbf27e56d5",
+      "ownerId": "7de610c7-9297-5753-807b-a306b9fa258d",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-9 storage capacity, storage size\nsymbol(s): `M`\napplication domain: generic\nname: StorageCapacity\nquantity dimension: 1\nmeasurement unit(s): bit, o, B, 1\ntensor order: 0\ndefinition: amount of data that can be contained in a storage device, expressed as a number of specified data elements\nremarks: None."
+      }
+    },
+    {
+      "id": "d80907cb-78da-5be4-a578-b042c1be8528",
+      "ownerId": "7de610c7-9297-5753-807b-a306b9fa258d",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "0c954b49-cd8e-51f3-a57d-836529dd4670",
+      "ownerId": "7de610c7-9297-5753-807b-a306b9fa258d",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa"
+        ]
+      }
+    },
+    {
+      "id": "779b32bd-578d-562f-b273-8bb8dabaaa6b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Ff",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "storageCapacity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "7de610c7-9297-5753-807b-a306b9fa258d"
+        ]
+      }
+    },
+    {
+      "id": "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "G",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "StorageCapacityUnit"
+      }
+    },
+    {
+      "id": "cc7329bc-993f-57e8-b5a8-df617ea32c9c",
+      "ownerId": "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa"
+      }
+    },
+    {
+      "id": "60797067-5f62-5654-97c5-e71bf09ed7cb",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "GK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "df9fe29d-6d79-5a7d-9d1c-92d7dd7244aa",
+        "name": "StorageSizeUnit"
+      }
+    },
+    {
+      "id": "b48b930f-857d-51d3-ba76-aa471152556a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Gf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "7de610c7-9297-5753-807b-a306b9fa258d",
+        "name": "StorageSizeValue"
+      }
+    },
+    {
+      "id": "8298b5e3-6b68-5aec-847c-b1314452c81b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "779b32bd-578d-562f-b273-8bb8dabaaa6b",
+        "name": "storageSize"
+      }
+    },
+    {
+      "id": "46c76453-e289-584e-9449-205aacec12c3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "HK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-10 equivalent binary storage capacity"
+      }
+    },
+    {
+      "id": "5e5041e6-a90c-5dce-8d5d-84d2482be072",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Hf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivalentBinaryStorageCapacityValue"
+      }
+    },
+    {
+      "id": "1fd8a4e7-5330-5aae-b4a4-8301cfb15ad4",
+      "ownerId": "5e5041e6-a90c-5dce-8d5d-84d2482be072",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "5e5041e6-a90c-5dce-8d5d-84d2482be072"
+      }
+    },
+    {
+      "id": "f6c31e10-044e-5e7c-9e6c-a563fe04ec1a",
+      "ownerId": "5e5041e6-a90c-5dce-8d5d-84d2482be072",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-10 equivalent binary storage capacity\nsymbol(s): `M_e`\napplication domain: generic\nname: EquivalentBinaryStorageCapacity\nquantity dimension: 1\nmeasurement unit(s): bit, 1\ntensor order: 0\ndefinition: `M_e = log_2 n` where `n` is the number of possible states of the given device\nremarks: The minimum storage capacity of a bit-organized storage device which would contain the amount of data in the given storage device is equal to the smallest integer greater than or equal to the equivalent binary storage capacity."
+      }
+    },
+    {
+      "id": "ca61a911-537f-53df-8024-0dc79928d630",
+      "ownerId": "5e5041e6-a90c-5dce-8d5d-84d2482be072",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "149eaae8-cd59-522e-8a6c-f4ddfbe1e3fe",
+      "ownerId": "5e5041e6-a90c-5dce-8d5d-84d2482be072",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "3034144b-7906-5b59-91a0-1b4ec3bbab1a"
+        ]
+      }
+    },
+    {
+      "id": "71eac613-9d1f-5adb-b807-58997824f902",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "equivalentBinaryStorageCapacity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "5e5041e6-a90c-5dce-8d5d-84d2482be072"
+        ]
+      }
+    },
+    {
+      "id": "3034144b-7906-5b59-91a0-1b4ec3bbab1a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "IK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivalentBinaryStorageCapacityUnit"
+      }
+    },
+    {
+      "id": "2f3d8678-81ac-5170-9284-aaf054832f3b",
+      "ownerId": "3034144b-7906-5b59-91a0-1b4ec3bbab1a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "3034144b-7906-5b59-91a0-1b4ec3bbab1a"
+      }
+    },
+    {
+      "id": "430a1dc2-014a-5728-ae3f-77d41793f471",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "If",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-11 transfer rate"
+      }
+    },
+    {
+      "id": "bc1998b0-543d-5235-8f04-259c5e551200",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "J",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TransferRateValue"
+      }
+    },
+    {
+      "id": "956ac2f0-b949-51e9-9fdc-a739b15559fa",
+      "ownerId": "bc1998b0-543d-5235-8f04-259c5e551200",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "bc1998b0-543d-5235-8f04-259c5e551200"
+      }
+    },
+    {
+      "id": "bf2d418a-df7c-5922-99e5-9580ae1814fb",
+      "ownerId": "bc1998b0-543d-5235-8f04-259c5e551200",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-11 transfer rate\nsymbol(s): `r`, `(ν)`\napplication domain: generic\nname: TransferRate\nquantity dimension: T^-1\nmeasurement unit(s): o/s, B/s, s^-1\ntensor order: 0\ndefinition: quotient of the number of specified data elements transferred in a time interval by the duration of this interval\nremarks: The symbol `ν` is the Greek letter nu. A subscript referring to a specified data element can be added to the symbol. EXAMPLES: digit rate, `r_d` or `ν_d` (see IEC 60050-702 and 60050-704, items 702-05-23 and 704-16-06); transfer rate for octets (or bytes), `r_o`, `r_B`, `ν_o`, or `ν_B`; binary digit rate or bit rate (item 13-13)."
+      }
+    },
+    {
+      "id": "9f1f21e0-0734-53c2-baba-bcbe98ec96c4",
+      "ownerId": "bc1998b0-543d-5235-8f04-259c5e551200",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "0cf0bbf6-2a85-565f-8c95-7452043f4c59",
+      "ownerId": "bc1998b0-543d-5235-8f04-259c5e551200",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd"
+        ]
+      }
+    },
+    {
+      "id": "24c0af64-f339-578b-b8aa-57500ba2444d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "JK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "transferRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "bc1998b0-543d-5235-8f04-259c5e551200"
+        ]
+      }
+    },
+    {
+      "id": "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Jf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TransferRateUnit"
+      }
+    },
+    {
+      "id": "5f706109-57e9-5851-924d-1dcd7407b243",
+      "ownerId": "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd"
+      }
+    },
+    {
+      "id": "b7c3f047-e15b-5101-86b7-6ff178a73ff8",
+      "ownerId": "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b2102934-f905-5e58-bed6-ba00a392ab7b",
+      "ownerId": "b7c3f047-e15b-5101-86b7-6ff178a73ff8",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "6abc5c50-2730-5cca-aec4-67dcadf84232",
+      "ownerId": "b7c3f047-e15b-5101-86b7-6ff178a73ff8",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "16f67862-520e-5193-9730-879b039948f0",
+      "ownerId": "a64bc185-4c3d-5ebe-9ce6-b9eb89c44fcd",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "d35ec2ea-d9ed-5b1c-954b-96a2ca5edb49",
+      "ownerId": "16f67862-520e-5193-9730-879b039948f0",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "cbad80d5-870d-57ed-9a81-73264e04e1ca",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-12 period of data elements"
+      }
+    },
+    {
+      "id": "d01011ec-8bca-5170-86b2-4c95ddc3451f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "KK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "periodOfDataElements",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "e920acb5-85f9-5dbe-8e51-07dc64e85bb8",
+      "ownerId": "d01011ec-8bca-5170-86b2-4c95ddc3451f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-12 period of data elements\nsymbol(s): `T`\napplication domain: generic\nname: PeriodOfDataElements (specializes Duration)\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: `T = 1/r`, where `r` is transfer rate (item 13-11) when the data elements are transmitted in series\nremarks: A subscript referring to a specified data element can be added to the symbol. EXAMPLES: period of digits, `T_d`; period of octets (or bytes), `T_o` or `T_B`."
+      }
+    },
+    {
+      "id": "5ef0c351-f720-57a2-b53f-7dba7083afbc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Kf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-13 binary digit rate, bit rate"
+      }
+    },
+    {
+      "id": "18f89d18-6868-5d5a-b77f-401b205e9683",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "L",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "BinaryDigitRateValue"
+      }
+    },
+    {
+      "id": "d5e1b2ac-5758-5f60-a858-35e880796b3f",
+      "ownerId": "18f89d18-6868-5d5a-b77f-401b205e9683",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "18f89d18-6868-5d5a-b77f-401b205e9683"
+      }
+    },
+    {
+      "id": "00e80b7a-d741-5ea6-9578-1da9e72a3391",
+      "ownerId": "18f89d18-6868-5d5a-b77f-401b205e9683",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-13 binary digit rate, bit rate\nsymbol(s): `r_b`, `r_\"bit\"`, `(ν_b)`, `(ν_\"bit\")`\napplication domain: generic\nname: BinaryDigitRate\nquantity dimension: T^-1\nmeasurement unit(s): bit/s, s^-1\ntensor order: 0\ndefinition: transfer rate (item 13-11) where the data elements are binary digits\nremarks: In English, the systematic name would be \"transfer rate for binary digits\". See IEC 60050-704, item 704-16-07. The bit per second may be combined with prefixes, for example megabit per second, symbol Mbit/s."
+      }
+    },
+    {
+      "id": "4b418838-eff0-53a1-b08d-ce50c7f8ed0a",
+      "ownerId": "18f89d18-6868-5d5a-b77f-401b205e9683",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "4e3a2155-8399-536b-8cf0-8ad44d019b95",
+      "ownerId": "18f89d18-6868-5d5a-b77f-401b205e9683",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6"
+        ]
+      }
+    },
+    {
+      "id": "7adbb6d7-94f3-5e81-a265-1901a2166051",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "LK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "binaryDigitRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "18f89d18-6868-5d5a-b77f-401b205e9683"
+        ]
+      }
+    },
+    {
+      "id": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Lf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "BinaryDigitRateUnit"
+      }
+    },
+    {
+      "id": "17c9e800-7f55-576d-a022-cc02e72f352b",
+      "ownerId": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6"
+      }
+    },
+    {
+      "id": "674690e9-d0fa-54ce-a9f8-76bf185a57c1",
+      "ownerId": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "cefa341a-46f1-5de7-8d8e-c2a6165f5773",
+      "ownerId": "674690e9-d0fa-54ce-a9f8-76bf185a57c1",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "1699f6e1-b128-5737-ac91-8daea66a569a",
+      "ownerId": "674690e9-d0fa-54ce-a9f8-76bf185a57c1",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "a075db65-7911-510f-98dc-6759053e7623",
+      "ownerId": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "9d7e8f0a-61b0-536d-895a-2c5efe097ed3",
+      "ownerId": "a075db65-7911-510f-98dc-6759053e7623",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "e8a6c2ab-d1fb-5746-af9c-8211d84d1db2",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "M",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "acaa9d2d-53e7-5a5f-a9a9-53e99810e0f6",
+        "name": "BitRateUnit"
+      }
+    },
+    {
+      "id": "73ab48ec-67d1-5ab1-a383-f9de3c8bde1b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "MK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "18f89d18-6868-5d5a-b77f-401b205e9683",
+        "name": "BitRateValue"
+      }
+    },
+    {
+      "id": "94d5b5eb-b927-5cb1-bdd0-7a55e22922d7",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Mf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "7adbb6d7-94f3-5e81-a265-1901a2166051",
+        "name": "bitRate"
+      }
+    },
+    {
+      "id": "47167592-5676-5743-abaa-fecb9a251c06",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "N",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-14 period of binary digits, bit period"
+      }
+    },
+    {
+      "id": "63ad59b9-dfb7-56d8-8859-ea6550a967c5",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "NK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "periodOfBinaryDigits",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "ee8b5cfa-ff89-5e4e-82bb-2d0c6007b275",
+      "ownerId": "63ad59b9-dfb7-56d8-8859-ea6550a967c5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-14 period of binary digits, bit period\nsymbol(s): `T_b`, `T_\"bit\"`\napplication domain: generic\nname: PeriodOfBinaryDigits (specializes Duration)\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: `T_b = 1/r_b`, where `r_b` is the binary digit rate (item 13-13) when the binary digits are transmitted in series\nremarks: None."
+      }
+    },
+    {
+      "id": "9279e448-62c0-572c-9539-ada5670e52b0",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Nf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "63ad59b9-dfb7-56d8-8859-ea6550a967c5",
+        "name": "bitPeriod"
+      }
+    },
+    {
+      "id": "6edf202a-46e2-56c2-ba72-2e2917f53963",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-15 equivalent binary digit rate, equivalent bit rate"
+      }
+    },
+    {
+      "id": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "OK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivalentBinaryDigitRateValue"
+      }
+    },
+    {
+      "id": "dac95f7d-3e51-5c3e-aa38-9608db3d915c",
+      "ownerId": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "0eb20b22-9b46-5fda-8c09-d0f55d68170f"
+      }
+    },
+    {
+      "id": "0d09a3c4-24c9-5e9c-be60-86413ee51d35",
+      "ownerId": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-15 equivalent binary digit rate, equivalent bit rate\nsymbol(s): `r_e`, `(ν_e)`\napplication domain: generic\nname: EquivalentBinaryDigitRate\nquantity dimension: T^-1\nmeasurement unit(s): bit/s, s^-1\ntensor order: 0\ndefinition: binary digit rate (item 13-13) equivalent to a transfer rate (item 13-11) for specified data elements\nremarks: In English, the systematic name would be \"equivalent binary transfer rate\". See IEC 60050-704, item 704-17-05."
+      }
+    },
+    {
+      "id": "9a279996-245d-5ddf-a482-4eeceacc01d0",
+      "ownerId": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e930ddf2-3846-5f3e-9baa-892d9b77d6e7",
+      "ownerId": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "8051e5fa-7a76-597f-8ad9-1076f63426a2"
+        ]
+      }
+    },
+    {
+      "id": "5bc6bbbf-442e-549f-91ad-e9fdd5c07e61",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Of",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "equivalentBinaryDigitRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "0eb20b22-9b46-5fda-8c09-d0f55d68170f"
+        ]
+      }
+    },
+    {
+      "id": "8051e5fa-7a76-597f-8ad9-1076f63426a2",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "P",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivalentBinaryDigitRateUnit"
+      }
+    },
+    {
+      "id": "d4b893f9-e86a-5596-854a-60e35ca23f1c",
+      "ownerId": "8051e5fa-7a76-597f-8ad9-1076f63426a2",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "8051e5fa-7a76-597f-8ad9-1076f63426a2"
+      }
+    },
+    {
+      "id": "97ee38e6-9ce1-50ef-8492-f1426d85e539",
+      "ownerId": "8051e5fa-7a76-597f-8ad9-1076f63426a2",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e73bb29c-daa3-5c02-be46-aa4e35f1df4e",
+      "ownerId": "97ee38e6-9ce1-50ef-8492-f1426d85e539",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "8de3b09d-4ca6-552b-844f-e15fafc70408",
+      "ownerId": "97ee38e6-9ce1-50ef-8492-f1426d85e539",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "ee688c43-451a-589d-b8d3-f77613629ffa",
+      "ownerId": "8051e5fa-7a76-597f-8ad9-1076f63426a2",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "daab4646-f784-5a87-9846-207c52557696",
+      "ownerId": "ee688c43-451a-589d-b8d3-f77613629ffa",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "ddcfe27c-498b-56e7-9187-6d63e9f80b3a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "PK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "8051e5fa-7a76-597f-8ad9-1076f63426a2",
+        "name": "EquivalentBitRateUnit"
+      }
+    },
+    {
+      "id": "c8d3340a-6c01-595e-ae5d-e6844476565f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Pf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "0eb20b22-9b46-5fda-8c09-d0f55d68170f",
+        "name": "EquivalentBitRateValue"
+      }
+    },
+    {
+      "id": "a7b9d4e7-90ac-5cb3-a933-32162189e9f3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "5bc6bbbf-442e-549f-91ad-e9fdd5c07e61",
+        "name": "equivalentBitRate"
+      }
+    },
+    {
+      "id": "6d4a0563-7b96-52df-9d8a-8bedc8ed7180",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "QK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-16 modulation rate, line digit rate"
+      }
+    },
+    {
+      "id": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Qf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ModulationRateValue"
+      }
+    },
+    {
+      "id": "2ca3e3d9-7384-58e6-be90-46bf82604674",
+      "ownerId": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7"
+      }
+    },
+    {
+      "id": "ac0d8d6f-9a20-5534-9134-e728d49e6a9a",
+      "ownerId": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-16 modulation rate, line digit rate\nsymbol(s): `r_m`, `u`\napplication domain: generic\nname: ModulationRate\nquantity dimension: T^-1\nmeasurement unit(s): Bd, s^-1\ntensor order: 0\ndefinition: inverse of the shortest duration of a signal element\nremarks: The term “modulation rate” is used in conventional telegraphy and data transmission. In isochronous digital transmission, the term \"line digit rate\" is generally used. See IEC 60050-704, item 704-17-03. Baud is a special name for the second to the power minus one for this quantity. The baud may be combined with prefixes, for example kilobaud, symbol kBd, megabaud, symbol MBd."
+      }
+    },
+    {
+      "id": "cf966709-2b7e-5b1a-bf8b-1af13283c7d5",
+      "ownerId": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "25f46d26-d80d-5976-8339-77b7ca7e5fe9",
+      "ownerId": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "62e31452-6849-5296-bd09-f02455b85ce4"
+        ]
+      }
+    },
+    {
+      "id": "a73d8ebb-9dff-5abd-a930-584416ee3271",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "modulationRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "0825cc33-c6a6-5fdb-8a13-7cdd698763c7"
+        ]
+      }
+    },
+    {
+      "id": "62e31452-6849-5296-bd09-f02455b85ce4",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "RK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ModulationRateUnit"
+      }
+    },
+    {
+      "id": "04749afa-a24c-5d8c-9878-ef357943ddea",
+      "ownerId": "62e31452-6849-5296-bd09-f02455b85ce4",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "62e31452-6849-5296-bd09-f02455b85ce4"
+      }
+    },
+    {
+      "id": "e3c4355f-83e2-5997-9884-e3bb71d12551",
+      "ownerId": "62e31452-6849-5296-bd09-f02455b85ce4",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e20fa004-6813-5795-a146-a5fcc93629eb",
+      "ownerId": "e3c4355f-83e2-5997-9884-e3bb71d12551",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "a2034f1d-99df-5989-80ae-ff40318c9526",
+      "ownerId": "e3c4355f-83e2-5997-9884-e3bb71d12551",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "36f30a69-268e-5ef6-bcc9-1313b31dd352",
+      "ownerId": "62e31452-6849-5296-bd09-f02455b85ce4",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "c6eccf25-1406-584a-912b-063b3b6f94c8",
+      "ownerId": "36f30a69-268e-5ef6-bcc9-1313b31dd352",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "8a180aec-305d-5bfc-a960-a7868822a55a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Rf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "62e31452-6849-5296-bd09-f02455b85ce4",
+        "name": "LineDigitRateUnit"
+      }
+    },
+    {
+      "id": "765420bc-8c25-53b5-9924-823e4018d8e8",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "S",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "0825cc33-c6a6-5fdb-8a13-7cdd698763c7",
+        "name": "LineDigitRateValue"
+      }
+    },
+    {
+      "id": "391e58f0-49a6-53ea-9c4c-610851c58a75",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "SK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "a73d8ebb-9dff-5abd-a930-584416ee3271",
+        "name": "lineDigitRate"
+      }
+    },
+    {
+      "id": "8773e601-8d8e-54d1-beda-861e3f09ff36",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Sf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-17 quantizing distortion rate"
+      }
+    },
+    {
+      "id": "98af06b3-b9f0-5558-8e46-30b67e58a4c0",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "quantizingDistortionRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3f0118cc-00cc-581d-b29b-e41ab8b6a3ba"
+        ]
+      }
+    },
+    {
+      "id": "d9a919d2-3eb0-5ee2-b045-de20c0678e4f",
+      "ownerId": "98af06b3-b9f0-5558-8e46-30b67e58a4c0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-17 quantizing distortion rate\nsymbol(s): `T_Q`\napplication domain: generic\nname: QuantizingDistortionRate (specializes Power)\nquantity dimension: L^2*M^1*T^-3\nmeasurement unit(s): W\ntensor order: 0\ndefinition: distortion of a signal resulting from the process of quantizing an original signal when the values to be quantized are within the working range of the quantizer\nremarks: See IEC 60050-704, item 704-24-13."
+      }
+    },
+    {
+      "id": "8417f3e8-f0e7-54ac-8b1c-5c41ca5550fd",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "TK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-18 carrier power"
+      }
+    },
+    {
+      "id": "e5eb4373-14f2-5f97-916f-0e99f38a8a54",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Tf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "carrierPower",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3f0118cc-00cc-581d-b29b-e41ab8b6a3ba"
+        ]
+      }
+    },
+    {
+      "id": "c05f3f28-682e-5374-a6e4-972676081c92",
+      "ownerId": "e5eb4373-14f2-5f97-916f-0e99f38a8a54",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-18 carrier power\nsymbol(s): `P_c`, `C`\napplication domain: generic\nname: CarrierPower (specializes Power)\nquantity dimension: L^2*M^1*T^-3\nmeasurement unit(s): W\ntensor order: 0\ndefinition: power supplied to the antenna feed line by a radio transmitter taken under the condition of no modulation\nremarks: See IEC 60050-713, item 713-09-20."
+      }
+    },
+    {
+      "id": "934b7201-2437-5f6a-a7f3-e0351f30cad2",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "U",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-19 signal energy per binary digit"
+      }
+    },
+    {
+      "id": "cc6dbf0f-5443-5953-8a3e-8bd9860039fa",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "UK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "signalEnergyPerBinaryDigit",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "13239b79-e55f-55a6-ae40-383c0aef82d8",
+      "ownerId": "cc6dbf0f-5443-5953-8a3e-8bd9860039fa",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-19 signal energy per binary digit\nsymbol(s): `E_b`, `E_\"bit\"`\napplication domain: generic\nname: SignalEnergyPerBinaryDigit (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J\ntensor order: 0\ndefinition: `E_b = P_c*T_b`, where `P_c` is carrier power (item 13-18) and `T_b` is period of binary digits (item 13-14)\nremarks: None."
+      }
+    },
+    {
+      "id": "31ccf1ea-0d59-5d18-a71d-58e230d3c88a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Uf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-20 error probability"
+      }
+    },
+    {
+      "id": "9813a0f4-131a-5d42-b0a2-0f530660d247",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ErrorProbabilityValue"
+      }
+    },
+    {
+      "id": "a566beef-883e-57bd-bf4c-4b84b9eef7fa",
+      "ownerId": "9813a0f4-131a-5d42-b0a2-0f530660d247",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "9813a0f4-131a-5d42-b0a2-0f530660d247"
+      }
+    },
+    {
+      "id": "4869b89d-672e-5d77-8334-d2302528bf4a",
+      "ownerId": "9813a0f4-131a-5d42-b0a2-0f530660d247",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-20 error probability\nsymbol(s): `P`\napplication domain: generic\nname: ErrorProbability (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: probability that a data element be incorrectly received\nremarks: A subscript referring to a specified data element can be added to the symbol. EXAMPLES: error probability for binary digits or bit error probability, `P_b` or `P_bit`; block error probability, `P_bl`. The measured value is designated as \"error ratio\", whereas \"error rate\" is deprecated, for example, bit error ratio (BER), block error ratio. See IEC 60050-704 and IEC 60050-721."
+      }
+    },
+    {
+      "id": "99b37430-d645-51e6-a843-c495c5873463",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "VK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "errorProbability",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "9813a0f4-131a-5d42-b0a2-0f530660d247"
+        ]
+      }
+    },
+    {
+      "id": "556a6f77-eb39-575b-8993-b76f1d47dc4f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Vf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-21 Hamming distance"
+      }
+    },
+    {
+      "id": "b8e3258c-7e2a-513e-ba0d-3b9a5fe0f344",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hammingDistance",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "70830e7c-3708-5a78-8244-75b0877a3e30"
+        ]
+      }
+    },
+    {
+      "id": "f6bdd458-23e1-5884-bf54-004d7410af37",
+      "ownerId": "b8e3258c-7e2a-513e-ba0d-3b9a5fe0f344",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-21 Hamming distance\nsymbol(s): `d_n`\napplication domain: generic\nname: HammingDistance (specializes Count)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: number of digit positions in which the corresponding digits of two words of the same length are different\nremarks: See IEC 60050-721, item 721-08-25."
+      }
+    },
+    {
+      "id": "e06da30e-50f4-56ac-bc26-c6e1e24b41a7",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "WK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-22 clock frequency, clock rate"
+      }
+    },
+    {
+      "id": "7942a3fc-64a6-512d-9b0f-b58c0295b116",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Wf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "clockFrequency",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "ed5372c5-85ea-5154-9b17-58519b5c6261"
+        ]
+      }
+    },
+    {
+      "id": "c555b26e-0387-5855-bd1a-7414293972da",
+      "ownerId": "7942a3fc-64a6-512d-9b0f-b58c0295b116",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-22 clock frequency, clock rate\nsymbol(s): `f_\"cl\"`\napplication domain: generic\nname: ClockFrequency (specializes Frequency)\nquantity dimension: T^-1\nmeasurement unit(s): Hz\ntensor order: 0\ndefinition: frequency at which a clock oscillates\nremarks: None."
+      }
+    },
+    {
+      "id": "af4425d4-bb3c-572d-bff3-ff7487b2af17",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "X",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "7942a3fc-64a6-512d-9b0f-b58c0295b116",
+        "name": "clockRate"
+      }
+    },
+    {
+      "id": "dc0bba43-3613-5007-8a8a-39882ffd14c4",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "XK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-23 decision content"
+      }
+    },
+    {
+      "id": "699da55c-0e30-5208-a4ad-8a2559f3e47b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Xf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DecisionContentValue"
+      }
+    },
+    {
+      "id": "1faa4875-58aa-5bae-8f1f-6b4319e50b7a",
+      "ownerId": "699da55c-0e30-5208-a4ad-8a2559f3e47b",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "699da55c-0e30-5208-a4ad-8a2559f3e47b"
+      }
+    },
+    {
+      "id": "e2953361-c745-5dfc-9a1b-f57c4c3c4c6a",
+      "ownerId": "699da55c-0e30-5208-a4ad-8a2559f3e47b",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-23 decision content\nsymbol(s): `D_a`\napplication domain: generic\nname: DecisionContent (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: `D_a` = `log_a n`, where `a` is the number of possibilities at each decision and `n` the number of events\nremarks: See ISO/IEC 2382-16, item 16.03.01. See also IEC 60027-3. When the same base is used for the same number of events then `D_a = H_0` , where `H_0` is maximum entropy (item 13-28)."
+      }
+    },
+    {
+      "id": "e036bfbc-f5e7-54b5-8200-9dfa6b4a99af",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "decisionContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "699da55c-0e30-5208-a4ad-8a2559f3e47b"
+        ]
+      }
+    },
+    {
+      "id": "31601a0a-1719-57cd-a25d-ab3546dd741a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "YK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-24 information content"
+      }
+    },
+    {
+      "id": "7b748ac7-a626-5719-aea5-809517940780",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Yf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "InformationContentValue"
+      }
+    },
+    {
+      "id": "cda404ed-5572-5042-b3c5-23c4d507ded4",
+      "ownerId": "7b748ac7-a626-5719-aea5-809517940780",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "7b748ac7-a626-5719-aea5-809517940780"
+      }
+    },
+    {
+      "id": "93cfe7bc-85c1-5ba0-9438-473ed195ddc9",
+      "ownerId": "7b748ac7-a626-5719-aea5-809517940780",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-24 information content\nsymbol(s): `I(x)`\napplication domain: generic\nname: InformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `I(x) = log_2(1/(p(x)))` Sh `= log(1/(p(x)))` Hart `= ln(1/(p(x)))` nat, where `p(x)` is the probability of event `x`\nremarks: See ISO/IEC 2382-16, item 16.03.02. See also IEC 60027-3."
+      }
+    },
+    {
+      "id": "f5aa58b5-dbfb-595f-866e-65354e083c93",
+      "ownerId": "7b748ac7-a626-5719-aea5-809517940780",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "8a70b738-2a41-5795-a4dd-713302f9a42e",
+      "ownerId": "7b748ac7-a626-5719-aea5-809517940780",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "502ffc2f-2d68-56b7-b364-15213b0240ed"
+        ]
+      }
+    },
+    {
+      "id": "e2c6bf38-0b61-5628-b5f1-2e25edbc26d2",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "informationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "7b748ac7-a626-5719-aea5-809517940780"
+        ]
+      }
+    },
+    {
+      "id": "502ffc2f-2d68-56b7-b364-15213b0240ed",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "ZK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "InformationContentUnit"
+      }
+    },
+    {
+      "id": "c6e1f3e2-106a-5414-bed5-42162851d43b",
+      "ownerId": "502ffc2f-2d68-56b7-b364-15213b0240ed",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "502ffc2f-2d68-56b7-b364-15213b0240ed"
+      }
+    },
+    {
+      "id": "e534f9a4-9765-5229-a7c7-656b8e2a4ff6",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "Zf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-25 entropy"
+      }
+    },
+    {
+      "id": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EntropyForInformationScienceValue"
+      }
+    },
+    {
+      "id": "b4274f7f-b433-5de6-9f4b-4dcac261a754",
+      "ownerId": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108"
+      }
+    },
+    {
+      "id": "30b8470c-d7ba-509c-baa5-f36d67c1d850",
+      "ownerId": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-25 entropy\nsymbol(s): `H`\napplication domain: information science\nname: Entropy\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `H(X) = sum_(i=1)^n p(x_i) I(x_i)` for the set `X = {x_1, ..., x_n}`, where `p(x_i)` is the probability and `I(x_i)` is the information content of event `x_i`\nremarks: See ISO/IEC 2382-16, item 16.03.02. See also IEC 60027-3."
+      }
+    },
+    {
+      "id": "1845c702-c999-59f7-99b4-0b2d05d6c6ad",
+      "ownerId": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "82d72873-cedf-5cac-983b-aadbc731207f",
+      "ownerId": "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "8d429c9c-a1e7-5287-a66a-20e57464bf31"
+        ]
+      }
+    },
+    {
+      "id": "fd3ba3c0-29fc-54bf-a7b0-29db62f04eb6",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "aK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "entropyForInformationScience",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "8fff9a00-ed29-5e27-bfa8-afc1ea8ee108"
+        ]
+      }
+    },
+    {
+      "id": "8d429c9c-a1e7-5287-a66a-20e57464bf31",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "af",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EntropyForInformationScienceUnit"
+      }
+    },
+    {
+      "id": "cef24049-6d41-5e7b-b244-31670ce28181",
+      "ownerId": "8d429c9c-a1e7-5287-a66a-20e57464bf31",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "8d429c9c-a1e7-5287-a66a-20e57464bf31"
+      }
+    },
+    {
+      "id": "dc0cd7b0-f9a9-50ec-bd3e-46aaf40e2297",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-26 maximum entropy"
+      }
+    },
+    {
+      "id": "8fe76fae-b309-5d4a-b737-b7707416c8de",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "bK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MaximumEntropyValue"
+      }
+    },
+    {
+      "id": "670c7421-a7d2-512b-90c6-a74f882a2544",
+      "ownerId": "8fe76fae-b309-5d4a-b737-b7707416c8de",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "8fe76fae-b309-5d4a-b737-b7707416c8de"
+      }
+    },
+    {
+      "id": "2ed416f5-9263-5d7a-8165-8dc18cf9107d",
+      "ownerId": "8fe76fae-b309-5d4a-b737-b7707416c8de",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-26 maximum entropy\nsymbol(s): `H_0`, `H_\"max\"`\napplication domain: information science\nname: MaximumEntropy\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: maximum entropy occurs when `p(x_i) = 1/n` for `i = 1, ..., n`\nremarks: The maximum entropy is sometimes called \"decision content\" because the value is the same when the base is an integer, for the same number of events. See item 13-23."
+      }
+    },
+    {
+      "id": "57630f3f-4c2c-533d-84d2-d428f4bd8352",
+      "ownerId": "8fe76fae-b309-5d4a-b737-b7707416c8de",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "5a0662ec-4f84-5dd8-8017-3d16127cde29",
+      "ownerId": "8fe76fae-b309-5d4a-b737-b7707416c8de",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "f31e2d5f-361d-5805-95b1-3c66baf9aa38"
+        ]
+      }
+    },
+    {
+      "id": "5beda570-9de1-5ff8-9263-945783187000",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "bf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "maximumEntropy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "8fe76fae-b309-5d4a-b737-b7707416c8de"
+        ]
+      }
+    },
+    {
+      "id": "f31e2d5f-361d-5805-95b1-3c66baf9aa38",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MaximumEntropyUnit"
+      }
+    },
+    {
+      "id": "08947ed6-b91d-5cce-b02b-8bf70f44de06",
+      "ownerId": "f31e2d5f-361d-5805-95b1-3c66baf9aa38",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "f31e2d5f-361d-5805-95b1-3c66baf9aa38"
+      }
+    },
+    {
+      "id": "19b0ebf1-7f91-5ac2-b882-199a0482f93c",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "cK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-27 relative entropy"
+      }
+    },
+    {
+      "id": "4bc4fd78-de11-546a-82da-fe097d80c92c",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "cf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RelativeEntropyValue"
+      }
+    },
+    {
+      "id": "97d26de3-c7cf-5995-8951-9958a12eadf3",
+      "ownerId": "4bc4fd78-de11-546a-82da-fe097d80c92c",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "4bc4fd78-de11-546a-82da-fe097d80c92c"
+      }
+    },
+    {
+      "id": "411e6091-76e5-5193-82e8-22adcb774185",
+      "ownerId": "4bc4fd78-de11-546a-82da-fe097d80c92c",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-27 relative entropy\nsymbol(s): `H_r`\napplication domain: information science\nname: RelativeEntropy (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: `H_r = H / H_0`, where `H` is entropy (item 13-25) and `H_0` is maximum entropy (item 13-26)\nremarks: See ISO/IEC 2382-16, item 16.03.04."
+      }
+    },
+    {
+      "id": "b5f2917c-8e08-5689-9ac3-e4434d811f31",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "relativeEntropy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "4bc4fd78-de11-546a-82da-fe097d80c92c"
+        ]
+      }
+    },
+    {
+      "id": "d55bb730-bf72-54ec-8be5-fc5008ea9f77",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "dK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-28 redundancy"
+      }
+    },
+    {
+      "id": "1b00dbbf-079e-527e-81c5-670080485460",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "df",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RedundancyValue"
+      }
+    },
+    {
+      "id": "802fde07-8b04-55e3-a06f-fa7cd4f89a7f",
+      "ownerId": "1b00dbbf-079e-527e-81c5-670080485460",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "1b00dbbf-079e-527e-81c5-670080485460"
+      }
+    },
+    {
+      "id": "ba2528c5-8b87-59b5-aed5-b7b57f48e0a2",
+      "ownerId": "1b00dbbf-079e-527e-81c5-670080485460",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-28 redundancy\nsymbol(s): `R`\napplication domain: information science\nname: Redundancy\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `R = H_0 − H`, where `H` is entropy (item 13-25) and `H_0` is maximum entropy (item 13-26)\nremarks: See ISO/IEC 2382-16, item 16.03.05."
+      }
+    },
+    {
+      "id": "06bf8d99-8f2f-56cd-9fe3-5b0ddd4d751c",
+      "ownerId": "1b00dbbf-079e-527e-81c5-670080485460",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "cedb7c53-5f79-5420-a950-1fe454f3c40c",
+      "ownerId": "1b00dbbf-079e-527e-81c5-670080485460",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "908ca939-13b5-5fe4-aacd-48bc7b947a71"
+        ]
+      }
+    },
+    {
+      "id": "bea48c92-fc2c-546c-a2bf-5cd349464cbc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "redundancy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "1b00dbbf-079e-527e-81c5-670080485460"
+        ]
+      }
+    },
+    {
+      "id": "908ca939-13b5-5fe4-aacd-48bc7b947a71",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "eK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RedundancyUnit"
+      }
+    },
+    {
+      "id": "eaa21eff-47a6-5b9f-87e7-4ad7d376f9fd",
+      "ownerId": "908ca939-13b5-5fe4-aacd-48bc7b947a71",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "908ca939-13b5-5fe4-aacd-48bc7b947a71"
+      }
+    },
+    {
+      "id": "2f117316-ef24-590a-bb83-6cdbb3a86642",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "ef",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-29 relative redundancy"
+      }
+    },
+    {
+      "id": "f60d8627-f82c-5722-b6cd-47bc9b50cb70",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RelativeRedundancyValue"
+      }
+    },
+    {
+      "id": "9cdc286d-3cec-5711-bd69-57d2465e0eae",
+      "ownerId": "f60d8627-f82c-5722-b6cd-47bc9b50cb70",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "f60d8627-f82c-5722-b6cd-47bc9b50cb70"
+      }
+    },
+    {
+      "id": "d09c9783-8c20-590d-aa79-8c294c29a373",
+      "ownerId": "f60d8627-f82c-5722-b6cd-47bc9b50cb70",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-29 relative redundancy\nsymbol(s): `r`\napplication domain: information science\nname: RelativeRedundancy (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: `r = R / H_0`, where `R` is redundancy (item 13-28) and `H_0` is maximum entropy (item 13-26)\nremarks: See ISO/IEC 2382-16, item 16.04.01."
+      }
+    },
+    {
+      "id": "4961c393-07b3-5e25-9f81-5851b7660281",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "fK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "relativeRedundancy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f60d8627-f82c-5722-b6cd-47bc9b50cb70"
+        ]
+      }
+    },
+    {
+      "id": "88dc1a02-2d8e-5826-aef1-f826eaf8fd56",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "ff",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-30 joint information content"
+      }
+    },
+    {
+      "id": "d72c936a-2b98-5c9a-8e08-bcd366f12f29",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "JointInformationContentValue"
+      }
+    },
+    {
+      "id": "b2159163-8fd8-53a8-859f-e4400c04b2f5",
+      "ownerId": "d72c936a-2b98-5c9a-8e08-bcd366f12f29",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "d72c936a-2b98-5c9a-8e08-bcd366f12f29"
+      }
+    },
+    {
+      "id": "4db12c82-dcca-5b46-9284-e1c0cd1d9829",
+      "ownerId": "d72c936a-2b98-5c9a-8e08-bcd366f12f29",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-30 joint information content\nsymbol(s): `I(x,y)`\napplication domain: generic\nname: JointInformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `I(x,y) = log_2(1/(p(x,y)))` Sh `= log(1/(p(x,y)))` Hart `= ln(1/(p(x,y)))` nat, where `p(x,y)` is the joint probability of events `x` and `y`\nremarks: None."
+      }
+    },
+    {
+      "id": "a84037ea-e359-5ec3-bcf7-300cae4dc8e6",
+      "ownerId": "d72c936a-2b98-5c9a-8e08-bcd366f12f29",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e8548ff8-0ffa-5fec-8627-983a587b7020",
+      "ownerId": "d72c936a-2b98-5c9a-8e08-bcd366f12f29",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "3e79c70c-5404-5bf5-b890-fe1ce8738fa3"
+        ]
+      }
+    },
+    {
+      "id": "5be746f2-1690-5147-b7b6-30d17ae1c428",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "gK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "jointInformationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d72c936a-2b98-5c9a-8e08-bcd366f12f29"
+        ]
+      }
+    },
+    {
+      "id": "3e79c70c-5404-5bf5-b890-fe1ce8738fa3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "gf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "JointInformationContentUnit"
+      }
+    },
+    {
+      "id": "bfba079c-7425-537d-9646-1d5f01504f1e",
+      "ownerId": "3e79c70c-5404-5bf5-b890-fe1ce8738fa3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "3e79c70c-5404-5bf5-b890-fe1ce8738fa3"
+      }
+    },
+    {
+      "id": "f50e2f8e-c635-59cd-9fe3-828822425570",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "h",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-31 conditional information content"
+      }
+    },
+    {
+      "id": "6c29c8f7-1e4f-521c-9089-bf71ed73679b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "hK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConditionalInformationContentValue"
+      }
+    },
+    {
+      "id": "cb083cac-9456-5df6-b547-bfe19642bcfa",
+      "ownerId": "6c29c8f7-1e4f-521c-9089-bf71ed73679b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "6c29c8f7-1e4f-521c-9089-bf71ed73679b"
+      }
+    },
+    {
+      "id": "c1892c37-ff92-515e-bd30-dbe249628636",
+      "ownerId": "6c29c8f7-1e4f-521c-9089-bf71ed73679b",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-31 conditional information content\nsymbol(s): `I(x|y)`\napplication domain: generic\nname: ConditionalInformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: information content (item 13-2) of event `x` under the condition that `y` has occurred: `I(x|y) = I(x,y) − I( y)`\nremarks: See ISO/IEC 2382-16, item 16.04.02."
+      }
+    },
+    {
+      "id": "2d9ff813-3df1-58ce-82f8-3b6d87d1ac63",
+      "ownerId": "6c29c8f7-1e4f-521c-9089-bf71ed73679b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "7c6ee1ff-1c43-586c-ba62-67936e00c347",
+      "ownerId": "6c29c8f7-1e4f-521c-9089-bf71ed73679b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "316d58a1-f2f5-5ddf-ae8d-6bba0de6a155"
+        ]
+      }
+    },
+    {
+      "id": "65607ae2-c5ee-51d2-97f0-a13f6d7fc170",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "hf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "conditionalInformationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "6c29c8f7-1e4f-521c-9089-bf71ed73679b"
+        ]
+      }
+    },
+    {
+      "id": "316d58a1-f2f5-5ddf-ae8d-6bba0de6a155",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConditionalInformationContentUnit"
+      }
+    },
+    {
+      "id": "ebb3da96-1a77-5f7a-8c58-6a6608128235",
+      "ownerId": "316d58a1-f2f5-5ddf-ae8d-6bba0de6a155",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "316d58a1-f2f5-5ddf-ae8d-6bba0de6a155"
+      }
+    },
+    {
+      "id": "fdfe4d6b-af0b-5493-a456-1af813b029f4",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "iK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-32 conditional entropy, mean conditional information content, average conditional information content"
+      }
+    },
+    {
+      "id": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "if",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConditionalEntropyValue"
+      }
+    },
+    {
+      "id": "d6641488-0f3f-5b99-808b-5fdaf887994e",
+      "ownerId": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "de2618df-7be7-51e8-9567-c8437a0de4f4"
+      }
+    },
+    {
+      "id": "63c3b946-d25e-5149-a73d-6c5bf161b352",
+      "ownerId": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-32 conditional entropy, mean conditional information content, average conditional information content\nsymbol(s): `H(X|Y)`\napplication domain: generic\nname: ConditionalEntropy\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `H(X|Y) = sum_(i=1)^n sum_(j=1)^m p(x_i,y_j) I(x_i,y_j)` where `p(x_i,y_j)` is the joint probability of events `x_i` and `y_j`, and `I(x_i,y_j)` is conditional information content (item 13-31)\nremarks: See ISO/IEC 2382-16, item 16.04.04."
+      }
+    },
+    {
+      "id": "16014a68-9709-53e8-a36f-04e33fd0d87c",
+      "ownerId": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "b065cbce-48c5-50e8-8916-434d62ac0aaa",
+      "ownerId": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "e03a1731-68a6-5591-95c8-b5d45f5f630b"
+        ]
+      }
+    },
+    {
+      "id": "3b01d883-69b1-537f-9b96-9d0bd7a1d2a8",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "conditionalEntropy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "de2618df-7be7-51e8-9567-c8437a0de4f4"
+        ]
+      }
+    },
+    {
+      "id": "e03a1731-68a6-5591-95c8-b5d45f5f630b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "jK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConditionalEntropyUnit"
+      }
+    },
+    {
+      "id": "dd2c84dc-eb27-5800-9b8d-251eb4ce643c",
+      "ownerId": "e03a1731-68a6-5591-95c8-b5d45f5f630b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "e03a1731-68a6-5591-95c8-b5d45f5f630b"
+      }
+    },
+    {
+      "id": "1d30a4a1-2366-5661-910d-6b59dde17d81",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "jf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "e03a1731-68a6-5591-95c8-b5d45f5f630b",
+        "name": "MeanConditionalInformationContentUnit"
+      }
+    },
+    {
+      "id": "c3132fe7-588a-546d-ae18-b942cdd2912c",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "k",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+        "name": "MeanConditionalInformationContentValue"
+      }
+    },
+    {
+      "id": "2b75becc-1668-5877-a577-89072b234f7a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "kK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "3b01d883-69b1-537f-9b96-9d0bd7a1d2a8",
+        "name": "meanConditionalInformationContent"
+      }
+    },
+    {
+      "id": "7a77df99-8422-5db3-b8fd-28d3d0ca1cc8",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "kf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "e03a1731-68a6-5591-95c8-b5d45f5f630b",
+        "name": "AverageConditionalInformationContentUnit"
+      }
+    },
+    {
+      "id": "16fe3859-7112-5717-a12a-b0ba29b6ac47",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "l",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "de2618df-7be7-51e8-9567-c8437a0de4f4",
+        "name": "AverageConditionalInformationContentValue"
+      }
+    },
+    {
+      "id": "f71a9d65-717a-5eb8-ab72-bb840de74460",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "lK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "3b01d883-69b1-537f-9b96-9d0bd7a1d2a8",
+        "name": "averageConditionalInformationContent"
+      }
+    },
+    {
+      "id": "155bff43-c3b9-5164-8928-944ffb0486d7",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "lf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-33 equivocation"
+      }
+    },
+    {
+      "id": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "m",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivocationValue"
+      }
+    },
+    {
+      "id": "fb24ba91-bc66-560b-bfe7-7f6ef7f22cbc",
+      "ownerId": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e"
+      }
+    },
+    {
+      "id": "1b4e80e6-30ff-54c8-8ff1-2f7252263263",
+      "ownerId": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-33 equivocation\nsymbol(s): `H(X|Y)`\napplication domain: generic\nname: Equivocation\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: conditional entropy (item 13-32) of a set X of emitted characters given the set Y of received characters\nremarks: Equivocation is a quantitative measure of the loss of information due to noise. See ISO/IEC 2382-16, item 16.04.05."
+      }
+    },
+    {
+      "id": "0e801eaa-a449-5532-b527-b3555a3ba443",
+      "ownerId": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "f35fd44e-0d76-59b9-a043-6de52110d87c",
+      "ownerId": "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "10163fd3-dbe6-5d90-a486-7a474c2ab0d3"
+        ]
+      }
+    },
+    {
+      "id": "372038a6-28d1-58b8-9e61-0f8df443170a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "mK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "equivocation",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "cbdd4a0a-e6de-5eb0-96c6-54555ae6f44e"
+        ]
+      }
+    },
+    {
+      "id": "10163fd3-dbe6-5d90-a486-7a474c2ab0d3",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "mf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EquivocationUnit"
+      }
+    },
+    {
+      "id": "f390e89e-475b-5dda-ae26-da307bb79223",
+      "ownerId": "10163fd3-dbe6-5d90-a486-7a474c2ab0d3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "10163fd3-dbe6-5d90-a486-7a474c2ab0d3"
+      }
+    },
+    {
+      "id": "4fda690d-2a66-53f7-afed-394bff9a30f6",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "n",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-34 irrelevance"
+      }
+    },
+    {
+      "id": "41da73aa-91fd-578d-8378-ed65be24468b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "nK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "IrrelevanceValue"
+      }
+    },
+    {
+      "id": "c96fb90c-3687-5a14-9a81-646cb3344655",
+      "ownerId": "41da73aa-91fd-578d-8378-ed65be24468b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "41da73aa-91fd-578d-8378-ed65be24468b"
+      }
+    },
+    {
+      "id": "e8712e91-9bc2-5f27-93eb-7737a0676124",
+      "ownerId": "41da73aa-91fd-578d-8378-ed65be24468b",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-34 irrelevance\nsymbol(s): `H(Y|X)`\napplication domain: generic\nname: Irrelevance\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: conditional entropy (item 13-32) of a set `Y` of received characters given the set `X` of emitted characters: `H(Y|X) = H(X|Y) + H(Y) − H(X)`, where `H(X|Y)` is equivocation (item 13-33) and `H` is entropy (item 13-25)\nremarks: Irrelevance is a quantitative measure of the information added to the emitted information due to distortion. See ISO/IEC 2382 16, item 16.04.06."
+      }
+    },
+    {
+      "id": "19f08089-1424-5a20-ba6e-e30448a29c6a",
+      "ownerId": "41da73aa-91fd-578d-8378-ed65be24468b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "28478e31-c9ea-5771-82e4-ac5e3b4be02c",
+      "ownerId": "41da73aa-91fd-578d-8378-ed65be24468b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "fb580bb0-48bf-5458-8e18-43aa6c05f3ef"
+        ]
+      }
+    },
+    {
+      "id": "7ad7d8fc-b10f-580f-a7b3-5c6b641d063d",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "nf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "irrelevance",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "41da73aa-91fd-578d-8378-ed65be24468b"
+        ]
+      }
+    },
+    {
+      "id": "fb580bb0-48bf-5458-8e18-43aa6c05f3ef",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "IrrelevanceUnit"
+      }
+    },
+    {
+      "id": "24540ff2-4237-5622-bf7a-8e2fec1183b4",
+      "ownerId": "fb580bb0-48bf-5458-8e18-43aa6c05f3ef",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "fb580bb0-48bf-5458-8e18-43aa6c05f3ef"
+      }
+    },
+    {
+      "id": "445025c3-0ce5-5c75-88e5-a6276d5a6a22",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "oK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-35 transinformation content"
+      }
+    },
+    {
+      "id": "1bac9d62-04e7-5350-a07a-6c4f586b3736",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "of",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TransinformationContentValue"
+      }
+    },
+    {
+      "id": "56c59fde-2938-5b2a-b47c-731f21e11439",
+      "ownerId": "1bac9d62-04e7-5350-a07a-6c4f586b3736",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "1bac9d62-04e7-5350-a07a-6c4f586b3736"
+      }
+    },
+    {
+      "id": "7a9cd9ef-a6f0-5f62-a82d-0b2ca8fd52aa",
+      "ownerId": "1bac9d62-04e7-5350-a07a-6c4f586b3736",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-35 transinformation content\nsymbol(s): `T(x,y)`\napplication domain: generic\nname: TransinformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `T(x,y) = I(x) + I(y) − I(x,y)`, where `I(x)` and `I(y)` are the information contents (13-24) of events `x` and `y`, respectively, and `I(x,y)` is their joint information content (13-30)\nremarks: See ISO/IEC 2382-16, item 16.04.07."
+      }
+    },
+    {
+      "id": "0e81f180-c115-51c9-a513-ac09fafd4428",
+      "ownerId": "1bac9d62-04e7-5350-a07a-6c4f586b3736",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "84c47315-6b1b-5ef5-a1e4-aa7145e4845a",
+      "ownerId": "1bac9d62-04e7-5350-a07a-6c4f586b3736",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "b973b5e9-4a1a-5e8c-9f9a-6126e6883f1a"
+        ]
+      }
+    },
+    {
+      "id": "4a0e83e2-0820-5b42-bb72-29cbaa6243fc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "transinformationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "1bac9d62-04e7-5350-a07a-6c4f586b3736"
+        ]
+      }
+    },
+    {
+      "id": "b973b5e9-4a1a-5e8c-9f9a-6126e6883f1a",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "pK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TransinformationContentUnit"
+      }
+    },
+    {
+      "id": "755c445f-db62-566e-84fc-061920c771e0",
+      "ownerId": "b973b5e9-4a1a-5e8c-9f9a-6126e6883f1a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "b973b5e9-4a1a-5e8c-9f9a-6126e6883f1a"
+      }
+    },
+    {
+      "id": "eaded7ab-9905-5093-b7cf-c94ccf39e44e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "pf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-36 mean transinformation content"
+      }
+    },
+    {
+      "id": "01862e63-1839-51e6-a1c5-2aae4faf281e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MeanTransinformationContentValue"
+      }
+    },
+    {
+      "id": "915c1b86-768d-5076-ba73-24b21c742438",
+      "ownerId": "01862e63-1839-51e6-a1c5-2aae4faf281e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "01862e63-1839-51e6-a1c5-2aae4faf281e"
+      }
+    },
+    {
+      "id": "7ada6830-85c9-57c3-bb5c-b31b89273194",
+      "ownerId": "01862e63-1839-51e6-a1c5-2aae4faf281e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-36 mean transinformation content\nsymbol(s): `T`\napplication domain: generic\nname: MeanTransinformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `T(X,Y) = sum_(i=1)^n sum_(j=1)^m p(x_i,y_j) T(x_i,y_j)` for the sets `X = {x_1, ..., x_n}`, `Y = {y_1, ..., y_m}`, where `p(x_i,y_j)` is the joint probability of events `x_i` and `y_j`, and `T(x_i,y_j)` is their transinformation content (item 13-35)\nremarks: See ISO/IEC 2382-16, item 16.04.08. In practice, the unit \"shannon per character\" is generally used, and sometimes the units \"hartley per character\" and \"natural unit per character\"."
+      }
+    },
+    {
+      "id": "d084e157-3036-57dd-a02b-f204f22b604a",
+      "ownerId": "01862e63-1839-51e6-a1c5-2aae4faf281e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "3c85e39e-6491-5c6e-9b05-af95bb288765",
+      "ownerId": "01862e63-1839-51e6-a1c5-2aae4faf281e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "bba66c4f-6dca-5731-b59f-591dc8da9708"
+        ]
+      }
+    },
+    {
+      "id": "bc16e8bb-ee20-54e8-ac7c-a9c8f2342c8e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "qK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "meanTransinformationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "01862e63-1839-51e6-a1c5-2aae4faf281e"
+        ]
+      }
+    },
+    {
+      "id": "bba66c4f-6dca-5731-b59f-591dc8da9708",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "qf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MeanTransinformationContentUnit"
+      }
+    },
+    {
+      "id": "c2bcbf72-c593-564e-b7d5-cbd239e905e9",
+      "ownerId": "bba66c4f-6dca-5731-b59f-591dc8da9708",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "bba66c4f-6dca-5731-b59f-591dc8da9708"
+      }
+    },
+    {
+      "id": "90ad5fa0-0d26-590e-a0d2-8139a86d6b66",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "r",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-37 character mean entropy"
+      }
+    },
+    {
+      "id": "6b8e471e-ee62-5ca2-b3bf-a3662134119e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "rK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacterMeanEntropyValue"
+      }
+    },
+    {
+      "id": "7f3e2db5-438a-5cbd-b714-e411002a33b2",
+      "ownerId": "6b8e471e-ee62-5ca2-b3bf-a3662134119e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "6b8e471e-ee62-5ca2-b3bf-a3662134119e"
+      }
+    },
+    {
+      "id": "c7999033-2b3e-5777-869a-37c3d4311a42",
+      "ownerId": "6b8e471e-ee62-5ca2-b3bf-a3662134119e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-37 character mean entropy\nsymbol(s): `H'`\napplication domain: generic\nname: CharacterMeanEntropy\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `H' = lim_(m->∞) H_m/m` where `H_m` is the entropy (item 13-3) of the set of all sequences of `m` characters\nremarks: See ISO/IEC 2382-16, item 16.04.09."
+      }
+    },
+    {
+      "id": "85c45938-3d2e-5ad2-81c4-e97733fca2da",
+      "ownerId": "6b8e471e-ee62-5ca2-b3bf-a3662134119e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "ac86c189-2625-5a6f-9654-8eb2d48bbbe6",
+      "ownerId": "6b8e471e-ee62-5ca2-b3bf-a3662134119e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "d807b3e0-f256-50a4-a50b-c2cc99ab36cc"
+        ]
+      }
+    },
+    {
+      "id": "b8637f03-bc0d-52db-a71f-45dab7729583",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "rf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "characterMeanEntropy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "6b8e471e-ee62-5ca2-b3bf-a3662134119e"
+        ]
+      }
+    },
+    {
+      "id": "d807b3e0-f256-50a4-a50b-c2cc99ab36cc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacterMeanEntropyUnit"
+      }
+    },
+    {
+      "id": "d4a31f09-f828-5aa9-ab26-d07770fd51d4",
+      "ownerId": "d807b3e0-f256-50a4-a50b-c2cc99ab36cc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "d807b3e0-f256-50a4-a50b-c2cc99ab36cc"
+      }
+    },
+    {
+      "id": "eb89df63-04b8-5e70-b67b-6ad33230e03e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "sK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-38 average information rate"
+      }
+    },
+    {
+      "id": "145e799d-00dd-51dd-b7d6-c16d188281bb",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "sf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AverageInformationRateValue"
+      }
+    },
+    {
+      "id": "e8b1bfc2-4e3f-5112-8326-828e0e864427",
+      "ownerId": "145e799d-00dd-51dd-b7d6-c16d188281bb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "145e799d-00dd-51dd-b7d6-c16d188281bb"
+      }
+    },
+    {
+      "id": "a1e23ddf-6650-51f7-be2a-e8a36c833bda",
+      "ownerId": "145e799d-00dd-51dd-b7d6-c16d188281bb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-38 average information rate\nsymbol(s): `H^\"*\"`\napplication domain: generic\nname: AverageInformationRate\nquantity dimension: T^-1\nmeasurement unit(s): Sh/s, Hart/s, nat/s\ntensor order: 0\ndefinition: `H^\"*\" = (H')/(t(X))`, where `H'` is character mean entropy (item 13-37) and `t(X)` is the mean value of the duration of a character in the set `X`\nremarks: See ISO/IEC 2382-16, item 16.04.10."
+      }
+    },
+    {
+      "id": "a1e8ebc1-59e5-530b-8d72-ba5bc4210779",
+      "ownerId": "145e799d-00dd-51dd-b7d6-c16d188281bb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "46d6901b-2063-5d92-a6e1-aa29dc902f50",
+      "ownerId": "145e799d-00dd-51dd-b7d6-c16d188281bb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "a83545a6-7989-5a29-9d04-5b8b15dc673b"
+        ]
+      }
+    },
+    {
+      "id": "08554109-7e95-525e-ab47-7b92a8c938c0",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "averageInformationRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "145e799d-00dd-51dd-b7d6-c16d188281bb"
+        ]
+      }
+    },
+    {
+      "id": "a83545a6-7989-5a29-9d04-5b8b15dc673b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "tK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AverageInformationRateUnit"
+      }
+    },
+    {
+      "id": "fce4dbce-2383-5207-83c4-5813ba240c2b",
+      "ownerId": "a83545a6-7989-5a29-9d04-5b8b15dc673b",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "a83545a6-7989-5a29-9d04-5b8b15dc673b"
+      }
+    },
+    {
+      "id": "1eb9d617-3eb2-56ab-bcf5-b32cd156268c",
+      "ownerId": "a83545a6-7989-5a29-9d04-5b8b15dc673b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "7c5db840-c7f5-50a7-baf8-f59ca6a89d37",
+      "ownerId": "1eb9d617-3eb2-56ab-bcf5-b32cd156268c",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "8ce67ea8-aa04-5063-b166-c5751cde58bd",
+      "ownerId": "1eb9d617-3eb2-56ab-bcf5-b32cd156268c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "678f7f73-e326-5dcf-b618-bc7c53248b84",
+      "ownerId": "a83545a6-7989-5a29-9d04-5b8b15dc673b",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "0d9c4130-e885-5013-93a8-d8acf05b76de",
+      "ownerId": "678f7f73-e326-5dcf-b618-bc7c53248b84",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "7e4e51b2-f476-58bd-b4ea-ab0464b238da",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "tf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-39 character mean transinformation content"
+      }
+    },
+    {
+      "id": "005323c0-ddab-537a-9651-fc3e510b2527",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacterMeanTransinformationContentValue"
+      }
+    },
+    {
+      "id": "24f86ecf-9129-59b2-bcc9-a7f3dcbf0d41",
+      "ownerId": "005323c0-ddab-537a-9651-fc3e510b2527",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "005323c0-ddab-537a-9651-fc3e510b2527"
+      }
+    },
+    {
+      "id": "f526c109-4c97-5bcb-9d1d-1771da9a8bcd",
+      "ownerId": "005323c0-ddab-537a-9651-fc3e510b2527",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-39 character mean transinformation content\nsymbol(s): `T'`\napplication domain: generic\nname: CharacterMeanTransinformationContent\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `T' = lim_(m->∞) T_m/m` where `T_m` is the mean transinformation content (item 13-36) for all pairs of input and output sequences of `m` characters\nremarks: See ISO/IEC 2382-16, item 16.04.11. In practice, the unit \"shannon per character\" is generally used, and sometimes the units \"hartley per character\" and \"natural unit per character\"."
+      }
+    },
+    {
+      "id": "31cadd27-2c9c-5eba-8758-01248edead30",
+      "ownerId": "005323c0-ddab-537a-9651-fc3e510b2527",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e319562a-e8a7-5324-b49f-863e046c59bc",
+      "ownerId": "005323c0-ddab-537a-9651-fc3e510b2527",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "0701c051-61e9-58e2-bbd0-f850cc59ee1f"
+        ]
+      }
+    },
+    {
+      "id": "b4e3763a-1f77-5d27-8181-1a240d894cb1",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "uK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "characterMeanTransinformationContent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "005323c0-ddab-537a-9651-fc3e510b2527"
+        ]
+      }
+    },
+    {
+      "id": "0701c051-61e9-58e2-bbd0-f850cc59ee1f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "uf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacterMeanTransinformationContentUnit"
+      }
+    },
+    {
+      "id": "d297c459-aa17-50ac-8b20-3d40983ede0a",
+      "ownerId": "0701c051-61e9-58e2-bbd0-f850cc59ee1f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "0701c051-61e9-58e2-bbd0-f850cc59ee1f"
+      }
+    },
+    {
+      "id": "e234d133-ec2f-5e17-bbc1-a9349000c950",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "v",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-40 average transinformation rate"
+      }
+    },
+    {
+      "id": "9e88b5d2-87dd-5583-a07c-a5405475453b",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "vK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AverageTransinformationRateValue"
+      }
+    },
+    {
+      "id": "e2490a20-a941-5f79-93f0-719d8e7eb866",
+      "ownerId": "9e88b5d2-87dd-5583-a07c-a5405475453b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "9e88b5d2-87dd-5583-a07c-a5405475453b"
+      }
+    },
+    {
+      "id": "97919177-9ef7-59c3-b067-4378dc43de27",
+      "ownerId": "9e88b5d2-87dd-5583-a07c-a5405475453b",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-40 average transinformation rate\nsymbol(s): `T^\"*\"`\napplication domain: generic\nname: AverageTransinformationRate\nquantity dimension: T^-1\nmeasurement unit(s): Sh/s, Hart/s, nat/s\ntensor order: 0\ndefinition: `T^\"*\" =  (T')/(sum_(i=1)^n sum_(j=1)^m p(x_i,y_j) t(x_i,y_j) )`, where `T'` is character mean transinformation content (item 13-39) and `t(x_i,y_j)` is the mean duration of the pair of characters `(x_i,y_j)` with joint probability `p(x_i,y_j)`\nremarks: See ISO/IEC 2382-16, item 16.04.12."
+      }
+    },
+    {
+      "id": "a4c13bda-f428-5def-8eaa-7e590f253377",
+      "ownerId": "9e88b5d2-87dd-5583-a07c-a5405475453b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "5aa5c645-5b0f-5516-9359-5bbaf0a3ce98",
+      "ownerId": "9e88b5d2-87dd-5583-a07c-a5405475453b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "9d86bf3b-e29a-5ec2-a6cc-05bd39083620"
+        ]
+      }
+    },
+    {
+      "id": "f10bd21e-02dc-5e46-ad8d-2123125f1e65",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "vf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "averageTransinformationRate",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "9e88b5d2-87dd-5583-a07c-a5405475453b"
+        ]
+      }
+    },
+    {
+      "id": "9d86bf3b-e29a-5ec2-a6cc-05bd39083620",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AverageTransinformationRateUnit"
+      }
+    },
+    {
+      "id": "c84b6429-db0d-532f-94ae-6af570acd083",
+      "ownerId": "9d86bf3b-e29a-5ec2-a6cc-05bd39083620",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "9d86bf3b-e29a-5ec2-a6cc-05bd39083620"
+      }
+    },
+    {
+      "id": "adac8e28-a943-562b-ba07-4f5b426fa167",
+      "ownerId": "9d86bf3b-e29a-5ec2-a6cc-05bd39083620",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5ce4a68e-4ec6-5826-b719-0e816b72cd00",
+      "ownerId": "adac8e28-a943-562b-ba07-4f5b426fa167",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "e87d0e0c-7677-5032-871b-bef99e80a44a",
+      "ownerId": "adac8e28-a943-562b-ba07-4f5b426fa167",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "407faef9-3673-53e7-8bd6-1fba26bdbcde",
+      "ownerId": "9d86bf3b-e29a-5ec2-a6cc-05bd39083620",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "2ee417e1-97bb-5b60-b68d-250480f9e517",
+      "ownerId": "407faef9-3673-53e7-8bd6-1fba26bdbcde",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "9af705d8-27d2-52e5-8a2e-0776b55d8078",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "wK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-41 channel capacity per character, channel capacity"
+      }
+    },
+    {
+      "id": "89a747e4-289b-510a-b6b0-724d3065b441",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "wf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ChannelCapacityPerCharacterValue"
+      }
+    },
+    {
+      "id": "fa6c3e99-b9a6-5185-824c-30057531f76b",
+      "ownerId": "89a747e4-289b-510a-b6b0-724d3065b441",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "89a747e4-289b-510a-b6b0-724d3065b441"
+      }
+    },
+    {
+      "id": "5f93fe03-e47a-5a1f-9865-28d9a65f8b12",
+      "ownerId": "89a747e4-289b-510a-b6b0-724d3065b441",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-41 channel capacity per character, channel capacity\nsymbol(s): `C'`\napplication domain: generic\nname: ChannelCapacityPerCharacter\nquantity dimension: 1\nmeasurement unit(s): Sh, Hart, nat\ntensor order: 0\ndefinition: `C' = max T'`, where `T'` is character mean transinformation content (item 13-39)\nremarks: See ISO/IEC 2382-16, item 16.04.13. In practice, the unit \"shannon per character\" is generally used, and sometimes the units \"hartley per character\" and \"natural unit per character\"."
+      }
+    },
+    {
+      "id": "cfadef98-e667-58ed-8a1e-9469c1578bd1",
+      "ownerId": "89a747e4-289b-510a-b6b0-724d3065b441",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "391a89a4-b704-5f2e-a5e5-60fee94a8ffe",
+      "ownerId": "89a747e4-289b-510a-b6b0-724d3065b441",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "cbdd0e1a-4bb6-5efe-a7e7-4d7644927668"
+        ]
+      }
+    },
+    {
+      "id": "0751d2ce-88ed-54c6-a286-0da37deda8bc",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "channelCapacityPerCharacter",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "89a747e4-289b-510a-b6b0-724d3065b441"
+        ]
+      }
+    },
+    {
+      "id": "cbdd0e1a-4bb6-5efe-a7e7-4d7644927668",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "xK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ChannelCapacityPerCharacterUnit"
+      }
+    },
+    {
+      "id": "c43c9003-9e8a-56e7-997d-c0d4be259e42",
+      "ownerId": "cbdd0e1a-4bb6-5efe-a7e7-4d7644927668",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "cbdd0e1a-4bb6-5efe-a7e7-4d7644927668"
+      }
+    },
+    {
+      "id": "d379a819-3797-512a-9f78-83c3fbb852e8",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "xf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "cbdd0e1a-4bb6-5efe-a7e7-4d7644927668",
+        "name": "ChannelCapacityUnit"
+      }
+    },
+    {
+      "id": "8e0867d1-508d-533a-98a6-01284e4cfd27",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "y",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "89a747e4-289b-510a-b6b0-724d3065b441",
+        "name": "ChannelCapacityValue"
+      }
+    },
+    {
+      "id": "0d3ca5e3-953e-565b-bc41-233f87d7f25e",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "yK",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "0751d2ce-88ed-54c6-a286-0da37deda8bc",
+        "name": "channelCapacity"
+      }
+    },
+    {
+      "id": "e58ee721-0b69-5313-8941-fce582b8b1b2",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "yf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-13 item 13-42 channel time capacity"
+      }
+    },
+    {
+      "id": "60875082-b956-5c10-8793-3a9b30a0bac5",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "z",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ChannelTimeCapacityValue"
+      }
+    },
+    {
+      "id": "66c77bc4-3e8c-5649-a670-0e0cf14fc510",
+      "ownerId": "60875082-b956-5c10-8793-3a9b30a0bac5",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "60875082-b956-5c10-8793-3a9b30a0bac5"
+      }
+    },
+    {
+      "id": "3d8245f9-916c-5920-ac38-f9a8243094bb",
+      "ownerId": "60875082-b956-5c10-8793-3a9b30a0bac5",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 13-42 channel time capacity\nsymbol(s): `C^\"*\"`\napplication domain: generic\nname: ChannelTimeCapacity\nquantity dimension: T^-1\nmeasurement unit(s): Sh/s, Hart/s, nat/s\ntensor order: 0\ndefinition: `C^\"*\" = max T^\"*\"`, where `T^\"*\"` is average transinformation rate (item 13-40)\nremarks: See ISO/IEC 2382-16, item 16.04.13. Note for SysML ISQ: Alias \"channel capacity\", that was present in IEC 80000-12:2008, has been removed as it duplicates the alias of channel capacity per character (item 13-41)."
+      }
+    },
+    {
+      "id": "8b3603fa-fc9e-59f2-8a16-8d5c00bf9468",
+      "ownerId": "60875082-b956-5c10-8793-3a9b30a0bac5",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "1c760559-2301-5e8d-bc2f-b1a1f2ebd545",
+      "ownerId": "60875082-b956-5c10-8793-3a9b30a0bac5",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "99c90f39-0701-5186-b456-5f9362f2473f"
+        ]
+      }
+    },
+    {
+      "id": "32468544-0a91-5df9-a61f-97dc14f6a8f9",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "zK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "channelTimeCapacity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "60875082-b956-5c10-8793-3a9b30a0bac5"
+        ]
+      }
+    },
+    {
+      "id": "99c90f39-0701-5186-b456-5f9362f2473f",
+      "ownerId": "b2583a93-45f6-5173-afb4-79528a127cad",
+      "order": "zf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ChannelTimeCapacityUnit"
+      }
+    },
+    {
+      "id": "fc496d1b-ee94-5a27-a6a6-8a4d870f6ffe",
+      "ownerId": "99c90f39-0701-5186-b456-5f9362f2473f",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "99c90f39-0701-5186-b456-5f9362f2473f"
+      }
+    },
+    {
+      "id": "3802f46f-9ba2-5369-b070-4e8c607ff749",
+      "ownerId": "99c90f39-0701-5186-b456-5f9362f2473f",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "088e4116-e620-5f4a-a7dd-56cafd23a43f",
+      "ownerId": "3802f46f-9ba2-5369-b070-4e8c607ff749",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "60515292-cbcf-5a9f-857f-9296dd07cac9",
+      "ownerId": "3802f46f-9ba2-5369-b070-4e8c607ff749",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "575c6194-51f2-526d-b4db-a9d11d53be8b",
+      "ownerId": "99c90f39-0701-5186-b456-5f9362f2473f",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "d095721d-0dd4-52ed-8f13-d9cdbf73e5ef",
+      "ownerId": "575c6194-51f2-526d-b4db-a9d11d53be8b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    }
+  ]
+}

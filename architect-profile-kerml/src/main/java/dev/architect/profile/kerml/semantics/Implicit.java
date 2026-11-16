@@ -14,16 +14,47 @@ import java.util.*;
  * feature of a structure subsets {@code Objects::subobjects}) are not applied yet: they refine the
  * general, they do not add names a lookup would otherwise miss.
  */
-public record Implicit(List<Entry> entries) {
-  /** Items of {@code stereotype} implicitly specialize the element named {@code general}. */
-  public record Entry(StereotypeId stereotype, List<String> general) {}
+public record Implicit(List<Entry> entries, List<String> referenceProperties) {
+  /**
+   * Items of {@code stereotype} implicitly specialize the element named {@code general}, or, when
+   * they relate exactly two ends, {@code binaryGeneral} (KerML: a binary association specializes
+   * {@code Links::BinaryLink}); null when the kind has no binary form.
+   */
+  public record Entry(StereotypeId stereotype, List<String> general, List<String> binaryGeneral) {
+    public Entry(StereotypeId stereotype, List<String> general) {
+      this(stereotype, general, null);
+    }
+  }
 
   public Implicit {
     entries = List.copyOf(entries);
+    referenceProperties = List.copyOf(referenceProperties);
+  }
+
+  public Implicit(List<Entry> entries) {
+    this(entries, List.of());
+  }
+
+  /**
+   * These entries, and {@code properties} as references that make their target a general (SysML:
+   * {@code perform providePower} reference-subsets {@code providePower}, so the perform action
+   * usage has its members).
+   */
+  public Implicit withReferences(List<String> properties) {
+    var all = new ArrayList<>(referenceProperties);
+    for (var p : properties) if (!all.contains(p)) all.add(p);
+    return new Implicit(entries, all);
   }
 
   private static Entry k(String stereotype, String general) {
     return new Entry(new StereotypeId(KermlProfile.NS, stereotype), List.of(general.split("::")));
+  }
+
+  private static Entry k(String stereotype, String general, String binary) {
+    return new Entry(
+        new StereotypeId(KermlProfile.NS, stereotype),
+        List.of(general.split("::")),
+        List.of(binary.split("::")));
   }
 
   /** KerML's table, most specific kinds first. */
@@ -34,7 +65,7 @@ public record Implicit(List<Entry> entries) {
             k("Flow", "Transfers::flowTransfers"),
             k("Succession", "Occurrences::happensBeforeLinks"),
             k("BindingConnector", "Links::selfLinks"),
-            k("Connector", "Links::links"),
+            k("Connector", "Links::links", "Links::binaryLinks"),
             k("Invariant", "Performances::trueEvaluations"),
             k("BooleanExpression", "Performances::booleanEvaluations"),
             k("Expression", "Performances::evaluations"),
@@ -46,8 +77,8 @@ public record Implicit(List<Entry> entries) {
             k("Function", "Performances::Evaluation"),
             k("Interaction", "Performances::Performance"),
             k("Behavior", "Performances::Performance"),
-            k("AssociationStructure", "Objects::ObjectLink"),
-            k("Association", "Links::Link"),
+            k("AssociationStructure", "Objects::ObjectLink", "Objects::BinaryLinkObject"),
+            k("Association", "Links::Link", "Links::BinaryLink"),
             k("Structure", "Objects::Object"),
             k("Class", "Occurrences::Occurrence"),
             k("DataType", "Base::DataValue"),
@@ -59,13 +90,15 @@ public record Implicit(List<Entry> entries) {
   public Implicit before(List<Entry> first) {
     var all = new ArrayList<>(first);
     all.addAll(entries);
-    return new Implicit(all);
+    return new Implicit(all, referenceProperties);
   }
 
   /** The implicit general of {@code item}, or null when it has none or it is not loaded. */
   UUID general(Kerml index, Item item) {
     for (var e : entries)
-      if (index.isA(item, e.stereotype())) return index.implicitTarget(e.general());
+      if (index.isA(item, e.stereotype()))
+        return index.implicitTarget(
+            e.binaryGeneral() != null && index.isBinary(item) ? e.binaryGeneral() : e.general());
     return null;
   }
 }

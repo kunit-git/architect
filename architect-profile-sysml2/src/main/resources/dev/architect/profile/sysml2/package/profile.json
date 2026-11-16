@@ -231,6 +231,37 @@
       "notation/while-loop-action-usage-node.json"
     ],
     "assets": [],
-    "examples": []
+    "examples": [],
+    "libraries": [
+      "libraries/analysis-library.json",
+      "libraries/cause-and-effect-library.json",
+      "libraries/geometry-library.json",
+      "libraries/metadata-library.json",
+      "libraries/quantities-and-units-library-isq-acoustics.json",
+      "libraries/quantities-and-units-library-isq-atomic-nuclear.json",
+      "libraries/quantities-and-units-library-isq-base.json",
+      "libraries/quantities-and-units-library-isq-characteristic-numbers.json",
+      "libraries/quantities-and-units-library-isq-chemistry-molecular.json",
+      "libraries/quantities-and-units-library-isq-condensed-matter.json",
+      "libraries/quantities-and-units-library-isq-electromagnetism.json",
+      "libraries/quantities-and-units-library-isq-information.json",
+      "libraries/quantities-and-units-library-isq-light.json",
+      "libraries/quantities-and-units-library-isq-mechanics.json",
+      "libraries/quantities-and-units-library-isq-space-time.json",
+      "libraries/quantities-and-units-library-isq-thermodynamics.json",
+      "libraries/quantities-and-units-library-isq.json",
+      "libraries/quantities-and-units-library-measurement-ref-calculations.json",
+      "libraries/quantities-and-units-library-measurement-references.json",
+      "libraries/quantities-and-units-library-quantities.json",
+      "libraries/quantities-and-units-library-quantity-calculations.json",
+      "libraries/quantities-and-units-library-si-prefixes.json",
+      "libraries/quantities-and-units-library-si.json",
+      "libraries/quantities-and-units-library-tensor-calculations.json",
+      "libraries/quantities-and-units-library-time.json",
+      "libraries/quantities-and-units-library-us-customary-units.json",
+      "libraries/quantities-and-units-library-vector-calculations.json",
+      "libraries/requirement-derivation-library.json",
+      "libraries/systems-library.json"
+    ]
   }
 }

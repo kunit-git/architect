@@ -1,7 +1,7 @@
 {
   "id": "MetadataFeature",
   "label": "Metadata",
-  "treeIcon": "md",
+  "treeIcon": "mf",
   "specializes": [
     "Feature"
   ],

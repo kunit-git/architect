@@ -1,0 +1,453 @@
+{
+  "id": "RequirementDerivationLibrary",
+  "label": "SysML Requirement Derivation Library",
+  "description": "SysML Requirement Derivation Library 2.0.0, generated from SysML-2.0/Requirement-Derivation-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "DerivationConnections"
+      }
+    },
+    {
+      "id": "517b0af2-d948-5adb-be85-710de0d58dc1",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a library model for derivation connections between requirements."
+      }
+    },
+    {
+      "id": "6a9909b2-7e18-5f6e-bac8-302ed4bce576",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "F",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "bd4c1c87-6ae7-5fe4-82a3-ac03f42409a0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "eb6dd7fd-0fed-5b67-af67-9d048c269c49",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "N",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "9c9856fd-07b5-598e-9ebb-63dff5158a51",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "02e977e2-01c7-5211-b00f-06d5b4947d4f",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "properties": {
+        "multiplicity": "*",
+        "name": "originalRequirements"
+      }
+    },
+    {
+      "id": "82934ade-fd5c-5fd2-84f6-a3436daf4bce",
+      "ownerId": "02e977e2-01c7-5211-b00f-06d5b4947d4f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "originalRequirements are the original requirements in Derivation connections."
+      }
+    },
+    {
+      "id": "c17ffe64-9898-5796-b70e-f569c0c1e36b",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "properties": {
+        "multiplicity": "*",
+        "name": "derivedRequirements"
+      }
+    },
+    {
+      "id": "e061e3c6-7740-5247-b922-81f6c3fd05ca",
+      "ownerId": "c17ffe64-9898-5796-b70e-f569c0c1e36b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "derivedRequirements are the derived requirments in Derivation connections."
+      }
+    },
+    {
+      "id": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ConnectionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Derivation"
+      }
+    },
+    {
+      "id": "f4edfd03-1299-566c-8911-eda8f4d61439",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A Derivation connection asserts that one or more derivedRequirements are derived from\na single originalRequirement. This means that any subject that satisfies the\noriginalRequirement should, in itself or though other things related to it, satisfy\neach of the derivedRequirements.\n\nA connection usage typed by Derivation must have requirement usages for all its ends.\nThe single end for the originalRequirement should subset originalRequirement, while\nthe rest of the ends should subset derivedRequirements."
+      }
+    },
+    {
+      "id": "b01d0c42-a108-55f4-89f6-ba443adfbc04",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "properties": {
+        "isReference": true,
+        "redefines": [
+          "c7d6580a-ccda-5365-bb81-6e5739392952"
+        ]
+      }
+    },
+    {
+      "id": "3ef56dac-f8cd-5c25-b608-8a9c1c0662d5",
+      "ownerId": "b01d0c42-a108-55f4-89f6-ba443adfbc04",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "All the participants in a Derivation must be requirements."
+      }
+    },
+    {
+      "id": "0df87fe4-6774-5fa1-8aa1-03d2ac8e0d43",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "properties": {
+        "isReference": true,
+        "multiplicity": "1",
+        "name": "originalRequirement",
+        "redefines": [
+          "02e977e2-01c7-5211-b00f-06d5b4947d4f"
+        ],
+        "subsets": [
+          "b01d0c42-a108-55f4-89f6-ba443adfbc04"
+        ]
+      }
+    },
+    {
+      "id": "82f4abc4-3002-5fde-859e-d4c7f532b598",
+      "ownerId": "0df87fe4-6774-5fa1-8aa1-03d2ac8e0d43",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The single original requirement."
+      }
+    },
+    {
+      "id": "b525bfd5-f2e7-5b31-ae5d-8a90baa52dd5",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:RequirementUsage",
+      "properties": {
+        "isReference": true,
+        "multiplicity": "1..*",
+        "redefines": [
+          "c17ffe64-9898-5796-b70e-f569c0c1e36b"
+        ],
+        "subsets": [
+          "b01d0c42-a108-55f4-89f6-ba443adfbc04"
+        ]
+      }
+    },
+    {
+      "id": "5e8e5e87-f46c-59bb-9a19-c3714e60d3fe",
+      "ownerId": "b525bfd5-f2e7-5b31-ae5d-8a90baa52dd5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The one or more requirements that are derived from the original requirement."
+      }
+    },
+    {
+      "id": "786952a8-66fb-5baf-9fd9-a3c761078084",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "originalNotDerived",
+        "result": "derivedRequirements->excludes(originalRequirement)",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d6618401-3497-5719-a43a-6c9f47e6682b",
+      "ownerId": "786952a8-66fb-5baf-9fd9-a3c761078084",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The original requirement must not be a derived requirement."
+      }
+    },
+    {
+      "id": "e1f6fd28-d3c0-575a-8901-462f26ea2f32",
+      "ownerId": "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "originalImpliesDerived",
+        "result": "originalRequirement.result implies allTrue(derivedRequirements.result)",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8a193ff5-3ebf-5fb2-b7e6-d05235d6105d",
+      "ownerId": "e1f6fd28-d3c0-575a-8901-462f26ea2f32",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Whenever the originalRequirement is satisfied, all of the derivedRequirements must also\nbe satisfied."
+      }
+    },
+    {
+      "id": "677205a1-0a0e-552f-b39b-f73d73b23e51",
+      "ownerId": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:ConnectionUsage",
+      "properties": {
+        "isAbstract": true,
+        "multiplicity": "*",
+        "name": "derivations",
+        "types": [
+          "c0ce8cbd-9af7-5ccf-ac47-217ea6e283fc"
+        ]
+      }
+    },
+    {
+      "id": "ad5dc0cd-9cec-5816-a701-e07617b453b1",
+      "ownerId": "677205a1-0a0e-552f-b39b-f73d73b23e51",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "derivations is the base feature for Derivation connection usages."
+      }
+    },
+    {
+      "id": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "RequirementDerivation"
+      }
+    },
+    {
+      "id": "d0418d0a-f5b9-5ebf-aa4c-7893d8fe214b",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides language-extension metadata for modeling requirement derivation."
+      }
+    },
+    {
+      "id": "684071e3-0bea-567f-952c-7062564a6cb7",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "H",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "38dcee00-5f1f-5468-88b0-54d153ca4f84",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "de694f66-929e-5fc0-b692-fe7e259bed8e",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "0fbc2cca-53f8-588b-97ac-7050bad85478",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "OriginalRequirementMetadata",
+        "shortName": "original"
+      }
+    },
+    {
+      "id": "2180123a-a8ac-596b-b32f-f01c58c7d0e4",
+      "ownerId": "0fbc2cca-53f8-588b-97ac-7050bad85478",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "0fbc2cca-53f8-588b-97ac-7050bad85478"
+      }
+    },
+    {
+      "id": "2bf4156e-13f7-5893-ba31-eeb9f2653f16",
+      "ownerId": "0fbc2cca-53f8-588b-97ac-7050bad85478",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "OriginalRequirementMetadata identifies a usage as an original requirement.\nIt is intended to be used to tag the original requirement end of a Derivation."
+      }
+    },
+    {
+      "id": "1b441acb-80f4-5fea-abf7-9073da03e6ac",
+      "ownerId": "0fbc2cca-53f8-588b-97ac-7050bad85478",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "45bd5c40-808f-500c-9c1a-ce8e4037e117",
+      "ownerId": "0fbc2cca-53f8-588b-97ac-7050bad85478",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "originalRequirements meta SysML::Usage"
+      }
+    },
+    {
+      "id": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "DerivedRequirementMetadata",
+        "shortName": "derive"
+      }
+    },
+    {
+      "id": "da15fdc4-5181-51d9-9a48-c111b3827b89",
+      "ownerId": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683"
+      }
+    },
+    {
+      "id": "cd6fbbc9-0c07-5191-b7e6-b5a4eff6b135",
+      "ownerId": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "DerivedRequirementMetadata identifies a usage as a derived requirement.\nIt is intended to be used to tag the derived requirement ends of a Derivation."
+      }
+    },
+    {
+      "id": "78cca0c1-a8ee-5a26-97ed-92eeec166c7e",
+      "ownerId": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "d6e87dd1-ca34-5f3c-a4d4-3ea97df76198",
+      "ownerId": "565c5f6f-8fc7-5e8d-bb00-307fb6fbc683",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "derivedRequirements meta SysML::Usage"
+      }
+    },
+    {
+      "id": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "ownerId": "931d2ec1-0d17-5078-8a13-efaec2d00218",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "DerivationMetadata",
+        "shortName": "derivation"
+      }
+    },
+    {
+      "id": "677086b0-e22d-5bed-bbc4-e8a2c2d44ecf",
+      "ownerId": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "d793b023-6f98-51e4-9108-be0aa8dd646e"
+      }
+    },
+    {
+      "id": "3d98bfb4-248e-5275-a642-8c41b24f6264",
+      "ownerId": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "DerivationMetadata is SemanticMetadata for a Derivation connection."
+      }
+    },
+    {
+      "id": "8718eb43-680a-5199-b4da-cf88ce2618a1",
+      "ownerId": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "322c778e-dc79-5559-8905-6c9e6e01b922"
+        ]
+      }
+    },
+    {
+      "id": "ea4259cb-6325-5e23-b569-af97b70377df",
+      "ownerId": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "2b1b8980-4068-5768-94fe-876e9c8ea572"
+        ]
+      }
+    },
+    {
+      "id": "2ae32499-20db-5fba-b855-24cc95bfe00b",
+      "ownerId": "d793b023-6f98-51e4-9108-be0aa8dd646e",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "derivations meta SysML::Usage"
+      }
+    }
+  ]
+}

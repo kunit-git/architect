@@ -16,7 +16,7 @@
       "label": "Via",
       "type": {
         "reference": [
-          "PortUsage"
+          "org.architect.kerml:Feature"
         ],
         "onDelete": "clear"
       }

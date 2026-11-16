@@ -5,13 +5,5 @@
   "specializes": [
     "ActionUsage",
     "org.architect.kerml:Expression"
-  ],
-  "properties": [
-    {
-      "key": "expression",
-      "label": "Expression",
-      "type": "text",
-      "hint": "multiline"
-    }
   ]
 }

@@ -1,0 +1,1138 @@
+{
+  "id": "MetadataLibrary",
+  "label": "SysML Metadata Library",
+  "description": "SysML Metadata Library 2.0.0, generated from SysML-2.0/Metadata-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "db937bc6-d8e8-5041-9eb5-5d1f49fe436e",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ImageMetadata"
+      }
+    },
+    {
+      "id": "c532c62d-47a2-5c75-a3ed-d7c46c427d2f",
+      "ownerId": "db937bc6-d8e8-5041-9eb5-5d1f49fe436e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides attributive data and metadata to allow a model element to be\nannotated with an image to be used in its graphical rendering or as a marker to\nadorn graphical or textual renderings."
+      }
+    },
+    {
+      "id": "2944dca3-87bc-5aea-ba2d-db4d6f3d594f",
+      "ownerId": "db937bc6-d8e8-5041-9eb5-5d1f49fe436e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "ownerId": "db937bc6-d8e8-5041-9eb5-5d1f49fe436e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Image"
+      }
+    },
+    {
+      "id": "4559a03c-3eca-566e-97ab-4675a011b24d",
+      "ownerId": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Image provides the data necessary for the physical definition of\na graphical image."
+      }
+    },
+    {
+      "id": "27213887-8616-5fd8-99dd-8ca1ed2eab0f",
+      "ownerId": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "content",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "9aab14ad-fec5-57ad-92f0-a6a3c031b743",
+      "ownerId": "27213887-8616-5fd8-99dd-8ca1ed2eab0f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Binary data for the image according to the given MIME type,\nencoded as given by the encoding."
+      }
+    },
+    {
+      "id": "8ec9460c-1605-52fe-b515-f3be694a14c8",
+      "ownerId": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "encoding",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "7b63526a-82e2-5576-8697-7e5be2a6b495",
+      "ownerId": "8ec9460c-1605-52fe-b515-f3be694a14c8",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Describes how characters in the content are to be decoded into\nbinary data. At least \"base64\", \"hex\", \"identify\", and \"JSONescape\"\nshall be supported."
+      }
+    },
+    {
+      "id": "037c0762-64f5-5b62-8c9f-4dc6a4fe2e79",
+      "ownerId": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "type",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "f8ee0649-780c-5d67-b995-a910d706d7f5",
+      "ownerId": "037c0762-64f5-5b62-8c9f-4dc6a4fe2e79",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The MIME type according to which the content should be interpreted."
+      }
+    },
+    {
+      "id": "4afb94e4-4d29-55d4-9909-1f9fe1efb3fc",
+      "ownerId": "8566462c-0ed5-5a47-9fa0-435a2bfbf161",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "location",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "c163f3a2-1087-5721-83f4-734fd1edc0b1",
+      "ownerId": "4afb94e4-4d29-55d4-9909-1f9fe1efb3fc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A URI for the location of a resource containing the image content,\nas an alternative for embedding it in the content attribute."
+      }
+    },
+    {
+      "id": "e68c091e-572f-504f-8b6a-c0a95db57295",
+      "ownerId": "db937bc6-d8e8-5041-9eb5-5d1f49fe436e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "Icon"
+      }
+    },
+    {
+      "id": "ff5a581f-657f-5bb4-ab63-f9fe00b065d2",
+      "ownerId": "e68c091e-572f-504f-8b6a-c0a95db57295",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Icon metadata can be used to annotate a model element with an image to be used\nto show render the element on a diagram and/or a small image to be used as an\nadornment on a graphical or textual rendering. Alternatively, another metadata\ndefinition can be annotated with an Icon to indicate that any model element\nannotated by the containing metadata can be rendered according to the Icon."
+      }
+    },
+    {
+      "id": "81a19192-fbda-5e85-8c32-668bba5e7c45",
+      "ownerId": "e68c091e-572f-504f-8b6a-c0a95db57295",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "fullImage",
+        "types": [
+          "8566462c-0ed5-5a47-9fa0-435a2bfbf161"
+        ]
+      }
+    },
+    {
+      "id": "d8fe2449-0f31-525c-8b2a-06e08f28473c",
+      "ownerId": "81a19192-fbda-5e85-8c32-668bba5e7c45",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A full-sized image that can be used to render the annotated element on a\ngraphical view, potentially as an alternative to its standard rendering."
+      }
+    },
+    {
+      "id": "584bc413-480d-514c-86da-0b71cd99487b",
+      "ownerId": "e68c091e-572f-504f-8b6a-c0a95db57295",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "smallImage",
+        "types": [
+          "8566462c-0ed5-5a47-9fa0-435a2bfbf161"
+        ]
+      }
+    },
+    {
+      "id": "4ff7e14f-51ad-506a-bec5-7ebc01104bfd",
+      "ownerId": "584bc413-480d-514c-86da-0b71cd99487b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A smaller image that can be used as an adornment on the graphical rendering\nof the annotated element or as a marker in a textual rendering."
+      }
+    },
+    {
+      "id": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ModelingMetadata"
+      }
+    },
+    {
+      "id": "b71fd012-0798-5ea3-82ed-63f4e8a1e304",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package contains definitions of metadata generally useful for annotating models."
+      }
+    },
+    {
+      "id": "c1d486cf-6cb9-50b3-b825-55ea7fab9b99",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "e835a6de-36b4-5e4a-9b94-7e487e14e8b5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "132d2aa3-d2aa-567c-87ee-54a44745b0c2",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "I",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1bc1345c-a141-5dbc-892c-169a24fd213c",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:EnumerationDefinition",
+      "properties": {
+        "name": "StatusKind"
+      }
+    },
+    {
+      "id": "e1264401-4b44-50f9-8488-f501c4f2aacf",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "StatusKind enumerates the possible statuses of work on a model element."
+      }
+    },
+    {
+      "id": "d6c5fbbc-38a1-54a3-8a39-eb68182dbbea",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "open"
+      }
+    },
+    {
+      "id": "6bfe274c-40bb-522b-a79f-0506c0746b15",
+      "ownerId": "d6c5fbbc-38a1-54a3-8a39-eb68182dbbea",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is open."
+      }
+    },
+    {
+      "id": "c5a97ae6-db37-598f-bbf0-08c289b0f516",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "tbd"
+      }
+    },
+    {
+      "id": "bfffdf29-28a7-5076-8295-54200781e8d8",
+      "ownerId": "c5a97ae6-db37-598f-bbf0-08c289b0f516",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is to be determined."
+      }
+    },
+    {
+      "id": "2a2c7d6b-68bb-5735-918b-2e514c392ab4",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "tbr"
+      }
+    },
+    {
+      "id": "a20e2efc-53ee-5f70-af9f-8e9809bc0920",
+      "ownerId": "2a2c7d6b-68bb-5735-918b-2e514c392ab4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is to be resolved."
+      }
+    },
+    {
+      "id": "58572a1e-c770-51c1-a729-4de1bbb67c46",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "tbc"
+      }
+    },
+    {
+      "id": "97ec5e14-0a4e-5a3b-af2e-c254c399f19f",
+      "ownerId": "58572a1e-c770-51c1-a729-4de1bbb67c46",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is to be confirmed."
+      }
+    },
+    {
+      "id": "04670f38-e0d4-5a7d-a06c-94cf0270918c",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "done"
+      }
+    },
+    {
+      "id": "44706868-a5e7-5220-a6e1-00f1a3179815",
+      "ownerId": "04670f38-e0d4-5a7d-a06c-94cf0270918c",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is done."
+      }
+    },
+    {
+      "id": "6ea56c83-74dc-503e-91d6-6b080f6f638b",
+      "ownerId": "1307d3f3-b767-5671-81b8-61f1b7318885",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "closed"
+      }
+    },
+    {
+      "id": "89788582-4c9b-549c-8db2-24185f75e1bb",
+      "ownerId": "6ea56c83-74dc-503e-91d6-6b080f6f638b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Status is closed."
+      }
+    },
+    {
+      "id": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "StatusInfo"
+      }
+    },
+    {
+      "id": "f1f87fdd-17d9-5aa7-b8c8-314a2c836cb0",
+      "ownerId": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "StatusInfo is used to annotate a model element with status information."
+      }
+    },
+    {
+      "id": "fd2c712e-1f6b-5a58-a039-3cd6f98bc89b",
+      "ownerId": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "originator",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "17e1ba7b-6c24-59f8-8901-a2b8f1fc18f3",
+      "ownerId": "fd2c712e-1f6b-5a58-a039-3cd6f98bc89b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The originator of the annotated element."
+      }
+    },
+    {
+      "id": "23c7b99a-174c-53a3-8b9a-a29f016ceae5",
+      "ownerId": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "owner",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "211637d0-6abb-55dd-a506-c0567318e7bd",
+      "ownerId": "23c7b99a-174c-53a3-8b9a-a29f016ceae5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The current owner of the annotated element."
+      }
+    },
+    {
+      "id": "0bde1250-2c1d-5e63-9ef7-96fab8dc4d23",
+      "ownerId": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "status",
+        "types": [
+          "1307d3f3-b767-5671-81b8-61f1b7318885"
+        ]
+      }
+    },
+    {
+      "id": "4706bdea-347a-563e-8144-cea9b9e55211",
+      "ownerId": "0bde1250-2c1d-5e63-9ef7-96fab8dc4d23",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The current status of work on the annotated element (required)."
+      }
+    },
+    {
+      "id": "ec8e5695-8298-59f9-8a23-64675d2476c3",
+      "ownerId": "d1cb396f-8668-5fbc-bd8c-cac2cf590eb1",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ItemUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "risk",
+        "types": [
+          "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a"
+        ]
+      }
+    },
+    {
+      "id": "82806fad-fb21-5845-83c0-d7ce08de36bd",
+      "ownerId": "ec8e5695-8298-59f9-8a23-64675d2476c3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "An assessment of risk for the annotated element."
+      }
+    },
+    {
+      "id": "982be214-e08c-5c33-a26e-cab7e6e4e635",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "Rationale"
+      }
+    },
+    {
+      "id": "ef770837-7d83-5148-b104-724c7e8e2a3d",
+      "ownerId": "982be214-e08c-5c33-a26e-cab7e6e4e635",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Rationale is used to explain a choice or other decision made related to the\nannotated element."
+      }
+    },
+    {
+      "id": "5af5e2dc-601d-5f30-9e70-8804c0b1b499",
+      "ownerId": "982be214-e08c-5c33-a26e-cab7e6e4e635",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "text",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "bd85bcf6-0cd4-5e0f-81dd-b4f124d7138c",
+      "ownerId": "5af5e2dc-601d-5f30-9e70-8804c0b1b499",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A textual description of the rationale (required)."
+      }
+    },
+    {
+      "id": "07d908a8-19b3-540f-a5f9-8398a64b77bc",
+      "ownerId": "982be214-e08c-5c33-a26e-cab7e6e4e635",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "explanation",
+        "types": [
+          "e835a6de-36b4-5e4a-9b94-7e487e14e8b5"
+        ]
+      }
+    },
+    {
+      "id": "9e589b05-3f9f-51af-a440-9ee0350bb9d1",
+      "ownerId": "07d908a8-19b3-540f-a5f9-8398a64b77bc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A reference to a feature that provides a formal explanation of the rationale.\n(For example, a trade study whose result explains the choice of a certain alternative)."
+      }
+    },
+    {
+      "id": "efb67ed2-130d-5faa-a77c-da0ec723fc2a",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "Issue"
+      }
+    },
+    {
+      "id": "09a8c213-cde2-55ea-8fd0-b598986428ee",
+      "ownerId": "efb67ed2-130d-5faa-a77c-da0ec723fc2a",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Issue is used to record some issue concerning the annotated element."
+      }
+    },
+    {
+      "id": "43f19707-38ac-5fd5-9e42-ee1027d4a0f3",
+      "ownerId": "efb67ed2-130d-5faa-a77c-da0ec723fc2a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "text",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "bcdc0ab4-7b9c-57b3-b9ab-a9a6ba5da5ae",
+      "ownerId": "43f19707-38ac-5fd5-9e42-ee1027d4a0f3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A textual description of the issue."
+      }
+    },
+    {
+      "id": "8995e80f-26ba-58e4-bd3d-467d5d6d945c",
+      "ownerId": "467ed730-95d1-5301-bbdc-2849218e4581",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "Refinement",
+        "shortName": "refinement"
+      }
+    },
+    {
+      "id": "1be7c8aa-64a7-5f43-948e-14564ebe9d65",
+      "ownerId": "8995e80f-26ba-58e4-bd3d-467d5d6d945c",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Refinement is used to identify a dependency as modeling a refinement relationship.\nIn such a relationship, the source elements of the relationship provide a more precise and/or\naccurate representation than the target elements."
+      }
+    },
+    {
+      "id": "d57775fa-e3f3-5c2b-a292-24324a34d3fc",
+      "ownerId": "8995e80f-26ba-58e4-bd3d-467d5d6d945c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "b92871e6-f585-56c7-8a88-ef8934ab7f2d"
+        ],
+        "types": [
+          "25a08941-1439-5bf2-81c4-179f558b487b"
+        ]
+      }
+    },
+    {
+      "id": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ParametersOfInterestMetadata"
+      }
+    },
+    {
+      "id": "0f9ef0e0-4395-5018-8392-99402a303c1c",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package contains definitions of metadata to identify key parameters of interest,\nincluding measures of effectiveness (MOE) and other key measures of performance (MOP)."
+      }
+    },
+    {
+      "id": "0f1e7438-b5db-5cd6-92bc-499b09f947a0",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "H",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "084d38e9-50d8-5a37-bb7c-7b3db8f0c387",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "measuresOfEffectiveness"
+      }
+    },
+    {
+      "id": "bca7e20e-ffd5-56e9-9e9f-b16dcdb3d527",
+      "ownerId": "084d38e9-50d8-5a37-bb7c-7b3db8f0c387",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Base feature for attributes that are measures of effectiveness."
+      }
+    },
+    {
+      "id": "456e3aca-8618-536c-b328-ee1db5b42ea8",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "measuresOfPerformance"
+      }
+    },
+    {
+      "id": "7d089fab-a56f-56e1-9a4c-ca82f3c47e76",
+      "ownerId": "456e3aca-8618-536c-b328-ee1db5b42ea8",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Base feature for attributes that are measures of performance."
+      }
+    },
+    {
+      "id": "cfca0635-dd67-5a64-90b9-1fd9026c1653",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "MeasureOfEffectiveness",
+        "shortName": "moe"
+      }
+    },
+    {
+      "id": "c3df2c3b-cd40-5e07-b30b-8ec52c8ba1b7",
+      "ownerId": "cfca0635-dd67-5a64-90b9-1fd9026c1653",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "cfca0635-dd67-5a64-90b9-1fd9026c1653"
+      }
+    },
+    {
+      "id": "4aa80117-c32a-502c-aad0-2762a385b644",
+      "ownerId": "cfca0635-dd67-5a64-90b9-1fd9026c1653",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "MeasureOfEffectiveness is semantic metadata for identifying an attribute as a\nmeasure of effectiveness."
+      }
+    },
+    {
+      "id": "3c233aae-b183-5c41-8ee8-94a4483bbc0a",
+      "ownerId": "cfca0635-dd67-5a64-90b9-1fd9026c1653",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "d73888ca-9860-5032-80b2-5977bf885c7d",
+      "ownerId": "cfca0635-dd67-5a64-90b9-1fd9026c1653",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "measuresOfEffectiveness meta SysML::Usage"
+      }
+    },
+    {
+      "id": "2c943638-ecfe-50e8-aff1-78c9000e33b7",
+      "ownerId": "39fd7b39-d632-5393-9f7b-5b041cfe8db1",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "MeasureOfPerformance",
+        "shortName": "mop"
+      }
+    },
+    {
+      "id": "a771b1e0-e2fc-57d6-96b5-75581c055f26",
+      "ownerId": "2c943638-ecfe-50e8-aff1-78c9000e33b7",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "2c943638-ecfe-50e8-aff1-78c9000e33b7"
+      }
+    },
+    {
+      "id": "9b13d332-21aa-5646-92ea-d2e62c8c954b",
+      "ownerId": "2c943638-ecfe-50e8-aff1-78c9000e33b7",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "MeasureOfPerformance is semantic metadata for identifying an attribute as a\nmeasure of performance."
+      }
+    },
+    {
+      "id": "fc78ca25-8a39-56d7-a945-d3ac3739b6ec",
+      "ownerId": "2c943638-ecfe-50e8-aff1-78c9000e33b7",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "a0633896-c5d5-5060-819d-47fec6c45e8e",
+      "ownerId": "2c943638-ecfe-50e8-aff1-78c9000e33b7",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "measuresOfPerformance meta SysML::Usage"
+      }
+    },
+    {
+      "id": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "RiskMetadata"
+      }
+    },
+    {
+      "id": "0b91103b-e32e-58ce-a0bf-3955933ac5b4",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package defines metadata for annotating model elements with assessments of risk."
+      }
+    },
+    {
+      "id": "5cb0fc33-a27d-51f1-8626-48f6278e320f",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "F",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "096b8046-7325-53af-b4ed-52769958b5d6",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Level"
+      }
+    },
+    {
+      "id": "9bf0dcdb-a3eb-50d4-9300-02b424679eeb",
+      "ownerId": "096b8046-7325-53af-b4ed-52769958b5d6",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "specific": "096b8046-7325-53af-b4ed-52769958b5d6"
+      }
+    },
+    {
+      "id": "ebb30fda-aa04-5947-b2b3-186ad0df9263",
+      "ownerId": "096b8046-7325-53af-b4ed-52769958b5d6",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A Level is a Real number in the interval 0.0 to 1.0, inclusive."
+      }
+    },
+    {
+      "id": "f187730f-bd15-57fe-87c4-62a03394cf98",
+      "ownerId": "096b8046-7325-53af-b4ed-52769958b5d6",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "result": "that >= 0.0 and that <= 1.0"
+      }
+    },
+    {
+      "id": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:EnumerationDefinition",
+      "properties": {
+        "name": "LevelEnum"
+      }
+    },
+    {
+      "id": "8f71a7dd-24b9-50ea-b9eb-f5dbc841457c",
+      "ownerId": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "096b8046-7325-53af-b4ed-52769958b5d6",
+        "specific": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65"
+      }
+    },
+    {
+      "id": "bcea6c74-aef5-53b5-bafa-9502b19216e3",
+      "ownerId": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "LevelEnum provides standard probability Levels for low, medium and high risks."
+      }
+    },
+    {
+      "id": "b69d149d-a33e-5458-8b5a-ee573cef7b74",
+      "ownerId": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "low",
+        "value": "0.25"
+      }
+    },
+    {
+      "id": "5a6e697b-2668-51a9-992b-4de8c7f804a4",
+      "ownerId": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "medium",
+        "value": "0.50"
+      }
+    },
+    {
+      "id": "936da7f8-c5df-57e8-a80d-064a98d83972",
+      "ownerId": "2918a1f2-84f8-52d0-9a20-f1aa8eadbe65",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "high",
+        "value": "0.75"
+      }
+    },
+    {
+      "id": "ef359ce9-4229-5d49-ba17-66da507f75f7",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RiskLevel"
+      }
+    },
+    {
+      "id": "27f7b1c7-db20-5ddd-8773-5bc43cd9577c",
+      "ownerId": "ef359ce9-4229-5d49-ba17-66da507f75f7",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "RiskLevel gives the probability of a risk occurring and, optionally, the impact\nif the risk occurs."
+      }
+    },
+    {
+      "id": "9a9b2725-6a04-5775-bfae-480c9d477d62",
+      "ownerId": "ef359ce9-4229-5d49-ba17-66da507f75f7",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "probability",
+        "types": [
+          "096b8046-7325-53af-b4ed-52769958b5d6"
+        ]
+      }
+    },
+    {
+      "id": "66fb1a47-bf84-55dd-9bee-9ee6be433a39",
+      "ownerId": "9a9b2725-6a04-5775-bfae-480c9d477d62",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The probability that a risk will occur."
+      }
+    },
+    {
+      "id": "13a7d543-2a1b-55f6-b027-48e2b5ca4735",
+      "ownerId": "ef359ce9-4229-5d49-ba17-66da507f75f7",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "impact",
+        "types": [
+          "096b8046-7325-53af-b4ed-52769958b5d6"
+        ]
+      }
+    },
+    {
+      "id": "4e949d50-56aa-58f6-b9ce-2264ad306437",
+      "ownerId": "13a7d543-2a1b-55f6-b027-48e2b5ca4735",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The impact of the risk if it occurs (with 0.0 being no impact and 1.0 being\nthe most severe impact)."
+      }
+    },
+    {
+      "id": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:EnumerationDefinition",
+      "properties": {
+        "name": "RiskLevelEnum"
+      }
+    },
+    {
+      "id": "12515c98-4308-5783-99d9-0bf6be82da15",
+      "ownerId": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "ef359ce9-4229-5d49-ba17-66da507f75f7",
+        "specific": "484d2f17-1cb7-540d-be0b-6c45a0035ea1"
+      }
+    },
+    {
+      "id": "5ee58a52-bf18-5a84-8e56-b1d8a7ac13a3",
+      "ownerId": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "RiskLevelEnum enumerates standard RiskLevels for low, medium and high risks\n(without including impact)."
+      }
+    },
+    {
+      "id": "763ef62f-4e13-5e26-9a07-a955861c61af",
+      "ownerId": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "low",
+        "value": "new RiskLevel(probability = LevelEnum::low)"
+      }
+    },
+    {
+      "id": "8dc9f8f9-c7e5-5322-867f-b9be4e00bb4a",
+      "ownerId": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "medium",
+        "value": "new RiskLevel(probability = LevelEnum::medium)"
+      }
+    },
+    {
+      "id": "aecf4c27-9b44-5e85-b2e6-d23395646865",
+      "ownerId": "484d2f17-1cb7-540d-be0b-6c45a0035ea1",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "name": "high",
+        "value": "new RiskLevel(probability = LevelEnum::high)"
+      }
+    },
+    {
+      "id": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "ownerId": "c614030c-11ce-5575-8ad8-1cdd8c7f3f62",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "Risk"
+      }
+    },
+    {
+      "id": "9644d5a2-c3a2-56f6-bada-1f8ffd98e4e4",
+      "ownerId": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Risk is used to annotate a model element with an assessment of the risk related to it\nin some typical risk areas."
+      }
+    },
+    {
+      "id": "1301a8be-bb5a-5609-8e15-10400648968d",
+      "ownerId": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "totalRisk",
+        "types": [
+          "ef359ce9-4229-5d49-ba17-66da507f75f7"
+        ]
+      }
+    },
+    {
+      "id": "4c971d6e-b65e-55eb-9538-12868f44305b",
+      "ownerId": "1301a8be-bb5a-5609-8e15-10400648968d",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The total risk associated with the annotated element."
+      }
+    },
+    {
+      "id": "3156e51c-3fc1-5e5f-9792-3d2924d08ebc",
+      "ownerId": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "technicalRisk",
+        "types": [
+          "ef359ce9-4229-5d49-ba17-66da507f75f7"
+        ]
+      }
+    },
+    {
+      "id": "ccbde356-1627-5a28-8dcd-3c4058a1e1ad",
+      "ownerId": "3156e51c-3fc1-5e5f-9792-3d2924d08ebc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The risk of unresolved technical issues regarding the annotated element."
+      }
+    },
+    {
+      "id": "2ed27d4d-17a0-5bf8-8f38-59750abd302c",
+      "ownerId": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "scheduleRisk",
+        "types": [
+          "ef359ce9-4229-5d49-ba17-66da507f75f7"
+        ]
+      }
+    },
+    {
+      "id": "b324761f-36d1-5538-b1f6-823e01ba644b",
+      "ownerId": "2ed27d4d-17a0-5bf8-8f38-59750abd302c",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The risk that work on the annotated element will not be completed on schedule."
+      }
+    },
+    {
+      "id": "2eb8276b-db44-58e1-a287-c32058304af4",
+      "ownerId": "de12afa7-58d5-5f5c-a1eb-2ef06b14c81a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "costRisk",
+        "types": [
+          "ef359ce9-4229-5d49-ba17-66da507f75f7"
+        ]
+      }
+    },
+    {
+      "id": "1bf442e9-211f-5a65-a0cd-dce7f31ba1a0",
+      "ownerId": "2eb8276b-db44-58e1-a287-c32058304af4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The risk that work on the annotated element will exceed its planned cost."
+      }
+    }
+  ]
+}

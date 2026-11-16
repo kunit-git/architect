@@ -1,0 +1,606 @@
+{
+  "id": "QuantitiesAndUnitsLibraryQuantities",
+  "label": "SysML Quantities and Units Library: Quantities",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "Quantities"
+      }
+    },
+    {
+      "id": "4b02e1dc-8053-5fb7-a173-b0c37ee4229b",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "2",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package defines the root representations for quantities and their values."
+      }
+    },
+    {
+      "id": "dd611a6e-db54-5d9f-90ae-cd97f3dcd877",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "4",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "7f046e35-99b9-5b09-8a63-421077de4aa1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "9c7198d3-6e66-5943-ac56-6a93a54f131b",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "96348131-2f11-54c6-afc8-b626783415c4",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6bd1ab4d-ce43-5047-81dd-2c6c056b2f74",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "9",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "8d27989f-fa38-59d9-a204-877a5b9cf6e9",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "69a9beea-0662-5c6f-8bbc-4730a6569253",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a3089d78-e46e-5094-a4e1-7e9d2f0432c8",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "E",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "abbfe71d-d90f-52b8-8c48-2dbdde57dc26",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "fa1628f7-d8f2-5ec4-98e3-109a10bfea05",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "H",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "32e8851d-c3e3-5d93-8c95-1866990710a5",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8022bb26-6093-56b6-9d7f-0578edec7daa",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "J",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1708d746-bc61-55bd-933d-cc81ec0d8bc1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "97fdf7b0-7701-5abd-9b9e-7d5f2f35adc6",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "M",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "675049c9-449f-526e-850a-fb6ea6d22176",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "fa546ec2-c489-557d-bcc4-9057913fc629",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "40bd547c-a769-5261-b88c-9821adc35781",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "TensorQuantityValue"
+      }
+    },
+    {
+      "id": "9e469e1c-b57a-5841-b846-6bb5f015c20c",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "specific": "40bd547c-a769-5261-b88c-9821adc35781"
+      }
+    },
+    {
+      "id": "98ae75ec-b983-5a53-a0a1-a8b924004b4f",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The value of a quantity is a tuple of one or more numbers (i.e. mathematical number values) and a reference to a measurement reference.\nThe most general case is a multi-dimensional, tensor quantity of any order. In engineering, the majority of quantities used are\nscalar and vector quantities, that are tensor quantities of order 0 and 1 respectively.\nThe measurement reference used to express a quantity value must have a type, dimensions and order that match the quantity, i.e.,\na TensorQuantityValue must use a TensorMeasurementReference, a VectorQuantityValue a VectorMeasurementReference,\nand a ScalarQuantityValue a ScalarMeasurementReference. See package MeasurementReferences for details."
+      }
+    },
+    {
+      "id": "aaa97879-0f7d-5d0e-a574-c290c55c15b0",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "isBound",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "46921b2c-d754-50e1-b515-6d1b3661e612",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "1..*",
+        "name": "num",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "100796b3-4934-57c6-9fa9-815dd6b70ca9",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "P",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mRef",
+        "types": [
+          "9327add5-c4af-5b00-90b3-1510edb55f8e"
+        ]
+      }
+    },
+    {
+      "id": "3885e5c6-d7a6-57ac-9415-666f685da287",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2"
+        ],
+        "value": "mRef.dimensions"
+      }
+    },
+    {
+      "id": "73d6336e-a446-54c0-9199-a42e5db66dcb",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "order",
+        "redefines": [
+          "82d333e7-da43-52b8-bfb4-cc0988dd98bc"
+        ]
+      }
+    },
+    {
+      "id": "bebe194d-a90f-551a-ace0-4473414a265b",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "contravariantOrder",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "2df680b7-d483-56a9-b67b-c08e2382d9f4",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "covariantOrder",
+        "types": [
+          "abbfe71d-d90f-52b8-8c48-2dbdde57dc26"
+        ]
+      }
+    },
+    {
+      "id": "e1952fc7-34cb-572a-be5e-f84b5671cf23",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "orderSum",
+        "result": "contravariantOrder + covariantOrder == order"
+      }
+    },
+    {
+      "id": "561a251d-de68-5863-a0d1-a894c6a10b9c",
+      "ownerId": "40bd547c-a769-5261-b88c-9821adc35781",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "boundMatch",
+        "result": "isBound == mRef.isBound or not isBound and mRef.isBound"
+      }
+    },
+    {
+      "id": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "VectorQuantityValue"
+      }
+    },
+    {
+      "id": "60adb2c7-5761-50ca-9bf1-5411b7c6f83d",
+      "ownerId": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "40bd547c-a769-5261-b88c-9821adc35781",
+        "specific": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+      }
+    },
+    {
+      "id": "a02cd1fe-b0f1-5065-8942-b6dd57181c8f",
+      "ownerId": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "675049c9-449f-526e-850a-fb6ea6d22176",
+        "specific": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+      }
+    },
+    {
+      "id": "d18503b8-e2b8-5f81-b663-0636d38a7e71",
+      "ownerId": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "100796b3-4934-57c6-9fa9-815dd6b70ca9"
+        ],
+        "types": [
+          "4f987397-9662-5f6e-b737-5c7c81e55d73"
+        ]
+      }
+    },
+    {
+      "id": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "ScalarQuantityValue"
+      }
+    },
+    {
+      "id": "6deffbb4-e1ed-5e63-be38-5fedee2a8d9b",
+      "ownerId": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+      }
+    },
+    {
+      "id": "fa5298c7-d159-5d64-b037-4f5cb01c7a3a",
+      "ownerId": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "96348131-2f11-54c6-afc8-b626783415c4",
+        "specific": "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+      }
+    },
+    {
+      "id": "00b9d374-0e4b-5702-b961-014f837970d0",
+      "ownerId": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "71031c03-bd7f-5d47-8dc6-3428ffb802c4"
+        ]
+      }
+    },
+    {
+      "id": "49ca805d-ffde-5763-9be0-19b174a47885",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isAbstract": true,
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "tensorQuantities",
+        "types": [
+          "40bd547c-a769-5261-b88c-9821adc35781"
+        ]
+      }
+    },
+    {
+      "id": "c631bb5f-f40f-5f0f-aa4b-1abb84674bd2",
+      "ownerId": "49ca805d-ffde-5763-9be0-19b174a47885",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Quantities are defined as self-standing features that can be used to consistently specify quantities as\nfeatures of occurrences. Each single quantity feature is subsetting the root feature tensorQuantities.\nIn other words, the codomain of a quantity feature is a suitable specialization of TensorQuantityValue."
+      }
+    },
+    {
+      "id": "9ad2e4ec-61f1-54ba-bacc-591400ab1d03",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isAbstract": true,
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "vectorQuantities",
+        "subsets": [
+          "49ca805d-ffde-5763-9be0-19b174a47885"
+        ],
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isAbstract": true,
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "scalarQuantities",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "3dVectorQuantityValue"
+      }
+    },
+    {
+      "id": "9f765aca-6a27-56f3-9722-66649193c594",
+      "ownerId": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "specific": "e5609aa8-5b97-5e29-bacb-f343b1f64165"
+      }
+    },
+    {
+      "id": "552a29aa-c719-5160-80e0-f949728007c2",
+      "ownerId": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+        "specific": "e5609aa8-5b97-5e29-bacb-f343b1f64165"
+      }
+    },
+    {
+      "id": "77ab6f68-904d-5d39-aed7-be009723b233",
+      "ownerId": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Most general representation of real 3-vector quantities"
+      }
+    },
+    {
+      "id": "d11746fc-3c64-5381-b0a2-1d6f13aff567",
+      "ownerId": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "3",
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "8e210768-9be7-52a0-991f-d99d73885877",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "i",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "name": "ThreeDVectorQuantityValue"
+      }
+    },
+    {
+      "id": "6f02c2d2-8c30-54b1-850b-871760f575f5",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "l",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Define generic aliases QuantityValue and quantities for the top level quantity attribute def and attribute."
+      }
+    },
+    {
+      "id": "002e1076-9407-558c-ba2b-a7b6fa113e0c",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "n",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "40bd547c-a769-5261-b88c-9821adc35781",
+        "name": "QuantityValue"
+      }
+    },
+    {
+      "id": "6ea46333-e0e9-5fc1-95dc-6404cf84fe39",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "q",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "49ca805d-ffde-5763-9be0-19b174a47885",
+        "name": "quantities"
+      }
+    },
+    {
+      "id": "17b28f70-da52-584e-95ba-f791608aef08",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SystemOfQuantities"
+      }
+    },
+    {
+      "id": "16c2e9d5-8363-5ac0-9b82-3ab925d044f1",
+      "ownerId": "17b28f70-da52-584e-95ba-f791608aef08",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A SystemOfQuantities represents the essentials of [VIM] concept \"system of quantities\" (https://jcgm.bipm.org/vim/en/1.3.html), defined as a\n\"set of quantities together with a set of noncontradictory equations relating those quantities\".\nIn order to establish such a set of noncontradictory equations a set of base quantities is selected. Subsequently the system of quantities is\ncompleted by adding derived quantities which are products of powers of the base quantities."
+      }
+    },
+    {
+      "id": "5fffd9fd-9b39-58b2-af89-717486efdfc7",
+      "ownerId": "17b28f70-da52-584e-95ba-f791608aef08",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "*",
+        "name": "baseQuantities",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "5b0415a9-d52a-5c63-84ca-b3a7b948dd21",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "v",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "QuantityPowerFactor"
+      }
+    },
+    {
+      "id": "d472138f-dbe8-51f0-90fe-cc7ad1148a5b",
+      "ownerId": "5b0415a9-d52a-5c63-84ca-b3a7b948dd21",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a quantity power factor, being the combination of a quantity and an exponent.\n\nA sequence of QuantityPowerFactors for the baseQuantities of a SystemOfQuantities define the QuantityDimension of a scalar quantity."
+      }
+    },
+    {
+      "id": "11401416-c8d8-5629-a0a9-080df30d479b",
+      "ownerId": "5b0415a9-d52a-5c63-84ca-b3a7b948dd21",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "quantity",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "0701edae-0e9d-59eb-a17f-68f452b6a4e3",
+      "ownerId": "5b0415a9-d52a-5c63-84ca-b3a7b948dd21",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "exponent",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "94518f1c-45ba-5593-aa93-1529677f02d9",
+      "ownerId": "81b0296f-8813-514b-9e15-8fd372143cd7",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "QuantityDimension"
+      }
+    },
+    {
+      "id": "ee351edb-ddf2-5b12-970c-0900f499012c",
+      "ownerId": "94518f1c-45ba-5593-aa93-1529677f02d9",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of quantity dimension, which is the product of powers of the set of base quantities defined for a particular system of quantities, units and scales."
+      }
+    },
+    {
+      "id": "5b8e2a32-19fd-5641-bfb8-9b890e9f5559",
+      "ownerId": "94518f1c-45ba-5593-aa93-1529677f02d9",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "*",
+        "name": "quantityPowerFactors",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ]
+      }
+    }
+  ]
+}

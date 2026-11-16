@@ -1,0 +1,1529 @@
+{
+  "id": "QuantitiesAndUnitsLibraryQuantityCalculations",
+  "label": "SysML Quantities and Units Library: QuantityCalculations",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "QuantityCalculations"
+      }
+    },
+    {
+      "id": "8576caa0-b03b-5ede-8045-f2b097bc3b3d",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "1",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package package defines calculations for the construction of and computations on ScalarQuantityValues."
+      }
+    },
+    {
+      "id": "5d1f17f8-15a4-503e-b808-89eea3062a2c",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "3",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "3fe3c048-f532-5321-9c37-0110f083f089",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "5",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "0f046979-e09e-56f5-bfaa-1d7a6b1ad7b6",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "75b08437-36f6-59bd-8999-d60f55cd0227",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "9",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f038084d-856e-5b29-8e85-fa518aa4317a",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "A",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "["
+      }
+    },
+    {
+      "id": "edefa5dc-4011-501b-96d9-13a60e62b296",
+      "ownerId": "f038084d-856e-5b29-8e85-fa518aa4317a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "6098b956-5993-5ef6-a734-38555b7cdc2c",
+        "specific": "f038084d-856e-5b29-8e85-fa518aa4317a"
+      }
+    },
+    {
+      "id": "f1b86208-40ba-5a30-971e-cc013e47e220",
+      "ownerId": "f038084d-856e-5b29-8e85-fa518aa4317a",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "num",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "7af607df-d9b4-5089-9a04-bc19edd851ba",
+      "ownerId": "f038084d-856e-5b29-8e85-fa518aa4317a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "mRef",
+        "types": [
+          "71031c03-bd7f-5d47-8dc6-3428ffb802c4"
+        ]
+      }
+    },
+    {
+      "id": "3f95f60e-6056-5096-90dd-cbad31342ed3",
+      "ownerId": "f038084d-856e-5b29-8e85-fa518aa4317a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "name": "quantity",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "64f6e69e-66df-57e3-a54c-824ee2509206",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "isZero"
+      }
+    },
+    {
+      "id": "4cd68198-da29-5e60-9bc8-254e27f7024d",
+      "ownerId": "64f6e69e-66df-57e3-a54c-824ee2509206",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "40155412-3e0a-526c-a55b-2f2983ffac26",
+        "specific": "64f6e69e-66df-57e3-a54c-824ee2509206"
+      }
+    },
+    {
+      "id": "5d1469a6-eed5-5bb4-b6c6-0d9fbc640827",
+      "ownerId": "64f6e69e-66df-57e3-a54c-824ee2509206",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "fcb14002-14cf-5e0d-88cd-f0b9d20f39eb",
+      "ownerId": "64f6e69e-66df-57e3-a54c-824ee2509206",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "NumericalFunctions::isZero(x.num)"
+      }
+    },
+    {
+      "id": "169de655-9569-5696-b30d-8235414b1e32",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "E",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "isUnit"
+      }
+    },
+    {
+      "id": "974fadd6-7de7-5b79-a940-42570d5a73b3",
+      "ownerId": "169de655-9569-5696-b30d-8235414b1e32",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "17c381c3-dbd1-5a78-9cd0-c5e0d3f88f11",
+        "specific": "169de655-9569-5696-b30d-8235414b1e32"
+      }
+    },
+    {
+      "id": "2cf999d7-4480-53a6-8af9-3f3b3a324e0e",
+      "ownerId": "169de655-9569-5696-b30d-8235414b1e32",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "74d1b238-d17b-52ce-850b-b50e28faf3e9",
+      "ownerId": "169de655-9569-5696-b30d-8235414b1e32",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "NumericalFunctions::isUnit(x.num)"
+      }
+    },
+    {
+      "id": "724632e9-0199-5bdb-ba1f-518572aba275",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "G",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "abs"
+      }
+    },
+    {
+      "id": "1052002e-14d7-5501-abe8-7b75a74784e1",
+      "ownerId": "724632e9-0199-5bdb-ba1f-518572aba275",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "7c1c8217-c3e6-5479-8b53-b4a2d34634f3",
+        "specific": "724632e9-0199-5bdb-ba1f-518572aba275"
+      }
+    },
+    {
+      "id": "f2db71fc-4f09-50ce-aa1a-768059b35300",
+      "ownerId": "724632e9-0199-5bdb-ba1f-518572aba275",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "4837de64-e602-567c-a0ee-dcf0024394d2",
+      "ownerId": "724632e9-0199-5bdb-ba1f-518572aba275",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "+"
+      }
+    },
+    {
+      "id": "f243e8a8-99b9-50c6-acb8-41067e4237c8",
+      "ownerId": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "186574f9-c819-5daa-8317-0d754eb7006a",
+        "specific": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f"
+      }
+    },
+    {
+      "id": "748f2f88-4760-5be7-bf83-f64ac7f1f183",
+      "ownerId": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "3c698004-cc91-5a75-b682-0f153b545aeb",
+      "ownerId": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "0..1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "23163972-a6d0-5330-a3e6-987a39a7d8f5",
+      "ownerId": "20c9d4f6-6b3a-512f-ae00-c97660f81d2f",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "6b32f7d0-d4c7-5544-a9c2-445a5290475e",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "-"
+      }
+    },
+    {
+      "id": "723954ea-54a7-5fd6-9d58-ce599eb4e8a0",
+      "ownerId": "6b32f7d0-d4c7-5544-a9c2-445a5290475e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e800868a-edfd-5b2b-ade4-dba36416d09b",
+        "specific": "6b32f7d0-d4c7-5544-a9c2-445a5290475e"
+      }
+    },
+    {
+      "id": "3edd0b06-b321-5364-8874-3af9c1b24f06",
+      "ownerId": "6b32f7d0-d4c7-5544-a9c2-445a5290475e",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "a1ac10b0-464b-5db5-891a-8b4fbca3931e",
+      "ownerId": "6b32f7d0-d4c7-5544-a9c2-445a5290475e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "0..1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "35510b5e-5126-50d1-bd60-0b666b3500c8",
+      "ownerId": "6b32f7d0-d4c7-5544-a9c2-445a5290475e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "6180c17d-757d-5a3f-9a70-95f324903dd8",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "L",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "*"
+      }
+    },
+    {
+      "id": "5a362d9c-3a2b-5a5d-803c-4cfb362a56be",
+      "ownerId": "6180c17d-757d-5a3f-9a70-95f324903dd8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "55a763d7-b4c8-5493-921b-b1aa23dbbb1b",
+        "specific": "6180c17d-757d-5a3f-9a70-95f324903dd8"
+      }
+    },
+    {
+      "id": "0df0816d-67f4-5066-88c6-38f51682220e",
+      "ownerId": "6180c17d-757d-5a3f-9a70-95f324903dd8",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "06ecadb3-4dd2-579b-9fea-0b3b52eba19f",
+      "ownerId": "6180c17d-757d-5a3f-9a70-95f324903dd8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "10476e5a-1c97-56d7-bb4f-6cf9cbb3493d",
+      "ownerId": "6180c17d-757d-5a3f-9a70-95f324903dd8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "/"
+      }
+    },
+    {
+      "id": "5dccaa39-68c1-509d-b3e8-3de02cc32dc0",
+      "ownerId": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "246071cc-2a59-5cdf-8019-4707c4811bc8",
+        "specific": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb"
+      }
+    },
+    {
+      "id": "d04b956e-7105-54f4-afb0-b0c71d17ce92",
+      "ownerId": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "b9d5ab22-73ce-5a21-90e0-cf505b2fd285",
+      "ownerId": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "4e807844-56b8-5815-89b6-80f4af1f4d91",
+      "ownerId": "bd96bcbd-4f3e-5e40-97e2-9e354d4b72bb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "d073b070-d6b5-553a-b846-ae7388dfc413",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "P",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "**"
+      }
+    },
+    {
+      "id": "fb22e091-160d-51b0-9f4f-b179774572f2",
+      "ownerId": "d073b070-d6b5-553a-b846-ae7388dfc413",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "518aca9d-e97a-562c-a2b4-a6123c385e0c",
+        "specific": "d073b070-d6b5-553a-b846-ae7388dfc413"
+      }
+    },
+    {
+      "id": "8c6870f3-0537-59ea-9465-ae826759dda1",
+      "ownerId": "d073b070-d6b5-553a-b846-ae7388dfc413",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "fe66d385-1d70-50d1-b0e1-c70a8bc94bf7",
+      "ownerId": "d073b070-d6b5-553a-b846-ae7388dfc413",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "690793b8-54de-5ff6-9286-21d1528ffc61",
+      "ownerId": "d073b070-d6b5-553a-b846-ae7388dfc413",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "^"
+      }
+    },
+    {
+      "id": "f100c7c7-44f6-5890-96a5-a0f2cfbc20c3",
+      "ownerId": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "7152750a-6f51-55e7-b67f-1bea676a6f27",
+        "specific": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b"
+      }
+    },
+    {
+      "id": "93491966-e910-540c-9303-68e38b7d6a1a",
+      "ownerId": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "555f0b1e-5a9e-5c7a-85cd-129f078512d9",
+      "ownerId": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "6b7468b6-cfa6-5ad3-87d3-e4f31db95c66",
+      "ownerId": "0be6cdbb-b4d6-55d6-aa79-2bfb63320c9b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "d9b3e227-c7bd-5082-b3bd-36fdc6998081",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "<"
+      }
+    },
+    {
+      "id": "ad450028-ee9d-56dd-ad56-4d37a008ba72",
+      "ownerId": "d9b3e227-c7bd-5082-b3bd-36fdc6998081",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "add28fcd-95ca-56bf-a426-8f618f87e39e",
+        "specific": "d9b3e227-c7bd-5082-b3bd-36fdc6998081"
+      }
+    },
+    {
+      "id": "dc4b9e5e-f46f-5371-913e-6e22a98b52f3",
+      "ownerId": "d9b3e227-c7bd-5082-b3bd-36fdc6998081",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "efa0c342-169d-51ce-adeb-bdb688538f62",
+      "ownerId": "d9b3e227-c7bd-5082-b3bd-36fdc6998081",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "97ed5458-a20c-56d8-961d-2b0825c0e686",
+      "ownerId": "d9b3e227-c7bd-5082-b3bd-36fdc6998081",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": ">"
+      }
+    },
+    {
+      "id": "7ebc9ddf-e829-5d20-947d-88af70527b4d",
+      "ownerId": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "92515853-a52f-57cf-bd6b-050d75442a7d",
+        "specific": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810"
+      }
+    },
+    {
+      "id": "e86e753d-7421-51d0-a1a5-87b48526e512",
+      "ownerId": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "c563be43-a5a5-5654-a572-1fd6343c61d8",
+      "ownerId": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "870dd3da-d2dc-5d5f-b070-1d83809996c5",
+      "ownerId": "11aa9ed0-2e3f-5a6b-9379-c6e48dd52810",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "0d0008c5-4b18-5354-8962-e60d8eda618f",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "<="
+      }
+    },
+    {
+      "id": "272d7bbc-fa21-5dba-b2d1-ccbb453d1bab",
+      "ownerId": "0d0008c5-4b18-5354-8962-e60d8eda618f",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "75728528-e6c8-5529-b404-f8fbc1d07489",
+        "specific": "0d0008c5-4b18-5354-8962-e60d8eda618f"
+      }
+    },
+    {
+      "id": "035a5c9b-ea43-5995-a14f-907be1667440",
+      "ownerId": "0d0008c5-4b18-5354-8962-e60d8eda618f",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "5815d0ed-da13-584e-a33f-71668c8a3efc",
+      "ownerId": "0d0008c5-4b18-5354-8962-e60d8eda618f",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "de01f31a-d8ee-5b48-a1dd-e2224a71a32b",
+      "ownerId": "0d0008c5-4b18-5354-8962-e60d8eda618f",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": ">="
+      }
+    },
+    {
+      "id": "5fe307eb-d66e-58d1-944b-7322cd06dacd",
+      "ownerId": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "518696b9-ebf4-5f17-a54f-7f4b99dbbd34",
+        "specific": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd"
+      }
+    },
+    {
+      "id": "8a4d06dc-18ab-505b-85f5-b730f9bdb7fb",
+      "ownerId": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "ec719897-2041-5c9f-906b-b7c20ad65c37",
+      "ownerId": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "58762c90-f178-5a89-a4ce-5b4b7b58826b",
+      "ownerId": "60326d7b-8dd3-569b-b3a9-81e1b0434ddd",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "max"
+      }
+    },
+    {
+      "id": "2506c85c-3373-58e4-be94-52d76df4cf7b",
+      "ownerId": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c68d15c-3dfa-5e3c-b01d-aac60ed15fb3",
+        "specific": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8"
+      }
+    },
+    {
+      "id": "3ccd1855-857b-5706-9f54-4117ed168bd1",
+      "ownerId": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "146c40a2-9e9c-5797-b972-7c6f747c42ec",
+      "ownerId": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "580d59d4-54c5-5245-a82c-38f4ab3c8551",
+      "ownerId": "78c7b27e-b5d5-58e7-9301-2c6a86e628c8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "73bfa802-b37a-5558-9d7e-0cacd7515f28",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "min"
+      }
+    },
+    {
+      "id": "0591e727-3acc-5a50-9289-519656e62edc",
+      "ownerId": "73bfa802-b37a-5558-9d7e-0cacd7515f28",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e1e61623-fa0e-563f-adeb-807fe00538cf",
+        "specific": "73bfa802-b37a-5558-9d7e-0cacd7515f28"
+      }
+    },
+    {
+      "id": "a5354e3c-b1e7-590e-855b-104f48f7d884",
+      "ownerId": "73bfa802-b37a-5558-9d7e-0cacd7515f28",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "1b21f301-178e-541b-b3ee-01034dc0f9a1",
+      "ownerId": "73bfa802-b37a-5558-9d7e-0cacd7515f28",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "a4edfac2-fd12-5ae9-ad83-16b0cf239119",
+      "ownerId": "73bfa802-b37a-5558-9d7e-0cacd7515f28",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "=="
+      }
+    },
+    {
+      "id": "d97e72d9-791d-5379-8c53-65b76f99acb2",
+      "ownerId": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "cebb1c34-39f1-56bd-984a-19c830c876d4",
+        "specific": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7"
+      }
+    },
+    {
+      "id": "122da42a-b5ee-512d-b346-c0b6873124ed",
+      "ownerId": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "7d033ed6-8aae-50fe-aff2-a3f9a5d23f81",
+      "ownerId": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "y",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "5c26a36d-2ff4-5172-a7db-028db20d5cb7",
+      "ownerId": "108e83b0-a7a3-56b6-bed4-7c60c8337bc7",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ]
+      }
+    },
+    {
+      "id": "d0c1e4e4-484b-5dc9-ae3b-d946beb7740f",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "sqrt"
+      }
+    },
+    {
+      "id": "2f3ec204-fe92-5ab4-b9b1-dc6a75670322",
+      "ownerId": "d0c1e4e4-484b-5dc9-ae3b-d946beb7740f",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "7746ff3f-5213-50f3-9fdb-9c0aa57da3ae",
+      "ownerId": "d0c1e4e4-484b-5dc9-ae3b-d946beb7740f",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "de86253c-85a0-5df3-ae9e-6cc02a43c8e5",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "floor"
+      }
+    },
+    {
+      "id": "d0d54030-c588-5bba-ad0f-85b04ed7bcc1",
+      "ownerId": "de86253c-85a0-5df3-ae9e-6cc02a43c8e5",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "5d88f044-fb10-54fa-a49f-e7d87adc1733",
+      "ownerId": "de86253c-85a0-5df3-ae9e-6cc02a43c8e5",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "c20e72b3-7f21-5ef5-a265-772d397f0949",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "round"
+      }
+    },
+    {
+      "id": "43c7182a-e478-5932-b3a8-d1fda13bceb4",
+      "ownerId": "c20e72b3-7f21-5ef5-a265-772d397f0949",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "325de450-b3ce-565c-99a2-7ccfe61e3336",
+      "ownerId": "c20e72b3-7f21-5ef5-a265-772d397f0949",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "e22d425c-247d-5b19-9d3e-41a5760f28c8",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ToString"
+      }
+    },
+    {
+      "id": "926f5e1c-3c23-55b0-a48d-2b1ec02eed1c",
+      "ownerId": "e22d425c-247d-5b19-9d3e-41a5760f28c8",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "34955df9-1373-515b-8d36-5a1964bb4e5a",
+        "specific": "e22d425c-247d-5b19-9d3e-41a5760f28c8"
+      }
+    },
+    {
+      "id": "a0e7af72-00bf-5637-be7c-750b01923ec7",
+      "ownerId": "e22d425c-247d-5b19-9d3e-41a5760f28c8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "2dd2d05a-dcf4-53ab-b263-a01fda4597ab",
+      "ownerId": "e22d425c-247d-5b19-9d3e-41a5760f28c8",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "df6044fb-d959-5b2a-9abb-17ace02c0b05",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ToInteger"
+      }
+    },
+    {
+      "id": "65331dd0-38aa-51a9-bd14-d1845ea0fa79",
+      "ownerId": "df6044fb-d959-5b2a-9abb-17ace02c0b05",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "28c183eb-c671-5b41-83cd-c9dd75394a65",
+      "ownerId": "df6044fb-d959-5b2a-9abb-17ace02c0b05",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "09178fae-3aa1-523d-97ec-967f58eba5d5"
+        ]
+      }
+    },
+    {
+      "id": "5e6e2475-b013-5f77-a32a-31498689df7b",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ToRational"
+      }
+    },
+    {
+      "id": "99c8afe2-083e-5eb9-931c-f63bf63b285c",
+      "ownerId": "5e6e2475-b013-5f77-a32a-31498689df7b",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "60385c0c-f253-55cc-accf-c02af07d192a",
+      "ownerId": "5e6e2475-b013-5f77-a32a-31498689df7b",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "2770a5df-e209-5c7e-8379-85775f62e541"
+        ]
+      }
+    },
+    {
+      "id": "f5f4aab1-bcd6-5e33-8de8-d5546bfb290f",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ToReal"
+      }
+    },
+    {
+      "id": "973136bc-62b3-58cc-baf0-817600cc07e0",
+      "ownerId": "f5f4aab1-bcd6-5e33-8de8-d5546bfb290f",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "053c6ce5-9584-5aef-b68d-ce90c156ec18",
+      "ownerId": "f5f4aab1-bcd6-5e33-8de8-d5546bfb290f",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "0bd4152f-97ed-5c85-92af-0b3b0553ae90",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ToDimensionOneValue"
+      }
+    },
+    {
+      "id": "84d5846f-ddf8-5d11-8fcc-9f18d84e7ad9",
+      "ownerId": "0bd4152f-97ed-5c85-92af-0b3b0553ae90",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "dbb12a8d-5c5a-5ec9-9b1c-1aea38cab1d8",
+      "ownerId": "0bd4152f-97ed-5c85-92af-0b3b0553ae90",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "3832beab-70a2-5798-9547-ff77d3ccd8b3"
+        ]
+      }
+    },
+    {
+      "id": "bb9404da-4659-5615-b381-99190917617d",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "sum"
+      }
+    },
+    {
+      "id": "a406b5fb-9177-5b03-abf2-e76c7adf1973",
+      "ownerId": "bb9404da-4659-5615-b381-99190917617d",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "268e26c5-ea75-5d8f-a3a1-0f7e411ca17a",
+        "specific": "bb9404da-4659-5615-b381-99190917617d"
+      }
+    },
+    {
+      "id": "7306907a-0584-5771-8f8e-5535a4bc111b",
+      "ownerId": "bb9404da-4659-5615-b381-99190917617d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "0..*",
+        "name": "collection",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "50789ad2-0ebc-5df7-9c49-202cb7280081",
+      "ownerId": "bb9404da-4659-5615-b381-99190917617d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "zero",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "39f8ebb0-b2cf-5a9d-a472-231de06e0524",
+      "ownerId": "bb9404da-4659-5615-b381-99190917617d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "result": "isZero(zero)"
+      }
+    },
+    {
+      "id": "72ffda74-3c9e-59ec-8504-6d1292ea3c5e",
+      "ownerId": "bb9404da-4659-5615-b381-99190917617d",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ],
+        "value": "NumericalFunctions::sum0(collection, zero)"
+      }
+    },
+    {
+      "id": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "product"
+      }
+    },
+    {
+      "id": "49f275da-42c9-543e-a63e-ba269c8de931",
+      "ownerId": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "324dc6a6-ac55-5391-839d-9c8f32db7f84",
+        "specific": "50d2d822-dbde-519e-85a0-d642f65124d7"
+      }
+    },
+    {
+      "id": "ddddd723-443c-52f3-8ca2-63dd347f0b82",
+      "ownerId": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "0..*",
+        "name": "collection",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "630e9392-7b61-5f54-bd9e-661c65b21838",
+      "ownerId": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "one",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "93bfbae4-e243-5f6d-b8ba-4b532ed2b449",
+      "ownerId": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "result": "isUnit(one)"
+      }
+    },
+    {
+      "id": "f095823e-a76e-55a8-9553-85b9600b0c71",
+      "ownerId": "50d2d822-dbde-519e-85a0-d642f65124d7",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ],
+        "value": "NumericalFunctions::product1(collection, one)"
+      }
+    },
+    {
+      "id": "6bee33ef-fb5b-5231-b977-dc18cc6d282a",
+      "ownerId": "9ab5d58b-61bf-505b-8fa0-ad5e30d39f1e",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:CalculationDefinition",
+      "properties": {
+        "name": "ConvertQuantity"
+      }
+    },
+    {
+      "id": "f2746fde-b3d7-5d8a-93b2-fc9cea2001b2",
+      "ownerId": "6bee33ef-fb5b-5231-b977-dc18cc6d282a",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "x",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "6486e903-c898-5eba-bea6-a4c4d83cd9f0",
+      "ownerId": "6bee33ef-fb5b-5231-b977-dc18cc6d282a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "targetMRef",
+        "types": [
+          "71031c03-bd7f-5d47-8dc6-3428ffb802c4"
+        ]
+      }
+    },
+    {
+      "id": "a4f16c0d-2407-5f95-85c3-e421c7b6099d",
+      "ownerId": "6bee33ef-fb5b-5231-b977-dc18cc6d282a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "isReturn": true,
+        "multiplicity": "1",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    }
+  ]
+}

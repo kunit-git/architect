@@ -1,0 +1,5390 @@
+{
+  "id": "QuantitiesAndUnitsLibraryISQCondensedMatter",
+  "label": "SysML Quantities and Units Library: ISQCondensedMatter",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ISQCondensedMatter"
+      }
+    },
+    {
+      "id": "79d68ddd-509b-5429-aaf9-72eae772bc07",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "0K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International System of Quantities and Units\nGenerated on 2025-03-13T15:00:05Z from standard ISO-80000-12:2019 \"Condensed matter physics\"\nsee also https://www.iso.org/standard/63480.html\n\nNote 1: In documentation comments, AsciiMath notation (see http://asciimath.org/) is used for mathematical concepts,\nwith Greek letters in Unicode encoding. In running text, AsciiMath is placed between backticks.\nNote 2: For vector and tensor quantities currently the unit and quantity value type for their (scalar) magnitude is\ndefined, as well as their typical Cartesian 3d VectorMeasurementReference (i.e. coordinate system)\nor TensorMeasurementReference."
+      }
+    },
+    {
+      "id": "959a948d-5d2f-50e3-acc3-9d26a3de244e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "0f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6a27bb3a-5e8a-5c82-b3cf-8e2601f3f81f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "1",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "81b0296f-8813-514b-9e15-8fd372143cd7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1e2ba2b5-f6cc-5713-9862-c5c4302d68e2",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "1K",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "10c47b7a-d3be-5c05-90e1-b9f1a6c90f20",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "1f",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "cef8b334-d450-5256-9daa-61e6612e29eb",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "3131cde2-5bde-553a-b551-eb3989ac8a58",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "2",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Quantity definitions referenced from other ISQ packages"
+      }
+    },
+    {
+      "id": "54479499-e560-5c82-a3c0-1ce80a0cc7eb",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "2K",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "da873a75-e4bb-527d-878f-12ca54bce351",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a032c377-7f68-57e2-91ce-6d29f43c881d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "2f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d705de1c-b058-5139-83e1-72f89a7781d7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6e7edd31-12ca-5e15-a9cd-1c39194851c0",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "3",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "0076935f-7264-587a-bf3b-c68de54e3739",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "33194392-812e-5c38-85de-582166aae542",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "3K",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3022688e-d55a-5696-92ee-0841851ad8a9",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d34789ec-b0e4-5261-8c3e-566cffeaedf6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "3f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d62e1d5b-7801-5d63-967c-c2705e2f056e",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "bb868719-9881-5caf-b7c2-d04a5149a5d1",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "4",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "27c89931-43b1-55ec-8107-4ae381e94b6b",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "eea37d04-c5cb-5b87-bc0a-f9b602bd238c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "4K",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "4bc0d295-86d7-5f16-b7df-a89ad8bd937c",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f4df356c-bc7e-5160-839c-1229659e24f2",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "4f",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ddb5313b-b376-5c69-9300-90133bcdf1d4",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-1.1 lattice vector"
+      }
+    },
+    {
+      "id": "2b77285a-e779-5811-a67f-b40fa2f72e26",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "5K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianLattice3dVector"
+      }
+    },
+    {
+      "id": "72661078-0ae6-55a9-826e-b96b4077a171",
+      "ownerId": "2b77285a-e779-5811-a67f-b40fa2f72e26",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "2b77285a-e779-5811-a67f-b40fa2f72e26"
+      }
+    },
+    {
+      "id": "37b153cd-426a-5ecd-8fe0-3f50490dd88f",
+      "ownerId": "2b77285a-e779-5811-a67f-b40fa2f72e26",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-1.1 lattice vector\nsymbol(s): `vec(R)`\napplication domain: generic\nname: LatticeVector (specializes Displacement)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: translation vector that maps the crystal lattice on itself\nremarks: The non-SI unit ångström (Å) is widely used by x-ray crystallographers and structural chemists."
+      }
+    },
+    {
+      "id": "59a3fcf0-5fef-53fc-97c3-05ad0a4329c5",
+      "ownerId": "2b77285a-e779-5811-a67f-b40fa2f72e26",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "74d58538-b0ad-5bf8-9d0d-b5f2e1fc38f3",
+      "ownerId": "2b77285a-e779-5811-a67f-b40fa2f72e26",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "3bd06b35-ea0c-5736-8b85-afb1a9384d96",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "5f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianLattice3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "2b77285a-e779-5811-a67f-b40fa2f72e26"
+        ]
+      }
+    },
+    {
+      "id": "59bd535c-4813-5000-af22-89d14a86c11b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-1.2 fundamental lattice vector"
+      }
+    },
+    {
+      "id": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "6K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianFundamentalLattice3dVector"
+      }
+    },
+    {
+      "id": "08bf9fe3-8d72-54da-b254-bf1cbfd6596d",
+      "ownerId": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481"
+      }
+    },
+    {
+      "id": "89c69ae1-e141-54b1-9272-5c40c353a028",
+      "ownerId": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-1.2 fundamental lattice vector\nsymbol(s): `vec(a_1),vec(a_2),vec(a_3)`, `vec(a),vec(b),vec(c)`\napplication domain: generic\nname: FundamentalLatticeVector (specializes Displacement)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: fundamental translation vectors for the crystal lattice\nremarks: The lattice vector (item 12-1.1) can be given as `vec(R) = n_1 vec(a_1) + n_2 vec(a_2) + n_3 vec(a_3)` where `n_1`, `n_2` and `n_3` are integers."
+      }
+    },
+    {
+      "id": "26e77fcd-d306-58b0-86a6-39cc63097ea2",
+      "ownerId": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "abdaab40-ce3b-5834-8b13-7588b70b107a",
+      "ownerId": "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "878f8489-2ece-52c6-b302-14a130f8e4b0",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "6f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianFundamentalLattice3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "28c4ef4f-c2d9-5d8a-9141-d3a9b7d2b481"
+        ]
+      }
+    },
+    {
+      "id": "a508b816-8df5-523f-8924-ab18f75bf777",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-2.1 angular reciprocal lattice vector"
+      }
+    },
+    {
+      "id": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "7K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AngularReciprocalLatticeVectorMagnitudeValue"
+      }
+    },
+    {
+      "id": "19ce7482-f38f-54d2-8fbd-d2a2e7d8bf66",
+      "ownerId": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3"
+      }
+    },
+    {
+      "id": "d7bee205-6e3b-54e1-92af-b3b7ed552476",
+      "ownerId": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-2.1 angular reciprocal lattice vector (magnitude)\nsymbol(s): `G`\napplication domain: generic\nname: AngularReciprocalLatticeVectorMagnitude\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 0\ndefinition: vector whose scalar products with all fundamental lattice vectors are integral multiples of  `2π`\nremarks: In crystallography, however, the quantity `G/(2π)` is sometimes used."
+      }
+    },
+    {
+      "id": "f70d4818-c760-51d9-b744-1bc9d0f064f7",
+      "ownerId": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "611a97fe-304c-570e-b576-5ec81848c8b7",
+      "ownerId": "a91fafee-ad34-56af-9956-f6b5e3ddb3c3",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "680e32d3-1d14-51fa-ae7b-2226d972f381"
+        ]
+      }
+    },
+    {
+      "id": "0179e5e4-f4ea-53f8-832b-d2e24643b38c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "7f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "angularReciprocalLatticeVectorMagnitude",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a91fafee-ad34-56af-9956-f6b5e3ddb3c3"
+        ]
+      }
+    },
+    {
+      "id": "680e32d3-1d14-51fa-ae7b-2226d972f381",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "8",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AngularReciprocalLatticeVectorMagnitudeUnit"
+      }
+    },
+    {
+      "id": "e2c29973-e8f3-5284-a9a2-6b69d42a7bfe",
+      "ownerId": "680e32d3-1d14-51fa-ae7b-2226d972f381",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "680e32d3-1d14-51fa-ae7b-2226d972f381"
+      }
+    },
+    {
+      "id": "475c30d5-eab1-5669-ab56-370a70076c54",
+      "ownerId": "680e32d3-1d14-51fa-ae7b-2226d972f381",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "2fdbfe04-21b4-5ddd-a8ad-b44fc14017a1",
+      "ownerId": "475c30d5-eab1-5669-ab56-370a70076c54",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "3ecd7b00-223b-5902-a97f-6704ac6b7ae1",
+      "ownerId": "475c30d5-eab1-5669-ab56-370a70076c54",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "6e281dac-6195-5711-b20a-ba7ee7504a24",
+      "ownerId": "680e32d3-1d14-51fa-ae7b-2226d972f381",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "b45f3880-1a00-5096-afcc-83405b532c19",
+      "ownerId": "6e281dac-6195-5711-b20a-ba7ee7504a24",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "8K",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianAngularReciprocalLattice3dVector"
+      }
+    },
+    {
+      "id": "5a9a2af7-259d-5338-b2ab-0f4126fd9624",
+      "ownerId": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d"
+      }
+    },
+    {
+      "id": "bc800168-a7c2-570e-b007-edfa939239ea",
+      "ownerId": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-2.1 angular reciprocal lattice vector\nsymbol(s): `vec(G)`\napplication domain: generic\nname: AngularReciprocalLatticeVector\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 1\ndefinition: vector whose scalar products with all fundamental lattice vectors are integral multiples of  `2π`\nremarks: In crystallography, however, the quantity `G/(2π)` is sometimes used."
+      }
+    },
+    {
+      "id": "b4b05fb0-16f8-5cc1-b8d3-c87fee65a0f0",
+      "ownerId": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "a0c0e14c-ad17-597b-94fc-f2f7b59cab59",
+      "ownerId": "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3323b628-3016-5c49-8d18-258299431bad"
+        ]
+      }
+    },
+    {
+      "id": "efee38a8-a4af-5c78-9aa6-33ee15f112c8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "8f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianAngularReciprocalLattice3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "b0a602ff-d8fc-56ed-a9ae-a7561df1d65d"
+        ]
+      }
+    },
+    {
+      "id": "3323b628-3016-5c49-8d18-258299431bad",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "9",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianAngularReciprocalLattice3dCoordinateFrame"
+      }
+    },
+    {
+      "id": "5ab6d6c6-5ce1-5d26-9bc3-843eccf78934",
+      "ownerId": "3323b628-3016-5c49-8d18-258299431bad",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+        "specific": "3323b628-3016-5c49-8d18-258299431bad"
+      }
+    },
+    {
+      "id": "0f7d87ec-71ae-565f-a158-59556dffce6d",
+      "ownerId": "3323b628-3016-5c49-8d18-258299431bad",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f5177a94-612a-5dd9-9dbd-4fa61434defc"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "3422db44-a809-55df-8f2a-b1ddef6e95b0",
+      "ownerId": "3323b628-3016-5c49-8d18-258299431bad",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61998baf-ecb7-5b22-83d5-0cea22c8f6b7"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "6487d005-b497-5d9a-86e9-0e9c071a76e9",
+      "ownerId": "3323b628-3016-5c49-8d18-258299431bad",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "3",
+        "redefines": [
+          "a9c7ed0c-0de2-5c7d-8a2f-a7e27703e605"
+        ],
+        "types": [
+          "680e32d3-1d14-51fa-ae7b-2226d972f381"
+        ]
+      }
+    },
+    {
+      "id": "f7c90fbb-f157-59a0-9d59-c41e02c0b965",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "9K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-2.2 fundamental reciprocal lattice vector"
+      }
+    },
+    {
+      "id": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "9f",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "FundamentalReciprocalLatticeVectorMagnitudeValue"
+      }
+    },
+    {
+      "id": "7b734064-f7da-5907-805b-71760e0694c1",
+      "ownerId": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc"
+      }
+    },
+    {
+      "id": "4499bd27-6832-5289-ba78-e9fe9aba88ef",
+      "ownerId": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-2.2 fundamental reciprocal lattice vector (magnitude)\nsymbol(s): `b_1,b_2,b_3`\napplication domain: generic\nname: FundamentalReciprocalLatticeVectorMagnitude\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 0\ndefinition: fundamental translation vectors for the reciprocal lattice\nremarks: `vec(a_i) * vec(b_i) = 2π δ_(ij)`. In crystallography, however, the quantities `vec(b_j)/(2π)` are also often used."
+      }
+    },
+    {
+      "id": "e023c36f-0ebe-5f9c-ba71-157a7553e9ac",
+      "ownerId": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "f8905b1e-42ac-5a9f-8aa4-bfeedab3efb7",
+      "ownerId": "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "c97821b5-bda5-5f02-9cd6-9036a4011783"
+        ]
+      }
+    },
+    {
+      "id": "47ee2071-8395-5887-bf2f-161a9ad00213",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "A",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "fundamentalReciprocalLatticeVectorMagnitude",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "bbda9e18-bf80-53df-9b3e-0ff1a6c10dfc"
+        ]
+      }
+    },
+    {
+      "id": "c97821b5-bda5-5f02-9cd6-9036a4011783",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "AK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "FundamentalReciprocalLatticeVectorMagnitudeUnit"
+      }
+    },
+    {
+      "id": "396de186-c5d9-56ac-a7b6-151156c8e0de",
+      "ownerId": "c97821b5-bda5-5f02-9cd6-9036a4011783",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "c97821b5-bda5-5f02-9cd6-9036a4011783"
+      }
+    },
+    {
+      "id": "f200d8f1-0f63-571f-a0be-2ca883170b53",
+      "ownerId": "c97821b5-bda5-5f02-9cd6-9036a4011783",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "207ec3cc-489b-5614-aeb4-abebcb31cf4b",
+      "ownerId": "f200d8f1-0f63-571f-a0be-2ca883170b53",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "c122b5fa-65ca-56d2-88d2-f5aa26d2c8e5",
+      "ownerId": "f200d8f1-0f63-571f-a0be-2ca883170b53",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "d986da56-b992-59b8-abba-fbe50020dc9d",
+      "ownerId": "c97821b5-bda5-5f02-9cd6-9036a4011783",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "26e4149d-9118-55cc-9a91-937237f47aed",
+      "ownerId": "d986da56-b992-59b8-abba-fbe50020dc9d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "16ac67c0-fb17-5d1f-bfde-f92a37f22782",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Af",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianFundamentalReciprocalLattice3dVector"
+      }
+    },
+    {
+      "id": "20fb77bb-91dc-50b6-b1a3-083701c82f2e",
+      "ownerId": "16ac67c0-fb17-5d1f-bfde-f92a37f22782",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "16ac67c0-fb17-5d1f-bfde-f92a37f22782"
+      }
+    },
+    {
+      "id": "bcc5e1b1-3005-50a5-8fa0-d5e0d1c43563",
+      "ownerId": "16ac67c0-fb17-5d1f-bfde-f92a37f22782",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-2.2 fundamental reciprocal lattice vector\nsymbol(s): `vec(b_1),vec(b_2),vec(b_3)`\napplication domain: generic\nname: FundamentalReciprocalLatticeVector\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 1\ndefinition: fundamental translation vectors for the reciprocal lattice\nremarks: `vec(a_i) * vec(b_i) = 2π δ_(ij)`. In crystallography, however, the quantities `vec(b_j)/(2π)` are also often used."
+      }
+    },
+    {
+      "id": "8dc4e8aa-3657-59e3-9915-64491a6a853a",
+      "ownerId": "16ac67c0-fb17-5d1f-bfde-f92a37f22782",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "c8675cb8-100c-5031-b1ad-cf57f0370d31",
+      "ownerId": "16ac67c0-fb17-5d1f-bfde-f92a37f22782",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a"
+        ]
+      }
+    },
+    {
+      "id": "476443e0-6208-5607-b89e-4ee7ee1be03f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "B",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianFundamentalReciprocalLattice3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "16ac67c0-fb17-5d1f-bfde-f92a37f22782"
+        ]
+      }
+    },
+    {
+      "id": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "BK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianFundamentalReciprocalLattice3dCoordinateFrame"
+      }
+    },
+    {
+      "id": "78b9b0fb-abdb-53e7-a4c2-9766c75525c7",
+      "ownerId": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+        "specific": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a"
+      }
+    },
+    {
+      "id": "1d51047b-b631-5666-93aa-2c74361d1544",
+      "ownerId": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f5177a94-612a-5dd9-9dbd-4fa61434defc"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "b0f0004f-322f-5edc-b18f-07cfedd18532",
+      "ownerId": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61998baf-ecb7-5b22-83d5-0cea22c8f6b7"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "be4b5197-a22f-584b-9cb5-e2a265771ec8",
+      "ownerId": "dbdaadf4-4f9e-5564-9f5e-27722a6e1d5a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "3",
+        "redefines": [
+          "a9c7ed0c-0de2-5c7d-8a2f-a7e27703e605"
+        ],
+        "types": [
+          "c97821b5-bda5-5f02-9cd6-9036a4011783"
+        ]
+      }
+    },
+    {
+      "id": "c1a43a56-a79e-5b48-9936-cd810135ab80",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Bf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-3 lattice plane spacing"
+      }
+    },
+    {
+      "id": "8f04fd0c-9ed3-55f4-a088-f54edcad9500",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "latticePlaneSpacing",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "37ca1e1d-7d5a-57e2-96f7-ee4c57a15cb1",
+      "ownerId": "8f04fd0c-9ed3-55f4-a088-f54edcad9500",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-3 lattice plane spacing\nsymbol(s): `d`\napplication domain: generic\nname: LatticePlaneSpacing (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: distance (ISO 80000-3) between successive lattice planes\nremarks: The non-SI unit ångström (Å) is widely used by x-ray crystallographers and structural chemists."
+      }
+    },
+    {
+      "id": "ec7d5baa-f745-5b67-a80d-283489e9a79a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "CK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-4 Bragg angle"
+      }
+    },
+    {
+      "id": "6f1e7e2d-acb5-5129-8d9a-1781f54cacc9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Cf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "braggAngle",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "27c89931-43b1-55ec-8107-4ae381e94b6b"
+        ]
+      }
+    },
+    {
+      "id": "881cdb75-decc-5a4d-8d9b-e7ee3859e360",
+      "ownerId": "6f1e7e2d-acb5-5129-8d9a-1781f54cacc9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-4 Bragg angle\nsymbol(s): `ϑ`\napplication domain: generic\nname: BraggAngle (specializes AngularMeasure)\nquantity dimension: 1\nmeasurement unit(s): °, 1\ntensor order: 0\ndefinition: angle between the scattered ray and the lattice plane\nremarks: Bragg angle `ϑ` is given by `2d sin ϑ = nλ`, where `d` is the lattice plane spacing (item 12-3), `λ` is the wavelength (ISO 80000-7) of the radiation, and `n` is the order of reflexion which is an integer."
+      }
+    },
+    {
+      "id": "2ab20d69-9f83-5678-b08c-b64dad1376ab",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "D",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-5.1 short-range order parameter"
+      }
+    },
+    {
+      "id": "c2a72dc2-5625-5749-82e1-d7439024671d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "DK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ShortRangeOrderParameterValue"
+      }
+    },
+    {
+      "id": "519eeb7a-19f1-5f7e-a8c0-23cd0b6f096c",
+      "ownerId": "c2a72dc2-5625-5749-82e1-d7439024671d",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "c2a72dc2-5625-5749-82e1-d7439024671d"
+      }
+    },
+    {
+      "id": "a8cd2d11-ba54-57e5-bd16-631ff9c38e56",
+      "ownerId": "c2a72dc2-5625-5749-82e1-d7439024671d",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-5.1 short-range order parameter\nsymbol(s): `r`, `σ`\napplication domain: generic\nname: ShortRangeOrderParameter (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: fraction of nearest-neighbour atom pairs in an Ising ferromagnet having magnetic moments in one direction, minus the fraction having magnetic moments in the opposite direction\nremarks: Similar definitions apply to other order-disorder phenomena. Other symbols are frequently used."
+      }
+    },
+    {
+      "id": "f7946a2e-1a42-5597-a999-ee6367d06aea",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Df",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "shortRangeOrderParameter",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "c2a72dc2-5625-5749-82e1-d7439024671d"
+        ]
+      }
+    },
+    {
+      "id": "6a1ef03d-4620-5fc5-9dd5-2bc2287936b5",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "E",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-5.2 long-range order parameter"
+      }
+    },
+    {
+      "id": "32ec530f-5189-5b7c-8bbf-2e246f4ceb86",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "EK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LongRangeOrderParameterValue"
+      }
+    },
+    {
+      "id": "757ba4ff-b4a3-56b6-9387-3e6aa8879f5f",
+      "ownerId": "32ec530f-5189-5b7c-8bbf-2e246f4ceb86",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "32ec530f-5189-5b7c-8bbf-2e246f4ceb86"
+      }
+    },
+    {
+      "id": "d616ae72-d88c-5368-9f59-82fcdad1399e",
+      "ownerId": "32ec530f-5189-5b7c-8bbf-2e246f4ceb86",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-5.2 long-range order parameter\nsymbol(s): `R`, `s`\napplication domain: generic\nname: LongRangeOrderParameter (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: fraction of atoms in an Ising ferromagnet having magnetic moments in one direction, minus the fraction having magnetic moments in the opposite direction\nremarks: Similar definitions apply to other order-disorder phenomena. Other symbols are frequently used."
+      }
+    },
+    {
+      "id": "92048b66-546f-5163-b3e7-74f8553db814",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Ef",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "longRangeOrderParameter",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "32ec530f-5189-5b7c-8bbf-2e246f4ceb86"
+        ]
+      }
+    },
+    {
+      "id": "27c024b9-edd5-523f-9ed2-635fed1c4064",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-5.3 atomic scattering factor"
+      }
+    },
+    {
+      "id": "a5ff7893-b076-57e7-a3f8-423570091c83",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "FK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AtomicScatteringFactorValue"
+      }
+    },
+    {
+      "id": "979c63b9-137d-5e3d-8f52-3bbdff14cb25",
+      "ownerId": "a5ff7893-b076-57e7-a3f8-423570091c83",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "a5ff7893-b076-57e7-a3f8-423570091c83"
+      }
+    },
+    {
+      "id": "ed658c70-a817-5478-ae69-fd6479aca0ef",
+      "ownerId": "a5ff7893-b076-57e7-a3f8-423570091c83",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-5.3 atomic scattering factor\nsymbol(s): `f`\napplication domain: generic\nname: AtomicScatteringFactor (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: quotient of radiation amplitude scattered by the atom and radiation amplitude scattered by a single electron\nremarks: The atomic scattering factor can be expressed by: `f = E_a/(E_e`, where `E_a` is the radiation amplitude scattered by the atom and `E_e` is the radiation amplitude scattered by a single electron."
+      }
+    },
+    {
+      "id": "8fef57a4-58cb-5a1c-aef0-84223e4f901e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Ff",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "atomicScatteringFactor",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a5ff7893-b076-57e7-a3f8-423570091c83"
+        ]
+      }
+    },
+    {
+      "id": "8e2b004b-28b1-5dfe-aae2-07c52e5cdf6e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "G",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-5.4 structure factor"
+      }
+    },
+    {
+      "id": "7d2245eb-7fd2-51da-ac76-1a07105f2aa3",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "GK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "StructureFactorValue"
+      }
+    },
+    {
+      "id": "ef773674-8c7b-5c2b-b98e-363a23cf470d",
+      "ownerId": "7d2245eb-7fd2-51da-ac76-1a07105f2aa3",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "7d2245eb-7fd2-51da-ac76-1a07105f2aa3"
+      }
+    },
+    {
+      "id": "fa26f2bb-e97d-5ac9-9128-1ccf5f016233",
+      "ownerId": "7d2245eb-7fd2-51da-ac76-1a07105f2aa3",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-5.4 structure factor\nsymbol(s): `F(h,k,l)`\napplication domain: generic\nname: StructureFactor (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: quantity given by: `F(h,k,l) = sum_(n=1)^N f_n exp[2π i (h x_n + k y_n + l z_n)]`, where `f_n` is the atomic scattering factor (item 12-5.3) for atom `n`, `x_n`, `y_n`, `z_n` are fractional coordinates of its position, `N` is the total number of atoms in the unit cell and `h`, `k`, `l` are the Miller indices\nremarks: For the Miller indices `h`, `k`, `l`, see Annex A."
+      }
+    },
+    {
+      "id": "5ee1c289-12b6-5583-b42f-d37ad5934145",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Gf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "structureFactor",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "7d2245eb-7fd2-51da-ac76-1a07105f2aa3"
+        ]
+      }
+    },
+    {
+      "id": "952acd5f-9517-5718-86b8-a529e631a558",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-6 Burgers vector"
+      }
+    },
+    {
+      "id": "b1e604cc-79fa-5643-bd1a-f28748e4246b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "HK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianBurgers3dVector"
+      }
+    },
+    {
+      "id": "da5bb2c1-68ff-5970-b64e-ab6b1d8b73c8",
+      "ownerId": "b1e604cc-79fa-5643-bd1a-f28748e4246b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "b1e604cc-79fa-5643-bd1a-f28748e4246b"
+      }
+    },
+    {
+      "id": "51e188e2-fe3c-5b78-8246-e725e7d3f227",
+      "ownerId": "b1e604cc-79fa-5643-bd1a-f28748e4246b",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-6 Burgers vector\nsymbol(s): `vec(b)`\napplication domain: generic\nname: BurgersVector (specializes Displacement)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: closing vector in a sequence of vectors encircling a dislocation\nremarks: None."
+      }
+    },
+    {
+      "id": "dbaf573c-4290-52b4-8779-5051c9acd735",
+      "ownerId": "b1e604cc-79fa-5643-bd1a-f28748e4246b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "01371f54-5e6d-5ded-a15d-906526f78f90",
+      "ownerId": "b1e604cc-79fa-5643-bd1a-f28748e4246b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "b928791c-dfff-5702-a385-54622825883e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Hf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianBurgers3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "b1e604cc-79fa-5643-bd1a-f28748e4246b"
+        ]
+      }
+    },
+    {
+      "id": "d4d361e5-16bc-5cbc-9a63-70b19c5f544a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "I",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-7.1 particle position vector"
+      }
+    },
+    {
+      "id": "af26467a-1267-5069-9020-90d2e9842477",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "IK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianParticlePosition3dVector"
+      }
+    },
+    {
+      "id": "3d1e751d-8720-50e3-94d2-d188edbe1a15",
+      "ownerId": "af26467a-1267-5069-9020-90d2e9842477",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "af26467a-1267-5069-9020-90d2e9842477"
+      }
+    },
+    {
+      "id": "1afa8182-8f03-5cff-a38a-8a1b4093cf37",
+      "ownerId": "af26467a-1267-5069-9020-90d2e9842477",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-7.1 particle position vector\nsymbol(s): `vec(r)`, `vec(R)`\napplication domain: generic\nname: ParticlePositionVector (specializes PositionVector)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: position vector (ISO 80000-3) of a particle\nremarks: Often, `r` is used for electrons and `R` is used for atoms and other heavier particles."
+      }
+    },
+    {
+      "id": "43d6ba20-4dfa-556d-bb1b-dcd73a77c4a9",
+      "ownerId": "af26467a-1267-5069-9020-90d2e9842477",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "0263e7fd-4720-5c60-9a23-bfac7be637d3",
+      "ownerId": "af26467a-1267-5069-9020-90d2e9842477",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "062e3dc4-adf4-593d-8021-d4ef4e74f715",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "If",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianParticlePosition3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "af26467a-1267-5069-9020-90d2e9842477"
+        ]
+      }
+    },
+    {
+      "id": "d24145d1-9986-5788-88c9-7f1ff34072ae",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "J",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-7.2 equilibrium position vector"
+      }
+    },
+    {
+      "id": "49c18f11-503b-5427-9d3d-5be8792f6698",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "JK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianEquilibriumPosition3dVector"
+      }
+    },
+    {
+      "id": "842d2cd3-d25b-55ee-9b5a-150f024658c2",
+      "ownerId": "49c18f11-503b-5427-9d3d-5be8792f6698",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "49c18f11-503b-5427-9d3d-5be8792f6698"
+      }
+    },
+    {
+      "id": "c593695b-d8c4-53b0-bb20-3bcbd3f3ebbf",
+      "ownerId": "49c18f11-503b-5427-9d3d-5be8792f6698",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-7.2 equilibrium position vector\nsymbol(s): `vec(R_0)`\napplication domain: condensed matter physics\nname: EquilibriumPositionVector (specializes PositionVector)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: position vector (ISO 80000-3) of an ion or atom in equilibrium\nremarks: None."
+      }
+    },
+    {
+      "id": "2d09f782-e931-5d75-9517-a723d01f39a4",
+      "ownerId": "49c18f11-503b-5427-9d3d-5be8792f6698",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "f0e2cf74-0992-5990-8585-7737be9af5f0",
+      "ownerId": "49c18f11-503b-5427-9d3d-5be8792f6698",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "ee0b2dda-6414-5652-a6af-12c9f4a7da0e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Jf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianEquilibriumPosition3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "49c18f11-503b-5427-9d3d-5be8792f6698"
+        ]
+      }
+    },
+    {
+      "id": "9626bcb9-1c55-5065-851c-076c78970203",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-7.3 displacement vector"
+      }
+    },
+    {
+      "id": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "KK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianDisplacement3dVector"
+      }
+    },
+    {
+      "id": "f60ffe75-a6b1-5b9f-aeff-4d2c3cd501b2",
+      "ownerId": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e"
+      }
+    },
+    {
+      "id": "d2be258c-27a8-5249-94a0-6dcd0efffa4d",
+      "ownerId": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-7.3 displacement vector\nsymbol(s): `vec(u)`\napplication domain: condensed matter physics\nname: DisplacementVector (specializes Displacement)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: difference between the position vector (ISO 80000-3) of an ion or atom and its position vector in equilibrium\nremarks: The displacement vector can be expressed by: `vec(u) = vec(R) − vec(R_0)`, where `vec(R)` is particle position vector (item 12-7.1) and `vec(R_0)` is position vector of an ion or atom in equilibrium (item 12-7.2)."
+      }
+    },
+    {
+      "id": "519bf50c-5665-53ae-a4c2-9b95425f2f86",
+      "ownerId": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "aa762192-4be1-5e19-a56f-0411326a82dc",
+      "ownerId": "5d140bf8-8cf3-5ab9-9583-05ad2a25188e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "39d730c6-3f86-5122-ac30-c1f7aa59f902",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Kf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianDisplacement3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "5d140bf8-8cf3-5ab9-9583-05ad2a25188e"
+        ]
+      }
+    },
+    {
+      "id": "4fe13c37-a0a4-5b55-b761-44acc00090cf",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "L",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-8 Debye-Waller factor"
+      }
+    },
+    {
+      "id": "a5115871-97fc-5a49-803c-4c31ea56ddc8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "LK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DebyeWallerFactorValue"
+      }
+    },
+    {
+      "id": "00f3499f-49f3-5d0f-8a9b-e4ed2168bfca",
+      "ownerId": "a5115871-97fc-5a49-803c-4c31ea56ddc8",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "a5115871-97fc-5a49-803c-4c31ea56ddc8"
+      }
+    },
+    {
+      "id": "19f1ace6-344f-5b68-a511-67510dfa3d4c",
+      "ownerId": "a5115871-97fc-5a49-803c-4c31ea56ddc8",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-8 Debye-Waller factor\nsymbol(s): `D`, `B`\napplication domain: generic\nname: DebyeWallerFactor (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: factor by which the intensity of a diffraction line is reduced because of the lattice vibrations\nremarks: `D` is sometimes expressed as `D = exp(−2W)`; in Mössbauer spectroscopy, it is also called the `f` factor and denoted by `f`."
+      }
+    },
+    {
+      "id": "0240f0ba-ff0e-535b-a156-c541b4dca723",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Lf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "debyeWallerFactor",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a5115871-97fc-5a49-803c-4c31ea56ddc8"
+        ]
+      }
+    },
+    {
+      "id": "9741cfbc-2c2a-5596-b970-1c20455904a3",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "M",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-9.1 angular wavenumber, angular repetency"
+      }
+    },
+    {
+      "id": "16c0780c-9679-5147-92ea-aa09fe516518",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "MK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "angularWavenumber",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "4bc0d295-86d7-5f16-b7df-a89ad8bd937c"
+        ]
+      }
+    },
+    {
+      "id": "aa2ac383-d16e-55ae-9ef0-a66ad751739c",
+      "ownerId": "16c0780c-9679-5147-92ea-aa09fe516518",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-9.1 angular wavenumber, angular repetency\nsymbol(s): `k`, `q`\napplication domain: condensed matter physics\nname: AngularWavenumber (specializes Repetency)\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 0\ndefinition: quotient of momentum (ISO 80000-4) and the reduced Planck constant (ISO 80000-1)\nremarks: The corresponding vector (ISO 80000-2) quantity is called wave vector (ISO 80000-3), expressed by: `vec(k) = vec(p)/ħ`, where `vec(p)` is the momentum (ISO 80000-4) of quasi free electrons in an electron gas, and `ħ` is the reduced Planck constant (ISO 80000-1); for phonons, its magnitude is `k = 2π/λ`, where `λ` is the wavelength (ISO 80000-3) of the lattice vibrations. When a distinction is needed between `k` and the symbol for the Boltzmann constant (ISO 80000-1), `k_B` can be used for the latter. When a distinction is needed, `q` should be used for phonons, and `k` for particles such as electrons and neutrons. The method of cut-off must be specified. In condensed matter physics, angular wavenumber is often called wavenumber."
+      }
+    },
+    {
+      "id": "c70c427c-eec8-527d-a20b-0541396b730a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Mf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "16c0780c-9679-5147-92ea-aa09fe516518",
+        "name": "angularRepetency"
+      }
+    },
+    {
+      "id": "32e4a025-389a-5786-974f-c2760075f28b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "N",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-9.2 Fermi angular wavenumber, Fermi angular repetency"
+      }
+    },
+    {
+      "id": "0e4527e5-b7f5-54cc-a565-4d5c906c26e9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "NK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "fermiAngularWavenumber",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "4bc0d295-86d7-5f16-b7df-a89ad8bd937c"
+        ]
+      }
+    },
+    {
+      "id": "0428c6c1-407a-5d0a-9ad4-5fc06d67d3ef",
+      "ownerId": "0e4527e5-b7f5-54cc-a565-4d5c906c26e9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-9.2 Fermi angular wavenumber, Fermi angular repetency\nsymbol(s): `k_F`\napplication domain: generic\nname: FermiAngularWavenumber (specializes Repetency)\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 0\ndefinition: angular wavenumber (item 12-9.1) of electrons in states on the Fermi sphere\nremarks: In condensed matter physics, angular wavenumber is often called wavenumber."
+      }
+    },
+    {
+      "id": "665ea5db-713a-522a-9397-1e233a3f2580",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Nf",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "0e4527e5-b7f5-54cc-a565-4d5c906c26e9",
+        "name": "fermiAngularRepetency"
+      }
+    },
+    {
+      "id": "9400a99a-d331-5e1f-b0d4-c4840a06d9ef",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-9.3 Debye angular wavenumber, Debye angular repetency"
+      }
+    },
+    {
+      "id": "e028f479-37e1-5794-850c-b460ce78e90c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "OK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "debyeAngularWavenumber",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "4bc0d295-86d7-5f16-b7df-a89ad8bd937c"
+        ]
+      }
+    },
+    {
+      "id": "500373bd-35ff-5810-9c95-75bac0398e21",
+      "ownerId": "e028f479-37e1-5794-850c-b460ce78e90c",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-9.3 Debye angular wavenumber, Debye angular repetency\nsymbol(s): `q_D`\napplication domain: generic\nname: DebyeAngularWavenumber (specializes Repetency)\nquantity dimension: L^-1\nmeasurement unit(s): m^-1\ntensor order: 0\ndefinition: cut-off angular wavenumber (item 12-9.1) in the Debye model of the vibrational spectrum of a solid\nremarks: The method of cut-off must be specified. In condensed matter physics, angular wavenumber is often called wavenumber."
+      }
+    },
+    {
+      "id": "b0382a54-f3ff-5fc5-b673-92cbba4459f5",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Of",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "e028f479-37e1-5794-850c-b460ce78e90c",
+        "name": "debyeAngularRepetency"
+      }
+    },
+    {
+      "id": "2f6c5ff3-800c-5f41-b8f2-46b28c80db10",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "P",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-10 Debye angular frequency"
+      }
+    },
+    {
+      "id": "c2d883ac-89da-50e5-9deb-a7a4cf9c6450",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "PK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "debyeAngularFrequency",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d62e1d5b-7801-5d63-967c-c2705e2f056e"
+        ]
+      }
+    },
+    {
+      "id": "aaf7fdbd-ebff-5d1b-a7aa-dea9b3e27e39",
+      "ownerId": "c2d883ac-89da-50e5-9deb-a7a4cf9c6450",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-10 Debye angular frequency\nsymbol(s): `ω_D`\napplication domain: generic\nname: DebyeAngularFrequency (specializes AngularFrequency)\nquantity dimension: T^-1\nmeasurement unit(s): s^-1\ntensor order: 0\ndefinition: cut-off angular frequency (ISO 80000-3) in the Debye model of the vibrational spectrum of a solid\nremarks: The method of cut-off must be specified."
+      }
+    },
+    {
+      "id": "9e422bbc-47ee-5d91-8198-dc5de4fa1940",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Pf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-11 Debye temperature"
+      }
+    },
+    {
+      "id": "a904f0e0-f1a7-58c3-add7-2d731ee6ec31",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "debyeTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "a5143c8a-2a8e-595a-9588-935835df3bec",
+      "ownerId": "a904f0e0-f1a7-58c3-add7-2d731ee6ec31",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-11 Debye temperature\nsymbol(s): `Θ_D`\napplication domain: generic\nname: DebyeTemperature (specializes ThermodynamicTemperature)\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: in the Debye model, quantity given by: `Θ_D = ħ*ω_D/k`, where `k` is the Boltzmann constant, (ISO 80000-1), `ħ` is the reduced Planck constant (ISO 80000-1), and `ω_D` is Debye angular frequency (item 12-10)\nremarks: A Debye temperature can also be defined by fitting a Debye model result to a certain quantity, for instance, the heat capacity at a certain temperature."
+      }
+    },
+    {
+      "id": "adfdcc63-65be-5478-aaa5-fb49018c89a2",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "QK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-12 density of vibrational states"
+      }
+    },
+    {
+      "id": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Qf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DensityOfVibrationalStatesValue"
+      }
+    },
+    {
+      "id": "632d9f87-1460-5e2a-a4c9-d9d42b076ccb",
+      "ownerId": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71"
+      }
+    },
+    {
+      "id": "3d2a112a-cbfd-5733-9e04-5680024ae214",
+      "ownerId": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-12 density of vibrational states\nsymbol(s): `g`\napplication domain: angular frequency\nname: DensityOfVibrationalStates\nquantity dimension: L^-3*T^1\nmeasurement unit(s): m^-3*s\ntensor order: 0\ndefinition: quotient of the number of vibrational modes in an infinitesimal interval of angular frequency (ISO 80000-3), and the product of the width of that interval and volume (ISO 80000-3)\nremarks: `g(ω) = n_ω = (dn(ω))/(dω)`, where `n(ω)` is the total number of vibrational modes per volume with angular frequency less than `ω`. The density of states may also be normalized in other ways instead of with respect to volume. See also item 12-16."
+      }
+    },
+    {
+      "id": "6ca793bf-666d-55c4-9515-6e5da96ddd01",
+      "ownerId": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "46e86ba3-e37f-5158-8bbf-9f916dbc5eeb",
+      "ownerId": "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "9f2d8166-69a1-5515-a1e2-42a2d860fff8"
+        ]
+      }
+    },
+    {
+      "id": "4e0bb3e1-e485-59ac-9d45-70ebfebaf7d5",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "densityOfVibrationalStates",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "e2ec16e4-5c4e-54d7-ad5c-0629237f3d71"
+        ]
+      }
+    },
+    {
+      "id": "9f2d8166-69a1-5515-a1e2-42a2d860fff8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "RK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DensityOfVibrationalStatesUnit"
+      }
+    },
+    {
+      "id": "8ee874e4-0aa7-5332-ba8e-474ea031f373",
+      "ownerId": "9f2d8166-69a1-5515-a1e2-42a2d860fff8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "9f2d8166-69a1-5515-a1e2-42a2d860fff8"
+      }
+    },
+    {
+      "id": "564cd6eb-d48b-55c6-a84e-0b963692bb9d",
+      "ownerId": "9f2d8166-69a1-5515-a1e2-42a2d860fff8",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "47f76f04-a692-5799-aa9b-11e8800a4f9e",
+      "ownerId": "564cd6eb-d48b-55c6-a84e-0b963692bb9d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "c1e3acae-6820-51e5-9685-2d7e28b92c2c",
+      "ownerId": "564cd6eb-d48b-55c6-a84e-0b963692bb9d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "7b20df65-a114-5694-882f-27ffddb93b03",
+      "ownerId": "9f2d8166-69a1-5515-a1e2-42a2d860fff8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "80f7ce38-774f-561c-a2e0-2ba6da077c12",
+      "ownerId": "7b20df65-a114-5694-882f-27ffddb93b03",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "040f5e2e-9d65-58b1-b663-755d27559cd9",
+      "ownerId": "7b20df65-a114-5694-882f-27ffddb93b03",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "d2b9c803-684c-5eba-bc81-f6d9532ee01b",
+      "ownerId": "9f2d8166-69a1-5515-a1e2-42a2d860fff8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "21c460de-06e1-5d4d-b0fc-bc3bb5ba7f18",
+      "ownerId": "d2b9c803-684c-5eba-bc81-f6d9532ee01b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, durationPF)"
+      }
+    },
+    {
+      "id": "1ba7f163-ac17-5b99-a3fc-fc85484228cc",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Rf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-13 thermodynamic Grüneisen parameter"
+      }
+    },
+    {
+      "id": "c26e1d45-f71f-5ef3-9b58-dd840edc4388",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ThermodynamicGrüneisenParameterValue"
+      }
+    },
+    {
+      "id": "f80f40bb-d2ca-5123-96ce-94307d1e5b34",
+      "ownerId": "c26e1d45-f71f-5ef3-9b58-dd840edc4388",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "c26e1d45-f71f-5ef3-9b58-dd840edc4388"
+      }
+    },
+    {
+      "id": "e43a38b2-d011-5692-add2-84a779c8d917",
+      "ownerId": "c26e1d45-f71f-5ef3-9b58-dd840edc4388",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-13 thermodynamic Grüneisen parameter\nsymbol(s): `γ_G`, `Γ_G`\napplication domain: generic\nname: ThermodynamicGrüneisenParameter (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: quantity given by: `γ_G = (α_V)/(κ_T c_V ρ)`, where `α_V` is cubic expansion coefficient (ISO 80000-5), `κ_T` is isothermal compressibility (ISO 80000-5), `c_V` is specific heat capacity at constant volume (ISO 80000-5), and `ρ` is mass density (ISO 80000-4)\nremarks: None."
+      }
+    },
+    {
+      "id": "7301bcf8-8e2c-5b8b-b683-4c09581d5049",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "SK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "thermodynamicGrüneisenParameter",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "c26e1d45-f71f-5ef3-9b58-dd840edc4388"
+        ]
+      }
+    },
+    {
+      "id": "a691bfce-a639-563f-92aa-5d4bc41d26b3",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Sf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-14 Grüneisen parameter"
+      }
+    },
+    {
+      "id": "6126f771-2d28-557f-9ba0-eccb53b9a9aa",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "GrüneisenParameterValue"
+      }
+    },
+    {
+      "id": "9ba27e44-1ee8-55ba-9bda-00ec7482fc98",
+      "ownerId": "6126f771-2d28-557f-9ba0-eccb53b9a9aa",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "6126f771-2d28-557f-9ba0-eccb53b9a9aa"
+      }
+    },
+    {
+      "id": "835d2615-c1c3-589a-9ab1-335c11e75049",
+      "ownerId": "6126f771-2d28-557f-9ba0-eccb53b9a9aa",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-14 Grüneisen parameter\nsymbol(s): `γ`\napplication domain: generic\nname: GrüneisenParameter (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: quantity given by minus the partial differential quotient: `γ = -(del ln ω)/(del ln V)`, where `ω` is a lattice vibration frequency (ISO 80000-3), and `V` is volume (ISO 80000-3)\nremarks: `ω` can also refer to an average of the vibrational spectrum, for instance as represented by a Debye angular frequency (item 12-10)."
+      }
+    },
+    {
+      "id": "c65a90b1-44fc-546a-88fb-297f4133f6e8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "TK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "grüneisenParameter",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "6126f771-2d28-557f-9ba0-eccb53b9a9aa"
+        ]
+      }
+    },
+    {
+      "id": "e95335af-b5c2-525f-afc4-06392629119e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Tf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-15.1 mean free path of phonons"
+      }
+    },
+    {
+      "id": "6b761b9f-7ab5-52a0-b56d-b17026ae9617",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "U",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "meanFreePathOfPhonons",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "8b51a10b-721e-5d17-9204-fbbabc6dc371",
+      "ownerId": "6b761b9f-7ab5-52a0-b56d-b17026ae9617",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-15.1 mean free path of phonons\nsymbol(s): `l_p`\napplication domain: generic\nname: MeanFreePathOfPhonons (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: average distance (ISO 80000-3) that phonons travel between two successive interactions\nremarks: None."
+      }
+    },
+    {
+      "id": "e954edbc-0ed8-58a6-b6d9-6423909379d2",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "UK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-15.2 mean free path of electrons"
+      }
+    },
+    {
+      "id": "617a3cb6-ff56-5b0f-aaab-e08b2c482adb",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Uf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "meanFreePathOfElectrons",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "aa0e3425-e77e-5a03-9a61-66e3d5fd884a",
+      "ownerId": "617a3cb6-ff56-5b0f-aaab-e08b2c482adb",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-15.2 mean free path of electrons\nsymbol(s): `l_e`\napplication domain: generic\nname: MeanFreePathOfElectrons (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: average distance (ISO 80000-3) that electrons travel between two successive interactions\nremarks: None."
+      }
+    },
+    {
+      "id": "813fb3a2-b095-52c1-9eef-ffc7a13fa0f6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-16 energy density of states"
+      }
+    },
+    {
+      "id": "631d2815-9b8c-50d1-a01f-a6800a0f49a6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "VK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EnergyDensityOfStatesValue"
+      }
+    },
+    {
+      "id": "4c54f603-ef49-5a53-ba2b-5df8cf8bda1f",
+      "ownerId": "631d2815-9b8c-50d1-a01f-a6800a0f49a6",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "631d2815-9b8c-50d1-a01f-a6800a0f49a6"
+      }
+    },
+    {
+      "id": "99fbecbd-7fd3-5cab-95a5-2fbdf8292035",
+      "ownerId": "631d2815-9b8c-50d1-a01f-a6800a0f49a6",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-16 energy density of states\nsymbol(s): `n_E(E)`, `ρ(E)`\napplication domain: generic\nname: EnergyDensityOfStates\nquantity dimension: L^-5*M^-1*T^2\nmeasurement unit(s): J^-1*m^-3*eV^-1*m^-3, kg^-1*m^-5*s^2\ntensor order: 0\ndefinition: quantity given by the differential quotient with respect to energy: `n_E(E) = (dn(E))/(dE)`, where `n_E(E)` is the total number of one-electron states per volume (ISO 80000-3) with energy less than `E` (ISO 80000-5)\nremarks: Density of states refers to electrons or other entities, e.g. phonons. It may be normalized in other ways instead of with respect to volume, e.g. with respect to amount of substance. See also item 12-12."
+      }
+    },
+    {
+      "id": "25c0b27c-313f-5bf7-b0f6-ba97cf540264",
+      "ownerId": "631d2815-9b8c-50d1-a01f-a6800a0f49a6",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "607cdacf-961e-5538-8bc3-cab2ede7db07",
+      "ownerId": "631d2815-9b8c-50d1-a01f-a6800a0f49a6",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93"
+        ]
+      }
+    },
+    {
+      "id": "2c25fcce-67ec-561b-8dc6-eea0139f6e9b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Vf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "energyDensityOfStates",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "631d2815-9b8c-50d1-a01f-a6800a0f49a6"
+        ]
+      }
+    },
+    {
+      "id": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "EnergyDensityOfStatesUnit"
+      }
+    },
+    {
+      "id": "ad4938ed-2719-5f74-b706-16103b394ebb",
+      "ownerId": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93"
+      }
+    },
+    {
+      "id": "6791cce5-ee7e-5f1c-9952-3774f668eb16",
+      "ownerId": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "14815903-e433-54be-956c-b957994c9afa",
+      "ownerId": "6791cce5-ee7e-5f1c-9952-3774f668eb16",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "ec8eafcc-8882-5232-b1c3-3aa0b1007f3f",
+      "ownerId": "6791cce5-ee7e-5f1c-9952-3774f668eb16",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-5"
+      }
+    },
+    {
+      "id": "601b83a7-1d26-5c5e-ace0-fbddc291d9a5",
+      "ownerId": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4776b53c-761f-529d-8d5a-1fda45311a3d",
+      "ownerId": "601b83a7-1d26-5c5e-ace0-fbddc291d9a5",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "b7e3dd22-d888-5479-9e85-ba7bee35d5d1",
+      "ownerId": "601b83a7-1d26-5c5e-ace0-fbddc291d9a5",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "f97e4962-1fe3-5a9b-a72a-a4f841dc7bd1",
+      "ownerId": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8ea1c37a-d8df-5401-969c-e9723973c29f",
+      "ownerId": "f97e4962-1fe3-5a9b-a72a-a4f841dc7bd1",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "2ff62778-1212-55ea-8372-dba338e469b4",
+      "ownerId": "f97e4962-1fe3-5a9b-a72a-a4f841dc7bd1",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "2"
+      }
+    },
+    {
+      "id": "dfe1ae3c-68d8-5792-b7d3-ca0ae154b743",
+      "ownerId": "4cd4ea5a-a89c-5953-8d3d-cca02b51bb93",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "a1f56f53-2379-5588-adaf-078e88df3f79",
+      "ownerId": "dfe1ae3c-68d8-5792-b7d3-ca0ae154b743",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF)"
+      }
+    },
+    {
+      "id": "6d1c60d7-99f0-5425-9317-fafeac9f48f9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "WK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-17 residual resistivity"
+      }
+    },
+    {
+      "id": "0b00f2b0-95bc-5516-9eb2-08b722b472ba",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Wf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "residualResistivity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "0076935f-7264-587a-bf3b-c68de54e3739"
+        ]
+      }
+    },
+    {
+      "id": "7a032de0-2d3a-509e-a019-8a6917981ffd",
+      "ownerId": "0b00f2b0-95bc-5516-9eb2-08b722b472ba",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-17 residual resistivity\nsymbol(s): `ρ_0`\napplication domain: generic\nname: ResidualResistivity (specializes Resistivity)\nquantity dimension: L^3*M^1*T^-3*I^-2\nmeasurement unit(s): Ω*m, kg*m^3*s^-3*A^-2\ntensor order: 0\ndefinition: for metals, the resistivity (IEC 80000-6) extrapolated to zero thermodynamic temperature (ISO 80000-5)\nremarks: None."
+      }
+    },
+    {
+      "id": "c68c7400-a2a5-51c1-8aad-54e188e4155d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "X",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-18 Lorenz coefficient"
+      }
+    },
+    {
+      "id": "05c238b5-5d46-5083-852f-2c81f3f94b5a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "XK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LorenzCoefficientValue"
+      }
+    },
+    {
+      "id": "9a965c99-36e7-5b5d-8212-764f65dab9af",
+      "ownerId": "05c238b5-5d46-5083-852f-2c81f3f94b5a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "05c238b5-5d46-5083-852f-2c81f3f94b5a"
+      }
+    },
+    {
+      "id": "84ed4237-9fb6-5ee7-8547-130ef054943b",
+      "ownerId": "05c238b5-5d46-5083-852f-2c81f3f94b5a",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-18 Lorenz coefficient\nsymbol(s): `L`\napplication domain: generic\nname: LorenzCoefficient\nquantity dimension: L^4*M^2*T^-6*I^-2*Θ^-2\nmeasurement unit(s): V^2/K^2, kg^2*m^4*s^-6*A^-2*K^-2\ntensor order: 0\ndefinition: quotient of thermal conductivity (ISO 80000-5), and the product of electric conductivity (IEC 80000-6) and thermodynamic temperature (ISO 80000-3)\nremarks: The Lorenz coefficient can be expressed by `L = λ/(σT)`, where `λ` is thermal conductivity (ISO 80000-5), `σ` is electric conductivity (IEC 80000-6), and `T` is thermodynamic temperature (ISO 80000-5)."
+      }
+    },
+    {
+      "id": "37b1bd49-f44d-5ada-a761-ebcab5e17629",
+      "ownerId": "05c238b5-5d46-5083-852f-2c81f3f94b5a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "06d19526-7f69-51c0-9069-0bd65ccb01ea",
+      "ownerId": "05c238b5-5d46-5083-852f-2c81f3f94b5a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "e567976a-fbdb-5b10-be1e-489457e24251"
+        ]
+      }
+    },
+    {
+      "id": "122c7fd0-f38b-54a0-abb7-ed46d9da76a8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Xf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "lorenzCoefficient",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "05c238b5-5d46-5083-852f-2c81f3f94b5a"
+        ]
+      }
+    },
+    {
+      "id": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LorenzCoefficientUnit"
+      }
+    },
+    {
+      "id": "2c4b230c-3bd9-5b9b-9d83-4f1a61d27796",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "e567976a-fbdb-5b10-be1e-489457e24251"
+      }
+    },
+    {
+      "id": "1f4bf889-717d-57b9-9777-187550f3702e",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1fc0e882-0737-5e29-84d7-8d89355a6163",
+      "ownerId": "1f4bf889-717d-57b9-9777-187550f3702e",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "2c4dd067-486f-5eb1-acfd-a471efbf803f",
+      "ownerId": "1f4bf889-717d-57b9-9777-187550f3702e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "4"
+      }
+    },
+    {
+      "id": "813f5478-f437-5a97-9600-42187e025c72",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1658dd8c-3413-59f5-801d-1699ee959cd8",
+      "ownerId": "813f5478-f437-5a97-9600-42187e025c72",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "ec458ea5-37d4-5f08-91cd-03e381fbe156",
+      "ownerId": "813f5478-f437-5a97-9600-42187e025c72",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "2"
+      }
+    },
+    {
+      "id": "a5b11c34-9307-58dd-b4b0-3e4b0b29f458",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "20bb7595-df65-5af6-a5df-b3fc49c8d5b4",
+      "ownerId": "a5b11c34-9307-58dd-b4b0-3e4b0b29f458",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "daf00ba5-ae88-5b9a-a1ad-49e370ebf938",
+      "ownerId": "a5b11c34-9307-58dd-b4b0-3e4b0b29f458",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-6"
+      }
+    },
+    {
+      "id": "584db0a6-5783-5ede-a5a5-4a8ba9c18ff8",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ba893139-b5f0-5c03-a6be-a8e15274c9e4",
+      "ownerId": "584db0a6-5783-5ede-a5a5-4a8ba9c18ff8",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "8f4f5e27-42ab-5f14-94fa-f4c4cd94724c",
+      "ownerId": "584db0a6-5783-5ede-a5a5-4a8ba9c18ff8",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "2aeef2d6-8a04-5c6b-8fbe-ebfa316a18df",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "477d9edb-788e-548e-9cfe-0d6038a6acf6",
+      "ownerId": "2aeef2d6-8a04-5c6b-8fbe-ebfa316a18df",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "c02661fd-80bc-5533-ba22-b28a9c19b69c",
+      "ownerId": "2aeef2d6-8a04-5c6b-8fbe-ebfa316a18df",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "4b71e604-0b5b-59b8-81d7-8800393a955d",
+      "ownerId": "e567976a-fbdb-5b10-be1e-489457e24251",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "b5dbf5cd-dafe-529d-a1fc-2ec8b04402ca",
+      "ownerId": "4b71e604-0b5b-59b8-81d7-8800393a955d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF, electricCurrentPF, thermodynamicTemperaturePF)"
+      }
+    },
+    {
+      "id": "d3ff22ba-442d-5c6f-8ab8-7df76cb8fe05",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "YK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-19 Hall coefficient"
+      }
+    },
+    {
+      "id": "091fbfc4-9edc-53a8-942e-277f83d9d783",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Yf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "HallCoefficientValue"
+      }
+    },
+    {
+      "id": "29d18e06-b359-581c-bf38-7bd75d8ebe40",
+      "ownerId": "091fbfc4-9edc-53a8-942e-277f83d9d783",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "091fbfc4-9edc-53a8-942e-277f83d9d783"
+      }
+    },
+    {
+      "id": "13024860-346b-56c1-8df7-120ae0d35da2",
+      "ownerId": "091fbfc4-9edc-53a8-942e-277f83d9d783",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-19 Hall coefficient\nsymbol(s): `R_H`, `A_H`\napplication domain: generic\nname: HallCoefficient\nquantity dimension: L^3*T^-1*I^-1\nmeasurement unit(s): m^3/C, m^3*s^-1*A^-1\ntensor order: 0\ndefinition: in an isotropic conductor, relation between electric field strength, `vec(E)`, (IEC 80000-6) and electric current density, `vec(J)`, (IEC 80000-6) expressed as: `vec(E) = ρ vec(J) + R_H (vec(B) xx vec(J))`, where `ρ` is resistivity (IEC 80000-6), and `vec(B)` is magnetic flux density (IEC 80000-6)\nremarks: None."
+      }
+    },
+    {
+      "id": "62768d1b-931f-5d7f-a213-9b84b65fec4c",
+      "ownerId": "091fbfc4-9edc-53a8-942e-277f83d9d783",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "749a1f60-4b70-57fe-bcdf-5229fd9e7623",
+      "ownerId": "091fbfc4-9edc-53a8-942e-277f83d9d783",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "acd90e30-230d-5132-8d02-277e4e4652e9"
+        ]
+      }
+    },
+    {
+      "id": "9f866992-aa12-5b40-ae68-6f75178c5a15",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "hallCoefficient",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "091fbfc4-9edc-53a8-942e-277f83d9d783"
+        ]
+      }
+    },
+    {
+      "id": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "ZK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "HallCoefficientUnit"
+      }
+    },
+    {
+      "id": "4ce5cf27-05a7-5084-9f16-df135360b7f2",
+      "ownerId": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "acd90e30-230d-5132-8d02-277e4e4652e9"
+      }
+    },
+    {
+      "id": "3e934884-3bc0-5f9a-a4b9-fe0edb9dc6a6",
+      "ownerId": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5d944d78-9e08-5707-86d5-b9c80b65a687",
+      "ownerId": "3e934884-3bc0-5f9a-a4b9-fe0edb9dc6a6",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "dbd800e1-ce37-5876-9b1c-9b097a35fe9b",
+      "ownerId": "3e934884-3bc0-5f9a-a4b9-fe0edb9dc6a6",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "3"
+      }
+    },
+    {
+      "id": "5f0c2fdc-4a51-50ca-819c-5d0e9fea2a75",
+      "ownerId": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e88cccee-f860-5d8d-9824-da17e9cd6cf6",
+      "ownerId": "5f0c2fdc-4a51-50ca-819c-5d0e9fea2a75",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "67619892-639c-5077-99e1-8ed2ea1aa8ea",
+      "ownerId": "5f0c2fdc-4a51-50ca-819c-5d0e9fea2a75",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "ece80e11-9b4b-5596-a018-e086a5f93498",
+      "ownerId": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b90dfb3d-3afd-530d-ad5f-53599f155063",
+      "ownerId": "ece80e11-9b4b-5596-a018-e086a5f93498",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "396c4921-60d2-54a4-8f8e-b83f09959811",
+      "ownerId": "ece80e11-9b4b-5596-a018-e086a5f93498",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "3cb739ea-0305-5de9-888d-54b8b0bb329b",
+      "ownerId": "acd90e30-230d-5132-8d02-277e4e4652e9",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "98de1dc7-b39f-5223-9d11-caf0e31bf9a7",
+      "ownerId": "3cb739ea-0305-5de9-888d-54b8b0bb329b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, durationPF, electricCurrentPF)"
+      }
+    },
+    {
+      "id": "e488dfba-2042-5d72-b24b-38531f5ce35d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "Zf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-20 thermoelectric voltage (between substances a and b)"
+      }
+    },
+    {
+      "id": "b185428e-1555-5245-9cc3-a7064de44d9f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "thermoelectricVoltageBetweenSubstancesAAndB",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "da873a75-e4bb-527d-878f-12ca54bce351"
+        ]
+      }
+    },
+    {
+      "id": "0af9d2ad-abd9-5676-96aa-ed536c3d7b2b",
+      "ownerId": "b185428e-1555-5245-9cc3-a7064de44d9f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-20 thermoelectric voltage (between substances a and b)\nsymbol(s): `E_(ab)`\napplication domain: generic\nname: ThermoelectricVoltageBetweenSubstancesAAndB (specializes ElectricPotentialDifference)\nquantity dimension: L^2*M^1*T^-3*I^-1\nmeasurement unit(s): V, kg*m^2*s^-3*A^-1\ntensor order: 0\ndefinition: voltage (IEC 80000-6) between substances `a` and `b` caused by the thermoelectric effect\nremarks: None."
+      }
+    },
+    {
+      "id": "8330a62e-fdb4-58ed-a83f-db544b4fa663",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "aK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-21 Seebeck coefficient (for substances a and b)"
+      }
+    },
+    {
+      "id": "5ff8479a-7e24-55e9-a955-bc71c9928f28",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "af",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SeebeckCoefficientForSubstancesAAndBValue"
+      }
+    },
+    {
+      "id": "62e7a340-b915-562b-ac1f-1c634ff8652a",
+      "ownerId": "5ff8479a-7e24-55e9-a955-bc71c9928f28",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "5ff8479a-7e24-55e9-a955-bc71c9928f28"
+      }
+    },
+    {
+      "id": "850e531a-54bf-5cc4-9b1b-87064d7ff41b",
+      "ownerId": "5ff8479a-7e24-55e9-a955-bc71c9928f28",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-21 Seebeck coefficient (for substances a and b)\nsymbol(s): `S_(ab)`\napplication domain: generic\nname: SeebeckCoefficientForSubstancesAAndB\nquantity dimension: L^2*M^1*T^-3*I^-1*Θ^-1\nmeasurement unit(s): V/K, kg*m^2*s^-3*A^-1*K^-1\ntensor order: 0\ndefinition: differential quotient of thermoelectric voltage with respect to thermodynamic temperature: `S_(ab) =      (dE_(ab))/(dT)`, where `E_(ab)` is the thermoelectric voltage between substances `a` and `b` (item 12-20) and `T` is thermodynamic temperature (ISO 80000-5)\nremarks: This term is also called \"thermoelectric power\"."
+      }
+    },
+    {
+      "id": "e7d535c8-986b-543b-944f-52d596bedb77",
+      "ownerId": "5ff8479a-7e24-55e9-a955-bc71c9928f28",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e71eec99-1d50-5f19-9c5b-64092e2abeae",
+      "ownerId": "5ff8479a-7e24-55e9-a955-bc71c9928f28",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e"
+        ]
+      }
+    },
+    {
+      "id": "334d4296-9f2a-5422-89ff-3a60d44468a5",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "seebeckCoefficientForSubstancesAAndB",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "5ff8479a-7e24-55e9-a955-bc71c9928f28"
+        ]
+      }
+    },
+    {
+      "id": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "bK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SeebeckCoefficientForSubstancesAAndBUnit"
+      }
+    },
+    {
+      "id": "0ebf8c6b-5df8-5e0c-90ab-87747264143a",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e"
+      }
+    },
+    {
+      "id": "abcccac2-3860-5fb2-8699-bb482002e01c",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "751da425-60c3-5eaa-893b-8e524df5c2cd",
+      "ownerId": "abcccac2-3860-5fb2-8699-bb482002e01c",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "460b4af5-45e1-5218-9e47-76bcc0e848e8",
+      "ownerId": "abcccac2-3860-5fb2-8699-bb482002e01c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "2"
+      }
+    },
+    {
+      "id": "1ddb5b05-2ba7-55cb-be8a-812f38d1e7ae",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5a11e3b7-7d3a-5c65-9dc0-fe7229b433d0",
+      "ownerId": "1ddb5b05-2ba7-55cb-be8a-812f38d1e7ae",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "8594ca87-1ae2-52af-9289-d0b9ca2dd9d4",
+      "ownerId": "1ddb5b05-2ba7-55cb-be8a-812f38d1e7ae",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "59118373-afa1-52dd-8ef9-bd5529f93a80",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e8d70fae-1370-59ff-a148-03655e6e1b2e",
+      "ownerId": "59118373-afa1-52dd-8ef9-bd5529f93a80",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "fcd4587b-1b41-5aee-bdaa-eba3fe6a0431",
+      "ownerId": "59118373-afa1-52dd-8ef9-bd5529f93a80",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "3b22d110-ba2d-58cc-aaa4-0788d7b68543",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1e851257-42f7-5e6a-8bb5-a7802bb2b773",
+      "ownerId": "3b22d110-ba2d-58cc-aaa4-0788d7b68543",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "fdc151fd-a0c7-5939-9976-84555947e240",
+      "ownerId": "3b22d110-ba2d-58cc-aaa4-0788d7b68543",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "4075dbd8-52b9-5391-b9a3-10cb8032bf01",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "04a5754f-2391-5529-a417-21de65f59045",
+      "ownerId": "4075dbd8-52b9-5391-b9a3-10cb8032bf01",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "4b382874-fb08-59e6-8bfb-05c55cdb7d64",
+      "ownerId": "4075dbd8-52b9-5391-b9a3-10cb8032bf01",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "ef2e6ec5-c011-5c95-8143-e1ce89480268",
+      "ownerId": "8eca93f1-33b6-5ffc-8af2-91e5d1c6c77e",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "7523b02c-5984-51ea-9b28-bc25d202d202",
+      "ownerId": "ef2e6ec5-c011-5c95-8143-e1ce89480268",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF, electricCurrentPF, thermodynamicTemperaturePF)"
+      }
+    },
+    {
+      "id": "b56f526a-a022-50b6-b738-236a2d300464",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "bf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-22 Peltier coefficient (for substances a and b)"
+      }
+    },
+    {
+      "id": "ae895924-9074-5b9a-ae1c-fec3e971241b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "peltierCoefficientForSubstancesAAndB",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "da873a75-e4bb-527d-878f-12ca54bce351"
+        ]
+      }
+    },
+    {
+      "id": "4ca059ed-a413-571d-8c3e-84e8f90d8ef8",
+      "ownerId": "ae895924-9074-5b9a-ae1c-fec3e971241b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-22 Peltier coefficient (for substances a and b)\nsymbol(s): `Π_(ab)`\napplication domain: generic\nname: PeltierCoefficientForSubstancesAAndB (specializes ElectricPotentialDifference)\nquantity dimension: L^2*M^1*T^-3*I^-1\nmeasurement unit(s): V, kg*m^2*s^-3*A^-1\ntensor order: 0\ndefinition: quotient of Peltier heat power (ISO 80000-5) developed at a junction, and the electric current (IEC 80000-6) flowing from substance `a` to substance `b`\nremarks: `Π_(ab) = Π_a - Π_b`, where `Π_a` and `Π_b` are the Peltier coefficients of substances `a` and `b`, respectively."
+      }
+    },
+    {
+      "id": "040dfb48-48c4-50b4-8bea-9f3469c91b26",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "cK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-23 Thomson coefficient"
+      }
+    },
+    {
+      "id": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "cf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ThomsonCoefficientValue"
+      }
+    },
+    {
+      "id": "84cee973-b226-5f6b-8f05-a28299b6e70d",
+      "ownerId": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18"
+      }
+    },
+    {
+      "id": "be4556e2-ad62-5144-aac5-109371af0d5c",
+      "ownerId": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-23 Thomson coefficient\nsymbol(s): `μ`\napplication domain: generic\nname: ThomsonCoefficient\nquantity dimension: L^2*M^1*T^-3*I^-1*Θ^-1\nmeasurement unit(s): V/K, kg*m^2*s^-3*A^-1*K^-1\ntensor order: 0\ndefinition: quotient of Thomson heat power (ISO 80000-5) developed, and the electric current (IEC 80000-6) and temperature (ISO 80000-5) difference\nremarks: `μ` is positive if heat is developed when the temperature decreases in the direction of the electric current."
+      }
+    },
+    {
+      "id": "874b0b47-aa41-505d-a9ad-d6fb13734d35",
+      "ownerId": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "10122116-8845-533a-897a-2c45f5d35a68",
+      "ownerId": "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "c80273a7-e062-5152-a0b6-afe92bfc2258"
+        ]
+      }
+    },
+    {
+      "id": "06a43e8a-050c-565f-a6b5-84f374952410",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "thomsonCoefficient",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "2bdd6b64-d2e9-5bb8-ae1a-4908bf944d18"
+        ]
+      }
+    },
+    {
+      "id": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "dK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ThomsonCoefficientUnit"
+      }
+    },
+    {
+      "id": "8f02d874-e7c4-5fd4-acb8-ea4da4c79165",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "c80273a7-e062-5152-a0b6-afe92bfc2258"
+      }
+    },
+    {
+      "id": "285c441c-ced4-5af0-a4e4-bbff7d1c2184",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "14a4a56a-a8e8-561d-925d-66093c8c31ff",
+      "ownerId": "285c441c-ced4-5af0-a4e4-bbff7d1c2184",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "e2ac201b-249a-5974-807d-6304c51aee79",
+      "ownerId": "285c441c-ced4-5af0-a4e4-bbff7d1c2184",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "2"
+      }
+    },
+    {
+      "id": "1a7ea9c7-7b17-5250-9d08-20f303d87dba",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "49fc57d6-99bd-51ee-9ba7-f50761b4e59a",
+      "ownerId": "1a7ea9c7-7b17-5250-9d08-20f303d87dba",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "0e9670b3-f0b3-5645-9e1c-709cd43410cc",
+      "ownerId": "1a7ea9c7-7b17-5250-9d08-20f303d87dba",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "4008189c-b9f7-54be-8fc7-41e663d7ada1",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4b6ee2f3-762b-5cbd-acb4-2aaedd753edc",
+      "ownerId": "4008189c-b9f7-54be-8fc7-41e663d7ada1",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "2d77a978-d9f4-5f51-b1e2-4384c9d786f8",
+      "ownerId": "4008189c-b9f7-54be-8fc7-41e663d7ada1",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "5b61c162-4790-5f1b-ae94-4a169588b876",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ceb714e7-069e-5a8b-a8e4-5cba4021d565",
+      "ownerId": "5b61c162-4790-5f1b-ae94-4a169588b876",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "41025e65-2e3c-565e-8240-a84d16fcd29d",
+      "ownerId": "5b61c162-4790-5f1b-ae94-4a169588b876",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "cda13c3c-416b-5a7e-915e-b41f3dcbeab4",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "41b8c84f-a7e4-574c-95ae-26854a6e7507",
+      "ownerId": "cda13c3c-416b-5a7e-915e-b41f3dcbeab4",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "efc5f464-db44-535c-91f5-1870100a1dc6",
+      "ownerId": "cda13c3c-416b-5a7e-915e-b41f3dcbeab4",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "e06faa9a-9409-51d7-958a-625afb917cae",
+      "ownerId": "c80273a7-e062-5152-a0b6-afe92bfc2258",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "3aa7f9f3-eb97-5e69-9501-7bf72408c9b5",
+      "ownerId": "e06faa9a-9409-51d7-958a-625afb917cae",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF, electricCurrentPF, thermodynamicTemperaturePF)"
+      }
+    },
+    {
+      "id": "355e5748-bd35-51dc-97c7-18c0eac135f6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "df",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-24.1 work function"
+      }
+    },
+    {
+      "id": "a99413ea-6e72-5ee6-a5ce-a0bbcbc0ffb6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "workFunction",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "1ccbef50-90ae-5f9b-ae0e-bfd20f06779e",
+      "ownerId": "a99413ea-6e72-5ee6-a5ce-a0bbcbc0ffb6",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-24.1 work function\nsymbol(s): `ϕ`\napplication domain: generic\nname: WorkFunction (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: difference between energy (ISO 80000-5) of an electron at rest at infinity and the Fermi energy (item 12-27.1)\nremarks: The term \"energy level\" is often used for the state of the electron, not only for its energy. The contact potential difference between substances `a` and `b` is given by `V_a - V_b = (ϕ_a - ϕ_b)/e`, where `e` is the elementary charge (ISO 80000-1). A set of energy levels, the energies of which occupy an interval practically continuously, is called an energy band. In semi-conductors `E_d` and `E_a` are used for donors and acceptors, respectively."
+      }
+    },
+    {
+      "id": "12de9f81-0c56-5784-8ea9-8cbc617b5b4d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "eK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-24.2 ionization energy"
+      }
+    },
+    {
+      "id": "93f8ed1c-9c0c-56d7-9d17-ba1633ce92c8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "ef",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "ionizationEnergy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "93b32363-e4a0-56a9-a1db-f3031892b6d8",
+      "ownerId": "93f8ed1c-9c0c-56d7-9d17-ba1633ce92c8",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-24.2 ionization energy\nsymbol(s): `E_i`\napplication domain: generic\nname: IonizationEnergy (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: difference between energy (ISO 80000-5) of an electron at rest at infinity and a certain energy level which is the energy of an electron in the interior of a substance\nremarks: None."
+      }
+    },
+    {
+      "id": "a8bc6a6f-241e-517c-b7e0-51a1176cd147",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-25 electron affinity"
+      }
+    },
+    {
+      "id": "5fb9e61e-73b5-5648-90fb-f2ca7b41d02b",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "fK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "electronAffinity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "e493bf43-0b3a-5e81-8c00-c10743dcd1c6",
+      "ownerId": "5fb9e61e-73b5-5648-90fb-f2ca7b41d02b",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-25 electron affinity\nsymbol(s): `χ`\napplication domain: condensed matter physics\nname: ElectronAffinity (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: energy (ISO 80000-5) difference between an electron at rest at infinity and an electron at the lowest level of the conduction band in an insulator or semiconductor\nremarks: None."
+      }
+    },
+    {
+      "id": "a6a62449-5f00-5763-896c-a757bd49fd43",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "ff",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-26 Richardson constant"
+      }
+    },
+    {
+      "id": "80fa9003-9681-5037-9595-41ffe6bff647",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RichardsonConstantValue"
+      }
+    },
+    {
+      "id": "876db32b-827f-5c08-88af-4fd095836c07",
+      "ownerId": "80fa9003-9681-5037-9595-41ffe6bff647",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "80fa9003-9681-5037-9595-41ffe6bff647"
+      }
+    },
+    {
+      "id": "ab4db846-f968-589c-bbff-cc33788d4522",
+      "ownerId": "80fa9003-9681-5037-9595-41ffe6bff647",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-26 Richardson constant\nsymbol(s): `A`\napplication domain: generic\nname: RichardsonConstant\nquantity dimension: L^-2*I^1*Θ^-2\nmeasurement unit(s): A*m^-2*K^-2\ntensor order: 0\ndefinition: parameter in the expression for the thermionic emission current density `J` (IEC 80000-6) for a metal in terms of the thermodynamic temperature `T` (ISO 80000-5) and work function `ϕ`, (item 12-24.1): `J = AT^2 exp(ϕ/(kT))`, where `k` is the Boltzmann constant (ISO 80000-1)\nremarks: None."
+      }
+    },
+    {
+      "id": "675c1f2a-2225-5618-acdc-a783d36e8ab1",
+      "ownerId": "80fa9003-9681-5037-9595-41ffe6bff647",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "04b937d8-a26a-5b58-9843-2bd74f3a2715",
+      "ownerId": "80fa9003-9681-5037-9595-41ffe6bff647",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "736aa51a-9252-5e4c-870e-087a8fe5630a"
+        ]
+      }
+    },
+    {
+      "id": "09a4e7c2-ac55-5cc8-a738-81a3587489e1",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "gK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "richardsonConstant",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "80fa9003-9681-5037-9595-41ffe6bff647"
+        ]
+      }
+    },
+    {
+      "id": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "gf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "RichardsonConstantUnit"
+      }
+    },
+    {
+      "id": "b669480c-b5ad-5b75-b7a4-81e15190bffc",
+      "ownerId": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "736aa51a-9252-5e4c-870e-087a8fe5630a"
+      }
+    },
+    {
+      "id": "d2281ac3-ad10-5c64-a759-15549eaec5ff",
+      "ownerId": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d13056b1-1bf1-5ac1-bbe1-4b11c3725187",
+      "ownerId": "d2281ac3-ad10-5c64-a759-15549eaec5ff",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "298f3809-b6bc-5f58-8102-bf6f144c6d7b",
+      "ownerId": "d2281ac3-ad10-5c64-a759-15549eaec5ff",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "a5eaeca9-ca51-5f9a-b874-cfafe0319bd3",
+      "ownerId": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f7a7605e-2e92-5881-a9c8-46055811bbe3",
+      "ownerId": "a5eaeca9-ca51-5f9a-b874-cfafe0319bd3",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "2aef738a-c26b-5967-8035-4217d674953b",
+      "ownerId": "a5eaeca9-ca51-5f9a-b874-cfafe0319bd3",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "0bcce3b2-a9f9-52d9-a3a9-eac42dc234ea",
+      "ownerId": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "11bc1779-e77c-5d27-9f6c-a45989c8ea4a",
+      "ownerId": "0bcce3b2-a9f9-52d9-a3a9-eac42dc234ea",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "62928d73-e091-5bff-bca9-8cc559a16a3b",
+      "ownerId": "0bcce3b2-a9f9-52d9-a3a9-eac42dc234ea",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "adaf1200-d10c-5e5a-ae79-62c5a8071b91",
+      "ownerId": "736aa51a-9252-5e4c-870e-087a8fe5630a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "2a55e55d-f149-5bfc-b9a1-9dc133907836",
+      "ownerId": "adaf1200-d10c-5e5a-ae79-62c5a8071b91",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, electricCurrentPF, thermodynamicTemperaturePF)"
+      }
+    },
+    {
+      "id": "c3df5ee0-0864-5e92-9197-bc229f9cd232",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "h",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-27.1 Fermi energy"
+      }
+    },
+    {
+      "id": "a112888c-4133-5b80-b086-a53e4841c630",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "hK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "fermiEnergy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "025d9963-9b97-5611-b0d5-f5fd29fa5895",
+      "ownerId": "a112888c-4133-5b80-b086-a53e4841c630",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-27.1 Fermi energy\nsymbol(s): `E_F`\napplication domain: generic\nname: FermiEnergy (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: in a metal, highest occupied energy level at zero thermodynamic temperature (ISO 80000-5), where energy level means the energy (ISO 80000-5) of an electron in the interior of a substance\nremarks: The term \"energy level\" is often used for the state of the electron, not only for its energy. At `T = 0 [K]`, `E_F` is equal to the chemical potential per electron. In condensed matter physics, the reference level for the energy is sometimes chosen so that, for instance, `E_F = 0`."
+      }
+    },
+    {
+      "id": "91666438-7c96-56d5-80fc-eef21f9d5d8d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "hf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-27.2 gap energy"
+      }
+    },
+    {
+      "id": "8957aefc-10b0-5f45-91b5-7153179314f6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gapEnergy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "3e56a37b-a6d9-5baa-b799-856ccf6b336e",
+      "ownerId": "8957aefc-10b0-5f45-91b5-7153179314f6",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-27.2 gap energy\nsymbol(s): `E_g`\napplication domain: generic\nname: GapEnergy (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: difference in energy (ISO 80000-5) between the lowest level of conduction band and the highest level of valence band at zero thermodynamic temperature (ISO 80000-5)\nremarks: None."
+      }
+    },
+    {
+      "id": "7fea1ff0-d4ac-5750-a328-68e838eb2033",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "iK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-28 Fermi temperature"
+      }
+    },
+    {
+      "id": "01b2c238-a05b-5cd4-8d50-d136f2d7c3d4",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "if",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "fermiTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "7788be19-8a0f-5fe3-82ec-67ff58930050",
+      "ownerId": "01b2c238-a05b-5cd4-8d50-d136f2d7c3d4",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-28 Fermi temperature\nsymbol(s): `T_F`\napplication domain: generic\nname: FermiTemperature (specializes ThermodynamicTemperature)\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: in the free electron model, the Fermi energy (item 12-27.1) divided by the Boltzmann constant (ISO 80000-1)\nremarks: The Fermi temperature is expressed by: `T_F = E_F/k`, where `E_F` is Fermi energy (item 12-27.1) and `k` is the Boltzmann constant (ISO 80000-1). `E_F` is relative to the lowest occupied state."
+      }
+    },
+    {
+      "id": "83f083d2-2b31-5c7a-a793-8999566fa34f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "j",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-29.1 electron density"
+      }
+    },
+    {
+      "id": "aa837e71-41c1-50fb-bb74-545820772daa",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "jK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ElectronDensityValue"
+      }
+    },
+    {
+      "id": "d7d4536d-6c47-5998-8868-537648599dff",
+      "ownerId": "aa837e71-41c1-50fb-bb74-545820772daa",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "aa837e71-41c1-50fb-bb74-545820772daa"
+      }
+    },
+    {
+      "id": "6f381952-fd01-527a-aa69-22dc6768eb49",
+      "ownerId": "aa837e71-41c1-50fb-bb74-545820772daa",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-29.1 electron density\nsymbol(s): `n`\napplication domain: generic\nname: ElectronDensity\nquantity dimension: L^-3\nmeasurement unit(s): m^-3\ntensor order: 0\ndefinition: quotient of number of electrons in conduction band and volume (ISO 80000-3)\nremarks: Subscripts `n` and `p` or `-` and `+` are often used to denote electrons and holes, respectively. `n_n` and `n_p` are also used for electron densities, and `p_n` and `p_p` for hole densities, in `n`-type and `p`-type regions, respectively, of a `n`-`p` junction."
+      }
+    },
+    {
+      "id": "49594731-de1c-5efd-98be-dedb29afb4fb",
+      "ownerId": "aa837e71-41c1-50fb-bb74-545820772daa",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e80c928e-b294-5d06-9caa-291fd80fa716",
+      "ownerId": "aa837e71-41c1-50fb-bb74-545820772daa",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "9c800ce1-fc58-53d2-8cc2-91aa15c0f619"
+        ]
+      }
+    },
+    {
+      "id": "20f625c5-d016-54a6-9296-6caf5185d39e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "jf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "electronDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "aa837e71-41c1-50fb-bb74-545820772daa"
+        ]
+      }
+    },
+    {
+      "id": "9c800ce1-fc58-53d2-8cc2-91aa15c0f619",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ElectronDensityUnit"
+      }
+    },
+    {
+      "id": "685f95d6-0313-5df0-a980-fb279ab54494",
+      "ownerId": "9c800ce1-fc58-53d2-8cc2-91aa15c0f619",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "9c800ce1-fc58-53d2-8cc2-91aa15c0f619"
+      }
+    },
+    {
+      "id": "aeed4a69-f16e-59b5-9412-35f8235fc322",
+      "ownerId": "9c800ce1-fc58-53d2-8cc2-91aa15c0f619",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "3ed19377-f17c-5d6b-96d6-ceae9d28f38d",
+      "ownerId": "aeed4a69-f16e-59b5-9412-35f8235fc322",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "6bef40a3-dfdd-5952-a62f-f4f41cbe8102",
+      "ownerId": "aeed4a69-f16e-59b5-9412-35f8235fc322",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "3993575a-8e3a-56e3-b6fb-61ae31b706e7",
+      "ownerId": "9c800ce1-fc58-53d2-8cc2-91aa15c0f619",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "3da3ccc8-7ad0-5f99-bc02-d8f77c40911e",
+      "ownerId": "3993575a-8e3a-56e3-b6fb-61ae31b706e7",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "6f2c0597-6377-5a64-ad2f-0d84b3512f4c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "kK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-29.2 hole density"
+      }
+    },
+    {
+      "id": "5e446d12-eb50-50ae-a4df-827b60711e90",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "kf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "HoleDensityValue"
+      }
+    },
+    {
+      "id": "9fc81fc6-c152-5983-a10a-690963d7b41e",
+      "ownerId": "5e446d12-eb50-50ae-a4df-827b60711e90",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "5e446d12-eb50-50ae-a4df-827b60711e90"
+      }
+    },
+    {
+      "id": "df450b72-b70e-5694-9279-189c52d59908",
+      "ownerId": "5e446d12-eb50-50ae-a4df-827b60711e90",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-29.2 hole density\nsymbol(s): `p`\napplication domain: generic\nname: HoleDensity\nquantity dimension: L^-3\nmeasurement unit(s): m^-3\ntensor order: 0\ndefinition: quotient of number of holes in valence band and volume (ISO 80000-3)\nremarks: Subscripts `n` and `p` or `-` and `+` are often used to denote electrons and holes, respectively. `n_n` and `n_p` are also used for electron densities, and `p_n` and `p_p` for hole densities, in `n`-type and `p`-type regions, respectively, of a `n`-`p` junction."
+      }
+    },
+    {
+      "id": "4dab2d6f-abd6-58a4-a8d4-a68d3185362b",
+      "ownerId": "5e446d12-eb50-50ae-a4df-827b60711e90",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "7cd89b23-a31f-59a0-ad74-18ce7fde74fe",
+      "ownerId": "5e446d12-eb50-50ae-a4df-827b60711e90",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "08f89e7f-0ba7-5736-b479-fae753a8c40e"
+        ]
+      }
+    },
+    {
+      "id": "f2e1894a-be82-5a94-9079-7d751d2a1cb8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "holeDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "5e446d12-eb50-50ae-a4df-827b60711e90"
+        ]
+      }
+    },
+    {
+      "id": "08f89e7f-0ba7-5736-b479-fae753a8c40e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "lK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "HoleDensityUnit"
+      }
+    },
+    {
+      "id": "0245da8e-f5a4-5c52-ae0b-78dc5e624bf9",
+      "ownerId": "08f89e7f-0ba7-5736-b479-fae753a8c40e",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "08f89e7f-0ba7-5736-b479-fae753a8c40e"
+      }
+    },
+    {
+      "id": "da767b92-69b6-53a9-b630-bb7836426168",
+      "ownerId": "08f89e7f-0ba7-5736-b479-fae753a8c40e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5ac077cf-f97b-586f-9333-badfdeec526d",
+      "ownerId": "da767b92-69b6-53a9-b630-bb7836426168",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "e267f8ac-af02-5fb4-8df9-78b47c589e24",
+      "ownerId": "da767b92-69b6-53a9-b630-bb7836426168",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "33f99b56-f2ba-5c62-85d4-8582f4481d1a",
+      "ownerId": "08f89e7f-0ba7-5736-b479-fae753a8c40e",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "737d2d2f-16e0-533d-86d8-49d374322201",
+      "ownerId": "33f99b56-f2ba-5c62-85d4-8582f4481d1a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "7db3e22e-7d7c-5ff8-a34a-74b712a1d4bc",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "lf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-29.3 intrinsic carrier density"
+      }
+    },
+    {
+      "id": "3e19c072-a20a-5cc0-9a16-cfdda777f261",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "m",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "IntrinsicCarrierDensityValue"
+      }
+    },
+    {
+      "id": "2bc0a399-6e78-5296-914b-0bbfa6f9e2ea",
+      "ownerId": "3e19c072-a20a-5cc0-9a16-cfdda777f261",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "3e19c072-a20a-5cc0-9a16-cfdda777f261"
+      }
+    },
+    {
+      "id": "1b9da56a-660b-5700-8f20-362d8bebabd0",
+      "ownerId": "3e19c072-a20a-5cc0-9a16-cfdda777f261",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-29.3 intrinsic carrier density\nsymbol(s): `n_i`\napplication domain: generic\nname: IntrinsicCarrierDensity\nquantity dimension: L^-3\nmeasurement unit(s): m^-3\ntensor order: 0\ndefinition: quantity given by: `n_i = sqrt(n p)`, where `n` is electron density (item 12-29.1), and `p` is hole\nremarks: Subscripts `n` and `p` or `-` and `+` are often used to denote electrons and holes, respectively. `n_n` and `n_p` are also used for electron densities, and `p_n` and `p_p` for hole densities, in `n`-type and `p`-type regions, respectively, of a `n`-`p` junction."
+      }
+    },
+    {
+      "id": "fe286148-55a3-5f0f-ac93-a99879e07003",
+      "ownerId": "3e19c072-a20a-5cc0-9a16-cfdda777f261",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "9f9769e4-9bbd-5cc6-abac-35998ad25a64",
+      "ownerId": "3e19c072-a20a-5cc0-9a16-cfdda777f261",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "536f22ac-788d-5f12-b49f-ea840c5d5c5a"
+        ]
+      }
+    },
+    {
+      "id": "7f2ecba0-1274-54fa-ab77-604c8c97fc95",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "mK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "intrinsicCarrierDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3e19c072-a20a-5cc0-9a16-cfdda777f261"
+        ]
+      }
+    },
+    {
+      "id": "536f22ac-788d-5f12-b49f-ea840c5d5c5a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "mf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "IntrinsicCarrierDensityUnit"
+      }
+    },
+    {
+      "id": "b1a3c765-3c90-5c07-9de1-d9b822952dcc",
+      "ownerId": "536f22ac-788d-5f12-b49f-ea840c5d5c5a",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "536f22ac-788d-5f12-b49f-ea840c5d5c5a"
+      }
+    },
+    {
+      "id": "4c9b6a7f-fced-5073-9663-861d4bbda892",
+      "ownerId": "536f22ac-788d-5f12-b49f-ea840c5d5c5a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "98a2d650-ad96-5adc-b3e4-e691f9b87077",
+      "ownerId": "4c9b6a7f-fced-5073-9663-861d4bbda892",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "4fd74853-c268-5d35-b60e-9160c90995b1",
+      "ownerId": "4c9b6a7f-fced-5073-9663-861d4bbda892",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "aad3e36b-b6e7-52ee-9ebf-36df39e61368",
+      "ownerId": "536f22ac-788d-5f12-b49f-ea840c5d5c5a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "e3458270-9fa3-528e-90f9-8b0d70a4f42a",
+      "ownerId": "aad3e36b-b6e7-52ee-9ebf-36df39e61368",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "e2ecfdfa-d50c-50a9-8899-6a6186943c7c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "n",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-29.4 donor density"
+      }
+    },
+    {
+      "id": "94ff0958-d7ba-5175-abac-e46f547883cc",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "nK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DonorDensityValue"
+      }
+    },
+    {
+      "id": "048e1264-978c-5d7f-b96a-64f7282ca801",
+      "ownerId": "94ff0958-d7ba-5175-abac-e46f547883cc",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "94ff0958-d7ba-5175-abac-e46f547883cc"
+      }
+    },
+    {
+      "id": "177dcb76-87c5-5d26-a499-b9bda2fae51b",
+      "ownerId": "94ff0958-d7ba-5175-abac-e46f547883cc",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-29.4 donor density\nsymbol(s): `n_d`\napplication domain: generic\nname: DonorDensity\nquantity dimension: L^-3\nmeasurement unit(s): m^-3\ntensor order: 0\ndefinition: quotient of number of donor levels and volume (ISO 80000-3)\nremarks: None."
+      }
+    },
+    {
+      "id": "ef109452-2def-52af-b4c9-91b97f357c81",
+      "ownerId": "94ff0958-d7ba-5175-abac-e46f547883cc",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "c2d5bc13-f2b9-5e17-8a18-8fd151b287a7",
+      "ownerId": "94ff0958-d7ba-5175-abac-e46f547883cc",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "ae2a45bc-9625-594a-9944-023dc467644d"
+        ]
+      }
+    },
+    {
+      "id": "57c0dd92-dbb7-5b72-977e-6fa2b3840a90",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "nf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "donorDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "94ff0958-d7ba-5175-abac-e46f547883cc"
+        ]
+      }
+    },
+    {
+      "id": "ae2a45bc-9625-594a-9944-023dc467644d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DonorDensityUnit"
+      }
+    },
+    {
+      "id": "a659548b-73ba-562a-a67a-91dd9929a537",
+      "ownerId": "ae2a45bc-9625-594a-9944-023dc467644d",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "ae2a45bc-9625-594a-9944-023dc467644d"
+      }
+    },
+    {
+      "id": "c915f80c-d38f-515f-b015-b50f74e8c9d3",
+      "ownerId": "ae2a45bc-9625-594a-9944-023dc467644d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "783e4a18-abfb-5195-a879-35744a028e0d",
+      "ownerId": "c915f80c-d38f-515f-b015-b50f74e8c9d3",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "e2fd9ab0-2e1b-590a-91ce-aa4b0516588c",
+      "ownerId": "c915f80c-d38f-515f-b015-b50f74e8c9d3",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "b8bec0f4-cab3-545b-967f-70616fd98563",
+      "ownerId": "ae2a45bc-9625-594a-9944-023dc467644d",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "b179f5c5-fb51-5d1d-bb86-62ec65f0c6af",
+      "ownerId": "b8bec0f4-cab3-545b-967f-70616fd98563",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "51bddd98-a84f-5e3b-b2b9-9a0e56432d51",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "oK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-29.5 acceptor density"
+      }
+    },
+    {
+      "id": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "of",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AcceptorDensityValue"
+      }
+    },
+    {
+      "id": "784443df-e934-50f2-801d-d110f476012d",
+      "ownerId": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c"
+      }
+    },
+    {
+      "id": "1e5f1cee-b440-586a-982b-f978330b5504",
+      "ownerId": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-29.5 acceptor density\nsymbol(s): `n_a`\napplication domain: generic\nname: AcceptorDensity\nquantity dimension: L^-3\nmeasurement unit(s): m^-3\ntensor order: 0\ndefinition: quotient of number of acceptor levels and volume (ISO 80000-3)\nremarks: None."
+      }
+    },
+    {
+      "id": "2a826526-0d5d-5555-865a-f7d65ff61b71",
+      "ownerId": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "6614c6a1-03c1-5da2-9db5-cdbb487d8a6f",
+      "ownerId": "53cb60d9-1aff-5aed-aea0-c68a0784ed2c",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a"
+        ]
+      }
+    },
+    {
+      "id": "de97a8ba-8e65-5150-b565-ec69abe489a7",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "acceptorDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "53cb60d9-1aff-5aed-aea0-c68a0784ed2c"
+        ]
+      }
+    },
+    {
+      "id": "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "pK",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AcceptorDensityUnit"
+      }
+    },
+    {
+      "id": "3f4c5ec6-6b71-5bed-ba24-fbd02ed297ec",
+      "ownerId": "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a"
+      }
+    },
+    {
+      "id": "e37f987e-a49d-5472-b79c-80371a1f3c29",
+      "ownerId": "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "34a7ac3a-9ea8-5857-a768-4736b502bd6f",
+      "ownerId": "e37f987e-a49d-5472-b79c-80371a1f3c29",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "91e78b7e-413f-5405-82f1-bb7355dfd92f",
+      "ownerId": "e37f987e-a49d-5472-b79c-80371a1f3c29",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "e0c61c07-6b0a-55f1-9b39-9b518b9dcfff",
+      "ownerId": "c9b9f4e8-2517-5997-9196-ca5cd5bb7b0a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "45767e75-a3a8-5e73-8d36-991e366b2485",
+      "ownerId": "e0c61c07-6b0a-55f1-9b39-9b518b9dcfff",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "9658b586-dba4-53ad-a51f-0fbf6107c473",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "pf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-30 effective mass"
+      }
+    },
+    {
+      "id": "e22227ac-8768-5e1f-8985-17184ba1e56d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "effectiveMass",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "5e0088e5-21d2-525b-a463-aef2030d4a1a"
+        ]
+      }
+    },
+    {
+      "id": "afc572e2-f8a8-5832-8c2c-d147f924f7eb",
+      "ownerId": "e22227ac-8768-5e1f-8985-17184ba1e56d",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-30 effective mass\nsymbol(s): `m\"*\"`\napplication domain: generic\nname: EffectiveMass (specializes Mass)\nquantity dimension: M^1\nmeasurement unit(s): kg\ntensor order: 0\ndefinition: quantity given by: `m^\"*\" = (ħ^2 k) / ((dε)/(dk))`, where `k` is wavenumber (ISO 80000-3), `ε` is the energy (ISO 80000-5) of an electron in the interior of a substance, and `ħ` is the reduced Planck constant (ISO 80000-1)\nremarks: When `k` refers to a state where `ε` has an extremum, `m\"*\" = (ħ^2 k) / ((d^2ε)/(dk^2))`. The effective mass can be generalized to refer to an anisotropic system with `ε = ε(k)`."
+      }
+    },
+    {
+      "id": "c8708516-7d8d-53f1-8ee2-e52a8e81924f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "qK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-31 mobility ratio"
+      }
+    },
+    {
+      "id": "b066129e-9a8b-5485-bc16-318d25d29127",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "qf",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MobilityRatioValue"
+      }
+    },
+    {
+      "id": "fb0ea0ea-44b4-576b-9244-e908d98ed044",
+      "ownerId": "b066129e-9a8b-5485-bc16-318d25d29127",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "b066129e-9a8b-5485-bc16-318d25d29127"
+      }
+    },
+    {
+      "id": "1351bc4a-a0eb-5360-9c91-4d554b1272b8",
+      "ownerId": "b066129e-9a8b-5485-bc16-318d25d29127",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-31 mobility ratio\nsymbol(s): `b`\napplication domain: generic\nname: MobilityRatio (specializes DimensionOneQuantity)\nquantity dimension: 1\nmeasurement unit(s): 1\ntensor order: 0\ndefinition: quotient of mobilities (ISO 80000-10) of electrons and holes, respectively\nremarks: The mobility ratio can be expressed by: `b = μ_n/μ_p`, where `μ_n` and `μ_p` are mobilities (ISO 80000-10) for electrons and holes, respectively."
+      }
+    },
+    {
+      "id": "7aa54937-d8e9-5797-ab5c-1ecc45b00d0e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mobilityRatio",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "b066129e-9a8b-5485-bc16-318d25d29127"
+        ]
+      }
+    },
+    {
+      "id": "8201ed96-2412-55f8-9a87-18b221e80a87",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "rK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-32.1 relaxation time"
+      }
+    },
+    {
+      "id": "f58f2325-ef0f-559d-a65d-7fd51f770df6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "rf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "relaxationTime",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "2659b80c-c609-5203-9a5e-1b9a18edb393",
+      "ownerId": "f58f2325-ef0f-559d-a65d-7fd51f770df6",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-32.1 relaxation time\nsymbol(s): `τ`\napplication domain: condensed matter physics\nname: RelaxationTime (specializes Duration)\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: time constant (ISO 80000-3) for scattering, trapping or annihilation of charge carriers, phonons or other quasiparticles\nremarks: For electrons in metals, `τ = l/v_F`, where `l` is mean free path (item 12-15.2) and `v_F` is speed (ISO 80000-3) of electrons on the Fermi surface."
+      }
+    },
+    {
+      "id": "0c1f06f9-a4c7-5d34-a186-867d82a7586c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "s",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-32.2 carrier lifetime"
+      }
+    },
+    {
+      "id": "d452b057-b7bb-5bda-871b-e9bb9175ba41",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "sK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "carrierLifetime",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "2ee71419-7048-59bc-9c13-703701269640",
+      "ownerId": "d452b057-b7bb-5bda-871b-e9bb9175ba41",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-32.2 carrier lifetime\nsymbol(s): `τ`, `τ_n`, `τ_p`\napplication domain: semiconductors\nname: CarrierLifetime (specializes Duration)\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: time constant (ISO 80000-3) for recombination or trapping of minority charge carriers in semiconductors\nremarks: Indices \"n\" and \"p\" denote negative and positive charge carriers, respectively. Positive charge carriers can also be holes."
+      }
+    },
+    {
+      "id": "6571c50c-d123-5757-9747-a17bf593f9e1",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "sf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-33 diffusion length"
+      }
+    },
+    {
+      "id": "f8b29167-a253-5be9-a233-c3d5f9419da9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "diffusionLengthForCondensedMatterPhysics",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "1763e18a-afb4-5dd5-b275-7191b20b38e1",
+      "ownerId": "f8b29167-a253-5be9-a233-c3d5f9419da9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-33 diffusion length\nsymbol(s): `L`, `L_n`, `L_p`\napplication domain: condensed matter physics\nname: DiffusionLength (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: square root of the product of diffusion coefficient (ISO 80000-10) and lifetime (ISO 80000-10)\nremarks: The diffusion length can be expressed by: `L = sqrt(Dτ)`, where `D` is the diffusion coefficient (ISO 80000-9) and `τ` is lifetime (ISO 80000-3)."
+      }
+    },
+    {
+      "id": "6e9bbf24-ea18-5c71-a051-78b1ff216177",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "tK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-34 exchange integral"
+      }
+    },
+    {
+      "id": "bb20fa8c-2ae8-50f2-9380-1704dde799f8",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "tf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exchangeIntegral",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "e35929f4-4865-533f-8585-3dc5c07b0ec3",
+      "ownerId": "bb20fa8c-2ae8-50f2-9380-1704dde799f8",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-34 exchange integral\nsymbol(s): `K`, `J`\napplication domain: generic\nname: ExchangeIntegral (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: constituent of the interaction energy (ISO 80000-5) between the spins of adjacent electrons in matter arising from the overlap of electron state functions\nremarks: None."
+      }
+    },
+    {
+      "id": "919949d2-f6fe-5736-9f8d-74c725c032fa",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "u",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-35.1 Curie temperature"
+      }
+    },
+    {
+      "id": "56665de4-5e84-5c8f-8df1-12f48ff36a52",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "uK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "curieTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "f04ed7a1-6762-550a-926f-959fc93818c5",
+      "ownerId": "56665de4-5e84-5c8f-8df1-12f48ff36a52",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-35.1 Curie temperature\nsymbol(s): `T_C`\napplication domain: generic\nname: CurieTemperature (specializes ThermodynamicTemperature)\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: critical thermodynamic temperature (ISO 80000-5) of a ferromagnet\nremarks: `T_(cr)` is used for critical thermodynamic temperature in general."
+      }
+    },
+    {
+      "id": "b6b6acfb-91a6-57fe-97a3-b96ec20c43e1",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "uf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-35.2 Néel temperature"
+      }
+    },
+    {
+      "id": "6787f956-e87a-5020-9e39-ab42dde1072a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "v",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "néelTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "6b46c8e0-53fe-5548-afce-437b4c4658b2",
+      "ownerId": "6787f956-e87a-5020-9e39-ab42dde1072a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-35.2 Néel temperature\nsymbol(s): `T_N`\napplication domain: generic\nname: NéelTemperature (specializes ThermodynamicTemperature)\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: critical thermodynamic temperature (ISO 80000-5) of an antiferromagnet\nremarks: None."
+      }
+    },
+    {
+      "id": "654b66a7-17f2-5218-830e-14fca226b950",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "vK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-35.3 superconduction transition temperature"
+      }
+    },
+    {
+      "id": "3b46f11d-97db-57b0-8e00-e014b25fc793",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "vf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "superconductionTransitionTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "5bfb23f8-2357-5253-aab9-41b6da340e3f",
+      "ownerId": "3b46f11d-97db-57b0-8e00-e014b25fc793",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-35.3 superconduction transition temperature\nsymbol(s): `T_c`\napplication domain: generic\nname: SuperconductionTransitionTemperature (specializes ThermodynamicTemperature)\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: critical thermodynamic temperature (ISO 80000-5) of a superconductor\nremarks: None."
+      }
+    },
+    {
+      "id": "deb9709b-e208-501e-b7da-fe0540fc117a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "w",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-36.1 thermodynamic critical magnetic flux density"
+      }
+    },
+    {
+      "id": "f63c2832-0bdd-5e95-bf43-cff3e8578d6f",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "wK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "thermodynamicCriticalMagneticFluxDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d705de1c-b058-5139-83e1-72f89a7781d7"
+        ]
+      }
+    },
+    {
+      "id": "e481853c-acc1-5fdc-8335-4807a53b9047",
+      "ownerId": "f63c2832-0bdd-5e95-bf43-cff3e8578d6f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-36.1 thermodynamic critical magnetic flux density\nsymbol(s): `B_c`\napplication domain: generic\nname: ThermodynamicCriticalMagneticFluxDensity (specializes MagneticFluxDensity)\nquantity dimension: M^1*T^-2*I^-1\nmeasurement unit(s): T, kg*s^-2*A^-1\ntensor order: 0\ndefinition: quantity given by: `B_c = sqrt((2μ_0 (G_n - G_s))/V)`, where `G_n` and `G_s` are the Gibbs energies (ISO 80000-5) at zero magnetic flux density (IEC 80000-6) in a normal conductor and superconductor, respectively, `μ_0` is the magnetic constant (IEC 80000-6), and `V` is volume (ISO 80000-3)\nremarks: In type I superconductors, `B_c` is the critical magnetic flux density for disappearance of superconductivity. The symbol `B_(c3)` is used for the critical magnetic flux density for disappearance of surface superconductivity."
+      }
+    },
+    {
+      "id": "b6fc6a29-83c8-5633-abbe-8108b2946a45",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "wf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-36.2 lower critical magnetic flux density"
+      }
+    },
+    {
+      "id": "31e68dde-4232-544b-b620-0dc874ef118d",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "lowerCriticalMagneticFluxDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d705de1c-b058-5139-83e1-72f89a7781d7"
+        ]
+      }
+    },
+    {
+      "id": "1efe5d2d-ece6-5acb-a8bc-ee416c98eace",
+      "ownerId": "31e68dde-4232-544b-b620-0dc874ef118d",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-36.2 lower critical magnetic flux density\nsymbol(s): `B_(c1)`\napplication domain: generic\nname: LowerCriticalMagneticFluxDensity (specializes MagneticFluxDensity)\nquantity dimension: M^1*T^-2*I^-1\nmeasurement unit(s): T, kg*s^-2*A^-1\ntensor order: 0\ndefinition: for type II superconductors, the threshold magnetic flux density (IEC 80000-6) for magnetic flux (IEC 80000-6) entering the superconductor\nremarks: None."
+      }
+    },
+    {
+      "id": "dcd9b5a4-6cb0-5179-ba09-3c8471fbad6c",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "xK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-36.3 upper critical magnetic flux density"
+      }
+    },
+    {
+      "id": "eca228e8-99c4-5f45-b725-47b8f65147e5",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "xf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "upperCriticalMagneticFluxDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d705de1c-b058-5139-83e1-72f89a7781d7"
+        ]
+      }
+    },
+    {
+      "id": "480fe3fa-26f4-5d35-b61a-a9b00f970fc8",
+      "ownerId": "eca228e8-99c4-5f45-b725-47b8f65147e5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-36.3 upper critical magnetic flux density\nsymbol(s): `B_(c2)`\napplication domain: generic\nname: UpperCriticalMagneticFluxDensity (specializes MagneticFluxDensity)\nquantity dimension: M^1*T^-2*I^-1\nmeasurement unit(s): T, kg*s^-2*A^-1\ntensor order: 0\ndefinition: for type II superconductors, the threshold magnetic flux density (IEC 80000-6) for disappearance of bulk superconductivity\nremarks: None."
+      }
+    },
+    {
+      "id": "211d27c2-7427-5306-96e2-ceb43e1e2a4e",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "y",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-37 superconductor energy gap"
+      }
+    },
+    {
+      "id": "823b0c0d-56d8-5c94-ae97-37ad4965ab8a",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "yK",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "superconductorEnergyGap",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "ebafd709-0dd5-5a8b-aea4-9e870a2a5b6e",
+      "ownerId": "823b0c0d-56d8-5c94-ae97-37ad4965ab8a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-37 superconductor energy gap\nsymbol(s): `Δ`\napplication domain: generic\nname: SuperconductorEnergyGap (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, eV, kg*m^2*s^-2\ntensor order: 0\ndefinition: width of the forbidden energy band (item 12-24.2) in a superconductor\nremarks: None."
+      }
+    },
+    {
+      "id": "3ebb7b7a-9872-5d40-86d5-91e985739ce9",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "yf",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-38.1 London penetration depth"
+      }
+    },
+    {
+      "id": "4df491cf-b860-5606-9149-12eda2c10193",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "londonPenetrationDepth",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "b2cd0d65-0e45-5d17-a08c-edad1b43d168",
+      "ownerId": "4df491cf-b860-5606-9149-12eda2c10193",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-38.1 London penetration depth\nsymbol(s): `λ_L`\napplication domain: generic\nname: LondonPenetrationDepth (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: distance (ISO 80000-3) a magnetic field penetrates the plane surface of a semi-finite superconductor according to the expression: `B(x) = B(0) exp(-x/λ_L)`, where `B` is magnetic flux density (IEC 80000-6) and `x` is distance (ISO 80000-3) from the surface\nremarks: None."
+      }
+    },
+    {
+      "id": "3dd09926-9768-5c14-9a57-db19ed4b0fb6",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "zK",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-12 item 12-38.2 coherence length"
+      }
+    },
+    {
+      "id": "b1ca1e2e-8afd-57ca-a050-0eb03cf0e7d7",
+      "ownerId": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+      "order": "zf",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "coherenceLength",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "9f90f78e-25a7-5388-a55c-2dc6a1572d35",
+      "ownerId": "b1ca1e2e-8afd-57ca-a050-0eb03cf0e7d7",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 12-38.2 coherence length\nsymbol(s): `ξ`\napplication domain: generic\nname: CoherenceLength (specializes Length)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: distance (ISO 80000-3) in a superconductor over which the effect of a perturbation is appreciable at zero thermodynamic temperature (ISO 80000-5)\nremarks: None."
+      }
+    }
+  ]
+}

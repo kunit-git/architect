@@ -1,0 +1,1397 @@
+{
+  "id": "QuantitiesAndUnitsLibrarySIPrefixes",
+  "label": "SysML Quantities and Units Library: SIPrefixes",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "SIPrefixes"
+      }
+    },
+    {
+      "id": "062f38e4-577e-5e70-8f0a-118d7dcbc718",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "1",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Definition of SI unit prefixes as specified in ISO/IEC 80000-1"
+      }
+    },
+    {
+      "id": "f86704d1-2711-504d-aeaf-de43994ded08",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "3",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a979dca2-22c6-5b85-a7c7-46e0b58623ac",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO/IEC 80000-1 prefixes for decimal multiples and sub-multiples\n\nSee also https://en.wikipedia.org/wiki/Unit_prefix"
+      }
+    },
+    {
+      "id": "08e7befb-c9d0-54ff-9509-efadc48b4d54",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "7",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "yocto",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "bb24015a-5e7d-50a1-aaa8-1e52f78f62ce",
+      "ownerId": "08e7befb-c9d0-54ff-9509-efadc48b4d54",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"yocto\""
+      }
+    },
+    {
+      "id": "7e7d0b76-09e1-58a0-816d-ea34f6dcd9c5",
+      "ownerId": "08e7befb-c9d0-54ff-9509-efadc48b4d54",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"y\""
+      }
+    },
+    {
+      "id": "b2ef6e4f-df15-5118-ace7-7658f0d01dfc",
+      "ownerId": "08e7befb-c9d0-54ff-9509-efadc48b4d54",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-24"
+      }
+    },
+    {
+      "id": "2d7af219-71f7-5d91-8e7a-fe84f88222e1",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "zepto",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "afe1c2c0-6afd-55d1-9ac1-e430a361ea90",
+      "ownerId": "2d7af219-71f7-5d91-8e7a-fe84f88222e1",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"zepto\""
+      }
+    },
+    {
+      "id": "0bfa210b-cd0d-5165-b24f-b4a06405b318",
+      "ownerId": "2d7af219-71f7-5d91-8e7a-fe84f88222e1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"z\""
+      }
+    },
+    {
+      "id": "083696a8-6878-5dda-9847-0e404de867a1",
+      "ownerId": "2d7af219-71f7-5d91-8e7a-fe84f88222e1",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-21"
+      }
+    },
+    {
+      "id": "580cfe0e-8ddf-50db-8335-ca49a60aaae8",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "B",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "atto",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "396fa8e5-e326-5069-a461-cb4ec06ed7da",
+      "ownerId": "580cfe0e-8ddf-50db-8335-ca49a60aaae8",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"atto\""
+      }
+    },
+    {
+      "id": "8932063a-de87-5fe9-a85b-eecb8c500452",
+      "ownerId": "580cfe0e-8ddf-50db-8335-ca49a60aaae8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"a\""
+      }
+    },
+    {
+      "id": "129e29bd-5958-56d4-aadd-9a1bf5848e42",
+      "ownerId": "580cfe0e-8ddf-50db-8335-ca49a60aaae8",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-18"
+      }
+    },
+    {
+      "id": "925ef42f-a7ac-53ac-bbf3-aa71c9528528",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "D",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "femto",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "4ca58b8f-24f2-530e-a0b4-2917f64f38fe",
+      "ownerId": "925ef42f-a7ac-53ac-bbf3-aa71c9528528",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"femto\""
+      }
+    },
+    {
+      "id": "57891f51-ed6a-5e3c-a48a-c20f200ce8b6",
+      "ownerId": "925ef42f-a7ac-53ac-bbf3-aa71c9528528",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"f\""
+      }
+    },
+    {
+      "id": "efda8d52-d1bc-5a93-8f9c-50526276f8d4",
+      "ownerId": "925ef42f-a7ac-53ac-bbf3-aa71c9528528",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-15"
+      }
+    },
+    {
+      "id": "f635e896-b597-56ec-a007-1eece5fe6303",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pico",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "4e07c214-9c65-5399-918b-61f0272ae84f",
+      "ownerId": "f635e896-b597-56ec-a007-1eece5fe6303",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"pico\""
+      }
+    },
+    {
+      "id": "a2613e16-1952-5832-8a32-5685d8e89953",
+      "ownerId": "f635e896-b597-56ec-a007-1eece5fe6303",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"p\""
+      }
+    },
+    {
+      "id": "c294e318-e573-5667-b07e-52dd485791e3",
+      "ownerId": "f635e896-b597-56ec-a007-1eece5fe6303",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-12"
+      }
+    },
+    {
+      "id": "35b51010-9e47-5339-9ffd-faab27b63ebe",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "G",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "nano",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "38df88b8-8123-5744-b139-ea5dcb7ad4bb",
+      "ownerId": "35b51010-9e47-5339-9ffd-faab27b63ebe",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"nano\""
+      }
+    },
+    {
+      "id": "8f919c53-8829-576f-846d-e0dcd0294f6e",
+      "ownerId": "35b51010-9e47-5339-9ffd-faab27b63ebe",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"n\""
+      }
+    },
+    {
+      "id": "f3fd46ac-e46c-5e9e-b122-d7a5a30455ce",
+      "ownerId": "35b51010-9e47-5339-9ffd-faab27b63ebe",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-9"
+      }
+    },
+    {
+      "id": "a7df2068-b4de-529e-9387-e1f919d41e31",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "micro",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "11c0f534-e6e4-54ca-93bf-7bb6664251a7",
+      "ownerId": "a7df2068-b4de-529e-9387-e1f919d41e31",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"micro\""
+      }
+    },
+    {
+      "id": "a9865afa-7f8e-5669-97c2-fd363a81eb64",
+      "ownerId": "a7df2068-b4de-529e-9387-e1f919d41e31",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"μ\""
+      }
+    },
+    {
+      "id": "f8bcf48a-354f-51ba-aa1e-eaaf2d6cc923",
+      "ownerId": "a7df2068-b4de-529e-9387-e1f919d41e31",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-6"
+      }
+    },
+    {
+      "id": "b40c9a53-695e-53b1-bccd-1c84a1079df7",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "milli",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "79f9d99c-a11f-5612-b0de-3d44719c0fb1",
+      "ownerId": "b40c9a53-695e-53b1-bccd-1c84a1079df7",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"milli\""
+      }
+    },
+    {
+      "id": "00007f12-c0ad-581f-8fe7-143bae67c375",
+      "ownerId": "b40c9a53-695e-53b1-bccd-1c84a1079df7",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"m\""
+      }
+    },
+    {
+      "id": "02033425-681f-5231-b29d-eb97f62b6738",
+      "ownerId": "b40c9a53-695e-53b1-bccd-1c84a1079df7",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-3"
+      }
+    },
+    {
+      "id": "9e335990-0cb0-5f36-ae42-a10a8ddb43fa",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "centi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "334a2964-4958-5d39-a91c-f6986a431afe",
+      "ownerId": "9e335990-0cb0-5f36-ae42-a10a8ddb43fa",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"centi\""
+      }
+    },
+    {
+      "id": "5877b889-32f2-52e4-a21a-76d26bf6fde4",
+      "ownerId": "9e335990-0cb0-5f36-ae42-a10a8ddb43fa",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"c\""
+      }
+    },
+    {
+      "id": "7e3dbb29-6797-57cd-95b1-dcd24a85b986",
+      "ownerId": "9e335990-0cb0-5f36-ae42-a10a8ddb43fa",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-2"
+      }
+    },
+    {
+      "id": "4728f717-3096-502e-8048-38ba0951f473",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "deci",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "fabd0549-1925-5410-809b-716eaa693763",
+      "ownerId": "4728f717-3096-502e-8048-38ba0951f473",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"deci\""
+      }
+    },
+    {
+      "id": "0d4a0f5a-b978-5269-b59c-2d8890b6a390",
+      "ownerId": "4728f717-3096-502e-8048-38ba0951f473",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"d\""
+      }
+    },
+    {
+      "id": "45988fdc-65a0-5665-89de-99973650a3ec",
+      "ownerId": "4728f717-3096-502e-8048-38ba0951f473",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E-1"
+      }
+    },
+    {
+      "id": "7a889884-2cb6-5dc4-bad9-8f0897ad5dee",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "deca",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "0b444022-b34c-5242-b2bc-8deb19230212",
+      "ownerId": "7a889884-2cb6-5dc4-bad9-8f0897ad5dee",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"deca\""
+      }
+    },
+    {
+      "id": "65465b1a-6ad3-5666-9f72-f1c2a2dd7110",
+      "ownerId": "7a889884-2cb6-5dc4-bad9-8f0897ad5dee",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"da\""
+      }
+    },
+    {
+      "id": "cc6eac72-1039-58f1-9fb2-f7ceeb403b15",
+      "ownerId": "7a889884-2cb6-5dc4-bad9-8f0897ad5dee",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E1"
+      }
+    },
+    {
+      "id": "a3851ab6-aed0-5092-b0b8-c2442d5a542d",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "hecto",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "ce83184d-c827-5203-820f-382c5962d843",
+      "ownerId": "a3851ab6-aed0-5092-b0b8-c2442d5a542d",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"hecto\""
+      }
+    },
+    {
+      "id": "56e6e93b-7e78-509a-a6eb-60261e24b4a7",
+      "ownerId": "a3851ab6-aed0-5092-b0b8-c2442d5a542d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"h\""
+      }
+    },
+    {
+      "id": "971a33d7-eef0-5206-acc6-a81ef18b560a",
+      "ownerId": "a3851ab6-aed0-5092-b0b8-c2442d5a542d",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E2"
+      }
+    },
+    {
+      "id": "21f2faf2-2ec8-5fd5-a2e7-0a1141739eab",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "U",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kilo",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "e988a1ce-0970-57de-b472-086955085e92",
+      "ownerId": "21f2faf2-2ec8-5fd5-a2e7-0a1141739eab",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"kilo\""
+      }
+    },
+    {
+      "id": "b53af903-46ed-5d58-8315-6d256b19b656",
+      "ownerId": "21f2faf2-2ec8-5fd5-a2e7-0a1141739eab",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"k\""
+      }
+    },
+    {
+      "id": "38e6b19e-e273-5d10-b5c3-f180dbff6183",
+      "ownerId": "21f2faf2-2ec8-5fd5-a2e7-0a1141739eab",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E3"
+      }
+    },
+    {
+      "id": "ff5b368f-56d5-5ea5-b551-2f3a544add85",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mega",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "b9fa2670-d379-5189-84e3-03c2d3902494",
+      "ownerId": "ff5b368f-56d5-5ea5-b551-2f3a544add85",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"mega\""
+      }
+    },
+    {
+      "id": "eb697a21-d7af-5b1e-bca5-0fe119cf4c3e",
+      "ownerId": "ff5b368f-56d5-5ea5-b551-2f3a544add85",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"M\""
+      }
+    },
+    {
+      "id": "2d16f02c-6861-5823-bb24-d404c4e70d13",
+      "ownerId": "ff5b368f-56d5-5ea5-b551-2f3a544add85",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E6"
+      }
+    },
+    {
+      "id": "5f47162b-cd7f-5449-af2c-4eae88eadc17",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "giga",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "df328d18-1dde-5a9a-a1c7-f50acf9f2375",
+      "ownerId": "5f47162b-cd7f-5449-af2c-4eae88eadc17",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"giga\""
+      }
+    },
+    {
+      "id": "f63ee42c-4749-5cd7-83e2-8a4dbb771d08",
+      "ownerId": "5f47162b-cd7f-5449-af2c-4eae88eadc17",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"G\""
+      }
+    },
+    {
+      "id": "4bb79f00-d7ea-5870-850d-aecd31bee24f",
+      "ownerId": "5f47162b-cd7f-5449-af2c-4eae88eadc17",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E9"
+      }
+    },
+    {
+      "id": "5f651e00-dcb7-57e0-aac3-426fab25cbd3",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "tera",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "f9d064cf-6658-5bec-bbe1-d589528d19a2",
+      "ownerId": "5f651e00-dcb7-57e0-aac3-426fab25cbd3",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"tera\""
+      }
+    },
+    {
+      "id": "34f56602-1473-5f8c-9ba6-fea574b4d095",
+      "ownerId": "5f651e00-dcb7-57e0-aac3-426fab25cbd3",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"T\""
+      }
+    },
+    {
+      "id": "bdff60e9-7456-52c7-a8fe-c6b1645bfdd5",
+      "ownerId": "5f651e00-dcb7-57e0-aac3-426fab25cbd3",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E12"
+      }
+    },
+    {
+      "id": "77f840e0-a974-5dda-834f-0fbea2900e01",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "peta",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "7640b1dc-b395-5e74-8fb0-09e316f703dd",
+      "ownerId": "77f840e0-a974-5dda-834f-0fbea2900e01",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"peta\""
+      }
+    },
+    {
+      "id": "f6bdb7e9-1503-51c5-875c-122cf4ca4114",
+      "ownerId": "77f840e0-a974-5dda-834f-0fbea2900e01",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"P\""
+      }
+    },
+    {
+      "id": "fcb0930a-a510-5812-ba54-83cc50d08688",
+      "ownerId": "77f840e0-a974-5dda-834f-0fbea2900e01",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E15"
+      }
+    },
+    {
+      "id": "33fe3e9e-7350-52bf-a48a-7374e35b680e",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exa",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "86e64997-24e7-5003-8497-b679db99bdd2",
+      "ownerId": "33fe3e9e-7350-52bf-a48a-7374e35b680e",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"exa\""
+      }
+    },
+    {
+      "id": "e8bd826f-1d12-52ce-913e-0ea907ecd410",
+      "ownerId": "33fe3e9e-7350-52bf-a48a-7374e35b680e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"E\""
+      }
+    },
+    {
+      "id": "c06a0819-1512-5d74-aa10-1c038d5c8793",
+      "ownerId": "33fe3e9e-7350-52bf-a48a-7374e35b680e",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E18"
+      }
+    },
+    {
+      "id": "8b53d834-8f11-5e48-9aff-c6ea4e9e470a",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "zetta",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "ba719f6e-89ec-56ca-a9d3-625331870952",
+      "ownerId": "8b53d834-8f11-5e48-9aff-c6ea4e9e470a",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"zetta\""
+      }
+    },
+    {
+      "id": "69130b24-b869-5d9a-b3cb-f511ff27026b",
+      "ownerId": "8b53d834-8f11-5e48-9aff-c6ea4e9e470a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Z\""
+      }
+    },
+    {
+      "id": "07c11d2a-39a5-50ba-bef6-122c66bb476f",
+      "ownerId": "8b53d834-8f11-5e48-9aff-c6ea4e9e470a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E21"
+      }
+    },
+    {
+      "id": "7bb39649-8139-5825-95f8-9b66dd46ab56",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "yotta",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "2b33943d-1379-56b2-8f47-f91e9f023a94",
+      "ownerId": "7bb39649-8139-5825-95f8-9b66dd46ab56",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"yotta\""
+      }
+    },
+    {
+      "id": "2c77ec96-367c-539b-9e99-4c3d1ae2c412",
+      "ownerId": "7bb39649-8139-5825-95f8-9b66dd46ab56",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Y\""
+      }
+    },
+    {
+      "id": "05e8f0f0-c48e-5154-9556-e18be58ed1e4",
+      "ownerId": "7bb39649-8139-5825-95f8-9b66dd46ab56",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1E24"
+      }
+    },
+    {
+      "id": "a5a14d5c-a302-5d0d-a7d8-ea499d975c63",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "j",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO/IEC 80000-1 prefixes for binary multiples, i.e. multiples of 1024 (= 2^10)\n\nSee also https://en.wikipedia.org/wiki/Binary_prefix"
+      }
+    },
+    {
+      "id": "643e89ec-bf32-5945-8fbd-de3c278c8c9f",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "kibi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "2644b72d-a85a-513c-b45e-183e84102a0a",
+      "ownerId": "643e89ec-bf32-5945-8fbd-de3c278c8c9f",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"kibi\""
+      }
+    },
+    {
+      "id": "2356dbd8-1916-50f0-8a59-2872ec2c77d9",
+      "ownerId": "643e89ec-bf32-5945-8fbd-de3c278c8c9f",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Ki\""
+      }
+    },
+    {
+      "id": "414b29cf-6d50-5860-ba8c-f1a547f990ea",
+      "ownerId": "643e89ec-bf32-5945-8fbd-de3c278c8c9f",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024"
+      }
+    },
+    {
+      "id": "a965eeea-eae1-52ef-a0b6-0985ab575585",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "m",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mebi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "af902946-1e5f-585b-81d5-854535efe7b9",
+      "ownerId": "a965eeea-eae1-52ef-a0b6-0985ab575585",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"mebi\""
+      }
+    },
+    {
+      "id": "f33ff9f0-163a-50b1-b662-83851fe9325e",
+      "ownerId": "a965eeea-eae1-52ef-a0b6-0985ab575585",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Mi\""
+      }
+    },
+    {
+      "id": "eb2dab0b-16ce-53a1-8da4-75bef4c74a37",
+      "ownerId": "a965eeea-eae1-52ef-a0b6-0985ab575585",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 2"
+      }
+    },
+    {
+      "id": "440571f2-cedd-5265-85ab-4cd6a220c3f4",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "gibi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "b7fcbeec-add0-58a0-9870-a0046fcf968b",
+      "ownerId": "440571f2-cedd-5265-85ab-4cd6a220c3f4",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"gibi\""
+      }
+    },
+    {
+      "id": "f5016087-bcb5-581c-b2f4-a9766692a1a6",
+      "ownerId": "440571f2-cedd-5265-85ab-4cd6a220c3f4",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Gi\""
+      }
+    },
+    {
+      "id": "e2312abb-caf8-51de-8c53-9791ba58405f",
+      "ownerId": "440571f2-cedd-5265-85ab-4cd6a220c3f4",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 3"
+      }
+    },
+    {
+      "id": "04ac427e-4b71-5917-95fb-8ce5b1849761",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "tebi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "5336c22b-97be-541a-8869-594e8966a5ec",
+      "ownerId": "04ac427e-4b71-5917-95fb-8ce5b1849761",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"tebi\""
+      }
+    },
+    {
+      "id": "e14ff2c4-2c8e-55f3-9a1f-efc7cb9b322a",
+      "ownerId": "04ac427e-4b71-5917-95fb-8ce5b1849761",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Ti\""
+      }
+    },
+    {
+      "id": "1f47105a-4af8-516a-a69e-746f5893d111",
+      "ownerId": "04ac427e-4b71-5917-95fb-8ce5b1849761",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 4"
+      }
+    },
+    {
+      "id": "72a6a925-9731-5567-806d-9ebf45fc0321",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "pebi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "177dbecf-2a5b-56db-bcea-62eb62752bb9",
+      "ownerId": "72a6a925-9731-5567-806d-9ebf45fc0321",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"pebi\""
+      }
+    },
+    {
+      "id": "1ac3a5fb-a273-503c-9e37-16939ec02d83",
+      "ownerId": "72a6a925-9731-5567-806d-9ebf45fc0321",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Pi\""
+      }
+    },
+    {
+      "id": "27542f10-cfb7-543c-ad5d-6cdb2bdf0a19",
+      "ownerId": "72a6a925-9731-5567-806d-9ebf45fc0321",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 5"
+      }
+    },
+    {
+      "id": "7963e4a6-fccf-54a0-bd44-7bedf386382c",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exbi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "e3d147ad-bb4a-5894-bd50-18d2133b54ab",
+      "ownerId": "7963e4a6-fccf-54a0-bd44-7bedf386382c",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"exbi\""
+      }
+    },
+    {
+      "id": "ac5975ef-4e95-5c42-9984-73df20617d6c",
+      "ownerId": "7963e4a6-fccf-54a0-bd44-7bedf386382c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Ei\""
+      }
+    },
+    {
+      "id": "59b1b038-0c4e-5760-b13a-0a95718bb9bf",
+      "ownerId": "7963e4a6-fccf-54a0-bd44-7bedf386382c",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 6"
+      }
+    },
+    {
+      "id": "4a2b6916-294c-54c3-b4ff-71583d46c6e8",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "zebi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "a26549b5-a6de-5881-be6f-f240e7d1b60b",
+      "ownerId": "4a2b6916-294c-54c3-b4ff-71583d46c6e8",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"zebi\""
+      }
+    },
+    {
+      "id": "f85b29fe-eafa-5606-b216-52d3dba697e9",
+      "ownerId": "4a2b6916-294c-54c3-b4ff-71583d46c6e8",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Zi\""
+      }
+    },
+    {
+      "id": "5c277cb8-2cf0-50ef-8324-0b09d0469309",
+      "ownerId": "4a2b6916-294c-54c3-b4ff-71583d46c6e8",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 7"
+      }
+    },
+    {
+      "id": "729eb191-b6b5-5a09-8b59-c6ec289a6b40",
+      "ownerId": "ffaf99cd-0575-53e7-81a0-35572a4e7adc",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "yobi",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "6f0417d1-a67f-5bdb-b532-21e15eabf553",
+      "ownerId": "729eb191-b6b5-5a09-8b59-c6ec289a6b40",
+      "order": "F",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a"
+        ],
+        "value": "\"yobi\""
+      }
+    },
+    {
+      "id": "4a0fe0c9-efd2-5cd6-9146-834f4f29489f",
+      "ownerId": "729eb191-b6b5-5a09-8b59-c6ec289a6b40",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "38e76c77-9a13-5f5c-be91-19aa62247e64"
+        ],
+        "value": "\"Yi\""
+      }
+    },
+    {
+      "id": "3d0ddcee-3e38-5ea9-94a4-db6a2f56ff25",
+      "ownerId": "729eb191-b6b5-5a09-8b59-c6ec289a6b40",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "ae7b898e-1e02-5fb7-8fba-d90fa0052e68"
+        ],
+        "value": "1024 ^ 8"
+      }
+    }
+  ]
+}

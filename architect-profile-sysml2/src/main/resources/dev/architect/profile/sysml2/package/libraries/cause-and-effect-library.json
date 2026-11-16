@@ -1,0 +1,766 @@
+{
+  "id": "CauseAndEffectLibrary",
+  "label": "SysML Cause and Effect Library",
+  "description": "SysML Cause and Effect Library 2.0.0, generated from SysML-2.0/Cause-and-Effect-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "CausationConnections"
+      }
+    },
+    {
+      "id": "b9e4cdf7-d478-5cc3-8b46-9c94ded7f856",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "5",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides a library model modeling causes, effects, and causation connections\nbetween them."
+      }
+    },
+    {
+      "id": "2291d56c-98c5-54c2-bf6e-09f452df5aeb",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "B",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "20997c58-5a60-5f91-85c8-e8fb136dd6d1",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6135805d-db63-5063-9d0b-92d837b42de3",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "G",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3e176be8-eb0c-5e43-95b6-2a73f41b1e79",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "9439c4d1-ffb4-581f-9e70-49c9dfb475d2",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "M",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "a03ed7bf-46df-5d39-b026-f0821117199f",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e0ef429a-0901-502c-a86a-f9ee2b3c4d21",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isAbstract": true,
+        "multiplicity": "*",
+        "name": "causes"
+      }
+    },
+    {
+      "id": "7703ba0d-5ae6-55c1-b3c8-9ff2d59a66dd",
+      "ownerId": "e0ef429a-0901-502c-a86a-f9ee2b3c4d21",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Occurrences that are causes."
+      }
+    },
+    {
+      "id": "47c0f92d-e454-5eed-890b-089b62dd9e6c",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isAbstract": true,
+        "multiplicity": "*",
+        "name": "effects"
+      }
+    },
+    {
+      "id": "109048f1-76f8-50c4-9ac6-ab42109b676b",
+      "ownerId": "47c0f92d-e454-5eed-890b-089b62dd9e6c",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Occurrences that are effects."
+      }
+    },
+    {
+      "id": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:ConnectionDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "Multicausation"
+      }
+    },
+    {
+      "id": "b0f111a9-7c87-597e-a0e3-a88455e50793",
+      "ownerId": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A Multicausation connection models the situation in which one set of\noccurrences causes another.\n\nTo create a Multicausation connection, specialize this connection definition\nadding specific end features of the relavent types. Ends representing causes\nshould subset 'causes', while ends representing effects should subset 'effects'.\nThere must be at least one cause and at least one effect."
+      }
+    },
+    {
+      "id": "a16fc239-e5e1-50d2-a884-10053da00cff",
+      "ownerId": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isAbstract": true,
+        "isConstant": true,
+        "isReference": true,
+        "multiplicity": "1..*",
+        "name": "causes",
+        "redefines": [
+          "e0ef429a-0901-502c-a86a-f9ee2b3c4d21"
+        ],
+        "subsets": [
+          "c7d6580a-ccda-5365-bb81-6e5739392952"
+        ]
+      }
+    },
+    {
+      "id": "ecf6d137-62e8-5322-a2cd-a89484823f31",
+      "ownerId": "a16fc239-e5e1-50d2-a884-10053da00cff",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The causing occurrences. (Constant for each Multicausation instance.)"
+      }
+    },
+    {
+      "id": "312db4d0-840d-598b-a8cf-184c215c7427",
+      "ownerId": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isAbstract": true,
+        "isConstant": true,
+        "isReference": true,
+        "multiplicity": "1..*",
+        "name": "effects",
+        "redefines": [
+          "47c0f92d-e454-5eed-890b-089b62dd9e6c"
+        ],
+        "subsets": [
+          "c7d6580a-ccda-5365-bb81-6e5739392952"
+        ]
+      }
+    },
+    {
+      "id": "20b4d7ea-bdb9-59ae-9ce5-73e6723b617f",
+      "ownerId": "312db4d0-840d-598b-a8cf-184c215c7427",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The effect occurrences caused by the causing occurrences.\n(Constant for each Multicausation instance.)"
+      }
+    },
+    {
+      "id": "61df1c77-9d3c-571f-84c8-cad18e474438",
+      "ownerId": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "disjointCauseEffect",
+        "result": "isEmpty(intersection(causes, effects))",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "c58902ae-a196-5e3e-a229-3b895d359a22",
+      "ownerId": "61df1c77-9d3c-571f-84c8-cad18e474438",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "causes must be disjoint from effects."
+      }
+    },
+    {
+      "id": "5571bb8c-6f67-5d05-be39-f47c705f211e",
+      "ownerId": "631b67e9-e573-57de-83a8-88ec54293a4a",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:SuccessionAsUsage",
+      "properties": {
+        "ends": [
+          {
+            "$id": "70a69951-44a1-5cb7-b711-11292b1f2141",
+            "chain": [
+              "a16fc239-e5e1-50d2-a884-10053da00cff",
+              "84260ae7-4937-55cb-bcbf-95d6f369d3f8"
+            ],
+            "multiplicity": "nCauses"
+          },
+          {
+            "$id": "aa526d27-254e-5fda-a722-bfb79abafc38",
+            "chain": [
+              "312db4d0-840d-598b-a8cf-184c215c7427"
+            ],
+            "multiplicity": "nEffects"
+          }
+        ],
+        "name": "causalOrdering",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "790ba316-c77a-5fda-8060-a673df44caed",
+      "ownerId": "5571bb8c-6f67-5d05-be39-f47c705f211e",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "All causes must exist before all effects."
+      }
+    },
+    {
+      "id": "545e8ad1-075c-541a-b6f6-bd20d4336f02",
+      "ownerId": "5571bb8c-6f67-5d05-be39-f47c705f211e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "nCauses",
+        "value": "size(causes)"
+      }
+    },
+    {
+      "id": "cea557f6-2166-53ad-9910-08e30396c83e",
+      "ownerId": "5571bb8c-6f67-5d05-be39-f47c705f211e",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "nEffects",
+        "value": "size(effects)"
+      }
+    },
+    {
+      "id": "715497e0-deb2-5b2c-b131-a28534fcbcfd",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:ConnectionUsage",
+      "properties": {
+        "isAbstract": true,
+        "multiplicity": "*",
+        "name": "multicausations",
+        "types": [
+          "631b67e9-e573-57de-83a8-88ec54293a4a"
+        ]
+      }
+    },
+    {
+      "id": "0989e973-dd14-5582-9473-a27ce9c95ce9",
+      "ownerId": "715497e0-deb2-5b2c-b131-a28534fcbcfd",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "multicausations is the base feature for Multicausation ConnectionUsages."
+      }
+    },
+    {
+      "id": "9676fabb-89ba-5baf-a920-18c3ac8cd87e",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:ConnectionDefinition",
+      "properties": {
+        "name": "Causation"
+      }
+    },
+    {
+      "id": "1ca64360-49e3-5f6c-bf90-312f2cfacaff",
+      "ownerId": "9676fabb-89ba-5baf-a920-18c3ac8cd87e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "631b67e9-e573-57de-83a8-88ec54293a4a",
+        "specific": "9676fabb-89ba-5baf-a920-18c3ac8cd87e"
+      }
+    },
+    {
+      "id": "22606ebc-f973-55c4-b3ba-e2e4e8931f7e",
+      "ownerId": "9676fabb-89ba-5baf-a920-18c3ac8cd87e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A Causation is a binary Multicausation in which a single cause occurrence\ncauses a single effect occurrence. (However, a single cause can separately\nhave multiple effects, and a single effect can have separate Causation\nconnections with multiple causes.)"
+      }
+    },
+    {
+      "id": "32075907-d793-5f08-8bc2-7720fd511982",
+      "ownerId": "9676fabb-89ba-5baf-a920-18c3ac8cd87e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isEnd": true,
+        "name": "theCause",
+        "redefines": [
+          "9f3aea97-fbdd-5170-a6d3-ea2035b62279"
+        ],
+        "subsets": [
+          "a16fc239-e5e1-50d2-a884-10053da00cff"
+        ]
+      }
+    },
+    {
+      "id": "3cf88ca8-5b71-5e1d-b7ee-b0ab71eb15c0",
+      "ownerId": "32075907-d793-5f08-8bc2-7720fd511982",
+      "order": "K",
+      "stereotype": "org.architect.kerml:CrossFeature",
+      "properties": {
+        "multiplicity": "*",
+        "name": "theCauses"
+      }
+    },
+    {
+      "id": "921cfb4e-bc93-50c5-a4e3-57a6ed227626",
+      "ownerId": "32075907-d793-5f08-8bc2-7720fd511982",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The single causing occurrence."
+      }
+    },
+    {
+      "id": "32c89087-0392-5477-bd51-eacc81f3dbfa",
+      "ownerId": "9676fabb-89ba-5baf-a920-18c3ac8cd87e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:OccurrenceUsage",
+      "properties": {
+        "isEnd": true,
+        "name": "theEffect",
+        "redefines": [
+          "43a1c338-74f5-50d4-aefa-18440d7466ae"
+        ],
+        "subsets": [
+          "312db4d0-840d-598b-a8cf-184c215c7427"
+        ]
+      }
+    },
+    {
+      "id": "047628cf-36a2-5d84-a9b8-a8b18771a43f",
+      "ownerId": "32c89087-0392-5477-bd51-eacc81f3dbfa",
+      "order": "K",
+      "stereotype": "org.architect.kerml:CrossFeature",
+      "properties": {
+        "multiplicity": "*",
+        "name": "theEffects"
+      }
+    },
+    {
+      "id": "a6348672-7394-594d-841d-bc9cf38f2c58",
+      "ownerId": "32c89087-0392-5477-bd51-eacc81f3dbfa",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The single effect occurrence resulting from the cause."
+      }
+    },
+    {
+      "id": "665c6cc7-c2c2-5128-95be-a6a151c003a5",
+      "ownerId": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:ConnectionUsage",
+      "properties": {
+        "isAbstract": true,
+        "multiplicity": "*",
+        "name": "causations",
+        "subsets": [
+          "715497e0-deb2-5b2c-b131-a28534fcbcfd"
+        ],
+        "types": [
+          "9676fabb-89ba-5baf-a920-18c3ac8cd87e"
+        ]
+      }
+    },
+    {
+      "id": "71cee299-15d4-5368-b60d-4d60b95d3d66",
+      "ownerId": "665c6cc7-c2c2-5128-95be-a6a151c003a5",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "causations is the base feature for Causation ConnectionUsages."
+      }
+    },
+    {
+      "id": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "CauseAndEffect"
+      }
+    },
+    {
+      "id": "be54819f-3695-59cb-b336-72826676baf7",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package provides language-extension metadata for cause-effect modeling."
+      }
+    },
+    {
+      "id": "fe59743e-380c-5c60-83a4-c59389210947",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "C",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "25cf43c5-7214-54ff-a0ec-9938274d88fe",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "993de862-affb-50ca-8794-ea8779d8740b",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "I",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "50f7d423-fb7d-5333-8e54-d63f43f18466",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "O",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8e23ea4f-ee2f-5525-a623-80771746c4d8",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "CauseMetadata",
+        "shortName": "cause"
+      }
+    },
+    {
+      "id": "6dcd0fa6-d0db-5cbd-93f5-fabaa1bdde5f",
+      "ownerId": "8e23ea4f-ee2f-5525-a623-80771746c4d8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "8e23ea4f-ee2f-5525-a623-80771746c4d8"
+      }
+    },
+    {
+      "id": "33b8cf30-2e4f-5120-bd06-34e416af692e",
+      "ownerId": "8e23ea4f-ee2f-5525-a623-80771746c4d8",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CauseMetadata identifies a usage as being a cause occurrence.\nIt is intended to be used to tag the cause ends of a Multicausation."
+      }
+    },
+    {
+      "id": "b344c0d4-b11c-563d-95d7-f5d6dc5e4fc9",
+      "ownerId": "8e23ea4f-ee2f-5525-a623-80771746c4d8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "4ea0c1c6-079f-5bf1-aa33-c3aa59468632",
+      "ownerId": "8e23ea4f-ee2f-5525-a623-80771746c4d8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "causes as SysML::Usage"
+      }
+    },
+    {
+      "id": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "EffectMetadata",
+        "shortName": "effect"
+      }
+    },
+    {
+      "id": "c818c02e-cd2f-5fb9-8cff-a108a4017dfc",
+      "ownerId": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb"
+      }
+    },
+    {
+      "id": "08549e3a-f899-5693-b644-6e1615630634",
+      "ownerId": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "EffectMetadata identifies a usage as being an effect occurrence.\nIt is intended to be used to tag the effect ends of a Multicausation."
+      }
+    },
+    {
+      "id": "64eca1b0-22b6-5e0b-99ad-123c9af59f42",
+      "ownerId": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "c78b889a-2c8b-5949-aee3-f3e12185b077"
+        ],
+        "types": [
+          "507d9970-0338-524a-adf9-8683a5b7c0d3"
+        ]
+      }
+    },
+    {
+      "id": "efc6af14-107e-5b2b-aa52-340c94741925",
+      "ownerId": "f5cb0b6f-a6ed-5a81-a938-f8695313b6fb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "effects as SysML::Usage"
+      }
+    },
+    {
+      "id": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "CausationMetadata"
+      }
+    },
+    {
+      "id": "d383e52a-1f78-5976-a423-c543f61a5e36",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CausationMetadata allows for the specification of additional metadata about\na cause-effect connection definition or usage."
+      }
+    },
+    {
+      "id": "9ec78e0a-a582-5971-883d-6a6be0638b10",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "b92871e6-f585-56c7-8a88-ef8934ab7f2d"
+        ],
+        "types": [
+          "322c778e-dc79-5559-8905-6c9e6e01b922"
+        ]
+      }
+    },
+    {
+      "id": "a072bd84-2085-504f-acf9-5a66c61b0a21",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "subsets": [
+          "b92871e6-f585-56c7-8a88-ef8934ab7f2d"
+        ],
+        "types": [
+          "2b1b8980-4068-5768-94fe-876e9c8ea572"
+        ]
+      }
+    },
+    {
+      "id": "566de49f-ac00-5e9b-a2e3-a8cd9f96b8b0",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "name": "isNecessary",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "fe536d57-4f19-5f4a-b6e0-18b4b17972e7",
+      "ownerId": "566de49f-ac00-5e9b-a2e3-a8cd9f96b8b0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Whether all the causes are necessary for all the effects to occur.\nIf this is false (the default), then some or all of the effects may\nstill have occurred even if some of the causes did not."
+      }
+    },
+    {
+      "id": "646eb6f4-185e-5eab-bb8e-5ef1402fa1c9",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "name": "isSufficient",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "240f2e6e-0350-5e93-b758-ca7878bbe3c1",
+      "ownerId": "646eb6f4-185e-5eab-bb8e-5ef1402fa1c9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Whether the causes were sufficient for all the effects to occur.\nIf this is false (the default), then it may be the case that some\nother occurrences were also necessary for some or all of the effects\nto have occurred."
+      }
+    },
+    {
+      "id": "96359b7c-5433-51ea-8c7c-22daf5c2c635",
+      "ownerId": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "probability",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "a94dfdec-f49c-573f-8f7f-7b4f5777e8fa",
+      "ownerId": "96359b7c-5433-51ea-8c7c-22daf5c2c635",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "The probability that the causes will actually result in effects occurring."
+      }
+    },
+    {
+      "id": "19393480-b603-56f9-ad71-152cb14574ca",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "MulticausationSemanticMetadata",
+        "shortName": "multicausation"
+      }
+    },
+    {
+      "id": "080271d1-22f1-508a-9484-023a78ba2a73",
+      "ownerId": "19393480-b603-56f9-ad71-152cb14574ca",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+        "specific": "19393480-b603-56f9-ad71-152cb14574ca"
+      }
+    },
+    {
+      "id": "fd35c4fb-24d2-5e23-bbe5-8949e81be3b0",
+      "ownerId": "19393480-b603-56f9-ad71-152cb14574ca",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "19393480-b603-56f9-ad71-152cb14574ca"
+      }
+    },
+    {
+      "id": "573c5eb6-8795-56aa-ad50-2441878d17c6",
+      "ownerId": "19393480-b603-56f9-ad71-152cb14574ca",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "MulticausationMetadata is SemanticMetadata for a Multicausation connection."
+      }
+    },
+    {
+      "id": "179bfd66-4d09-5477-9315-2ead4283aebc",
+      "ownerId": "19393480-b603-56f9-ad71-152cb14574ca",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "multicausations meta SysML::Usage"
+      }
+    },
+    {
+      "id": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896",
+      "ownerId": "6e443a6e-53fd-56ec-832c-27fec60c001b",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:MetadataDefinition",
+      "properties": {
+        "name": "CausationSemanticMetadadata",
+        "shortName": "causation"
+      }
+    },
+    {
+      "id": "2fc0dc9e-5e6c-5b60-9ad5-cca245a31ac0",
+      "ownerId": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "4c330338-6ea9-5dbe-b2ae-e1ffee6b2fe5",
+        "specific": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896"
+      }
+    },
+    {
+      "id": "be8d09a8-93d2-51b1-8dc2-0ecaade083e1",
+      "ownerId": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "c0e14ebf-06b1-5ad9-a041-1759b333979f",
+        "specific": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896"
+      }
+    },
+    {
+      "id": "8f20586c-9bf9-5de8-bd23-0d4e1ed14ec3",
+      "ownerId": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CausationMetadata is SemanticMetadata for a Causation connection."
+      }
+    },
+    {
+      "id": "64afe420-d7b5-5523-8ace-4bc21f1ff857",
+      "ownerId": "6ae1b32f-da18-5e2f-bb85-ffe8863b3896",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "477c3c89-e3be-5015-abdd-a80e529be26e"
+        ],
+        "value": "causations meta SysML::Usage"
+      }
+    }
+  ]
+}

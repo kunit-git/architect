@@ -10,7 +10,6 @@
       "key": "isIndividual",
       "label": "Individual",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     },
     {

@@ -1,0 +1,2292 @@
+{
+  "id": "QuantitiesAndUnitsLibraryISQAcoustics",
+  "label": "SysML Quantities and Units Library: ISQAcoustics",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ISQAcoustics"
+      }
+    },
+    {
+      "id": "0a2dd8f2-6e3f-52ad-82a2-1a91742a597f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "0o",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International System of Quantities and Units\nGenerated on 2025-03-13T15:00:05Z from standard ISO-80000-8:2020 \"Acoustics\"\nsee also https://www.iso.org/standard/64978.html\n\nNote 1: In documentation comments, AsciiMath notation (see http://asciimath.org/) is used for mathematical concepts,\nwith Greek letters in Unicode encoding. In running text, AsciiMath is placed between backticks.\nNote 2: For vector and tensor quantities currently the unit and quantity value type for their (scalar) magnitude is\ndefined, as well as their typical Cartesian 3d VectorMeasurementReference (i.e. coordinate system)\nor TensorMeasurementReference."
+      }
+    },
+    {
+      "id": "373a6d61-f076-5fc8-af62-d58c01e11277",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "1d",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "56534a0b-a60e-5118-b080-72ab4761a228",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "2R",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "81b0296f-8813-514b-9e15-8fd372143cd7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d65de935-813d-520f-ad42-c8f983cbea3a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "3G",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "02ee47a8-0474-5825-a7e2-d078a456e24a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "44",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "cef8b334-d450-5256-9daa-61e6612e29eb",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "76c161da-c529-50b0-bab9-301c8a556e1e",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "4t",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Quantity definitions referenced from other ISQ packages"
+      }
+    },
+    {
+      "id": "ef92b3f6-e654-5c81-b2d2-c413593088f0",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "5i",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3f0118cc-00cc-581d-b29b-e41ab8b6a3ba",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5e835dcd-e87e-5f25-811c-38084ea84035",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "6W",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d2808522-2977-5e05-b9b5-37ac126c45cf",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f5abd639-891a-5e1c-ae5a-4cd8764dd400",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "7L",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3022688e-d55a-5696-92ee-0841851ad8a9",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "2e74ac8f-df57-5032-b13f-2c63d4e686d8",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "89",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "7a3875a2-c075-54b2-99d6-824e4c06fdec",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "7a7e50f6-ca7d-5fe9-81eb-eb084459150f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "8y",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "de91a041-2c48-5e4e-90c6-addf1fcb82b4",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "4df5158d-f336-5cc7-8669-a3f3899a4b7b",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "9m",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "1a6e3af4-57a5-5d60-9630-7c4f2a3a5bc7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "24a9d45a-4442-520e-bb68-7743f2acd312",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Ab",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "a944aca1-1d00-5f8d-8c05-f4f085bb2437",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "da819e5a-aa19-5832-8ec8-aaab589d1cca",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "BQ",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b3d27745-fea9-5a97-b5e3-23a9d5d1215f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "CE",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-1 logarithmic frequency range"
+      }
+    },
+    {
+      "id": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "D3",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LogarithmicFrequencyRangeValue"
+      }
+    },
+    {
+      "id": "ef8035e8-77b1-5dde-bde7-305f2b9acfc9",
+      "ownerId": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0"
+      }
+    },
+    {
+      "id": "e477311b-a38d-5471-962a-a48c063d5e38",
+      "ownerId": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-1 logarithmic frequency range\nsymbol(s): `G`\napplication domain: generic\nname: LogarithmicFrequencyRange\nquantity dimension: 1\nmeasurement unit(s): oct, dec\ntensor order: 0\ndefinition: quantity given by: `G = log_2(f_2/f_1) \"[oct]\" = log_10(f_2/f_1) \"[dec]\"`, where `f_1` and `f_2` are two frequencies (ISO 80000-3)\nremarks: One octave (oct) is the logarithmic frequency range between `f_1` and `f_2` when `f_2/f_1 = 2`. Similarly, one decade (dec) is the logarithmic frequency range between `f_1` and `f_2` when `f_2/f_1 = 10`; thus `1 \"[dec]\" = log_2(10) \"[oct]\" ≈ 3.322 \"[oct]\"`. ISO 266 specifies preferred frequencies for acoustics separated by logarithmic frequency ranges equal to one tenth of a decade (`0.1 \"[dec]\"`). Each `0.1 \"[dec]\"` logarithmic frequency range is referred to in ISO 266 as a \"one-third-octave interval\" because `0.1 \"[dec]\"` is approximately equal to `1/3 \"[oct]\"`. Similarly, a logarithmic frequency range of `0.3 \"[dec]\"` is referred to as a \"one-octave interval\" because `0.3 \"[dec]\"` is approximately equal to `1 \"[oct]\"`. A logarithmic frequency range equal to one tenth of a decade can be referred to as a decidecade."
+      }
+    },
+    {
+      "id": "af869c58-748f-5897-9e85-f245e957e0d3",
+      "ownerId": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "10819f9f-1fde-5e68-9fbd-387b173622c8",
+      "ownerId": "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "948c013e-707b-53bb-be31-ab10ec5770e0"
+        ]
+      }
+    },
+    {
+      "id": "a1d5396c-1edd-50e1-ade0-9c691ee8426f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Dr",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "logarithmicFrequencyRange",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "25c4b7d4-4f5d-5fe9-b8e2-ad8dd2d4dec0"
+        ]
+      }
+    },
+    {
+      "id": "948c013e-707b-53bb-be31-ab10ec5770e0",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Eg",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LogarithmicFrequencyRangeUnit"
+      }
+    },
+    {
+      "id": "2e95d0bd-e107-518d-99e4-c44d373c254d",
+      "ownerId": "948c013e-707b-53bb-be31-ab10ec5770e0",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "948c013e-707b-53bb-be31-ab10ec5770e0"
+      }
+    },
+    {
+      "id": "66c721a2-7caf-5805-97ef-607337b10a27",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "FV",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-2.1 static pressure"
+      }
+    },
+    {
+      "id": "f55654e4-2056-5446-ae5f-8a5e01223343",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "GJ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "staticPressure",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d2808522-2977-5e05-b9b5-37ac126c45cf"
+        ]
+      }
+    },
+    {
+      "id": "96010cce-8eeb-57af-834f-61a5d978787c",
+      "ownerId": "f55654e4-2056-5446-ae5f-8a5e01223343",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-2.1 static pressure\nsymbol(s): `p_s`\napplication domain: generic\nname: StaticPressure (specializes Pressure)\nquantity dimension: L^-1*M^1*T^-2\nmeasurement unit(s): Pa, kg*m^-1*s^-2\ntensor order: 0\ndefinition: pressure (ISO 80000-4) in a medium when no sound wave is present\nremarks: This definition applies to a medium with zero flow."
+      }
+    },
+    {
+      "id": "89891d80-ab1b-53d4-bd49-59549df6bed1",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "H8",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-2.2 sound pressure"
+      }
+    },
+    {
+      "id": "4fc6190c-0ad3-5109-90b6-4467aaaf1b50",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Hw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "soundPressure",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d2808522-2977-5e05-b9b5-37ac126c45cf"
+        ]
+      }
+    },
+    {
+      "id": "f447a7cf-183c-536f-a5ea-31f7b375fecc",
+      "ownerId": "4fc6190c-0ad3-5109-90b6-4467aaaf1b50",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-2.2 sound pressure\nsymbol(s): `p`\napplication domain: generic\nname: SoundPressure (specializes Pressure)\nquantity dimension: L^-1*M^1*T^-2\nmeasurement unit(s): Pa, kg*m^-1*s^-2\ntensor order: 0\ndefinition: difference between instantaneous total pressure and static pressure (item 8-2.1)\nremarks: None."
+      }
+    },
+    {
+      "id": "284f2ef1-7162-52db-a0ce-92602e2626fd",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Il",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-3 sound particle displacement"
+      }
+    },
+    {
+      "id": "7783467c-a4df-5447-bf6d-50cb82363d2f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "JZ",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianSoundParticleDisplacement3dVector"
+      }
+    },
+    {
+      "id": "6bb091ef-65f2-5606-acd6-8c82469b0e11",
+      "ownerId": "7783467c-a4df-5447-bf6d-50cb82363d2f",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "7783467c-a4df-5447-bf6d-50cb82363d2f"
+      }
+    },
+    {
+      "id": "fb41d69b-e704-540c-9855-b7b220c374b2",
+      "ownerId": "7783467c-a4df-5447-bf6d-50cb82363d2f",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-3 sound particle displacement\nsymbol(s): `vec(δ)`\napplication domain: generic\nname: SoundParticleDisplacement (specializes Displacement)\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 1\ndefinition: vector (ISO 80000-2) quantity giving the instantaneous displacement (ISO 80000-3) of a particle in a medium from what would be its position in the absence of sound waves\nremarks: None."
+      }
+    },
+    {
+      "id": "05fb0234-c2b5-5b36-bc15-31ef729195e9",
+      "ownerId": "7783467c-a4df-5447-bf6d-50cb82363d2f",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "18be5d40-0262-5d8d-904f-c777981588f6",
+      "ownerId": "7783467c-a4df-5447-bf6d-50cb82363d2f",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "3022688e-d55a-5696-92ee-0841851ad8a9"
+        ]
+      }
+    },
+    {
+      "id": "d531506b-8208-5acf-af09-f51bc66fe3ff",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "KO",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianSoundParticleDisplacement3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "7783467c-a4df-5447-bf6d-50cb82363d2f"
+        ]
+      }
+    },
+    {
+      "id": "fd5d4867-0fd2-5791-b087-e8a421aee2ab",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "LD",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-4 sound particle velocity"
+      }
+    },
+    {
+      "id": "d0700aad-6fde-51e9-9374-cfe9c56bdacc",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "M1",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianSoundParticleVelocity3dVector"
+      }
+    },
+    {
+      "id": "a74ed37d-5152-5916-961e-50699b37b34e",
+      "ownerId": "d0700aad-6fde-51e9-9374-cfe9c56bdacc",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "d0700aad-6fde-51e9-9374-cfe9c56bdacc"
+      }
+    },
+    {
+      "id": "2c152192-f0f3-5a1c-84d6-a2d21b908582",
+      "ownerId": "d0700aad-6fde-51e9-9374-cfe9c56bdacc",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-4 sound particle velocity\nsymbol(s): `vec(u)`, `(vec(v))`\napplication domain: generic\nname: SoundParticleVelocity (specializes Velocity)\nquantity dimension: L^1*T^-1\nmeasurement unit(s): m*s^-1\ntensor order: 1\ndefinition: vector (ISO 80000-2) quantity given by: `vec(u) = del(vec(δ))/del(t)`, where `vec(δ)` is sound particle displacement (item 8-3) and `t` is time (ISO 80000-3)\nremarks: The definition is limited to small-amplitude acoustic disturbances such that the magnitude of `vec(u)` is small relative to the phase speed (ISO 80000-3) of sound."
+      }
+    },
+    {
+      "id": "1bae4a31-c085-5edc-9f7b-b2dd6826f30f",
+      "ownerId": "d0700aad-6fde-51e9-9374-cfe9c56bdacc",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "fa4d0d69-7b98-507a-a057-0f83811966db",
+      "ownerId": "d0700aad-6fde-51e9-9374-cfe9c56bdacc",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "de91a041-2c48-5e4e-90c6-addf1fcb82b4"
+        ]
+      }
+    },
+    {
+      "id": "5122cb3d-ab41-5325-be30-19b7793636e7",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Mq",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianSoundParticleVelocity3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "d0700aad-6fde-51e9-9374-cfe9c56bdacc"
+        ]
+      }
+    },
+    {
+      "id": "d988a134-eab9-5ff4-9f81-5ef9d8e0907d",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Ne",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-5 sound particle acceleration"
+      }
+    },
+    {
+      "id": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "OT",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianSoundParticleAcceleration3dVector"
+      }
+    },
+    {
+      "id": "4fe3e045-cad6-523b-9aec-9e4ca8c30b66",
+      "ownerId": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3"
+      }
+    },
+    {
+      "id": "08470d0c-ae4c-5015-810a-12549dc90bd5",
+      "ownerId": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-5 sound particle acceleration\nsymbol(s): `vec(a)`\napplication domain: generic\nname: SoundParticleAcceleration (specializes Acceleration)\nquantity dimension: L^1*T^-2\nmeasurement unit(s): m*s^-2\ntensor order: 1\ndefinition: vector (ISO 80000-2) quantity given by: `vec(a) = (del(vec(u)))/(del(t))`, where `vec(u)` is sound particle velocity (item 8-4) and `t` is time\nremarks: The definition is limited to small-amplitude acoustic disturbances such that the magnitude of `vec(u)` is small relative to the phase speed (ISO 80000-3) of sound."
+      }
+    },
+    {
+      "id": "3bd992af-e7a3-519a-ad2a-d3c8719efe7b",
+      "ownerId": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "bd19e0bf-b4b9-5cc2-ab9f-4a96face42f5",
+      "ownerId": "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "a944aca1-1d00-5f8d-8c05-f4f085bb2437"
+        ]
+      }
+    },
+    {
+      "id": "ace837bb-7339-58dc-872e-e07cf4b883f5",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "PH",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianSoundParticleAcceleration3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "8dfea9c0-cd6e-5ed7-8e9c-b3917db9f9e3"
+        ]
+      }
+    },
+    {
+      "id": "ceb2ed02-69f2-5e28-bc04-0631bc607327",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Q6",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-6 volume velocity, volume flow rate"
+      }
+    },
+    {
+      "id": "6a40e801-79e6-5dfe-9f54-528415da2fcc",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Qv",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "volumeVelocity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "7a3875a2-c075-54b2-99d6-824e4c06fdec"
+        ]
+      }
+    },
+    {
+      "id": "01f443f2-0a36-5a3d-a8e0-905216db195f",
+      "ownerId": "6a40e801-79e6-5dfe-9f54-528415da2fcc",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-6 volume velocity, volume flow rate\nsymbol(s): `q`, `q_v`\napplication domain: generic\nname: VolumeVelocity (specializes Speed)\nquantity dimension: L^3*T^-1\nmeasurement unit(s): m^3*s^-1\ntensor order: 0\ndefinition: surface integral of the normal component of the sound particle velocity (item 8-4) over a defined surface\nremarks: None."
+      }
+    },
+    {
+      "id": "530d1c45-c772-552c-a696-a8aa0eb136eb",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Rj",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "6a40e801-79e6-5dfe-9f54-528415da2fcc",
+        "name": "volumeFlowRate"
+      }
+    },
+    {
+      "id": "d46bebbe-b332-52e9-8ed2-59873696e846",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "SY",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-7 sound energy density"
+      }
+    },
+    {
+      "id": "d26bba39-b5e9-55e8-8f02-cc740c134f3a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "TM",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundEnergyDensityValue"
+      }
+    },
+    {
+      "id": "974922d9-fb64-52a2-8abe-312af07582c7",
+      "ownerId": "d26bba39-b5e9-55e8-8f02-cc740c134f3a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "d26bba39-b5e9-55e8-8f02-cc740c134f3a"
+      }
+    },
+    {
+      "id": "975c6f2f-4c91-5ba1-abd6-7fbf6553f207",
+      "ownerId": "d26bba39-b5e9-55e8-8f02-cc740c134f3a",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-7 sound energy density\nsymbol(s): `w`\napplication domain: generic\nname: SoundEnergyDensity\nquantity dimension: L^-1*M^1*T^-2\nmeasurement unit(s): J/m^3, kg*m^-1*s^-2\ntensor order: 0\ndefinition: quantity given by: `w = 1/2 ρ_m u^2 + 1/2 p^2/(ρ_m c^2)`, where `ρ_m` is mean density (ISO 80000-4), `u` is the magnitude of the sound particle velocity (item 8-4), `p` is sound pressure (item 8-2.2), and `c` is the phase speed (ISO 80000-3) of sound\nremarks: In formula form: `E = int_(t_1)^(t_2) p^2 dt`, where `t_1` and `t_2` are the starting and ending times for the integral and `p` is sound pressure (item 8-2.2). In airborne acoustics, the sound pressure is frequency-weighted and frequency-band-limited. If frequency weightings as specified in IEC 61672-1 are applied, this should be indicated by appropriate subscripts to the symbol `E`. In underwater acoustics, the term \"\"sound exposure\"\" indicates an unweighted quantity unless indicated otherwise."
+      }
+    },
+    {
+      "id": "2531304a-6ba1-58e3-bc25-f9b4d60b7a80",
+      "ownerId": "d26bba39-b5e9-55e8-8f02-cc740c134f3a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "d74cf870-36d3-5a9d-bf4a-b65edcf3f321",
+      "ownerId": "d26bba39-b5e9-55e8-8f02-cc740c134f3a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "e17407dd-291f-590b-97b6-687018e41e75"
+        ]
+      }
+    },
+    {
+      "id": "bf027655-b7c4-5624-8c7a-928b99cf2e30",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "UB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundEnergyDensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d26bba39-b5e9-55e8-8f02-cc740c134f3a"
+        ]
+      }
+    },
+    {
+      "id": "e17407dd-291f-590b-97b6-687018e41e75",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundEnergyDensityUnit"
+      }
+    },
+    {
+      "id": "a09f8391-324c-57a5-bfee-202e60c76f80",
+      "ownerId": "e17407dd-291f-590b-97b6-687018e41e75",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "e17407dd-291f-590b-97b6-687018e41e75"
+      }
+    },
+    {
+      "id": "fb964be5-f2d0-577c-b671-ba9fdcf0ca94",
+      "ownerId": "e17407dd-291f-590b-97b6-687018e41e75",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "e9e5786d-9cb2-5d91-94ba-7e7c56cab394",
+      "ownerId": "fb964be5-f2d0-577c-b671-ba9fdcf0ca94",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "281583fe-9c90-51c3-b2a9-1c940d28dda1",
+      "ownerId": "fb964be5-f2d0-577c-b671-ba9fdcf0ca94",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "56917318-2a4e-5551-87a2-49424ccf15de",
+      "ownerId": "e17407dd-291f-590b-97b6-687018e41e75",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "bcd5726d-80d3-55d9-8b6e-c3e7e2520c03",
+      "ownerId": "56917318-2a4e-5551-87a2-49424ccf15de",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "dedaf5f2-ab18-535c-a5fc-d352b9a2f193",
+      "ownerId": "56917318-2a4e-5551-87a2-49424ccf15de",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "7171a84a-97d3-5c4e-b24f-92ab6a1c88b4",
+      "ownerId": "e17407dd-291f-590b-97b6-687018e41e75",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b95f5516-1362-5aae-8a21-7410dfa5dbfb",
+      "ownerId": "7171a84a-97d3-5c4e-b24f-92ab6a1c88b4",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "b3fa9e3c-d480-5f1a-a19f-6b35ce630618",
+      "ownerId": "7171a84a-97d3-5c4e-b24f-92ab6a1c88b4",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "4b249b3d-c58a-547c-aaa7-72ed360e0be4",
+      "ownerId": "e17407dd-291f-590b-97b6-687018e41e75",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "4de17d72-9abe-5562-a3ba-4156e21b4095",
+      "ownerId": "4b249b3d-c58a-547c-aaa7-72ed360e0be4",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF)"
+      }
+    },
+    {
+      "id": "86dafe5d-5b82-5647-a06a-ee7540022c64",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Vo",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-8 sound energy"
+      }
+    },
+    {
+      "id": "96fda33a-ffe9-5df4-9568-b3f7d848b4ae",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Wd",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "soundEnergy",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f4c15c6e-1fad-5f9e-aa4f-399dd22040f0"
+        ]
+      }
+    },
+    {
+      "id": "72ce2d53-7b70-56a9-9962-8318b06d9a39",
+      "ownerId": "96fda33a-ffe9-5df4-9568-b3f7d848b4ae",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-8 sound energy\nsymbol(s): `Q`\napplication domain: generic\nname: SoundEnergy (specializes Energy)\nquantity dimension: L^2*M^1*T^-2\nmeasurement unit(s): J, kg*m^2*s^-2\ntensor order: 0\ndefinition: integral of sound energy density (item 8-7) over a specified volume\nremarks: The sound energy in region `R` can be expressed by: `Q = oint_R w(x) d^3x`, where `d^3x` is an element of volume."
+      }
+    },
+    {
+      "id": "82dae5d4-215e-5f19-840d-d4de71ba207d",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "XR",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-9 sound power"
+      }
+    },
+    {
+      "id": "71081ed6-8bae-5c9f-9a3e-c6c4ad7e6e51",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "YG",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "soundPower",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3f0118cc-00cc-581d-b29b-e41ab8b6a3ba"
+        ]
+      }
+    },
+    {
+      "id": "a7cbf794-ea5a-58c1-8d64-8414a0830f68",
+      "ownerId": "71081ed6-8bae-5c9f-9a3e-c6c4ad7e6e51",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-9 sound power\nsymbol(s): `P`, `W`\napplication domain: generic\nname: SoundPower (specializes Power)\nquantity dimension: L^2*M^1*T^-3\nmeasurement unit(s): W, kg*m^2*s^-3\ntensor order: 0\ndefinition: integral over a surface of the product of sound pressure, `p` (item 8-2.2), and the component `u_n` of the particle velocity (item 8-4) in the direction normal to the surface, at a point on the surface\nremarks: This definition holds for waves in the volume of homogenous fluids or gases. This definition can become inapplicable in situations with a high mean fluid flow. Sound power is for example used to indicate the rate at which energy is radiated by a sound source. Sound power is an oscillatory quantity that can be positive or negative. A positive sound power indicates that the sound power is radiated out of the surface. A negative sound power indicates that the sound power is absorbed into the surface."
+      }
+    },
+    {
+      "id": "b2f61b2a-1cdf-528e-95a3-b6da2f59b5ce",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Z4",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-10 sound intensity"
+      }
+    },
+    {
+      "id": "16a993fb-4487-50ef-bfa7-ce8a02631b66",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "Zt",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundIntensityValue"
+      }
+    },
+    {
+      "id": "53be414b-3674-5a30-be6f-5cc4b91dcf0f",
+      "ownerId": "16a993fb-4487-50ef-bfa7-ce8a02631b66",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "16a993fb-4487-50ef-bfa7-ce8a02631b66"
+      }
+    },
+    {
+      "id": "b364edae-f60b-5f71-9fd3-a3a3798f01f5",
+      "ownerId": "16a993fb-4487-50ef-bfa7-ce8a02631b66",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-10 sound intensity (magnitude)\nsymbol(s): `I`\napplication domain: generic\nname: SoundIntensity\nquantity dimension: M^1*T^-3\nmeasurement unit(s): W/m^2, kg*s^-3\ntensor order: 0\ndefinition: vector (ISO 80000-2) quantity given by: `vec(I) = p vec(u)`, where `p` is sound pressure (item 8-2.2) and `vec(u)` is sound particle velocity (item 8-4)\nremarks: This definition can become inapplicable in situations with a high mean fluid flow."
+      }
+    },
+    {
+      "id": "8ed3c092-ea3e-5ff2-a01d-fae74352d949",
+      "ownerId": "16a993fb-4487-50ef-bfa7-ce8a02631b66",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "f431803b-8c5d-5eed-8275-2204cf10638b",
+      "ownerId": "16a993fb-4487-50ef-bfa7-ce8a02631b66",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "8bbd94cf-db0c-5c95-a1ac-250cbae9506e"
+        ]
+      }
+    },
+    {
+      "id": "3921bea3-fac0-5c4f-beba-56460a8300e4",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "ai",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "16a993fb-4487-50ef-bfa7-ce8a02631b66"
+        ]
+      }
+    },
+    {
+      "id": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "bW",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundIntensityUnit"
+      }
+    },
+    {
+      "id": "db549941-834e-5804-8921-c73a30af96e6",
+      "ownerId": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e"
+      }
+    },
+    {
+      "id": "1cc80cf1-7238-52c0-a756-93f85a38e7d0",
+      "ownerId": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "7ed744ce-399d-5185-80ae-6c5199614b10",
+      "ownerId": "1cc80cf1-7238-52c0-a756-93f85a38e7d0",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "4a7a3f3e-1ccd-5a7f-bb49-d8e70078c539",
+      "ownerId": "1cc80cf1-7238-52c0-a756-93f85a38e7d0",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "c1597fc5-8f68-5c30-98a4-4be38cd96715",
+      "ownerId": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "9e5786f8-de48-5676-935e-32e615c0b854",
+      "ownerId": "c1597fc5-8f68-5c30-98a4-4be38cd96715",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "c41f4010-229a-59f8-86c8-d74a082723c1",
+      "ownerId": "c1597fc5-8f68-5c30-98a4-4be38cd96715",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "2834046e-b7ed-5ae4-b558-0da2ef655065",
+      "ownerId": "8bbd94cf-db0c-5c95-a1ac-250cbae9506e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "f58cef12-7c66-5294-a292-70944a656b40",
+      "ownerId": "2834046e-b7ed-5ae4-b558-0da2ef655065",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(massPF, durationPF)"
+      }
+    },
+    {
+      "id": "721eec71-2921-5cb1-a04b-a99142229582",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "cL",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianSoundIntensity3dVector"
+      }
+    },
+    {
+      "id": "f2a68a1f-0c12-5e42-a498-2ed6167d4d3a",
+      "ownerId": "721eec71-2921-5cb1-a04b-a99142229582",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e5609aa8-5b97-5e29-bacb-f343b1f64165",
+        "specific": "721eec71-2921-5cb1-a04b-a99142229582"
+      }
+    },
+    {
+      "id": "98747510-96ad-51fb-87a5-9ac22854e72a",
+      "ownerId": "721eec71-2921-5cb1-a04b-a99142229582",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-10 sound intensity (vector)\nsymbol(s): `vec(I)`\napplication domain: generic\nname: SoundIntensity\nquantity dimension: M^1*T^-3\nmeasurement unit(s): W/m^2, kg*s^-3\ntensor order: 1\ndefinition: vector (ISO 80000-2) quantity given by: `vec(I) = p vec(u)`, where `p` is sound pressure (item 8-2.2) and `vec(u)` is sound particle velocity (item 8-4)\nremarks: This definition can become inapplicable in situations with a high mean fluid flow."
+      }
+    },
+    {
+      "id": "897c243e-9ea7-5103-a1ab-276156452309",
+      "ownerId": "721eec71-2921-5cb1-a04b-a99142229582",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aaa97879-0f7d-5d0e-a574-c290c55c15b0"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "1daf5e7e-2fc1-57ba-bb8d-4d2a9db19c1f",
+      "ownerId": "721eec71-2921-5cb1-a04b-a99142229582",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "d18503b8-e2b8-5f81-b663-0636d38a7e71"
+        ],
+        "types": [
+          "c430fe1e-3a83-5c31-849c-4c099764cb51"
+        ]
+      }
+    },
+    {
+      "id": "1e0110b3-7109-5a7c-97cd-240f1533e3ed",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "d9",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "cartesianSoundIntensity3dVector",
+        "subsets": [
+          "9ad2e4ec-61f1-54ba-bacc-591400ab1d03"
+        ],
+        "types": [
+          "721eec71-2921-5cb1-a04b-a99142229582"
+        ]
+      }
+    },
+    {
+      "id": "c430fe1e-3a83-5c31-849c-4c099764cb51",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "dy",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CartesianSoundIntensity3dCoordinateFrame"
+      }
+    },
+    {
+      "id": "222c8ae2-489d-5603-8aba-191db8261664",
+      "ownerId": "c430fe1e-3a83-5c31-849c-4c099764cb51",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+        "specific": "c430fe1e-3a83-5c31-849c-4c099764cb51"
+      }
+    },
+    {
+      "id": "2fc1e82d-544e-528e-b0e6-bb25b5c25a38",
+      "ownerId": "c430fe1e-3a83-5c31-849c-4c099764cb51",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f5177a94-612a-5dd9-9dbd-4fa61434defc"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "800a24a7-f190-5b24-9c05-a26471671a6e",
+      "ownerId": "c430fe1e-3a83-5c31-849c-4c099764cb51",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61998baf-ecb7-5b22-83d5-0cea22c8f6b7"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "6339b057-9a02-52cc-af32-b7af6c487ce3",
+      "ownerId": "c430fe1e-3a83-5c31-849c-4c099764cb51",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "3",
+        "redefines": [
+          "a9c7ed0c-0de2-5c7d-8a2f-a7e27703e605"
+        ],
+        "types": [
+          "8bbd94cf-db0c-5c95-a1ac-250cbae9506e"
+        ]
+      }
+    },
+    {
+      "id": "2a1932a8-ed3c-55f9-8560-dd8b116fa373",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "em",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-11 sound exposure"
+      }
+    },
+    {
+      "id": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "fb",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundExposureValue"
+      }
+    },
+    {
+      "id": "78fec340-8e80-520c-be4e-b1e165609d9f",
+      "ownerId": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f"
+      }
+    },
+    {
+      "id": "c21912d8-cffd-5425-8754-67af11175597",
+      "ownerId": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-11 sound exposure\nsymbol(s): `E`\napplication domain: generic\nname: SoundExposure\nquantity dimension: L^-2*M^2*T^-3\nmeasurement unit(s): Pa^2*s, kg^2*m^-2*s^-3\ntensor order: 0\ndefinition: time-integrated squared sound pressure (item 8-2.2)\nremarks: In formula form: `E = int_(t_1)^(t_2) p^2 dt`, where `t_1` and `t_2` are the starting and ending times for the integral and `p` is sound pressure (item 8-2.2). In airborne acoustics, the sound pressure is frequency-weighted and frequency-band-limited. If frequency weightings as specified in IEC 61672-1 are applied, this should be indicated by appropriate subscripts to the symbol `E`. In underwater acoustics, the term \"sound exposure\" indicates an unweighted quantity unless indicated otherwise."
+      }
+    },
+    {
+      "id": "76cc0afb-96c9-59c8-a1ae-512dc31cb77e",
+      "ownerId": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "ac038e71-cbf4-5e00-bb7c-bc499ba0a9c3",
+      "ownerId": "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "d765e407-725b-5ce0-85c1-dece59195adf"
+        ]
+      }
+    },
+    {
+      "id": "3702d669-2f7a-5a37-bb4f-96544b33c7a9",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "gQ",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundExposure",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "41b9bdfc-193e-5b27-b9c8-ce2f80aa4e8f"
+        ]
+      }
+    },
+    {
+      "id": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "hE",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundExposureUnit"
+      }
+    },
+    {
+      "id": "119ded1f-76bf-513b-911f-4b24b73c559e",
+      "ownerId": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "d765e407-725b-5ce0-85c1-dece59195adf"
+      }
+    },
+    {
+      "id": "5751d092-85ec-5d7d-ac3a-53eae19e467c",
+      "ownerId": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "51195bae-156b-5eb7-9d7c-6feac81a80e7",
+      "ownerId": "5751d092-85ec-5d7d-ac3a-53eae19e467c",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "cc24bd7a-c233-5e1b-bb4f-815beeb5e7ae",
+      "ownerId": "5751d092-85ec-5d7d-ac3a-53eae19e467c",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "8a5dea17-498a-547c-89d3-ecef64153213",
+      "ownerId": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "eae44ab0-a032-5962-b6d1-a6bc8ad186ed",
+      "ownerId": "8a5dea17-498a-547c-89d3-ecef64153213",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "ddb47e7e-1e05-5559-9d93-a5dd0eb61e7f",
+      "ownerId": "8a5dea17-498a-547c-89d3-ecef64153213",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "2"
+      }
+    },
+    {
+      "id": "881c63ec-469c-56d7-bdf8-e4fe720a439b",
+      "ownerId": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8148757e-afd7-5fd2-80bc-5d70cbc2245b",
+      "ownerId": "881c63ec-469c-56d7-bdf8-e4fe720a439b",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "3f9c2503-55c3-5a8c-9b9e-571ccc719e3c",
+      "ownerId": "881c63ec-469c-56d7-bdf8-e4fe720a439b",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-3"
+      }
+    },
+    {
+      "id": "1ccc131f-1a98-5c3c-84a4-30cb910664de",
+      "ownerId": "d765e407-725b-5ce0-85c1-dece59195adf",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "3f0fcc10-db3e-5eea-be02-513ea435930b",
+      "ownerId": "1ccc131f-1a98-5c3c-84a4-30cb910664de",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF)"
+      }
+    },
+    {
+      "id": "2e8e366e-e375-5531-b151-f3fad98a9301",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "i3",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-12 characteristic impedance of a medium for longitudinal waves"
+      }
+    },
+    {
+      "id": "cef873ee-426d-551e-8170-9283d6cc6689",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "ir",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacteristicImpedanceOfAMediumForLongitudinalWavesValue"
+      }
+    },
+    {
+      "id": "c0c78c13-3e0d-5c14-98ef-f639834f3bff",
+      "ownerId": "cef873ee-426d-551e-8170-9283d6cc6689",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "cef873ee-426d-551e-8170-9283d6cc6689"
+      }
+    },
+    {
+      "id": "94bf0baf-918a-5733-9b25-f049a6e789c9",
+      "ownerId": "cef873ee-426d-551e-8170-9283d6cc6689",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-12 characteristic impedance of a medium for longitudinal waves\nsymbol(s): `Z_c`\napplication domain: generic\nname: CharacteristicImpedanceOfAMediumForLongitudinalWaves\nquantity dimension: L^-2*M^1*T^-1\nmeasurement unit(s): Pa*s/m, kg*m^-2*s^-1\ntensor order: 0\ndefinition: quotient of sound pressure (item 8-2.2) and the component of the sound particle velocity (item 8-4) in the direction of the wave propagation\nremarks: The definition is limited to a progressive plane wave in a non-dissipative homogenous gas or fluid. Characteristic impedance is a property of the medium and is equal to `ρ c` where `ρ` is the time-averaged density (ISO 80000-4) of the medium and `c` the phase speed of sound (ISO 80000-3). Longitudinal waves are waves in which the displacement of the medium is in the same direction as, or the opposite direction to, the direction of propagation of the wave."
+      }
+    },
+    {
+      "id": "520b906e-b305-50b5-babe-994966f4b8e6",
+      "ownerId": "cef873ee-426d-551e-8170-9283d6cc6689",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "6269d52e-1353-5279-b779-79421c9a08d7",
+      "ownerId": "cef873ee-426d-551e-8170-9283d6cc6689",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "156a0e51-6db1-529a-982d-b9e272ea6c39"
+        ]
+      }
+    },
+    {
+      "id": "1f0c0e8d-9877-5107-a42b-c7aae5c75541",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "jg",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "characteristicImpedanceOfAMediumForLongitudinalWaves",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "cef873ee-426d-551e-8170-9283d6cc6689"
+        ]
+      }
+    },
+    {
+      "id": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "kV",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CharacteristicImpedanceOfAMediumForLongitudinalWavesUnit"
+      }
+    },
+    {
+      "id": "db6a8169-abec-5367-bf27-73c038886cea",
+      "ownerId": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "156a0e51-6db1-529a-982d-b9e272ea6c39"
+      }
+    },
+    {
+      "id": "3eee1391-e0ec-55d2-9cea-8ad622d34936",
+      "ownerId": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "56d42026-3ea7-5d6e-a200-111293a640d9",
+      "ownerId": "3eee1391-e0ec-55d2-9cea-8ad622d34936",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "eca8dca6-8a55-5593-8f9d-e6d41b097897",
+      "ownerId": "3eee1391-e0ec-55d2-9cea-8ad622d34936",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-2"
+      }
+    },
+    {
+      "id": "af484a0a-7342-5329-98f2-13748baa6176",
+      "ownerId": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "b45d4c19-04e3-5b29-8b92-f77efb32d196",
+      "ownerId": "af484a0a-7342-5329-98f2-13748baa6176",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "9070d55e-76da-5a90-bb42-fc23b4d6bedc",
+      "ownerId": "af484a0a-7342-5329-98f2-13748baa6176",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "9c0a1335-76da-5bbc-8117-27835ed5a99d",
+      "ownerId": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "97e2a913-dfa6-5241-b106-9de419c8279e",
+      "ownerId": "9c0a1335-76da-5bbc-8117-27835ed5a99d",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "6ddb4727-bfea-50a0-bb80-d5cb9227b664",
+      "ownerId": "9c0a1335-76da-5bbc-8117-27835ed5a99d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "3ebcf4c8-87ec-532d-940b-e8c511ffe699",
+      "ownerId": "156a0e51-6db1-529a-982d-b9e272ea6c39",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "f457cfb2-d878-5781-910d-e15bed22ec9e",
+      "ownerId": "3ebcf4c8-87ec-532d-940b-e8c511ffe699",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF)"
+      }
+    },
+    {
+      "id": "0f5682cc-1259-5591-97f0-116f34201886",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "lJ",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-13 acoustic impedance"
+      }
+    },
+    {
+      "id": "05b2873a-dcbc-52cd-9073-a7d8fd644105",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "m8",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AcousticImpedanceValue"
+      }
+    },
+    {
+      "id": "b520edce-572e-59c1-8f8c-ab1d833c6060",
+      "ownerId": "05b2873a-dcbc-52cd-9073-a7d8fd644105",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "05b2873a-dcbc-52cd-9073-a7d8fd644105"
+      }
+    },
+    {
+      "id": "f1dda924-89aa-5c87-8fba-93e0dbc191f6",
+      "ownerId": "05b2873a-dcbc-52cd-9073-a7d8fd644105",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-13 acoustic impedance\nsymbol(s): `Z_a`\napplication domain: generic\nname: AcousticImpedance\nquantity dimension: L^-4*M^1*T^-1\nmeasurement unit(s): Pa*s/m^3, kg*m^-4*s^-1\ntensor order: 0\ndefinition: at a surface, quotient of the average sound pressure (item 8-2.2) over that surface and the sound volume flow rate (item 8-6) through that surface\nremarks: This definition applies to a sound pressure that is in phase with the volume flow rate. In this situation, the acoustic impedance is real. Both the sound pressure, `p`, and sound volume flow rate, `q`, are real quantities that fluctuate with time. If the fluctuations are in phase (phase difference equal to zero), the quotient `p/q` is a constant. If they are out of phase (phase difference not equal to zero), they can be represented by complex quantities in the frequency domain, the quotient of which is also complex."
+      }
+    },
+    {
+      "id": "24f88d8b-bfe4-5bcf-b1d1-0c88dab71557",
+      "ownerId": "05b2873a-dcbc-52cd-9073-a7d8fd644105",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e9e06d71-0efb-5440-9ecb-fffecd078ebb",
+      "ownerId": "05b2873a-dcbc-52cd-9073-a7d8fd644105",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "a230158e-d440-59e4-89ef-0f7f9adfb60b"
+        ]
+      }
+    },
+    {
+      "id": "a6629d51-0075-50e3-8f9b-30dd6310826a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "mw",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "acousticImpedance",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "05b2873a-dcbc-52cd-9073-a7d8fd644105"
+        ]
+      }
+    },
+    {
+      "id": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "nl",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AcousticImpedanceUnit"
+      }
+    },
+    {
+      "id": "4614a072-7410-5bcd-ad73-c50a475e6452",
+      "ownerId": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "a230158e-d440-59e4-89ef-0f7f9adfb60b"
+      }
+    },
+    {
+      "id": "95e7f1a3-c3f7-593b-9098-ea6b8d886c22",
+      "ownerId": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8450e795-b817-5b61-923b-01de35609d66",
+      "ownerId": "95e7f1a3-c3f7-593b-9098-ea6b8d886c22",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "78993828-c2f9-55f4-83e6-c50fae5eaf35",
+      "ownerId": "95e7f1a3-c3f7-593b-9098-ea6b8d886c22",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-4"
+      }
+    },
+    {
+      "id": "6e81aa59-4812-5f28-80ed-01590b0fd71e",
+      "ownerId": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "c18cf352-4ee1-5d67-b47b-65408fa9c0fe",
+      "ownerId": "6e81aa59-4812-5f28-80ed-01590b0fd71e",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "acffff47-66a3-57d5-89a6-cc0584f5e8d5",
+      "ownerId": "6e81aa59-4812-5f28-80ed-01590b0fd71e",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "eb93a601-5aa9-5eab-9b55-dd4673dbb586",
+      "ownerId": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "346a4103-5892-5619-bcbc-f2dbb5caf8f9",
+      "ownerId": "eb93a601-5aa9-5eab-9b55-dd4673dbb586",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "f711be64-bd09-59a8-a045-78d7b0ea35b4",
+      "ownerId": "eb93a601-5aa9-5eab-9b55-dd4673dbb586",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "-1"
+      }
+    },
+    {
+      "id": "b7ba72d2-ee99-5239-83e2-41bfc262957e",
+      "ownerId": "a230158e-d440-59e4-89ef-0f7f9adfb60b",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "10ee50eb-81af-5ddd-844b-4a117bfe4cc6",
+      "ownerId": "b7ba72d2-ee99-5239-83e2-41bfc262957e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "(lengthPF, massPF, durationPF)"
+      }
+    },
+    {
+      "id": "c49e904f-af7d-5f55-8432-db26ffd9449b",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "oZ",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-14 sound pressure level"
+      }
+    },
+    {
+      "id": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "pO",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundPressureLevelValue"
+      }
+    },
+    {
+      "id": "6bf7307e-a9e9-54bc-8699-2e295de4dc3d",
+      "ownerId": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8"
+      }
+    },
+    {
+      "id": "c8e8e49b-b273-5748-83ae-198676dfc9da",
+      "ownerId": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-14 sound pressure level\nsymbol(s): `L_p`\napplication domain: generic\nname: SoundPressureLevel\nquantity dimension: 1\nmeasurement unit(s): dB\ntensor order: 0\ndefinition: quantity given by: `L_p = 10 log_10((p_\"RMS\"^2)/p_0^2) \"[dB]\"`, where `p_\"RMS\"` is the root-mean-square sound pressure in the time domain and `p_0` is the reference value of sound pressure\nremarks: For sound in air and other gases, the reference value of sound pressure is given by `p_0 = 20 \"[μPa]\"`. For sound in water and other liquids, the reference value of sound pressure is given by `p_0 = 1 \"[μPa]\"`. When stating a value of sound pressure level, the reference value shall be specified. The value of sound pressure level depends on the selected frequency range and time duration. When stating a value of sound pressure level, the frequency range and time duration shall be specified. In accordance with ISO 80000-1, any attachment to the unit symbol as a means of giving information about the special nature of the quantity or context of measurement under consideration is not permitted. If specific frequency and time weightings as specified in IEC 61672-1 or specific frequency bands or time duration are applied, this should be indicated by appropriate subscripts to the quantity symbol. In some applications the level of the peak sound pressure is required. This is obtained by replacing the root-mean-square sound pressure, with the instantaneous sound pressure having the greatest absolute value during a stated time interval, in the definition of sound pressure level."
+      }
+    },
+    {
+      "id": "bcc2b506-3e7d-5af0-8ec1-343245e45444",
+      "ownerId": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "38054c7b-fce0-5310-9fc8-94fa4bab0585",
+      "ownerId": "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "3cf03b4b-d564-5a2e-a77a-e69b13eccb6a"
+        ]
+      }
+    },
+    {
+      "id": "6d2d6da3-b6ac-53bc-b78a-40a16123ad4a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "qD",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundPressureLevel",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "fadbd381-3e78-50ba-b06c-5ba9a7c2a7d8"
+        ]
+      }
+    },
+    {
+      "id": "3cf03b4b-d564-5a2e-a77a-e69b13eccb6a",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "r1",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundPressureLevelUnit"
+      }
+    },
+    {
+      "id": "452309a2-56fd-59ce-88c0-fb997a901b32",
+      "ownerId": "3cf03b4b-d564-5a2e-a77a-e69b13eccb6a",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "3cf03b4b-d564-5a2e-a77a-e69b13eccb6a"
+      }
+    },
+    {
+      "id": "21cd645c-bee0-5967-8170-7068d9d90607",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "rq",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-15 sound power level"
+      }
+    },
+    {
+      "id": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "se",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundPowerLevelValue"
+      }
+    },
+    {
+      "id": "a663a9dd-ad55-5c1a-89fc-7fe2fe3031aa",
+      "ownerId": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22"
+      }
+    },
+    {
+      "id": "fee3361b-9a7d-54d1-a695-e73673c9c11b",
+      "ownerId": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-15 sound power level\nsymbol(s): `L_P`, `L_W`\napplication domain: generic\nname: SoundPowerLevel\nquantity dimension: 1\nmeasurement unit(s): dB\ntensor order: 0\ndefinition: quantity given by: `L_P = 10 log_10 ((P_m)/P_0) \"[dB]\"`, where `P_m` is the magnitude of the time-averaged sound power (item 8-9) and `P_0` is the reference value of sound power\nremarks: The reference value of sound power is given by `P_0 = 1 \"[pW]\"`. When stating a value of sound power level, the reference value shall be specified. The value of sound power level depends on the selected frequency range and time duration. When stating a value of sound power level, the frequency range and time duration shall be specified. In accordance with ISO 80000-1, any attachment to the unit symbol as a means of giving information about the special nature of the quantity or context of measurement under consideration is not permitted. If specific frequency and time weightings as specified in IEC 61672-1 or specific frequency bands or time duration are applied, this should be indicated by appropriate subscripts to the quantity symbol."
+      }
+    },
+    {
+      "id": "52b9e168-76e7-5c49-b60e-195ecbdd1799",
+      "ownerId": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "f167b55c-b38e-5ae5-8c47-38a3c4df1341",
+      "ownerId": "d57c16cf-8eef-5a3b-badd-6596b6d1cf22",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "87075146-10b5-5ecf-8fa3-536801d95f87"
+        ]
+      }
+    },
+    {
+      "id": "546908cc-882a-54f0-8089-8a42a5a68263",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "tT",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundPowerLevel",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d57c16cf-8eef-5a3b-badd-6596b6d1cf22"
+        ]
+      }
+    },
+    {
+      "id": "87075146-10b5-5ecf-8fa3-536801d95f87",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "uH",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundPowerLevelUnit"
+      }
+    },
+    {
+      "id": "8b159e0f-aa55-5dc8-a0e8-777618636dbd",
+      "ownerId": "87075146-10b5-5ecf-8fa3-536801d95f87",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "87075146-10b5-5ecf-8fa3-536801d95f87"
+      }
+    },
+    {
+      "id": "7aff444c-c7c0-5eef-a2cc-e7daffa1bffd",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "v6",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-16 sound exposure level"
+      }
+    },
+    {
+      "id": "786303e9-a179-57ec-b8a9-2ffb94d22416",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "vv",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundExposureLevelValue"
+      }
+    },
+    {
+      "id": "db01bf60-3ee4-5bf4-a47a-78746a97e869",
+      "ownerId": "786303e9-a179-57ec-b8a9-2ffb94d22416",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "786303e9-a179-57ec-b8a9-2ffb94d22416"
+      }
+    },
+    {
+      "id": "f03ca2c5-677d-5097-a77f-44db684a2059",
+      "ownerId": "786303e9-a179-57ec-b8a9-2ffb94d22416",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-16 sound exposure level\nsymbol(s): `L_E`\napplication domain: generic\nname: SoundExposureLevel\nquantity dimension: 1\nmeasurement unit(s): dB\ntensor order: 0\ndefinition: quantity given by: `L_E = 10 log_10(E/E_0) \"[dB]\"`, where `E` is sound exposure (item 8-11) and `E_0` is the reference value of sound exposure\nremarks: For sound in air and other gases, the reference value of sound exposure is given by `E_0 = 400 \"@\"[\"μPa\"^2*\"s\"]`. For sound in water and other liquids, the reference value of sound exposure is given by `E_0 = 1\"@\"[\"μPa\"^2*\"s\"]`. When stating a value of sound exposure level, the reference value shall be specified. The value of sound exposure level depends on the selected frequency range and time duration. When stating a value of sound exposure level, the frequency range and time duration shall be specified. In accordance with ISO 80000-1, any attachment to the unit symbol as a means of giving information about the special nature of the quantity or context of measurement under consideration is not permitted. If specific frequency and time weightings as specified in IEC 61672-1 or specific frequency bands or time duration are applied, this should be indicated by appropriate subscripts to the quantity symbol."
+      }
+    },
+    {
+      "id": "72c42f59-54ca-5111-b295-1a5424ea7698",
+      "ownerId": "786303e9-a179-57ec-b8a9-2ffb94d22416",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "b87f884d-2370-5c56-8709-3e99a94ae58c",
+      "ownerId": "786303e9-a179-57ec-b8a9-2ffb94d22416",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "4242919c-d006-5750-a497-75dcf384df7f"
+        ]
+      }
+    },
+    {
+      "id": "5333963b-0137-5304-8a11-5b91844e5d24",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "wj",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "soundExposureLevel",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "786303e9-a179-57ec-b8a9-2ffb94d22416"
+        ]
+      }
+    },
+    {
+      "id": "4242919c-d006-5750-a497-75dcf384df7f",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "xY",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SoundExposureLevelUnit"
+      }
+    },
+    {
+      "id": "f4484efd-7162-5a16-b1f5-94cc4f327f08",
+      "ownerId": "4242919c-d006-5750-a497-75dcf384df7f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+        "specific": "4242919c-d006-5750-a497-75dcf384df7f"
+      }
+    },
+    {
+      "id": "88c535fa-2240-5cbd-89d7-429e766447f2",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "yM",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-8 item 8-17 reverberation time"
+      }
+    },
+    {
+      "id": "9b85f296-8b05-542c-89e4-c046b339f0df",
+      "ownerId": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+      "order": "zB",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "reverberationTime",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "de6f442e-4190-568d-bf5e-7aa4f978d97f",
+      "ownerId": "9b85f296-8b05-542c-89e4-c046b339f0df",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 8-17 reverberation time\nsymbol(s): `T`\napplication domain: generic\nname: ReverberationTime (specializes Duration)\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: time duration (ISO 80000-3) required for the space-averaged sound energy density (item 8-7) to decrease to `10^(−6)` of its initial value (i.e. for its level to decrease by `60 \"[dB]\"`) after the source emission has stopped\nremarks: The reverberation time can be evaluated based on a dynamic range smaller than `60 \"[dB]\"` and extrapolated to a decay time of `60 \"[dB]\"`. It is then labelled accordingly `T_n`, where `n` is the dynamic range in `\"[dB]\"`. See also ISO 3382-1."
+      }
+    }
+  ]
+}

@@ -1,0 +1,2097 @@
+{
+  "id": "QuantitiesAndUnitsLibraryMeasurementReferences",
+  "label": "SysML Quantities and Units Library: MeasurementReferences",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "MeasurementReferences"
+      }
+    },
+    {
+      "id": "98e58c17-a090-5eb9-9bc5-5620cfdc4124",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "1",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "This package defines the representations for measurement references."
+      }
+    },
+    {
+      "id": "9708f2c4-1103-5823-9a7d-23553bb8bc96",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "2",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "542e75b3-5612-56d6-8060-ccb5211c2121",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "3",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "f7973ee0-5100-530d-ad1e-a3ef4a969a15",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f53cf77a-5e84-5285-8342-d16d85c16745",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "4",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9e622e9b-1e12-52c5-80da-1b1cb23ad5e0",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d2dc2448-a16d-5027-a459-591493f84ad9",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "5",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "bd7259fd-9b31-54cb-aa8c-1183909e6083",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "109588df-a02d-5f46-912a-5c9bf0f734b1",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "7",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "3e176be8-eb0c-5e43-95b6-2a73f41b1e79",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "780b14a9-f5f6-54c0-8904-a6941ca7c3d8",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "8",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d66c157f-7f0e-5da3-b0c2-989dd38523c7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ffa5cd09-e0e6-5daf-aeb7-744257ac2c5b",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "9",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "53c2c128-75d4-5153-af33-8b815b7d6642",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8b6d193f-5ca5-5feb-90d3-714b18481879",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "A",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "94518f1c-45ba-5593-aa93-1529677f02d9",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "6836878b-b6f0-5d86-884a-a9b2c0ba67db",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "B",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "aa63c4ac-39de-5094-824e-a66cbaf65a6f",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "C",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "196cfd0b-9406-529d-a989-520e9f9f29f3",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "E",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "14d80af5-3879-502d-9540-d3a43fdac765",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "F",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "17b28f70-da52-584e-95ba-f791608aef08",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "337047a4-7529-59fd-ab0c-ae54f8af4ae7",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "G",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "cbfd3fe1-03fa-5b1a-8d5d-06f0fe268dfd",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "H",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TensorMeasurementReference"
+      }
+    },
+    {
+      "id": "5bf6f759-07aa-5756-bbb5-ba005a832d6f",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "specific": "9327add5-c4af-5b00-90b3-1510edb55f8e"
+      }
+    },
+    {
+      "id": "b9358483-7f27-55cd-91f6-e1a64b4bb2db",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "TensorMeasurementReference is the most general AttributeDefinition to represent measurement references.\n\nThe concept \"measurement reference\" is defined in [VIM] \"quantity\" NOTE 2 as \"A reference can be a measurement unit,\na measurement procedure, a reference material, or a combination of such.\", see https://jcgm.bipm.org/vim/en/1.1.html .\nIn addition [VIM] \"quantity\" NOTE 5 states that \"A quantity as defined here is a scalar. However, a vector or a tensor,\nthe components of which are quantities, is also considered to be a quantity\". However, the rest of [VIM] does not explicitly\ndefine how tensor and vector quantities can be or should be supported.\n\nIn this package, in line with TensorQuantityValue in package Quantities, the most general kind of measurement reference\nis TensorMeasurementReference that represents a measurement reference for any order of tensor quantity. Since the order can\nalso be one or zero, this includes vector and scalar quantities. The specializations VectorMeasurementReference and\nScalarMeasurementReference are defined to specifically represent measurement references for vector and scalar quantities.\n\nTensorMeasurementReference specializes Array, which provides its multi-dimensional structure. The order of a tensor is equivalent\nto the rank of an Array.\n\nAttribute isBound specifies whether the vector space product is bound (isBound is true) or free (isBound is false).\n\nAttribute mRefs specifies the scalar measurement references for all dimensions of a tensor quantity.\n\nThe short name of a TensorMeasurementReference is the unique symbol by which the measurement reference is known.\nThe name of a TensorMeasurementReference is spelled-out human readable name of the measurement reference.\n\nFor example, typical measurement references for (scalar) quantity speed are declared with the following humanId and name:\n<'m/s'> and 'metre per second',\n<'km/h'> and 'kilometre per hour',\n<'mi/h'> and 'mile per hour'.\n\nA measurement reference can have zero or more definitionalQuantityValues that allow to specify\nquantity values that carry a particular meaning or relevance for the measurement reference."
+      }
+    },
+    {
+      "id": "f5177a94-612a-5dd9-9dbd-4fa61434defc",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "multiplicity": "1",
+        "name": "isBound",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "b4ea6eb9-385f-5419-aebd-09e1e969e6a9",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "order",
+        "redefines": [
+          "82d333e7-da43-52b8-bfb4-cc0988dd98bc"
+        ]
+      }
+    },
+    {
+      "id": "a9c7ed0c-0de2-5c7d-8a2f-a7e27703e605",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "1..*",
+        "name": "mRefs",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "71031c03-bd7f-5d47-8dc6-3428ffb802c4"
+        ]
+      }
+    },
+    {
+      "id": "2b9920ee-e5cb-5a73-a526-97c50cf7a31d",
+      "ownerId": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..*",
+        "name": "definitionalQuantityValues",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "VectorMeasurementReference"
+      }
+    },
+    {
+      "id": "655087ee-4d36-5f6c-9ab9-134cc4902a43",
+      "ownerId": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9327add5-c4af-5b00-90b3-1510edb55f8e",
+        "specific": "4f987397-9662-5f6e-b737-5c7c81e55d73"
+      }
+    },
+    {
+      "id": "4505b853-5864-5edf-ab4e-a0e7273ae872",
+      "ownerId": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A VectorMeasurementReference is a specialization of TensorMeasurementReference for vector quantities that are\ntyped by a VectorQuantityValue. Its order is one. Implicitly, it defines a vector space of dimension `n` = dimensions[1].\nThe magnitudes of the `n` basis unit vectors that span the vector space are defined by the mRefs which each are\na ScalarMeasurementReference, typically a MeasurementUnit or an IntervalScale.\n\nAttribute isOrthogonal declares whether the basis vectors of the vector space are orthogonal, i.e., whether all\ninner products of any pair of basis vectors are equal to zero.\n\nA pair of a specialization of VectorQuantityValue and a specialization of VectorMeasurementReference can also be used to\ndefine a vector space for state vectors as used in state-space representation models."
+      }
+    },
+    {
+      "id": "d4ac4dcf-63d5-53ba-98c0-dfe499412ef5",
+      "ownerId": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "redefines": [
+          "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2"
+        ],
+        "types": [
+          "a6a3b295-b0cd-5e06-8424-1b371473c423"
+        ]
+      }
+    },
+    {
+      "id": "61998baf-ecb7-5b22-83d5-0cea22c8f6b7",
+      "ownerId": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "multiplicity": "1",
+        "name": "isOrthogonal",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "J",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "ScalarMeasurementReference"
+      }
+    },
+    {
+      "id": "7689d424-6150-57dc-afe2-f46eb783506b",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+        "specific": "71031c03-bd7f-5d47-8dc6-3428ffb802c4"
+      }
+    },
+    {
+      "id": "3d98adf1-e8ee-5d92-9e3f-373b9e7b4d2e",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A ScalarMeasurementReference is a specialization of VectorMeasurementReference for scalar quantities\nthat are typed by a ScalarQuantityValue and for components of tensor or vector quantities.\nIts order is zero. A ScalarMeasurementReference is also a generalization of MeasurementUnit and MeasurementScale.\nIt establishes how to interpret the numerical value (num) of a ScalarQuantityValue or a component of\na tensor or vector quantity value, and establishes its actual quantity dimension.\n\nAttribute mRefs is bound to self for a ScalarMeasurementReference, for consistency with tensor and vector measurement references,\nas the dimension or component of a scalar quantity is itself."
+      }
+    },
+    {
+      "id": "32e1f43f-a217-5212-b26b-81679d341e3a",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "d4ac4dcf-63d5-53ba-98c0-dfe499412ef5"
+        ],
+        "value": "()"
+      }
+    },
+    {
+      "id": "49f2b385-80d7-5127-9d6e-af2ef569e0eb",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "61998baf-ecb7-5b22-83d5-0cea22c8f6b7"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "54274fe1-9d31-51c2-b13b-ab04918d76c8",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "a9c7ed0c-0de2-5c7d-8a2f-a7e27703e605"
+        ],
+        "value": "self"
+      }
+    },
+    {
+      "id": "4b24af8e-2cc8-5058-aa57-ed51ee796505",
+      "ownerId": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "quantityDimension",
+        "types": [
+          "94518f1c-45ba-5593-aa93-1529677f02d9"
+        ]
+      }
+    },
+    {
+      "id": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "L",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CoordinateFrame"
+      }
+    },
+    {
+      "id": "0d237908-cbf9-5a44-ae6c-ef661c48bd0a",
+      "ownerId": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "4f987397-9662-5f6e-b737-5c7c81e55d73",
+        "specific": "9655ac93-b147-5193-ae8b-6f94c385ece1"
+      }
+    },
+    {
+      "id": "9120874b-08c4-5232-acda-1c9589608c74",
+      "ownerId": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CoordinateFrame is a VectorMeasurementReference with the specific purpose to quantify (i.e., coordinatize) a vector space,\nand locate and orient it with respect to another CoordinateFrame.\n\nOptional attribute transformation enables specification of the location and orientation of this CoordinateFrame as dependent\nand nested with respect to another (reference) coordinate frame. Typically the other CoordinateFrame is the frame of\nthe next higher element (Object, Item or Part) in a composite structure."
+      }
+    },
+    {
+      "id": "0a8ab09d-d6cd-552e-80e7-f1f0cc7c6a87",
+      "ownerId": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "transformation",
+        "types": [
+          "fa5d6ea6-06de-596a-80b0-778a5c77c2eb"
+        ]
+      }
+    },
+    {
+      "id": "55c006af-ee67-5c34-a1e7-35b955c1e1b7",
+      "ownerId": "0a8ab09d-d6cd-552e-80e7-f1f0cc7c6a87",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "d014c61a-116e-5181-a457-7f5247c99cfa"
+        ],
+        "value": "that"
+      }
+    },
+    {
+      "id": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "M",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "3dCoordinateFrame"
+      }
+    },
+    {
+      "id": "b38741ad-47d5-5749-81f2-9a73731a1d8c",
+      "ownerId": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+        "specific": "99f1c3ea-4906-5a26-8951-a14d19e3c518"
+      }
+    },
+    {
+      "id": "58025f1c-2c2e-533d-9325-52608359911a",
+      "ownerId": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Most general 3-dimensional coordinate frame"
+      }
+    },
+    {
+      "id": "a265ea0f-0f5a-56d0-8841-b4a84412e497",
+      "ownerId": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "d4ac4dcf-63d5-53ba-98c0-dfe499412ef5"
+        ],
+        "value": "3"
+      }
+    },
+    {
+      "id": "0146ad15-8dab-50b8-b1f5-8d919851b933",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "N",
+      "stereotype": "org.architect.kerml:Membership",
+      "properties": {
+        "memberElement": "99f1c3ea-4906-5a26-8951-a14d19e3c518",
+        "name": "ThreeDCoordinateFrame"
+      }
+    },
+    {
+      "id": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "CoordinateTransformation"
+      }
+    },
+    {
+      "id": "8b981ea6-54af-5905-a0d6-214efdc0ba9f",
+      "ownerId": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CoordinateTransformation is the most general representation of the transformation of a target VectorMeasurementReference\nwith respect to a source VectorMeasurementReference."
+      }
+    },
+    {
+      "id": "412bee28-49e0-565c-ad18-19845251c84e",
+      "ownerId": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "source",
+        "types": [
+          "4f987397-9662-5f6e-b737-5c7c81e55d73"
+        ]
+      }
+    },
+    {
+      "id": "d014c61a-116e-5181-a457-7f5247c99cfa",
+      "ownerId": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "target",
+        "types": [
+          "4f987397-9662-5f6e-b737-5c7c81e55d73"
+        ]
+      }
+    },
+    {
+      "id": "e759ae8f-e1d9-560a-ac71-39ffce6596d4",
+      "ownerId": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "validSourceTargetDimensions",
+        "result": "source.dimensions == target.dimensions"
+      }
+    },
+    {
+      "id": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "P",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CoordinateFramePlacement"
+      }
+    },
+    {
+      "id": "ed71ff02-5f3e-585b-8131-69cb3b84c7e3",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "7",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+        "specific": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0"
+      }
+    },
+    {
+      "id": "0f5a5cbd-4c94-5346-89d6-7b55437485ee",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "CoordinateFramePlacement is a CoordinateTransformation by placement of the target frame in the source frame.\n\nAttribute origin specifies the location of the origin of the target frame as a vector in the source frame.\n\nAttribute basisDirections specifies the orientation of the target frame by specifying the directions of\nthe respective basis vectors of the target frame via direction vectors in the source frame. An empty sequence of\nbasisDirections signifies no change of orientation of the target coordinate frame."
+      }
+    },
+    {
+      "id": "65b951d1-22c6-5922-be9c-9eac2c5fd372",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "N",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "origin",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "3832e301-2fe1-5dd1-8d5e-0b8e273988d7",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "0..*",
+        "name": "basisDirections",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "b4076791-dce0-5e97-a5b0-6f162baab26e",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "validOriginDimensions",
+        "result": "origin.dimensions == source.dimensions"
+      }
+    },
+    {
+      "id": "466afab6-ff09-57a9-a167-a86c2b20e422",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "result": "size(basisDirections) == 0 or size(basisDirections) == source.dimensions#(1)"
+      }
+    },
+    {
+      "id": "153ea518-c363-58ce-98d0-2d5f1160e686",
+      "ownerId": "2a6eca1b-6f04-5023-940f-e3f9f99f94f0",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "validateBasisDirections",
+        "result": "basisDirections->forAll { in basisDirection : VectorQuantityValue; basisDirection.dimensions->equals(source.dimensions) }"
+      }
+    },
+    {
+      "id": "bbcd181f-0477-5812-bdd6-e56c9f0b7fc9",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "TranslationOrRotation"
+      }
+    },
+    {
+      "id": "eeb027ff-b4e7-5de6-8381-638396d6de04",
+      "ownerId": "bbcd181f-0477-5812-bdd6-e56c9f0b7fc9",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "TranslationOrRotation is an abstract union of Translation and Rotation"
+      }
+    },
+    {
+      "id": "839c9bba-83e4-5899-a8ea-5dd601fa0110",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "S",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Translation"
+      }
+    },
+    {
+      "id": "0e17e703-c43c-5643-9683-4a45caeb46e0",
+      "ownerId": "839c9bba-83e4-5899-a8ea-5dd601fa0110",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bbcd181f-0477-5812-bdd6-e56c9f0b7fc9",
+        "specific": "839c9bba-83e4-5899-a8ea-5dd601fa0110"
+      }
+    },
+    {
+      "id": "9799596e-c0e7-59e2-b1c0-ca229fd575eb",
+      "ownerId": "839c9bba-83e4-5899-a8ea-5dd601fa0110",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a translation with respect to a coordinate frame\n\nAttribute translationVector specifies the displacement vector that constitutes the translation."
+      }
+    },
+    {
+      "id": "9b3bac07-0b51-501c-bf54-060377571b47",
+      "ownerId": "839c9bba-83e4-5899-a8ea-5dd601fa0110",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "translationVector",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "Rotation"
+      }
+    },
+    {
+      "id": "05f91c92-b9e5-561c-a210-fe696af0fc8e",
+      "ownerId": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "order": "A",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bbcd181f-0477-5812-bdd6-e56c9f0b7fc9",
+        "specific": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d"
+      }
+    },
+    {
+      "id": "40b51c56-dde2-5bb1-9ff1-02e125fae1d3",
+      "ownerId": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a rotation about an axis over an angle\n\nAttribute axisDirection specifies the direction of the rotation axis.\nAttribute angle specifies the angle of rotation, where a positive value implies right-handed rotation.\nAttribute isIntrinsic asserts whether the intermediate coordinate frame moves with the rotation or not,\ni.e. whether an instrinsic or extrinsic rotation is specified.\n\nSee https://en.wikipedia.org/wiki/Davenport_chained_rotations for details."
+      }
+    },
+    {
+      "id": "77172db7-c6a1-50cc-bd8a-23941b032995",
+      "ownerId": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "axisDirection",
+        "types": [
+          "9ab5edd1-58c3-5efe-9370-4b0aa82dcd74"
+        ]
+      }
+    },
+    {
+      "id": "9a764ef0-2be2-5a16-ba4e-dd70be800699",
+      "ownerId": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "angle",
+        "redefines": [
+          "cbfd3fe1-03fa-5b1a-8d5d-06f0fe268dfd"
+        ]
+      }
+    },
+    {
+      "id": "d736bf81-fda4-59f8-afdb-62c65de4d834",
+      "ownerId": "833fd8c8-7509-5a63-a4dd-9e3a8388a56d",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "multiplicity": "1",
+        "name": "isIntrinsic",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "5070095f-0457-5e1b-a577-462cc72c2dec",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "U",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TranslationRotationSequence"
+      }
+    },
+    {
+      "id": "8fe3c956-1042-53a4-aaa7-737ebce97ac7",
+      "ownerId": "5070095f-0457-5e1b-a577-462cc72c2dec",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+        "specific": "5070095f-0457-5e1b-a577-462cc72c2dec"
+      }
+    },
+    {
+      "id": "ae509384-37a8-5d08-a721-7b84a1acbb60",
+      "ownerId": "5070095f-0457-5e1b-a577-462cc72c2dec",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "f7973ee0-5100-530d-ad1e-a3ef4a969a15",
+        "specific": "5070095f-0457-5e1b-a577-462cc72c2dec"
+      }
+    },
+    {
+      "id": "5f571ab4-dd57-59c3-bab7-b4798c129f23",
+      "ownerId": "5070095f-0457-5e1b-a577-462cc72c2dec",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Coordinate frame transformation specified by a sequence of translations and/or rotations\n\nNote: This is a coordinate transformation that is convenient for interpretation by humans.\nIn particular a sequence of rotations about the principal axes of a coordinate frame is much more easy understandable\nthan a rotation about an arbitrary axis.\nAny sequence can be reduced to a single combination of a translation and a rotation about a particular axis, but in general\nthe original sequence cannot be retrieved as there are infinitely many sequences representing the reduced transformation."
+      }
+    },
+    {
+      "id": "21a1a201-8111-51ca-a827-bbe19032a429",
+      "ownerId": "5070095f-0457-5e1b-a577-462cc72c2dec",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "1..*",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "bbcd181f-0477-5812-bdd6-e56c9f0b7fc9"
+        ]
+      }
+    },
+    {
+      "id": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AffineTransformationMatrix3d"
+      }
+    },
+    {
+      "id": "db95be07-d2e0-5b09-b1b0-794e5776f4fb",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "fa5d6ea6-06de-596a-80b0-778a5c77c2eb",
+        "specific": "f8f1d95f-321a-57ba-ac61-b5649b6dd775"
+      }
+    },
+    {
+      "id": "ded4d572-503d-5bde-8f53-8c6f65c89cf6",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "D",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "bb716a50-9bb2-5968-9b6a-3ae60987e180",
+        "specific": "f8f1d95f-321a-57ba-ac61-b5649b6dd775"
+      }
+    },
+    {
+      "id": "9617ea80-6a31-5c43-980a-dc93d432921f",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "AffineTransformationMatrix3d is a three dimensional CoordinateTransformation specified via an affine transformation matrix\n\nThe interpretation of the matrix is as follows:\n- the upper left 3x3 matrix represents the rotation matrix\n- the uper right 3x1 column vector represents the translation vector\n- the bottom row must be the row vector (0, 0, 0, 1).\n\nI.e. the matrix has the following form:\n( R, R, R, T,\n  R, R, R, T,\n  R, R, R, T,\n  0, 0, 0, 1 )\nwhere the cells marked R form the rotation matrix and the cells marked T form the translation vector.\n\nNote: See https://en.wikipedia.org/wiki/Transformation_matrix, under affine transformations for a general explanation."
+      }
+    },
+    {
+      "id": "4d2b5bd5-5c30-5138-a39d-2f74749de507",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "rotationMatrix",
+        "types": [
+          "bb716a50-9bb2-5968-9b6a-3ae60987e180"
+        ]
+      }
+    },
+    {
+      "id": "aa593f42-968a-57a7-af87-8badf494b114",
+      "ownerId": "4d2b5bd5-5c30-5138-a39d-2f74749de507",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "9",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "bca46116-552b-5e42-aecf-5fa3644fdf4c",
+      "ownerId": "4d2b5bd5-5c30-5138-a39d-2f74749de507",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2"
+        ],
+        "value": "(3, 3)"
+      }
+    },
+    {
+      "id": "f04311cc-468f-58e7-93e4-a779d0c3a847",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "translationVector",
+        "types": [
+          "bd7259fd-9b31-54cb-aa8c-1183909e6083"
+        ]
+      }
+    },
+    {
+      "id": "91ba06d4-44a1-5485-9a97-15187d83564f",
+      "ownerId": "f04311cc-468f-58e7-93e4-a779d0c3a847",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "multiplicity": "3",
+        "redefines": [
+          "61c25b46-4faf-52f8-9529-02a22858b712"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "b2ead9c1-3842-5280-99aa-fca3c967bc4f",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "11a0ce83-9ba9-5f3c-85b8-73ccf324eed2"
+        ],
+        "value": "(4, 4)"
+      }
+    },
+    {
+      "id": "4d880385-f6a8-5d6b-8297-7ef8f048ffc7",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "m",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "isUnique": false,
+        "multiplicity": "16",
+        "redefines": [
+          "ff5ad49d-392c-5687-8ece-c8c5d30b631e"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ],
+        "value": "(rotationMatrix.elements#(1), rotationMatrix.elements#(2), rotationMatrix.elements#(3), translationVector#(1), rotationMatrix.elements#(4), rotationMatrix.elements#(5), rotationMatrix.elements#(6), translationVector#(2), rotationMatrix.elements#(7), rotationMatrix.elements#(8), rotationMatrix.elements#(9), translationVector#(3), 0, 0, 0, 1)"
+      }
+    },
+    {
+      "id": "1796e4ce-ddbc-51fe-b2aa-7b53474e687d",
+      "ownerId": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "validSourceDimensions",
+        "result": "source.dimensions == 3"
+      }
+    },
+    {
+      "id": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "NullTransformation"
+      }
+    },
+    {
+      "id": "8e6896a9-5453-5400-9696-b18e451a3824",
+      "ownerId": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "f8f1d95f-321a-57ba-ac61-b5649b6dd775",
+        "specific": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680"
+      }
+    },
+    {
+      "id": "b9b38aef-9787-5d1c-af68-a0c6583eb2f7",
+      "ownerId": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "NullTransformation is a three dimensional CoordinateTransformation that places the target CoordinateFrame at the\nsame position and orientation as the source CoordinateFrame."
+      }
+    },
+    {
+      "id": "cd6d0899-b97a-5d33-aedc-4b0451ece867",
+      "ownerId": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4d2b5bd5-5c30-5138-a39d-2f74749de507"
+        ]
+      }
+    },
+    {
+      "id": "720b8be5-3a1e-5332-841b-da949d72785a",
+      "ownerId": "cd6d0899-b97a-5d33-aedc-4b0451ece867",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "aa593f42-968a-57a7-af87-8badf494b114"
+        ],
+        "value": "(1, 0, 0, 0, 1, 0, 0, 0, 1)"
+      }
+    },
+    {
+      "id": "193b6636-53e6-5490-87dd-16359f61325b",
+      "ownerId": "cc23dfe7-2ac6-5e12-b8fc-76b950c19680",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f04311cc-468f-58e7-93e4-a779d0c3a847"
+        ]
+      }
+    },
+    {
+      "id": "b103757f-0864-5035-95ed-c39dba908dcc",
+      "ownerId": "193b6636-53e6-5490-87dd-16359f61325b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "91ba06d4-44a1-5485-9a97-15187d83564f"
+        ],
+        "value": "(0, 0, 0)"
+      }
+    },
+    {
+      "id": "c0a829da-8fce-5aea-a7d9-64b11c5048ab",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "X",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "nullTransformation",
+        "types": [
+          "cc23dfe7-2ac6-5e12-b8fc-76b950c19680"
+        ]
+      }
+    },
+    {
+      "id": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "MeasurementUnit"
+      }
+    },
+    {
+      "id": "3b137778-c5a6-59c4-979d-bd194085cffd",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+        "specific": "5c70e00c-a6eb-52c3-8f59-ae01766a461e"
+      }
+    },
+    {
+      "id": "7fd3bc27-a77f-5b58-ac32-744d8374bb92",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a measurement unit.\n\nNote: MeasurementUnit directly specializes ScalarMeasurementReference in order to allow for efficient and intuitive definition of a ratio scale.\n\nA MeasurementUnit can be used in two ways:\n1. Directly as the mRef in a ScalarQuantityValue, which implies that the effective measurement reference is a ratio scale defined by the unit.\n2. As the unit of a MeasurementScale.\n\nA MeasurementUnit specifies one or more UnitPowerFactors."
+      }
+    },
+    {
+      "id": "bee53c55-4892-594c-95ee-7ba6cfcb8353",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f5177a94-612a-5dd9-9dbd-4fa61434defc"
+        ],
+        "value": "false"
+      }
+    },
+    {
+      "id": "7eacd927-ba82-5dcd-9e5b-22c75ad17d87",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "0..*",
+        "name": "unitPowerFactors",
+        "types": [
+          "ef332459-ae81-5424-bad2-fe3cb1de2a87"
+        ]
+      }
+    },
+    {
+      "id": "bee8d13d-11c4-57a0-98d1-d0cf36d5880c",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "unitConversion",
+        "types": [
+          "e482af0a-0ca6-5704-ad78-3948725b7422"
+        ]
+      }
+    },
+    {
+      "id": "c29cc8e6-f9a1-53c3-ba41-f1bb2a9e2261",
+      "ownerId": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AssertConstraintUsage",
+      "properties": {
+        "name": "hasValidUnitPowerFactors",
+        "types": [
+          "3af2e93c-8329-57f9-9669-6cba95478ac4"
+        ]
+      }
+    },
+    {
+      "id": "eaa29b29-ea44-5452-bf1f-326a60362909",
+      "ownerId": "c29cc8e6-f9a1-53c3-ba41-f1bb2a9e2261",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "unitPowerFactors",
+        "value": "MeasurementUnit::unitPowerFactors"
+      }
+    },
+    {
+      "id": "7b875ba1-763a-5f62-8166-19c27dff06d2",
+      "ownerId": "c29cc8e6-f9a1-53c3-ba41-f1bb2a9e2261",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "name": "quantityDimension",
+        "value": "MeasurementUnit::quantityDimension"
+      }
+    },
+    {
+      "id": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "SimpleUnit"
+      }
+    },
+    {
+      "id": "a2536e24-eb63-51b7-bb8a-ae7d8fe36316",
+      "ownerId": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+        "specific": "1187ab20-2e17-523b-aaa4-4790bcc01890"
+      }
+    },
+    {
+      "id": "e2182275-62f9-5800-b254-2c4e4d5d9586",
+      "ownerId": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a measurement unit that does not depend on any other measurement unit."
+      }
+    },
+    {
+      "id": "6ec18679-5231-5920-9550-6c19ae13964f",
+      "ownerId": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "simpleUnitSelf",
+        "types": [
+          "1187ab20-2e17-523b-aaa4-4790bcc01890"
+        ],
+        "value": "self",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "8750f68b-c2e8-5f14-895e-ede0563b8d10",
+      "ownerId": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "7eacd927-ba82-5dcd-9e5b-22c75ad17d87"
+        ],
+        "types": [
+          "ef332459-ae81-5424-bad2-fe3cb1de2a87"
+        ]
+      }
+    },
+    {
+      "id": "4ba18b0a-6244-503d-83e5-cd2cf262f87a",
+      "ownerId": "8750f68b-c2e8-5f14-895e-ede0563b8d10",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "unit",
+        "redefines": [
+          "5bdda561-81d9-5be8-b256-e2e458d206ca"
+        ],
+        "value": "simpleUnitSelf"
+      }
+    },
+    {
+      "id": "76564a2a-3804-58cf-b112-5b06a89bcae0",
+      "ownerId": "8750f68b-c2e8-5f14-895e-ede0563b8d10",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exponent",
+        "redefines": [
+          "16318c92-7973-5de7-9b7b-ec25fc80dd92"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "3b90658d-6409-5554-9807-fcffd84dbd52",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "DerivedUnit"
+      }
+    },
+    {
+      "id": "fa101f24-198a-509f-a810-10c73442c7ac",
+      "ownerId": "3b90658d-6409-5554-9807-fcffd84dbd52",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "5c70e00c-a6eb-52c3-8f59-ae01766a461e",
+        "specific": "3b90658d-6409-5554-9807-fcffd84dbd52"
+      }
+    },
+    {
+      "id": "526ffd99-0a23-59d5-a39c-20251d896949",
+      "ownerId": "3b90658d-6409-5554-9807-fcffd84dbd52",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a derived measurement unit that depends on one or more powers of other measurement units.\n\nVIM defines \"derived unit\" as \"measurement unit for a derived quantity\", see https://jcgm.bipm.org/vim/en/1.11.html ."
+      }
+    },
+    {
+      "id": "ef332459-ae81-5424-bad2-fe3cb1de2a87",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "c",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "UnitPowerFactor"
+      }
+    },
+    {
+      "id": "b357b97a-0fe6-5850-96d7-52b292d32830",
+      "ownerId": "ef332459-ae81-5424-bad2-fe3cb1de2a87",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a measurement unit power factor, which is a tuple\nof a referenced measurement unit and an exponent."
+      }
+    },
+    {
+      "id": "5bdda561-81d9-5be8-b256-e2e458d206ca",
+      "ownerId": "ef332459-ae81-5424-bad2-fe3cb1de2a87",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "unit",
+        "types": [
+          "5c70e00c-a6eb-52c3-8f59-ae01766a461e"
+        ]
+      }
+    },
+    {
+      "id": "16318c92-7973-5de7-9b7b-ec25fc80dd92",
+      "ownerId": "ef332459-ae81-5424-bad2-fe3cb1de2a87",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exponent",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "e482af0a-0ca6-5704-ad78-3948725b7422",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "d",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "UnitConversion"
+      }
+    },
+    {
+      "id": "1be0e1a6-88b1-56e3-8460-1ea315ffb431",
+      "ownerId": "e482af0a-0ca6-5704-ad78-3948725b7422",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of the linear conversion relationship between one measurement unit and another measurement unit, that acts as a reference.\n\nAttribute isExact asserts whether the conversionFactor is exact or not. By default it is set true."
+      }
+    },
+    {
+      "id": "0791c8e2-e0ba-5991-9757-2d9ff26f0f30",
+      "ownerId": "e482af0a-0ca6-5704-ad78-3948725b7422",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "referenceUnit",
+        "types": [
+          "5c70e00c-a6eb-52c3-8f59-ae01766a461e"
+        ]
+      }
+    },
+    {
+      "id": "7362353b-2996-5245-9bc9-c0bf8f32c383",
+      "ownerId": "e482af0a-0ca6-5704-ad78-3948725b7422",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "conversionFactor",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "00e5d8bc-c734-549a-8b8c-559300d7e3bb",
+      "ownerId": "e482af0a-0ca6-5704-ad78-3948725b7422",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isDefault": true,
+        "name": "isExact",
+        "types": [
+          "32e8851d-c3e3-5d93-8c95-1866990710a5"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "9be361ce-a639-5349-8cab-9f82d40c054d",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConversionByConvention"
+      }
+    },
+    {
+      "id": "687ea2eb-6674-592f-b27c-26de83e6a62d",
+      "ownerId": "9be361ce-a639-5349-8cab-9f82d40c054d",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e482af0a-0ca6-5704-ad78-3948725b7422",
+        "specific": "9be361ce-a639-5349-8cab-9f82d40c054d"
+      }
+    },
+    {
+      "id": "09a1f5aa-5d5d-5ea7-8a72-495a90e32eaa",
+      "ownerId": "9be361ce-a639-5349-8cab-9f82d40c054d",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a UnitConversion that is defined according to some convention."
+      }
+    },
+    {
+      "id": "67294d16-7320-5f2a-bf90-6c950c443bd1",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "g",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ConversionByPrefix"
+      }
+    },
+    {
+      "id": "38a69b91-4c8e-5752-9df2-e7fbbd22c8bb",
+      "ownerId": "67294d16-7320-5f2a-bf90-6c950c443bd1",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "e482af0a-0ca6-5704-ad78-3948725b7422",
+        "specific": "67294d16-7320-5f2a-bf90-6c950c443bd1"
+      }
+    },
+    {
+      "id": "53ff9bcc-2051-5cd0-9921-ad727d38d51f",
+      "ownerId": "67294d16-7320-5f2a-bf90-6c950c443bd1",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a UnitConversion that is defined through reference to a named unit prefix,\nthat in turn represents a decimal or binary multiple or sub-multiple, as defined in ISO/IEC 80000-1.\n\nNote: The actual value of the conversion factor is derived from the definition of the unit prefix.\n\nExamples: kilometre for conversion factor 1000 with reference unit metre, nanofarad for 1E-9 farad."
+      }
+    },
+    {
+      "id": "ac735bca-9a33-5ae4-ab5a-139883686455",
+      "ownerId": "67294d16-7320-5f2a-bf90-6c950c443bd1",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "prefix",
+        "types": [
+          "908e4568-eabd-5216-8d5c-cb7bfe721f88"
+        ]
+      }
+    },
+    {
+      "id": "a420f13d-0ffb-5afa-9220-63fb6a722c23",
+      "ownerId": "67294d16-7320-5f2a-bf90-6c950c443bd1",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "conversionFactor",
+        "redefines": [
+          "7362353b-2996-5245-9bc9-c0bf8f32c383"
+        ],
+        "value": "prefix.conversionFactor"
+      }
+    },
+    {
+      "id": "908e4568-eabd-5216-8d5c-cb7bfe721f88",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "UnitPrefix"
+      }
+    },
+    {
+      "id": "a881b9e0-397c-5122-b62a-656cd6ff0d25",
+      "ownerId": "908e4568-eabd-5216-8d5c-cb7bfe721f88",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a multiple or sub-multiple measurement unit prefix as defined in ISO/IEC 80000-1."
+      }
+    },
+    {
+      "id": "7c3a728f-98cb-54bb-9c8c-69fb6cfcd36a",
+      "ownerId": "908e4568-eabd-5216-8d5c-cb7bfe721f88",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "longName",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "38e76c77-9a13-5f5c-be91-19aa62247e64",
+      "ownerId": "908e4568-eabd-5216-8d5c-cb7bfe721f88",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "symbol",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "ae7b898e-1e02-5fb7-8fba-d90fa0052e68",
+      "ownerId": "908e4568-eabd-5216-8d5c-cb7bfe721f88",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "conversionFactor",
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "isAbstract": true,
+        "name": "MeasurementScale"
+      }
+    },
+    {
+      "id": "774ea0e6-881d-558b-ad80-2b6b9aabe041",
+      "ownerId": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "71031c03-bd7f-5d47-8dc6-3428ffb802c4",
+        "specific": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3"
+      }
+    },
+    {
+      "id": "e3fce0cb-dcdf-5c59-a99e-eda591c3b554",
+      "ownerId": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a non-ratio measurement scale as opposed to a ratio measurement scale defined by a MeasurementUnit.\n\nNote: A ratio scale is implied by direct use of a MeasurementUnit as the mRef in a ScalarQuantityValue."
+      }
+    },
+    {
+      "id": "28a34c7d-c56d-55ac-a9fc-294dadd53a6a",
+      "ownerId": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "unit",
+        "types": [
+          "5c70e00c-a6eb-52c3-8f59-ae01766a461e"
+        ]
+      }
+    },
+    {
+      "id": "e70df126-cc9e-555b-9acc-6d732fb1e9f1",
+      "ownerId": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "quantityValueMapping",
+        "types": [
+          "445e17f3-7661-5d29-a5a6-4da6fd5960f9"
+        ]
+      }
+    },
+    {
+      "id": "58f7e65b-322d-53d7-b71d-bfbb80c653d7",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "j",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "OrdinalScale"
+      }
+    },
+    {
+      "id": "52389c8a-609a-5ea5-8c51-f4e68a609157",
+      "ownerId": "58f7e65b-322d-53d7-b71d-bfbb80c653d7",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+        "specific": "58f7e65b-322d-53d7-b71d-bfbb80c653d7"
+      }
+    },
+    {
+      "id": "cd96b57f-64cf-5660-807a-ae312c3e7b93",
+      "ownerId": "58f7e65b-322d-53d7-b71d-bfbb80c653d7",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of an ordinal measurement scale."
+      }
+    },
+    {
+      "id": "3060a506-4c92-55a9-937c-395bc9233ad0",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "IntervalScale"
+      }
+    },
+    {
+      "id": "7b70d764-149e-5d6e-bb83-5a9e6a8ad23e",
+      "ownerId": "3060a506-4c92-55a9-937c-395bc9233ad0",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+        "specific": "3060a506-4c92-55a9-937c-395bc9233ad0"
+      }
+    },
+    {
+      "id": "4d61a52a-91eb-54ff-a37a-fa156e4d1d62",
+      "ownerId": "3060a506-4c92-55a9-937c-395bc9233ad0",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "9655ac93-b147-5193-ae8b-6f94c385ece1",
+        "specific": "3060a506-4c92-55a9-937c-395bc9233ad0"
+      }
+    },
+    {
+      "id": "5e313c0b-e86f-5d93-b09d-4cdc96527dd1",
+      "ownerId": "3060a506-4c92-55a9-937c-395bc9233ad0",
+      "order": "b",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of an interval measurement scale.\n\nAn IntervalScale is also a CoordinateFrame\nThe offset of one interval measurement scale w.r.t. another interval or ratio scale is defined through a quantityValueMapping, see MeasurementReference."
+      }
+    },
+    {
+      "id": "0f245a04-5c40-57b2-be97-3536fbd0cfba",
+      "ownerId": "3060a506-4c92-55a9-937c-395bc9233ad0",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "f5177a94-612a-5dd9-9dbd-4fa61434defc"
+        ],
+        "value": "true"
+      }
+    },
+    {
+      "id": "6fba54b0-9f8a-56f1-8715-dd3c79ed3543",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CyclicRatioScale"
+      }
+    },
+    {
+      "id": "391cf588-a609-5dfa-a4e8-ef9feb530913",
+      "ownerId": "6fba54b0-9f8a-56f1-8715-dd3c79ed3543",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+        "specific": "6fba54b0-9f8a-56f1-8715-dd3c79ed3543"
+      }
+    },
+    {
+      "id": "156785e2-eb57-541b-9ca4-075e150b7171",
+      "ownerId": "6fba54b0-9f8a-56f1-8715-dd3c79ed3543",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a ratio measurement scale with a periodic cycle.\n\nNote: The magnitude of the periodic cycle is defined by the modulus of the scale.\nExample: Planar angle with modulus 360 degrees, therefore on such a cyclic ratio scale,\nan angle of 450 degrees is equivalent to an angle of 90 degrees, and -60 degrees is equivalent to 300 degrees."
+      }
+    },
+    {
+      "id": "5b8683e7-903a-5395-8684-b04e87743b87",
+      "ownerId": "6fba54b0-9f8a-56f1-8715-dd3c79ed3543",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "modulus",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LogarithmicScale"
+      }
+    },
+    {
+      "id": "1b105341-e5a8-59e4-b4d1-3a63d75e7b9e",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "8",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "38247915-4ba9-5b2d-9bb7-9d056c9b25c3",
+        "specific": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd"
+      }
+    },
+    {
+      "id": "2ccfc772-20a1-5131-8dde-cd7b9fa85c9c",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "H",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a logarithmic measurement scale\n\nThe magnitude v of a ratio quantity value expressed on a logarithmic scale\nfor a magnitude x of a quantity value expressed on a ratio scale is computed as follows:\n  v = f * log_base( (x / x_ref )^a )\nwhere:\n  f is a multiplication factor,\n  log_base is the log function for the given logarithm base,\n  x is the actual quantity,\n  x_ref is a reference quantity,\n  a is an exponent."
+      }
+    },
+    {
+      "id": "4b45edc5-345a-5e3e-82fe-dd5f56d7b9f6",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "Q",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "logarithmBase",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "01822cfb-8bea-5486-9090-8f68c31d46a3",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "Z",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "factor",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "61f371c8-8c70-51cc-ae3e-06a58df28679",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "i",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "exponent",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "f7973f7e-cda5-5d41-b832-3af4e614237a",
+      "ownerId": "ddc42e16-cf35-5f21-b6ad-866eea08b7bd",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "0..1",
+        "name": "referenceQuantity",
+        "types": [
+          "15d3f941-78d2-52cb-b95c-d773563ca5a3"
+        ]
+      }
+    },
+    {
+      "id": "445e17f3-7661-5d29-a5a6-4da6fd5960f9",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "o",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "QuantityValueMapping"
+      }
+    },
+    {
+      "id": "7f5a695c-2363-5ab8-89e2-d8977f509a5c",
+      "ownerId": "445e17f3-7661-5d29-a5a6-4da6fd5960f9",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of the mapping of equivalent quantity values expressed on two different MeasurementReferences\n\nA QuantityValueMapping specifies a mapping from a given mappedQuantityValue owned by the MeasurementReference\nthat owns the QuantityValueMapping to a referenceQuantityValue owned by another MeasurementReference.\n\nExample: The mapping between the temperature value of 0.01 degree Celsius on the celsius temperature scale\nto the equivalent temperature value of 273.16 K on the kelvin temperature scale,\nwould specify a mappedQuantityValue referencing the\nthe DefinitionalQuantityValue (0.01, \"absolute thermodynamic temperature of the triple point of water\")\nof the celsius interval scale, and a referenceQuantityValue referencing the\nDefinitionalQuantityValue (273.16, \"absolute thermodynamic temperature of the triple point of water\")\nof the kelvin ratio scale."
+      }
+    },
+    {
+      "id": "acf964b6-8f16-526a-b5ef-11783b698046",
+      "ownerId": "445e17f3-7661-5d29-a5a6-4da6fd5960f9",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "mappedQuantityValue",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "2af52cdb-80c9-5e6c-8927-0e5a5c404ead",
+      "ownerId": "445e17f3-7661-5d29-a5a6-4da6fd5960f9",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "referenceQuantityValue",
+        "types": [
+          "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451"
+        ]
+      }
+    },
+    {
+      "id": "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DefinitionalQuantityValue"
+      }
+    },
+    {
+      "id": "2fac26ac-728b-5233-bf54-815266ae6a39",
+      "ownerId": "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Representation of a particular quantity value that is used in the definition of a TensorMeasurementReference\n\nTypically such a particular value is defined by convention. It can be used to define a selected reference value,\nsuch as the meaning of zero on a measurement scale or the origin of a top-level coordinate frame.\n\nExample: The 'kelvin' MeasurementReference for thermodynamic temperature could have a\nDefinitionalQuantityValue {\n    :>> num = 273.16;\n    :>> definition = \"thermodynamic temperature of the triple point of Vienna Standard Mean Ocean Water in kelvin\";\n}\nthat is value of the definition of the scale."
+      }
+    },
+    {
+      "id": "4f236076-d1cd-57ea-86be-efdb40fca697",
+      "ownerId": "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1..*",
+        "name": "num",
+        "types": [
+          "8d27989f-fa38-59d9-a204-877a5b9cf6e9"
+        ]
+      }
+    },
+    {
+      "id": "1467547f-5870-5bb6-a211-9bc5cc780c6d",
+      "ownerId": "7c177cd5-c0cc-5a8c-8112-bc6a33cf4451",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "definition",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "q",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DimensionOneUnit"
+      }
+    },
+    {
+      "id": "1724714b-37f6-5df3-b11b-72a253376fd5",
+      "ownerId": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3b90658d-6409-5554-9807-fcffd84dbd52",
+        "specific": "3c070253-1159-53cc-8bd2-4e4cfd71c82f"
+      }
+    },
+    {
+      "id": "86741731-ea14-5c0c-aa81-9558d6a5c6b5",
+      "ownerId": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Explicit definition of \"unit of dimension one\", also known as \"dimensionless unit\"."
+      }
+    },
+    {
+      "id": "a901fe72-e678-5b4c-b166-b4966952a68e",
+      "ownerId": "3c070253-1159-53cc-8bd2-4e4cfd71c82f",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "7eacd927-ba82-5dcd-9e5b-22c75ad17d87"
+        ],
+        "value": "()"
+      }
+    },
+    {
+      "id": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DimensionOneValue"
+      }
+    },
+    {
+      "id": "2bffd951-e253-516d-847e-97ec184f60b9",
+      "ownerId": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "3832beab-70a2-5798-9547-ff77d3ccd8b3"
+      }
+    },
+    {
+      "id": "a147301f-19f8-59e0-ac5d-f2fda6eaeda1",
+      "ownerId": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A ScalarQuantityValue with a DimensionOneUnit."
+      }
+    },
+    {
+      "id": "fbf18b5b-c7e1-5887-ace0-3a94d66c9338",
+      "ownerId": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "bb4de3b7-6316-53f0-bc2b-5309cc7b0214",
+      "ownerId": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "3c070253-1159-53cc-8bd2-4e4cfd71c82f"
+        ]
+      }
+    },
+    {
+      "id": "35d84d55-20cc-5606-9a11-1de16a0b6bae",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "dimensionOneQuantities",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "3832beab-70a2-5798-9547-ff77d3ccd8b3"
+        ]
+      }
+    },
+    {
+      "id": "8c388f08-8fa1-59e8-a70b-1d5c6f95b9b0",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "one",
+        "types": [
+          "3c070253-1159-53cc-8bd2-4e4cfd71c82f"
+        ],
+        "value": "new DimensionOneUnit()"
+      }
+    },
+    {
+      "id": "70830e7c-3708-5a78-8244-75b0877a3e30",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "v",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "CountValue"
+      }
+    },
+    {
+      "id": "361e4ee6-c28f-5195-bbfa-f7b05c80a21f",
+      "ownerId": "70830e7c-3708-5a78-8244-75b0877a3e30",
+      "order": "K",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "3832beab-70a2-5798-9547-ff77d3ccd8b3",
+        "specific": "70830e7c-3708-5a78-8244-75b0877a3e30"
+      }
+    },
+    {
+      "id": "2773c766-608d-50da-8afa-11d9d9e065b3",
+      "ownerId": "70830e7c-3708-5a78-8244-75b0877a3e30",
+      "order": "f",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Explicit definition of a generic \"count\" quantity as a DimensionOneValue."
+      }
+    },
+    {
+      "id": "bda0cc90-6df5-5ca8-9012-e527b0ae928d",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "countQuantities",
+        "subsets": [
+          "35d84d55-20cc-5606-9a11-1de16a0b6bae"
+        ],
+        "types": [
+          "70830e7c-3708-5a78-8244-75b0877a3e30"
+        ]
+      }
+    },
+    {
+      "id": "6c2f125b-9a6f-5559-a006-cbcc40ea1240",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "SystemOfUnits"
+      }
+    },
+    {
+      "id": "643dc156-cfa6-543c-9d47-cc686088bc31",
+      "ownerId": "6c2f125b-9a6f-5559-a006-cbcc40ea1240",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "A SystemOfUnits represents the essentials of [VIM] concept \"system of units\" (https://jcgm.bipm.org/vim/en/1.13.html), defined as a\n\"set of base units and derived units, together with their multiples and submultiples, defined in accordance with given rules,\nfor a given system of quantities\".\nThe base units are a particular selection of measurement units for each of the base quantities of a system of quantities,\nthat form the basis on top of which all other (derived) units are defined.\n\nAttribute systemOfQuantities speficies the associated SystemOfQuantities."
+      }
+    },
+    {
+      "id": "ffd084a0-0d24-582c-bcdb-9ff6a7c6d11a",
+      "ownerId": "6c2f125b-9a6f-5559-a006-cbcc40ea1240",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "longName",
+        "types": [
+          "1708d746-bc61-55bd-933d-cc81ec0d8bc1"
+        ]
+      }
+    },
+    {
+      "id": "e273f4a6-127b-57a0-8faf-466daeb737b7",
+      "ownerId": "6c2f125b-9a6f-5559-a006-cbcc40ea1240",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "systemOfQuantities",
+        "types": [
+          "17b28f70-da52-584e-95ba-f791608aef08"
+        ]
+      }
+    },
+    {
+      "id": "430c1c08-8b4c-5a55-8c63-070f62a8df6d",
+      "ownerId": "6c2f125b-9a6f-5559-a006-cbcc40ea1240",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isOrdered": true,
+        "multiplicity": "1..*",
+        "name": "baseUnits",
+        "types": [
+          "1187ab20-2e17-523b-aaa4-4790bcc01890"
+        ]
+      }
+    },
+    {
+      "id": "3af2e93c-8329-57f9-9669-6cba95478ac4",
+      "ownerId": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:ConstraintDefinition",
+      "properties": {
+        "name": "VerifyUnitPowerFactors"
+      }
+    },
+    {
+      "id": "e3211380-4cde-5a4e-9235-b45be2467cf6",
+      "ownerId": "3af2e93c-8329-57f9-9669-6cba95478ac4",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Constraint definition to verify that the given unit power factors comply with the required quantity dimension"
+      }
+    },
+    {
+      "id": "3e476f37-7ec9-5297-8b53-c18c32f6c01a",
+      "ownerId": "3af2e93c-8329-57f9-9669-6cba95478ac4",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "isOrdered": true,
+        "multiplicity": "*",
+        "name": "unitPowerFactors",
+        "types": [
+          "ef332459-ae81-5424-bad2-fe3cb1de2a87"
+        ]
+      }
+    },
+    {
+      "id": "1854adca-b4cd-59bc-8b31-e31f4988fcfa",
+      "ownerId": "3af2e93c-8329-57f9-9669-6cba95478ac4",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "direction": "in",
+        "multiplicity": "1",
+        "name": "quantityDimension",
+        "types": [
+          "94518f1c-45ba-5593-aa93-1529677f02d9"
+        ]
+      }
+    }
+  ]
+}

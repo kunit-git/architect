@@ -39,8 +39,15 @@ public final class TextReader {
     }
   }
 
-  /** The items read, owners before what they own, and the problems found. */
-  public record Result(List<Item> items, List<Problem> problems) {}
+  /**
+   * The items read, owners before what they own, the problems found, and notes: what was resolved
+   * by a rule a reader should know about (a name several imports bring in).
+   */
+  public record Result(List<Item> items, List<Problem> problems, List<Problem> notes) {
+    public Result(List<Item> items, List<Problem> problems) {
+      this(items, problems, List.of());
+    }
+  }
 
   static final String NS = KermlProfile.NS;
 
@@ -140,7 +147,12 @@ public final class TextReader {
 
     int index;
 
-    Item item() {
+    /**
+     * A succession or transition written as a {@code then} shorthand: ordered before its target.
+     */
+    boolean shorthand;
+
+    Item item(ProfileEnvironment env) {
       var v = new TreeMap<>(values);
       refs.forEach(
           (k, slots) -> {
@@ -148,7 +160,9 @@ public final class TextReader {
             if (targets.isEmpty()) return;
             v.put(
                 k,
-                SINGLE.contains(k) && targets.size() == 1
+                (SINGLE.contains(k)
+                            || env.property(stereotype, k).map(p -> !p.many()).orElse(false))
+                        && targets.size() == 1
                     ? new Value.Ref(targets.getFirst())
                     : new Value.Many(targets.stream().map(t -> (Value) new Value.Ref(t)).toList()));
           });
@@ -219,9 +233,11 @@ public final class TextReader {
   private final List<Node> nodes = new ArrayList<>();
   private final List<Pending> pending = new ArrayList<>();
   private final List<Problem> problems = new ArrayList<>();
+  private final List<Problem> notes = new ArrayList<>();
   private final Set<String> keys = new HashSet<>();
   private String origin;
   private Dialect dialect;
+  private Language language = Language.KERML;
 
   private TextReader(
       ProfileEnvironment env, Implicit implicit, ItemLookup context, Function<String, UUID> ids) {
@@ -243,7 +259,32 @@ public final class TextReader {
       List<Source> sources,
       String rootKey,
       Function<String, UUID> ids) {
-    var r = new TextReader(env, implicit, context, ids);
+    var kerml = Language.KERML;
+    var language =
+        new Language(
+            kerml.name(),
+            kerml.dialect(),
+            kerml.kinds(),
+            kerml.roles(),
+            kerml.flags(),
+            kerml.literals(),
+            kerml.heads(),
+            implicit);
+    return read(env, language, context, sources, rootKey, ids);
+  }
+
+  /**
+   * {@link #read(ProfileEnvironment, Implicit, ItemLookup, List, String, Function)} in a language.
+   */
+  public static Result read(
+      ProfileEnvironment env,
+      Language language,
+      ItemLookup context,
+      List<Source> sources,
+      String rootKey,
+      Function<String, UUID> ids) {
+    var r = new TextReader(env, language.implicit(), context, ids);
+    r.language = language;
     for (var source : sources) {
       r.origin = source.origin();
       r.dialect = source.dialect();
@@ -255,8 +296,8 @@ public final class TextReader {
 
   private Result result() {
     var items = new ArrayList<Item>();
-    for (var n : nodes) items.add(n.item());
-    return new Result(items, List.copyOf(problems));
+    for (var n : nodes) items.add(n.item(env));
+    return new Result(items, List.copyOf(problems), List.copyOf(notes));
   }
 
   private void problem(Pending p, String message) {
@@ -273,8 +314,23 @@ public final class TextReader {
 
   private void members(Node owner, String ownerKey, Body body) {
     int position = 0;
-    for (var e : body.members())
-      element(owner, ownerKey, e, owner == null ? rootPosition++ : position++);
+    var outerPrevious = previous;
+    var outerName = previousName;
+    previous = null;
+    previousName = null;
+    for (var e : body.members()) {
+      int at = owner == null ? rootPosition++ : position++;
+      if (language.dialect() == Dialect.SYSML && owner != null && shorthand(owner, ownerKey, e, at))
+        continue;
+      var before = nodes.size();
+      element(owner, ownerKey, e, at);
+      if (nodes.size() > before && isOccurrence(nodes.get(before))) {
+        previous = nodes.get(before);
+        previousName = null;
+      }
+    }
+    previous = outerPrevious;
+    previousName = outerName;
     if (body.result() != null) {
       if (owner != null && env.property(owner.stereotype, "result").isPresent())
         owner.values.put("result", new Value.Text(Printer.print(body.result(), dialect)));
@@ -316,6 +372,14 @@ public final class TextReader {
     return n;
   }
 
+  private boolean isInterface(StereotypeId st) {
+    for (var k : List.of("interface def", "interface")) {
+      var i = language.kind(k);
+      if (i != null && st != null && env.stereotype(st).isPresent() && env.isA(st, i)) return true;
+    }
+    return false;
+  }
+
   private boolean isA(StereotypeId st, String kerml) {
     return env.stereotype(st).isPresent() && env.isA(st, s(kerml));
   }
@@ -326,12 +390,26 @@ public final class TextReader {
       return;
     }
     var kind = e.kind().replace(" all", "");
-    var stereotypeName = KINDS.get(kind);
-    if (stereotypeName == null) {
-      problem(e.span(), "'" + e.kind() + "' is not KerML");
+    String variantRole = null;
+    if (kind.startsWith("variant ")) {
+      // 'variant part x': a variant of the enclosing variation (SV2-11).
+      kind = kind.substring("variant ".length());
+      variantRole = "variants";
+    }
+    var stereotype = language.kind(kind);
+    // 'action a accept s', 'action a send ...': the action is of the kind it embeds.
+    if (stereotype != null && kind.endsWith("action"))
+      for (var c : e.clauses())
+        if (Set.of("accept", "send", "assign", "while", "loop", "for").contains(c.keyword())
+            && language.kind(c.keyword()) != null) stereotype = language.kind(c.keyword());
+    if (stereotype == null) {
+      problem(e.span(), "'" + e.kind() + "' is not mapped to " + language.name() + " items");
       return;
     }
-    if (kind.equals("package") && e.has("library")) stereotypeName = "LibraryPackage";
+    if (kind.equals("package") && e.has("library")) stereotype = s("LibraryPackage");
+    // An interface's ends are port usages (SysML 2.0 §8.2.2.14: 'end p : ~FuelPort').
+    if (kind.isEmpty() && e.has("end") && owner != null && isInterface(owner.stereotype))
+      stereotype = language.kind("port");
     var name = e.id() == null ? null : e.id().name();
     var n =
         node(
@@ -339,7 +417,31 @@ public final class TextReader {
             ownerKey,
             name != null ? name : e.id() == null ? null : "<" + e.id().shortName() + ">",
             position,
-            s(stereotypeName));
+            stereotype);
+    n.role = variantRole != null ? variantRole : language.roles().get(kind);
+    if (n.role == null && owner != null) {
+      // Owned in several roles (a part under a case: parts or actors), or by default in a role
+      // only its own phrase implies (a concern under a requirement is not framed unless it says
+      // 'frame'): the kind's general role.
+      var roles = env.defaultRoles(owner.stereotype, stereotype);
+      boolean special = roles.size() == 1 && language.roles().containsValue(roles.getFirst());
+      if (roles.size() > 1 || special)
+        n.role =
+            env.ownerRoles(owner.stereotype, stereotype).stream()
+                .filter(r -> !language.roles().containsValue(r))
+                .filter(
+                    r ->
+                        !Set.of("members", "annotations", "chainFeatures").contains(r)
+                            || roles.size() > 1)
+                .findFirst()
+                .orElse(roles.getFirst());
+    }
+    fill(n, e);
+  }
+
+  /** The values, clauses and body of {@code e} on its item {@code n}. */
+  private void fill(Node n, Element e) {
+    var owner = n.owner;
     if (e.id() != null) {
       if (e.id().name() != null) n.values.put("name", new Value.Text(e.id().name()));
       if (e.id().shortName() != null) n.values.put("shortName", new Value.Text(e.id().shortName()));
@@ -373,19 +475,7 @@ public final class TextReader {
         continue;
       }
       switch (m.keyword()) {
-        case "private", "protected", "public" ->
-            n.values.put("visibility", new Value.Literal(m.keyword()));
-        case "abstract" -> flag(n, "isAbstract");
-        case "composite" -> flag(n, "isComposite");
-        case "portion" -> flag(n, "isPortion");
-        case "derived" -> flag(n, "isDerived");
-        case "var" -> flag(n, "isVariable");
-        case "const" -> flag(n, "isConstant");
-        case "return" -> flag(n, "isReturn");
-        case "member" -> flag(n, "isNonFeatureMember");
-        case "standard" -> flag(n, "isStandard");
         case "library" -> {}
-        case "in", "out", "inout" -> n.values.put("direction", new Value.Literal(m.keyword()));
         case "end" -> {
           flag(n, "isEnd");
           if (m.cross() != null) {
@@ -397,7 +487,24 @@ public final class TextReader {
               clause(c, cross, cl, n.owner == null ? null : n.owner.id);
           }
         }
-        default -> problem(e.span(), "the modifier '" + m.keyword() + "' is not KerML");
+        default -> {
+          var flagKey = language.flags().get(m.keyword());
+          var literal = language.literals().get(m.keyword());
+          if (flagKey != null) {
+            // A derived flag (an attribute usage is always a reference) is not stored.
+            if (env.property(n.stereotype, flagKey).map(p -> !p.derived()).orElse(false))
+              flag(n, flagKey);
+          } else if (literal != null)
+            n.values.put(literal.getKey(), new Value.Literal(literal.getValue()));
+          else
+            problem(
+                e.span(),
+                "the modifier '"
+                    + m.keyword()
+                    + "' is not mapped to "
+                    + language.name()
+                    + " items");
+        }
       }
     }
   }
@@ -411,6 +518,7 @@ public final class TextReader {
   }
 
   private void clause(Node n, Element e, Clause c, UUID ctx) {
+    if (language.dialect() == Dialect.SYSML && sysmlClause(n, e, c, ctx)) return;
     var k = c.keyword();
     boolean connector = isA(n.stereotype, "Connector");
     switch (k) {
@@ -473,7 +581,16 @@ public final class TextReader {
         else problem(c.span(), "'" + k + "' does not belong to a " + n.stereotype.name());
       }
       case "of" -> {
-        if (isA(n.stereotype, "Flow")) refs(n, "payloadTypes", c, ctx, null);
+        if (isA(n.stereotype, "Flow")
+            && c.args().size() == 1
+            && c.args().getFirst() instanceof Element payload
+            && payload.id() != null) {
+          // 'of ignitionCmd : IgnitionCmd': a named payload with its types.
+          n.values.put("payloadName", new Value.Text(payload.id().name()));
+          for (var pc : payload.clauses())
+            if (pc.keyword().equals(":")) refs(n, "payloadTypes", pc, ctx, null);
+            else problem(pc.span(), "a flow payload takes only a name and types");
+        } else if (isA(n.stereotype, "Flow")) refs(n, "payloadTypes", c, ctx, null);
         else if (connector) ends(n, c, ctx);
         else if (isA(n.stereotype, "FeatureInverting")) refs(n, "invertingFeature", c, ctx, null);
         else if (isA(n.stereotype, "TypeFeaturing")) refs(n, "featureOfType", c, ctx, null);
@@ -491,7 +608,9 @@ public final class TextReader {
           "featuring" ->
           refs(n, specificKey(n), c, ctx, null);
       case "" -> {
-        if (e.kind().equals("filter")) n.values.put("condition", text(c));
+        var head = language.heads().get(e.kind());
+        if (head != null) refs(n, head, c, ctx, null);
+        else if (e.kind().equals("filter")) n.values.put("condition", text(c));
         else if (connector) ends(n, c, ctx);
         else if (isA(n.stereotype, "Dependency")) refs(n, "client", c, ctx, null);
         else if (isA(n.stereotype, "Relationship")) refs(n, specificKey(n), c, ctx, null);
@@ -499,6 +618,336 @@ public final class TextReader {
       }
       default -> problem(c.span(), "'" + k + "' is not mapped to KerML items");
     }
+  }
+
+  // ---- SysML statements
+  // --------------------------------------------------------------------------
+
+  /** The occurrence a {@code then} succeeds from, or the name {@code first x;} gave it. */
+  private Node previous;
+
+  private Expr previousName;
+
+  private boolean isOccurrence(Node n) {
+    return n.owner != null && isSysml(n, "OccurrenceUsage") && !isSysml(n, "TransitionUsage");
+  }
+
+  /**
+   * SysML's target shorthands in a body (SysML 2.0 §8.2.2.17): {@code then X} (a succession from
+   * the previous occurrence to X, which may be declared there), {@code first x;} (which only names
+   * the occurrence the next {@code then} succeeds from), {@code if g then t;} and {@code accept s
+   * then t;} (transitions from the previous occurrence). True when {@code e} was one.
+   */
+  private boolean shorthand(Node owner, String ownerKey, Element e, int at) {
+    var kind = e.kind();
+    if (kind.equals("first") && e.clause("then") == null && e.clauses().size() == 1) {
+      previous = null;
+      previousName = (Expr) endExpr(e.clauses().getFirst().args().getFirst());
+      return true;
+    }
+    if (kind.equals("then") || kind.startsWith("then ")) {
+      Expr targetName = null;
+      Node target = null;
+      if (kind.equals("then")) {
+        var head = e.clauses().getFirst().args().getFirst();
+        if (head instanceof Element inner) target = memberOf(owner, ownerKey, inner, at);
+        else targetName = (Expr) endExpr(head);
+      } else {
+        var inner =
+            new Element(
+                e.span(),
+                e.modifiers(),
+                kind.substring("then ".length()),
+                e.id(),
+                e.clauses(),
+                e.body(),
+                e.text());
+        target = memberOf(owner, ownerKey, inner, at);
+      }
+      var succession = shorthandNode(owner, ownerKey, at, "SuccessionAsUsage");
+      if (target != null)
+        succession.refs.computeIfAbsent("then", x -> new ArrayList<>()).add(fixed(target.id));
+      else pend(succession, "then", targetName, owner.id, null);
+      if (target != null) {
+        previous = target;
+        previousName = null;
+      }
+      return true;
+    }
+    boolean guarded = kind.equals("if") && e.clause("then") != null && e.clause("{") == null;
+    boolean triggered = kind.equals("accept") && e.clause("then") != null;
+    if (guarded || triggered) {
+      var t = shorthandNode(owner, ownerKey, at, "TransitionUsage");
+      if (guarded) {
+        var guard = aux(t, "/guard", new StereotypeId(KermlProfile.NS, "BooleanExpression"), 1);
+        guard.role = "guard";
+        guard.values.put(
+            "result",
+            new Value.Text(expressionText((Expr) e.clauses().getFirst().args().getFirst())));
+      } else {
+        var trigger =
+            new Element(
+                e.span(),
+                List.of(),
+                "accept",
+                null,
+                e.clauses().stream()
+                    .filter(c -> !Set.of("then", "if", "do").contains(c.keyword()))
+                    .toList(),
+                null,
+                null);
+        nested(t, "/trigger", trigger, "trigger");
+        for (var c : e.clauses())
+          if (c.keyword().equals("if") || c.keyword().equals("do")) clause(t, e, c, owner.id);
+      }
+      pend(t, "target", endExpr(e.clause("then").args().getFirst()), owner.id, null);
+      return true;
+    }
+    return false;
+  }
+
+  /** A body member declared inside a shorthand; it becomes the previous occurrence. */
+  private Node memberOf(Node owner, String ownerKey, Element e, int at) {
+    var before = nodes.size();
+    element(owner, ownerKey, e, at);
+    return nodes.size() > before ? nodes.get(before) : null;
+  }
+
+  /** The succession or transition a shorthand implies, from the previous occurrence. */
+  private Node shorthandNode(Node owner, String ownerKey, int at, String stereotype) {
+    var n = new Node();
+    n.owner = owner;
+    n.stereotype = new StereotypeId(SYSML, stereotype);
+    n.key = ownerKey + "#" + at + "/then";
+    keys.add(n.key);
+    n.id = ids.apply(n.key);
+    n.index = at;
+    n.shorthand = true;
+    nodes.add(n);
+    owner.children.add(n);
+    flag(n, "isShorthand");
+    var key = stereotype.equals("TransitionUsage") ? "source" : "first";
+    if (previous != null)
+      n.refs.computeIfAbsent(key, x -> new ArrayList<>()).add(fixed(previous.id));
+    else if (previousName != null) pend(n, key, previousName, owner.id, null);
+    else problem(Span.NONE, "a 'then' has no occurrence to succeed from");
+    return n;
+  }
+
+  private boolean isSysml(Node n, String name) {
+    return isA(n.stereotype, new StereotypeId(SYSML, name));
+  }
+
+  private boolean isA(StereotypeId st, StereotypeId general) {
+    return env.stereotype(st).isPresent()
+        && env.stereotype(general).isPresent()
+        && env.isA(st, general);
+  }
+
+  static final String SYSML = "org.architect.sysml2";
+
+  /**
+   * A statement nested in a clause of {@code owner}: an owned item in {@code role}, of the kind the
+   * nested statement names, keyed by what it is for.
+   */
+  private Node nested(Node owner, String suffix, Element e, String role) {
+    var kind = e.kind().isEmpty() ? null : e.kind();
+    var stereotype = kind == null ? null : language.kind(kind);
+    if (stereotype == null) {
+      problem(e.span(), "'" + e.kind() + "' is not mapped to " + language.name() + " items");
+      return null;
+    }
+    var n = aux(owner, suffix, stereotype, 1);
+    n.role = role;
+    fill(n, e);
+    return n;
+  }
+
+  /** An action that only references what it does: {@code do providePower}. */
+  private Node referencing(Node owner, String suffix, Expr target, String role, UUID ctx) {
+    var n = aux(owner, suffix, new StereotypeId(SYSML, "ActionUsage"), 1);
+    n.role = role;
+    pend(n, "references", target, ctx, null);
+    return n;
+  }
+
+  private String expressionText(Expr e) {
+    return Printer.print(e, dialect);
+  }
+
+  /** The text of an element without its kind keyword: {@code cmd : Cmd via port}. */
+  private String statementText(Element e) {
+    var printed =
+        Printer.print(
+                new Body(
+                    Span.NONE,
+                    List.of(
+                        new Element(
+                            Span.NONE, List.of(), "accept", e.id(), e.clauses(), null, null)),
+                    null),
+                dialect)
+            .strip();
+    printed = printed.substring("accept".length()).strip();
+    return printed.endsWith(";") ? printed.substring(0, printed.length() - 1) : printed;
+  }
+
+  /** Handles a SysML clause; false when the KerML mapping applies. */
+  private boolean sysmlClause(Node n, Element e, Clause c, UUID ctx) {
+    var k = c.keyword();
+    var args = c.args();
+    if (isSysml(n, "ActionUsage")
+        && !isSysml(n, "TransitionUsage")
+        && Set.of("accept", "send", "assign", "while", "loop", "for").contains(k)
+        && args.getFirst() instanceof Element inner) {
+      // 'action a accept s': the action is an accept action; the clauses are the action's own.
+      for (var ic : inner.clauses()) clause(n, inner, ic, ctx);
+      // The body after the embedded statement is the action's ('send es via p { in es; }').
+      if (inner.body() != null) members(n, n.key, inner.body());
+      return true;
+    }
+    if (isSysml(n, "SuccessionAsUsage") && (k.equals("first") || k.equals("then") || k.isEmpty())) {
+      // Ends with a multiplicity or a name are connector ends; plain ones the first and then.
+      if (args.stream().anyMatch(a -> a instanceof End) || !n.ends.isEmpty()) ends(n, c, ctx);
+      else refs(n, k.equals("then") ? "then" : "first", c, ctx, null);
+      return true;
+    }
+    if (isSysml(n, "TransitionUsage")) {
+      switch (k) {
+        case "", "first" -> refs(n, "source", c, ctx, null);
+        case "then" -> refs(n, "target", c, ctx, null);
+        case "accept" -> {
+          if (args.getFirst() instanceof Element accept) nested(n, "/trigger", accept, "trigger");
+        }
+        case "if" -> {
+          var guard = aux(n, "/guard", new StereotypeId(KermlProfile.NS, "BooleanExpression"), 1);
+          guard.role = "guard";
+          guard.values.put("result", new Value.Text(expressionText((Expr) args.getFirst())));
+        }
+        case "do" -> {
+          if (args.getFirst() instanceof Element effect) nested(n, "/effect", effect, "effect");
+          else referencing(n, "/effect", (Expr) args.getFirst(), "effect", ctx);
+        }
+        default -> {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (isSysml(n, "AcceptActionUsage")) {
+      switch (k) {
+        case "" -> {
+          if (args.getFirst() instanceof Element payload && payload.id() != null) {
+            // A named payload is a parameter of its own (SysML: the accepted payload feature).
+            var parameter = aux(n, "/payload", new StereotypeId(SYSML, "ReferenceUsage"), 1);
+            parameter.role = "payloadParameter";
+            fill(parameter, payload);
+            return true;
+          }
+          var part = new Element(Span.NONE, List.of(), "accept", null, List.of(c), null, null);
+          n.values.put("payload", new Value.Text(statementText(part)));
+          return true;
+        }
+        case "at", "when", "after" -> {
+          // The payload or change trigger is kept as text (SV2-06: resolved as an expression).
+          var part = new Element(Span.NONE, List.of(), "accept", null, List.of(c), null, null);
+          var text = statementText(part);
+          var before = n.values.get("payload") instanceof Value.Text t ? t.value() + " " : "";
+          n.values.put("payload", new Value.Text(before + text));
+          return true;
+        }
+        case "via" -> {
+          refs(n, "via", c, ctx, null);
+          return true;
+        }
+        default -> {
+          return false;
+        }
+      }
+    }
+    if (isSysml(n, "SendActionUsage")) {
+      switch (k) {
+        case "" -> n.values.put("payload", new Value.Text(expressionText((Expr) args.getFirst())));
+        case "via" -> refs(n, "via", c, ctx, null);
+        case "to" -> n.values.put("to", new Value.Text(expressionText(endExpr(args.getFirst()))));
+        default -> {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (isSysml(n, "AssignmentActionUsage") && k.equals(":=")) {
+      n.values.put("assignedValue", new Value.Text(expressionText((Expr) args.getFirst())));
+      return true;
+    }
+    if (isSysml(n, "IfActionUsage")) {
+      switch (k) {
+        case "" ->
+            n.values.put("condition", new Value.Text(expressionText((Expr) args.getFirst())));
+        case "{" -> bodyAction(n, "/then", (Body) args.getFirst(), "thenAction");
+        case "else" -> {
+          if (args.getFirst() instanceof Body b) bodyAction(n, "/else", b, "elseAction");
+          else if (args.getFirst() instanceof Element nestedIf)
+            nested(n, "/else", nestedIf, "elseAction");
+        }
+        case "then" -> refs(n, "references", c, ctx, null);
+        default -> {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (isSysml(n, "WhileLoopActionUsage")) {
+      switch (k) {
+        case "" ->
+            n.values.put("condition", new Value.Text(expressionText((Expr) args.getFirst())));
+        case "until" ->
+            n.values.put("until", new Value.Text(expressionText((Expr) args.getFirst())));
+        case "{" -> members(n, n.key, (Body) args.getFirst());
+        default -> {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (isSysml(n, "ForLoopActionUsage")) {
+      switch (k) {
+        case "" ->
+            n.values.put("loopVariable", new Value.Text(statementText((Element) args.getFirst())));
+        case "in" ->
+            n.values.put("sequence", new Value.Text(expressionText((Expr) args.getFirst())));
+        case "{" -> members(n, n.key, (Body) args.getFirst());
+        default -> {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (isSysml(n, "SatisfyRequirementUsage") && k.equals("by")) {
+      // 'by' is a binding the satisfy usage owns: its names are the usage's.
+      refs(n, "satisfyingFeature", c, n.id, null);
+      return true;
+    }
+    if (k.equals("parallel")) {
+      flag(n, "isParallel");
+      return true;
+    }
+    if (isSysml(n, "ConnectorAsUsage")
+        && (k.equals("connect") || k.equals("bind") || k.equals("allocate"))) {
+      ends(n, c, ctx);
+      return true;
+    }
+    return false;
+  }
+
+  private static Expr endExpr(Arg a) {
+    return a instanceof End end ? end.target() : (Expr) a;
+  }
+
+  /** A body that is an action of its own: an if action's then and else parts. */
+  private void bodyAction(Node owner, String suffix, Body body, String role) {
+    var n = aux(owner, suffix, new StereotypeId(SYSML, "ActionUsage"), 1);
+    n.role = role;
+    members(n, n.key, body);
   }
 
   private String specificKey(Node n) {
@@ -550,6 +999,16 @@ public final class TextReader {
 
   /** Adds a reference to {@code key}: a name, or a chain through an anonymous chain feature. */
   private void pend(Node n, String key, Expr e, UUID ctx, UUID exclude) {
+    if (key.equals("types")
+        && e instanceof Op op
+        && op.op().equals("~")
+        && op.operands().size() == 1
+        && n.stereotype != null
+        && env.property(n.stereotype, "isConjugated").isPresent()) {
+      // ': ~FuelPort' types a port usage by the conjugate of FuelPort (SysML ConjugatedPortTyping).
+      n.values.put("isConjugated", new Value.Bool(true));
+      e = op.operands().getFirst();
+    }
     var steps = steps(e);
     if (steps == null) {
       problem(e.span(), "expected a name or a feature chain, not " + Printer.print(e, dialect));
@@ -623,7 +1082,7 @@ public final class TextReader {
   private List<Item> snapshotItems() {
     assignOrders();
     var items = new ArrayList<Item>();
-    for (var n : nodes) items.add(n.item());
+    for (var n : nodes) items.add(n.item(env));
     return items;
   }
 
@@ -640,7 +1099,11 @@ public final class TextReader {
       // Canonical order: what clauses imply first, then the body in its order.
       e.sort(
           Comparator.comparingInt((Node x) -> x.category)
-              .thenComparing(x -> x.category == 4 ? String.format("%08d", x.index) : x.key));
+              .thenComparing(
+                  x ->
+                      x.category == 4
+                          ? String.format("%08d%s", x.index, x.shorthand ? "0" : "1")
+                          : x.key));
       var seq = OrderKey.sequence(e.size());
       for (int i = 0; i < e.size(); i++) e.get(i).order = seq.get(i);
     }
@@ -712,7 +1175,52 @@ public final class TextReader {
       }
       open = next;
     }
+    settle();
     assignOrders();
+  }
+
+  /**
+   * Resolves every reference again against the complete model, until nothing changes: a name read
+   * while some namespaces were incomplete then denotes what it denotes in the finished model, the
+   * model a writer chooses names in, so text written from the items reads back to them.
+   */
+  private void settle() {
+    for (int round = 0; round < 6; round++) {
+      var lookup = ItemLookup.of(merge(snapshotItems()));
+      var kerml = Kerml.reading(env, lookup, implicit, Set.of(), Set.of());
+      var changes = new ArrayList<Runnable>();
+      for (var p : pending) {
+        var before = p.slots().stream().map(sl -> sl.value).toList();
+        if (before.contains(null)) continue;
+        var trial = new ArrayList<Slot>();
+        for (int i = 0; i < p.slots().size(); i++) trial.add(new Slot());
+        var probe =
+            new Pending(
+                p.origin(),
+                p.span(),
+                p.node(),
+                p.property(),
+                p.steps(),
+                trial,
+                p.context(),
+                p.exclude());
+        String outcome;
+        try {
+          outcome = resolve(kerml, probe, null);
+        } catch (Kerml.Postponed x) {
+          continue;
+        }
+        if (outcome != null) continue;
+        var after = trial.stream().map(sl -> sl.value).toList();
+        if (!after.equals(before))
+          changes.add(
+              () -> {
+                for (int i = 0; i < after.size(); i++) p.slots().get(i).value = after.get(i);
+              });
+      }
+      if (changes.isEmpty()) return;
+      changes.forEach(Runnable::run);
+    }
   }
 
   private List<Item> merge(List<Item> own) {
@@ -749,17 +1257,26 @@ public final class TextReader {
 
   /** Resolves {@code p} into its slots; null when done, else the problem. */
   private String resolve(Kerml kerml, Pending p, UUID self) {
+    if (p.property().equals("importedMembership") && p.steps().size() == 1) {
+      var r = kerml.ignoring(self, () -> kerml.importTarget(p.steps().getFirst(), p.context()));
+      if (!r.ok()) return r.problem();
+      p.slots().getFirst().value = r.element();
+      return null;
+    }
     var first =
         kerml.ignoring(
             self,
             () ->
-                FEATURE_TARGETS.contains(p.property()) && p.steps().size() == 1
-                    ? kerml.seeingRedefined(
-                        () -> kerml.resolve(p.steps().getFirst(), p.context(), p.exclude()))
-                    : kerml.resolve(p.steps().getFirst(), p.context(), p.exclude()));
+                Kerml.featureTarget(
+                    kerml,
+                    FEATURE_TARGETS.contains(p.property()) && p.steps().size() == 1,
+                    p.steps().getFirst(),
+                    p.context(),
+                    p.exclude()));
     if (!first.ok() && first.candidates().isEmpty() && isA(p.node().stereotype, "CrossFeature"))
       first = crossTarget(kerml, p, first);
     if (!first.ok()) return first.problem();
+    if (first.problem() != null) notes.add(new Problem(p.origin(), p.span(), first.problem()));
     var found = new ArrayList<UUID>();
     found.add(first.element());
     var current = first.element();

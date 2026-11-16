@@ -79,10 +79,19 @@ public final class TextWriter {
   private final Kerml kerml;
   private final Dialect dialect;
   private final List<String> problems = new ArrayList<>();
+  private Language language = Language.KERML;
 
   private TextWriter(Kerml kerml, Dialect dialect) {
     this.kerml = kerml;
     this.dialect = dialect;
+  }
+
+  /** Writes {@code roots} in {@code language}: KerML, or a language built on it (SysML). */
+  public static Result write(Kerml kerml, List<UUID> roots, Language language) {
+    var w = new TextWriter(kerml, language.dialect());
+    w.language = language;
+    var members = w.members(null, roots.stream().map(id -> kerml.item(id).orElseThrow()).toList());
+    return new Result(new Body(Span.NONE, members, null), List.copyOf(w.problems));
   }
 
   /** Writes {@code roots} and everything they own, in order. */
@@ -135,6 +144,7 @@ public final class TextWriter {
       if (prefixMetadata.contains(c)) continue;
       var role = kerml.role(c);
       if ("chainFeatures".equals(role) || "crossFeature".equals(role)) continue;
+      if (role != null && STATEMENT_PARTS.contains(role)) continue;
       if (kerml.isA(c, "Specialization") && refs(c, "specific").contains(owner.id())) continue;
       out.add(c);
     }
@@ -162,6 +172,7 @@ public final class TextWriter {
 
   private Element element(Item i) {
     if (kerml.isA(i, "Import")) return importElement(i);
+    if (sysml() && i.stereotype().namespace().equals(SYSML)) return sysmlElement(i);
     var kind = kind(i);
     var modifiers = new ArrayList<Modifier>();
     var vis = i.values().get("visibility");
@@ -223,7 +234,7 @@ public final class TextWriter {
       else typeClauses(i, ctx, clauses);
     }
     var members = new ArrayList<Element>();
-    for (var c : bodyMembers(i, prefix)) members.add(element(c));
+    members.addAll(members(i, bodyMembers(i, prefix)));
     Expr result = text(i, "result") == null ? null : expression(text(i, "result"));
     Body body = members.isEmpty() && result == null ? null : new Body(Span.NONE, members, result);
     return new Element(Span.NONE, modifiers, kind, id, clauses, body, textBody);
@@ -269,8 +280,13 @@ public final class TextWriter {
     var owner = i.ownerId() == null ? null : kerml.item(i.ownerId()).orElse(null);
     var referenceContext =
         owner != null && flag(i, "isEnd") && kerml.isA(owner, "Connector") ? owner.ownerId() : ctx;
-    if (!skip.contains("types") && !refs(i, "types").isEmpty())
-      clauses.add(clause(":", names(i, "types", ctx)));
+    if (!skip.contains("types") && !refs(i, "types").isEmpty()) {
+      var types = names(i, "types", ctx);
+      // A conjugated port usage is typed by its definition's conjugate: ': ~FuelPort'.
+      if (flag(i, "isConjugated"))
+        types.set(0, new Op(Span.NONE, "~", List.of((Expr) types.getFirst())));
+      clauses.add(clause(":", types));
+    }
     if (!refs(i, "subsets").isEmpty()) clauses.add(clause(":>", featureNames(i, "subsets", ctx)));
     if (!refs(i, "references").isEmpty())
       clauses.add(clause("::>", featureNames(i, "references", referenceContext)));
@@ -288,7 +304,23 @@ public final class TextWriter {
     if (flag(i, "isOrdered")) clauses.add(clause("ordered", List.of()));
     if (i.values().get("isUnique") instanceof Value.Bool b && !b.value())
       clauses.add(clause("nonunique", List.of()));
-    if (kerml.isA(i, "Flow") && !refs(i, "payloadTypes").isEmpty())
+    if (kerml.isA(i, "Flow") && text(i, "payloadName") != null)
+      // A named payload: 'of ignitionCmd : IgnitionCmd'.
+      clauses.add(
+          clause(
+              "of",
+              List.of(
+                  new Element(
+                      Span.NONE,
+                      List.of(),
+                      "",
+                      new Identification(null, text(i, "payloadName")),
+                      refs(i, "payloadTypes").isEmpty()
+                          ? List.of()
+                          : List.of(clause(":", names(i, "payloadTypes", ctx))),
+                      null,
+                      null))));
+    else if (kerml.isA(i, "Flow") && !refs(i, "payloadTypes").isEmpty())
       clauses.add(clause("of", names(i, "payloadTypes", ctx)));
     if (kerml.isA(i, "Connector")) ends(i, ctx, clauses);
     var value = text(i, "value");
@@ -407,6 +439,348 @@ public final class TextWriter {
         null);
   }
 
+  // ---- SysML ----------------------------------------------------------------------------------
+
+  static final String SYSML = "org.architect.sysml2";
+
+  /** Children written in their owner's clauses, not in its body. */
+  static final Set<String> STATEMENT_PARTS =
+      Set.of("trigger", "guard", "effect", "payloadParameter", "thenAction", "elseAction");
+
+  private boolean sysml() {
+    return dialect == Dialect.SYSML;
+  }
+
+  private boolean isSysml(Item i, String name) {
+    return kerml.isA(i, new dev.architect.model.generic.StereotypeId(SYSML, name));
+  }
+
+  /** A body: members in order, with the then shorthands written back (SysML 2.0 §8.2.2.17). */
+  private List<Element> members(Item owner, List<Item> children) {
+    var out = new ArrayList<Element>();
+    UUID previous = null;
+    for (int k = 0; k < children.size(); k++) {
+      var c = children.get(k);
+      if (sysml() && flag(c, "isShorthand")) {
+        boolean transition = isSysml(c, "TransitionUsage");
+        var from = refs(c, transition ? "source" : "first");
+        var ctx = c.ownerId();
+        if (!from.isEmpty() && !from.getFirst().equals(previous))
+          out.add(
+              new Element(
+                  Span.NONE,
+                  List.of(),
+                  "first",
+                  null,
+                  List.of(clause("", List.of(name(from.getFirst(), ctx, null, false)))),
+                  null,
+                  null));
+        var to = refs(c, transition ? "target" : "then");
+        if (!transition) {
+          var next = k + 1 < children.size() ? children.get(k + 1) : null;
+          if (next != null && !to.isEmpty() && to.getFirst().equals(next.id())) {
+            var declared = element(next);
+            if (declared.modifiers().isEmpty())
+              out.add(
+                  new Element(
+                      Span.NONE,
+                      List.of(),
+                      "then " + declared.kind(),
+                      declared.id(),
+                      declared.clauses(),
+                      declared.body(),
+                      declared.text()));
+            else
+              out.add(
+                  new Element(
+                      Span.NONE,
+                      List.of(),
+                      "then",
+                      null,
+                      List.of(clause("", List.of(declared))),
+                      null,
+                      null));
+            previous = next.id();
+            k++;
+          } else
+            out.add(
+                new Element(
+                    Span.NONE,
+                    List.of(),
+                    "then",
+                    null,
+                    List.of(
+                        clause(
+                            "",
+                            to.isEmpty()
+                                ? List.of()
+                                : List.of(name(to.getFirst(), ctx, null, false)))),
+                    null,
+                    null));
+          continue;
+        }
+        var clauses = new ArrayList<Clause>();
+        String kind = "if";
+        for (var part : kerml.children(c.id())) {
+          var role = kerml.role(part);
+          if ("guard".equals(role) && kind.equals("if") && trigger(c) == null)
+            clauses.add(clause("", List.of(expression(text(part, "result")))));
+        }
+        var trigger = trigger(c);
+        if (trigger != null) {
+          kind = "accept";
+          clauses.addAll(acceptClauses(trigger));
+          for (var part : kerml.children(c.id())) {
+            var role = kerml.role(part);
+            if ("guard".equals(role))
+              clauses.add(clause("if", List.of(expression(text(part, "result")))));
+            if ("effect".equals(role)) clauses.add(clause("do", List.of(effect(part))));
+          }
+        }
+        clauses.add(
+            clause(
+                "then", to.isEmpty() ? List.of() : List.of(name(to.getFirst(), ctx, null, false))));
+        out.add(new Element(Span.NONE, List.of(), kind, null, clauses, null, null));
+        continue;
+      }
+      out.add(element(c));
+      if (sysml() && isSysml(c, "OccurrenceUsage") && !isSysml(c, "TransitionUsage"))
+        previous = c.id();
+    }
+    return out;
+  }
+
+  private Item trigger(Item transition) {
+    for (var part : kerml.children(transition.id()))
+      if ("trigger".equals(kerml.role(part))) return part;
+    return null;
+  }
+
+  private Item part(Item owner, String role) {
+    for (var c : kerml.children(owner.id())) if (role.equals(kerml.role(c))) return c;
+    return null;
+  }
+
+  /** The kind phrase a SysML item is written with. */
+  private String sysmlKind(Item i) {
+    var role = kerml.role(i);
+    String byRole = null;
+    if (role != null)
+      for (var e : Sysml2Kinds.roleKinds(language).entrySet())
+        if (e.getKey().equals(role)) byRole = e.getValue();
+    if (byRole != null) return byRole;
+    var phrase = Sysml2Kinds.phrase(language, i.stereotype());
+    if (phrase == null) {
+      problems.add(i.stereotype() + " has no SysML text");
+      return "";
+    }
+    return "variants".equals(role) ? "variant " + phrase : phrase;
+  }
+
+  /** The text of a SysML item. */
+  private Element sysmlElement(Item i) {
+    var ctx = context(i);
+    var kind = sysmlKind(i);
+    var modifiers = new ArrayList<Modifier>();
+    if (i.values().get("visibility") instanceof Value.Literal l)
+      modifiers.add(Modifier.of(l.name()));
+    var prefix = prefixMetadata(i);
+    for (var m : prefix)
+      modifiers.add(Modifier.meta(name(refs(m, "types").getFirst(), ctx, null, false)));
+    if (flag(i, "isReturn")) modifiers.add(Modifier.of("return"));
+    if (flag(i, "isEnd")) {
+      var cross =
+          kerml.children(i.id()).stream().filter(c -> kerml.isA(c, "CrossFeature")).findFirst();
+      modifiers.add(
+          cross.isPresent() ? Modifier.end(crossElement(cross.get(), i)) : Modifier.of("end"));
+    }
+    if (i.values().get("direction") instanceof Value.Literal d)
+      modifiers.add(Modifier.of(d.name()));
+    if (flag(i, "isDerived")) modifiers.add(Modifier.of("derived"));
+    if (flag(i, "isAbstract")) modifiers.add(Modifier.of("abstract"));
+    if (flag(i, "isVariation")) modifiers.add(Modifier.of("variation"));
+    if (flag(i, "isConstant")) modifiers.add(Modifier.of("constant"));
+    if (flag(i, "isReference") && !kind.isEmpty()) modifiers.add(Modifier.of("ref"));
+    if (flag(i, "isIndividual")) modifiers.add(Modifier.of("individual"));
+    if (i.values().get("portionKind") instanceof Value.Literal pk)
+      modifiers.add(Modifier.of(pk.name()));
+    var id = identification(i);
+    var clauses = new ArrayList<Clause>();
+    Body body = null;
+    // A usage without a name that only names its target is a reference statement.
+    var head = Sysml2Kinds.head(language, kind, i);
+    if (head != null && id == null && !refs(i, head.getValue()).isEmpty()) {
+      kind = head.getKey();
+      clauses.add(clause("", featureNames(i, head.getValue(), ctx, i)));
+    }
+    if (isSysml(i, "SuccessionAsUsage") && !(i.values().get("ends") instanceof Value.Many)) {
+      if (!refs(i, "first").isEmpty()) clauses.add(clause("first", names(i, "first", ctx)));
+      if (!refs(i, "then").isEmpty()) clauses.add(clause("then", names(i, "then", ctx)));
+      typeAndFeature(i, ctx, clauses);
+    } else if (isSysml(i, "TransitionUsage")) {
+      if (!refs(i, "source").isEmpty()) clauses.add(clause("first", names(i, "source", ctx)));
+      var trigger = part(i, "trigger");
+      if (trigger != null) clauses.add(clause("accept", List.of(acceptElement(trigger))));
+      var guard = part(i, "guard");
+      if (guard != null) clauses.add(clause("if", List.of(expression(text(guard, "result")))));
+      var effect = part(i, "effect");
+      if (effect != null) clauses.add(clause("do", List.of(effect(effect))));
+      if (!refs(i, "target").isEmpty()) clauses.add(clause("then", names(i, "target", ctx)));
+    } else if (isSysml(i, "AcceptActionUsage")) {
+      if (id != null) {
+        kind = "action";
+        clauses.add(clause("accept", List.of(acceptElement(i))));
+      } else clauses.addAll(acceptClauses(i));
+    } else if (isSysml(i, "SendActionUsage")) {
+      var send = new ArrayList<Clause>();
+      if (text(i, "payload") != null) send.add(clause("", List.of(expression(text(i, "payload")))));
+      if (!refs(i, "via").isEmpty()) send.add(clause("via", names(i, "via", ctx)));
+      if (text(i, "to") != null) send.add(clause("to", List.of(expression(text(i, "to")))));
+      if (id != null) {
+        kind = "action";
+        clauses.add(
+            clause(
+                "send",
+                List.of(new Element(Span.NONE, List.of(), "send", null, send, null, null))));
+      } else clauses.addAll(send);
+    } else if (isSysml(i, "AssignmentActionUsage")) {
+      var assign = new ArrayList<Clause>();
+      if (!refs(i, "target").isEmpty()) assign.add(clause("", names(i, "target", ctx)));
+      if (text(i, "assignedValue") != null)
+        assign.add(clause(":=", List.of(expression(text(i, "assignedValue")))));
+      if (id != null) {
+        kind = "action";
+        clauses.add(
+            clause(
+                "assign",
+                List.of(new Element(Span.NONE, List.of(), "assign", null, assign, null, null))));
+      } else {
+        clauses.clear();
+        clauses.addAll(assign);
+      }
+    } else if (isSysml(i, "IfActionUsage")) {
+      clauses.add(
+          clause(
+              "", List.of(expression(Objects.requireNonNullElse(text(i, "condition"), "true")))));
+      var then = part(i, "thenAction");
+      clauses.add(
+          clause(
+              "{",
+              List.of(
+                  new Body(
+                      Span.NONE,
+                      members(then, then == null ? List.of() : bodyMembers(then, List.of())),
+                      null))));
+      var otherwise = part(i, "elseAction");
+      if (otherwise != null)
+        clauses.add(
+            clause(
+                "else",
+                List.of(
+                    isSysml(otherwise, "IfActionUsage")
+                        ? element(otherwise)
+                        : new Body(
+                            Span.NONE,
+                            members(otherwise, bodyMembers(otherwise, List.of())),
+                            null))));
+      return new Element(Span.NONE, modifiers, kind, id, clauses, null, null);
+    } else if (isSysml(i, "WhileLoopActionUsage")) {
+      var loop = new ArrayList<Clause>();
+      if (text(i, "condition") != null)
+        loop.add(clause("", List.of(expression(text(i, "condition")))));
+      loop.add(clause("{", List.of(new Body(Span.NONE, members(i, bodyMembers(i, prefix)), null))));
+      if (text(i, "until") != null)
+        loop.add(clause("until", List.of(expression(text(i, "until")))));
+      var loopKind = text(i, "condition") != null ? "while" : "loop";
+      if (id != null) {
+        clauses.add(
+            clause(
+                loopKind,
+                List.of(new Element(Span.NONE, List.of(), loopKind, null, loop, null, null))));
+        return new Element(Span.NONE, modifiers, "action", id, clauses, null, null);
+      }
+      return new Element(Span.NONE, modifiers, loopKind, null, loop, null, null);
+    } else if (isSysml(i, "ForLoopActionUsage")) {
+      var parsed =
+          (Element)
+              Parser.parse("for " + text(i, "loopVariable") + " in x { }", dialect)
+                  .root()
+                  .members()
+                  .getFirst();
+      var loop = new ArrayList<Clause>();
+      loop.add(parsed.clauses().getFirst());
+      loop.add(clause("in", List.of(expression(text(i, "sequence")))));
+      loop.add(clause("{", List.of(new Body(Span.NONE, members(i, bodyMembers(i, prefix)), null))));
+      if (id != null) {
+        clauses.add(
+            clause(
+                "for", List.of(new Element(Span.NONE, List.of(), "for", null, loop, null, null))));
+        return new Element(Span.NONE, modifiers, "action", id, clauses, null, null);
+      }
+      return new Element(Span.NONE, modifiers, "for", null, loop, null, null);
+    } else if (isSysml(i, "SatisfyRequirementUsage")) {
+      typeAndFeature(i, ctx, clauses);
+      if (!refs(i, "satisfyingFeature").isEmpty())
+        clauses.add(clause("by", names(i, "satisfyingFeature", i.id())));
+    } else if (!clauses.isEmpty()) {
+      // a reference statement: its head is all
+    } else typeAndFeature(i, ctx, clauses);
+    if (flag(i, "isParallel")) clauses.add(clause("parallel", List.of()));
+    var members = members(i, bodyMembers(i, prefix));
+    Expr result = text(i, "result") == null ? null : expression(text(i, "result"));
+    body = members.isEmpty() && result == null ? null : new Body(Span.NONE, members, result);
+    return new Element(Span.NONE, modifiers, kind, id, clauses, body, null);
+  }
+
+  private void typeAndFeature(Item i, UUID ctx, List<Clause> clauses) {
+    if (kerml.isA(i, "Feature")) featureClauses(i, ctx, clauses, Set.of());
+    else typeClauses(i, ctx, clauses);
+  }
+
+  /** The clauses of an accept action after its keyword: payload, triggers, via. */
+  private List<Clause> acceptClauses(Item accept) {
+    var out = new ArrayList<Clause>();
+    var parameter = part(accept, "payloadParameter");
+    if (parameter != null) {
+      var decl = element(parameter);
+      out.add(
+          clause(
+              "",
+              List.of(
+                  new Element(Span.NONE, List.of(), "", decl.id(), decl.clauses(), null, null))));
+    } else if (text(accept, "payload") != null) {
+      var parsed =
+          (Element)
+              Parser.parse("accept " + text(accept, "payload") + ";", dialect)
+                  .root()
+                  .members()
+                  .getFirst();
+      out.addAll(parsed.clauses());
+    }
+    if (!refs(accept, "via").isEmpty())
+      out.add(clause("via", names(accept, "via", accept.ownerId())));
+    return out;
+  }
+
+  private Element acceptElement(Item accept) {
+    return new Element(Span.NONE, List.of(), "accept", null, acceptClauses(accept), null, null);
+  }
+
+  /** The effect of a transition: the action written there, or what it references. */
+  private Arg effect(Item effect) {
+    if (!isSysml(effect, "SendActionUsage")
+        && text(effect, "name") == null
+        && !refs(effect, "references").isEmpty())
+      return name(refs(effect, "references").getFirst(), effect.ownerId(), null, false);
+    return element(effect);
+  }
+
+  private List<Arg> featureNames(Item i, String key, UUID ctx, Item self) {
+    var out = new ArrayList<Arg>();
+    for (var t : refs(i, key)) out.add(name(t, ctx, null, false));
+    return out;
+  }
+
   // ---- names ----------------------------------------------------------------------------------
 
   /** The full qualified name of {@code target}, from its outermost named namespace. */
@@ -476,10 +850,9 @@ public final class TextWriter {
       var candidate = path.subList(start, path.size());
       try {
         var r =
-            feature && candidate.size() == 1
-                ? kerml.seeingRedefined(() -> kerml.resolve(candidate, ctx, exclude))
-                : kerml.resolve(candidate, ctx, exclude);
-        if (r.ok() && r.element().equals(target))
+            Kerml.featureTarget(kerml, feature && candidate.size() == 1, candidate, ctx, exclude);
+        // Only a name that resolves without a rule for several candidates is safe to shorten to.
+        if (r.ok() && r.problem() == null && r.element().equals(target))
           return new Name(Span.NONE, List.copyOf(candidate));
       } catch (Kerml.Postponed p) {
         break;

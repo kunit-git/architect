@@ -1,0 +1,1321 @@
+{
+  "id": "QuantitiesAndUnitsLibraryISQBase",
+  "label": "SysML Quantities and Units Library: ISQBase",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ISQBase"
+      }
+    },
+    {
+      "id": "87cfaaed-cfb7-557c-912c-c52c44187e50",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "1",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International System of Quantities and Units\nGenerated on 2025-03-13T15:00:05Z from standard ISO/IEC 80000\n\nNote 1: In documentation comments, AsciiMath notation (see http://asciimath.org/) is used for mathematical concepts,\nwith Greek letters in Unicode encoding. In running text, AsciiMath is placed between backticks."
+      }
+    },
+    {
+      "id": "4b85ead8-b513-5afb-bd67-d32c20b11fc3",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "3",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "25bca913-3892-5f6d-b5e1-0e49eaa95d5c",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "5",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "81b0296f-8813-514b-9e15-8fd372143cd7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "0e2f4eb3-ee2f-5e51-842a-aa5fbdfeca6c",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "7",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "bc688c59-2f2c-5af5-bfa6-481f621fb315",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "9",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-3 item 3-1.1 length"
+      }
+    },
+    {
+      "id": "d6861467-800b-5efb-89fd-9647369f172c",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "A",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LengthValue"
+      }
+    },
+    {
+      "id": "211a5e0b-8820-5a2a-875e-2c9ac1a0709f",
+      "ownerId": "d6861467-800b-5efb-89fd-9647369f172c",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "d6861467-800b-5efb-89fd-9647369f172c"
+      }
+    },
+    {
+      "id": "31eec6e4-2a2f-5ab2-9b6d-1b7bcb674627",
+      "ownerId": "d6861467-800b-5efb-89fd-9647369f172c",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 3-1.1 length\nsymbol(s): `l`, `L`\napplication domain: generic\nname: Length\nquantity dimension: L^1\nmeasurement unit(s): m\ntensor order: 0\ndefinition: linear extent in space between any two points\nremarks: Length does not need to be measured along a straight line. Length is one of the seven base quantities in the International System of Units (ISO 80000-1)."
+      }
+    },
+    {
+      "id": "5bbcda04-9993-558f-b853-7e75b01bd87e",
+      "ownerId": "d6861467-800b-5efb-89fd-9647369f172c",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "4370074f-99d4-5e2b-b739-a3f271d4c38a",
+      "ownerId": "d6861467-800b-5efb-89fd-9647369f172c",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+        ]
+      }
+    },
+    {
+      "id": "4ca1f3ee-b4e1-5c22-b57c-1cc3689ca34b",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "length",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "d95bb0f6-9497-5139-9b32-1f741aafcff5",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "E",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LengthUnit"
+      }
+    },
+    {
+      "id": "1daacaf9-45e4-5564-b869-f36668a2b68d",
+      "ownerId": "d95bb0f6-9497-5139-9b32-1f741aafcff5",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "d95bb0f6-9497-5139-9b32-1f741aafcff5"
+      }
+    },
+    {
+      "id": "6028296b-ac7e-51b7-a0e8-dea9708cf681",
+      "ownerId": "d95bb0f6-9497-5139-9b32-1f741aafcff5",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "lengthPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5a4ee516-53fc-57b2-8163-03801f6cd890",
+      "ownerId": "6028296b-ac7e-51b7-a0e8-dea9708cf681",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.L"
+      }
+    },
+    {
+      "id": "3c8ee868-8e0d-5bb9-9449-f7874e418ecc",
+      "ownerId": "6028296b-ac7e-51b7-a0e8-dea9708cf681",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "afd5afbf-9b5f-5251-b457-51ddae2c601e",
+      "ownerId": "d95bb0f6-9497-5139-9b32-1f741aafcff5",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "0fff37da-590d-504b-9d0f-96bbb0dd42b3",
+      "ownerId": "afd5afbf-9b5f-5251-b457-51ddae2c601e",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "lengthPF"
+      }
+    },
+    {
+      "id": "295ec4d8-ddc1-5862-84f5-e8f161d7552c",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "G",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-3 item 3-9 duration, time"
+      }
+    },
+    {
+      "id": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DurationValue"
+      }
+    },
+    {
+      "id": "d377a3a7-2ba9-50f7-ab67-ac7f409f75b5",
+      "ownerId": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+      }
+    },
+    {
+      "id": "8350c6ae-3b8d-50f1-acba-afa529127a74",
+      "ownerId": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 3-9 duration, time\nsymbol(s): `t`\napplication domain: generic\nname: Duration\nquantity dimension: T^1\nmeasurement unit(s): s\ntensor order: 0\ndefinition: measure of the time difference between two events\nremarks: Duration is often just called time. Time is one of the seven base quantities in the International System of Quantities, ISQ (see ISO 80000-1). Duration is a measure of a time interval."
+      }
+    },
+    {
+      "id": "ec20ab5a-9ae8-5ddb-b83b-b68834fc10b3",
+      "ownerId": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "3a50662b-88eb-51f3-9a61-42514315164a",
+      "ownerId": "a9ad3cd6-e6ff-54e6-9186-d84f74cac988",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "1370a438-ce15-56ad-827a-10f44442e59a"
+        ]
+      }
+    },
+    {
+      "id": "251863d5-f0d3-53ef-8a3d-9dc7ea886878",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "duration",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "1370a438-ce15-56ad-827a-10f44442e59a",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "L",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "DurationUnit"
+      }
+    },
+    {
+      "id": "bf188b3d-5b91-570f-9a63-e9362a399754",
+      "ownerId": "1370a438-ce15-56ad-827a-10f44442e59a",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "1370a438-ce15-56ad-827a-10f44442e59a"
+      }
+    },
+    {
+      "id": "458e23d3-8a79-5ef8-9959-99f4ff2a6f65",
+      "ownerId": "1370a438-ce15-56ad-827a-10f44442e59a",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "durationPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "9d4dafd2-8851-5c79-ba28-e0f0fa29958c",
+      "ownerId": "458e23d3-8a79-5ef8-9959-99f4ff2a6f65",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.T"
+      }
+    },
+    {
+      "id": "90992f69-f6a3-5825-8545-e458a238df1d",
+      "ownerId": "458e23d3-8a79-5ef8-9959-99f4ff2a6f65",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "df0d1c6f-c3a0-520b-b08e-37a0d169a9a4",
+      "ownerId": "1370a438-ce15-56ad-827a-10f44442e59a",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "2a2a84c2-770d-5cee-81ad-da7274ea4b6f",
+      "ownerId": "df0d1c6f-c3a0-520b-b08e-37a0d169a9a4",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "durationPF"
+      }
+    },
+    {
+      "id": "16d44ff9-99f1-583e-88a5-d3fca3d8194e",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "N",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-4 item 4-1 mass"
+      }
+    },
+    {
+      "id": "5e0088e5-21d2-525b-a463-aef2030d4a1a",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "P",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MassValue"
+      }
+    },
+    {
+      "id": "6df5c6e3-c8a4-506a-b15b-1dad15120346",
+      "ownerId": "5e0088e5-21d2-525b-a463-aef2030d4a1a",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "5e0088e5-21d2-525b-a463-aef2030d4a1a"
+      }
+    },
+    {
+      "id": "62aadc4e-1dd6-56f1-b741-0ad408c18dec",
+      "ownerId": "5e0088e5-21d2-525b-a463-aef2030d4a1a",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 4-1 mass\nsymbol(s): `m`\napplication domain: generic\nname: Mass\nquantity dimension: M^1\nmeasurement unit(s): kg\ntensor order: 0\ndefinition: property of a body which expresses itself in terms of inertia with regard to changes in its state of motion as well as its gravitational attraction to other bodies\nremarks: The kilogram (kg) is one of the seven base units (see ISO 80000-1) of the International System of Units, the SI. See also IEC 60050-113."
+      }
+    },
+    {
+      "id": "64df99fb-9355-50eb-97a6-60102174d905",
+      "ownerId": "5e0088e5-21d2-525b-a463-aef2030d4a1a",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "7c8dc20d-052b-5e09-b25f-c34319f06962",
+      "ownerId": "5e0088e5-21d2-525b-a463-aef2030d4a1a",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+        ]
+      }
+    },
+    {
+      "id": "686c9ba8-ed0e-59b7-bc78-81a5c42cd8d3",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "R",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "mass",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "5e0088e5-21d2-525b-a463-aef2030d4a1a"
+        ]
+      }
+    },
+    {
+      "id": "13ee3640-22f6-5d3a-9a6e-f5612ce875ef",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "T",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "MassUnit"
+      }
+    },
+    {
+      "id": "9133d9ad-c569-59ef-8a30-989ca3e6cb8f",
+      "ownerId": "13ee3640-22f6-5d3a-9a6e-f5612ce875ef",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "13ee3640-22f6-5d3a-9a6e-f5612ce875ef"
+      }
+    },
+    {
+      "id": "ba62d2d0-c73f-590f-aee2-b6f703faf251",
+      "ownerId": "13ee3640-22f6-5d3a-9a6e-f5612ce875ef",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "massPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "1d65ed7e-f1f6-5cf8-8b0b-c9e7a5783b6d",
+      "ownerId": "ba62d2d0-c73f-590f-aee2-b6f703faf251",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.M"
+      }
+    },
+    {
+      "id": "51d4b22c-9ed3-552d-8be9-8f59dbe075c9",
+      "ownerId": "ba62d2d0-c73f-590f-aee2-b6f703faf251",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "ad4dc111-6140-54c2-a4ae-35e1757ce119",
+      "ownerId": "13ee3640-22f6-5d3a-9a6e-f5612ce875ef",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "2318dee7-251f-57ba-8446-a2a40ccf7c64",
+      "ownerId": "ad4dc111-6140-54c2-a4ae-35e1757ce119",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "massPF"
+      }
+    },
+    {
+      "id": "9eb3ca80-1e26-53d4-ab49-3e0d08114905",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "V",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-5 item 5-1 thermodynamic temperature, temperature"
+      }
+    },
+    {
+      "id": "76becdb5-150f-5153-a42d-38e17c2af372",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "W",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ThermodynamicTemperatureValue"
+      }
+    },
+    {
+      "id": "ef63de44-5d02-5211-a085-20ce5ea69668",
+      "ownerId": "76becdb5-150f-5153-a42d-38e17c2af372",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "76becdb5-150f-5153-a42d-38e17c2af372"
+      }
+    },
+    {
+      "id": "f2fb3807-f108-5751-8510-f11424c8fb93",
+      "ownerId": "76becdb5-150f-5153-a42d-38e17c2af372",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 5-1 thermodynamic temperature, temperature\nsymbol(s): `T`, `Θ`\napplication domain: generic\nname: ThermodynamicTemperature\nquantity dimension: Θ^1\nmeasurement unit(s): K\ntensor order: 0\ndefinition: partial derivative of internal energy with respect to entropy at constant volume and constant number of particles in the system: `T = ((partial U)/(partial S))_(V,N)` where `U` is internal energy (item 5-20.2), `S` is entropy (item 5-18), `V` is volume (ISO 80000-3), and `N` is number of particles\nremarks: It is measured with a primary thermometer, examples of which are gas thermometers of different kinds, noise thermometers, or radiation thermometers. The Boltzmann constant (ISO 80000-1) relates energy at the individual particle level with thermodynamic temperature. Differences of thermodynamic temperatures or changes may be expressed either in kelvin, symbol K, or in degrees Celsius, symbol °C (item 5-2). Thermodynamic temperature is one of the seven base quantities in the International System of Quantities, ISQ (see ISO 80000-1). The International Temperature Scale of 1990. For the purpose of practical measurements, the International Temperature Scale of 1990, ITS-90, was adopted by CIPM in 1989, which is a close approximation to the thermodynamic temperature scale. The quantities defined by this scale are denoted `T_90` and `t_90`, respectively (replacing `T_68` and `t_68` defined by the International Practical Temperature Scale of 1968, IPTS-68), where `t_90/(1 °C) = T_90/(1 K) - 273,15`. The units of `T_90` and `t_90` are the kelvin, symbol K, and the degree Celsius, symbol °C (item 5-2), respectively. For further information, see References [5], [6]. For ready conversion between temperatures reported on the International Temperature Scale and thermodynamic temperatures the systematic deviations can be found in Reference [7]."
+      }
+    },
+    {
+      "id": "bad9a701-f6af-5b45-9b85-c4fdc2850965",
+      "ownerId": "76becdb5-150f-5153-a42d-38e17c2af372",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "f3485b82-3a41-5ee9-bd45-5e352a047e3d",
+      "ownerId": "76becdb5-150f-5153-a42d-38e17c2af372",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "fd9aea74-1ce6-5685-a8c4-dd95961e4417"
+        ]
+      }
+    },
+    {
+      "id": "639e3691-6390-5fd0-bc25-c65b4c7c3d71",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "Y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "thermodynamicTemperature",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "fd9aea74-1ce6-5685-a8c4-dd95961e4417",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "a",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ThermodynamicTemperatureUnit"
+      }
+    },
+    {
+      "id": "3cafe52a-168d-54fe-b1f9-703493691989",
+      "ownerId": "fd9aea74-1ce6-5685-a8c4-dd95961e4417",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "fd9aea74-1ce6-5685-a8c4-dd95961e4417"
+      }
+    },
+    {
+      "id": "445aaf18-ec06-5fc4-a366-04b85776013a",
+      "ownerId": "fd9aea74-1ce6-5685-a8c4-dd95961e4417",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "a700e2ea-6cca-5aa2-9a14-521765ec5cfc",
+      "ownerId": "445aaf18-ec06-5fc4-a366-04b85776013a",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "b0440f9b-d4c9-56da-9883-ffb9a434e404",
+      "ownerId": "445aaf18-ec06-5fc4-a366-04b85776013a",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "4f71b909-9f85-59c6-9801-902c389f779b",
+      "ownerId": "fd9aea74-1ce6-5685-a8c4-dd95961e4417",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "ebd6c87d-fbd1-5fc6-926b-e88cc4ecc703",
+      "ownerId": "4f71b909-9f85-59c6-9801-902c389f779b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "thermodynamicTemperaturePF"
+      }
+    },
+    {
+      "id": "a2295c32-7249-586e-998d-db5522269bd9",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "c",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "IEC-80000-6 item 6-1 electric current"
+      }
+    },
+    {
+      "id": "f506f641-9bf7-566c-b758-e5055c8c9dcb",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "e",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ElectricCurrentValue"
+      }
+    },
+    {
+      "id": "74715570-1a48-5c6c-a033-b62b7c393fa6",
+      "ownerId": "f506f641-9bf7-566c-b758-e5055c8c9dcb",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "f506f641-9bf7-566c-b758-e5055c8c9dcb"
+      }
+    },
+    {
+      "id": "13562073-f25b-53e3-a251-ccf030f1c5e0",
+      "ownerId": "f506f641-9bf7-566c-b758-e5055c8c9dcb",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 6-1 electric current\nsymbol(s): `I`, `i`\napplication domain: generic\nname: ElectricCurrent\nquantity dimension: I^1\nmeasurement unit(s): A\ntensor order: 0\ndefinition: electric current is one of the base quantities in the International System of Quantities, ISQ, on which the International System of Units, SI, is based\nremarks: Electric current is the quantity that can often be measured with an ammeter. The electric current through a surface is the quotient of the electric charge (item 6-2) transferred through the surface during a time interval by the duration of that interval. For a more complete definition, see item 6-8 and IEC 60050-121, item 121-11-13."
+      }
+    },
+    {
+      "id": "7a0c3465-8756-5666-afa7-437e2d6ff7a1",
+      "ownerId": "f506f641-9bf7-566c-b758-e5055c8c9dcb",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "b8ad17ed-5dab-5c33-a5dd-2d80d747d88f",
+      "ownerId": "f506f641-9bf7-566c-b758-e5055c8c9dcb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855"
+        ]
+      }
+    },
+    {
+      "id": "e9213eba-4874-5dff-bb68-77efeb325d0b",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "electricCurrent",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f506f641-9bf7-566c-b758-e5055c8c9dcb"
+        ]
+      }
+    },
+    {
+      "id": "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "ElectricCurrentUnit"
+      }
+    },
+    {
+      "id": "5cda279e-00af-55f3-a9a9-b966bf8cb838",
+      "ownerId": "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855"
+      }
+    },
+    {
+      "id": "66193cbc-45ee-58f3-a95e-4dfdadcac560",
+      "ownerId": "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "electricCurrentPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f99294b6-76c6-5a98-b06d-81d338f93897",
+      "ownerId": "66193cbc-45ee-58f3-a95e-4dfdadcac560",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.I"
+      }
+    },
+    {
+      "id": "7a49b2cd-1511-58c3-8863-c2a2aa5efaff",
+      "ownerId": "66193cbc-45ee-58f3-a95e-4dfdadcac560",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "4999cd7e-433c-549f-b17e-949884a22e40",
+      "ownerId": "2eb752d0-6ac2-5b5c-b520-d0aaebdf2855",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "adc90a74-8cce-5179-8545-64b5516db9e6",
+      "ownerId": "4999cd7e-433c-549f-b17e-949884a22e40",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "electricCurrentPF"
+      }
+    },
+    {
+      "id": "65826427-cae4-560c-9054-78f244af256e",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "j",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-7 item 7-14 luminous intensity"
+      }
+    },
+    {
+      "id": "a61e02c3-2e23-5332-a259-f98a79c0ca40",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "l",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LuminousIntensityValue"
+      }
+    },
+    {
+      "id": "b809eaa2-0e3b-5b61-a685-376e98a8c9c3",
+      "ownerId": "a61e02c3-2e23-5332-a259-f98a79c0ca40",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "a61e02c3-2e23-5332-a259-f98a79c0ca40"
+      }
+    },
+    {
+      "id": "8a0a6611-8725-51ec-a48e-33c69a7ae85a",
+      "ownerId": "a61e02c3-2e23-5332-a259-f98a79c0ca40",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 7-14 luminous intensity\nsymbol(s): `I_v`, `(I)`\napplication domain: generic\nname: LuminousIntensity\nquantity dimension: J^1\nmeasurement unit(s): cd\ntensor order: 0\ndefinition: density of luminous flux with respect to solid angle in a specified direction, expressed by `I_v = (dΦ_v)/(dΩ)` where `Φ_v` is the luminous flux (item 7-13) emitted in a specified direction, and `Ω` is the solid angle (ISO 80000-3) containing that direction\nremarks: The definition holds strictly only for a point source. The distribution of the luminous intensities as a function of the direction of emission, e.g. given by the polar angles `(θ,ϕ)`, is used to determine the luminous flux (item 7-13) within a certain solid angle (ISO 80000-3) `Ω` of a source: `Φ_v = int int_Ω I_v(θ,φ) sin(θ) dφ dθ`. Luminous intensity can be derived from the spectral radiant intensity distribution by `I_v = K_m int_0^∞ I_(e,λ)(λ) V(λ) dλ`, where `K_m` is maximum luminous efficacy (item 7-11.3), `I_(e,λ)(λ)` is the spectral radiant intensity (item 7-5.2) at wavelength `λ` (ISO 80000-3), and `V(λ)` is spectral luminous efficiency (item 7-10.2). The corresponding radiometric quantity is \"radiant intensity\" (item 7-5.1). The corresponding quantity for photons is \"photon intensity\" (item 7-21)."
+      }
+    },
+    {
+      "id": "2a9745e4-e50b-5251-8213-9b4db260b6b9",
+      "ownerId": "a61e02c3-2e23-5332-a259-f98a79c0ca40",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "8ae6a75a-d152-55c9-a48e-727c1dd5bef9",
+      "ownerId": "a61e02c3-2e23-5332-a259-f98a79c0ca40",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "079351a4-b1c6-525d-902b-a7ac812d8846"
+        ]
+      }
+    },
+    {
+      "id": "e3e2b5fc-3837-5866-80c2-96da082ec6bc",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "luminousIntensity",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "a61e02c3-2e23-5332-a259-f98a79c0ca40"
+        ]
+      }
+    },
+    {
+      "id": "079351a4-b1c6-525d-902b-a7ac812d8846",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "p",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "LuminousIntensityUnit"
+      }
+    },
+    {
+      "id": "794f0133-b715-5ff1-b314-1cce8b9f76b6",
+      "ownerId": "079351a4-b1c6-525d-902b-a7ac812d8846",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "079351a4-b1c6-525d-902b-a7ac812d8846"
+      }
+    },
+    {
+      "id": "9ac69f05-4eb7-59a5-88ed-c7cbedf0870f",
+      "ownerId": "079351a4-b1c6-525d-902b-a7ac812d8846",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "luminousIntensityPF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "980d11b0-db99-5c34-8069-e0bc035b59cb",
+      "ownerId": "9ac69f05-4eb7-59a5-88ed-c7cbedf0870f",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.J"
+      }
+    },
+    {
+      "id": "aaaa0d6e-1a34-5b74-b300-175a641f4613",
+      "ownerId": "9ac69f05-4eb7-59a5-88ed-c7cbedf0870f",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "e7ccc035-5b52-5440-8423-f7ad1a109460",
+      "ownerId": "079351a4-b1c6-525d-902b-a7ac812d8846",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "9852314d-ed9e-50a1-b75c-b0b9760663a6",
+      "ownerId": "e7ccc035-5b52-5440-8423-f7ad1a109460",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "luminousIntensityPF"
+      }
+    },
+    {
+      "id": "3badd47f-3595-5ac4-83d6-ff3c52b143c7",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "q",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "ISO-80000-9 item 9-2 amount of substance, number of moles"
+      }
+    },
+    {
+      "id": "cb08d1b4-28cb-5958-9d7b-32cd396712e2",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "s",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AmountOfSubstanceValue"
+      }
+    },
+    {
+      "id": "79cfbf97-c5ce-51f7-92cf-92ec23b2c3e1",
+      "ownerId": "cb08d1b4-28cb-5958-9d7b-32cd396712e2",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "cb08d1b4-28cb-5958-9d7b-32cd396712e2"
+      }
+    },
+    {
+      "id": "647e9876-8dcc-59de-84a7-7ded21f042b6",
+      "ownerId": "cb08d1b4-28cb-5958-9d7b-32cd396712e2",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "source: item 9-2 amount of substance, number of moles\nsymbol(s): `n(X)`\napplication domain: generic\nname: AmountOfSubstance\nquantity dimension: N^1\nmeasurement unit(s): mol\ntensor order: 0\ndefinition: quotient of number `N` of specified elementary entities of kind `X` (item 9-1) in a sample, and the Avogadro constant `N_A` (ISO 80000-1): `n(X) = N(X)/N_A`\nremarks: Amount of substance is one of the seven base quantities in the International System of Quantities, ISQ (see ISO 80000-1). Elementary entities, such as molecules, atoms, ions, electrons, holes and other quasi-particles, double bonds can be used. It is necessary to specify precisely the entity involved, e.g. atoms of hydrogen `H` vs. molecules of hydrogen `H_2`, preferably by giving the molecular chemical formula of the material involved. In the name \"amount of substance\", the words \"of substance\" could be replaced by words specifying the substance concerned, e.g. \"amount of hydrogen chloride, `HCl`\", or \"amount of benzene, `C_6H_6`\". The name \"number of moles\" is often used for \"amount of substance\", but this is deprecated because the name of a quantity should be distinguished from the name of the unit."
+      }
+    },
+    {
+      "id": "31723119-3245-5932-a3e7-f7547e2929a7",
+      "ownerId": "cb08d1b4-28cb-5958-9d7b-32cd396712e2",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "443da3bc-f192-5a60-a643-b10fb477f0e4",
+      "ownerId": "cb08d1b4-28cb-5958-9d7b-32cd396712e2",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "8e5d8ac5-4853-5209-ae64-db75c4039cf1"
+        ]
+      }
+    },
+    {
+      "id": "1ea75d78-3657-5fe1-a220-4701967d3df0",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "amountOfSubstance",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "cb08d1b4-28cb-5958-9d7b-32cd396712e2"
+        ]
+      }
+    },
+    {
+      "id": "8e5d8ac5-4853-5209-ae64-db75c4039cf1",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "w",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "AmountOfSubstanceUnit"
+      }
+    },
+    {
+      "id": "470f16b0-51cc-51a4-be51-f65fb1915773",
+      "ownerId": "8e5d8ac5-4853-5209-ae64-db75c4039cf1",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "8e5d8ac5-4853-5209-ae64-db75c4039cf1"
+      }
+    },
+    {
+      "id": "c87ef62f-09ce-5568-8619-87c009a03451",
+      "ownerId": "8e5d8ac5-4853-5209-ae64-db75c4039cf1",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "amountOfSubstancePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "397bfef6-30a2-5185-8a5c-da06df2261d7",
+      "ownerId": "c87ef62f-09ce-5568-8619-87c009a03451",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.N"
+      }
+    },
+    {
+      "id": "5cb96035-bfd5-5c20-ba12-9d4212e1f0a2",
+      "ownerId": "c87ef62f-09ce-5568-8619-87c009a03451",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "1b709aac-9c8e-597c-9641-467c18ad5b13",
+      "ownerId": "8e5d8ac5-4853-5209-ae64-db75c4039cf1",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "ccab2758-be75-5f35-a330-614af270187c",
+      "ownerId": "1b709aac-9c8e-597c-9641-467c18ad5b13",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "amountOfSubstancePF"
+      }
+    },
+    {
+      "id": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "ownerId": "cef8b334-d450-5256-9daa-61e6612e29eb",
+      "order": "y",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "name": "International System of Quantities",
+        "shortName": "isq",
+        "types": [
+          "17b28f70-da52-584e-95ba-f791608aef08"
+        ]
+      }
+    },
+    {
+      "id": "16141ca0-d00d-5763-968a-3822311bfcaf",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "6",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "Declaration of the International System of Quantities (ISQ),\nincluding its base quantities and symbols as specified in ISO 80000-1:2009."
+      }
+    },
+    {
+      "id": "7e029ddb-a5ab-5565-9f14-ca63bfa0f59d",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "C",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "5fffd9fd-9b39-58b2-af89-717486efdfc7"
+        ],
+        "value": "(L, M, T, I, 'Θ', N, J)"
+      }
+    },
+    {
+      "id": "d063f9ed-b082-54ec-8838-500bd59aa1cc",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "I",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "L",
+        "types": [
+          "d6861467-800b-5efb-89fd-9647369f172c"
+        ]
+      }
+    },
+    {
+      "id": "20c909bc-157b-56a4-a66a-6ee1323079cc",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "O",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "M",
+        "types": [
+          "5e0088e5-21d2-525b-a463-aef2030d4a1a"
+        ]
+      }
+    },
+    {
+      "id": "4afd4dc6-5ecb-5096-b4bd-21bcaace5840",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "T",
+        "types": [
+          "a9ad3cd6-e6ff-54e6-9186-d84f74cac988"
+        ]
+      }
+    },
+    {
+      "id": "359bf6fc-3be4-5682-979d-e8f1499d5ba6",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "I",
+        "types": [
+          "f506f641-9bf7-566c-b758-e5055c8c9dcb"
+        ]
+      }
+    },
+    {
+      "id": "e41873f0-83a1-5f4b-b2f1-717ac44cf8be",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "h",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "Θ",
+        "types": [
+          "76becdb5-150f-5153-a42d-38e17c2af372"
+        ]
+      }
+    },
+    {
+      "id": "a851a490-8b74-5f85-a171-f40eab13327f",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "N",
+        "types": [
+          "cb08d1b4-28cb-5958-9d7b-32cd396712e2"
+        ]
+      }
+    },
+    {
+      "id": "cb83a96e-fed9-57d2-a3c1-307210777985",
+      "ownerId": "30576e4b-cb47-508c-a9c7-73e6f080eb6c",
+      "order": "t",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "J",
+        "types": [
+          "a61e02c3-2e23-5332-a259-f98a79c0ca40"
+        ]
+      }
+    }
+  ]
+}

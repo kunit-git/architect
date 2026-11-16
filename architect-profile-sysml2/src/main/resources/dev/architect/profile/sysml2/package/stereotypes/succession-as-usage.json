@@ -24,8 +24,7 @@
           "OccurrenceUsage"
         ],
         "onDelete": "cascade"
-      },
-      "multiplicity": "1"
+      }
     },
     {
       "key": "then",
@@ -35,8 +34,13 @@
           "OccurrenceUsage"
         ],
         "onDelete": "cascade"
-      },
-      "multiplicity": "1"
+      }
+    },
+    {
+      "key": "isShorthand",
+      "label": "Written as then",
+      "type": "boolean",
+      "default": false
     }
   ]
 }

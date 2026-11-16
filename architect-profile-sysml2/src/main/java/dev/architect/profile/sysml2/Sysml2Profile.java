@@ -80,6 +80,37 @@ public final class Sysml2Profile {
     return r;
   }
 
+  /**
+   * The package compiled without its {@code libraries/}, which {@link Sysml2Libraries} generates
+   * from the standard library archives; development builds only (it reads the package folder).
+   */
+  public static dev.architect.profiles.ProfileEnvironment environmentWithoutLibraries() {
+    var files = sourceFiles();
+    files.keySet().removeIf(k -> k.startsWith("libraries/"));
+    JsonObject manifest;
+    try {
+      manifest = (JsonObject) StrictJson.parse(files.get(ProfileManifest.FILE));
+    } catch (dev.architect.model.json.JsonSyntaxException e) {
+      throw new IllegalStateException(e);
+    }
+    var members = new java.util.LinkedHashMap<>(manifest.members());
+    var listed = new java.util.LinkedHashMap<>(((JsonObject) members.get("files")).members());
+    listed.remove("libraries");
+    members.put("files", new JsonObject(listed));
+    files.put(ProfileManifest.FILE, StrictJson.write(new JsonObject(members)));
+    var loaded = ProfilePackage.of(files, true, ID + "@" + VERSION + " without libraries");
+    if (loaded.profilePackage() == null)
+      throw new IllegalStateException("The SysML package is broken: " + loaded.problems());
+    var compiled =
+        dev.architect.profiles.Profiles.compile(
+            loaded.profilePackage(),
+            dev.architect.profiles.Repository.empty(),
+            installing(Capabilities.none(), loaded.profilePackage()));
+    if (!compiled.problems().isEmpty())
+      throw new IllegalStateException("The SysML package is broken: " + compiled.problems());
+    return compiled.environment();
+  }
+
   /** The files of the package folder by package path; development builds and tests only. */
   static SortedMap<String, byte[]> sourceFiles() {
     var files = new TreeMap<String, byte[]>();
@@ -95,7 +126,10 @@ public final class Sysml2Profile {
     for (var group : listed.members().values())
       for (var path : ((JsonArray) group).elements()) {
         var name = ((JsonString) path).value();
-        files.put(name, resource(name));
+        // Library files may be missing while Sysml2Libraries regenerates them.
+        var bytes = optionalResource(RESOURCES + name);
+        if (bytes == null && !name.startsWith("libraries/")) bytes = resource(name);
+        if (bytes != null) files.put(name, bytes);
       }
     return files;
   }
@@ -105,13 +139,18 @@ public final class Sysml2Profile {
    * released versions, and the record migrations between them.
    */
   public static Capabilities install(Capabilities base) {
+    var installed = installing(base, bundledPackage());
+    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
+  }
+
+  private static Capabilities installing(Capabilities base, ProfilePackage bundled) {
     // SysML v2 is built on KerML (ADR 0018): its package depends on the bundled KerML one.
     var kerml = dev.architect.profile.kerml.KermlProfile.bundledPackage();
     if (!base.isBundled(kerml.digest()))
       base = dev.architect.profile.kerml.KermlProfile.install(base);
-    var installed = base.with(TEXT, new Sysml2Text()).withBundled(bundledPackage());
+    var installed = base.with(TEXT, new Sysml2Text()).withBundled(bundled);
     for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
-    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
+    return installed;
   }
 
   private static byte[] resource(String path) {

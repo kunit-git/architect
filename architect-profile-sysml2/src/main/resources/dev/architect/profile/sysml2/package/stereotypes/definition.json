@@ -10,7 +10,6 @@
       "key": "isVariation",
       "label": "Variation",
       "type": "boolean",
-      "multiplicity": "1",
       "default": false
     }
   ],
@@ -107,6 +106,12 @@
       "targets": [
         "ViewUsage",
         "RenderingUsage"
+      ]
+    },
+    {
+      "role": "variants",
+      "targets": [
+        "Usage"
       ]
     }
   ]

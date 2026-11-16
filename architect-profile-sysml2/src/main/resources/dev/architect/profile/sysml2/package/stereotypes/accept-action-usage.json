@@ -16,10 +16,19 @@
       "label": "Via",
       "type": {
         "reference": [
-          "PortUsage"
+          "org.architect.kerml:Feature"
         ],
         "onDelete": "clear"
       }
+    }
+  ],
+  "contains": [
+    {
+      "role": "payloadParameter",
+      "targets": [
+        "ReferenceUsage"
+      ],
+      "multiplicity": "0..1"
     }
   ]
 }

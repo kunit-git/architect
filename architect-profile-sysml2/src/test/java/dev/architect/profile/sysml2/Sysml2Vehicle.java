@@ -105,7 +105,7 @@ final class Sysml2Vehicle {
         "ConstraintUsage",
         requirement,
         "requiredConstraints",
-        Map.of("expression", new Text("vehicle.mass <= 2000")));
+        Map.of("result", new Text("vehicle.mass <= 2000")));
     resize(requirement, 40, 40, 280, 220);
     var usage = tool("vehicleMass", "requirement", Map.of("owner", root), null, 420, 40);
     set(usage, "types", refs(requirement));
@@ -150,7 +150,7 @@ final class Sysml2Vehicle {
     showIn(id("mass"), vehicle, 40, 200, 160, 60);
     var limit =
         tool("massLimit", "constraint", Map.of("owner", vehicle), viewOf(vehicle), 340, 100);
-    set(limit, "expression", new Text("total <= 2000"));
+    set(limit, "result", new Text("total <= 2000"));
     var total = tool("total", "parameter", Map.of("owner", limit), viewOf(limit), 92, 90);
     tool(
         null,
@@ -204,11 +204,16 @@ final class Sysml2Vehicle {
     tool(null, "transition", Map.of("owner", states, "source", entry, "target", off), null, 0, 0);
     var start =
         tool(null, "transition", Map.of("owner", states, "source", off, "target", on), null, 0, 0);
-    set(start, "trigger", new Text("accept StartSignal"));
-    set(start, "guard", new Text("brakePedalDepressed"));
+    trigger(start, "StartSignal");
+    item(
+        null,
+        "org.architect.kerml:BooleanExpression",
+        start,
+        "guard",
+        Map.of("result", new Text("brakePedalDepressed")));
     var stop =
         tool(null, "transition", Map.of("owner", states, "source", on, "target", off), null, 0, 0);
-    set(stop, "trigger", new Text("accept OffSignal"));
+    trigger(stop, "OffSignal");
     editor.execute(
         new SetRoute(edgeOf(stop), List.of(Point.of(550, 230), Point.of(210, 230)), null));
   }
@@ -231,6 +236,11 @@ final class Sysml2Vehicle {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  /** The trigger of a transition (SV2-10): an owned accept action. */
+  private void trigger(UUID transition, String payload) {
+    item(null, "AcceptActionUsage", transition, "trigger", Map.of("payload", new Text(payload)));
+  }
 
   /** The model's members as SysML text (ADR 0018), the view the text editor opens. */
   private void textView() {
@@ -283,14 +293,12 @@ final class Sysml2Vehicle {
   /** Creates an item without a view, as the model browser does. */
   private UUID item(String name, String kind, UUID owner, String role, Map<String, Value> values) {
     var all = new HashMap<String, Value>(values);
-    all.put("name", new Text(name));
+    if (name != null) all.put("name", new Text(name));
+    var stereotype =
+        kind.contains(":") ? StereotypeId.parse(kind) : new StereotypeId(Sysml2Profile.NS, kind);
     var created =
-        editor
-            .execute(
-                new CreateItem(null, new StereotypeId(Sysml2Profile.NS, kind), owner, role, all))
-            .created()
-            .getFirst();
-    named.putIfAbsent(name, created);
+        editor.execute(new CreateItem(null, stereotype, owner, role, all)).created().getFirst();
+    if (name != null) named.putIfAbsent(name, created);
     return created;
   }
 

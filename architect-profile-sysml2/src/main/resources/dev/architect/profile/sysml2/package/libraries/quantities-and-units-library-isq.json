@@ -1,0 +1,338 @@
+{
+  "id": "QuantitiesAndUnitsLibraryISQ",
+  "label": "SysML Quantities and Units Library: ISQ",
+  "description": "SysML Quantities and Units Library 2.0.0, generated from SysML-2.0/Quantities-and-Units-Domain-Library.kpar by LibraryGenerator; do not edit.",
+  "resident": true,
+  "items": [
+    {
+      "id": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "stereotype": "org.architect.kerml:LibraryPackage",
+      "properties": {
+        "isStandard": true,
+        "name": "ISQ"
+      }
+    },
+    {
+      "id": "7d96bb83-2167-5002-9e53-473506af4cf2",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "2",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "International system of quantities (ISQ), as defined in ISO/IEC 80000"
+      }
+    },
+    {
+      "id": "c52342f9-9ab4-516c-b03c-2e4d13122681",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "5",
+      "stereotype": "org.architect.kerml:MembershipImport",
+      "properties": {
+        "importedMembership": "ead33280-672e-54e9-abcd-bbd7c3802104",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "d500a6ce-42d7-55a9-a13a-b72904f3d1ef",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "8",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "81b0296f-8813-514b-9e15-8fd372143cd7",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "5182ac09-cad4-5476-a6d5-6d6e9bbb8c2a",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "B",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "8948ec16-6d6b-5ab9-84a2-1d8fc1d507d6",
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "f68796ea-6c83-5b58-9019-4cd327c4ee56",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "E",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "cef8b334-d450-5256-9daa-61e6612e29eb",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a41214f7-4d8e-5c63-8d54-1997fa9f0646",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "H",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "9cca9c39-49cb-55aa-a991-4866e75a2a46",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "122d66ce-8482-5ccd-baa9-2a3c5b3e391c",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "K",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "e6eb0914-b5eb-5950-a03d-519cdd31255a",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "a484adf0-d267-5b38-8c5d-bb3e0fe3fd07",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "N",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "0792c021-1305-5fdb-bef4-9cb5234040a4",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "22305764-0c08-5817-ad9c-55005696a15a",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "Q",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "15a682f5-7198-583b-873c-bac9ab989fbd",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "d5bd2c2a-5905-53df-a3b5-0e4dd24f260f",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "T",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "1a34f1b3-3f93-5a41-90ec-7d39f75b1af2",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "e2b86d53-7b79-50e7-8f90-f4bc547601b2",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "W",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "d045f798-02a5-57de-9721-a6cbf45a5ad1",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "89429f65-fca2-5b6f-9583-75fef8090bb0",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "Z",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "0ed7352a-7156-5cbc-ab59-6fb6972280ef",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "dffd56f5-e3ce-5a89-956e-ee0e286c9891",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "c",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "157e6139-21ae-5ee4-973a-9eee7f5a2676",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "bacde1b3-1014-52c5-9a15-fdde27765451",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "f",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "f95375e7-4894-5276-9f32-1c084f4dac87",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "b273e0ca-fde8-557f-81d6-064de7bf7610",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "i",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "a0a70994-cf5e-5cef-a0d8-10f214927b10",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "b45350a9-0083-5f96-8f87-ebeeab90520c",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "l",
+      "stereotype": "org.architect.kerml:NamespaceImport",
+      "properties": {
+        "importedNamespace": "b2583a93-45f6-5173-afb4-79528a127cad",
+        "visibility": "public"
+      }
+    },
+    {
+      "id": "fd5e1250-709a-558b-87e5-08dd4fcef8bb",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "o",
+      "stereotype": "org.architect.kerml:Comment",
+      "properties": {
+        "body": "Additional quantity declarations"
+      }
+    },
+    {
+      "id": "f849c625-fa01-55df-8af4-083da7bbb66e",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "r",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TemperatureDifferenceValue"
+      }
+    },
+    {
+      "id": "7c8c70ee-f335-5e64-a6de-5afa7248460e",
+      "ownerId": "f849c625-fa01-55df-8af4-083da7bbb66e",
+      "order": "C",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "15d3f941-78d2-52cb-b95c-d773563ca5a3",
+        "specific": "f849c625-fa01-55df-8af4-083da7bbb66e"
+      }
+    },
+    {
+      "id": "92f21391-f1d1-5f2d-aa7a-8cb61c70ae36",
+      "ownerId": "f849c625-fa01-55df-8af4-083da7bbb66e",
+      "order": "O",
+      "stereotype": "org.architect.kerml:Documentation",
+      "properties": {
+        "body": "temperature difference\nA separate temperature difference quantity and unit are needed in order to support °C, °F and centrigrade temperature differences"
+      }
+    },
+    {
+      "id": "fb101cc4-27e3-575e-b714-d4b9aba2ce56",
+      "ownerId": "f849c625-fa01-55df-8af4-083da7bbb66e",
+      "order": "b",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "46921b2c-d754-50e1-b515-6d1b3661e612"
+        ],
+        "types": [
+          "ead33280-672e-54e9-abcd-bbd7c3802104"
+        ]
+      }
+    },
+    {
+      "id": "c399c0e7-99d1-522b-a9b0-e015d83ca241",
+      "ownerId": "f849c625-fa01-55df-8af4-083da7bbb66e",
+      "order": "n",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "redefines": [
+          "00b9d374-0e4b-5702-b961-014f837970d0"
+        ],
+        "types": [
+          "5753b3e9-b5ba-563c-85b1-20b55670f35c"
+        ]
+      }
+    },
+    {
+      "id": "5ad6c547-d632-52cb-8462-6b8bcc079b70",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "u",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "isUnique": false,
+        "multiplicity": "*",
+        "name": "temperatureDifference",
+        "subsets": [
+          "d2a8a234-1f7c-5dda-b0fe-3505a0efe2c2"
+        ],
+        "types": [
+          "f849c625-fa01-55df-8af4-083da7bbb66e"
+        ]
+      }
+    },
+    {
+      "id": "5753b3e9-b5ba-563c-85b1-20b55670f35c",
+      "ownerId": "1090ac17-d71e-54cd-820a-6926011143dc",
+      "order": "x",
+      "stereotype": "org.architect.sysml2:AttributeDefinition",
+      "properties": {
+        "name": "TemperatureDifferenceUnit"
+      }
+    },
+    {
+      "id": "354df951-ec61-5cb1-98ec-a60c97cbc088",
+      "ownerId": "5753b3e9-b5ba-563c-85b1-20b55670f35c",
+      "order": "F",
+      "stereotype": "org.architect.kerml:Subclassification",
+      "properties": {
+        "general": "1187ab20-2e17-523b-aaa4-4790bcc01890",
+        "specific": "5753b3e9-b5ba-563c-85b1-20b55670f35c"
+      }
+    },
+    {
+      "id": "50a93d8f-61e2-575e-8a23-25536967893b",
+      "ownerId": "5753b3e9-b5ba-563c-85b1-20b55670f35c",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "multiplicity": "1",
+        "name": "thermodynamicTemperaturePF",
+        "types": [
+          "5b0415a9-d52a-5c63-84ca-b3a7b948dd21"
+        ],
+        "visibility": "private"
+      }
+    },
+    {
+      "id": "ec8d2e52-b83f-578b-b61f-e030f7454776",
+      "ownerId": "50a93d8f-61e2-575e-8a23-25536967893b",
+      "order": "K",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "11401416-c8d8-5629-a0a9-080df30d479b"
+        ],
+        "value": "isq.'Θ'"
+      }
+    },
+    {
+      "id": "318f7028-3aa9-5355-87b8-a040c8e510dd",
+      "ownerId": "50a93d8f-61e2-575e-8a23-25536967893b",
+      "order": "f",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "0701edae-0e9d-59eb-a17f-68f452b6a4e3"
+        ],
+        "value": "1"
+      }
+    },
+    {
+      "id": "7cbcab9a-2a6d-5130-8ade-d0855eb6565b",
+      "ownerId": "5753b3e9-b5ba-563c-85b1-20b55670f35c",
+      "order": "k",
+      "stereotype": "org.architect.sysml2:AttributeUsage",
+      "properties": {
+        "redefines": [
+          "4b24af8e-2cc8-5058-aa57-ed51ee796505"
+        ]
+      }
+    },
+    {
+      "id": "f3d05ff8-076e-59c5-bbf0-7e5fe19d55c6",
+      "ownerId": "7cbcab9a-2a6d-5130-8ade-d0855eb6565b",
+      "order": "V",
+      "stereotype": "org.architect.sysml2:ReferenceUsage",
+      "properties": {
+        "redefines": [
+          "5b8e2a32-19fd-5641-bfb8-9b890e9f5559"
+        ],
+        "value": "thermodynamicTemperaturePF"
+      }
+    }
+  ]
+}
