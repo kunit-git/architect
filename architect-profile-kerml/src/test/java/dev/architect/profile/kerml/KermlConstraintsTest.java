@@ -191,4 +191,47 @@ class KermlConstraintsTest {
         SetValue.of(y, "chains", new Value.Many(List.of(new Value.Ref(named("x").id())))));
     assertEquals(List.of("FEATURE_CHAIN"), codes());
   }
+
+  @Test
+  void featuresSpecializeTheLibraryFeaturesOfTheirContext() {
+    assertEquals(
+        List.of(),
+        codes(
+            """
+            package P {
+              private import ScalarValues::*;
+              struct Engine;
+              class Trip;
+              struct Car {
+                composite feature engine : Engine;
+                feature mass : Real;
+                feature route : Trip;
+                composite step drive;
+              }
+              behavior Go { step move; composite step turn; }
+            }
+            """));
+    var model = editor.state().snapshot();
+    var env = model.environment();
+    var kerml = dev.architect.profile.kerml.semantics.Kerml.of(env, model);
+    var expected =
+        Map.of(
+            "engine", "Objects::Object::subobjects",
+            "mass", "Base::dataValues",
+            "route", "Occurrences::occurrences",
+            "drive", "Objects::Object::ownedPerformances",
+            "move", "Performances::Performance::enclosedPerformances",
+            "turn", "Performances::Performance::subperformances");
+    var wrong = new ArrayList<String>();
+    for (var e : new TreeMap<>(expected).entrySet()) {
+      var item = model.item(named(e.getKey()).id()).orElseThrow();
+      var all =
+          env.value(model, item, "supertypes").orElse(null) instanceof Value.Many m
+              ? m.values().stream().map(v -> kerml.qualifiedName(((Value.Ref) v).target())).toList()
+              : List.<String>of();
+      if (!all.contains(e.getValue()))
+        wrong.add(e.getKey() + " lacks " + e.getValue() + ": " + all);
+    }
+    assertEquals(List.of(), wrong);
+  }
 }

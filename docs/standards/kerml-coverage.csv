@@ -61,8 +61,8 @@ kerml:Annotation::ownedAnnotatingElement,open,,
 kerml:Annotation::owningAnnotatedElement,open,,
 kerml:Annotation::owningAnnotatingElement,open,,
 kerml:Association,open,,
-kerml:Association::[checkAssociationBinarySpecialization],open,,
-kerml:Association::[checkAssociationSpecialization],open,,
+kerml:Association::[checkAssociationBinarySpecialization],implemented,Association Type.supertypes,Implicit general Links::BinaryLink when it has two ends (Sysml2ImplicitSpecializationTest)
+kerml:Association::[checkAssociationSpecialization],implemented,Association Type.supertypes,Implicit general Links::Link (Sysml2ImplicitSpecializationTest)
 kerml:Association::[deriveAssociationRelatedType],open,,
 kerml:Association::[deriveAssociationSourceType],open,,
 kerml:Association::[deriveAssociationTargetType],open,,
@@ -75,22 +75,22 @@ kerml:Association::relatedType,open,,
 kerml:Association::sourceType,open,,
 kerml:Association::targetType,open,,
 kerml:AssociationStructure,open,,
-kerml:AssociationStructure::[checkAssociationStructureBinarySpecialization],open,,
-kerml:AssociationStructure::[checkAssociationStructureSpecialization],open,,
+kerml:AssociationStructure::[checkAssociationStructureBinarySpecialization],implemented,AssociationStructure Type.supertypes,Implicit general Objects::BinaryLinkObject when it has two ends (Sysml2ImplicitSpecializationTest)
+kerml:AssociationStructure::[checkAssociationStructureSpecialization],implemented,AssociationStructure Type.supertypes,Implicit general Objects::LinkObject (Sysml2ImplicitSpecializationTest)
 kerml:Behavior,open,,
-kerml:Behavior::[checkBehaviorSpecialization],open,,
+kerml:Behavior::[checkBehaviorSpecialization],implemented,Behavior Type.supertypes,Implicit general Performances::Performance (Sysml2ImplicitSpecializationTest)
 kerml:Behavior::[deriveBehaviorStep],open,,
 kerml:Behavior::[validateBehaviorSpecialization],implemented,check:KIND_SPECIALIZATION,
 kerml:Behavior::parameter,open,,
 kerml:Behavior::step,open,,
 kerml:BindingConnector,open,,
-kerml:BindingConnector::[checkBindingConnectorSpecialization],open,,
+kerml:BindingConnector::[checkBindingConnectorSpecialization],implemented,BindingConnector Type.supertypes,Implicit general Links::selfLinks (Sysml2ImplicitSpecializationTest)
 kerml:BindingConnector::[validateBindingConnectorIsBinary],partial,rule:BINARY_CONNECTOR,Checked for binding connectors and flows as usages
 kerml:BooleanExpression,open,,
-kerml:BooleanExpression::[checkBooleanExpressionSpecialization],open,,
+kerml:BooleanExpression::[checkBooleanExpressionSpecialization],implemented,BooleanExpression Type.supertypes,Implicit general Performances::booleanEvaluations (Sysml2ImplicitSpecializationTest)
 kerml:BooleanExpression::predicate,open,,
 kerml:Class,open,,
-kerml:Class::[checkClassSpecialization],open,,
+kerml:Class::[checkClassSpecialization],implemented,Class Type.supertypes,Implicit general Occurrences::Occurrence (Sysml2ImplicitSpecializationTest)
 kerml:Class::[validateClassSpecialization],implemented,check:KIND_SPECIALIZATION,
 kerml:Classifier,open,,
 kerml:Classifier::[deriveClassifierOwnedSubclassification],open,,
@@ -108,9 +108,9 @@ kerml:Conjugation::originalType,open,,
 kerml:Conjugation::owningType,open,,
 kerml:Connector,open,,
 kerml:Connector::[checkConnectorBinaryObjectSpecialization],open,,
-kerml:Connector::[checkConnectorBinarySpecialization],open,,
+kerml:Connector::[checkConnectorBinarySpecialization],implemented,Connector Type.supertypes,Implicit general Links::binaryLinks when it has two ends (Sysml2ImplicitSpecializationTest)
 kerml:Connector::[checkConnectorObjectSpecialization],open,,
-kerml:Connector::[checkConnectorSpecialization],open,,
+kerml:Connector::[checkConnectorSpecialization],implemented,Connector Type.supertypes,Implicit general Links::links (Sysml2ImplicitSpecializationTest)
 kerml:Connector::[checkConnectorTypeFeaturing],open,,
 kerml:Connector::[deriveConnectorDefaultFeaturingType],open,,
 kerml:Connector::[deriveConnectorRelatedFeature],open,,
@@ -139,7 +139,7 @@ kerml:CrossSubsetting::[validateCrossSubsettingCrossingFeature],open,,
 kerml:CrossSubsetting::crossedFeature,open,,
 kerml:CrossSubsetting::crossingFeature,open,,
 kerml:DataType,open,,
-kerml:DataType::[checkDataTypeSpecialization],open,,
+kerml:DataType::[checkDataTypeSpecialization],implemented,DataType Type.supertypes,Implicit general Base::DataValue (Sysml2ImplicitSpecializationTest)
 kerml:DataType::[validateDataTypeSpecialization],implemented,check:KIND_SPECIALIZATION,
 kerml:Dependency,partial,Dependency,Stereotype without KerML resolution (SV2-01)
 kerml:Dependency::client,open,,
@@ -197,7 +197,7 @@ kerml:EndFeatureMembership::[validateEndFeatureMembershipIsEnd],folded,Feature.i
 kerml:EndFeatureMembership::ownedMemberFeature,open,,
 kerml:Expression,partial,check:EXPRESSION_SYNTAX check:NAME_UNRESOLVED check:VALUE_TYPE_MISMATCH check:UNIT_MISMATCH,"Owned expressions are text, parsed and their names resolved (SV2-06); typed by their form (literals, feature references, operators, conditionals) against ScalarValues, units against Quantities; invocations are not typed and nothing is evaluated"
 kerml:Expression::[checkExpressionResultBindingConnector],open,,
-kerml:Expression::[checkExpressionSpecialization],open,,
+kerml:Expression::[checkExpressionSpecialization],implemented,Expression Type.supertypes,Implicit general Performances::evaluations (Sysml2ImplicitSpecializationTest)
 kerml:Expression::[checkExpressionTypeFeaturing],open,,
 kerml:Expression::[deriveExpressionIsModelLevelEvaluable],open,,
 kerml:Expression::[deriveExpressionResult],open,,
@@ -211,21 +211,21 @@ kerml:Expression::modelLevelEvaluable(),open,,
 kerml:Expression::result,open,,
 kerml:Feature,open,,
 kerml:Feature::[checkFeatureCrossingSpecialization],open,,
-kerml:Feature::[checkFeatureDataValueSpecialization],open,,
+kerml:Feature::[checkFeatureDataValueSpecialization],implemented,Feature Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
 kerml:Feature::[checkFeatureEndRedefinition],open,,
 kerml:Feature::[checkFeatureEndSpecialization],open,,
 kerml:Feature::[checkFeatureFeatureMembershipTypeFeaturing],open,,
 kerml:Feature::[checkFeatureFlowFeatureRedefinition],open,,
-kerml:Feature::[checkFeatureObjectSpecialization],open,,
-kerml:Feature::[checkFeatureOccurrenceSpecialization],open,,
+kerml:Feature::[checkFeatureObjectSpecialization],implemented,Feature Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
+kerml:Feature::[checkFeatureOccurrenceSpecialization],implemented,Feature Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
 kerml:Feature::[checkFeatureOwnedCrossFeatureRedefinitionSpecialization],open,,
 kerml:Feature::[checkFeatureOwnedCrossFeatureSpecialization],open,,
 kerml:Feature::[checkFeatureOwnedCrossFeatureTypeFeaturing],open,,
 kerml:Feature::[checkFeatureParameterRedefinition],open,,
 kerml:Feature::[checkFeaturePortionSpecialization],open,,
 kerml:Feature::[checkFeatureResultRedefinition],open,,
-kerml:Feature::[checkFeatureSpecialization],open,,
-kerml:Feature::[checkFeatureSubobjectSpecialization],open,,
+kerml:Feature::[checkFeatureSpecialization],implemented,Feature Type.supertypes,Implicit general Base::things (Sysml2ImplicitSpecializationTest)
+kerml:Feature::[checkFeatureSubobjectSpecialization],implemented,Feature Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
 kerml:Feature::[checkFeatureSuboccurrenceSpecialization],open,,
 kerml:Feature::[checkFeatureValuationSpecialization],open,,
 kerml:Feature::[deriveFeatureChainingFeature],open,,
@@ -345,7 +345,7 @@ kerml:FeatureValue::isDefault,open,,
 kerml:FeatureValue::isInitial,open,,
 kerml:FeatureValue::value,partial,Feature.value check:VALUE_TYPE_MISMATCH check:UNIT_MISMATCH,"Text; its ScalarValues type, inferred from literals, feature references, operators and conditionals, conforms to the feature's, and a unit measures the feature's quantity; invocations are not typed"
 kerml:Flow,open,,
-kerml:Flow::[checkFlowSpecialization],open,,
+kerml:Flow::[checkFlowSpecialization],implemented,Flow Type.supertypes,Implicit general Transfers::transfers (Sysml2ImplicitSpecializationTest)
 kerml:Flow::[checkFlowWithEndsSpecialization],open,,
 kerml:Flow::[deriveFlowFlowEnd],open,,
 kerml:Flow::[deriveFlowPayloadFeature],open,,
@@ -365,7 +365,7 @@ kerml:FlowEnd::[validateFlowEndNestedFeature],folded,Connector.ends,Flow ends ar
 kerml:FlowEnd::[validateFlowEndOwningType],folded,Connector.ends,Flow ends are the connector ends
 kerml:Function,open,,
 kerml:Function::[checkFunctionResultBindingConnector],open,,
-kerml:Function::[checkFunctionSpecialization],open,,
+kerml:Function::[checkFunctionSpecialization],implemented,Function Type.supertypes,Implicit general Performances::Evaluation (Sysml2ImplicitSpecializationTest)
 kerml:Function::[deriveFunctionResult],open,,
 kerml:Function::[validateFunctionResultExpressionMembership],implemented,Function.result,One result text
 kerml:Function::[validateFunctionResultParameterMembership],derived,Function.result,The result parameter is implicit
@@ -446,7 +446,7 @@ kerml:MembershipImport::[deriveMembershipImportImportedElement],open,,
 kerml:MembershipImport::importedMembership,open,,
 kerml:MembershipImport::importedMemberships(),open,,
 kerml:Metaclass,open,,
-kerml:Metaclass::[checkMetaclassSpecialization],open,,
+kerml:Metaclass::[checkMetaclassSpecialization],implemented,Metaclass Type.supertypes,Implicit general Metaobjects::Metaobject (Sysml2ImplicitSpecializationTest)
 kerml:MetadataAccessExpression,open,,
 kerml:MetadataAccessExpression::[checkMetadataAccessExpressionSpecialization],open,,
 kerml:MetadataAccessExpression::[deriveMetadataAccessExpressionReferencdElement],open,,
@@ -457,7 +457,7 @@ kerml:MetadataAccessExpression::modelLevelEvaluable(),open,,
 kerml:MetadataAccessExpression::referencedElement,open,,
 kerml:MetadataFeature,open,,
 kerml:MetadataFeature::[checkMetadataFeatureSemanticSpecialization],open,,
-kerml:MetadataFeature::[checkMetadataFeatureSpecialization],open,,
+kerml:MetadataFeature::[checkMetadataFeatureSpecialization],implemented,MetadataFeature Type.supertypes,Implicit general Metaobjects::metaobjects (Sysml2ImplicitSpecializationTest)
 kerml:MetadataFeature::[deriveMetadataFeatureMetaclass],open,,
 kerml:MetadataFeature::[validateMetadataFeatureAnnotatedElement],open,,
 kerml:MetadataFeature::[validateMetadataFeatureBody],folded,MetadataFeature,Body features are stored by the name of the feature they redefine; the resolver redefines it implicitly
@@ -539,7 +539,7 @@ kerml:ParameterMembership::parameterDirection(),open,,
 kerml:PayloadFeature,open,,
 kerml:PayloadFeature::[checkPayloadFeatureRedefinition],open,,
 kerml:Predicate,open,,
-kerml:Predicate::[checkPredicateSpecialization],open,,
+kerml:Predicate::[checkPredicateSpecialization],implemented,Predicate Type.supertypes,Implicit general Performances::BooleanEvaluation (Sysml2ImplicitSpecializationTest)
 kerml:Redefinition,open,,
 kerml:Redefinition::[validateRedefinitionDirectionConformance],partial,check:REDEFINITION_CONFORMANCE,Explicit redefinitions; a conjugated port typing reverses in and out
 kerml:Redefinition::[validateRedefinitionEndConformance],implemented,check:REDEFINITION_CONFORMANCE,
@@ -575,15 +575,15 @@ kerml:Specialization::general,open,,
 kerml:Specialization::owningType,open,,
 kerml:Specialization::specific,open,,
 kerml:Step,open,,
-kerml:Step::[checkStepEnclosedPerformanceSpecialization],open,,
-kerml:Step::[checkStepOwnedPerformanceSpecialization],open,,
-kerml:Step::[checkStepSpecialization],open,,
-kerml:Step::[checkStepSubperformanceSpecialization],open,,
+kerml:Step::[checkStepEnclosedPerformanceSpecialization],implemented,Step Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
+kerml:Step::[checkStepOwnedPerformanceSpecialization],implemented,Step Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
+kerml:Step::[checkStepSpecialization],implemented,Step Type.supertypes,Implicit general Performances::performances (Sysml2ImplicitSpecializationTest)
+kerml:Step::[checkStepSubperformanceSpecialization],implemented,Step Type.supertypes,Implicit general in context (KermlConstraintsTest.featuresSpecializeTheLibraryFeaturesOfTheirContext)
 kerml:Step::[deriveStepBehavior],open,,
 kerml:Step::behavior,open,,
 kerml:Step::parameter,open,,
 kerml:Structure,open,,
-kerml:Structure::[checkStructureSpecialization],open,,
+kerml:Structure::[checkStructureSpecialization],implemented,Structure Type.supertypes,Implicit general Objects::Object (Sysml2ImplicitSpecializationTest)
 kerml:Structure::[validateStructureSpecialization],implemented,check:KIND_SPECIALIZATION,
 kerml:Subclassification,partial,Subclassification,Stereotype without KerML resolution (SV2-01)
 kerml:Subclassification::owningClassifier,open,,
@@ -597,15 +597,15 @@ kerml:Subsetting::owningFeature,open,,
 kerml:Subsetting::subsettedFeature,open,,
 kerml:Subsetting::subsettingFeature,open,,
 kerml:Succession,open,,
-kerml:Succession::[checkSuccessionSpecialization],open,,
+kerml:Succession::[checkSuccessionSpecialization],implemented,Succession Type.supertypes,Implicit general Occurrences::happensBeforeLinks (Sysml2ImplicitSpecializationTest)
 kerml:SuccessionFlow,open,,
-kerml:SuccessionFlow::[checkSuccessionFlowSpecialization],open,,
+kerml:SuccessionFlow::[checkSuccessionFlowSpecialization],implemented,SuccessionFlow Type.supertypes,Implicit general Transfers::flowTransfersBefore (Sysml2ImplicitSpecializationTest)
 kerml:TextualRepresentation,partial,TextualRepresentation,Stereotype without KerML resolution (SV2-01)
 kerml:TextualRepresentation::body,partial,TextualRepresentation.body,Stored without resolution or type checking (SV2-01)
 kerml:TextualRepresentation::language,partial,TextualRepresentation.language,Stored without resolution or type checking (SV2-01)
 kerml:TextualRepresentation::representedElement,open,,
 kerml:Type,partial,Type,Stereotype without KerML resolution (SV2-01)
-kerml:Type::[checkTypeSpecialization],open,,
+kerml:Type::[checkTypeSpecialization],implemented,Type Type.supertypes,Implicit general Base::Anything (Sysml2ImplicitSpecializationTest)
 kerml:Type::[deriveTypeDifferencingType],open,,
 kerml:Type::[deriveTypeDirectedFeature],open,,
 kerml:Type::[deriveTypeEndFeature],open,,

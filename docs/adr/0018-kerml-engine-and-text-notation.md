@@ -10,7 +10,9 @@ names in expressions following renames and moves, multiplicity, distinguishabili
 members included), end, typing, expression type and unit checks, derived effective types and
 inherited features, SysML declarations and inherited ports on the resolver, and the KerML and
 SysML validation constraints mapped one by one (64 KerML and 78 SysML rows: a rule, a resolver
-check, or the representation that settles them; the rest stay open in the coverage maps). The text
+check, or the representation that settles them), and the implicit specializations by kind and in
+context (124 rows, shown as the derived `supertypes`); the rest stay open in the coverage maps.
+kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8. The text
 notation contract, text view and interchange are the
 [phased plan](../roadmap.md#sysml-2-and-kerml).
 Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).

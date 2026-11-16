@@ -28,6 +28,8 @@ import java.util.List;
  *       redefines, references or chains, the most specific ones only (KerML Feature::type).
  *   <li>{@code inheritedFeatures} of a type: the features it inherits and does not redefine,
  *       nearest generals first (KerML Type::inheritedFeature).
+ *   <li>{@code supertypes} of a type: every type it specializes, directly or not, its implicit
+ *       library generals included (KerML Type::allSupertypes()), nearest first.
  * </ul>
  */
 public final class KermlSemantics implements Derivation {
@@ -74,6 +76,16 @@ public final class KermlSemantics implements Derivation {
       }
       case "effectiveTypes" -> refs(env, model, item, true);
       case "inheritedFeatures" -> refs(env, model, item, false);
+      case "supertypes" -> {
+        var kerml = dev.architect.profile.kerml.semantics.Kerml.cached(env, model);
+        List<java.util.UUID> ids;
+        synchronized (kerml) {
+          ids = kerml.supertypes(item.id());
+        }
+        yield ids.isEmpty()
+            ? null
+            : new Value.Many(ids.stream().map(id -> (Value) new Value.Ref(id)).toList());
+      }
       default -> null;
     };
   }

@@ -381,6 +381,128 @@ class Sysml2SemanticsTest extends Sysml2Fixture {
     assertEquals(Optional.of(new Text("mass :> mass")), env.value(model, mass, "declaration"));
   }
 
+  /** The qualified names of the supertypes of the element named {@code name}. */
+  List<String> supertypes(String name) {
+    var model = editor.state().snapshot();
+    var env = model.environment();
+    var kerml = dev.architect.profile.kerml.semantics.Kerml.of(env, model);
+    var item = model.item(named(name).id()).orElseThrow();
+    if (!(env.value(model, item, "supertypes").orElse(null) instanceof Value.Many m))
+      return List.of();
+    return m.values().stream().map(v -> kerml.qualifiedName(((Value.Ref) v).target())).toList();
+  }
+
+  @Test
+  void usagesSpecializeTheLibraryFeaturesOfTheirContext() {
+    load(
+        """
+        package P {
+          attribute def Sig;
+          action def Drive {
+            action step1;
+            action setx assign x := 1;
+            action sendit send 1 to step1;
+            action acc accept Sig;
+            action loop2 while true { }
+            action each for i in (1, 2) { }
+            terminate;
+            transition jump first step1 then setx;
+            attribute x;
+          }
+          analysis def An { analysis subAn; }
+          verification def Ve { verification subVe; }
+          case def Ca { case subCa; }
+          rendering def Re { rendering subRe; }
+          item def Box { part lid; constraint fits; }
+          part def Car {
+            action go;
+            state running;
+            port fuel;
+            action drive : Drive;
+            perform drive;
+            exhibit state running2 { }
+          }
+          state def Machine { state off; state on; transition first off then on; }
+          state def Both parallel { state left; state right; }
+          port def Plug { port pin; }
+          occurrence def Life { snapshot birth; timeslice youth; occurrence part1; event occurrence ev; }
+          requirement def R { actor a; stakeholder s; assume constraint asm { true } require constraint req1 { true } requirement subReq; }
+          view def V { view subView; viewpoint vp; }
+          use case def U { use case subUse; include use case incl : U2; }
+          use case def U2;
+        }
+        """);
+    var expected =
+        new String[][] {
+          {"step1", "Actions::Action::subactions"},
+          {"go", "Parts::Part::ownedActions"},
+          {"running", "Parts::Part::ownedStates"},
+          {"fuel", "Parts::Part::ownedPorts"},
+          {"running2", "Parts::Part::exhibitedStates"},
+          {"lid", "Items::Item::subparts"},
+          {"fits", "Items::Item::checkedConstraints"},
+          {"off", "States::StateAction::exclusiveStates"},
+          {"left", "States::StateAction::substates"},
+          {"pin", "Ports::Port::subports"},
+          {"birth", "Occurrences::Occurrence::snapshots"},
+          {"youth", "Occurrences::Occurrence::timeSlices"},
+          {"part1", "Occurrences::Occurrence::suboccurrences"},
+          {"ev", "Occurrences::Occurrence::timeEnclosedOccurrences"},
+          {"a", "Requirements::RequirementCheck::actors"},
+          {"s", "Requirements::RequirementCheck::stakeholders"},
+          {"subReq", "Requirements::RequirementCheck::subrequirements"},
+          {"subView", "Views::View::subviews"},
+          {"subUse", "UseCases::UseCase::subUseCases"},
+          {"incl", "UseCases::UseCase::includedUseCases"},
+          {"setx", "Actions::Action::assignments"},
+          {"sendit", "Actions::Action::sendSubactions"},
+          {"acc", "Actions::Action::acceptSubactions"},
+          {"loop2", "Actions::Action::whileLoops"},
+          {"each", "Actions::Action::forLoops"},
+          {"jump", "Actions::Action::decisionTransitions"},
+          {"subAn", "AnalysisCases::AnalysisCase::subAnalysisCases"},
+          {"subVe", "VerificationCases::VerificationCase::subVerificationCases"},
+          {"subCa", "Cases::Case::subcases"},
+          {"subRe", "Views::Rendering::subrenderings"},
+          {"vp", "Views::View::viewpointSatisfactions"},
+          {"asm", "Requirements::RequirementCheck::assumptions"},
+          {"req1", "Requirements::RequirementCheck::constraints"},
+        };
+    var wrong = new ArrayList<String>();
+    for (var e : expected) {
+      var all = supertypes(e[0]);
+      if (!all.contains(e[1])) wrong.add(e[0] + " lacks " + e[1] + ": " + all);
+    }
+    // Unnamed subactions, by kind.
+    for (var e :
+        Map.of("TerminateActionUsage", "Actions::Action::terminateSubactions").entrySet()) {
+      var m = editor.state().snapshot();
+      var k = dev.architect.profile.kerml.semantics.Kerml.of(m.environment(), m);
+      var item =
+          m.items().stream()
+              .filter(i -> i.stereotype().name().equals(e.getKey()))
+              .findFirst()
+              .orElseThrow();
+      var all = k.supertypes(item.id()).stream().map(k::qualifiedName).toList();
+      if (!all.contains(e.getValue()))
+        wrong.add(e.getKey() + " lacks " + e.getValue() + ": " + all);
+    }
+    assertEquals(List.of(), wrong);
+    // A transition between states of a state is a state transition.
+    var transition =
+        editor.state().snapshot().children(named("Machine").id()).stream()
+            .filter(i -> i.stereotype().name().equals("TransitionUsage"))
+            .findFirst()
+            .orElseThrow();
+    var model = editor.state().snapshot();
+    var kerml = dev.architect.profile.kerml.semantics.Kerml.of(model.environment(), model);
+    assertTrue(
+        kerml.supertypes(transition.id()).stream()
+            .map(kerml::qualifiedName)
+            .toList()
+            .contains("States::StateAction::stateTransitions"));
+  }
+
   @Test
   void theOmgVehicleExampleHasOnlyItsTwoKnownFindings() throws Exception {
     var path =

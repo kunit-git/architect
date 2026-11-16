@@ -197,6 +197,7 @@ public final class Sysml2Language {
     {"JoinNode", "Actions::Action::joins"},
     {"MergeNode", "Actions::Action::merges"},
     {"DecisionNode", "Actions::Action::decisions"},
+    {"ControlNode", "Actions::Action::controls"},
     {"UseCaseUsage", "UseCases::useCases"},
     {"UseCaseDefinition", "UseCases::UseCase"},
     {"VerificationCaseUsage", "VerificationCases::verificationCases"},
@@ -207,8 +208,8 @@ public final class Sysml2Language {
     {"CaseDefinition", "Cases::Case"},
     {"CalculationUsage", "Calculations::calculations"},
     {"CalculationDefinition", "Calculations::Calculation"},
-    {"ViewpointUsage", "Views::viewpoints"},
-    {"ViewpointDefinition", "Views::Viewpoint"},
+    {"ViewpointUsage", "Views::viewpointChecks"},
+    {"ViewpointDefinition", "Views::ViewpointCheck"},
     {"ConcernUsage", "Requirements::concernChecks"},
     {"ConcernDefinition", "Requirements::ConcernCheck"},
     {"RequirementUsage", "Requirements::requirementChecks"},
@@ -240,6 +241,137 @@ public final class Sysml2Language {
     {"AttributeDefinition", "Attributes::AttributeValue"},
   };
 
+  private static Implicit.Entry e(String kind, String general, Implicit.Context when) {
+    return new Implicit.Entry(s(kind), List.of(general.split("::"))).when(when);
+  }
+
+  private static Implicit.Context owners(String... kinds) {
+    var ids = new StereotypeId[kinds.length];
+    for (int i = 0; i < kinds.length; i++) ids[i] = s(kinds[i]);
+    return Implicit.Context.owners(ids);
+  }
+
+  /**
+   * SysML's implicit specializations in context (SysML 2.0 §8.4, the conditional
+   * check…Specialization constraints), most specific first: a composite action of an action is a
+   * subaction, a port of a part an owned port, a substate of a parallel state a substate.
+   */
+  static List<Implicit.Entry> inContext() {
+    var actions = owners("ActionDefinition", "ActionUsage");
+    var parts = owners("PartDefinition", "PartUsage");
+    var states = owners("StateDefinition", "StateUsage");
+    return List.of(
+        e(
+            "AcceptActionUsage",
+            "Actions::TransitionAction::accepter",
+            Implicit.Context.role("trigger")),
+        e("AcceptActionUsage", "Actions::Action::acceptSubactions", actions.asComposite()),
+        e("AssignmentActionUsage", "Actions::Action::assignments", actions.asComposite()),
+        e("ForLoopActionUsage", "Actions::Action::forLoops", actions.asComposite()),
+        e("WhileLoopActionUsage", "Actions::Action::whileLoops", actions.asComposite()),
+        e("IfActionUsage", "Actions::Action::ifSubactions", actions.asComposite()),
+        e("SendActionUsage", "Actions::Action::sendSubactions", actions.asComposite()),
+        e("TerminateActionUsage", "Actions::Action::terminateSubactions", actions.asComposite()),
+        e(
+            "TransitionUsage",
+            "States::StateAction::stateTransitions",
+            states.asComposite().where("source", s("StateUsage"), true)),
+        e(
+            "TransitionUsage",
+            "Actions::Action::decisionTransitions",
+            actions.asComposite().where("source", s("StateUsage"), false)),
+        e("ExhibitStateUsage", "Parts::Part::exhibitedStates", parts),
+        e("StateUsage", "States::StateAction::substates", states.parallel(true)),
+        e("StateUsage", "States::StateAction::exclusiveStates", states.parallel(false)),
+        e("StateUsage", "Parts::Part::ownedStates", parts.asComposite()),
+        e("PerformActionUsage", "Parts::Part::performedActions", parts),
+        e(
+            "IncludeUseCaseUsage",
+            "UseCases::UseCase::includedUseCases",
+            owners("UseCaseDefinition", "UseCaseUsage")),
+        e("ActionUsage", "Actions::Action::subactions", actions.asComposite()),
+        e("ActionUsage", "Parts::Part::ownedActions", parts.asComposite()),
+        e(
+            "ConcernUsage",
+            "Requirements::RequirementCheck::concerns",
+            Implicit.Context.role("framedConcerns")),
+        e(
+            "RequirementUsage",
+            "Requirements::RequirementCheck::subrequirements",
+            owners("RequirementDefinition", "RequirementUsage").asComposite()),
+        e(
+            "ConstraintUsage",
+            "Requirements::RequirementCheck::assumptions",
+            Implicit.Context.role("assumptions")),
+        e(
+            "ConstraintUsage",
+            "Requirements::RequirementCheck::constraints",
+            Implicit.Context.role("requiredConstraints")),
+        e(
+            "ConstraintUsage",
+            "Items::Item::checkedConstraints",
+            owners("ItemDefinition", "ItemUsage")),
+        e(
+            "AnalysisCaseUsage",
+            "AnalysisCases::AnalysisCase::subAnalysisCases",
+            owners("AnalysisCaseDefinition", "AnalysisCaseUsage").asComposite()),
+        e(
+            "VerificationCaseUsage",
+            "VerificationCases::VerificationCase::subVerificationCases",
+            owners("VerificationCaseDefinition", "VerificationCaseUsage").asComposite()),
+        e(
+            "UseCaseUsage",
+            "UseCases::UseCase::subUseCases",
+            owners("UseCaseDefinition", "UseCaseUsage").asComposite()),
+        e(
+            "CaseUsage",
+            "Cases::Case::subcases",
+            owners("CaseDefinition", "CaseUsage").asComposite()),
+        e(
+            "ViewpointUsage",
+            "Views::View::viewpointSatisfactions",
+            owners("ViewDefinition", "ViewUsage").asComposite()),
+        e("ViewUsage", "Views::View::subviews", owners("ViewDefinition", "ViewUsage")),
+        e(
+            "RenderingUsage",
+            "Views::Rendering::subrenderings",
+            owners("RenderingDefinition", "RenderingUsage")),
+        e(
+            "PortUsage",
+            "Ports::Port::subports",
+            owners("PortDefinition", "PortUsage").asComposite()),
+        e("PortUsage", "Parts::Part::ownedPorts", parts),
+        e(
+            "PartUsage",
+            "Requirements::RequirementCheck::actors",
+            owners("RequirementDefinition", "RequirementUsage").inRole("actors")),
+        e("PartUsage", "Cases::Case::actors", Implicit.Context.role("actors")),
+        e(
+            "PartUsage",
+            "Requirements::RequirementCheck::stakeholders",
+            Implicit.Context.role("stakeholders")),
+        e(
+            "PartUsage",
+            "Items::Item::subparts",
+            owners("ItemDefinition", "ItemUsage").asComposite()),
+        e(
+            "EventOccurrenceUsage",
+            "Occurrences::Occurrence::timeEnclosedOccurrences",
+            owners("OccurrenceDefinition", "OccurrenceUsage")),
+        e(
+            "OccurrenceUsage",
+            "Occurrences::Occurrence::snapshots",
+            Implicit.Context.portion("snapshot")),
+        e(
+            "OccurrenceUsage",
+            "Occurrences::Occurrence::timeSlices",
+            Implicit.Context.portion("timeslice")),
+        e(
+            "OccurrenceUsage",
+            "Occurrences::Occurrence::suboccurrences",
+            owners("OccurrenceDefinition", "OccurrenceUsage").asComposite()));
+  }
+
   /** The SysML 2.0 language. */
   public static final Language SYSML;
 
@@ -251,6 +383,7 @@ public final class Sysml2Language {
       implicit.add(
           new Implicit.Entry(
               s(i[0]), List.of(i[1].split("::")), i.length > 2 ? List.of(i[2].split("::")) : null));
+    implicit.addAll(0, inContext());
     var literals = new HashMap<String, Map.Entry<String, String>>();
     literals.put("snapshot", Map.entry("portionKind", "snapshot"));
     literals.put("timeslice", Map.entry("portionKind", "timeslice"));

@@ -89,6 +89,18 @@
       "derived": true,
       "derivation": "org.architect.kerml.semantics",
       "multiplicity": "0..*"
+    },
+    {
+      "key": "supertypes",
+      "label": "All supertypes",
+      "type": {
+        "reference": [
+          "Type"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics",
+      "multiplicity": "0..*"
     }
   ],
   "contains": [

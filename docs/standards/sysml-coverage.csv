@@ -79,7 +79,7 @@ sysml-view:StateTransitionView,partial,diagram:StateTransitionView,"Presentation
 sysml:AcceptActionUsage,partial,AcceptActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AcceptActionUsage::[checkAcceptActionUsageReceiverBindingConnector],open,,
 sysml:AcceptActionUsage::[checkAcceptActionUsageSpecialization],open,,
-sysml:AcceptActionUsage::[checkAcceptActionUsageSubactionSpecialization],open,,
+sysml:AcceptActionUsage::[checkAcceptActionUsageSubactionSpecialization],implemented,AcceptActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:AcceptActionUsage::[checkAcceptActionUsageTriggerActionSpecialization],open,,
 sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadArgument],open,,
 sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadParameter],open,,
@@ -90,14 +90,14 @@ sysml:AcceptActionUsage::payloadArgument,open,,
 sysml:AcceptActionUsage::payloadParameter,open,,
 sysml:AcceptActionUsage::receiverArgument,open,,
 sysml:ActionDefinition,partial,ActionDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ActionDefinition::[checkActionDefinitionSpecialization],open,,
+sysml:ActionDefinition::[checkActionDefinitionSpecialization],implemented,ActionDefinition Type.supertypes,Implicit general Actions::Action (Sysml2ImplicitSpecializationTest)
 sysml:ActionDefinition::[deriveActionDefinitionAction],open,,
 sysml:ActionDefinition::action,open,,
 sysml:ActionUsage,partial,ActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ActionUsage::[checkActionUsageOwnedActionSpecialization],open,,
-sysml:ActionUsage::[checkActionUsageSpecialization],open,,
+sysml:ActionUsage::[checkActionUsageOwnedActionSpecialization],implemented,ActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:ActionUsage::[checkActionUsageSpecialization],implemented,ActionUsage Type.supertypes,Implicit general Actions::actions (Sysml2ImplicitSpecializationTest)
 sysml:ActionUsage::[checkActionUsageStateActionRedefinition],open,,
-sysml:ActionUsage::[checkActionUsageSubactionSpecialization],open,,
+sysml:ActionUsage::[checkActionUsageSubactionSpecialization],implemented,ActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:ActionUsage::actionDefinition,implemented,rule:ACTION_USAGE_DEFINITION,
 sysml:ActionUsage::argument(),open,,
 sysml:ActionUsage::inputParameter(),open,,
@@ -107,19 +107,19 @@ sysml:ActorMembership,open,,
 sysml:ActorMembership::[validateActorMembershipOwningType],implemented,RequirementDefinition/actors RequirementUsage/actors CaseDefinition/actors CaseUsage/actors generic:INVALID_OWNER_ROLE,Actors are a containment role of requirements and cases only
 sysml:ActorMembership::ownedActorParameter,open,,
 sysml:AllocationDefinition,partial,AllocationDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:AllocationDefinition::[checkAllocationDefinitionSpecialization],open,,
+sysml:AllocationDefinition::[checkAllocationDefinitionSpecialization],implemented,AllocationDefinition Type.supertypes,Implicit general Allocations::Allocation (Sysml2ImplicitSpecializationTest)
 sysml:AllocationDefinition::[deriveAllocationDefinitionAllocation],open,,
 sysml:AllocationDefinition::allocation,open,,
 sysml:AllocationUsage,partial,AllocationUsage,Stereotype without KerML resolution (SV2-01)
-sysml:AllocationUsage::[checkAllocationUsageSpecialization],open,,
+sysml:AllocationUsage::[checkAllocationUsageSpecialization],implemented,AllocationUsage Type.supertypes,Implicit general Allocations::allocations (Sysml2ImplicitSpecializationTest)
 sysml:AllocationUsage::allocationDefinition,open,,
 sysml:AnalysisCaseDefinition,partial,AnalysisCaseDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:AnalysisCaseDefinition::[checkAnalysisCaseDefinitionSpecialization],open,,
+sysml:AnalysisCaseDefinition::[checkAnalysisCaseDefinitionSpecialization],implemented,AnalysisCaseDefinition Type.supertypes,Implicit general AnalysisCases::AnalysisCase (Sysml2ImplicitSpecializationTest)
 sysml:AnalysisCaseDefinition::[deriveAnalysisCaseDefinitionResultExpression],open,,
 sysml:AnalysisCaseDefinition::resultExpression,open,,
 sysml:AnalysisCaseUsage,partial,AnalysisCaseUsage,Stereotype without KerML resolution (SV2-01)
-sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSpecialization],open,,
-sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSubAnalysisCaseSpecialization],open,,
+sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSpecialization],implemented,AnalysisCaseUsage Type.supertypes,Implicit general AnalysisCases::analysisCases (Sysml2ImplicitSpecializationTest)
+sysml:AnalysisCaseUsage::[checkAnalysisCaseUsageSubAnalysisCaseSpecialization],implemented,AnalysisCaseUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:AnalysisCaseUsage::[deriveAnalysisCaseUsageResultExpression],open,,
 sysml:AnalysisCaseUsage::analysisCaseDefinition,open,,
 sysml:AnalysisCaseUsage::resultExpression,open,,
@@ -131,9 +131,9 @@ sysml:AssertConstraintUsage::assertedConstraint,open,,
 sysml:AssignmentActionUsage,partial,AssignmentActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AssignmentActionUsage::[checkAssignmentActionUsageAccessedFeatureRedefinition],open,,
 sysml:AssignmentActionUsage::[checkAssignmentActionUsageReferentRedefinition],open,,
-sysml:AssignmentActionUsage::[checkAssignmentActionUsageSpecialization],open,,
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageSpecialization],implemented,AssignmentActionUsage Type.supertypes,Implicit general Actions::assignmentActions (Sysml2ImplicitSpecializationTest)
 sysml:AssignmentActionUsage::[checkAssignmentActionUsageStartingAtRedefinition],open,,
-sysml:AssignmentActionUsage::[checkAssignmentActionUsageSubactionSpecialization],open,,
+sysml:AssignmentActionUsage::[checkAssignmentActionUsageSubactionSpecialization],implemented,AssignmentActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:AssignmentActionUsage::[deriveAssignmentActionUsageReferent],open,,
 sysml:AssignmentActionUsage::[deriveAssignmentActionUsageValueExpression],open,,
 sysml:AssignmentActionUsage::[deriveAssignmentUsageTargetArgument],open,,
@@ -145,23 +145,23 @@ sysml:AssignmentActionUsage::valueExpression,open,,
 sysml:AttributeDefinition,partial,AttributeDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:AttributeDefinition::[validateAttributeDefinitionFeatures],implemented,rule:ATTRIBUTE_FEATURES_NONCOMPOSITE,"Attribute, reference, directed, event, connector and metadata usages are references by kind"
 sysml:AttributeUsage,partial,AttributeUsage,Stereotype without KerML resolution (SV2-01)
-sysml:AttributeUsage::[checkAttributeUsageSpecialization],open,,
+sysml:AttributeUsage::[checkAttributeUsageSpecialization],implemented,AttributeUsage Type.supertypes,Implicit general Base::dataValues (Sysml2ImplicitSpecializationTest)
 sysml:AttributeUsage::[validateAttributeUsageFeatures],implemented,rule:ATTRIBUTE_FEATURES_NONCOMPOSITE,"Attribute, reference, directed, event, connector and metadata usages are references by kind"
 sysml:AttributeUsage::[validateAttributeUsageIsReference],implemented,AttributeUsage.isReference,Derived true by org.architect.sysml2.text (SV2-03); Sysml2ReferenceTest
 sysml:AttributeUsage::attributeDefinition,implemented,rule:ATTRIBUTE_USAGE_DEFINITION,"Types are KerML data types, so library ScalarValues::Real types an attribute (SV2-04)"
 sysml:AttributeUsage::isReference,derived,AttributeUsage.isReference,Always true (SV2-03)
 sysml:BindingConnectorAsUsage,partial,BindingConnectorAsUsage,Stereotype without KerML resolution (SV2-01)
 sysml:CalculationDefinition,partial,CalculationDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:CalculationDefinition::[checkCalculationDefinitionSpecialization],open,,
+sysml:CalculationDefinition::[checkCalculationDefinitionSpecialization],implemented,CalculationDefinition Type.supertypes,Implicit general Calculations::Calculation (Sysml2ImplicitSpecializationTest)
 sysml:CalculationDefinition::[deriveCalculationUsageCalculation],open,,
 sysml:CalculationDefinition::calculation,open,,
 sysml:CalculationUsage,partial,CalculationUsage,Stereotype without KerML resolution (SV2-01)
-sysml:CalculationUsage::[checkCalculationUsageSpecialization],open,,
+sysml:CalculationUsage::[checkCalculationUsageSpecialization],implemented,CalculationUsage Type.supertypes,Implicit general Calculations::calculations (Sysml2ImplicitSpecializationTest)
 sysml:CalculationUsage::[checkCalculationUsageSubcalculationSpecialization],open,,
 sysml:CalculationUsage::calculationDefinition,implemented,rule:CALCULATION_USAGE_DEFINITION,
 sysml:CalculationUsage::modelLevelEvaluable(),open,,
 sysml:CaseDefinition,partial,CaseDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:CaseDefinition::[checkCaseDefinitionSpecialization],open,,
+sysml:CaseDefinition::[checkCaseDefinitionSpecialization],implemented,CaseDefinition Type.supertypes,Implicit general Cases::Case (Sysml2ImplicitSpecializationTest)
 sysml:CaseDefinition::[deriveCaseDefinitionActorParameter],open,,
 sysml:CaseDefinition::[deriveCaseDefinitionObjectiveRequirement],open,,
 sysml:CaseDefinition::[deriveCaseDefinitionSubjectParameter],open,,
@@ -172,8 +172,8 @@ sysml:CaseDefinition::actorParameter,open,,
 sysml:CaseDefinition::objectiveRequirement,open,,
 sysml:CaseDefinition::subjectParameter,open,,
 sysml:CaseUsage,partial,CaseUsage,Stereotype without KerML resolution (SV2-01)
-sysml:CaseUsage::[checkCaseUsageSpecialization],open,,
-sysml:CaseUsage::[checkCaseUsageSubcaseSpecialization],open,,
+sysml:CaseUsage::[checkCaseUsageSpecialization],implemented,CaseUsage Type.supertypes,Implicit general Cases::cases (Sysml2ImplicitSpecializationTest)
+sysml:CaseUsage::[checkCaseUsageSubcaseSpecialization],implemented,CaseUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:CaseUsage::[deriveCaseUsageActorParameter],open,,
 sysml:CaseUsage::[deriveCaseUsageObjectiveRequirement],open,,
 sysml:CaseUsage::[deriveCaseUsageSubjectParameter],open,,
@@ -185,10 +185,10 @@ sysml:CaseUsage::caseDefinition,open,,
 sysml:CaseUsage::objectiveRequirement,open,,
 sysml:CaseUsage::subjectParameter,open,,
 sysml:ConcernDefinition,partial,ConcernDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ConcernDefinition::[checkConcernDefinitionSpecialization],open,,
+sysml:ConcernDefinition::[checkConcernDefinitionSpecialization],implemented,ConcernDefinition Type.supertypes,Implicit general Requirements::ConcernCheck (Sysml2ImplicitSpecializationTest)
 sysml:ConcernUsage,partial,ConcernUsage,Stereotype without KerML resolution (SV2-01)
 sysml:ConcernUsage::[checkConcernUsageFramedConcernSpecialization],open,,
-sysml:ConcernUsage::[checkConcernUsageSpecialization],open,,
+sysml:ConcernUsage::[checkConcernUsageSpecialization],implemented,ConcernUsage Type.supertypes,Implicit general Requirements::concernChecks (Sysml2ImplicitSpecializationTest)
 sysml:ConcernUsage::concernDefinition,open,,
 sysml:ConjugatedPortDefinition,open,,
 sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionConjugatedPortDefinitionIsEmpty],folded,PortUsage.isConjugated,Conjugated port definitions are not stored: a conjugated typing is the original definition with isConjugated
@@ -201,27 +201,27 @@ sysml:ConjugatedPortTyping::[deriveConjugatedPortTypingPortDefinition],open,,
 sysml:ConjugatedPortTyping::conjugatedPortDefinition,open,,
 sysml:ConjugatedPortTyping::portDefinition,open,,
 sysml:ConnectionDefinition,partial,ConnectionDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ConnectionDefinition::[checkConnectionDefinitionBinarySpecialization],open,,
-sysml:ConnectionDefinition::[checkConnectionDefinitionSpecializations],open,,
+sysml:ConnectionDefinition::[checkConnectionDefinitionBinarySpecialization],implemented,ConnectionDefinition Type.supertypes,Implicit general Connections::BinaryConnection when it has two ends (Sysml2ImplicitSpecializationTest)
+sysml:ConnectionDefinition::[checkConnectionDefinitionSpecializations],implemented,ConnectionDefinition Type.supertypes,Implicit general Connections::Connection (Sysml2ImplicitSpecializationTest)
 sysml:ConnectionDefinition::[validateConnectionDefinitionIsSufficient],derived,ConnectionDefinition,Sufficient by kind; isSufficient is not consulted for connection definitions
 sysml:ConnectionDefinition::connectionEnd,open,,
 sysml:ConnectionDefinition::isSufficient,open,,
 sysml:ConnectionUsage,partial,ConnectionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ConnectionUsage::[checkConnectionUsageBinarySpecialization],open,,
-sysml:ConnectionUsage::[checkConnectionUsageSpecialization],open,,
+sysml:ConnectionUsage::[checkConnectionUsageBinarySpecialization],implemented,ConnectionUsage Type.supertypes,Implicit general Connections::binaryConnections when it has two ends (Sysml2ImplicitSpecializationTest)
+sysml:ConnectionUsage::[checkConnectionUsageSpecialization],implemented,ConnectionUsage Type.supertypes,Implicit general Connections::connections (Sysml2ImplicitSpecializationTest)
 sysml:ConnectionUsage::connectionDefinition,implemented,rule:CONNECTION_USAGE_DEFINITION,
 sysml:ConnectorAsUsage,abstract,ConnectorAsUsage,
 sysml:ConstraintDefinition,partial,ConstraintDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ConstraintDefinition::[checkConstraintDefinitionSpecialization],open,,
+sysml:ConstraintDefinition::[checkConstraintDefinitionSpecialization],implemented,ConstraintDefinition Type.supertypes,Implicit general Constraints::ConstraintCheck (Sysml2ImplicitSpecializationTest)
 sysml:ConstraintUsage,partial,ConstraintUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ConstraintUsage::[checkConstraintUsageCheckedConstraintSpecialization],open,,
-sysml:ConstraintUsage::[checkConstraintUsageRequirementConstraintSpecialization],open,,
-sysml:ConstraintUsage::[checkConstraintUsageSpecialization],open,,
+sysml:ConstraintUsage::[checkConstraintUsageCheckedConstraintSpecialization],implemented,ConstraintUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:ConstraintUsage::[checkConstraintUsageRequirementConstraintSpecialization],implemented,ConstraintUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:ConstraintUsage::[checkConstraintUsageSpecialization],implemented,ConstraintUsage Type.supertypes,Implicit general Constraints::constraintChecks (Sysml2ImplicitSpecializationTest)
 sysml:ConstraintUsage::constraintDefinition,implemented,rule:CONSTRAINT_USAGE_DEFINITION,
 sysml:ConstraintUsage::modelLevelEvaluable(),open,,
 sysml:ConstraintUsage::namingFeature(),open,,
 sysml:ControlNode,abstract,ControlNode,
-sysml:ControlNode::[checkControlNodeSpecialization],open,,
+sysml:ControlNode::[checkControlNodeSpecialization],implemented,ControlNode Type.supertypes,Implicit general Actions::Action::controls (Sysml2ImplicitSpecializationTest)
 sysml:ControlNode::[validateControlNodeIncomingSuccessions],derived,ControlNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
 sysml:ControlNode::[validateControlNodeIsComposite],implemented,rule:CONTROL_NODE_COMPOSITE,
 sysml:ControlNode::[validateControlNodeOutgoingSuccessions],derived,ControlNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
@@ -229,7 +229,7 @@ sysml:ControlNode::[validateControlNodeOwningType],implemented,rule:CONTROL_NODE
 sysml:ControlNode::multiplicityHasBounds(),open,,
 sysml:DecisionNode,partial,DecisionNode,Stereotype without KerML resolution (SV2-01)
 sysml:DecisionNode::[checkDecisionNodeOutgoingSuccessionSpecialization],open,,
-sysml:DecisionNode::[checkDecisionNodeSpecialization],open,,
+sysml:DecisionNode::[checkDecisionNodeSpecialization],implemented,DecisionNode Type.supertypes,Implicit general Actions::Action::decisions (Sysml2ImplicitSpecializationTest)
 sysml:DecisionNode::[validateDecisionNodeIncomingSuccessions],implemented,rule:DECISION_NODE_INCOMING,
 sysml:DecisionNode::[validateDecisionNodeOutgoingSuccessions],derived,DecisionNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
 sysml:Definition,partial,Definition,Stereotype without KerML resolution (SV2-01)
@@ -306,14 +306,14 @@ sysml:EnumerationDefinition::isVariation,partial,EnumerationDefinition.isVariati
 sysml:EnumerationUsage,partial,EnumerationUsage,Stereotype without KerML resolution (SV2-01)
 sysml:EnumerationUsage::enumerationDefinition,implemented,rule:ENUMERATION_USAGE_DEFINITION,
 sysml:EventOccurrenceUsage,partial,EventOccurrenceUsage,Stereotype without KerML resolution (SV2-01)
-sysml:EventOccurrenceUsage::[checkEventOccurrenceUsageSpecialization],open,,
+sysml:EventOccurrenceUsage::[checkEventOccurrenceUsageSpecialization],implemented,EventOccurrenceUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:EventOccurrenceUsage::[deriveEventOccurrenceUsageEventOccurrence],open,,
 sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageIsReference],derived,EventOccurrenceUsage,Referential by kind; isReference is the ref keyword and is not consulted
 sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageReference],implemented,EventOccurrenceUsage.eventOccurrence check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:EventOccurrenceUsage::eventOccurrence,partial,EventOccurrenceUsage.eventOccurrence,Stored without resolution or type checking (SV2-01)
 sysml:EventOccurrenceUsage::isReference,partial,EventOccurrenceUsage.isReference,Stored without resolution or type checking (SV2-01)
 sysml:ExhibitStateUsage,partial,ExhibitStateUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ExhibitStateUsage::[checkExhibitStateUsageSpecialization],open,,
+sysml:ExhibitStateUsage::[checkExhibitStateUsageSpecialization],implemented,ExhibitStateUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:ExhibitStateUsage::[validateExhibitStateUsageReference],implemented,ExhibitStateUsage.exhibitedState check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:ExhibitStateUsage::exhibitedState,partial,ExhibitStateUsage.exhibitedState,Stored without resolution or type checking (SV2-01)
 sysml:Expose,abstract,,
@@ -323,17 +323,17 @@ sysml:Expose::[validateExposeVisibility],derived,MembershipExpose NamespaceExpos
 sysml:Expose::isImportAll,open,,
 sysml:Expose::visibility,open,,
 sysml:FlowDefinition,partial,FlowDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:FlowDefinition::[checkFlowDefinitionBinarySpecialization],open,,
-sysml:FlowDefinition::[checkFlowDefinitionSpecialization],open,,
+sysml:FlowDefinition::[checkFlowDefinitionBinarySpecialization],implemented,FlowDefinition Type.supertypes,Implicit general Flows::Message when it has two ends (Sysml2ImplicitSpecializationTest)
+sysml:FlowDefinition::[checkFlowDefinitionSpecialization],implemented,FlowDefinition Type.supertypes,Implicit general Flows::MessageAction (Sysml2ImplicitSpecializationTest)
 sysml:FlowDefinition::[validateFlowDefinitionFlowEnds],implemented,rule:FLOW_DEFINITION_ENDS,
 sysml:FlowDefinition::flowEnd,open,,
 sysml:FlowUsage,partial,FlowUsage,Stereotype without KerML resolution (SV2-01)
 sysml:FlowUsage::[checkFlowUsageFlowSpecialization],open,,
-sysml:FlowUsage::[checkFlowUsageSpecialization],open,,
+sysml:FlowUsage::[checkFlowUsageSpecialization],implemented,FlowUsage Type.supertypes,Implicit general Flows::messages (Sysml2ImplicitSpecializationTest)
 sysml:FlowUsage::flowDefinition,open,,
 sysml:ForLoopActionUsage,partial,ForLoopActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ForLoopActionUsage::[checkForLoopActionUsageSpecialization],open,,
-sysml:ForLoopActionUsage::[checkForLoopActionUsageSubactionSpecialization],open,,
+sysml:ForLoopActionUsage::[checkForLoopActionUsageSpecialization],implemented,ForLoopActionUsage Type.supertypes,Implicit general Actions::forLoopActions (Sysml2ImplicitSpecializationTest)
+sysml:ForLoopActionUsage::[checkForLoopActionUsageSubactionSpecialization],implemented,ForLoopActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:ForLoopActionUsage::[checkForLoopActionUsageVarRedefinition],open,,
 sysml:ForLoopActionUsage::[deriveForLoopActionUsageLoopVariable],open,,
 sysml:ForLoopActionUsage::[deriveForLoopActionUsageSeqArgument],open,,
@@ -342,7 +342,7 @@ sysml:ForLoopActionUsage::[validateForLoopActionUsageParameters],folded,ForLoopA
 sysml:ForLoopActionUsage::loopVariable,partial,ForLoopActionUsage.loopVariable,Stored without resolution or type checking (SV2-01)
 sysml:ForLoopActionUsage::seqArgument,open,,
 sysml:ForkNode,partial,ForkNode,Stereotype without KerML resolution (SV2-01)
-sysml:ForkNode::[checkForkNodeSpecialization],open,,
+sysml:ForkNode::[checkForkNodeSpecialization],implemented,ForkNode Type.supertypes,Implicit general Actions::Action::forks (Sysml2ImplicitSpecializationTest)
 sysml:ForkNode::[validateForkNodeIncomingSuccessions],implemented,rule:FORK_NODE_INCOMING,
 sysml:FramedConcernMembership,open,,
 sysml:FramedConcernMembership::[validateFramedConcernMembershipConstraintKind],derived,RequirementDefinition/framedConcerns RequirementUsage/framedConcerns,The kind is the role
@@ -350,7 +350,7 @@ sysml:FramedConcernMembership::kind,open,,
 sysml:FramedConcernMembership::ownedConcern,open,,
 sysml:FramedConcernMembership::referencedConcern,open,,
 sysml:IfActionUsage,partial,IfActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:IfActionUsage::[checkIfActionUsageSpecialization],open,,
+sysml:IfActionUsage::[checkIfActionUsageSpecialization],implemented,IfActionUsage Type.supertypes,Implicit general Actions::ifThenActions (Sysml2ImplicitSpecializationTest)
 sysml:IfActionUsage::[checkIfActionUsageSubactionSpecialization],open,,
 sysml:IfActionUsage::[deriveIfActionUsageElseAction],open,,
 sysml:IfActionUsage::[deriveIfActionUsageIfArgument],open,,
@@ -360,26 +360,26 @@ sysml:IfActionUsage::elseAction,open,,
 sysml:IfActionUsage::ifArgument,open,,
 sysml:IfActionUsage::thenAction,open,,
 sysml:IncludeUseCaseUsage,partial,IncludeUseCaseUsage,Stereotype without KerML resolution (SV2-01)
-sysml:IncludeUseCaseUsage::[checkIncludeUseCaseSpecialization],open,,
+sysml:IncludeUseCaseUsage::[checkIncludeUseCaseSpecialization],implemented,IncludeUseCaseUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:IncludeUseCaseUsage::[validateIncludeUseCaseUsageReference],implemented,IncludeUseCaseUsage.includedUseCase check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:IncludeUseCaseUsage::useCaseIncluded,open,,
 sysml:InterfaceDefinition,partial,InterfaceDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:InterfaceDefinition::[checkInterfaceDefinitionBinarySpecialization],open,,
-sysml:InterfaceDefinition::[checkInterfaceDefinitionSpecialization],open,,
+sysml:InterfaceDefinition::[checkInterfaceDefinitionBinarySpecialization],implemented,InterfaceDefinition Type.supertypes,Implicit general Interfaces::BinaryInterface when it has two ends (Sysml2ImplicitSpecializationTest)
+sysml:InterfaceDefinition::[checkInterfaceDefinitionSpecialization],implemented,InterfaceDefinition Type.supertypes,Implicit general Interfaces::Interface (Sysml2ImplicitSpecializationTest)
 sysml:InterfaceDefinition::interfaceEnd,open,,
 sysml:InterfaceUsage,partial,InterfaceUsage,Stereotype without KerML resolution (SV2-01)
-sysml:InterfaceUsage::[checkInterfaceUsageBinarySpecialization],open,,
-sysml:InterfaceUsage::[checkInterfaceUsageSpecialization],open,,
+sysml:InterfaceUsage::[checkInterfaceUsageBinarySpecialization],implemented,InterfaceUsage Type.supertypes,Implicit general Interfaces::binaryInterfaces when it has two ends (Sysml2ImplicitSpecializationTest)
+sysml:InterfaceUsage::[checkInterfaceUsageSpecialization],implemented,InterfaceUsage Type.supertypes,Implicit general Interfaces::interfaces (Sysml2ImplicitSpecializationTest)
 sysml:InterfaceUsage::interfaceDefinition,open,,
 sysml:ItemDefinition,partial,ItemDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ItemDefinition::[checkItemDefinitionSpecialization],open,,
+sysml:ItemDefinition::[checkItemDefinitionSpecialization],implemented,ItemDefinition Type.supertypes,Implicit general Items::Item (Sysml2ImplicitSpecializationTest)
 sysml:ItemUsage,partial,ItemUsage,Stereotype without KerML resolution (SV2-01)
 sysml:ItemUsage::[checkItemUsageSpecialization],open,,
 sysml:ItemUsage::[checkItemUsageSubitemSpecialization],open,,
 sysml:ItemUsage::[deriveItemUsageItemDefinition],open,,
 sysml:ItemUsage::itemDefinition,implemented,rule:ITEM_USAGE_DEFINITION,
 sysml:JoinNode,partial,JoinNode,Stereotype without KerML resolution (SV2-01)
-sysml:JoinNode::[checkJoinNodeSpecialization],open,,
+sysml:JoinNode::[checkJoinNodeSpecialization],implemented,JoinNode Type.supertypes,Implicit general Actions::Action::joins (Sysml2ImplicitSpecializationTest)
 sysml:JoinNode::[validateJoinNodeOutgoingSuccessions],implemented,rule:JOIN_NODE_OUTGOING,
 sysml:LoopActionUsage,abstract,LoopActionUsage,
 sysml:LoopActionUsage::[deriveLoopActionUsageBodyAction],open,,
@@ -387,13 +387,13 @@ sysml:LoopActionUsage::bodyAction,open,,
 sysml:MembershipExpose,partial,MembershipExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:MergeNode,partial,MergeNode,Stereotype without KerML resolution (SV2-01)
 sysml:MergeNode::[checkMergeNodeIncomingSuccessionSpecialization],open,,
-sysml:MergeNode::[checkMergeNodeSpecialization],open,,
+sysml:MergeNode::[checkMergeNodeSpecialization],implemented,MergeNode Type.supertypes,Implicit general Actions::Action::merges (Sysml2ImplicitSpecializationTest)
 sysml:MergeNode::[validateMergeNodeIncomingSuccessions],derived,MergeNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
 sysml:MergeNode::[validateMergeNodeOutgoingSuccessions],implemented,rule:MERGE_NODE_OUTGOING,
 sysml:MetadataDefinition,partial,MetadataDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],open,,
+sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],implemented,MetadataDefinition Type.supertypes,Implicit general Metadata::MetadataItem (Sysml2ImplicitSpecializationTest)
 sysml:MetadataUsage,partial,MetadataUsage,Stereotype without KerML resolution (SV2-01)
-sysml:MetadataUsage::[checkMetadataUsageSpecialization],open,,
+sysml:MetadataUsage::[checkMetadataUsageSpecialization],implemented,MetadataUsage Type.supertypes,Implicit general Metadata::metadataItems (Sysml2ImplicitSpecializationTest)
 sysml:MetadataUsage::metadataDefinition,implemented,rule:METADATA_USAGE_DEFINITION,
 sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:ObjectiveMembership,open,,
@@ -405,10 +405,10 @@ sysml:OccurrenceDefinition::[checkOccurrenceDefinitionIndividualSpecialization],
 sysml:OccurrenceDefinition::[checkOccurrenceDefinitionMultiplicitySpecialization],open,,
 sysml:OccurrenceDefinition::isIndividual,partial,OccurrenceDefinition.isIndividual,Stored without resolution or type checking (SV2-01)
 sysml:OccurrenceUsage,partial,OccurrenceUsage,Stereotype without KerML resolution (SV2-01)
-sysml:OccurrenceUsage::[checkOccurrenceUsageSnapshotSpecialization],open,,
-sysml:OccurrenceUsage::[checkOccurrenceUsageSpecialization],open,,
-sysml:OccurrenceUsage::[checkOccurrenceUsageSuboccurrenceSpecialization],open,,
-sysml:OccurrenceUsage::[checkOccurrenceUsageTimeSliceSpecialization],open,,
+sysml:OccurrenceUsage::[checkOccurrenceUsageSnapshotSpecialization],implemented,OccurrenceUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:OccurrenceUsage::[checkOccurrenceUsageSpecialization],implemented,OccurrenceUsage Type.supertypes,Implicit general Occurrences::occurrences (Sysml2ImplicitSpecializationTest)
+sysml:OccurrenceUsage::[checkOccurrenceUsageSuboccurrenceSpecialization],implemented,OccurrenceUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:OccurrenceUsage::[checkOccurrenceUsageTimeSliceSpecialization],implemented,OccurrenceUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:OccurrenceUsage::[deriveOccurrenceUsageIndividualDefinition],open,,
 sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualDefinition],implemented,rule:INDIVIDUAL_DEFINITION,
 sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualUsage],implemented,rule:INDIVIDUAL_DEFINITION,
@@ -419,12 +419,12 @@ sysml:OccurrenceUsage::isIndividual,partial,OccurrenceUsage.isIndividual,Stored 
 sysml:OccurrenceUsage::occurrenceDefinition,implemented,rule:OCCURRENCE_USAGE_DEFINITION,
 sysml:OccurrenceUsage::portionKind,partial,OccurrenceUsage.portionKind,Stored without resolution or type checking (SV2-01)
 sysml:PartDefinition,partial,PartDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:PartDefinition::[checkPartDefinitionSpecialization],open,,
+sysml:PartDefinition::[checkPartDefinitionSpecialization],implemented,PartDefinition Type.supertypes,Implicit general Parts::Part (Sysml2ImplicitSpecializationTest)
 sysml:PartUsage,partial,PartUsage,Stereotype without KerML resolution (SV2-01)
-sysml:PartUsage::[checkPartUsageActorSpecialization],open,,
-sysml:PartUsage::[checkPartUsageSpecialization],open,,
-sysml:PartUsage::[checkPartUsageStakeholderSpecialization],open,,
-sysml:PartUsage::[checkPartUsageSubpartSpecialization],open,,
+sysml:PartUsage::[checkPartUsageActorSpecialization],implemented,PartUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:PartUsage::[checkPartUsageSpecialization],implemented,PartUsage Type.supertypes,Implicit general Parts::parts (Sysml2ImplicitSpecializationTest)
+sysml:PartUsage::[checkPartUsageStakeholderSpecialization],implemented,PartUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:PartUsage::[checkPartUsageSubpartSpecialization],implemented,PartUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:PartUsage::[derivePartUsagePartDefinition],open,,
 sysml:PartUsage::[validatePartUsagePartDefinition],partial,rule:PART_USAGE_PART_DEFINITION,"Checks authored typing only, not effective typing (SV2-01)"
 sysml:PartUsage::partDefinition,implemented,rule:PART_USAGE_PART_DEFINITION,
@@ -437,15 +437,15 @@ sysml:PortConjugation,open,,
 sysml:PortConjugation::conjugatedPortDefinition,open,,
 sysml:PortConjugation::originalPortDefinition,open,,
 sysml:PortDefinition,partial,PortDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:PortDefinition::[checkPortDefinitionSpecialization],open,,
+sysml:PortDefinition::[checkPortDefinitionSpecialization],implemented,PortDefinition Type.supertypes,Implicit general Ports::Port (Sysml2ImplicitSpecializationTest)
 sysml:PortDefinition::[derivePortDefinitionConjugatedPortDefinition],open,,
 sysml:PortDefinition::[validatePortDefinitionConjugatedPortDefinition],folded,PortUsage.isConjugated,Conjugated port definitions are not stored: a conjugated typing is the original definition with isConjugated
 sysml:PortDefinition::[validatePortDefinitionOwnedUsagesNotComposite],partial,rule:PORT_DEFINITION_NONCOMPOSITE,Direct children; directed usages count as references; inherited features are not checked
 sysml:PortDefinition::conjugatedPortDefinition,open,,
 sysml:PortUsage,partial,PortUsage,Stereotype without KerML resolution (SV2-01)
-sysml:PortUsage::[checkPortUsageOwnedPortSpecialization],open,,
-sysml:PortUsage::[checkPortUsageSpecialization],open,,
-sysml:PortUsage::[checkPortUsageSubportSpecialization],open,,
+sysml:PortUsage::[checkPortUsageOwnedPortSpecialization],implemented,PortUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:PortUsage::[checkPortUsageSpecialization],implemented,PortUsage Type.supertypes,Implicit general Ports::ports (Sysml2ImplicitSpecializationTest)
+sysml:PortUsage::[checkPortUsageSubportSpecialization],implemented,PortUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:PortUsage::[validatePortUsageIsReference],derived,PortUsage,Ports outside ports are referential by kind; isReference is the ref keyword and is not consulted
 sysml:PortUsage::[validatePortUsageNestedUsagesNotComposite],partial,rule:PORT_USAGE_NESTED_NOT_COMPOSITE,Direct children; directed usages count as references; inherited features are not checked
 sysml:PortUsage::portDefinition,implemented,rule:PORT_USAGE_DEFINITION,
@@ -457,13 +457,13 @@ sysml:ReferenceUsage::[validateReferenceUsageIsReference],implemented,ReferenceU
 sysml:ReferenceUsage::isReference,derived,ReferenceUsage.isReference,Always true (SV2-03)
 sysml:ReferenceUsage::namingFeature(),open,,
 sysml:RenderingDefinition,partial,RenderingDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:RenderingDefinition::[checkRenderingDefinitionSpecialization],open,,
+sysml:RenderingDefinition::[checkRenderingDefinitionSpecialization],implemented,RenderingDefinition Type.supertypes,Implicit general Views::Rendering (Sysml2ImplicitSpecializationTest)
 sysml:RenderingDefinition::[deriveRenderingDefinitionRendering],open,,
 sysml:RenderingDefinition::rendering,open,,
 sysml:RenderingUsage,partial,RenderingUsage,Stereotype without KerML resolution (SV2-01)
 sysml:RenderingUsage::[checkRenderingUsageRedefinition],open,,
-sysml:RenderingUsage::[checkRenderingUsageSpecialization],open,,
-sysml:RenderingUsage::[checkRenderingUsageSubrenderingSpecialization],open,,
+sysml:RenderingUsage::[checkRenderingUsageSpecialization],implemented,RenderingUsage Type.supertypes,Implicit general Views::renderings (Sysml2ImplicitSpecializationTest)
+sysml:RenderingUsage::[checkRenderingUsageSubrenderingSpecialization],implemented,RenderingUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:RenderingUsage::renderingDefinition,open,,
 sysml:RequirementConstraintKind,open,,
 sysml:RequirementConstraintKind::assumption,open,,
@@ -476,7 +476,7 @@ sysml:RequirementConstraintMembership::kind,open,,
 sysml:RequirementConstraintMembership::ownedConstraint,open,,
 sysml:RequirementConstraintMembership::referencedConstraint,open,,
 sysml:RequirementDefinition,partial,RequirementDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:RequirementDefinition::[checkRequirementDefinitionSpecialization],open,,
+sysml:RequirementDefinition::[checkRequirementDefinitionSpecialization],implemented,RequirementDefinition Type.supertypes,Implicit general Requirements::RequirementCheck (Sysml2ImplicitSpecializationTest)
 sysml:RequirementDefinition::[deriveRequirementDefinitionActorParameter],open,,
 sysml:RequirementDefinition::[deriveRequirementDefinitionAssumedConstraint],open,,
 sysml:RequirementDefinition::[deriveRequirementDefinitionFramedConcern],open,,
@@ -497,8 +497,8 @@ sysml:RequirementDefinition::text,open,,
 sysml:RequirementUsage,partial,RequirementUsage,Stereotype without KerML resolution (SV2-01)
 sysml:RequirementUsage::[checkRequirementUsageObjectiveRedefinition],open,,
 sysml:RequirementUsage::[checkRequirementUsageRequirementVerificationSpecialization],open,,
-sysml:RequirementUsage::[checkRequirementUsageSpecialization],open,,
-sysml:RequirementUsage::[checkRequirementUsageSubrequirementSpecialization],open,,
+sysml:RequirementUsage::[checkRequirementUsageSpecialization],implemented,RequirementUsage Type.supertypes,Implicit general Requirements::requirementChecks (Sysml2ImplicitSpecializationTest)
+sysml:RequirementUsage::[checkRequirementUsageSubrequirementSpecialization],implemented,RequirementUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:RequirementUsage::[deriveRequirementUsageActorParameter],open,,
 sysml:RequirementUsage::[deriveRequirementUsageAssumedConstraint],open,,
 sysml:RequirementUsage::[deriveRequirementUsageFramedConcern],open,,
@@ -531,8 +531,8 @@ sysml:SatisfyRequirementUsage::[validateSatisfyRequirementUsageReference],implem
 sysml:SatisfyRequirementUsage::satisfiedRequirement,partial,SatisfyRequirementUsage.satisfiedRequirement,Stored without resolution or type checking (SV2-01)
 sysml:SatisfyRequirementUsage::satisfyingFeature,partial,SatisfyRequirementUsage.satisfyingFeature,Stored without resolution or type checking (SV2-01)
 sysml:SendActionUsage,partial,SendActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:SendActionUsage::[checkSendActionUsageSpecialization],open,,
-sysml:SendActionUsage::[checkSendActionUsageSubactionSpecialization],open,,
+sysml:SendActionUsage::[checkSendActionUsageSpecialization],implemented,SendActionUsage Type.supertypes,Implicit general Actions::sendActions (Sysml2ImplicitSpecializationTest)
+sysml:SendActionUsage::[checkSendActionUsageSubactionSpecialization],implemented,SendActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:SendActionUsage::[deriveSendActionUsagePayloadArgument],open,,
 sysml:SendActionUsage::[deriveSendActionUsageReceiverArgument],open,,
 sysml:SendActionUsage::[deriveSendActionUsageSenderArgument],open,,
@@ -544,7 +544,7 @@ sysml:StakeholderMembership,open,,
 sysml:StakeholderMembership::[validateStakeholderMembershipOwningType],implemented,RequirementDefinition/stakeholders RequirementUsage/stakeholders generic:INVALID_OWNER_ROLE,
 sysml:StakeholderMembership::ownedStakeholderParameter,open,,
 sysml:StateDefinition,partial,StateDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:StateDefinition::[checkStateDefinitionSpecialization],open,,
+sysml:StateDefinition::[checkStateDefinitionSpecialization],implemented,StateDefinition Type.supertypes,Implicit general States::StateAction (Sysml2ImplicitSpecializationTest)
 sysml:StateDefinition::[deriveStateDefinitionDoAction],open,,
 sysml:StateDefinition::[deriveStateDefinitionEntryAction],open,,
 sysml:StateDefinition::[deriveStateDefinitionExitAction],open,,
@@ -565,10 +565,10 @@ sysml:StateSubactionMembership::[validateStateSubactionMembershipOwningType],imp
 sysml:StateSubactionMembership::action,open,,
 sysml:StateSubactionMembership::kind,open,,
 sysml:StateUsage,partial,StateUsage,Stereotype without KerML resolution (SV2-01)
-sysml:StateUsage::[checkStateUsageExclusiveStateSpecialization],open,,
-sysml:StateUsage::[checkStateUsageOwnedStateSpecialization],open,,
-sysml:StateUsage::[checkStateUsageSpecialization],open,,
-sysml:StateUsage::[checkStateUsageSubstateSpecialization],open,,
+sysml:StateUsage::[checkStateUsageExclusiveStateSpecialization],implemented,StateUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:StateUsage::[checkStateUsageOwnedStateSpecialization],implemented,StateUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
+sysml:StateUsage::[checkStateUsageSpecialization],implemented,StateUsage Type.supertypes,Implicit general States::stateActions (Sysml2ImplicitSpecializationTest)
+sysml:StateUsage::[checkStateUsageSubstateSpecialization],implemented,StateUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:StateUsage::[deriveStateUsageDoAction],open,,
 sysml:StateUsage::[deriveStateUsageEntryAction],open,,
 sysml:StateUsage::[deriveStateUsageExitAction],open,,
@@ -585,10 +585,10 @@ sysml:SubjectMembership::[validateSubjectMembershipOwningType],implemented,Requi
 sysml:SubjectMembership::ownedSubjectParameter,open,,
 sysml:SuccessionAsUsage,partial,SuccessionAsUsage,Stereotype without KerML resolution (SV2-01)
 sysml:SuccessionFlowUsage,partial,SuccessionFlowUsage,Stereotype without KerML resolution (SV2-01)
-sysml:SuccessionFlowUsage::[checkSuccessionFlowUsageSpecialization],open,,
+sysml:SuccessionFlowUsage::[checkSuccessionFlowUsageSpecialization],implemented,SuccessionFlowUsage Type.supertypes,Implicit general Flows::successionFlows (Sysml2ImplicitSpecializationTest)
 sysml:TerminateActionUsage,partial,TerminateActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:TerminateActionUsage::[checkTerminateActionUsageSpecialization],open,,
-sysml:TerminateActionUsage::[checkTerminateActionUsageSubactionSpecialization],open,,
+sysml:TerminateActionUsage::[checkTerminateActionUsageSpecialization],implemented,TerminateActionUsage Type.supertypes,Implicit general Actions::terminateActions (Sysml2ImplicitSpecializationTest)
+sysml:TerminateActionUsage::[checkTerminateActionUsageSubactionSpecialization],implemented,TerminateActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:TerminateActionUsage::[deriveTerminateActionUsageTerminatedOccurrenceArgument],open,,
 sysml:TerminateActionUsage::terminatedOccurrenceArgument,open,,
 sysml:TransitionFeatureKind,open,,
@@ -603,11 +603,11 @@ sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipTriggerAc
 sysml:TransitionFeatureMembership::kind,open,,
 sysml:TransitionFeatureMembership::transitionFeature,open,,
 sysml:TransitionUsage,partial,TransitionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:TransitionUsage::[checkTransitionUsageActionSpecialization],open,,
+sysml:TransitionUsage::[checkTransitionUsageActionSpecialization],implemented,TransitionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:TransitionUsage::[checkTransitionUsagePayloadSpecialization],open,,
 sysml:TransitionUsage::[checkTransitionUsageSourceBindingConnector],open,,
-sysml:TransitionUsage::[checkTransitionUsageSpecialization],open,,
-sysml:TransitionUsage::[checkTransitionUsageStateSpecialization],open,,
+sysml:TransitionUsage::[checkTransitionUsageSpecialization],implemented,TransitionUsage Type.supertypes,Implicit general Actions::transitionActions (Sysml2ImplicitSpecializationTest)
+sysml:TransitionUsage::[checkTransitionUsageStateSpecialization],implemented,TransitionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:TransitionUsage::[checkTransitionUsageSuccessionBindingConnector],open,,
 sysml:TransitionUsage::[checkTransitionUsageSuccessionSourceSpecialization],open,,
 sysml:TransitionUsage::[checkTransitionUsageTransitionFeatureSpecialization],open,,
@@ -719,12 +719,12 @@ sysml:Usage::usage,open,,
 sysml:Usage::variant,open,,
 sysml:Usage::variantMembership,open,,
 sysml:UseCaseDefinition,partial,UseCaseDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:UseCaseDefinition::[checkUseCaseDefinitionSpecialization],open,,
+sysml:UseCaseDefinition::[checkUseCaseDefinitionSpecialization],implemented,UseCaseDefinition Type.supertypes,Implicit general UseCases::UseCase (Sysml2ImplicitSpecializationTest)
 sysml:UseCaseDefinition::[deriveUseCaseDefinitionIncludedUseCase],open,,
 sysml:UseCaseDefinition::includedUseCase,open,,
 sysml:UseCaseUsage,partial,UseCaseUsage,Stereotype without KerML resolution (SV2-01)
-sysml:UseCaseUsage::[checkUseCaseUsageSpecialization],open,,
-sysml:UseCaseUsage::[checkUseCaseUsageSubUseCaseSpecialization],open,,
+sysml:UseCaseUsage::[checkUseCaseUsageSpecialization],implemented,UseCaseUsage Type.supertypes,Implicit general UseCases::useCases (Sysml2ImplicitSpecializationTest)
+sysml:UseCaseUsage::[checkUseCaseUsageSubUseCaseSpecialization],implemented,UseCaseUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:UseCaseUsage::[deriveUseCaseUsageIncludedUseCase],open,,
 sysml:UseCaseUsage::includedUseCase,open,,
 sysml:UseCaseUsage::useCaseDefinition,open,,
@@ -732,17 +732,17 @@ sysml:VariantMembership,open,,
 sysml:VariantMembership::[validateVariantMembershipOwningNamespace],implemented,Usage/variants Definition/variants rule:VARIANT_OWNER,
 sysml:VariantMembership::ownedVariantUsage,open,,
 sysml:VerificationCaseDefinition,partial,VerificationCaseDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:VerificationCaseDefinition::[checkVerificationCaseSpecialization],open,,
+sysml:VerificationCaseDefinition::[checkVerificationCaseSpecialization],implemented,VerificationCaseDefinition Type.supertypes,Implicit general VerificationCases::VerificationCase (Sysml2ImplicitSpecializationTest)
 sysml:VerificationCaseDefinition::[deriveVerificationCaseDefinitionVerifiedRequirement],open,,
 sysml:VerificationCaseDefinition::verifiedRequirement,open,,
 sysml:VerificationCaseUsage,partial,VerificationCaseUsage,Stereotype without KerML resolution (SV2-01)
 sysml:VerificationCaseUsage::[checkVerificationCaseUsageSpecialization],open,,
-sysml:VerificationCaseUsage::[checkVerificationCaseUsageSubVerificationCaseSpecialization],open,,
+sysml:VerificationCaseUsage::[checkVerificationCaseUsageSubVerificationCaseSpecialization],implemented,VerificationCaseUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:VerificationCaseUsage::[deriveVerificationCaseUsageVerifiedRequirement],open,,
 sysml:VerificationCaseUsage::verificationCaseDefinition,open,,
 sysml:VerificationCaseUsage::verifiedRequirement,open,,
 sysml:ViewDefinition,partial,ViewDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ViewDefinition::[checkViewDefinitionSpecialization],open,,
+sysml:ViewDefinition::[checkViewDefinitionSpecialization],implemented,ViewDefinition Type.supertypes,Implicit general Views::View (Sysml2ImplicitSpecializationTest)
 sysml:ViewDefinition::[deriveViewDefinitionSatisfiedViewpoint],open,,
 sysml:ViewDefinition::[deriveViewDefinitionViewCondition],open,,
 sysml:ViewDefinition::[deriveViewDefinitionViewRendering],open,,
@@ -758,8 +758,8 @@ sysml:ViewRenderingMembership::[validateViewRenderingMembershipOwningType],open,
 sysml:ViewRenderingMembership::ownedRendering,open,,
 sysml:ViewRenderingMembership::referencedRendering,open,,
 sysml:ViewUsage,partial,ViewUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ViewUsage::[checkViewUsageSpecialization],open,,
-sysml:ViewUsage::[checkViewUsageSubviewSpecialization],open,,
+sysml:ViewUsage::[checkViewUsageSpecialization],implemented,ViewUsage Type.supertypes,Implicit general Views::views (Sysml2ImplicitSpecializationTest)
+sysml:ViewUsage::[checkViewUsageSubviewSpecialization],implemented,ViewUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:ViewUsage::[deriveViewUsageExposedElement],open,,
 sysml:ViewUsage::[deriveViewUsageSatisfiedViewpoint],open,,
 sysml:ViewUsage::[deriveViewUsageViewCondition],open,,
@@ -772,18 +772,18 @@ sysml:ViewUsage::viewCondition,open,,
 sysml:ViewUsage::viewDefinition,implemented,rule:VIEW_USAGE_DEFINITION,
 sysml:ViewUsage::viewRendering,open,,
 sysml:ViewpointDefinition,partial,ViewpointDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:ViewpointDefinition::[checkViewpointDefinitionSpecialization],open,,
+sysml:ViewpointDefinition::[checkViewpointDefinitionSpecialization],implemented,ViewpointDefinition Type.supertypes,Implicit general Views::ViewpointCheck (Sysml2ImplicitSpecializationTest)
 sysml:ViewpointDefinition::[deriveViewpointDefinitionViewpointStakeholder],open,,
 sysml:ViewpointDefinition::viewpointStakeholder,open,,
 sysml:ViewpointUsage,partial,ViewpointUsage,Stereotype without KerML resolution (SV2-01)
-sysml:ViewpointUsage::[checkViewpointUsageSpecialization],open,,
-sysml:ViewpointUsage::[checkViewpointUsageViewpointSatisfactionSpecialization],open,,
+sysml:ViewpointUsage::[checkViewpointUsageSpecialization],implemented,ViewpointUsage Type.supertypes,Implicit general Views::viewpointChecks (Sysml2ImplicitSpecializationTest)
+sysml:ViewpointUsage::[checkViewpointUsageViewpointSatisfactionSpecialization],implemented,ViewpointUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:ViewpointUsage::[deriveViewpointUsageViewpointStakeholder],open,,
 sysml:ViewpointUsage::viewpointDefinition,open,,
 sysml:ViewpointUsage::viewpointStakeholder,open,,
 sysml:WhileLoopActionUsage,partial,WhileLoopActionUsage,Stereotype without KerML resolution (SV2-01)
-sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSpecialization],open,,
-sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSubactionSpecialization],open,,
+sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSpecialization],implemented,WhileLoopActionUsage Type.supertypes,Implicit general Actions::whileLoopActions (Sysml2ImplicitSpecializationTest)
+sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSubactionSpecialization],implemented,WhileLoopActionUsage Type.supertypes,Implicit general in context (Sysml2SemanticsTest.usagesSpecializeTheLibraryFeaturesOfTheirContext)
 sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageUntilArgument],open,,
 sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageWhileArgument],open,,
 sysml:WhileLoopActionUsage::[validateWhileLoopActionUsage],folded,WhileLoopActionUsage.condition WhileLoopActionUsage.until,The parameters are the condition and until texts

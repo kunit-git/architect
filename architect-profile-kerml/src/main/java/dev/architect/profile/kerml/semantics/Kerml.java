@@ -395,20 +395,39 @@ public final class Kerml {
       // The implied general (Parts::Part for a part definition) is added unless the type
       // already specializes it through its own generals (SysML 2.0 §8.4, KerML 1.0 §8.4). A
       // feature keeps KerML's rule: its typings alone do not count.
+      // The generals of its context (a composite action of an action subsets subactions) come
+      // first; the general of its kind is then usually implied by them.
+      var candidates = new ArrayList<UUID>(implicit.contextual(this, item));
       var general = implicit.general(this, item);
-      if (general != null && !general.equals(type)) {
+      if (general != null) candidates.add(general);
+      int explicit = out.size();
+      for (var g : candidates) {
+        if (g.equals(type)) continue;
         boolean needed =
             feature
                     && isA(item, new StereotypeId(KermlProfile.NS, "Feature"))
                     && implicitOnlyWhenBare(item)
-                ? out.size() == typings
-                : !reaches(type, out, general);
-        if (needed) out.add(general);
+                ? explicit == typings
+                : !reaches(type, out, g);
+        if (needed) out.add(g);
       }
     }
     var result = List.copyOf(new LinkedHashSet<>(out));
     generals.put(type, result);
     return result;
+  }
+
+  /**
+   * True if {@code feature} is composite: stored for a KerML feature; for a language's usage
+   * (SysML), unless it is a reference, directed or an end.
+   */
+  public boolean isComposite(Item feature) {
+    var v = feature.values();
+    if (feature.stereotype().namespace().equals(KermlProfile.NS))
+      return v.get("isComposite") instanceof Value.Bool b && b.value();
+    if (v.get("isReference") instanceof Value.Bool b && b.value()) return false;
+    if (v.get("direction") != null) return false;
+    return !(v.get("isEnd") instanceof Value.Bool e && e.value());
   }
 
   /** KerML features take their implied subsetting only without subsettings of their own. */
