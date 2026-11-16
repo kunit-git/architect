@@ -4,6 +4,7 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.ItemLookup;
 import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.*;
+import dev.architect.profiles.model.ModelQueries;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
@@ -15,7 +16,9 @@ import java.util.*;
  * order for multi-valued properties, ID order for items. Each evaluation step and each produced
  * member (including intermediate collections) costs one unit of a fixed budget, charged before
  * allocation; exceeding it throws {@link LimitExceeded}, which validation reports as {@code
- * RULE_LIMIT_EXCEEDED} rather than treating the rule as satisfied.
+ * RULE_LIMIT_EXCEEDED} rather than treating the rule as satisfied. The whole-model queries {@code
+ * items} and {@code referrers} are answered by {@link ModelQueries} and cost one step plus one per
+ * member they yield, so a rule's cost does not grow with unrelated items (FIX_ARCH.md B1).
  */
 final class Evaluator {
   /** The step budget of one constraint evaluated for one item. */
@@ -32,11 +35,23 @@ final class Evaluator {
 
   private final ProfileEnvironment env;
   private final ItemLookup model;
+  private final ModelQueries queries;
   private int remaining;
 
   Evaluator(ProfileEnvironment env, ItemLookup model) {
+    this(env, model, ModelQueries.scan(env, model));
+  }
+
+  /** An evaluator sharing {@code queries}, built once for {@code model} by its caller. */
+  Evaluator(ProfileEnvironment env, ItemLookup model, ModelQueries queries) {
     this.env = env;
     this.model = model;
+    this.queries = queries;
+  }
+
+  /** The steps the last evaluation spent, for tests of a rule's cost. */
+  int spent() {
+    return BUDGET - remaining;
   }
 
   /** True when {@code rule} evaluates to the single value {@code true} for {@code self}. */
@@ -133,10 +148,8 @@ final class Evaluator {
           }
           case Expr.Items i -> {
             var out = new BudgetList<Object>();
-            for (var x : model.items()) {
-              spend(1);
-              if (env.isA(x.stereotype(), i.stereotype())) out.add(x);
-            }
+            spend(1);
+            for (var x : queries.extent(i.stereotype())) out.add(x);
             yield out;
           }
           case Expr.IsA i -> {
@@ -233,22 +246,8 @@ final class Evaluator {
     }
     var out = new BudgetList<Object>();
     if (targets.isEmpty()) return out;
-    for (var item : model.items()) {
-      spend(1);
-      for (var reference : Values.references(env, item, () -> spend(1))) {
-        spend(1);
-        var last =
-            reference.path().segments().reversed().stream()
-                .filter(String.class::isInstance)
-                .findFirst();
-        if (last.isPresent()
-            && last.get().equals(r.key())
-            && targets.contains(reference.target())) {
-          out.add(item);
-          break;
-        }
-      }
-    }
+    spend(1);
+    for (var item : queries.referrers(targets, r.key())) out.add(item);
     return out;
   }
 

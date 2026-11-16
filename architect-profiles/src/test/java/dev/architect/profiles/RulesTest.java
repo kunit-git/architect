@@ -142,8 +142,12 @@ class RulesTest {
         () -> new Evaluator(env, m.lookup()).evaluate(rule("{'prop':'tags'}"), self));
   }
 
+  /**
+   * Incoming references are answered from maps built once per run (FIX_ARCH.md P1): a rule pays for
+   * the referrers it yields, each once, not for the references scanned to find them.
+   */
   @Test
-  void incomingReferenceTraversalSharesTheEvaluationBudget() {
+  void incomingReferencesAreChargedPerReferrerNotPerReference() {
     var referenceEnv =
         compile(
                 new Pkg(T)
@@ -159,11 +163,10 @@ class RulesTest {
             null,
             sid(T + ":Model"),
             Map.of("links", new Many(Collections.nCopies(Evaluator.BUDGET, new Ref(id)))));
-    assertThrows(
-        Evaluator.LimitExceeded.class,
-        () ->
-            new Evaluator(referenceEnv, ItemLookup.of(List.of(self)))
-                .evaluate(new Expr.Referrers("links", new Expr.Var("self")), self));
+    var evaluator = new Evaluator(referenceEnv, ItemLookup.of(List.of(self)));
+    assertEquals(
+        List.of(self), evaluator.evaluate(new Expr.Referrers("links", new Expr.Var("self")), self));
+    assertTrue(evaluator.spent() < 10, "spent " + evaluator.spent());
   }
 
   @Test

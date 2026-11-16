@@ -50,7 +50,9 @@ public final class Validation {
 
   private List<Finding> check(ItemLookup model, boolean semantic) {
     var out = new ArrayList<Finding>();
-    for (var item : model.items()) out.addAll(check(model, item, semantic));
+    // One set of whole-model query maps for the run, shared by every rule of every item.
+    var queries = dev.architect.profiles.model.ModelQueries.scan(env, model);
+    for (var item : model.items()) out.addAll(check(model, item, semantic, queries));
     var groups = new HashMap<Ordering.Scope, Map<dev.architect.model.OrderKey, UUID>>();
     for (var item : model.items()) {
       if (item.order() == null) continue;
@@ -93,13 +95,17 @@ public final class Validation {
 
   /** One item: its conformance and the constraints targeting its stereotype. */
   public List<Finding> check(ItemLookup model, Item item) {
-    return check(model, item, true);
+    return check(model, item, true, dev.architect.profiles.model.ModelQueries.scan(env, model));
   }
 
-  private List<Finding> check(ItemLookup model, Item item, boolean semantic) {
+  private List<Finding> check(
+      ItemLookup model,
+      Item item,
+      boolean semantic,
+      dev.architect.profiles.model.ModelQueries queries) {
     var out = new ArrayList<>(new Conformance(env, model).check(item));
     if (env.stereotype(item.stereotype()).isEmpty()) return out;
-    var evaluator = new Evaluator(env, model);
+    var evaluator = new Evaluator(env, model, queries);
     for (var c : env.constraints(item.stereotype())) {
       if (!semantic && !c.category().blocksEdits()) continue;
       var path = c.fields().isEmpty() ? "" : c.fields().getFirst();

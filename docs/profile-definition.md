@@ -622,9 +622,16 @@ literals compare by name in code-point order, so a literal equals the text of it
 references compare by ID, and a reference equals its target. Booleans compare only for equality.
 *Order* is deterministic: stored order for list values, ID order for items. *Limits:* a rule has at
 most 512 expression nodes (`RULE_TOO_COMPLEX`); each evaluation for one item has a budget of
-100,000 steps, charged for evaluated expressions, scanned items/values and produced members
+100,000 steps, charged for evaluated expressions, scanned values and produced members
 (including intermediate collections). Collection growth is charged before allocation, and exceeding it reports
-`RULE_LIMIT_EXCEEDED` (category of the constraint, severity error). The compiler checks that
+`RULE_LIMIT_EXCEEDED` (category of the constraint, severity error). The whole-model queries
+`items` and `referrers` are answered from an index of the model built once per validation run:
+each costs one step plus one per item it yields, never a step per item of the model, so a rule's
+cost does not grow with unrelated content and a large valid model does not report
+`RULE_LIMIT_EXCEEDED` because of its size. (Before this, both scanned the model for each
+evaluated item; a rule that passed then still passes, and one that exceeded its budget only
+because of the model's size now reports its real result.) A rule over `items` evaluated for every
+item of a stereotype (uniqueness of names, for example) is still quadratic in that extent. The compiler checks that
 variables are bound, keys and stereotypes exist in the package's visible closure, and that
 `follow`/`referrers` keys are references.
 
