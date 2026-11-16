@@ -181,4 +181,59 @@ class TextToolsTest {
       assertEquals(2L, session.state().revision());
     }
   }
+
+  @Test
+  void anArchiveTravelsAsBase64() throws Exception {
+    var capabilities = KermlProfile.install(Capabilities.none());
+    var runtime = new ProfileRuntime(capabilities, Map.of(), Layouts.standard());
+    var env =
+        Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
+            .environment();
+    var dir = temp.resolve("k");
+    var initial = Snapshot.create(UUID.randomUUID(), "K", env);
+    var seed = new Editor(initial, UUID::randomUUID, 10, Map.of());
+    seed.execute(
+        TextEdits.edit(
+            TextEdits.read(
+                TextEdits.notation(env).orElseThrow(),
+                initial,
+                initial.modelId(),
+                "package P { class A; }",
+                null,
+                UUID::randomUUID)));
+    try (var store = GenericStore.create(dir, seed.state().snapshot())) {}
+    dev.architect.interchange.Formats.install(
+        List.of(dev.architect.interchange.sysml.KparFormat.INSTANCE));
+    try (var session =
+        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "desktop-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              runtime);
+      var export = tools.call(reader, "export_model", args("format", "kpar"));
+      assertEquals("base64", export.get("encoding"));
+      var content = (String) export.get("content");
+      var preview =
+          tools.call(
+              reader,
+              "preview_import",
+              args("format", "kpar", "content", content, "encoding", "base64", "source", "k"));
+      assertEquals(0, preview.get("created"), preview.toString());
+      assertEquals(0, preview.get("updated"), preview.toString());
+      var thrown =
+          assertThrows(
+              ToolError.class,
+              () ->
+                  tools.call(
+                      reader,
+                      "preview_import",
+                      args(
+                          "format", "kpar", "content", "%%", "encoding", "base64", "source", "k")));
+      assertTrue(thrown.getMessage().contains("base64"), thrown.getMessage());
+    } finally {
+      dev.architect.interchange.Formats.install(List.of());
+    }
+  }
 }

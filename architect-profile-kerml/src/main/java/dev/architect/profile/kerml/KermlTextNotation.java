@@ -67,6 +67,22 @@ public final class KermlTextNotation implements TextNotation {
     return new Rendering(text, spans, tokens(text));
   }
 
+  /**
+   * The text of some of a scope's members, in the given order, as {@link #print} writes them: one
+   * file of a project archive. References are written as they resolve from the scope.
+   */
+  public String printMembers(ProfileEnvironment env, ItemLookup model, List<UUID> members) {
+    var kerml = Kerml.cached(env, model);
+    synchronized (kerml) {
+      return Printer.print(TextWriter.write(kerml, members, language).root(), language.dialect());
+    }
+  }
+
+  /** The members of {@code scope} in the order {@link #print} writes them. */
+  public static List<Item> members(ItemLookup model, UUID scope) {
+    return ordered(model.children(scope));
+  }
+
   @Override
   public TextChange parse(
       ProfileEnvironment env,
@@ -75,6 +91,22 @@ public final class KermlTextNotation implements TextNotation {
       String text,
       Rendering previous,
       Supplier<UUID> ids) {
+    return parse(env, model, scope, text, previous, ids, false);
+  }
+
+  /**
+   * {@link #parse}; with {@code additive} the text adds to the scope instead of standing for its
+   * content (a file import): its top-level elements match the scope's by kind and name only, never
+   * by position, so an element the text does not name is never renamed or overwritten.
+   */
+  public TextChange parse(
+      ProfileEnvironment env,
+      ItemLookup model,
+      UUID scope,
+      String text,
+      Rendering previous,
+      Supplier<UUID> ids,
+      boolean additive) {
     var parsed = Parser.parse(text, language.dialect());
     var diagnostics = new ArrayList<TextDiagnostic>();
     for (var d : parsed.diagnostics())
@@ -89,7 +121,7 @@ public final class KermlTextNotation implements TextNotation {
     for (var n : read.notes()) notes.add(n.message());
     if (!diagnostics.isEmpty()) return new TextChange(List.of(), Set.of(), diagnostics, notes);
 
-    var matched = match(model, scope, read.items());
+    var matched = match(model, scope, read.items(), additive);
     // Unmatched elements are new: they take fresh IDs.
     var idMap = new HashMap<UUID, UUID>(matched);
     for (var i : read.items()) idMap.computeIfAbsent(i.id(), k -> ids.get());
@@ -101,7 +133,7 @@ public final class KermlTextNotation implements TextNotation {
     var before = previous != null ? previous : print(env, model, scope);
     var rank = new HashMap<UUID, Integer>();
     before.spans().forEach((id, r) -> rank.put(id, r.start()));
-    var kept = keep(env, model, remapped, rank);
+    var kept = keep(env, model, remapped, rank, additive ? scope : null);
 
     var records = new ArrayList<Item>();
     for (var i : kept) {
@@ -111,11 +143,12 @@ public final class KermlTextNotation implements TextNotation {
     var deletions = new TreeSet<UUID>();
     for (var id : descendants(model, scope)) if (!oldIds.contains(id)) deletions.add(id);
     // A deleted owner takes its members with it: name only the outermost.
+    var all = Set.copyOf(deletions);
     deletions.removeIf(
         id ->
             model
                 .item(id)
-                .map(i -> i.ownerId() != null && deletions.contains(i.ownerId()))
+                .map(i -> i.ownerId() != null && all.contains(i.ownerId()))
                 .orElse(false));
     return new TextChange(records, deletions, diagnostics, notes);
   }
@@ -200,6 +233,11 @@ public final class KermlTextNotation implements TextNotation {
    * kind and name, then by kind in order.
    */
   static Map<UUID, UUID> match(ItemLookup model, UUID scope, List<Item> read) {
+    return match(model, scope, read, false);
+  }
+
+  /** {@link #match}; with {@code byName} the scope's own members match by kind and name only. */
+  static Map<UUID, UUID> match(ItemLookup model, UUID scope, List<Item> read, boolean byName) {
     var readChildren = new HashMap<UUID, List<Item>>();
     for (var i : read) readChildren.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
     var matched = new HashMap<UUID, UUID>();
@@ -224,18 +262,33 @@ public final class KermlTextNotation implements TextNotation {
             break;
           }
       }
+      // An added text's unnamed top-level elements stand for equal ones (a re-imported comment).
+      if (byName && pair.getValue().equals(scope))
+        for (var n : news) {
+          if (result.containsKey(n) || name(n) != null) continue;
+          for (var o : olds)
+            if (!taken.contains(o.id())
+                && name(o) == null
+                && o.stereotype().equals(n.stereotype())
+                && o.values().equals(n.values())) {
+              result.put(n, o);
+              taken.add(o.id());
+              break;
+            }
+        }
       // By kind, in order: renamed and unnamed elements.
-      for (var n : news) {
-        if (result.containsKey(n)) continue;
-        for (var o : olds)
-          if (!taken.contains(o.id())
-              && o.stereotype().equals(n.stereotype())
-              && renamable(n, o, news)) {
-            result.put(n, o);
-            taken.add(o.id());
-            break;
-          }
-      }
+      if (!(byName && pair.getValue().equals(scope)))
+        for (var n : news) {
+          if (result.containsKey(n)) continue;
+          for (var o : olds)
+            if (!taken.contains(o.id())
+                && o.stereotype().equals(n.stereotype())
+                && renamable(n, o, news)) {
+              result.put(n, o);
+              taken.add(o.id());
+              break;
+            }
+        }
       result.forEach(
           (n, o) -> {
             matched.put(n.id(), o.id());
@@ -293,13 +346,20 @@ public final class KermlTextNotation implements TextNotation {
    * siblings still in order, stored roles the text implies, member IDs and extensions.
    */
   private static List<Item> keep(
-      ProfileEnvironment env, ItemLookup model, List<Item> items, Map<UUID, Integer> rank) {
+      ProfileEnvironment env,
+      ItemLookup model,
+      List<Item> items,
+      Map<UUID, Integer> rank,
+      UUID addedTo) {
     var byOwner = new LinkedHashMap<UUID, List<Item>>();
     for (var i : items) byOwner.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
     var out = new LinkedHashMap<UUID, Item>();
     for (var e : byOwner.entrySet()) {
       var siblings = e.getValue();
-      var keys = orderKeys(model, siblings, rank);
+      var keys =
+          e.getKey() != null && e.getKey().equals(addedTo)
+              ? appendedKeys(model, addedTo, siblings)
+              : orderKeys(model, siblings, rank);
       for (int k = 0; k < siblings.size(); k++) {
         var i = siblings.get(k);
         var old = model.item(i.id()).orElse(null);
@@ -326,6 +386,23 @@ public final class KermlTextNotation implements TextNotation {
       }
     }
     return List.copyOf(out.values());
+  }
+
+  /**
+   * The order keys of an added text's top-level elements: the matched keep theirs, the new follow
+   * every member the scope holds, in text order.
+   */
+  private static List<OrderKey> appendedKeys(ItemLookup model, UUID scope, List<Item> siblings) {
+    OrderKey last = null;
+    for (var c : model.children(scope))
+      if (c.order() != null && (last == null || c.order().compareTo(last) > 0)) last = c.order();
+    var keys = new ArrayList<OrderKey>();
+    for (var i : siblings) {
+      var old = model.item(i.id()).map(Item::order).orElse(null);
+      if (old != null) keys.add(old);
+      else keys.add(last = OrderKey.between(last, null));
+    }
+    return keys;
   }
 
   /**

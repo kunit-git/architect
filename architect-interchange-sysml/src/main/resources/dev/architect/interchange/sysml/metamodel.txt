@@ -1,0 +1,183 @@
+# Generated from KerML.xmi and SysML.xmi by MetamodelTableTest; do not edit.
+class	AcceptActionUsage	0	ActionUsage	
+class	ActionDefinition	0	OccurrenceDefinition,Behavior	
+class	ActionUsage	0	Step,OccurrenceUsage	
+class	ActorMembership	0	ParameterMembership	
+class	AllocationDefinition	0	ConnectionDefinition	
+class	AllocationUsage	0	ConnectionUsage	
+class	AnalysisCaseDefinition	0	CaseDefinition	
+class	AnalysisCaseUsage	0	CaseUsage	
+class	AnnotatingElement	0	Element	
+class	Annotation	0	Relationship	annotatedElement:Element
+class	AssertConstraintUsage	0	Invariant,ConstraintUsage	
+class	AssignmentActionUsage	0	ActionUsage	
+class	Association	0	Classifier,Relationship	
+class	AssociationStructure	0	Structure,Association	
+class	AttributeDefinition	0	DataType,Definition	
+class	AttributeUsage	0	Usage	
+class	Behavior	0	Class	
+class	BindingConnector	0	Connector	
+class	BindingConnectorAsUsage	0	BindingConnector,ConnectorAsUsage	
+class	BooleanExpression	0	Expression	
+class	CalculationDefinition	0	ActionDefinition,Function	
+class	CalculationUsage	0	Expression,ActionUsage	
+class	CaseDefinition	0	CalculationDefinition	
+class	CaseUsage	0	CalculationUsage	
+class	Class	0	Classifier	
+class	Classifier	0	Type	
+class	CollectExpression	0	OperatorExpression	operator:String
+class	Comment	0	AnnotatingElement	locale:String,body:String
+class	ConcernDefinition	0	RequirementDefinition	
+class	ConcernUsage	0	RequirementUsage	
+class	ConjugatedPortDefinition	0	PortDefinition	
+class	ConjugatedPortTyping	0	FeatureTyping	conjugatedPortDefinition:ConjugatedPortDefinition
+class	Conjugation	0	Relationship	originalType:Type,conjugatedType:Type
+class	ConnectionDefinition	0	AssociationStructure,PartDefinition	isSufficient:Boolean
+class	ConnectionUsage	0	PartUsage,ConnectorAsUsage	
+class	Connector	0	Feature,Relationship	
+class	ConnectorAsUsage	1	Usage,Connector	
+class	ConstraintDefinition	0	OccurrenceDefinition,Predicate	
+class	ConstraintUsage	0	OccurrenceUsage,BooleanExpression	
+class	ConstructorExpression	0	InstantiationExpression	
+class	ControlNode	1	ActionUsage	
+class	CrossSubsetting	0	Subsetting	crossedFeature:Feature
+class	DataType	0	Classifier	
+class	DecisionNode	0	ControlNode	
+class	Definition	0	Classifier	isVariation:Boolean
+class	Dependency	0	Relationship	client:Element*,supplier:Element*
+class	Differencing	0	Relationship	differencingType:Type
+class	Disjoining	0	Relationship	typeDisjoined:Type,disjoiningType:Type
+class	Documentation	0	Comment	
+class	Element	1		owningRelationship:Relationship,elementId:String,ownedRelationship:Relationship*,aliasIds:String*,declaredShortName:String,declaredName:String,isImpliedIncluded:Boolean
+class	ElementFilterMembership	0	OwningMembership	
+class	EndFeatureMembership	0	FeatureMembership	
+class	EnumerationDefinition	0	AttributeDefinition	isVariation:Boolean
+class	EnumerationUsage	0	AttributeUsage	
+class	EventOccurrenceUsage	0	OccurrenceUsage	
+class	ExhibitStateUsage	0	PerformActionUsage,StateUsage	
+class	Expose	1	Import	visibility:VisibilityKind,isImportAll:Boolean
+class	Expression	0	Step	
+class	Feature	0	Type	isUnique:Boolean,isOrdered:Boolean,isComposite:Boolean,isEnd:Boolean,isDerived:Boolean,isPortion:Boolean,isVariable:Boolean,isConstant:Boolean,direction:FeatureDirectionKind
+class	FeatureChainExpression	0	OperatorExpression	operator:String
+class	FeatureChaining	0	Relationship	chainingFeature:Feature
+class	FeatureInverting	0	Relationship	featureInverted:Feature,invertingFeature:Feature
+class	FeatureMembership	0	OwningMembership	
+class	FeatureReferenceExpression	0	Expression	
+class	FeatureTyping	0	Specialization	typedFeature:Feature,type:Type
+class	FeatureValue	0	OwningMembership	isInitial:Boolean,isDefault:Boolean
+class	Flow	0	Connector,Step	
+class	FlowDefinition	0	ActionDefinition,Interaction	
+class	FlowEnd	0	Feature	
+class	FlowUsage	0	ConnectorAsUsage,Flow,ActionUsage	
+class	ForLoopActionUsage	0	LoopActionUsage	
+class	ForkNode	0	ControlNode	
+class	FramedConcernMembership	0	RequirementConstraintMembership	kind:RequirementConstraintKind
+class	Function	0	Behavior	
+class	IfActionUsage	0	ActionUsage	
+class	Import	1	Relationship	visibility:VisibilityKind,isRecursive:Boolean,isImportAll:Boolean
+class	IncludeUseCaseUsage	0	UseCaseUsage,PerformActionUsage	
+class	IndexExpression	0	OperatorExpression	operator:String
+class	InstantiationExpression	1	Expression	
+class	Interaction	0	Association,Behavior	
+class	InterfaceDefinition	0	ConnectionDefinition	
+class	InterfaceUsage	0	ConnectionUsage	
+class	Intersecting	0	Relationship	intersectingType:Type
+class	Invariant	0	BooleanExpression	isNegated:Boolean
+class	InvocationExpression	0	InstantiationExpression	
+class	ItemDefinition	0	Structure,OccurrenceDefinition	
+class	ItemUsage	0	OccurrenceUsage	
+class	JoinNode	0	ControlNode	
+class	LibraryPackage	0	Package	isStandard:Boolean
+class	LiteralBoolean	0	LiteralExpression	value:Boolean
+class	LiteralExpression	0	Expression	
+class	LiteralInfinity	0	LiteralExpression	
+class	LiteralInteger	0	LiteralExpression	value:Integer
+class	LiteralRational	0	LiteralExpression	value:Real
+class	LiteralString	0	LiteralExpression	value:String
+class	LoopActionUsage	1	ActionUsage	
+class	Membership	0	Relationship	memberShortName:String,memberElement:Element,memberName:String,visibility:VisibilityKind
+class	MembershipExpose	0	MembershipImport,Expose	
+class	MembershipImport	0	Import	importedMembership:Membership
+class	MergeNode	0	ControlNode	
+class	Metaclass	0	Structure	
+class	MetadataAccessExpression	0	Expression	
+class	MetadataDefinition	0	ItemDefinition,Metaclass	
+class	MetadataFeature	0	AnnotatingElement,Feature	
+class	MetadataUsage	0	MetadataFeature,ItemUsage	
+class	Multiplicity	0	Feature	
+class	MultiplicityRange	0	Multiplicity	
+class	Namespace	0	Element	
+class	NamespaceExpose	0	Expose,NamespaceImport	
+class	NamespaceImport	0	Import	importedNamespace:Namespace
+class	NullExpression	0	Expression	
+class	ObjectiveMembership	0	FeatureMembership	
+class	OccurrenceDefinition	0	Definition,Class	isIndividual:Boolean
+class	OccurrenceUsage	0	Usage	isIndividual:Boolean,portionKind:PortionKind
+class	OperatorExpression	0	InvocationExpression	operator:String
+class	OwningMembership	0	Membership	
+class	Package	0	Namespace	
+class	ParameterMembership	0	FeatureMembership	
+class	PartDefinition	0	ItemDefinition	
+class	PartUsage	0	ItemUsage	
+class	PayloadFeature	0	Feature	
+class	PerformActionUsage	0	EventOccurrenceUsage,ActionUsage	
+class	PortConjugation	0	Conjugation	originalPortDefinition:PortDefinition
+class	PortDefinition	0	Structure,OccurrenceDefinition	
+class	PortUsage	0	OccurrenceUsage	
+class	Predicate	0	Function	
+class	Redefinition	0	Subsetting	redefiningFeature:Feature,redefinedFeature:Feature
+class	ReferenceSubsetting	0	Subsetting	referencedFeature:Feature
+class	ReferenceUsage	0	Usage	
+class	Relationship	1	Element	target:Element*,source:Element*,owningRelatedElement:Element,ownedRelatedElement:Element*,isImplied:Boolean
+class	RenderingDefinition	0	PartDefinition	
+class	RenderingUsage	0	PartUsage	
+class	RequirementConstraintMembership	0	FeatureMembership	kind:RequirementConstraintKind
+class	RequirementDefinition	0	ConstraintDefinition	reqId:String
+class	RequirementUsage	0	ConstraintUsage	reqId:String
+class	RequirementVerificationMembership	0	RequirementConstraintMembership	kind:RequirementConstraintKind
+class	ResultExpressionMembership	0	FeatureMembership	
+class	ReturnParameterMembership	0	ParameterMembership	
+class	SatisfyRequirementUsage	0	RequirementUsage,AssertConstraintUsage	
+class	SelectExpression	0	OperatorExpression	operator:String
+class	SendActionUsage	0	ActionUsage	
+class	Specialization	0	Relationship	general:Type,specific:Type
+class	StakeholderMembership	0	ParameterMembership	
+class	StateDefinition	0	ActionDefinition	isParallel:Boolean
+class	StateSubactionMembership	0	FeatureMembership	kind:StateSubactionKind
+class	StateUsage	0	ActionUsage	isParallel:Boolean
+class	Step	0	Feature	
+class	Structure	0	Class	
+class	Subclassification	0	Specialization	superclassifier:Classifier,subclassifier:Classifier
+class	SubjectMembership	0	ParameterMembership	
+class	Subsetting	0	Specialization	subsettedFeature:Feature,subsettingFeature:Feature
+class	Succession	0	Connector	
+class	SuccessionAsUsage	0	ConnectorAsUsage,Succession	
+class	SuccessionFlow	0	Succession,Flow	
+class	SuccessionFlowUsage	0	SuccessionFlow,FlowUsage	
+class	TerminateActionUsage	0	ActionUsage	
+class	TextualRepresentation	0	AnnotatingElement	language:String,body:String
+class	TransitionFeatureMembership	0	FeatureMembership	kind:TransitionFeatureKind
+class	TransitionUsage	0	ActionUsage	
+class	TriggerInvocationExpression	0	InvocationExpression	kind:TriggerKind
+class	Type	0	Namespace	isAbstract:Boolean,isSufficient:Boolean
+class	TypeFeaturing	0	Relationship	featureOfType:Feature,featuringType:Type
+class	Unioning	0	Relationship	unioningType:Type
+class	Usage	0	Feature	isVariation:Boolean
+class	UseCaseDefinition	0	CaseDefinition	
+class	UseCaseUsage	0	CaseUsage	
+class	VariantMembership	0	OwningMembership	
+class	VerificationCaseDefinition	0	CaseDefinition	
+class	VerificationCaseUsage	0	CaseUsage	
+class	ViewDefinition	0	PartDefinition	
+class	ViewRenderingMembership	0	FeatureMembership	
+class	ViewUsage	0	PartUsage	
+class	ViewpointDefinition	0	RequirementDefinition	
+class	ViewpointUsage	0	RequirementUsage	
+class	WhileLoopActionUsage	0	LoopActionUsage	
+enum	FeatureDirectionKind	in,inout,out
+enum	PortionKind	timeslice,snapshot
+enum	RequirementConstraintKind	assumption,requirement
+enum	StateSubactionKind	entry,do,exit
+enum	TransitionFeatureKind	trigger,guard,effect
+enum	TriggerKind	when,at,after
+enum	VisibilityKind	private,protected,public

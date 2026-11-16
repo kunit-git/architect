@@ -2,6 +2,7 @@ package dev.architect.interchange.uml;
 
 import dev.architect.interchange.Export;
 import dev.architect.interchange.Loss;
+import dev.architect.interchange.XmlNode;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.StrictJson;

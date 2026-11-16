@@ -1,8 +1,8 @@
 id,outcome,evidence,note
 kerml-interchange:JSON interchange (KerML.json schema),open,,
-kerml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
+kerml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19), exported as one .kerml file per top-level package with library usages and imported by element match, additive or replacing (interchange-sysml KparFormatTest, PS-35); several notations in one archive are refused"
 kerml-interchange:Textual notation (.kerml),partial,,"Parser and canonical printer (architect-profile-kerml CanonicalTextTest, PS-17/18); mapping to items is open"
-kerml-interchange:XMI interchange,open,,
+kerml-interchange:XMI interchange,partial,,"Exported and imported against the pinned metamodel (interchange-sysml XmiFormatTest, MetamodelTableTest, PS-36): memberships, folded relationships, literal values, multiplicities and connector ends are standard elements; other expressions travel in Architect\'s XMI extension and are reported"
 kerml-lib:Kernel Data Type Library,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
 kerml-lib:Kernel Data Type Library::Collections,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
 kerml-lib:Kernel Data Type Library::ScalarValues,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)

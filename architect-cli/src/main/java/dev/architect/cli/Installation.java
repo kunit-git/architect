@@ -34,6 +34,8 @@ final class Installation {
     var formats = new java.util.ArrayList<dev.architect.interchange.ModelFormat>();
     formats.add(UmlXmi.INSTANCE);
     formats.addAll(dev.architect.interchange.sysml.TextFormat.ALL);
+    formats.add(dev.architect.interchange.sysml.KparFormat.INSTANCE);
+    formats.addAll(dev.architect.interchange.sysml.XmiFormat.ALL);
     Formats.install(formats);
     return runtime;
   }

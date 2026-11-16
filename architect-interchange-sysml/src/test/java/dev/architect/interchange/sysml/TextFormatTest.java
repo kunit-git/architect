@@ -62,4 +62,32 @@ class TextFormatTest {
                 "bad",
                 UUID::randomUUID));
   }
+
+  @Test
+  void anAdditiveImportNeverRenamesWhatTheFileDoesNotName() throws Exception {
+    var model = Snapshot.create(UUID.randomUUID(), "M", kerml());
+    var editor = new dev.architect.commands.generic.Editor(model, UUID::randomUUID, 10, Map.of());
+    editor.execute(
+        TextFormat.KERML
+            .plan(
+                model,
+                model.modelId(),
+                "package P { class A; } comment /* note */".getBytes(StandardCharsets.UTF_8),
+                "one",
+                UUID::randomUUID)
+            .edit("Import"));
+    var seeded = editor.state().snapshot();
+    var bytes = "package Q { class B; } comment /* note */".getBytes(StandardCharsets.UTF_8);
+    var plan = TextFormat.KERML.plan(seeded, seeded.modelId(), bytes, "two", UUID::randomUUID);
+    assertEquals(2, plan.created(), "Q and B are new; P is not renamed, the comment is found");
+    assertEquals(0, plan.updated(), plan.records().toString());
+    editor.execute(plan.edit("Import"));
+    var text = TextFormat.KERML.export(editor.state().snapshot()).text();
+    assertTrue(text.indexOf("package P") < text.indexOf("package Q"), "Q is added after P");
+
+    // As a replace, the file stands for the whole content: P is renamed to Q.
+    var replace =
+        TextFormat.KERML.plan(seeded, seeded.modelId(), bytes, "two", UUID::randomUUID, true);
+    assertEquals(0, replace.created(), replace.records().toString());
+  }
 }

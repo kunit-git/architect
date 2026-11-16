@@ -684,8 +684,24 @@ public final class ProfileTools implements McpTools {
 
   private Map<String, Object> previewImport(Map<String, Object> arguments) {
     var a =
-        new Args(arguments, "preview_import", Set.of("format", "content", "source", "targetId"));
+        new Args(
+            arguments,
+            "preview_import",
+            Set.of("format", "content", "encoding", "source", "targetId"));
     var content = a.string("content", true, MAX_IMPORT_CHARS);
+    var encoding = a.has("encoding") ? a.string("encoding", true, 16) : "utf-8";
+    byte[] bytes;
+    switch (encoding) {
+      case "utf-8" -> bytes = content.getBytes(StandardCharsets.UTF_8);
+      case "base64" -> {
+        try {
+          bytes = java.util.Base64.getDecoder().decode(content.strip());
+        } catch (IllegalArgumentException e) {
+          throw ToolError.invalid("preview_import: content is not base64");
+        }
+      }
+      default -> throw ToolError.invalid("preview_import: encoding is utf-8 or base64");
+    }
     var sourceKey = a.string("source", true, 4096);
     var v = view();
     var s = v.snapshot();
@@ -695,9 +711,7 @@ public final class ProfileTools implements McpTools {
       throw ToolError.invalid("preview_import: the target cannot receive an import");
     ImportPlan plan;
     try {
-      plan =
-          format.plan(
-              s, target, content.getBytes(StandardCharsets.UTF_8), sourceKey, UUID::randomUUID);
+      plan = format.plan(s, target, bytes, sourceKey, UUID::randomUUID);
     } catch (InterchangeException | IllegalArgumentException e) {
       throw ToolError.invalid("preview_import: " + e.getMessage());
     }
@@ -1907,10 +1921,13 @@ public final class ProfileTools implements McpTools {
         "Plans importing standard-file content into the model root or a container without"
             + " changing anything: counts, the items it would create or update, and every"
             + " construct not imported as is. 'source' is a stable key of the document, scoping"
-            + " its file-local IDs so that a re-import updates the same items.",
+            + " its file-local IDs so that a re-import updates the same items. A binary file (a"
+            + " .kpar archive) is passed base64-encoded with encoding 'base64', as export_model"
+            + " returns it.",
         object(
             "\"format\": {\"type\": \"string\", \"maxLength\": 64}, \"content\": {\"type\":"
-                + " \"string\", \"maxLength\": 8388608}, \"source\": {\"type\": \"string\","
+                + " \"string\", \"maxLength\": 8388608}, \"encoding\": {\"enum\": [\"utf-8\","
+                + " \"base64\"]}, \"source\": {\"type\": \"string\","
                 + " \"maxLength\": 4096}, \"targetId\": "
                 + ID,
             "content",

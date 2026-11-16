@@ -74,7 +74,10 @@ usages show what a component provides and requires), `find_usages`, `get_diagram
 change, and what would be lost?" The agent passes the file's text to `preview_import` (format
 `uml-xmi`) and reads the counts, the planned creations and updates and the report;
 `export_model` returns the model as XMI. Nothing changes; the import itself is done in the
-desktop or with `architect import-xmi`.
+desktop or with `architect import-xmi`. SysML v2 and KerML models take `sysml-text`,
+`kerml-text`, `sysml-xmi`/`kerml-xmi` and `kpar`; a `.kpar` archive is binary, so
+`export_model` returns it base64-encoded (`encoding: "base64"`) and `preview_import` takes it
+the same way.
 
 **Edit (read/write)**: "Add a Notifications component under Components that requires
 IOrders, add it to the 'Shop components' diagram and save." The agent previews a change set

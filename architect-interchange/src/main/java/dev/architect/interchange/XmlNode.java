@@ -1,4 +1,4 @@
-package dev.architect.interchange.uml;
+package dev.architect.interchange;
 
 import java.util.*;
 
@@ -6,37 +6,37 @@ import java.util.*;
  * A minimal XML element tree with one deterministic serialization: attributes in insertion order,
  * two-space indentation, LF line ends, and a fixed escaping of text and attribute values.
  */
-final class XmlNode {
-  record Reference(String href, String type) {}
+public final class XmlNode {
+  public record Reference(String href, String type) {}
 
   private final String name;
   private final List<Map.Entry<String, String>> attributes = new ArrayList<>();
   private final List<XmlNode> children = new ArrayList<>();
   private String text;
 
-  XmlNode(String name) {
+  public XmlNode(String name) {
     this.name = name;
   }
 
   /** Adds an attribute unless {@code value} is null. */
-  XmlNode attr(String key, String value) {
+  public XmlNode attr(String key, String value) {
     if (value != null) attributes.add(Map.entry(key, value));
     return this;
   }
 
-  XmlNode add(String childName) {
+  public XmlNode add(String childName) {
     var child = new XmlNode(childName);
     children.add(child);
     return child;
   }
 
-  XmlNode add(XmlNode child) {
+  public XmlNode add(XmlNode child) {
     children.add(child);
     return child;
   }
 
   /** Sets the element's text content; an element has text or children, not both. */
-  XmlNode text(String value) {
+  public XmlNode text(String value) {
     text = value;
     return this;
   }
@@ -47,7 +47,7 @@ final class XmlNode {
    * becomes a child element of the attribute's name with that {@code href}, as XMI writes a
    * reference into another document, here and in every descendant.
    */
-  void externalReferences(Map<String, Reference> hrefs) {
+  public void externalReferences(Map<String, Reference> hrefs) {
     if (text == null) {
       var external = new ArrayList<XmlNode>();
       var kept = new ArrayList<Map.Entry<String, String>>();
@@ -74,7 +74,7 @@ final class XmlNode {
     for (var child : children) child.externalReferences(hrefs);
   }
 
-  boolean isEmpty() {
+  public boolean isEmpty() {
     return children.isEmpty() && text == null;
   }
 
@@ -82,7 +82,7 @@ final class XmlNode {
    * The document; {@code replaced} is set to true when a character XML 1.0 cannot represent (a
    * control character other than tab and LF, or an unpaired surrogate) was written as U+FFFD.
    */
-  String document(boolean[] replaced) {
+  public String document(boolean[] replaced) {
     var out = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     write(out, 0, replaced);
     return out.toString();

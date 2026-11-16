@@ -1,8 +1,8 @@
 id,outcome,evidence,note
 sysml-interchange:JSON interchange (SysML.json schema),open,,
-sysml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
+sysml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19), exported as one .sysml file per top-level package with library usages and imported by element match, additive or replacing (interchange-sysml KparFormatTest, PS-35); several notations in one archive are refused"
 sysml-interchange:Textual notation (.sysml),partial,,"Parser and canonical printer (CanonicalTextTest, PS-17/18); text read into items and written back exactly for the standard libraries and the OMG vehicle example (Sysml2LibrariesTest, Sysml2NotationTest); editing text views and per-element source fidelity are open"
-sysml-interchange:XMI interchange,open,,
+sysml-interchange:XMI interchange,partial,,"Exported and imported against the pinned metamodel (interchange-sysml XmiFormatTest, MetamodelTableTest, PS-36): memberships, folded relationships, literal values, multiplicities and connector ends are standard elements; other expressions travel in Architect\'s XMI extension and are reported"
 sysml-lib:SysML Analysis Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
 sysml-lib:SysML Analysis Library::AnalysisTooling,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
 sysml-lib:SysML Analysis Library::SampledFunctions,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)

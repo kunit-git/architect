@@ -5,6 +5,7 @@ import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.Mark;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.interchange.Loss;
+import dev.architect.interchange.XmlNode;
 import dev.architect.model.generic.Diagram;
 import dev.architect.model.generic.EdgeView;
 import dev.architect.model.generic.Item;

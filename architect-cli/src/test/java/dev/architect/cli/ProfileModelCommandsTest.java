@@ -10,6 +10,7 @@ import dev.architect.testkit.ServicesModel;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -173,6 +174,28 @@ class ProfileModelCommandsTest {
     var after = GenericReader.load(dir, Installation.RUNTIME.capabilities()).snapshot();
     engine.ifPresent(e -> assertTrue(after.item(e.id()).isPresent()));
     assertEquals(0, run("validate", dir.toString()), output());
+
+    // A project archive and XMI carry the same model into another one.
+    assertEquals(0, run("text", dir.toString(), "/"));
+    var original = output();
+    for (var format : List.of("kpar", "sysml-xmi")) {
+      var archive = temp.resolve("trains." + format);
+      assertEquals(
+          0,
+          run("export", dir.toString(), "--format", format, "--output", archive.toString()),
+          output());
+      var copy = temp.resolve("copy-" + format);
+      assertEquals(
+          0, run("init", copy.toString(), "--profile", "org.architect.sysml2", "--name", "Copy"));
+      assertEquals(
+          0, run("import", copy.toString(), archive.toString(), "--format", format), output());
+      assertEquals(0, run("validate", copy.toString()), output());
+      assertEquals(0, run("text", copy.toString(), "/"));
+      assertEquals(original, output(), format);
+    }
+    var xmi = temp.resolve("alias.xmi");
+    assertEquals(0, run("export-xmi", dir.toString(), "--output", xmi.toString()), output());
+    assertTrue(Files.readString(xmi).contains("sysml:PartDefinition"));
 
     assertEquals(1, run("import", dir.toString(), file.toString(), "--format", "nope"));
     assertTrue(output().contains("Formats:"), output());

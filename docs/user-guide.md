@@ -49,10 +49,10 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 | `canonicalize <dir>` | Rewrite non-canonical files (journaled) |
 | `recover <dir>` | Finish or undo an interrupted save |
 | `export <dir> --diagram <id or name> --output <file>` | Write a diagram as SVG, a table or matrix as CSV, a text view as its text |
-| `export <dir> --format <id> --output <file>` | Write the model as a standard file: `uml-xmi`, `sysml-text` (`.sysml`), `kerml-text` (`.kerml`) |
-| `import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]` | Import a standard file as one transaction and save. Additive: a re-imported text file updates the elements it names (a rename keeps the ID) and keeps the rest; `--replace` also deletes what the target holds and the file does not |
+| `export <dir> --format <id> --output <file>` | Write the model as a standard file: `uml-xmi`, `sysml-text` (`.sysml`), `kerml-text` (`.kerml`), `kpar` (`.kpar` project archive), `sysml-xmi` / `kerml-xmi` (XMI of the SysML or KerML abstract syntax) |
+| `import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]` | Import a standard file as one transaction and save. Additive: a re-imported text file or archive updates the elements it names (a rename keeps the ID) and keeps the rest, and XMI updates elements by ID; `--replace` also deletes what the target holds and the file does not |
 | `text <dir> <id\|A::B\|/>` | Print an element's members (`/`: the root's) in the textual notation of a SysML or KerML model |
-| `export-xmi <dir> --output <file.xmi>` | Write the model as OMG XMI 2.5.1 (§5h); `export --format uml-xmi` |
+| `export-xmi <dir> --output <file.xmi>` | Write the model as OMG XMI 2.5.1 (§5h); `export --format uml-xmi`, or `sysml-xmi`/`kerml-xmi` for SysML v2 and KerML models |
 | `import-xmi <dir> <file.xmi> [--into <package>] [--dry-run] [--json]` | Import XMI and save; `--dry-run` only reports (§5h); `import --format uml-xmi` |
 | `mcp --model <dir> [--mode read-only\|read-write]` | Serve the model to an AI agent ([agent guide](agent-guide.md)) |
 

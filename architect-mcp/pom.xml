@@ -63,5 +63,10 @@
       <artifactId>architect-profile-kerml</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-interchange-sysml</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

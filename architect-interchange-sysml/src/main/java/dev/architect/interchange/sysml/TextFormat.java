@@ -54,6 +54,11 @@ public final class TextFormat implements ModelFormat {
     this.sysml = language == Sysml2Language.SYSML;
   }
 
+  /** The text notation files of this format are read and written with. */
+  KermlTextNotation notation() {
+    return notation;
+  }
+
   @Override
   public String id() {
     return id;
@@ -125,22 +130,55 @@ public final class TextFormat implements ModelFormat {
     } catch (CharacterCodingException e) {
       throw new InterchangeException("The file is not UTF-8 text");
     }
-    var change = notation.parse(model.environment(), model, targetId, text, null, ids);
+    return planText(
+        notation, model, targetId, text, offset -> position(text, offset), ids, replace, List.of());
+  }
+
+  /**
+   * Plans reading {@code text} into {@code targetId} through {@code notation}: what the text
+   * notation writes and, with {@code replace}, deletes. {@code where} names an offset of the text
+   * in an error; {@code report} is reported first.
+   */
+  static ImportPlan planText(
+      KermlTextNotation notation,
+      Snapshot model,
+      UUID targetId,
+      String text,
+      java.util.function.IntFunction<String> where,
+      Supplier<UUID> ids,
+      boolean replace,
+      List<Loss> report)
+      throws InterchangeException {
+    var change = notation.parse(model.environment(), model, targetId, text, null, ids, !replace);
     if (!change.ok()) {
       var first = change.diagnostics().getFirst();
       throw new InterchangeException(
           "The file has "
               + change.diagnostics().size()
               + " error(s); the first at "
-              + position(text, first.range().start())
+              + where.apply(first.range().start())
               + ": "
               + first.message());
     }
-    var report = new ArrayList<Loss>();
-    for (var n : change.notes()) report.add(new Loss("NOTE", null, null, n));
-    var deletions = replace ? change.deletions() : Set.<UUID>of();
+    var losses = new ArrayList<Loss>(report);
+    for (var n : change.notes()) losses.add(new Loss("NOTE", null, null, n));
+    return importPlan(
+        model, targetId, change.records(), replace ? change.deletions() : Set.of(), losses, ids);
+  }
+
+  /**
+   * The plan writing {@code records} into {@code targetId} and deleting {@code deletions}, with the
+   * counts and the validation findings it would add.
+   */
+  static ImportPlan importPlan(
+      Snapshot model,
+      UUID targetId,
+      List<dev.architect.model.generic.Item> records,
+      Set<UUID> deletions,
+      List<Loss> losses,
+      Supplier<UUID> ids) {
     int created = 0, updated = 0;
-    for (var r : change.records()) {
+    for (var r : records) {
       if (model.item(r.id()).isPresent()) updated++;
       else created++;
     }
@@ -162,17 +200,8 @@ public final class TextFormat implements ModelFormat {
     int unchanged = Math.max(0, within - updated - removed.size());
     var plan =
         new ImportPlan(
-            targetId,
-            change.records(),
-            report,
-            List.of(),
-            created,
-            updated,
-            unchanged,
-            List.of(),
-            List.of(),
-            List.of(),
-            deletions);
+            targetId, records, losses, List.of(), created, updated, unchanged, List.of(), List.of(),
+            List.of(), deletions);
     var findings =
         plan.changesModel()
             ? new Editor(model, ids, 1, Map.of())
@@ -182,7 +211,7 @@ public final class TextFormat implements ModelFormat {
     return new ImportPlan(
         targetId,
         plan.records(),
-        report,
+        losses,
         findings,
         created,
         updated,

@@ -39,9 +39,9 @@ User preferences, locks and agent credentials are not shared model content.
 | `architect-profile-kerml` | KerML engine (ADR 0018): KerML/SysML textual notation parser and canonical printer, `.kpar` reader; the KerML profile, resolver and item mapping follow |
 | `architect-profile-sysml2` | SysML 2 definitions, notation and its text capability |
 | `architect-git` | Semantic comparison, merge, conflict resolution and installed-Git integration |
-| `architect-interchange` | Import plans and language-independent interchange contracts |
+| `architect-interchange` | Import plans, language-independent interchange contracts and the shared XML writer |
 | `architect-interchange-uml` | UML XMI and diagram interchange adapters |
-| `architect-interchange-sysml` | SysML and KerML textual notation files (`sysml-text`, `kerml-text`) |
+| `architect-interchange-sysml` | SysML and KerML textual notation files (`sysml-text`, `kerml-text`), project archives (`kpar`) and XMI (`sysml-xmi`, `kerml-xmi`) |
 | `architect-desktop` | Swing views, profile-driven tools and forms, shared selection and agent controls |
 | `architect-mcp` | Profile-discovered tools, stdio and authenticated loopback transports |
 | `architect-cli` | Composition root, bundled runtime and executable JAR |
