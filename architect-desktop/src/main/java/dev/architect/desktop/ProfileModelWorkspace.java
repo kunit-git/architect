@@ -73,8 +73,7 @@ final class ProfileModelWorkspace implements AutoCloseable {
 
   void create(Path directory, String name, ProfileEnvironment environment) throws IOException {
     requireNoneOpen();
-    Session.create(directory, name, environment).close();
-    open(directory);
+    install(Session.create(directory, name, environment));
   }
 
   void open(Path directory) throws IOException {

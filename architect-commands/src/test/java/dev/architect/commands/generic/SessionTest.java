@@ -184,6 +184,51 @@ class SessionTest {
   }
 
   @Test
+  void aCreatedModelKeepsItsProfilesCapabilitiesForReload() throws Exception {
+    var ref = new ProfileManifest.CapabilityRef("com.example.services.checks", 1);
+    ConstraintCheck noFindings = (env, model, item, constraint) -> List.of();
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  "profile.json",
+                  files
+                      .get("profile.json")
+                      .replace(
+                          "\"rootStereotype\": \"Landscape\",",
+                          """
+                          "rootStereotype": "Landscape",
+                            "capabilities": [{"id": "com.example.services.checks", "version": 1}],
+                          """)
+                      .replace(
+                          "\"rules/service-on-call.json\",",
+                          "\"rules/service-on-call.json\", \"rules/checked.json\","));
+              files.put(
+                  "rules/checked.json",
+                  """
+                  {"code": "CHECKED", "category": "semantic", "severity": "error",
+                   "targets": ["Team"], "capability": "com.example.services.checks",
+                   "message": "checked"}
+                  """);
+              return files;
+            },
+            Capabilities.none().with(ref, noFindings));
+    var dir = temp.resolve("created-with-capabilities");
+    var modelId = Ids.of("created-with-capabilities");
+    try (var session = Session.create(dir, modelId, "Landscape", env, Ids.seeded(5))) {
+      session.execute(SetValue.of(modelId, "name", new Text("Renamed")));
+      session.save();
+      assertEquals(Set.of(), session.checkDisk());
+      var reload = session.reload();
+      assertEquals(Reload.Outcome.UNCHANGED, reload.outcome(), reload.diagnostics().toString());
+      assertEquals(Reload.Outcome.RELOADED, session.reloadDiscardingChanges().outcome());
+      assertEquals(
+          new Text("Renamed"),
+          session.state().snapshot().item(modelId).orElseThrow().get("name").orElseThrow());
+    }
+  }
+
+  @Test
   void externalChangesMergeRecordByRecordAndConflictsChangeNothing() throws Exception {
     var dir = temp.resolve("reload");
     var model = ServicesModel.build();

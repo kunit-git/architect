@@ -69,7 +69,9 @@ public final class Session implements AutoCloseable {
     if (!problems.isEmpty())
       throw new CommandException(problems.stream().map(Finding::diagnostic).toList());
     var store = GenericStore.create(root, initial);
-    return from(store, Capabilities.none(), Map.of(), ids, Editor.DEFAULT_HISTORY_LIMIT);
+    // The environment was compiled with these capabilities; a reload or recovery recompiles the
+    // profile with them.
+    return from(store, environment.capabilities(), Map.of(), ids, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   /**
