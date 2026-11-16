@@ -97,7 +97,7 @@ public final class TextFormat implements ModelFormat {
   @Override
   public Export export(Snapshot model) {
     var text = notation.print(model.environment(), model, model.modelId()).text();
-    return new Export(text, List.of());
+    return new Export(text, ExtensionLosses.of(model));
   }
 
   @Override

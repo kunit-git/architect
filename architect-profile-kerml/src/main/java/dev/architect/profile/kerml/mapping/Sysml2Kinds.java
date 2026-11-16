@@ -39,6 +39,21 @@ final class Sysml2Kinds {
     return best;
   }
 
+  /**
+   * The phrase of {@code stereotype} or, for a specialization a profile extending the language
+   * adds, of the nearest stereotype it specializes that has one (FIX_ARCH.md PX3); null if none.
+   */
+  static String phrase(
+      Language language, dev.architect.profiles.ProfileEnvironment env, StereotypeId stereotype) {
+    var own = phrase(language, stereotype);
+    if (own != null) return own;
+    for (var s : env.linearization(stereotype)) {
+      var p = phrase(language, s);
+      if (p != null) return p;
+    }
+    return null;
+  }
+
   /** Roles and the declaring phrase each implies: the longest phrase naming the role. */
   static Map<String, String> roleKinds(Language language) {
     var out = new TreeMap<String, String>();

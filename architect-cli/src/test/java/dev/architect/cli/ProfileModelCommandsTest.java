@@ -215,6 +215,17 @@ class ProfileModelCommandsTest {
     assertEquals(0, run("check", dir.toString()), output());
   }
 
+  /** SysML 1 extends UML, so its models export UML XMI, with losses (PX3 of FIX_ARCH.md). */
+  @Test
+  void aSysml1ModelExportsUmlXmi() throws Exception {
+    var dir = temp.resolve("vehicle");
+    assertEquals(
+        0, run("init", dir.toString(), "--profile", "org.architect.sysml1", "--name", "Vehicle"));
+    var xmi = temp.resolve("vehicle.xmi");
+    assertEquals(0, run("export-xmi", dir.toString(), "--output", xmi.toString()), output());
+    assertTrue(Files.readString(xmi).contains("name=\"Vehicle\""));
+  }
+
   @Test
   void exportDrawsAProfileDiagramWithTheSameBytesAsTheSharedScene() throws Exception {
     var svg = temp.resolve("map.svg");

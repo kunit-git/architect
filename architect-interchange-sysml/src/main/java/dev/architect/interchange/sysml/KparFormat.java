@@ -123,7 +123,7 @@ public final class KparFormat implements ModelFormat {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    return new Export(out.toByteArray(), true, List.of());
+    return new Export(out.toByteArray(), true, ExtensionLosses.of(model));
   }
 
   private static JsonValue projectJson(String name, List<Kpar.Usage> usage) {

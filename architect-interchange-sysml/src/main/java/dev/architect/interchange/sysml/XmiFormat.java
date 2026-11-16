@@ -59,7 +59,13 @@ public final class XmiFormat implements ModelFormat {
 
   @Override
   public Export export(Snapshot model) {
-    return new XmiWriter(model, sysml).write();
+    var export = new XmiWriter(model, sysml).write();
+    var extension = ExtensionLosses.of(model);
+    if (extension.isEmpty()) return export;
+    var report = new ArrayList<>(export.report());
+    report.addAll(extension);
+    report.sort(dev.architect.interchange.Loss.ORDER);
+    return new Export(export.content(), export.binary(), report);
   }
 
   @Override

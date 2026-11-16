@@ -212,6 +212,11 @@ public final class Kerml {
         });
   }
 
+  /** The environment this semantic model resolves stereotypes in. */
+  public ProfileEnvironment environment() {
+    return env;
+  }
+
   public boolean isA(UUID id, String kermlStereotype) {
     return item(id).map(i -> isA(i, kermlStereotype)).orElse(false);
   }

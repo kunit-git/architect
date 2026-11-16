@@ -4,6 +4,7 @@ import dev.architect.model.OrderKey;
 import dev.architect.model.Severity;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.mapping.Language;
 import dev.architect.profile.kerml.mapping.StableIds;
@@ -56,7 +57,7 @@ public final class KermlTextNotation implements TextNotation {
     var parsed = Parser.parse(text, language.dialect());
     if (parsed.diagnostics().isEmpty()) {
       var read = read(env, model, scope, parsed.root());
-      var matched = match(model, scope, read.items());
+      var matched = match(model, scope, read.items(), false, kinds(env));
       read.spans()
           .forEach(
               (id, span) -> {
@@ -121,7 +122,7 @@ public final class KermlTextNotation implements TextNotation {
     for (var n : read.notes()) notes.add(n.message());
     if (!diagnostics.isEmpty()) return new TextChange(List.of(), Set.of(), diagnostics, notes);
 
-    var matched = match(model, scope, read.items(), additive);
+    var matched = match(model, scope, read.items(), additive, kinds(env));
     // Unmatched elements are new: they take fresh IDs.
     var idMap = new HashMap<UUID, UUID>(matched);
     for (var i : read.items()) idMap.computeIfAbsent(i.id(), k -> ids.get());
@@ -233,11 +234,36 @@ public final class KermlTextNotation implements TextNotation {
    * kind and name, then by kind in order.
    */
   static Map<UUID, UUID> match(ItemLookup model, UUID scope, List<Item> read) {
-    return match(model, scope, read, false);
+    return match(model, scope, read, false, java.util.function.Function.identity());
   }
 
-  /** {@link #match}; with {@code byName} the scope's own members match by kind and name only. */
-  static Map<UUID, UUID> match(ItemLookup model, UUID scope, List<Item> read, boolean byName) {
+  /**
+   * The kind the text writes an item of {@code stereotype} as: the stereotype itself when it is the
+   * language's, else the nearest language stereotype it specializes (a specialization a profile
+   * extending the language adds, FIX_ARCH.md PX3).
+   */
+  java.util.function.Function<StereotypeId, StereotypeId> kinds(ProfileEnvironment env) {
+    var namespaces = new HashSet<String>();
+    namespaces.add(KermlProfile.NS);
+    for (var k : language.kinds().values()) namespaces.add(k.namespace());
+    return s -> {
+      if (namespaces.contains(s.namespace())) return s;
+      for (var a : env.linearization(s)) if (namespaces.contains(a.namespace())) return a;
+      return s;
+    };
+  }
+
+  /**
+   * {@link #match}; with {@code byName} the scope's own members match by kind and name only. A
+   * model element matches by the kind the text writes it as ({@code kind}), so an element of a
+   * specialization matches the base kind the text states.
+   */
+  static Map<UUID, UUID> match(
+      ItemLookup model,
+      UUID scope,
+      List<Item> read,
+      boolean byName,
+      java.util.function.Function<StereotypeId, StereotypeId> kind) {
     var readChildren = new HashMap<UUID, List<Item>>();
     for (var i : read) readChildren.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
     var matched = new HashMap<UUID, UUID>();
@@ -255,7 +281,7 @@ public final class KermlTextNotation implements TextNotation {
         if (nm == null) continue;
         for (var o : olds)
           if (!taken.contains(o.id())
-              && o.stereotype().equals(n.stereotype())
+              && kind.apply(o.stereotype()).equals(n.stereotype())
               && nm.equals(name(o))) {
             result.put(n, o);
             taken.add(o.id());
@@ -269,7 +295,7 @@ public final class KermlTextNotation implements TextNotation {
           for (var o : olds)
             if (!taken.contains(o.id())
                 && name(o) == null
-                && o.stereotype().equals(n.stereotype())
+                && kind.apply(o.stereotype()).equals(n.stereotype())
                 && o.values().equals(n.values())) {
               result.put(n, o);
               taken.add(o.id());
@@ -282,7 +308,7 @@ public final class KermlTextNotation implements TextNotation {
           if (result.containsKey(n)) continue;
           for (var o : olds)
             if (!taken.contains(o.id())
-                && o.stereotype().equals(n.stereotype())
+                && kind.apply(o.stereotype()).equals(n.stereotype())
                 && renamable(n, o, news)) {
               result.put(n, o);
               taken.add(o.id());
@@ -366,6 +392,19 @@ public final class KermlTextNotation implements TextNotation {
         var role = i.ownerRole();
         var values = i.values();
         var extensions = i.extensions();
+        var stereotype = i.stereotype();
+        if (old != null
+            && !old.stereotype().equals(stereotype)
+            && env.isA(old.stereotype(), stereotype)) {
+          // The text states the base kind of a specialization: keep it, and the values only it
+          // declares.
+          stereotype = old.stereotype();
+          var all = new TreeMap<>(values);
+          for (var v : old.values().entrySet())
+            if (env.property(i.stereotype(), v.getKey()).isEmpty())
+              all.put(v.getKey(), v.getValue());
+          values = all;
+        }
         if (old != null) {
           var owner = model.item(i.ownerId()).orElse(null);
           var oldRole =
@@ -375,14 +414,14 @@ public final class KermlTextNotation implements TextNotation {
           var newRole =
               role != null || owner == null
                   ? role
-                  : env.defaultRole(owner.stereotype(), i.stereotype());
+                  : env.defaultRole(owner.stereotype(), stereotype);
           if (Objects.equals(oldRole, newRole)) role = old.ownerRole();
           values = withMemberIds(values, old.values());
           extensions = old.extensions();
         }
         out.put(
             i.id(),
-            new Item(i.id(), i.ownerId(), role, keys.get(k), i.stereotype(), values, extensions));
+            new Item(i.id(), i.ownerId(), role, keys.get(k), stereotype, values, extensions));
       }
     }
     return List.copyOf(out.values());

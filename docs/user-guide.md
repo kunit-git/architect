@@ -974,4 +974,10 @@ text (see below). All models use native format
 - **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
   same tools ([MCP guide](mcp.md)).
 - **Standard files:** **File › Import…** and **File › Export Model…** use the formats installed
-  for the model's profile (for UML, OMG XMI, §5h); a profile without one has none.
+  for the model's profile (for UML, OMG XMI, §5h); a profile without one has none. A profile that
+  extends a bundled language gets that language's formats: a model of SysML v1 or of a profile
+  derived from UML exports UML XMI, and one derived from SysML v2 exports SysML text, XMI and
+  `.kpar`. The file holds each specialized item as its base kind (a microservice as a UML
+  component), and the export report lists what it leaves out: the extension's types, the values
+  only they declare, and diagrams of the extension's own diagram types. Text views show such an
+  item with its base kind's keyword and keep its type and values when the text is edited.

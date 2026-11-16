@@ -173,7 +173,7 @@ public final class TextWriter {
 
   private Element element(Item i) {
     if (kerml.isA(i, "Import")) return importElement(i);
-    if (sysml() && i.stereotype().namespace().equals(SYSML)) return sysmlElement(i);
+    if (sysml() && sysmlKind(i.stereotype())) return sysmlElement(i);
     var kind = kind(i);
     var modifiers = new ArrayList<Modifier>();
     var vis = i.values().get("visibility");
@@ -459,6 +459,14 @@ public final class TextWriter {
     return dialect == Dialect.SYSML;
   }
 
+  /** True for SysML's stereotypes and the specializations a profile extending SysML adds. */
+  private boolean sysmlKind(dev.architect.model.generic.StereotypeId stereotype) {
+    if (stereotype.namespace().equals(SYSML)) return true;
+    for (var s : kerml.environment().linearization(stereotype))
+      if (s.namespace().equals(SYSML)) return true;
+    return false;
+  }
+
   private boolean isSysml(Item i, String name) {
     return kerml.isA(i, new dev.architect.model.generic.StereotypeId(SYSML, name));
   }
@@ -577,7 +585,7 @@ public final class TextWriter {
       for (var e : Sysml2Kinds.roleKinds(language).entrySet())
         if (e.getKey().equals(role)) byRole = e.getValue();
     if (byRole != null) return byRole;
-    var phrase = Sysml2Kinds.phrase(language, i.stereotype());
+    var phrase = Sysml2Kinds.phrase(language, kerml.environment(), i.stereotype());
     if (phrase == null) {
       problems.add(i.stereotype() + " has no SysML text");
       return "";
