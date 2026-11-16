@@ -67,10 +67,25 @@ handle with a diagnostic, not a crash:
 
 The inventory records the two index rows with status `artifact-defect`.
 
-### Hands-on fixture run (not executed)
+### Hands-on fixture run (done 2026-11-16)
 
-The fixture run has not been executed. The oracle-use decision remains Q3 in the roadmap.
-The harness and fixtures are committed in
+Run on macOS (JDK 25.0.4.1, Apple silicon) with the pinned `2026-04` release, twice in fresh
+JVMs, as [scripts/sysml-study](../../scripts/sysml-study/README.md) describes:
+
+- Library load 1.4 s; OMG's vehicle example 2.6 s (8,196 elements); the four small fixtures
+  4–43 ms each. Peak resident memory 1.2 GB; 157 MB of heap after garbage collection.
+- The library's element IDs are stable across runs (the digest of the library supertypes the
+  fixtures use is identical); the IDs of model elements processed from text are random per run.
+- No AWT or Swing class is loaded headlessly.
+- The library folder must be passed as an absolute path ending in a slash: a relative one fails
+  on the spaces in its folder names.
+- The Pilot reports 7 errors in the normative vehicle example (four "Must reference an
+  occurrence", two "Subject must be first parameter", one inaccessible feature), does not report
+  the specialization cycle in `invalid.sysml`, and does not check units (Architect reports
+  `velocity = 0 [m]` at line 1264 as a unit mismatch).
+
+Q3 was answered on 2026-11-15; the comparison is now the oracle suite of ADR 0018 phase 8
+(`PilotOracleTest`). The harness and fixtures are committed in
 [scripts/sysml-study](../../scripts/sysml-study/README.md): OMG's vehicle example plus fixtures
 for redefinition and subsetting, a three-end connection, flows and allocations, actions, states,
 a requirement over quantities and units, a view definition, and an invalid model. The run records

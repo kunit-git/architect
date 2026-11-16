@@ -348,7 +348,11 @@ public final class Catalog {
           if (c.match()) so.put("match", new JsonBoolean(true));
         }
         case Recipe.Step.Place p -> {
-          so.put("place", str(p.item()));
+          so.put(
+              "place",
+              p.existing() != null
+                  ? new JsonObject(Map.of("$item", str(p.existing().toString())))
+                  : str(p.item()));
           so.put("presentation", str(p.presentation()));
         }
       }

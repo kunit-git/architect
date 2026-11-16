@@ -51,6 +51,7 @@ final class Sysml2Vehicle {
     v.actionFlow();
     v.states();
     v.sequence();
+    v.browserAndGrid();
     return v;
   }
 
@@ -192,6 +193,12 @@ final class Sysml2Vehicle {
     tool(null, "succession", Map.of("owner", power, "first", generate, "then", fork), null, 0, 0);
     tool(null, "succession", Map.of("owner", power, "first", fork, "then", amplify), null, 0, 0);
     tool(null, "succession", Map.of("owner", power, "first", fork, "then", distribute), null, 0, 0);
+    // The start and done every action inherits (SysML 2.0 §8.2.2.15; SV2-13).
+    var start = tool(null, "start", Map.of(), viewOf(power), 20, 60);
+    var done = tool(null, "done", Map.of(), viewOf(power), 680, 160);
+    tool(null, "succession", Map.of("owner", power, "first", start, "then", generate), null, 0, 0);
+    tool(null, "succession", Map.of("owner", power, "first", amplify, "then", done), null, 0, 0);
+    tool(null, "succession", Map.of("owner", power, "first", distribute, "then", done), null, 0, 0);
   }
 
   private void states() {
@@ -220,6 +227,8 @@ final class Sysml2Vehicle {
     trigger(stop, "OffSignal");
     editor.execute(
         new SetRoute(edgeOf(stop), List.of(Point.of(550, 230), Point.of(210, 230)), null));
+    var done = tool(null, "done", Map.of(), viewOf(states), 640, 30);
+    tool(null, "transition", Map.of("owner", states, "source", on, "target", done), null, 0, 0);
   }
 
   private void sequence() {
@@ -228,7 +237,11 @@ final class Sysml2Vehicle {
     var driver = tool("driver", "lifeline", Map.of("owner", startUp), null, 40, 40);
     var vehicle = tool("vehicle", "lifeline", Map.of("owner", startUp), null, 260, 40);
     var engine = tool("engine", "lifeline", Map.of("owner", startUp), null, 480, 40);
-    message("pressStart", startUp, driver, vehicle);
+    // Messages between event occurrences on the lifelines (SV2-13).
+    var pressed = tool("pressed", "event", Map.of("owner", driver), viewOf(driver), 0, 80);
+    var requested =
+        tool("startRequested", "event", Map.of("owner", vehicle), viewOf(vehicle), 0, 80);
+    message("pressStart", startUp, pressed, requested);
     message("startEngine", startUp, vehicle, engine);
     message("running", startUp, engine, vehicle);
     message("ready", startUp, vehicle, driver);
@@ -247,6 +260,13 @@ final class Sysml2Vehicle {
   }
 
   /** The model's members as SysML text (ADR 0018), the view the text editor opens. */
+  /** The tabular views: the model as a browser, and its dependencies and satisfactions. */
+  private void browserAndGrid() {
+    for (var e : Map.of("BrowserView", "Vehicle browser", "GridView", "Vehicle grid").entrySet())
+      editor.execute(
+          new CreateDiagram(new DiagramTypeId(Sysml2Profile.NS, e.getKey()), root, e.getValue()));
+  }
+
   private void textView() {
     editor.execute(
         new CreateDiagram(
@@ -285,9 +305,17 @@ final class Sysml2Vehicle {
       var snapshot = result.state().snapshot();
       created =
           result.created().stream()
-              .filter(id -> snapshot.item(id).isPresent())
+              .filter(id -> snapshot.itemMap().containsKey(id))
               .findFirst()
-              .orElseThrow();
+              // A tool that shows a library item (start, done) creates only its view.
+              .orElseGet(
+                  () ->
+                      result.created().stream()
+                          .map(id -> snapshot.nodes().get(id))
+                          .filter(java.util.Objects::nonNull)
+                          .findFirst()
+                          .orElseThrow()
+                          .itemId());
       if (name != null) set(created, "name", new Text(name));
     }
     if (name != null) named.putIfAbsent(name, created);

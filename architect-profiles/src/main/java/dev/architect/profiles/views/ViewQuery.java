@@ -13,7 +13,8 @@ import java.util.*;
 
 /**
  * Computes what tables and matrices show from the model: their rows (the elements of the chosen
- * types under a scope, in tree order), the values of their columns, and the relationships between
+ * types under a scope, in tree order, or for a scope whose stereotype declares {@code viewContent}
+ * the elements that property holds), the values of their columns, and the relationships between
  * matrix rows and columns. Nothing is cached; views are recomputed when the model changes.
  */
 public final class ViewQuery {
@@ -56,14 +57,25 @@ public final class ViewQuery {
    */
   public List<Item> rows(UUID scope, boolean recursive, Set<StereotypeId> types, boolean subtypes) {
     var result = new ArrayList<Item>();
-    if (scope == null || snapshot.item(scope).isEmpty() || types.isEmpty()) return result;
+    var scopeItem = scope == null ? null : snapshot.item(scope).orElse(null);
+    if (scopeItem == null || types.isEmpty()) return result;
     var order = treeOrder(snapshot);
     // An association is a classifier, but a table of classifiers lists only relationships when a
     // relationship type is asked for.
     var relationships = types.stream().anyMatch(env::isConnection);
     var seen = new HashSet<UUID>();
     var stack = new ArrayDeque<Item>();
-    pushChildren(scope, order, stack);
+    var content = env.viewContent(scopeItem.stereotype()).orElse(null);
+    if (content != null) {
+      // A view's content: the elements its property holds, in that order (a SysML view's exposed
+      // elements), rather than its children.
+      var listed = new ArrayList<Item>();
+      var value = env.value(snapshot, scopeItem, content).orElse(null);
+      if (value instanceof Value.Many m)
+        for (var v : m.values())
+          if (v instanceof Value.Ref r) snapshot.item(r.target()).ifPresent(listed::add);
+      for (int i = listed.size() - 1; i >= 0; i--) stack.push(listed.get(i));
+    } else pushChildren(scope, order, stack);
     while (!stack.isEmpty()) {
       var item = stack.pop();
       if (!seen.add(item.id())) continue;

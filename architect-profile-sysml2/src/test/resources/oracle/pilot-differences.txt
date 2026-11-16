@@ -1,0 +1,20 @@
+# Differences between Architect and the SysML v2 Pilot Implementation 2026-04 on the
+# shared fixtures (PilotOracleTest). Written with -Darchitect.updateOracle=true;
+# review each change. See docs/standards/README.md, Pilot oracle.
+behavior.sysml	pilot only	type Behavior::EngineStates::off_on::accepter::payload : Behavior::Start
+behavior.sysml	pilot only	type Behavior::EngineStates::on_off::accepter::payload : Behavior::Stop
+connections.sysml	pilot only	error 8
+invalid.sysml	architect only	error 2
+invalid.sysml	architect only	error 3
+invalid.sysml	architect only	error 5
+ptc-25-04-31.sysml	pilot only	error 1539
+ptc-25-04-31.sysml	pilot only	error 1546
+ptc-25-04-31.sysml	pilot only	error 1549
+ptc-25-04-31.sysml	pilot only	error 829
+ptc-25-04-31.sysml	pilot only	error 841
+ptc-25-04-31.sysml	pilot only	error 844
+ptc-25-04-31.sysml	pilot only	error 851
+ptc-25-04-31.sysml	pilot only	general SimpleVehicleModel::VehicleLogicalToPhysicalAllocation::vehicleLogicalToPhysicalAllocation::logicalEnd :> SimpleVehicleModel::VehicleLogicalConfiguration::PartsTree::vehicleLogical
+ptc-25-04-31.sysml	pilot only	general SimpleVehicleModel::VehicleLogicalToPhysicalAllocation::vehicleLogicalToPhysicalAllocation::physicalEnd :> SimpleVehicleModel::VehicleConfigurations::VehicleConfiguration_b::PartsTree::vehicle_b
+ptc-25-04-31.sysml	pilot only	type SimpleVehicleModel::VehicleAnalysis::VehicleTradeOffAnalysis::engineTradeOffAnalysis::tradeStudyObjective : TradeStudies::MaximizeObjective
+ptc-25-04-31.sysml	architect only	error 1264

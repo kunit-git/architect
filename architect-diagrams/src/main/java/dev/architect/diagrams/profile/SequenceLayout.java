@@ -492,6 +492,9 @@ public final class SequenceLayout implements SceneLayout {
     return cursor + 6 + height + 8;
   }
 
+  /** The size of a point occurrence's mark. */
+  static final double POINT = 10;
+
   /** Execution specifications: a bar on their lifeline from their start to their finish row. */
   private void executions(Computation c, UUID interaction) {
     for (var e : c.executions) {
@@ -505,6 +508,14 @@ public final class SequenceLayout implements SceneLayout {
       var finish = finishMessage == null ? null : c.messageRows.get(finishMessage);
       double top = start != null ? start : e.at() + 10;
       double bottom = finish != null ? finish : top + ROW - 10;
+      if (c.uml.point(e.fragment())) {
+        // A point occurrence: a mark centred on its row.
+        double row = start != null ? start : e.at() + ROW / 2;
+        top = row - POINT / 2;
+        bottom = row + POINT / 2;
+        c.bounds.put(e.view().id(), new Rect(bounds.center().x() - POINT / 2, top, POINT, POINT));
+        continue;
+      }
       if (bottom < top + 10) bottom = top + 10;
       c.bounds.put(
           e.view().id(),

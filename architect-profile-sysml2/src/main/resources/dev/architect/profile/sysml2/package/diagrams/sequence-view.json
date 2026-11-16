@@ -9,6 +9,7 @@
   ],
   "presentations": [
     "PartUsage.lifeline",
+    "EventOccurrenceUsage.event",
     "FlowUsage.message",
     "Comment.note"
   ],
@@ -20,6 +21,11 @@
           "id": "lifeline",
           "label": "Lifeline (part)",
           "recipe": "lifeline"
+        },
+        {
+          "id": "event",
+          "label": "Event occurrence",
+          "recipe": "event"
         },
         {
           "id": "message",
@@ -70,6 +76,37 @@
         {
           "place": "item",
           "presentation": "PartUsage.lifeline"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "label": "Event occurrence",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Lifeline",
+          "targets": [
+            "PartUsage"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "EventOccurrenceUsage",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "ownerRole": "occurrences",
+          "set": {
+            "name": "event"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "EventOccurrenceUsage.event"
         }
       ]
     },
@@ -167,7 +204,13 @@
       ]
     }
   ],
-  "nesting": [],
+  "nesting": [
+    {
+      "parent": "PartUsage",
+      "child": "EventOccurrenceUsage",
+      "ownsChild": true
+    }
+  ],
   "layout": "sequence",
   "frame": {
     "kind": "sequence view"

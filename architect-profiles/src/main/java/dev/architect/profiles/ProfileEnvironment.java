@@ -223,6 +223,19 @@ public final class ProfileEnvironment {
     return linearization.getOrDefault(id, List.of());
   }
 
+  /**
+   * The reference property whose elements a table or matrix scoped to an element of {@code id}
+   * lists instead of its children ({@link Stereotype#viewContent}), the nearest declared; empty if
+   * none.
+   */
+  public Optional<String> viewContent(StereotypeId id) {
+    for (var s : linearization(id)) {
+      var st = stereotypes.get(s);
+      if (st != null && st.viewContent() != null) return Optional.of(st.viewContent());
+    }
+    return Optional.empty();
+  }
+
   /** True if {@code id} is {@code general} or specializes it. */
   public boolean isA(StereotypeId id, StereotypeId general) {
     return linearization(id).contains(general);

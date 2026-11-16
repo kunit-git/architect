@@ -36,7 +36,7 @@ class Sysml2CoverageTest {
   static final int OPEN_KERML = 492;
 
   /** SysML rows still open; lower it when rows are mapped, never raise it. */
-  static final int OPEN_SYSML = 415;
+  static final int OPEN_SYSML = 412;
 
   record Map(String inventory, String coverage, int open) {}
 

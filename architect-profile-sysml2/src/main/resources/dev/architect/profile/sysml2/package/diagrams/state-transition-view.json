@@ -14,6 +14,7 @@
     "ActionUsage.node",
     "ActionUsage.start",
     "TransitionUsage.line",
+    "ActionUsage.done",
     "Comment.note"
   ],
   "palette": [
@@ -54,6 +55,11 @@
           "id": "exitAction",
           "label": "Exit action",
           "recipe": "exitAction"
+        },
+        {
+          "id": "done",
+          "label": "Done (final)",
+          "recipe": "done"
         }
       ]
     },
@@ -380,6 +386,19 @@
         {
           "place": "item",
           "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "label": "Done (final)",
+      "inputs": [],
+      "steps": [
+        {
+          "place": {
+            "$item": "140042b0-b723-5638-958b-57906de4ea9b"
+          },
+          "presentation": "ActionUsage.done"
         }
       ]
     }

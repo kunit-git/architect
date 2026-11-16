@@ -1,0 +1,24 @@
+{
+  "id": "GridView",
+  "label": "Grid view",
+  "treeIcon": "gv",
+  "kind": "matrix",
+  "owners": [
+    "org.architect.kerml:Namespace"
+  ],
+  "matrix": {
+    "rowTypes": [
+      "Usage",
+      "Definition"
+    ],
+    "columnTypes": [
+      "Usage",
+      "Definition"
+    ],
+    "relationships": [
+      "org.architect.kerml:Dependency",
+      "SatisfyRequirementUsage"
+    ],
+    "recursive": true
+  }
+}

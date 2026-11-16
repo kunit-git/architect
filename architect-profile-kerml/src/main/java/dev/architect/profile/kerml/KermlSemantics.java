@@ -24,6 +24,10 @@ import java.util.List;
  *   <li>{@code docLines} of any element: that documentation as lines for a {@code doc} compartment,
  *       each paragraph wrapped at word boundaries to {@value #DOC_WIDTH} code points (a longer word
  *       stays whole); blank lines are kept between paragraphs.
+ *   <li>{@code qualifiedName} of any element: its names from its outermost named namespace, joined
+ *       by {@code ::}; none for an unnamed element or one in an unnamed namespace.
+ *   <li>{@code kind} of any element: its stereotype's label ({@code Part usage}), a browser view's
+ *       column.
  *   <li>{@code effectiveTypes} of a feature: its types, typed or through what it subsets,
  *       redefines, references or chains, the most specific ones only (KerML Feature::type).
  *   <li>{@code inheritedFeatures} of a type: the features it inherits and does not redefine,
@@ -74,6 +78,18 @@ public final class KermlSemantics implements Derivation {
             ? null
             : new Value.Many(lines.stream().map(l -> (Value) new Value.Text(l)).toList());
       }
+      case "qualifiedName" -> {
+        var kerml = dev.architect.profile.kerml.semantics.Kerml.cached(env, model);
+        String q;
+        synchronized (kerml) {
+          q = kerml.qualifiedName(item.id());
+        }
+        yield q == null ? null : text(q);
+      }
+      case "kind" ->
+          env.stereotype(item.stereotype())
+              .map(s -> (Value) new Value.Text(s.label()))
+              .orElse(null);
       case "effectiveTypes" -> refs(env, model, item, true);
       case "inheritedFeatures" -> refs(env, model, item, false);
       case "supertypes" -> {

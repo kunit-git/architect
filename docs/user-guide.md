@@ -862,7 +862,11 @@ SysML's stereotypes: blocks, value types, constraint blocks and requirements, wi
 definition, requirements, package, use case, activity, sequence and state machine diagrams on a
 package, and the internal block and parametric diagrams on a block. **SysML v2**
 (`org.architect.sysml2`) has the general, interconnection, action flow, state transition and
-sequence views; in SysML 2 a block is a *part definition*. A SysML v2 or KerML namespace also has
+sequence views, and the browser view (a table) and grid view (a matrix); in SysML 2 a block is a
+*part definition*. The action flow palette's **Start** and **Done** tools draw the start and done
+every action inherits, and the sequence palette's **Event occurrence** tool adds an event to a
+lifeline, which messages can start or end at. A browser or grid view created on a *view* usage
+lists what the view exposes (its `expose` statements and filters). A SysML v2 or KerML namespace also has
 a **text view**, which shows its members in the SysML or KerML textual notation as an editable
 text (see below). All models use native format
 2 ([format-v2.md](format-v2.md)). Models of the earlier format 1 are reported as

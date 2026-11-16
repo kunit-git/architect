@@ -272,6 +272,10 @@
           "items": {
             "$ref": "#/$defs/role"
           }
+        },
+        "viewContent": {
+          "$ref": "#/$defs/key",
+          "description": "A many-valued reference property whose elements a table or matrix scoped to such an element lists instead of its children."
         }
       },
       "additionalProperties": false,
@@ -930,7 +934,25 @@
       "type": "object",
       "properties": {
         "place": {
-          "$ref": "#/$defs/key"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/key"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$item": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "$item"
+              ],
+              "additionalProperties": false,
+              "description": "An existing library item, by ID."
+            }
+          ]
         },
         "presentation": {
           "$ref": "#/$defs/local"

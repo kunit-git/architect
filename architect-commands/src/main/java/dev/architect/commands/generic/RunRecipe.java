@@ -104,7 +104,8 @@ public record RunRecipe(
         var notation = (Notation.Node) env.notation(placement.presentation()).orElseThrow();
         var offset = STEP.multiply(BigDecimal.valueOf(placed++));
         var size = AddNode.size(notation);
-        var created = scope.require(placement.item());
+        // A placement may show an existing library item (SysML start and done): shown, not edited.
+        var created = scope.requireShown(placement.item());
         var rule =
             hostItem == null
                 ? Optional.<DiagramType.Nesting>empty()

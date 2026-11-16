@@ -22,6 +22,10 @@
     {
       "id": "org.architect.sysml2.semantics",
       "version": 1
+    },
+    {
+      "id": "org.architect.sysml2.views",
+      "version": 1
     }
   ],
   "entryPoints": {
@@ -31,6 +35,8 @@
       "ActionFlowView",
       "StateTransitionView",
       "SequenceView",
+      "BrowserView",
+      "GridView",
       "org.architect.kerml:TextView"
     ]
   },
@@ -116,7 +122,9 @@
     ],
     "diagrams": [
       "diagrams/action-flow-view.json",
+      "diagrams/browser-view.json",
       "diagrams/general-view.json",
+      "diagrams/grid-view.json",
       "diagrams/interconnection-view.json",
       "diagrams/sequence-view.json",
       "diagrams/state-transition-view.json"
@@ -171,6 +179,7 @@
       "notation/action-usage-box.json",
       "notation/action-usage-node.json",
       "notation/action-usage-start.json",
+      "notation/action-usage-done.json",
       "notation/allocation-definition-box.json",
       "notation/allocation-usage-line.json",
       "notation/analysis-case-definition-box.json",
@@ -200,6 +209,7 @@
       "notation/enumeration-definition-box.json",
       "notation/enumeration-usage-box.json",
       "notation/event-occurrence-usage-box.json",
+      "notation/event-occurrence-usage-event.json",
       "notation/exhibit-state-usage-box.json",
       "notation/flow-definition-box.json",
       "notation/flow-usage-line.json",

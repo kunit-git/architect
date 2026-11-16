@@ -46,6 +46,34 @@ jobs:
         with:
           name: architect-release-jar
           path: architect-cli/target/architect.jar
+  oracle:
+    # The SysML v2 Pilot Implementation as a test-only oracle (ADR 0018 §8): checksum-pinned,
+    # downloaded here, never shipped; PilotOracleTest compares it with Architect on the fixtures.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Fetch the pinned KerML and SysML libraries and example
+        run: |
+          python scripts/standards.py fetch --standard KerML --metamodels-only
+          python scripts/standards.py fetch --standard SysML --metamodels-only
+      - name: Fetch the pinned Pilot release
+        run: python3 -I scripts/pilot.py fetch
+      - name: Compare Architect with the Pilot
+        run: >-
+          ./mvnw -B install -pl architect-profile-sysml2 -am -DskipTests -Djacoco.skip=true &&
+          ./mvnw -B test -pl architect-profile-sysml2 -Djacoco.skip=true
+          -Dtest=PilotOracleTest -Darchitect.oracle.required=true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: oracle-reports
+          path: architect-profile-sysml2/target/surefire-reports/**
   packaged:
     needs: build
     strategy:

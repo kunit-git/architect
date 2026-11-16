@@ -69,7 +69,8 @@ final class DefinitionReader {
                   "properties",
                   "contains",
                   "orderScope",
-                  "roles")),
+                  "roles",
+                  "viewContent")),
           Map.entry(
               "property",
               Set.of(
@@ -431,6 +432,9 @@ final class DefinitionReader {
       var role = role(r.json(), r.pointer());
       if (role != null) roles.add(role);
     }
+    var viewContent = o.string("viewContent", false);
+    if (viewContent != null && !Ids.KEY.matcher(viewContent).matches())
+      error("INVALID_ID", "/viewContent", "not a property key: " + viewContent);
     if (errorCount(problems) > before || id == null || label == null) return null;
     return new Stereotype(
         id,
@@ -442,6 +446,7 @@ final class DefinitionReader {
         contains,
         scope,
         roles,
+        viewContent,
         file);
   }
 
@@ -970,11 +975,24 @@ final class DefinitionReader {
   private Recipe.Step step(JsonValue json, String pointer) {
     if (json instanceof JsonObject raw && raw.members().containsKey("place")) {
       var o = object(json, pointer, "placeStep");
-      var item = o.string("place", true);
+      String item = null;
+      UUID existing = null;
+      if (raw.members().get("place") instanceof JsonObject ref
+          && ref.members().size() == 1
+          && ref.members().get("$item") instanceof JsonString id) {
+        try {
+          existing = UUID.fromString(id.value());
+        } catch (IllegalArgumentException e) {
+          error("INVALID_RECIPE", pointer + "/place/$item", "not an item ID: " + id.value());
+          return null;
+        }
+      } else item = o.string("place", true);
       var presentation = o.string("presentation", true);
-      if (item == null || presentation == null) return null;
+      if ((item == null && existing == null) || presentation == null) return null;
+      var placed = item;
+      var at = existing;
       return qualified(presentation, pointer + "/presentation", Ids.LOCAL, "presentation")
-          .map(p -> (Recipe.Step) new Recipe.Step.Place(item, p))
+          .map(p -> (Recipe.Step) new Recipe.Step.Place(placed, at, p))
           .orElse(null);
     }
     var o = object(json, pointer, "createStep");

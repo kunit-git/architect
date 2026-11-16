@@ -4,5 +4,20 @@
   "treeIcon": "vw",
   "specializes": [
     "PartUsage"
-  ]
+  ],
+  "properties": [
+    {
+      "key": "exposedElements",
+      "label": "Exposed elements",
+      "type": {
+        "reference": [
+          "org.architect.kerml:Element"
+        ]
+      },
+      "multiplicity": "0..*",
+      "derived": true,
+      "derivation": "org.architect.sysml2.views"
+    }
+  ],
+  "viewContent": "exposedElements"
 }

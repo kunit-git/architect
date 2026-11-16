@@ -132,15 +132,35 @@ show the inside of, and their palettes include a tool for that definition.
 | --- | --- | --- |
 | General view | Any namespace | Packages, all definitions and usages (ports added to compartments), requirement and case members, specialization, dependency, import, connection, allocation, satisfy and include |
 | Interconnection view | Root, packages, item, port and constraint definitions and usages | A part definition to draw inside; parts, items, ports on borders, attributes, references; connections, interfaces, flows, bindings; constraint definitions and usages with their `in` parameters on the border |
-| Action flow view | Root, packages, action definitions and usages | An action definition to draw inside; actions, perform, accept, send, assign, if, loops, terminate, fork, join, decide, merge, in/out parameters on borders; successions, conditional successions, flows, succession flows |
-| State transition view | Root, packages, state definitions and usages | A state definition to draw inside; states, parallel states, the entry action (drawn as the initial dot), entry/do/exit actions, transitions |
-| Sequence view | Root, packages, occurrence definitions (including part definitions) | Parts drawn as lifelines and messages (flow usages) between them |
+| Action flow view | Root, packages, action definitions and usages | An action definition to draw inside; actions, perform, accept, send, assign, if, loops, terminate, fork, join, decide, merge, in/out parameters on borders; the inherited `start` (a filled dot) and `done` (a bullseye); successions, conditional successions, flows, succession flows |
+| State transition view | Root, packages, state definitions and usages | A state definition to draw inside; states, parallel states, the entry action (drawn as the initial dot), entry/do/exit actions, the inherited `done` (a bullseye), transitions |
+| Sequence view | Root, packages, occurrence definitions (including part definitions) | Parts drawn as lifelines, event occurrences on them, and messages (flow usages) between lifelines or events |
+| Browser view | Any namespace, a view usage | A table: the elements under the namespace, or the view's exposed elements, nested ones included, with their kind, qualified name and documentation |
+| Grid view | Any namespace, a view usage | A matrix of definitions and usages and the dependencies and satisfactions between them |
 
 The sequence view uses the shared `sequence` layout, the same one that draws UML sequence
 diagrams: lifelines are drawn where they are placed horizontally, and each message is a row in the
 order its owner holds it, so reordering messages redraws the diagram without moving any view.
 SysML 2 has no combined fragments, execution occurrences or message sorts, so it uses neither
-fragments nor activation bars.
+fragments nor activation bars. An event occurrence is drawn inside its part's lifeline, as a small
+mark at the row of the message it sends or receives (in its own row when it has none); a message
+between two events runs between their lifelines.
+
+`start` and `done` are not elements of the model: they are the `Actions::Action` (and
+`States::StateAction`) features every action and state inherits from the resident library. Their
+palette tools place the library element on the diagram, once, without storing or changing it, so a
+succession `first start then a` draws from the dot.
+
+A view usage's **exposed elements** (`exposedElements`, derived) are what its `expose`
+relationships import, filtered by the expose's conditions and the view's `filter` conditions: `@T`
+for a metaclass (`@SysML::PartUsage`) or metadata (`@Safety`), combined with `and`, `or`, `xor`
+and `not`. A condition Architect cannot decide (a metadata value) excludes nothing. A browser or
+grid view on a view usage lists these elements; drawing them on the graphical views is not yet done.
+
+Labels name what they refer to as the textual notation would from the element: by name, else by
+the shortest qualified name that resolves (two definitions named `Engine` in different packages
+are told apart), quoted where the notation must (`'Fuel Pump'`). A reference to a missing element
+shows `(unresolved)` rather than being left out.
 
 Definitions are rectangles headed by their keyword (`«part def»`) and usages are rounded
 rectangles (`«part»`), following the SysML 2 graphical notation. Compartments list the owned

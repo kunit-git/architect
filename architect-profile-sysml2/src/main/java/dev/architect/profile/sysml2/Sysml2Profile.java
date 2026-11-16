@@ -44,6 +44,9 @@ public final class Sysml2Profile {
   public static final CapabilityRef SEMANTICS =
       new CapabilityRef("org.architect.sysml2.semantics", 1);
 
+  /** What views expose ({@link Sysml2Views}). */
+  public static final CapabilityRef VIEWS = new CapabilityRef("org.architect.sysml2.views", 1);
+
   private static final String RESOURCES = "/dev/architect/profile/sysml2/package/";
   private static final String ARCHIVE =
       "/dev/architect/profile/sysml2/package" + PackageArchive.EXTENSION;
@@ -164,6 +167,7 @@ public final class Sysml2Profile {
                 new dev.architect.profile.kerml.KermlTextNotation(Sysml2Language.SYSML))
             .with(TEXT, new Sysml2Text())
             .with(SEMANTICS, new Sysml2Checks())
+            .with(VIEWS, new Sysml2Views())
             .withBundled(bundled);
     for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
     return installed;

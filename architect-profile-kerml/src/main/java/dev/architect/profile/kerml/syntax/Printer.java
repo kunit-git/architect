@@ -33,6 +33,11 @@ public final class Printer {
   }
 
   /** One expression. */
+  /** {@code name} as {@code dialect} writes it: bare when it can be, quoted otherwise. */
+  public static String name(String name, Dialect dialect) {
+    return new Printer(dialect).name(name);
+  }
+
   public static String print(Expr e, Dialect dialect) {
     return new Printer(dialect).expr(e);
   }

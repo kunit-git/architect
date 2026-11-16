@@ -49,6 +49,17 @@
     <clipPath id="clip-48cc610b-a407-4e70-a391-a3d03cefe88f"><rect x="300" y="160" width="90" height="8"/></clipPath>
     <path d="M300,160 L390,160 L390,168 L300,168 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
   </g>
+  <g id="e6e77bcd-2f1e-45cc-bace-fa254b63e9c7" role="img">
+    <title>Done done</title>
+    <clipPath id="clip-e6e77bcd-2f1e-45cc-bace-fa254b63e9c7"><rect x="680" y="160" width="24" height="24"/></clipPath>
+    <path d="M704,172 C704,178.63 698.63,184 692,184 C685.37,184 680,178.63 680,172 C680,165.37 685.37,160 692,160 C698.63,160 704,165.37 704,172 Z" fill="#ffffff" stroke="#334155"/>
+    <path d="M699.2,172 C699.2,175.98 695.98,179.2 692,179.2 C688.02,179.2 684.8,175.98 684.8,172 C684.8,168.02 688.02,164.8 692,164.8 C695.98,164.8 699.2,168.02 699.2,172 Z" fill="#334155" stroke="#334155"/>
+  </g>
+  <g id="abfcddbc-90b8-4bb3-bd4e-7f20f897fc40" role="img">
+    <title>Start or entry action start</title>
+    <clipPath id="clip-abfcddbc-90b8-4bb3-bd4e-7f20f897fc40"><rect x="20" y="60" width="20" height="20"/></clipPath>
+    <path d="M40,70 C40,75.52 35.52,80 30,80 C24.48,80 20,75.52 20,70 C20,64.48 24.48,60 30,60 C35.52,60 40,64.48 40,70 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+  </g>
   <g id="049b5401-4502-4a1e-b274-bb474077138e" role="img">
     <title>Parameter in fuelCmd</title>
     <clipPath id="clip-049b5401-4502-4a1e-b274-bb474077138e"><rect x="-8" y="150" width="16" height="16"/></clipPath>
@@ -71,14 +82,29 @@
     <polyline points="8,157.5 62.02,154.12" fill="none" stroke="#334155"/>
     <path d="M62.33,159.11 L72,153.5 L61.71,149.13 Z" fill="#334155" stroke="#334155"/>
   </g>
+  <g id="b1de1d0b-3026-4f3f-b2a6-eeb9750edfa8" role="img">
+    <title>Succession </title>
+    <polyline points="589.13,120 681.29,166.59" fill="none" stroke="#334155"/>
+    <path d="M670.11,166.54 L681.29,166.59 L674.62,157.61" fill="none" stroke="#334155"/>
+  </g>
   <g id="d81d422d-02cf-4963-b312-9f4815367fe4" role="img">
     <title>Succession </title>
     <polyline points="260,162.06 300,162.97" fill="none" stroke="#334155"/>
     <path d="M289.89,167.74 L300,162.97 L290.12,157.74" fill="none" stroke="#334155"/>
   </g>
+  <g id="024ae305-f124-4e12-8c9a-eb6c830baa82" role="img">
+    <title>Succession </title>
+    <polyline points="592.73,220 681.2,177.22" fill="none" stroke="#334155"/>
+    <path d="M674.37,186.08 L681.2,177.22 L670.02,177.08" fill="none" stroke="#334155"/>
+  </g>
   <g id="1c62d53c-0411-4806-8935-1fd89ee93686" role="img">
     <title>Succession </title>
     <polyline points="352.86,160 431.43,120" fill="none" stroke="#334155"/>
     <path d="M424.79,128.99 L431.43,120 L420.25,120.08" fill="none" stroke="#334155"/>
+  </g>
+  <g id="775d77f5-0d27-4aca-9ada-3427c7d1683b" role="img">
+    <title>Succession </title>
+    <polyline points="38.41,75.41 107.78,120" fill="none" stroke="#334155"/>
+    <path d="M96.66,118.8 L107.78,120 L102.07,110.39" fill="none" stroke="#334155"/>
   </g>
 </svg>

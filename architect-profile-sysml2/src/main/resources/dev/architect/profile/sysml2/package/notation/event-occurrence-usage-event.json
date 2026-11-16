@@ -1,0 +1,25 @@
+{
+  "id": "EventOccurrenceUsage.event",
+  "for": "EventOccurrenceUsage",
+  "kind": "node",
+  "shape": "rectangle",
+  "size": {
+    "width": 10,
+    "height": 10
+  },
+  "minimumSize": {
+    "width": 10,
+    "height": 10
+  },
+  "style": {
+    "fill": "#2b2b2b",
+    "stroke": "#2b2b2b"
+  },
+  "text": [
+    {
+      "template": "{displayName}",
+      "placement": "outside"
+    }
+  ],
+  "accessibility": "Event occurrence {name}"
+}

@@ -105,6 +105,31 @@ audit, done per language and recorded as added rows with `construct` `notation` 
   clause 7 and 12 (markers, event variants, gateway kinds), conformance categories of clause 2.
   The CMOF also has no clause structure, so `clause` is filled in by this audit.
 
+## Pilot oracle
+
+`python3 -I scripts/pilot.py fetch` downloads the SysML v2 Pilot Implementation `2026-04` into
+`target/pilot`, checking the size and SHA-256 of the release archive and of its kernel JAR, and
+extracts only the JAR and its `sysml.library`. It is a test-only oracle (ADR 0018 §8), never on
+Architect's class path and never shipped. `PilotOracleTest` (architect-profile-sysml2) runs
+[`scripts/sysml-study/Oracle.java`](../../scripts/sysml-study/Oracle.java) with it in its own JVM
+on the [shared fixtures](../../scripts/sysml-study/README.md) and OMG's vehicle example, and
+compares its declared typings, specializations, subsettings and redefinitions (by qualified name)
+and its error lines with Architect's. The differences are kept in
+`architect-profile-sysml2/src/test/resources/oracle/pilot-differences.txt`; the test fails when
+they change. Without the download the test is skipped locally; the CI job `oracle` requires it.
+
+The recorded differences on 2026-11-16 (17), by cause:
+
+- **Folded in Architect:** an accept action's payload is stored as text, so the Pilot's payload
+  typing has no counterpart; the ends of `allocate a to b` stay unnamed where the Pilot names them
+  after the definition's ends; an unnamed objective is not named after the objective it implicitly
+  redefines (`tradeStudyObjective`).
+- **Checks only the Pilot makes:** "Must reference an occurrence" (4), "Subject must be first
+  parameter" (2), an inaccessible feature, and flow ends without dot notation.
+- **Checks only Architect makes:** the specialization cycle in `invalid.sysml`, a bound feature's
+  conformance as an error (the Pilot warns), and the unit mismatch `velocity = 0 [m]` in the
+  vehicle example.
+
 ## Findings
 
 - **Published SysML library index defects.** `Systems-Library.kpar` indexes `AnalysisCases` as

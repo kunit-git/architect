@@ -73,7 +73,8 @@ public record Recipe(String id, String label, List<Input> inputs, List<Step> ste
       switch (step) {
         case Step.Create c -> created.put(c.as(), c.stereotype());
         case Step.Place p -> {
-          if (created.containsKey(p.item())) return Optional.of(created.get(p.item()));
+          if (p.item() != null && created.containsKey(p.item()))
+            return Optional.of(created.get(p.item()));
         }
       }
     return steps.stream()
@@ -125,8 +126,16 @@ public record Recipe(String id, String label, List<Input> inputs, List<Step> ste
       }
     }
 
-    /** Shows the created item {@code item} on the diagram with a presentation. */
-    record Place(String item, String presentation) implements Step {}
+    /**
+     * Shows the created item {@code item} on the diagram with a presentation, or with {@code
+     * existing} an existing library item ({@code {"place": {"$item": id}}}): SysML's {@code start}
+     * and {@code done} actions every action inherits.
+     */
+    record Place(String item, UUID existing, String presentation) implements Step {
+      public Place(String item, String presentation) {
+        this(item, null, presentation);
+      }
+    }
   }
 
   /** {@code {"$each": input, "value": template}}, an element of a JSON array. */

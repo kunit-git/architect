@@ -68,14 +68,14 @@ sysml-lib:SysML Systems Library::SysML,library,,Resident library generated from 
 sysml-lib:SysML Systems Library::UseCases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
 sysml-lib:SysML Systems Library::VerificationCases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
 sysml-lib:SysML Systems Library::Views,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
-sysml-view:ActionFlowView,partial,diagram:ActionFlowView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
-sysml-view:BrowserView,open,,
-sysml-view:GeneralView,partial,diagram:GeneralView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
+sysml-view:ActionFlowView,partial,diagram:ActionFlowView,"Presentation subset with start and done drawn as the inherited library actions (PS-38); drawing a view usage\'s exposed elements is open (SV2-13)"
+sysml-view:BrowserView,partial,diagram:BrowserView,"A table of the elements under a namespace, or a view's exposed elements, with their kind, qualified name and documentation (Sysml2TextNotationTest.aViewExposesWhatItsExposesImportAndItsFiltersKeep, PS-40); a collapsible tree is open"
+sysml-view:GeneralView,partial,diagram:GeneralView,"Presentation subset; a view usage\'s exposed elements are derived and list in its browser and grid views, drawing them on this view is open (SV2-13)"
 sysml-view:GeometryView,open,,
-sysml-view:GridView,open,,
-sysml-view:InterconnectionView,partial,diagram:InterconnectionView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
-sysml-view:SequenceView,partial,diagram:SequenceView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
-sysml-view:StateTransitionView,partial,diagram:StateTransitionView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
+sysml-view:GridView,partial,diagram:GridView,"A matrix of definitions and usages and the dependencies and satisfactions between them, scoped to a namespace or a view (PS-40); other relationships per instance"
+sysml-view:InterconnectionView,partial,diagram:InterconnectionView,"Presentation subset; a view usage\'s exposed elements are derived and list in its browser and grid views, drawing them on this view is open (SV2-13)"
+sysml-view:SequenceView,partial,diagram:SequenceView,"Lifelines, messages and event occurrences on lifelines (PS-39); drawing a view usage\'s exposed elements is open (SV2-13)"
+sysml-view:StateTransitionView,partial,diagram:StateTransitionView,"Presentation subset; a view usage\'s exposed elements are derived and list in its browser and grid views, drawing them on this view is open (SV2-13)"
 sysml:AcceptActionUsage,partial,AcceptActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AcceptActionUsage::[checkAcceptActionUsageReceiverBindingConnector],open,,
 sysml:AcceptActionUsage::[checkAcceptActionUsageSpecialization],open,,
@@ -384,7 +384,7 @@ sysml:JoinNode::[validateJoinNodeOutgoingSuccessions],implemented,rule:JOIN_NODE
 sysml:LoopActionUsage,abstract,LoopActionUsage,
 sysml:LoopActionUsage::[deriveLoopActionUsageBodyAction],open,,
 sysml:LoopActionUsage::bodyAction,open,,
-sysml:MembershipExpose,partial,MembershipExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
+sysml:MembershipExpose,partial,MembershipExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); its elements are the view\'s exposedElements (PS-40); graphical rendering is open (SV2-13)"
 sysml:MergeNode,partial,MergeNode,Stereotype without KerML resolution (SV2-01)
 sysml:MergeNode::[checkMergeNodeIncomingSuccessionSpecialization],open,,
 sysml:MergeNode::[checkMergeNodeSpecialization],implemented,MergeNode Type.supertypes,Implicit general Actions::Action::merges (Sysml2ImplicitSpecializationTest)
@@ -395,7 +395,7 @@ sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],implemented,Me
 sysml:MetadataUsage,partial,MetadataUsage,Stereotype without KerML resolution (SV2-01)
 sysml:MetadataUsage::[checkMetadataUsageSpecialization],implemented,MetadataUsage Type.supertypes,Implicit general Metadata::metadataItems (Sysml2ImplicitSpecializationTest)
 sysml:MetadataUsage::metadataDefinition,implemented,rule:METADATA_USAGE_DEFINITION,
-sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
+sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); its elements are the view\'s exposedElements (PS-40); graphical rendering is open (SV2-13)"
 sysml:ObjectiveMembership,open,,
 sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],implemented,rule:OBJECTIVE_COMPOSITE,
 sysml:ObjectiveMembership::[validateObjectiveMembershipOwningType],implemented,CaseDefinition/objective CaseUsage/objective generic:INVALID_OWNER_ROLE,
@@ -765,7 +765,7 @@ sysml:ViewUsage::[deriveViewUsageSatisfiedViewpoint],open,,
 sysml:ViewUsage::[deriveViewUsageViewCondition],open,,
 sysml:ViewUsage::[deriveViewUsageViewRendering],open,,
 sysml:ViewUsage::[validateViewUsageOnlyOneViewRendering],open,,
-sysml:ViewUsage::exposedElement,open,,
+sysml:ViewUsage::exposedElement,partial,ViewUsage,"Derived exposedElements: what the view's exposes import, filtered by their conditions and the view's (@metaclass, @metadata, and/or/not; undecidable conditions keep the element) (Sysml2TextNotationTest, PS-40)"
 sysml:ViewUsage::includeAsExposed(),open,,
 sysml:ViewUsage::satisfiedViewpoint,open,,
 sysml:ViewUsage::viewCondition,open,,

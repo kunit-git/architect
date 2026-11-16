@@ -28,6 +28,8 @@
     "TransitionUsage.line",
     "FlowUsage.line",
     "SuccessionFlowUsage.line",
+    "ActionUsage.start",
+    "ActionUsage.done",
     "Comment.note"
   ],
   "palette": [
@@ -108,6 +110,16 @@
           "id": "merge",
           "label": "Merge",
           "recipe": "merge"
+        },
+        {
+          "id": "start",
+          "label": "Start",
+          "recipe": "start"
+        },
+        {
+          "id": "done",
+          "label": "Done",
+          "recipe": "done"
         }
       ]
     },
@@ -947,6 +959,32 @@
         {
           "place": "item",
           "presentation": "Comment.note"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "label": "Start",
+      "inputs": [],
+      "steps": [
+        {
+          "place": {
+            "$item": "9fa497b6-bc7a-5525-b4dd-8113210bdc3f"
+          },
+          "presentation": "ActionUsage.start"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "inputs": [],
+      "steps": [
+        {
+          "place": {
+            "$item": "695d8cf0-0189-5088-9c9e-383d60646828"
+          },
+          "presentation": "ActionUsage.done"
         }
       ]
     }

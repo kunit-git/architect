@@ -117,6 +117,7 @@ public final class Compiler {
             constraints,
             capabilities);
     var libraries = libraries(environment);
+    existingPlacements(libraries);
     if (problems.stream().anyMatch(Diagnostic::isError)) return new Compiled(null, problems);
     return new Compiled(environment.withLibraries(libraries), problems);
   }
@@ -490,6 +491,17 @@ public final class Compiler {
           if (q.key().equals(p.key())) checkOverride(where, p, q, ancestor);
     }
     var effective = properties.get(s.id());
+    if (s.viewContent() != null
+        && effective.stream()
+            .noneMatch(
+                p ->
+                    p.key().equals(s.viewContent())
+                        && p.many()
+                        && p.type() instanceof ValueType.Reference))
+      error(
+          "UNKNOWN_PROPERTY",
+          at + "/viewContent",
+          s.id() + " has no many-valued reference property " + s.viewContent());
     for (int i = 0; i < s.roles().size(); i++)
       checkRole(s, effective, s.roles().get(i), at + "/roles/" + i);
     for (int i = 0; i < s.contains().size(); i++) {
@@ -1111,6 +1123,39 @@ public final class Compiler {
         .orElse(Set.of());
   }
 
+  /** Placements of existing items, checked once the libraries are read. */
+  private final List<Map.Entry<String, Recipe.Step.Place>> existing = new ArrayList<>();
+
+  /**
+   * A placed existing item is a library item its presentation can show. Not checked for a package
+   * compiled without libraries of its own: one compiled to generate them.
+   */
+  private void existingPlacements(SortedMap<String, Library> libraries) {
+    var items = new HashMap<UUID, dev.architect.model.generic.Item>();
+    var withLibraries = new HashSet<Object>();
+    for (var l : libraries.values()) {
+      withLibraries.add(packageOf(l.source()));
+      for (var i : l.items()) items.put(i.id(), i);
+    }
+    for (var raw : existing) {
+      var source = raw.getKey().substring(0, raw.getKey().indexOf('\n'));
+      var e = Map.entry(raw.getKey().substring(raw.getKey().indexOf('\n') + 1), raw.getValue());
+      if (!withLibraries.contains(packageOf(source))) continue;
+      var item = items.get(e.getValue().existing());
+      var n = notations.get(e.getValue().presentation());
+      if (item == null)
+        error(
+            "INVALID_RECIPE",
+            e.getKey() + "/place",
+            "no library item " + e.getValue().existing() + " to place");
+      else if (n != null && !isA(item.stereotype(), n.stereotype()))
+        error(
+            "INVALID_RECIPE",
+            e.getKey() + "/presentation",
+            e.getValue().presentation() + " cannot show " + item.stereotype());
+    }
+  }
+
   private void checkRecipe(DiagramType d, Recipe r, String at) {
     var inputs = new HashMap<String, Set<StereotypeId>>();
     var repeating = new HashSet<String>();
@@ -1179,6 +1224,21 @@ public final class Compiler {
             error("DUPLICATE_ID", where + "/as", "step " + c.as() + " is declared twice");
         }
         case Recipe.Step.Place pl -> {
+          if (pl.existing() != null) {
+            // The item's kind is checked once the libraries are read (existingPlacements).
+            if (notations.get(pl.presentation()) == null)
+              error(
+                  "UNKNOWN_PRESENTATION",
+                  where + "/presentation",
+                  "no presentation " + pl.presentation());
+            else if (!d.presentations().contains(pl.presentation()))
+              error(
+                  "PRESENTATION_NOT_ALLOWED",
+                  where + "/presentation",
+                  d.id() + " does not show " + pl.presentation());
+            else existing.add(Map.entry(d.source() + "\n" + where, pl));
+            continue;
+          }
           var stereotype = created.get(pl.item());
           if (stereotype == null) {
             error("INVALID_RECIPE", where + "/place", "no earlier step creates " + pl.item());

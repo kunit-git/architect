@@ -160,4 +160,148 @@ class Sysml2TextNotationTest extends Sysml2Fixture {
     assertEquals(Set.of(), change.deletions());
     assertEquals(List.of(), change.records().stream().map(i -> i.id()).toList());
   }
+
+  String declaration(String name) {
+    var s = editor.state().snapshot();
+    var item = named(name);
+    var p = s.environment().property(item.stereotype(), "declaration").orElseThrow();
+    return ((Text) s.environment().derive(s, item, p)).value();
+  }
+
+  @Test
+  void labelsNameReferencesAsTheTextWouldQuotedAndQualifiedWhereAmbiguous() {
+    // Two definitions named Engine (SV2-13): the label names each as it resolves from the usage.
+    load(
+        """
+        package A { part def Engine; }
+        package B { part def Engine; part def 'Fuel Pump'; }
+        package C {
+          private import A::*;
+          part def Car {
+            part e : Engine;
+            part f : B::Engine;
+            part 'the pump' : B::'Fuel Pump';
+          }
+        }
+        """);
+    assertEquals("e : Engine", declaration("e"));
+    assertEquals("f : B::Engine", declaration("f"));
+    assertEquals("'the pump' : B::'Fuel Pump'", declaration("the pump"));
+  }
+
+  @Test
+  void anActionFlowShowsTheStartAndDoneEveryActionInherits() {
+    // SysML 2.0 §8.2.2.15: start and done are the inherited Actions::Action features, drawn as a
+    // filled circle and a bullseye; a succession from start or to done connects to them (SV2-13).
+    load("package P { action def A; }");
+    var a = named("A").id();
+    var diagram =
+        editor
+            .execute(
+                new dev.architect.commands.generic.CreateDiagram(
+                    new dev.architect.model.generic.DiagramTypeId(
+                        Sysml2Profile.NS, "ActionFlowView"),
+                    a,
+                    "Flow"))
+            .created()
+            .getFirst();
+    var start = UUID.fromString("9fa497b6-bc7a-5525-b4dd-8113210bdc3f");
+    var done = UUID.fromString("695d8cf0-0189-5088-9c9e-383d60646828");
+    editor.execute(new dev.architect.commands.generic.RunRecipe(diagram, "start", Map.of(), null));
+    editor.execute(new dev.architect.commands.generic.RunRecipe(diagram, "done", Map.of(), null));
+    var action =
+        editor
+            .execute(
+                new dev.architect.commands.generic.RunRecipe(
+                    diagram, "action", Map.of("owner", a), null))
+            .created()
+            .stream()
+            .filter(id -> editor.state().snapshot().item(id).isPresent())
+            .findFirst()
+            .orElseThrow();
+    editor.execute(
+        new dev.architect.commands.generic.RunRecipe(
+            diagram, "succession", Map.of("owner", a, "first", start, "then", action), null));
+    editor.execute(
+        new dev.architect.commands.generic.RunRecipe(
+            diagram, "succession", Map.of("owner", a, "first", action, "then", done), null));
+    var s = editor.state().snapshot();
+    var shown = new HashMap<UUID, String>();
+    s.nodes().values().forEach(n -> shown.put(n.itemId(), n.presentation()));
+    assertEquals("org.architect.sysml2:ActionUsage.start", shown.get(start));
+    assertEquals("org.architect.sysml2:ActionUsage.done", shown.get(done));
+    assertEquals(2, s.edges().size());
+    assertEquals(List.of(), codes(), "the library items are shown, not stored or edited");
+    assertTrue(s.itemMap().keySet().stream().noneMatch(id -> id.equals(start) || id.equals(done)));
+    assertTrue(
+        print(a).text().contains("first start then action;")
+            || print(a).text().contains("first start"),
+        print(a).text());
+    // A library item is shown once per diagram.
+    assertThrows(
+        dev.architect.commands.CommandException.class,
+        () ->
+            editor.execute(
+                new dev.architect.commands.generic.RunRecipe(diagram, "start", Map.of(), null)));
+  }
+
+  List<String> exposed(String view) {
+    var s = editor.state().snapshot();
+    var v = named(view);
+    var value = s.environment().value(s, v, "exposedElements").orElse(null);
+    var out = new ArrayList<String>();
+    if (value instanceof dev.architect.model.generic.Value.Many m)
+      for (var x : m.values())
+        out.add(
+            ((Text)
+                    s.item(((dev.architect.model.generic.Value.Ref) x).target())
+                        .orElseThrow()
+                        .values()
+                        .get("name"))
+                .value());
+    return out;
+  }
+
+  @Test
+  void aViewExposesWhatItsExposesImportAndItsFiltersKeep() {
+    // SysML 2.0 §8.3.27: exposed elements, filtered by the expose's and the view's conditions.
+    load(
+        """
+        package Model {
+          metadata def Safety;
+          package Parts {
+            part def Engine { @Safety; }
+            part def Seat;
+            attribute def Mass;
+          }
+          package More { part def Wheel { part hub; } }
+          view everything { expose Parts::*; }
+          view safe { expose Parts::*[@Safety]; }
+          view partsOnly { expose Parts::*; expose More::**; filter @SysML::PartDefinition; }
+          view notSafe { expose Parts::*[not @Safety]; }
+          view nothing;
+        }
+        """);
+    assertEquals(List.of("Engine", "Seat", "Mass"), exposed("everything"));
+    assertEquals(List.of("Engine"), exposed("safe"));
+    assertEquals(List.of("Engine", "Seat", "Wheel"), exposed("partsOnly"));
+    assertEquals(List.of("Seat", "Mass"), exposed("notSafe"));
+    assertEquals(List.of(), exposed("nothing"));
+
+    // A browser view scoped to a view lists its exposed elements and, nested, what they own.
+    var s = editor.state().snapshot();
+    var rows =
+        new dev.architect.profiles.views.ViewQuery(s, dev.architect.profiles.model.Index.of(s))
+            .rows(
+                named("everything").id(),
+                true,
+                Set.of(
+                    new dev.architect.model.generic.StereotypeId(
+                        dev.architect.profile.kerml.KermlProfile.NS, "Element")),
+                true);
+    var names = new ArrayList<String>();
+    for (var r : rows) if (r.values().get("name") instanceof Text t) names.add(t.value());
+    assertEquals(List.of("Engine", "Seat", "Mass"), names);
+    assertEquals(4, rows.size(), "the Engine's metadata usage too, nested");
+  }
 }

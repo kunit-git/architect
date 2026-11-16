@@ -608,38 +608,59 @@ public final class Kerml {
   private List<Membership> importedUncached(UUID ns, Set<UUID> visiting) {
     if (!visiting.add(ns)) return List.of();
     var out = new ArrayList<Membership>();
-    for (var c : children(ns)) {
-      if (!isA(c, "Import")) continue;
-      var vis = visibility(c);
-      boolean recursive = c.values().get("isRecursive") instanceof Value.Bool b && b.value();
-      if (isA(c, "NamespaceImport")) {
-        for (var target : refs(c, "importedNamespace")) {
-          if (waits(target)) throw new Postponed();
-          for (var m : visibleFromOutside(target, visiting)) {
-            out.add(new Membership(m.name(), m.element(), vis));
-            if (recursive) out.addAll(recursiveMembers(m.element(), vis, new HashSet<>()));
-          }
-        }
-      } else if (isA(c, "MembershipImport")) {
-        for (var target : refs(c, "importedMembership")) {
-          // An import of an alias imports the alias: its name for its element (SV2-02).
-          var imported = item(target).orElse(null);
-          if (imported != null && isA(imported, "Membership")) {
-            var element = refs(imported, "memberElement");
-            if (!element.isEmpty() && text(imported, "name") != null)
-              out.add(new Membership(text(imported, "name"), element.getFirst(), vis));
-            continue;
-          }
-          var name = effectiveName(target);
-          if (name != null) out.add(new Membership(name, target, vis));
-          // The membership is imported with both its names ('import P::mop' for <mop>).
-          var shortName = item(target).map(t -> text(t, "shortName")).orElse(null);
-          if (shortName != null) out.add(new Membership(shortName, target, vis));
-          if (recursive) out.addAll(recursiveMembers(target, vis, new HashSet<>()));
+    for (var c : children(ns)) if (isA(c, "Import")) out.addAll(importedBy(c, visiting));
+    visiting.remove(ns);
+    return out;
+  }
+
+  /**
+   * The elements the import {@code importId} imports, in order and without repeats: a namespace
+   * import's visible members, a membership import's member, each with what they own and import when
+   * it is recursive (a SysML view's exposed elements before its filters). Empty if it is not an
+   * import.
+   */
+  public List<UUID> importedElements(UUID importId) {
+    var c = item(importId).orElse(null);
+    if (c == null || !isA(c, "Import")) return List.of();
+    var out = new LinkedHashSet<UUID>();
+    var ns = c.ownerId();
+    var visiting = new HashSet<UUID>();
+    if (ns != null) visiting.add(ns);
+    for (var m : importedBy(c, visiting)) out.add(m.element());
+    return List.copyOf(out);
+  }
+
+  /** The memberships one import contributes. */
+  private List<Membership> importedBy(Item c, Set<UUID> visiting) {
+    var out = new ArrayList<Membership>();
+    var vis = visibility(c);
+    boolean recursive = c.values().get("isRecursive") instanceof Value.Bool b && b.value();
+    if (isA(c, "NamespaceImport")) {
+      for (var target : refs(c, "importedNamespace")) {
+        if (waits(target)) throw new Postponed();
+        for (var m : visibleFromOutside(target, visiting)) {
+          out.add(new Membership(m.name(), m.element(), vis));
+          if (recursive) out.addAll(recursiveMembers(m.element(), vis, new HashSet<>()));
         }
       }
+    } else if (isA(c, "MembershipImport")) {
+      for (var target : refs(c, "importedMembership")) {
+        // An import of an alias imports the alias: its name for its element (SV2-02).
+        var imported = item(target).orElse(null);
+        if (imported != null && isA(imported, "Membership")) {
+          var element = refs(imported, "memberElement");
+          if (!element.isEmpty() && text(imported, "name") != null)
+            out.add(new Membership(text(imported, "name"), element.getFirst(), vis));
+          continue;
+        }
+        var name = effectiveName(target);
+        if (name != null) out.add(new Membership(name, target, vis));
+        // The membership is imported with both its names ('import P::mop' for <mop>).
+        var shortName = item(target).map(t -> text(t, "shortName")).orElse(null);
+        if (shortName != null) out.add(new Membership(shortName, target, vis));
+        if (recursive) out.addAll(recursiveMembers(target, vis, new HashSet<>()));
+      }
     }
-    visiting.remove(ns);
     return out;
   }
 

@@ -32,6 +32,20 @@
       "derivation": "org.architect.kerml.semantics"
     },
     {
+      "key": "qualifiedName",
+      "label": "Qualified name",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics"
+    },
+    {
+      "key": "kind",
+      "label": "Kind",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics"
+    },
+    {
       "key": "documentation",
       "label": "Documentation",
       "type": "text",

@@ -15,11 +15,12 @@ import java.util.function.Supplier;
 /**
  * Builds a sample model for a draft profile (docs/profile-definition.md): one diagram of each entry
  * diagram type, and every palette tool run through the same {@link RunRecipe} edit the desktop and
- * MCP use, with inputs bound to items the sample already has. Tools that create shapes run twice,
- * so connection tools find distinct endpoints; a tool that cannot be bound or whose result the
- * profile's rules reject is reported, never forced. The desktop opens the result as a temporary
- * model and the CLI writes it with its SVG exports, so authors see menus, forms, notation,
- * connections and diagnostics before packaging a version.
+ * MCP use, with inputs bound to items the sample already has. Tools that create shapes run twice
+ * (one that only shows an existing library item, once), so connection tools find distinct
+ * endpoints; a tool that cannot be bound or whose result the profile's rules reject is reported,
+ * never forced. The desktop opens the result as a temporary model and the CLI writes it with its
+ * SVG exports, so authors see menus, forms, notation, connections and diagnostics before packaging
+ * a version.
  */
 public final class ProfilePreview {
   public enum Outcome {
@@ -164,7 +165,8 @@ public final class ProfilePreview {
         while (progress) {
           progress = false;
           for (var tool : group) {
-            int wanted = group == shapes ? COPIES : 1;
+            // A tool that only shows an existing item (SysML start) can show it once.
+            int wanted = group == shapes && creates(tool) ? COPIES : 1;
             if (done.getOrDefault(tool.id(), 0) >= wanted) continue;
             if (outcome.containsKey(tool.id())
                 && outcome.get(tool.id()).outcome() == Outcome.REJECTED) continue;
@@ -178,6 +180,12 @@ public final class ProfilePreview {
         }
       }
       for (var tool : tools) steps.add(outcome.get(tool.id()));
+    }
+
+    /** True for a tool whose recipe creates items, not only shows existing ones. */
+    private boolean creates(DiagramType.Tool tool) {
+      return type.recipe(tool.recipe()).orElseThrow().steps().stream()
+          .anyMatch(Recipe.Step.Create.class::isInstance);
     }
 
     /** True for a tool whose recipe draws a line or hub. */

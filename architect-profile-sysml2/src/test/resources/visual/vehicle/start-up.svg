@@ -8,58 +8,70 @@
     <polyline points="20,10 188,10 194,4 194,-10" fill="none" stroke="#334155"/>
     <text x="26" y="4" font-weight="bold" fill="#0f172a">sequence view Start up</text>
   </g>
-  <g id="058a6efc-25b3-4cb7-b620-fd4460e3a109" role="img">
-    <title>Lifeline driver</title>
-    <clipPath id="clip-058a6efc-25b3-4cb7-b620-fd4460e3a109"><rect x="40" y="40" width="140" height="250"/></clipPath>
-    <path d="M40,40 L180,40 L180,80 L40,80 Z" fill="#eef2f6" stroke="#334155"/>
-    <path d="M110,80 L110,290" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
-    <g clip-path="url(#clip-058a6efc-25b3-4cb7-b620-fd4460e3a109)">
-      <text x="110" y="58" text-anchor="middle" fill="#0f172a">«part»</text>
-      <text x="110" y="74" text-anchor="middle" fill="#0f172a">driver</text>
-    </g>
-  </g>
-  <g id="0d82800a-c297-43d1-ae4c-60bac13cff43" role="img">
-    <title>Lifeline vehicle</title>
-    <clipPath id="clip-0d82800a-c297-43d1-ae4c-60bac13cff43"><rect x="260" y="40" width="140" height="250"/></clipPath>
-    <path d="M260,40 L400,40 L400,80 L260,80 Z" fill="#eef2f6" stroke="#334155"/>
-    <path d="M330,80 L330,290" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
-    <g clip-path="url(#clip-0d82800a-c297-43d1-ae4c-60bac13cff43)">
-      <text x="330" y="58" text-anchor="middle" fill="#0f172a">«part»</text>
-      <text x="330" y="74" text-anchor="middle" fill="#0f172a">vehicle</text>
-    </g>
-  </g>
-  <g id="7007624a-6049-4c0c-ad30-4e2899b532f1" role="img">
+  <g id="a5bb07b0-a2c0-438a-888f-97925fd32818" role="img">
     <title>Lifeline engine</title>
-    <clipPath id="clip-7007624a-6049-4c0c-ad30-4e2899b532f1"><rect x="480" y="40" width="140" height="250"/></clipPath>
+    <clipPath id="clip-a5bb07b0-a2c0-438a-888f-97925fd32818"><rect x="480" y="40" width="140" height="250"/></clipPath>
     <path d="M480,40 L620,40 L620,80 L480,80 Z" fill="#eef2f6" stroke="#334155"/>
     <path d="M550,80 L550,290" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
-    <g clip-path="url(#clip-7007624a-6049-4c0c-ad30-4e2899b532f1)">
+    <g clip-path="url(#clip-a5bb07b0-a2c0-438a-888f-97925fd32818)">
       <text x="550" y="58" text-anchor="middle" fill="#0f172a">«part»</text>
       <text x="550" y="74" text-anchor="middle" fill="#0f172a">engine</text>
     </g>
   </g>
-  <g id="8df639b6-fcd0-48dd-a4a1-6b799020f45f" role="img">
+  <g id="48a3a1aa-103a-47ed-af2d-594dc40e27a8" role="img">
+    <title>Lifeline driver</title>
+    <clipPath id="clip-48a3a1aa-103a-47ed-af2d-594dc40e27a8"><rect x="40" y="40" width="140" height="250"/></clipPath>
+    <path d="M40,40 L180,40 L180,80 L40,80 Z" fill="#eef2f6" stroke="#334155"/>
+    <path d="M110,80 L110,290" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-48a3a1aa-103a-47ed-af2d-594dc40e27a8)">
+      <text x="110" y="58" text-anchor="middle" fill="#0f172a">«part»</text>
+      <text x="110" y="74" text-anchor="middle" fill="#0f172a">driver</text>
+    </g>
+  </g>
+  <g id="5ee3fdc6-d605-42bb-9e30-5f6088c29970" role="img">
+    <title>Lifeline vehicle</title>
+    <clipPath id="clip-5ee3fdc6-d605-42bb-9e30-5f6088c29970"><rect x="260" y="40" width="140" height="250"/></clipPath>
+    <path d="M260,40 L400,40 L400,80 L260,80 Z" fill="#eef2f6" stroke="#334155"/>
+    <path d="M330,80 L330,290" fill="none" stroke="#334155" stroke-dasharray="6 4"/>
+    <g clip-path="url(#clip-5ee3fdc6-d605-42bb-9e30-5f6088c29970)">
+      <text x="330" y="58" text-anchor="middle" fill="#0f172a">«part»</text>
+      <text x="330" y="74" text-anchor="middle" fill="#0f172a">vehicle</text>
+    </g>
+  </g>
+  <g id="4b1e3891-9efe-4066-9e71-49cb7247d7d9" role="img">
+    <title>Event occurrence pressed</title>
+    <clipPath id="clip-4b1e3891-9efe-4066-9e71-49cb7247d7d9"><rect x="105" y="121" width="10" height="10"/></clipPath>
+    <path d="M105,121 L115,121 L115,131 L105,131 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+    <text x="110" y="146" text-anchor="middle" fill="#0f172a">pressed</text>
+  </g>
+  <g id="70318a06-4876-48bf-9a92-f5881bea4eef" role="img">
+    <title>Event occurrence startRequested</title>
+    <clipPath id="clip-70318a06-4876-48bf-9a92-f5881bea4eef"><rect x="325" y="121" width="10" height="10"/></clipPath>
+    <path d="M325,121 L335,121 L335,131 L325,131 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
+    <text x="330" y="146" text-anchor="middle" fill="#0f172a">startRequested</text>
+  </g>
+  <g id="830ffd3f-0e2e-4c8d-be35-edde5e73c175" role="img">
+    <title>Message ready</title>
+    <polyline points="330,246 120,246" fill="none" stroke="#334155"/>
+    <path d="M120,241 L110,246 L120,251 Z" fill="#334155" stroke="#334155"/>
+    <text x="225" y="240" text-anchor="middle" fill="#0f172a">ready</text>
+  </g>
+  <g id="9f8ea824-3dd6-49d1-a5b8-583c21013cce" role="img">
     <title>Message running</title>
     <polyline points="550,206 340,206" fill="none" stroke="#334155"/>
     <path d="M340,201 L330,206 L340,211 Z" fill="#334155" stroke="#334155"/>
     <text x="445" y="200" text-anchor="middle" fill="#0f172a">running</text>
   </g>
-  <g id="8fb02475-1d20-45e3-b1e7-9e6be82c1c3c" role="img">
+  <g id="ec82665b-bc23-4b9c-b40c-d46dc8c6d124" role="img">
     <title>Message pressStart</title>
     <polyline points="110,126 320,126" fill="none" stroke="#334155"/>
     <path d="M320,131 L330,126 L320,121 Z" fill="#334155" stroke="#334155"/>
     <text x="215" y="120" text-anchor="middle" fill="#0f172a">pressStart</text>
   </g>
-  <g id="b6eeb7c1-9f01-4f9e-93b8-8e57c2aacbb3" role="img">
+  <g id="4a77b1a9-ad80-4671-b391-5ebf9ae713f1" role="img">
     <title>Message startEngine</title>
     <polyline points="330,166 540,166" fill="none" stroke="#334155"/>
     <path d="M540,171 L550,166 L540,161 Z" fill="#334155" stroke="#334155"/>
     <text x="435" y="160" text-anchor="middle" fill="#0f172a">startEngine</text>
-  </g>
-  <g id="70403319-45cb-4b82-b6b3-00a0d2e51d89" role="img">
-    <title>Message ready</title>
-    <polyline points="330,246 120,246" fill="none" stroke="#334155"/>
-    <path d="M120,241 L110,246 L120,251 Z" fill="#334155" stroke="#334155"/>
-    <text x="225" y="240" text-anchor="middle" fill="#0f172a">ready</text>
   </g>
 </svg>

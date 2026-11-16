@@ -27,7 +27,7 @@ public record PlaceNode(UUID view, UUID parent, Bounds bounds) implements Edit {
     var node = s.nodes().get(view);
     if (node == null) throw Reject.of(Reject.NOT_FOUND, "No node view " + view, view);
     var env = scope.env();
-    var item = scope.require(node.itemId());
+    var item = scope.requireShown(node.itemId());
     var type =
         env.diagramType(scope.requireDiagram(node.diagramId()).type())
             .orElseThrow(() -> Reject.of(Reject.UNKNOWN_DIAGRAM_TYPE, "Unknown diagram type"));
@@ -39,7 +39,7 @@ public record PlaceNode(UUID view, UUID parent, Bounds bounds) implements Edit {
       var host = s.nodes().get(parent);
       if (host == null || !host.diagramId().equals(node.diagramId()))
         throw Reject.of(Reject.NOT_FOUND, "No node view " + parent + " on this diagram", parent);
-      hostItem = scope.require(host.itemId());
+      hostItem = scope.requireShown(host.itemId());
       rule =
           env.nesting(type, hostItem.stereotype(), item.stereotype())
               .orElseThrow(
@@ -50,7 +50,10 @@ public record PlaceNode(UUID view, UUID parent, Bounds bounds) implements Edit {
                               + " diagrams do not draw "
                               + item.stereotype().name()
                               + " inside "
-                              + scope.require(s.nodes().get(parent).itemId()).stereotype().name(),
+                              + scope
+                                  .requireShown(s.nodes().get(parent).itemId())
+                                  .stereotype()
+                                  .name(),
                           view,
                           parent));
     }

@@ -97,7 +97,7 @@ class Sysml2TextTest {
   }
 
   @Test
-  void conjugatedPortTypingsAreMarkedAndDanglingReferencesSkipped() {
+  void conjugatedPortTypingsAreMarkedAndDanglingReferencesShown() {
     var port =
         item(
             PART,
@@ -106,7 +106,8 @@ class Sysml2TextTest {
                 "name", new Text("p"),
                 "types", refs(PORT, UUID.fromString("00000000-0000-0000-0000-0000000000ff")),
                 "isConjugated", new Bool(true)));
-    assertEquals("p : ~DrivePort", declaration(port));
+    // A semantic error stays visible rather than producing a plausible label (SV2-13).
+    assertEquals("p : ~DrivePort, ~(unresolved)", declaration(port));
   }
 
   @Test

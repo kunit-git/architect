@@ -1,0 +1,37 @@
+{
+  "id": "BrowserView",
+  "label": "Browser view",
+  "treeIcon": "bv",
+  "kind": "table",
+  "owners": [
+    "org.architect.kerml:Namespace"
+  ],
+  "table": {
+    "rowTypes": [
+      "org.architect.kerml:Element"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "displayName"
+      },
+      {
+        "id": "kind",
+        "label": "Kind",
+        "property": "kind"
+      },
+      {
+        "id": "qualifiedName",
+        "label": "Qualified name",
+        "property": "qualifiedName"
+      },
+      {
+        "id": "documentation",
+        "label": "Documentation",
+        "property": "documentation"
+      }
+    ]
+  }
+}

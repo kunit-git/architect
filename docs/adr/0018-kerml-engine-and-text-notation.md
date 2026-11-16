@@ -19,7 +19,12 @@ tools. Phase 6: the desktop text view (RSyntaxTextArea; apply, sync, Reload/Re-a
 line merge, text diagnostics in Problems). Phase 7: the `kpar` format (one file per top-level
 package, library usages as references, additive or replacing import) and the `sysml-xmi`/`kerml-xmi`
 formats against a metamodel table generated from the pinned `KerML.xmi`/`SysML.xmi`; `XmlNode`
-moved to `architect-interchange`; file imports match top-level elements by name only. kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8.
+moved to `architect-interchange`; file imports match top-level elements by name only. Phase 8: SysML labels resolved and quoted as
+the text would be, unresolved references shown; recipes that place a library item (`start`,
+`done`); event occurrences on lifelines; derived `exposedElements` of view usages with filter
+evaluation, the stereotype `viewContent` and the browser and grid views; the Pilot oracle suite
+(`scripts/pilot.py`, `PilotOracleTest`, CI job `oracle`). The geometry view and drawing a view
+usage's exposed elements on the graphical views are open. kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8.
 The text notation contract, text view and interchange are the
 [phased plan](../roadmap.md#sysml-2-and-kerml).
 Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).

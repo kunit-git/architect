@@ -198,6 +198,11 @@ fragments the operand owns. New items are appended to their group, and an edit t
 item's group (a move, a new enclosing fragment) appends it to the new one
 ([format-v2.md §4](format-v2.md#4-ownership-membership-and-order)).
 
+**View content** (`"viewContent": key`, inherited) names a many-valued reference property, stored
+or derived, whose elements a table or matrix scoped to an element of the stereotype lists instead
+of its children (with nested elements, what they own too): a SysML view usage's
+`exposedElements`. Naming anything else is `UNKNOWN_PROPERTY`.
+
 ### Connection roles
 
 A connection is an item with `roles`, in order; the first two are the source and target of a
@@ -400,7 +405,11 @@ from the descriptors' defaults; `set` values are JSON decoded against each prope
 which `{"$input": id}` and `{"$step": as}` stand, at any depth, for references to an input or to an
 item created earlier. A `create` step with `"reuse": true` may be given an existing item of its
 stereotype instead (the desktop asks for one, or a new one, before running the tool); later steps
-then refer to that item. `place` shows a created item with a presentation the diagram type allows.
+then refer to that item. `place` shows a created item with a presentation the diagram type allows;
+`{"place": {"$item": "<id>"}, "presentation": …}` shows an existing library item instead, which
+the diagram then holds a view of but never stores or changes (SysML's `start` and `done`): the
+compiler checks that a library of the package has the item and that the presentation can show
+it, and a diagram shows such an item once.
 The compiler checks inputs, owners against containment and roles, every value by decoding it with
 stand-in IDs, reference targets, and presentations (`INVALID_RECIPE`, `INVALID_VALUE`,
 `TYPE_MISMATCH`, `UNKNOWN_RECIPE_INPUT`, `PRESENTATION_NOT_ALLOWED`). A `create` step's `ownerRole` applies to the

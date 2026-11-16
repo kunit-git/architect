@@ -118,6 +118,67 @@ public final class Snapshot implements ItemLookup {
     return environment().residentItem(id);
   }
 
+  /**
+   * This model with {@code added} items added or replaced, still seeing the resident libraries and
+   * the foreign items this model sees, as a recipe's or an import's validation needs.
+   */
+  @Override
+  public ItemLookup with(Collection<Item> added) {
+    return new Overlay(this, List.copyOf(added));
+  }
+
+  /** The model with items added, resolving the rest as the model does. */
+  private static final class Overlay implements ItemLookup {
+    private final Snapshot base;
+    private final List<Item> added;
+    private final Map<UUID, Item> byId = new HashMap<>();
+    private ItemLookup plain;
+
+    Overlay(Snapshot base, List<Item> added) {
+      this.base = base;
+      this.added = added;
+      for (var i : added) byId.put(i.id(), i);
+    }
+
+    private ItemLookup plain() {
+      var p = plain;
+      if (p == null) {
+        var all = new ArrayList<>(base.items());
+        all.addAll(added);
+        plain = p = ItemLookup.of(all);
+      }
+      return p;
+    }
+
+    @Override
+    public Optional<Item> item(UUID id) {
+      var own = byId.get(id);
+      return own != null ? Optional.of(own) : base.item(id);
+    }
+
+    @Override
+    public List<Item> children(UUID owner) {
+      return plain().children(owner);
+    }
+
+    @Override
+    public List<Item> items() {
+      return plain().items();
+    }
+
+    @Override
+    public boolean isForeign(UUID id) {
+      return !byId.containsKey(id) && base.isForeign(id);
+    }
+
+    @Override
+    public ItemLookup with(Collection<Item> more) {
+      var all = new ArrayList<>(added);
+      all.addAll(more);
+      return new Overlay(base, all);
+    }
+  }
+
   /** True if {@code id} is not the model's but an item of a resident library. */
   public boolean isResident(UUID id) {
     return !items.containsKey(id) && environment().isResident(id);

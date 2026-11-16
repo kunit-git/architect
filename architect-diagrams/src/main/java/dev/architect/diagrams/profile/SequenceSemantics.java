@@ -117,6 +117,14 @@ public interface SequenceSemantics {
     return null;
   }
 
+  /**
+   * Whether an execution is a point on its lifeline (a SysML event occurrence), drawn as a small
+   * mark centred on its message's row rather than as a bar between two rows.
+   */
+  default boolean point(Item execution) {
+    return false;
+  }
+
   /** Orderings drawn between message ends. */
   default List<Order> orderings() {
     return List.of();

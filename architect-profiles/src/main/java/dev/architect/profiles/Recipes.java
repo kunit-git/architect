@@ -164,9 +164,11 @@ public final class Recipes {
         case Recipe.Step.Place p ->
             placements.add(
                 new Placement(
-                    reused.containsKey(p.item())
-                        ? reused.get(p.item())
-                        : created.get(p.item()).id(),
+                    p.existing() != null
+                        ? p.existing()
+                        : reused.containsKey(p.item())
+                            ? reused.get(p.item())
+                            : created.get(p.item()).id(),
                     p.presentation(),
                     env.notation(p.presentation()).orElseThrow() instanceof Notation.Edge));
       }

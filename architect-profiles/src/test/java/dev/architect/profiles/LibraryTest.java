@@ -127,4 +127,53 @@ class LibraryTest {
         .map(f -> f.diagnostic().code() + (f.category() == Category.STRUCTURAL ? "" : "?"))
         .toList();
   }
+
+  @Test
+  void aRecipeMayPlaceALibraryItemItsPresentationShows() {
+    var library =
+        "{'id':'Types','label':'Types','items':["
+            + item(FOLDER, null, "Folder", "{'name':'Types'}")
+            + ","
+            + item(TYPE, FOLDER, "Type", "{'name':'Text'}")
+            + "]}";
+    var diagram =
+        "{'id':'D','label':'D','owners':['Model'],'presentations':['Type.box','Folder.box'],"
+            + "'palette':[{'label':'G','tools':[{'id':'t','label':'T','recipe':'text'}]}],"
+            + "'recipes':["
+            + "{'id':'text','label':'Text','inputs':[],'steps':[{'place':{'$item':'"
+            + TYPE
+            + "'},'presentation':'Type.box'}]},"
+            + "{'id':'wrong','label':'W','inputs':[],'steps':[{'place':{'$item':'"
+            + FOLDER
+            + "'},'presentation':'Type.box'}]},"
+            + "{'id':'missing','label':'M','inputs':[],'steps':[{'place':{'$item':"
+            + "'00000000-0000-4000-8000-0000000000ff'},'presentation':'Type.box'}]}]}";
+    var loaded =
+        compile(
+            pkg(library)
+                .file("notation/type.json", "{'id':'Type.box','for':'Type','kind':'node'}")
+                .file("notation/folder.json", "{'id':'Folder.box','for':'Folder','kind':'node'}")
+                .file("diagrams/d.json", diagram)
+                .build());
+    var d = AT + "diagrams/d.json#/recipes/";
+    assertEquals(
+        List.of(
+            "INVALID_RECIPE " + d + "1/steps/0/presentation",
+            "INVALID_RECIPE " + d + "2/steps/0/place"),
+        loaded.problems().stream().map(p -> p.code() + " " + p.path()).sorted().toList());
+
+    var junk =
+        compile(
+            pkg(library)
+                .file("notation/type.json", "{'id':'Type.box','for':'Type','kind':'node'}")
+                .file(
+                    "diagrams/d.json",
+                    "{'id':'D','label':'D','owners':['Model'],'presentations':['Type.box'],"
+                        + "'recipes':[{'id':'junk','label':'J','inputs':[],'steps':[{'place':"
+                        + "{'$item':'x'},'presentation':'Type.box'}]}]}")
+                .build());
+    assertTrue(
+        junk.problems().stream().anyMatch(p -> p.path().equals(d + "0/steps/0/place/$item")),
+        junk.problems().toString());
+  }
 }

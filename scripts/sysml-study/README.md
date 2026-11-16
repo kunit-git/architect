@@ -30,15 +30,16 @@ into a new empty directory outside the repository, check the checksum, and unzip
 
 ## Running
 
-The fixture run is still outstanding. The oracle download/CI decision is tracked as Q3 in the
-[roadmap](../../docs/roadmap.md#unresolved-product-decisions). From the repository root, with
-`$PILOT` the unzipped `sysml` directory:
+The run's results are recorded in ADR 0016. `python3 -I scripts/pilot.py fetch` downloads and
+verifies the release into `target/pilot`; the oracle suite (`Oracle.java`, run by
+`PilotOracleTest`) compares the Pilot with Architect on these fixtures. To rerun the study, from
+the repository root with `$PILOT` that folder (the library as an absolute path ending in `/`):
 
 ```sh
 javac -cp "$PILOT/jupyter-sysml-kernel-0.59.0-all.jar" -d target/sysml-study scripts/sysml-study/Harness.java
 for run in 1 2; do
   /usr/bin/time -l java -Djava.awt.headless=true -Xlog:class+load=info:file=target/sysml-study/classes-$run.log \
-    -cp "target/sysml-study:$PILOT/jupyter-sysml-kernel-0.59.0-all.jar" Harness "$PILOT/sysml.library" \
+    -cp "target/sysml-study:$PILOT/jupyter-sysml-kernel-0.59.0-all.jar" Harness "$PWD/$PILOT/sysml.library/" \
     target/standards/SysML-2.0/ptc-25-04-31.sysml scripts/sysml-study/fixtures/*.sysml \
     > target/sysml-study/run-$run.txt 2> target/sysml-study/time-$run.txt
 done

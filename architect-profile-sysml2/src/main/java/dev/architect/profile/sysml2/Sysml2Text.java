@@ -5,12 +5,15 @@ import dev.architect.model.generic.ItemLookup;
 import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.semantics.Kerml;
+import dev.architect.profile.kerml.syntax.Dialect;
+import dev.architect.profile.kerml.syntax.Printer;
 import dev.architect.profiles.Derivation;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.profiles.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Capability {@code org.architect.sysml2.text/1}: the texts the SysML notation shows. Contract: for
@@ -25,7 +28,10 @@ import java.util.Optional;
  *   <li>{@code declaration} of a usage, in the textual notation's order: {@code <short> name :
  *       Def1, ~Def2 [multiplicity] :> subsetted :>> redefined ::> referenced = value}; a default
  *       value is {@code default = v} and an initial one {@code := v}. Conjugated port typings are
- *       prefixed with {@code ~}.
+ *       prefixed with {@code ~}. Names are quoted where the textual notation must ({@code 'my
+ *       part'}); each referenced element is named as it resolves from the usage (by its name, else
+ *       the shortest qualified name that resolves, else its full qualified name), and a reference
+ *       to a missing element shows {@code (unresolved)} rather than being left out.
  *   <li>{@code inheritedPorts} of a definition or usage: the declarations of the ports it inherits
  *       and does not redefine, each prefixed with {@code ^} (SysML 2.0 §8.2.3.4, inherited features
  *       in compartments), nearest generals first, those of library types left out. A type is named
@@ -78,6 +84,66 @@ final class Sysml2Text implements Derivation {
 
   private static final StereotypeId PORT_USAGE = new StereotypeId(Sysml2Profile.NS, "PortUsage");
 
+  /** The display name as the textual notation writes it: each name quoted where it must be. */
+  static String quotedName(Item item) {
+    var shortName = text(item, "shortName");
+    var name = text(item, "name");
+    var n = name.isEmpty() ? "" : quote(name);
+    if (shortName.isEmpty()) return n;
+    return n.isEmpty() ? "<" + quote(shortName) + ">" : "<" + quote(shortName) + "> " + n;
+  }
+
+  static String quote(String name) {
+    return Printer.name(name, Dialect.SYSML);
+  }
+
+  /** What a label shows for a reference to a missing element, so the error stays visible. */
+  static final String UNRESOLVED = "(unresolved)";
+
+  /**
+   * {@code target} named as the textual notation would write it in {@code item}'s declaration: the
+   * shortest suffix of its qualified name that resolves to it from the namespace owning the item
+   * (the item itself excluded, as for a redefinition), else its full qualified name (an ambiguous
+   * or hidden name); quoted where the notation must. A missing target is {@link #UNRESOLVED}.
+   */
+  static String referenceName(Kerml kerml, Item item, UUID target, boolean feature) {
+    var t = kerml.item(target).orElse(null);
+    if (t == null) return UNRESOLVED;
+    var path = new ArrayList<String>();
+    for (var c = target; c != null; ) {
+      var ci = kerml.item(c).orElse(null);
+      if (ci == null) break;
+      if (ci.ownerId() == null && !kerml.isA(ci, "Package") && kerml.isA(ci, "Namespace")) break;
+      var n = kerml.effectiveName(c);
+      if (n == null) break;
+      path.addFirst(n);
+      c = ci.ownerId();
+    }
+    if (path.isEmpty()) {
+      // Outside any namespace: its own name.
+      var n = kerml.effectiveName(target);
+      return n == null ? displayName(t) : quote(n);
+    }
+    List<String> chosen = path;
+    for (int start = path.size() - 1; start >= 0; start--) {
+      var candidate = path.subList(start, path.size());
+      try {
+        var r =
+            Kerml.featureTarget(
+                kerml, feature && candidate.size() == 1, candidate, item.ownerId(), item.id());
+        if (r.ok() && r.problem() == null && target.equals(r.element())) {
+          chosen = candidate;
+          break;
+        }
+      } catch (Kerml.Postponed p) {
+        break;
+      }
+    }
+    var parts = new ArrayList<String>();
+    for (var p : chosen) parts.add(quote(p));
+    return String.join("::", parts);
+  }
+
   static String displayName(Item item) {
     var shortName = text(item, "shortName");
     var name = text(item, "name");
@@ -86,7 +152,7 @@ final class Sysml2Text implements Derivation {
   }
 
   static String declaration(Kerml kerml, Item item) {
-    var out = new StringBuilder(displayName(item));
+    var out = new StringBuilder(quotedName(item));
     var types = typeNames(kerml, item);
     if (!types.isEmpty()) {
       var prefix = bool(item, "isConjugated") ? "~" : "";
@@ -172,36 +238,29 @@ final class Sysml2Text implements Derivation {
   }
 
   /**
-   * The names of the types of {@code item}, in stored order: each as it resolves from the item (a
-   * library type its import makes visible by its name, another by its qualified name), else by its
-   * display name; dangling ones skipped.
+   * The names of the types of {@code item}, in stored order, each as it resolves from the item
+   * ({@link #referenceName}); a missing type is shown as {@link #UNRESOLVED}.
    */
   private static List<String> typeNames(Kerml kerml, Item item) {
-    var out = new ArrayList<String>();
-    for (var v : values(item, "types"))
-      if (v instanceof Value.Ref r && kerml.item(r.target()).isPresent()) {
-        var target = kerml.item(r.target()).get();
-        var path = kerml.nameFrom(r.target(), item.id());
-        var name =
-            path != null && path.size() > 1 ? String.join("::", path) : nameOf(kerml, target);
-        if (!name.isEmpty()) out.add(name);
-      }
-    return out;
+    return names(kerml, item, "types", false);
   }
 
   /**
-   * The names of the features {@code key} refers to, in stored order: display names, else the
-   * effective name (an unnamed redefinition is named by what it redefines); dangling ones skipped.
+   * The names of the elements {@code key} refers to, in stored order, each as it resolves from the
+   * item ({@link #referenceName}): an unnamed redefinition by what it redefines, a missing target
+   * as {@link #UNRESOLVED}.
    */
   private static List<String> names(Kerml kerml, Item item, String key) {
+    return names(kerml, item, key, true);
+  }
+
+  private static List<String> names(Kerml kerml, Item item, String key, boolean feature) {
     var out = new ArrayList<String>();
     for (var v : values(item, key))
-      if (v instanceof Value.Ref r)
-        kerml
-            .item(r.target())
-            .map(t -> nameOf(kerml, t))
-            .filter(n -> !n.isEmpty())
-            .ifPresent(out::add);
+      if (v instanceof Value.Ref r) {
+        var n = referenceName(kerml, item, r.target(), feature);
+        if (!n.isEmpty()) out.add(n);
+      }
     return out;
   }
 
