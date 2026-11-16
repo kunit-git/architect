@@ -40,6 +40,18 @@ public final class KermlTextNotation implements TextNotation {
     this.language = Objects.requireNonNull(language);
   }
 
+  /**
+   * The language a model of {@code env} is written in: this notation's, unless the environment has
+   * none of its own kinds, as a KerML model has none of SysML's. One installation registers a
+   * single notation under KerML's text capability, so a KerML model must not be read as SysML.
+   */
+  Language language(ProfileEnvironment env) {
+    if (language == Language.KERML) return language;
+    for (var k : language.kinds().values())
+      if (!k.namespace().equals(KermlProfile.NS) && env.stereotype(k).isPresent()) return language;
+    return Language.KERML;
+  }
+
   /** The key the elements of a text are read under. */
   static final String ROOT_KEY = "text";
 
@@ -49,12 +61,13 @@ public final class KermlTextNotation implements TextNotation {
     String text;
     synchronized (kerml) {
       var members = ordered(model.children(scope)).stream().map(Item::id).toList();
-      var written = TextWriter.write(kerml, members, language);
-      text = Printer.print(written.root(), language.dialect());
+      var lang = language(env);
+      var written = TextWriter.write(kerml, members, lang);
+      text = Printer.print(written.root(), lang.dialect());
     }
     // The ranges come from reading the print back and matching it to the scope.
     var spans = new HashMap<UUID, Range>();
-    var parsed = Parser.parse(text, language.dialect());
+    var parsed = Parser.parse(text, language(env).dialect());
     if (parsed.diagnostics().isEmpty()) {
       var read = read(env, model, scope, parsed.root());
       var matched = match(model, scope, read.items(), false, kinds(env));
@@ -75,7 +88,8 @@ public final class KermlTextNotation implements TextNotation {
   public String printMembers(ProfileEnvironment env, ItemLookup model, List<UUID> members) {
     var kerml = Kerml.cached(env, model);
     synchronized (kerml) {
-      return Printer.print(TextWriter.write(kerml, members, language).root(), language.dialect());
+      var lang = language(env);
+      return Printer.print(TextWriter.write(kerml, members, lang).root(), lang.dialect());
     }
   }
 
@@ -108,7 +122,7 @@ public final class KermlTextNotation implements TextNotation {
       Rendering previous,
       Supplier<UUID> ids,
       boolean additive) {
-    var parsed = Parser.parse(text, language.dialect());
+    var parsed = Parser.parse(text, language(env).dialect());
     var diagnostics = new ArrayList<TextDiagnostic>();
     for (var d : parsed.diagnostics())
       diagnostics.add(
@@ -188,9 +202,9 @@ public final class KermlTextNotation implements TextNotation {
     var owner = model.item(scope).orElseThrow();
     return TextReader.read(
         env,
-        language,
+        language(env),
         ItemLookup.of(context),
-        List.of(new TextReader.Source(ROOT_KEY, root, language.dialect())),
+        List.of(new TextReader.Source(ROOT_KEY, root, language(env).dialect())),
         ROOT_KEY,
         key -> StableIds.of("text:" + scope, key),
         owner);

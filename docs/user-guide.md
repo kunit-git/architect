@@ -970,7 +970,11 @@ text (see below). All models use native format
   its types (a component into a microservice). To drop an extension, change its items back to the
   base types first; the change is refused, naming them, while any item, diagram or view uses the
   extension. From the command line: `profile upgrade <model> --to <profile-dir>` or `--to
-  <profile-id>[@<version>]`.
+  <profile-id>[@<version>]`. Standard files of the base language still work (see **Standard
+  files** below). When Architect bundles a newer version of the base, `profile validate` says so,
+  and `profile rebase <profile-dir> --base <id>@<version> --output <dir>` writes the extension
+  moved onto it, or lists what the new base breaks
+  ([profile definition §14](profile-definition.md#14-extending-a-bundled-profile)).
 - **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
   same tools ([MCP guide](mcp.md)).
 - **Standard files:** **File › Import…** and **File › Export Model…** use the formats installed
