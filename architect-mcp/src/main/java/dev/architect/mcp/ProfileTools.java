@@ -2105,7 +2105,8 @@ public final class ProfileTools implements McpTools {
         object(
             "\"edits\": {\"type\": \"array\", \"maxItems\": 200, \"items\": {\"type\":"
                 + " \"object\", \"required\": [\"op\"], \"properties\": {\"op\": {\"enum\":"
-                + " [\"setVersion\", \"setLabel\", \"setDescription\", \"put\", \"remove\","
+                + " [\"setVersion\", \"setDependency\", \"setLabel\", \"setDescription\","
+                + " \"put\", \"remove\","
                 + " \"putProperty\", \"removeProperty\", \"putAsset\", \"removeAsset\"]},"
                 + " \"kind\": {\"enum\": [\"stereotype\", \"diagram\", \"rule\", \"notation\","
                 + " \"library\"]}}}}, \"profile\": {\"type\": \"string\", \"description\":"

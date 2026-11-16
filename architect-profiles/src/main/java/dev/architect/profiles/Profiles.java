@@ -26,6 +26,37 @@ public final class Profiles {
   }
 
   /** Loads the package in {@code dir}, resolving dependencies from {@code repositories}. */
+  /**
+   * One note per dependency of {@code manifest} on a bundled profile of which a newer version is
+   * bundled: the extension can be rebased onto it (FIX_ARCH.md PX4, {@code profile rebase}).
+   */
+  public static List<String> newerBundledDependencies(
+      ProfileManifest manifest, Capabilities capabilities) {
+    var out = new ArrayList<String>();
+    var bundled = capabilities.bundledRepository();
+    for (var d : manifest.dependencies()) {
+      var versions = bundled.versions(d.id());
+      if (versions.isEmpty()) continue;
+      var newest = versions.getLast().version();
+      for (var p : versions) if (p.version().compareTo(newest) > 0) newest = p.version();
+      if (newest.compareTo(d.version()) > 0)
+        out.add(
+            manifest.id()
+                + " depends on "
+                + d.id()
+                + "@"
+                + d.version()
+                + "; "
+                + newest
+                + " is bundled. 'profile rebase <dir> --base "
+                + d.id()
+                + "@"
+                + newest
+                + "' checks whether it moves without changes");
+    }
+    return out;
+  }
+
   public static Loaded load(Path dir, List<Path> repositories, Capabilities capabilities) {
     var problems = new ArrayList<Diagnostic>();
     var read = ProfilePackage.read(dir);

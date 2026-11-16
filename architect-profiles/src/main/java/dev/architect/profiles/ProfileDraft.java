@@ -128,6 +128,7 @@ public final class ProfileDraft {
   public ProfileDraft apply(ProfileEdit edit) {
     return switch (edit) {
       case SetVersion v -> withManifest(set(manifest, "packageVersion", str(v.version() + "")));
+      case SetDependency d -> withManifest(dependency(d.id(), d.version()));
       case SetLabel l -> withManifest(set(manifest, "label", str(l.label())));
       case SetDescription d -> withManifest(set(manifest, "description", str(d.description())));
       case Put p -> put(p.kind(), p.definition());
@@ -137,6 +138,21 @@ public final class ProfileDraft {
       case PutAsset a -> putAsset(a.path(), a.bytes());
       case RemoveAsset r -> removeAsset(r.path());
     };
+  }
+
+  private JsonObject dependency(String id, Version version) {
+    var list =
+        manifest.members().get("dependencies") instanceof JsonArray a
+            ? new ArrayList<>(a.elements())
+            : new ArrayList<JsonValue>();
+    boolean found = false;
+    for (int i = 0; i < list.size(); i++)
+      if (list.get(i) instanceof JsonObject d && str(id).equals(d.members().get("id"))) {
+        list.set(i, set(d, "version", str(version.toString())));
+        found = true;
+      }
+    if (!found) throw new ProfileEditException("NOT_FOUND", id() + " does not depend on " + id);
+    return set(manifest, "dependencies", new JsonArray(list));
   }
 
   private ProfileDraft withManifest(JsonObject m) {

@@ -20,6 +20,146 @@ final class ProfileCommands {
   private ProfileCommands() {}
 
   /** Prints every problem and a summary; exit 1 when there are errors (warnings pass). */
+  /**
+   * Moves the profile in {@code dir} to another version of a profile it depends on ({@code base},
+   * {@code <id>@<version>}, FIX_ARCH.md PX4): compiles a copy with the dependency changed and
+   * prints either success with the version the copy should take, or every broken reference with its
+   * file and JSON pointer, followed by the changes of the base that can break extensions. With
+   * {@code output} a successful rebase is written there with that version. Exit 0 when the profile
+   * moves cleanly.
+   */
+  static int rebase(
+      Path dir,
+      List<Path> repositories,
+      String base,
+      Path output,
+      PrintStream out,
+      PrintStream err) {
+    int at = base.lastIndexOf('@');
+    if (at <= 0) {
+      err.println("--base takes <profile-id>@<version>, not " + base);
+      return Architect.USAGE;
+    }
+    dev.architect.model.generic.ProfileId baseId;
+    dev.architect.model.generic.Version baseVersion;
+    try {
+      baseId = new dev.architect.model.generic.ProfileId(base.substring(0, at));
+      baseVersion = dev.architect.model.generic.Version.parse(base.substring(at + 1));
+    } catch (IllegalArgumentException e) {
+      err.println("--base takes <profile-id>@<version>: " + e.getMessage());
+      return Architect.USAGE;
+    }
+    var read = ProfilePackage.read(dir);
+    if (read.profilePackage() == null) {
+      read.problems().forEach(err::println);
+      return ModelCommands.FAILED;
+    }
+    var original = read.profilePackage();
+    var from =
+        original.manifest().dependencies().stream()
+            .filter(d -> d.id().equals(baseId))
+            .findFirst()
+            .orElse(null);
+    if (from == null) {
+      err.println(original.key() + " does not depend on " + baseId);
+      return ModelCommands.FAILED;
+    }
+    if (from.version().equals(baseVersion)) {
+      out.println(original.key() + " already depends on " + baseId + "@" + baseVersion);
+      return ModelCommands.OK;
+    }
+    var scan = Repository.scan(repositories);
+    scan.problems().forEach(err::println);
+    var repository = scan.repository();
+    var draft = ProfileDraft.of(original);
+    try {
+      draft = draft.apply(new ProfileEdit.SetDependency(baseId.value(), baseVersion));
+    } catch (ProfileEditException e) {
+      err.println(e.getMessage());
+      return ModelCommands.FAILED;
+    }
+    var built = draft.build();
+    if (built.profilePackage() == null) {
+      built.problems().forEach(err::println);
+      return ModelCommands.FAILED;
+    }
+    var compiled = Profiles.compile(built.profilePackage(), repository, INSTALLED);
+    var errors = compiled.problems().stream().filter(Diagnostic::isError).toList();
+    var baseChanges = baseChanges(baseId, from.version(), baseVersion, repository);
+    if (!compiled.ok() || !errors.isEmpty()) {
+      out.println(
+          "Rebasing "
+              + original.key()
+              + " onto "
+              + baseId
+              + "@"
+              + baseVersion
+              + " breaks "
+              + errors.size()
+              + " reference(s):");
+      for (var d : errors) out.println("  " + d);
+      if (!baseChanges.isEmpty()) {
+        out.println("Changes of " + baseId + " " + from.version() + " → " + baseVersion + ":");
+        for (var c : baseChanges) out.println("  " + c);
+      }
+      out.println("Nothing was written.");
+      return ModelCommands.FAILED;
+    }
+    var before = Profiles.compile(original, repository, INSTALLED);
+    var impact =
+        before.ok()
+            ? ProfileDiff.between(before.environment(), compiled.environment()).impact()
+            : ProfileDiff.Impact.ADDITIVE;
+    // Moving to a new base is at least a new minor version of the extension.
+    var next =
+        draft.next(impact == ProfileDiff.Impact.BREAKING ? impact : ProfileDiff.Impact.ADDITIVE);
+    out.println(
+        "Rebased "
+            + original.key()
+            + " onto "
+            + baseId
+            + "@"
+            + baseVersion
+            + " (from "
+            + from.version()
+            + "): it compiles unchanged; give it version "
+            + next
+            + ".");
+    if (output != null) {
+      try {
+        draft.apply(new ProfileEdit.SetVersion(next)).write(output);
+      } catch (java.io.IOException e) {
+        err.println("Cannot write " + output + ": " + e.getMessage());
+        return ModelCommands.FAILED;
+      }
+      out.println("Wrote " + original.manifest().id() + "@" + next + " to " + output);
+    }
+    return ModelCommands.OK;
+  }
+
+  /** The changes between two versions of a profile that can break the profiles extending it. */
+  private static List<ProfileDiff.Change> baseChanges(
+      dev.architect.model.generic.ProfileId id,
+      dev.architect.model.generic.Version from,
+      dev.architect.model.generic.Version to,
+      Repository repository) {
+    var all = new java.util.ArrayList<ProfilePackage>(INSTALLED.bundled());
+    all.addAll(repository.all());
+    ProfilePackage a = null, b = null;
+    for (var p : all)
+      if (p.id().equals(id)) {
+        if (p.version().equals(from)) a = p;
+        if (p.version().equals(to)) b = p;
+      }
+    if (a == null || b == null) return List.of();
+    var ea = Profiles.compile(a, repository, INSTALLED);
+    var eb = Profiles.compile(b, repository, INSTALLED);
+    if (!ea.ok() || !eb.ok()) return List.of();
+    return ProfileDiff.between(ea.environment(), eb.environment()).changes().stream()
+        .filter(ProfileDiff.Change::breaksExtensions)
+        .toList();
+  }
+
   static int validate(Path dir, List<Path> repositories, PrintStream out) {
     var loaded = Profiles.load(dir, repositories, INSTALLED);
     loaded.problems().forEach(out::println);
@@ -37,6 +177,8 @@ final class ProfileCommands {
       return ModelCommands.FAILED;
     }
     var env = loaded.environment();
+    for (var note : Profiles.newerBundledDependencies(env.root(), INSTALLED))
+      out.println("Note: " + note);
     out.println(
         "Profile "
             + env.root().key()

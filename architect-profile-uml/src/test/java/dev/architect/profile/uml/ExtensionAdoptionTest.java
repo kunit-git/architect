@@ -25,19 +25,9 @@ class ExtensionAdoptionTest {
 
   @TempDir Path temp;
 
-  /** {@code samples/profiles/uml-services} depending on the bundled UML version. */
-  Path rebasedServices() throws Exception {
-    var dir = temp.resolve("uml-services");
-    DirectoryContents.copy(UmlDerivedProfileTest.DIR, dir);
-    var manifest = dir.resolve("profile.json");
-    var text = Files.readString(manifest);
-    var rebased =
-        text.replaceFirst(
-            "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
-            "$1\"" + UmlProfile.VERSION + "\"");
-    assertNotEquals(text, rebased);
-    Files.writeString(manifest, rebased);
-    return dir;
+  /** {@code samples/profiles/uml-services}, which depends on the bundled UML version. */
+  Path rebasedServices() {
+    return UmlDerivedProfileTest.DIR;
   }
 
   /** The shop sample's OrderService component. */
@@ -128,6 +118,40 @@ class ExtensionAdoptionTest {
       ProfileMigration.apply(session.editor(), drop);
       assertEquals(UmlProfile.ID, session.state().snapshot().manifest().profile());
     }
+  }
+
+  /** A model of an earlier UML adopts the extension: the base moves too, as one undo step. */
+  @Test
+  void adoptingAnExtensionOfANewerBaseUpgradesTheBaseInTheSameEdit() {
+    var older =
+        UmlProfile.releasedPackages().stream()
+            .filter(p -> p.version().toString().equals("1.1.0"))
+            .findFirst()
+            .orElseThrow();
+    var caps = UmlSamples.capabilities();
+    var env = dev.architect.profiles.Profiles.compile(older, caps.bundledRepository(), caps);
+    assertTrue(env.ok(), env.problems().toString());
+    var editor =
+        new Editor(
+            dev.architect.profiles.model.Snapshot.create(
+                UUID.randomUUID(), "Old", env.environment()));
+    var before = editor.state().environment();
+    var target =
+        ProfileUpgrades.targetFolder(
+            editor.state().snapshot(), caps, List.of(), UmlDerivedProfileTest.DIR);
+    assertTrue(target.found(), target.problem());
+    var plan =
+        ProfileMigration.plan(
+            editor, target.loaded().environment(), MigrateRecords.Mapping.NONE, caps);
+    assertTrue(plan.ok(), plan.blocking().toString());
+    ProfileMigration.apply(editor, plan);
+    var packages = editor.state().snapshot().environment().packages();
+    assertTrue(
+        packages.stream()
+            .anyMatch(p -> p.id().equals(UmlProfile.ID) && p.version().equals(UmlProfile.VERSION)),
+        "the base moved to " + UmlProfile.VERSION);
+    editor.undo();
+    assertEquals(before, editor.state().environment(), "one undo restores UML 1.1.0");
   }
 
   @Test

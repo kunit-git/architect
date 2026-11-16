@@ -9,13 +9,10 @@ import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value.Text;
 import dev.architect.profile.uml.UmlModels;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profile.uml.UmlSamples;
 import dev.architect.profiles.ProfileEnvironment;
-import dev.architect.profiles.ProfileManifest;
 import dev.architect.profiles.Profiles;
 import dev.architect.profiles.model.Snapshot;
-import dev.architect.testkit.DirectoryContents;
 import dev.architect.testkit.Ids;
 import java.nio.file.*;
 import java.util.*;
@@ -33,16 +30,7 @@ class XmiExtensionTest {
   @TempDir Path temp;
 
   ProfileEnvironment services() throws Exception {
-    var dir = temp.resolve("uml-services");
-    DirectoryContents.copy(
-        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize(), dir);
-    var manifest = dir.resolve(ProfileManifest.FILE);
-    Files.writeString(
-        manifest,
-        Files.readString(manifest)
-            .replaceFirst(
-                "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
-                "$1\"" + UmlProfile.VERSION + "\""));
+    var dir = Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
     var loaded = Profiles.load(dir, List.of(), UmlSamples.capabilities());
     assertTrue(loaded.ok(), loaded.problems().toString());
     return loaded.environment();

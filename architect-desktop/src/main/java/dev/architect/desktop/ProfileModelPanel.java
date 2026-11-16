@@ -1808,6 +1808,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     for (var d : loaded.problems()) lines.add(d.toString());
     if (loaded.ok()) {
       var env = loaded.environment();
+      for (var note :
+          Profiles.newerBundledDependencies(env.root(), workspace.runtime().capabilities()))
+        lines.add("Note: " + note);
       lines.add(
           "Profile "
               + env.root().key()

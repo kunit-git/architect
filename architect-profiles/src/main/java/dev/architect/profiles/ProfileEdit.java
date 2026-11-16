@@ -57,6 +57,12 @@ public sealed interface ProfileEdit {
   /** Sets {@code packageVersion}; a published draft must raise it. */
   record SetVersion(Version version) implements ProfileEdit {}
 
+  /**
+   * Sets the version of the dependency on profile {@code id}: moves an extension to another release
+   * of the profile it extends (FIX_ARCH.md PX4).
+   */
+  record SetDependency(String id, Version version) implements ProfileEdit {}
+
   record SetLabel(String label) implements ProfileEdit {}
 
   record SetDescription(String description) implements ProfileEdit {}
@@ -136,6 +142,13 @@ public sealed interface ProfileEdit {
           throw new ProfileEditException("INVALID_EDIT", x.getMessage());
         }
       }
+      case "setDependency" -> {
+        try {
+          yield new SetDependency(text(e, "id"), Version.parse(text(e, "version")));
+        } catch (IllegalArgumentException x) {
+          throw new ProfileEditException("INVALID_EDIT", x.getMessage());
+        }
+      }
       case "setLabel" -> new SetLabel(text(e, "label"));
       case "setDescription" -> new SetDescription(text(e, "description"));
       case "put" -> new Put(Kind.of(text(e, "kind")), object(e, "definition"));
@@ -150,8 +163,8 @@ public sealed interface ProfileEdit {
               "INVALID_EDIT",
               "unknown op '"
                   + op
-                  + "'; expected setVersion, setLabel, setDescription, put, remove, putProperty,"
-                  + " removeProperty, putAsset or removeAsset");
+                  + "'; expected setVersion, setDependency, setLabel, setDescription, put, remove,"
+                  + " putProperty, removeProperty, putAsset or removeAsset");
     };
   }
 

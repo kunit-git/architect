@@ -708,3 +708,46 @@ Architect bundles. Anything else is `UNKNOWN_BUNDLED_PACKAGE`, so nothing else c
 namespace and a bundled package is never substituted. Adding them is a schema change that the compiler reports for older
 Architect versions as `UNSUPPORTED_SCHEMA_VERSION` or `UNKNOWN_KEY`, never by silently ignoring
 content.
+
+## 14. Extending a bundled profile
+
+A custom profile that depends on a bundled profile and specializes its stereotypes is an
+**extension** (see [samples/profiles/uml-services](../samples/profiles/uml-services)). It inherits
+the base's rules, Java checks, derived values, notation, layouts and libraries for its
+specializations, and the base's file formats: UML XMI for extensions of UML (and bundled SysML 1),
+SysML text, XMI and `.kpar` for extensions of SysML 2. An exported file holds a specialized item as
+its base kind and reports the extension's types and values as losses.
+
+**What an extension may reference.** These identifiers of a bundled profile are its extension
+surface:
+
+- stereotype IDs, including abstract ones, as `specializes` targets, containment and role targets,
+  rule targets and recipe steps;
+- property keys and their types, in rules, templates, compartments, columns and recipe values;
+- containment roles and connection role IDs;
+- presentation IDs and diagram type IDs, in an extension's own diagram types;
+- library IDs;
+- capability IDs and versions, by naming base presentations, layouts and checks.
+
+**What a release guarantees.** Within one major version, a bundled release neither removes nor
+changes incompatibly anything on that surface: no stereotype, property, role, presentation or
+diagram type is removed or renamed, and no property becomes required or narrower. Each bundled
+module has a test that compares its consecutive releases with `ProfileDiff` and fails on such a
+change (`*ReleaseCompatibilityTest`); accepted exceptions are listed, with the reason, in the
+module's `release-compatibility.txt`. Additions (new stereotypes, properties, presentations,
+recipes) and presentation changes may come in any minor release.
+
+**Moving to a new base.** A dependency names an exact version, so an extension keeps working on
+the release it was written for while Architect retains it. `profile validate` and the desktop's
+*Validate Profile Folder…* note when a newer version of a bundled dependency is bundled. `profile
+rebase <dir> --base <id>@<version> [--output <dir>]` compiles a copy against the new base and either
+reports that it compiles unchanged, with the version the copy should take, and writes it with
+`--output`, or lists each broken reference with its file and JSON pointer, followed by the base's
+changes that can break extensions. The `setDependency` edit (`{"op": "setDependency", "id": …,
+"version": …}`) does the same in an edit file for `project edit-profile` and in MCP
+`edit_profile`.
+
+**Using an extension on existing models.** A model changes to an extension of its profile, or back
+to the base, with *Model › Change Profile…*, `profile upgrade <model> --to <profile-dir|id>` or MCP
+`plan_profile_upgrade`/`apply_profile_upgrade` with `profile`; *Edit › Change Type…* (MCP `retype`)
+turns existing items into the extension's types and back ([user guide §8](user-guide.md#8-models-with-a-custom-profile)).

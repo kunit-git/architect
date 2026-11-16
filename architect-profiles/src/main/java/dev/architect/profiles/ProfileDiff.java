@@ -44,6 +44,17 @@ public record ProfileDiff(
 
   /** One definition that differs; {@code id} is qualified ({@code ns:Service.team}). */
   public record Change(Subject subject, Kind kind, String id, Impact impact, String detail) {
+    /**
+     * True for a change that can break a profile referencing the changed definition (FIX_ARCH.md
+     * PX4): every breaking change, and also a removed presentation or diagram type, which models
+     * survive but profiles extending this one name by ID.
+     */
+    public boolean breaksExtensions() {
+      if (impact == Impact.BREAKING) return true;
+      return kind == Kind.REMOVED
+          && (subject == Subject.PRESENTATION || subject == Subject.DIAGRAM_TYPE);
+    }
+
     @Override
     public String toString() {
       return impact

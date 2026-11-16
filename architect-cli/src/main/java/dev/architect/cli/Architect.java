@@ -100,6 +100,10 @@ public final class Architect {
                                          mapping (renames, defaults, deletions) and saves, as
                                          one undoable transaction; nothing is written while any
                                          record would be invalid; --dry-run only reports
+        profile rebase <dir> --base <profile-id>@<version> [--output <dir>] [--repository <dir>]...
+                                         move a profile to another version of a profile it
+                                         extends: lists every reference that breaks, with the
+                                         base's changes, or writes the rebased copy
         profile validate <dir> [--repository <dir>]...
                                          check a profile package (files, dependencies, schema,
                                          stereotypes, diagrams, rules, notation, recipes); the
@@ -396,6 +400,7 @@ public final class Architect {
    */
   private static int profile(String[] args, PrintStream out, PrintStream err) {
     if (args.length >= 2 && args[1].equals("upgrade")) return upgrade(args, out, err);
+    if (args.length >= 2 && args[1].equals("rebase")) return rebase(args, out, err);
     if (args.length < 2
         || !(args[1].equals("validate") || args[1].equals("inspect") || args[1].equals("preview")))
       return profileUsage(err);
@@ -515,6 +520,47 @@ public final class Architect {
         "Usage: java -jar architect.jar profile upgrade <model-dir> [--to <version> |"
             + " <profile-id>[@<version>] | <profile-dir>] [--repository <dir>]... [--mapping"
             + " <file.json>] [--dry-run] [--json]");
+    return USAGE;
+  }
+
+  /**
+   * {@code profile rebase <dir> --base <id>@<version> [--output <dir>] [--repository <dir>]...},
+   * options in any order.
+   */
+  private static int rebase(String[] args, PrintStream out, PrintStream err) {
+    var positional = new ArrayList<String>();
+    var repositories = new ArrayList<Path>();
+    String base = null;
+    Path output = null;
+    for (int i = 2; i < args.length; i++) {
+      switch (args[i]) {
+        case "--repository" -> {
+          if (i + 1 >= args.length) return rebaseUsage(err);
+          repositories.add(Path.of(args[++i]));
+        }
+        case "--base" -> {
+          if (base != null || i + 1 >= args.length) return rebaseUsage(err);
+          base = args[++i];
+        }
+        case "--output" -> {
+          if (output != null || i + 1 >= args.length) return rebaseUsage(err);
+          output = Path.of(args[++i]);
+        }
+        default -> {
+          if (args[i].startsWith("--")) return rebaseUsage(err);
+          positional.add(args[i]);
+        }
+      }
+    }
+    if (positional.size() != 1 || base == null) return rebaseUsage(err);
+    return ProfileCommands.rebase(
+        Path.of(positional.getFirst()), repositories, base, output, out, err);
+  }
+
+  private static int rebaseUsage(PrintStream err) {
+    err.println(
+        "Usage: java -jar architect.jar profile rebase <profile-dir> --base <profile-id>@<version>"
+            + " [--output <dir>] [--repository <dir>]...");
     return USAGE;
   }
 

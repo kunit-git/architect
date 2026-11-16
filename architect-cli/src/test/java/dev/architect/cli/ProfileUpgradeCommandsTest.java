@@ -273,17 +273,8 @@ class ProfileUpgradeCommandsTest {
   void aModelAdoptsAnExtensionOfItsProfileAndDropsIt() throws IOException {
     var model = temp.resolve("uml");
     assertEquals(0, run("init", model.toString(), "--name", "Shop"), output());
-    var extension = temp.resolve("uml-services");
-    DirectoryContents.copy(
-        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize(),
-        extension);
-    var manifest = extension.resolve(ProfileManifest.FILE);
-    Files.writeString(
-        manifest,
-        Files.readString(manifest)
-            .replaceFirst(
-                "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
-                "$1\"" + UmlProfile.VERSION + "\""));
+    var extension =
+        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
 
     assertEquals(0, run("profile", "upgrade", model.toString(), "--to", extension.toString()));
     assertTrue(
@@ -309,5 +300,79 @@ class ProfileUpgradeCommandsTest {
     assertEquals(
         1, run("profile", "upgrade", model.toString(), "--to", SERVICES.toString()), output());
     assertTrue(output().contains("neither extends"), output());
+  }
+
+  /** An extension moves to a newer base, or is told what breaks (PX4 of FIX_ARCH.md). */
+  @Test
+  void rebaseMovesAnExtensionToANewBaseOrListsWhatBreaks() throws IOException {
+    var umlServices =
+        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
+    assertEquals(
+        0,
+        run("profile", "rebase", umlServices.toString(), "--base", "org.architect.uml@1.2.0"),
+        output());
+    assertTrue(output().contains("already depends on org.architect.uml@1.2.0"), output());
+
+    var plus = temp.resolve("plus");
+    Files.createDirectories(plus.resolve("rules"));
+    Files.writeString(
+        plus.resolve(ProfileManifest.FILE),
+        """
+        {"id": "com.example.servicesplus", "label": "Services plus", "packageVersion": "1.0.0",
+         "schemaVersion": 1, "license": "CC0-1.0", "description": "An extension of services.",
+         "dependencies": [{"id": "com.example.services", "version": "1.0.0"}],
+         "rootStereotype": "com.example.services:Landscape",
+         "files": {"stereotypes": [], "diagrams": [], "rules": ["rules/email.json"],
+                   "notation": [], "assets": [], "examples": []}}
+        """);
+    Files.writeString(
+        plus.resolve("rules/email.json"),
+        """
+        {"code": "TEAM_EMAIL", "category": "semantic", "severity": "warning",
+         "targets": ["com.example.services:Team"], "rule": {"present": {"prop": "email"}},
+         "message": "the team has no e-mail"}
+        """);
+    var additive =
+        library("1.1.0", "stereotypes/team.json", "\"label\": \"Team\"", "\"label\": \"Squad\"");
+    var moved = temp.resolve("plus-1.1.0");
+    assertEquals(
+        0,
+        run(
+            "profile",
+            "rebase",
+            plus.toString(),
+            "--base",
+            "com.example.services@1.1.0",
+            "--repository",
+            additive.toString(),
+            "--repository",
+            SERVICES.getParent().toString(),
+            "--output",
+            moved.toString()),
+        output());
+    var manifest = Files.readString(moved.resolve(ProfileManifest.FILE));
+    assertTrue(manifest.contains("\"packageVersion\": \"1.1.0\""), manifest);
+    assertTrue(manifest.contains("\"version\": \"1.1.0\""), manifest);
+
+    var lib = library("1.2.0", "stereotypes/team.json", "\"key\": \"email\"", "\"key\": \"mail\"");
+    var output = temp.resolve("plus-rebased");
+    assertEquals(
+        1,
+        run(
+            "profile",
+            "rebase",
+            plus.toString(),
+            "--base",
+            "com.example.services@1.2.0",
+            "--repository",
+            lib.toString(),
+            "--repository",
+            SERVICES.getParent().toString(),
+            "--output",
+            output.toString()),
+        output());
+    assertTrue(output().contains("rules/email.json"), output());
+    assertTrue(output().contains("com.example.services:Team.email"), output());
+    assertFalse(Files.exists(output), "nothing is written");
   }
 }

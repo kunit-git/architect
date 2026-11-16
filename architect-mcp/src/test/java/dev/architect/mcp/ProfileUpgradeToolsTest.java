@@ -168,17 +168,8 @@ class ProfileUpgradeToolsTest {
     var capabilities = UmlProfile.install(Capabilities.none());
     var runtime =
         new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
-    var extension = temp.resolve("uml-services");
-    dev.architect.testkit.DirectoryContents.copy(
-        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize(),
-        extension);
-    var manifest = extension.resolve(ProfileManifest.FILE);
-    java.nio.file.Files.writeString(
-        manifest,
-        java.nio.file.Files.readString(manifest)
-            .replaceFirst(
-                "(\"id\": \"org.architect.uml\",\\s*\"version\": )\"[0-9.]+\"",
-                "$1\"" + UmlProfile.VERSION + "\""));
+    var extension =
+        Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
     var loaded = Profiles.load(extension, List.of(), capabilities);
     assertTrue(loaded.ok(), loaded.problems().toString());
     var dir = temp.resolve("model");

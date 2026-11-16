@@ -35,6 +35,7 @@ An edit file is `{"edits": [...]}` or a bare array, applied in order:
 | `op` | Fields | Does |
 |---|---|---|
 | `setVersion` | `version` | sets `packageVersion` |
+| `setDependency` | `id`, `version` | sets the version of the dependency on profile `id`, to move an extension to another release of its base ([profile definition §14](profile-definition.md#14-extending-a-bundled-profile)) |
 | `setLabel`, `setDescription` | `label`, `description` | sets the manifest field |
 | `put` | `kind`, `definition` | adds a definition, or replaces the one with the same ID |
 | `remove` | `kind`, `id` | removes a definition and its file |
