@@ -109,12 +109,12 @@ element people see is one item.
 | `NamespaceImport`, `MembershipImport` | Connection items owned by the importing namespace. A membership import refers to the imported element, because memberships are folded |
 | Alias `Membership` | Item `Membership` (labelled *Alias*) with `memberElement` |
 | `Annotation`, `Documentation` | `Comment.about`, `MetadataUsage.about`; documentation is the element's `documentation` |
-| Connectors (connection, interface, allocation, binding, flow) | Identified `ends`, each with a `feature` and an optional `context` usage (the part through which a nested port is reached) |
+| Connectors (connection, interface, allocation, binding, flow) | Identified `ends`, each a `chain` of features (`engine.fuelInPort`), with an optional name and multiplicity; n-ary connections list more than two. Interface ends are port usages, `~P` typing sets `isConjugated` |
 | `SuccessionAsUsage` | `first` and `then` references, so control-node rules can count incoming and outgoing successions |
-| `TransitionUsage` | `source` and `target`; trigger, guard and effect as text |
+| `TransitionUsage` | `source` and `target`; trigger (accept action), guard (Boolean expression) and effect (action) as owned items |
 | `SatisfyRequirementUsage`, `IncludeUseCaseUsage` | Usages that are also connections: satisfier to requirement, includer to included use case |
 | Requirement verification | `verifies` on verification case definitions and usages, drawn as «verify» links |
-| View exposure | `exposes` on views, drawn as «expose» links |
+| View exposure | `MembershipExpose` and `NamespaceExpose` items owned by the view (imports, with recursion and filters), drawn as «expose» lines |
 | Expressions (feature values, constraint and calculation bodies, multiplicities, action arguments) | Text (`value`, `expression`, `multiplicity`, `condition`, …). Expressions are not yet items |
 
 Usages are ordered by owner, as KerML features are. `isReference` stands for KerML's

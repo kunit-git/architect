@@ -1,0 +1,16 @@
+{
+  "id": "MembershipExpose",
+  "label": "Membership expose",
+  "treeIcon": "ex",
+  "specializes": [
+    "org.architect.kerml:MembershipImport"
+  ],
+  "roles": [
+    {
+      "id": "importer",
+      "owner": [
+        "ViewUsage"
+      ]
+    }
+  ]
+}

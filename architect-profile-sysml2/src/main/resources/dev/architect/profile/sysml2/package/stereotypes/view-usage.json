@@ -4,18 +4,5 @@
   "treeIcon": "vw",
   "specializes": [
     "PartUsage"
-  ],
-  "properties": [
-    {
-      "key": "exposes",
-      "label": "Exposes",
-      "type": {
-        "reference": [
-          "org.architect.kerml:Element"
-        ],
-        "onDelete": "clear"
-      },
-      "multiplicity": "0..*"
-    }
   ]
 }

@@ -145,6 +145,12 @@ public final class TextReader {
     /** 0 prefix metadata, 1 cross feature, 2 specializations, 3 chains, 4 body members. */
     int category = 4;
 
+    /**
+     * The metadata annotations read so far: prefix ({@code #Security part p}) and unnamed body ones
+     * ({@code part p { @Security; }}) share one sequence, so both forms key alike.
+     */
+    int metadata;
+
     int index;
 
     /**
@@ -385,7 +391,7 @@ public final class TextReader {
   }
 
   private void element(Node owner, String ownerKey, Element e, int position) {
-    if (e.kind().startsWith("import")) {
+    if (e.kind().startsWith("import") || e.kind().equals("expose")) {
       importElement(owner, ownerKey, e, position);
       return;
     }
@@ -411,32 +417,43 @@ public final class TextReader {
     if (kind.isEmpty() && e.has("end") && owner != null && isInterface(owner.stereotype))
       stereotype = language.kind("port");
     var name = e.id() == null ? null : e.id().name();
-    var n =
-        node(
-            owner,
-            ownerKey,
-            name != null ? name : e.id() == null ? null : "<" + e.id().shortName() + ">",
-            position,
-            stereotype);
+    Node n;
+    if ((kind.equals("@") || kind.equals("metadata"))
+        && e.id() == null
+        && owner != null
+        && ownerKey.equals(owner.key)) {
+      // An unnamed annotation keys like a prefix one: the writer may give either form.
+      n = aux(owner, "/meta#" + owner.metadata++, stereotype, 4);
+      n.index = position;
+    } else
+      n =
+          node(
+              owner,
+              ownerKey,
+              name != null ? name : e.id() == null ? null : "<" + e.id().shortName() + ">",
+              position,
+              stereotype);
     n.role = variantRole != null ? variantRole : language.roles().get(kind);
-    if (n.role == null && owner != null) {
-      // Owned in several roles (a part under a case: parts or actors), or by default in a role
-      // only its own phrase implies (a concern under a requirement is not framed unless it says
-      // 'frame'): the kind's general role.
-      var roles = env.defaultRoles(owner.stereotype, stereotype);
-      boolean special = roles.size() == 1 && language.roles().containsValue(roles.getFirst());
-      if (roles.size() > 1 || special)
-        n.role =
-            env.ownerRoles(owner.stereotype, stereotype).stream()
-                .filter(r -> !language.roles().containsValue(r))
-                .filter(
-                    r ->
-                        !Set.of("members", "annotations", "chainFeatures").contains(r)
-                            || roles.size() > 1)
-                .findFirst()
-                .orElse(roles.getFirst());
-    }
+    if (n.role == null && owner != null) n.role = generalRole(owner, stereotype);
     fill(n, e);
+  }
+
+  /**
+   * The role an element of {@code stereotype} takes under {@code owner} when its phrase implies
+   * none: null for the one default role, else, when it may be owned in several roles (a part under
+   * a case: parts or actors) or by default in a role only its own phrase implies (a concern under a
+   * requirement is not framed unless it says 'frame'), the kind's general role.
+   */
+  private String generalRole(Node owner, StereotypeId stereotype) {
+    var roles = env.defaultRoles(owner.stereotype, stereotype);
+    boolean special = roles.size() == 1 && language.roles().containsValue(roles.getFirst());
+    if (roles.size() <= 1 && !special) return null;
+    return env.ownerRoles(owner.stereotype, stereotype).stream()
+        .filter(r -> !language.roles().containsValue(r))
+        .filter(
+            r -> !Set.of("members", "annotations", "chainFeatures").contains(r) || roles.size() > 1)
+        .findFirst()
+        .orElse(roles.getFirst());
   }
 
   /** The values, clauses and body of {@code e} on its item {@code n}. */
@@ -467,10 +484,12 @@ public final class TextReader {
   }
 
   private void modifiers(Node n, Element e) {
-    int metadata = 0;
     for (var m : e.modifiers()) {
       if (m.metadata() != null) {
-        var md = aux(n, "/meta#" + metadata++, s("MetadataFeature"), 0);
+        // The language's metadata kind: a SysML metadata usage, a KerML metadata feature.
+        var kind = language.kind("@") != null ? language.kind("@") : s("MetadataFeature");
+        var md = aux(n, "/meta#" + n.metadata++, kind, 0);
+        md.role = generalRole(n, kind);
         pend(md, "types", m.metadata(), n.id, null);
         continue;
       }
@@ -517,7 +536,11 @@ public final class TextReader {
     return isA(n.stereotype, "Feature");
   }
 
+  /** Clauses already read with the clause before them ('of ic : T': the ': T'). */
+  private final Set<Clause> consumed = Collections.newSetFromMap(new IdentityHashMap<>());
+
   private void clause(Node n, Element e, Clause c, UUID ctx) {
+    if (consumed.remove(c)) return;
     if (language.dialect() == Dialect.SYSML && sysmlClause(n, e, c, ctx)) return;
     var k = c.keyword();
     boolean connector = isA(n.stereotype, "Connector");
@@ -581,15 +604,18 @@ public final class TextReader {
         else problem(c.span(), "'" + k + "' does not belong to a " + n.stereotype.name());
       }
       case "of" -> {
+        var at = e.clauses().indexOf(c);
+        var next = at >= 0 && at + 1 < e.clauses().size() ? e.clauses().get(at + 1) : null;
         if (isA(n.stereotype, "Flow")
+            && next != null
+            && next.keyword().equals(":")
             && c.args().size() == 1
-            && c.args().getFirst() instanceof Element payload
-            && payload.id() != null) {
+            && c.args().getFirst() instanceof Name payload
+            && payload.segments().size() == 1) {
           // 'of ignitionCmd : IgnitionCmd': a named payload with its types.
-          n.values.put("payloadName", new Value.Text(payload.id().name()));
-          for (var pc : payload.clauses())
-            if (pc.keyword().equals(":")) refs(n, "payloadTypes", pc, ctx, null);
-            else problem(pc.span(), "a flow payload takes only a name and types");
+          n.values.put("payloadName", new Value.Text(payload.segments().getFirst()));
+          refs(n, "payloadTypes", next, ctx, null);
+          consumed.add(next);
         } else if (isA(n.stereotype, "Flow")) refs(n, "payloadTypes", c, ctx, null);
         else if (connector) ends(n, c, ctx);
         else if (isA(n.stereotype, "FeatureInverting")) refs(n, "invertingFeature", c, ctx, null);
@@ -1057,6 +1083,10 @@ public final class TextReader {
     var target =
         (dev.architect.profile.kerml.syntax.Ast.Import) e.clauses().getFirst().args().getFirst();
     var stereotype = target.members() ? s("NamespaceImport") : s("MembershipImport");
+    // A view's 'expose' is an import of what the view shows (SysML 2.0 §8.2.2.26.3).
+    if (e.kind().equals("expose"))
+      stereotype =
+          new StereotypeId(SYSML, target.members() ? "NamespaceExpose" : "MembershipExpose");
     var n = node(owner, ownerKey, null, position, stereotype);
     modifiers(n, e);
     if (target.recursive()) flag(n, "isRecursive");

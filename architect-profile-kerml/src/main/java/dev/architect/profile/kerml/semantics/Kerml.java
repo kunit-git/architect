@@ -328,6 +328,20 @@ public final class Kerml {
             var shortName = text(c, "shortName");
             if (shortName != null) out.add(new Membership(shortName, c.id(), vis));
           }
+          // A named connector end ('connect lugNutCompositePort ::> wheel1.lugNutCompositePort')
+          // is a member of its connector; it stands for the feature it references, whose members
+          // a chain through the end reaches.
+          var connector = item(k).orElse(null);
+          if (connector != null
+              && isA(connector, "Connector")
+              && connector.values().get("ends") instanceof Value.Many ends)
+            for (var end : ends.values())
+              if (end instanceof Value.Struct st
+                  && st.fields().get("name") instanceof Value.Text n
+                  && st.fields().get("chain") instanceof Value.Many chain
+                  && !chain.values().isEmpty()
+                  && chain.values().getLast() instanceof Value.Ref last)
+                out.add(new Membership(n.value(), last.target(), "public"));
           return List.copyOf(out);
         });
   }
@@ -541,6 +555,9 @@ public final class Kerml {
           }
           var name = effectiveName(target);
           if (name != null) out.add(new Membership(name, target, vis));
+          // The membership is imported with both its names ('import P::mop' for <mop>).
+          var shortName = item(target).map(t -> text(t, "shortName")).orElse(null);
+          if (shortName != null) out.add(new Membership(shortName, target, vis));
           if (recursive) out.addAll(recursiveMembers(target, vis, new HashSet<>()));
         }
       }
@@ -549,6 +566,10 @@ public final class Kerml {
     return out;
   }
 
+  /**
+   * The visible memberships of the namespaces {@code ns} owns, recursively (KerML 1.0 §8.3.2.4.5: a
+   * recursive import also imports what nested namespaces publicly import).
+   */
   private List<Membership> recursiveMembers(UUID ns, String vis, Set<UUID> seen) {
     var out = new ArrayList<Membership>();
     if (!seen.add(ns) || !isA(ns, "Namespace")) return out;
@@ -557,6 +578,9 @@ public final class Kerml {
         out.add(new Membership(m.name(), m.element(), vis));
         out.addAll(recursiveMembers(m.element(), vis, seen));
       }
+    for (var m : imported(ns, new HashSet<>()))
+      if (m.visibility().equals("public"))
+        out.add(new Membership(m.name(), m.element(), vis, IMPORTED));
     return out;
   }
 

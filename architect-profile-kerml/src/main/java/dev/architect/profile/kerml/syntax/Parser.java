@@ -446,6 +446,11 @@ public final class Parser {
     }
     if (spec.head() != Head.IF && spec.head() != Head.LOOP && spec.head() != Head.FOR)
       clauses(clauses, allowed, kind);
+    if (spec.head() == Head.ENDS_OR_DECL && at("(")) {
+      // An n-ary connector after its declaration: 'connector c : T (a ::> x, b ::> y, c ::> z)'.
+      clauses.add(ends(true, allowed));
+      clauses(clauses, allowed, kind);
+    }
     if (kind.isEmpty() && modifiers.isEmpty() && id == null && clauses.isEmpty())
       throw fail("a member");
     Body body = null;

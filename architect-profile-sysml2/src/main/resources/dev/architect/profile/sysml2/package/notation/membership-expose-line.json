@@ -1,0 +1,9 @@
+{
+  "id": "MembershipExpose.line",
+  "for": "MembershipExpose",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«expose»",
+  "accessibility": "Membership expose {name}"
+}

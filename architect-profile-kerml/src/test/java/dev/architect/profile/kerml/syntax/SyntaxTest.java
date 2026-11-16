@@ -66,6 +66,17 @@ class SyntaxTest {
   }
 
   @Test
+  void anNaryConnectorListsItsEndsAfterItsDeclaration() {
+    var text = "connector c : T (a ::> x, b ::> y, [1] c ::> z);";
+    var e = only(text, Dialect.KERML);
+    assertEquals("c", e.id().name());
+    var ends = e.clauses().getLast();
+    assertTrue(ends.grouped());
+    assertEquals(3, ends.args().size());
+    assertEquals(text + "\n", Printer.print(parse(text, Dialect.KERML), Dialect.KERML));
+  }
+
+  @Test
   void documentationIsFollowedByTheNextMemberNotNamedByIt() {
     var e = only("enum def Level { doc /* levels */ low = 0.25; }", Dialect.SYSML);
     var doc = e.body().members().getFirst();

@@ -20,6 +20,22 @@ Historical measurements used to propose the budgets, 10,001 elements unless stat
 | Desktop rename including UI refresh | 32.3 / 48.2 ms | [desktop-benchmark.md](desktop-benchmark.md) |
 | Drag frame, 200-shape diagram | 5.4 / 6.9 ms | [diagram-benchmark.md](diagram-benchmark.md) |
 
+## First measurements: SysML with resident standard libraries
+
+Informal numbers, not yet taken with the measurement contract (one JVM, 4 iterations, no
+warm-up separation), on an Apple M3 Max with JDK 25, 2026-11-16:
+
+| Measurement | Result |
+| --- | --- |
+| KerML libraries (3 archives): items, size on disk | 3,317 items, 1.2 MB in 3 files |
+| SysML libraries (7 archives): items, size on disk | 12,131 items, 5.2 MB in 29 files (Quantities and Units split per top-level package to stay under the 1 MiB file limit) |
+| Packed SysML package archive | 5.1 MB |
+| Compile the SysML profile with all 10 libraries | 569 ms first in a JVM, 143–204 ms after |
+| Regenerate the 7 SysML libraries from the pinned archives (`Sysml2Libraries`) | 2.6 s wall |
+| Read, write and reread the 7 SysML libraries as text (12,131 items) | 4.6 s wall |
+
+The cold compile is inside the proposed 3 s budget below. The contract measurement is still owed.
+
 ## Proposed budgets
 
 "Regression" budgets compare the generic implementation with the row above on the same machine

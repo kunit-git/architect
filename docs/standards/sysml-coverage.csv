@@ -1,73 +1,73 @@
 id,outcome,evidence,note
 sysml-interchange:JSON interchange (SysML.json schema),open,,
 sysml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
-sysml-interchange:Textual notation (.sysml),partial,,"Parser and canonical printer (architect-profile-kerml CanonicalTextTest, PS-17/18); mapping to items is open"
+sysml-interchange:Textual notation (.sysml),partial,,"Parser and canonical printer (CanonicalTextTest, PS-17/18); text read into items and written back exactly for the standard libraries and the OMG vehicle example (Sysml2LibrariesTest, Sysml2NotationTest); editing text views and per-element source fidelity are open"
 sysml-interchange:XMI interchange,open,,
-sysml-lib:SysML Analysis Library,open,,
-sysml-lib:SysML Analysis Library::AnalysisTooling,open,,
-sysml-lib:SysML Analysis Library::SampledFunctions,open,,
-sysml-lib:SysML Analysis Library::StateSpaceRepresentation,open,,
-sysml-lib:SysML Analysis Library::TradeStudies,open,,
-sysml-lib:SysML Cause and Effect Library,open,,
-sysml-lib:SysML Cause and Effect Library::CausationConnections,open,,
-sysml-lib:SysML Cause and Effect Library::CauseAndEffect,open,,
-sysml-lib:SysML Geometry Library,open,,
-sysml-lib:SysML Geometry Library::ShapeItems,open,,
-sysml-lib:SysML Geometry Library::SpatialItems,open,,
-sysml-lib:SysML Metadata Library,open,,
-sysml-lib:SysML Metadata Library::ImageMetadata,open,,
-sysml-lib:SysML Metadata Library::ModelingMetadata,open,,
-sysml-lib:SysML Metadata Library::ParametersOfInterestMetadata,open,,
-sysml-lib:SysML Metadata Library::RiskMetadata,open,,
-sysml-lib:SysML Quantities and Units Library,open,,
-sysml-lib:SysML Quantities and Units Library::ISQ,open,,
-sysml-lib:SysML Quantities and Units Library::ISQAcoustics,open,,
-sysml-lib:SysML Quantities and Units Library::ISQAtomicNuclear,open,,
-sysml-lib:SysML Quantities and Units Library::ISQBase,open,,
-sysml-lib:SysML Quantities and Units Library::ISQCharacteristicNumbers,open,,
-sysml-lib:SysML Quantities and Units Library::ISQChemistryMolecular,open,,
-sysml-lib:SysML Quantities and Units Library::ISQCondensedMatter,open,,
-sysml-lib:SysML Quantities and Units Library::ISQElectromagnetism,open,,
-sysml-lib:SysML Quantities and Units Library::ISQInformation,open,,
-sysml-lib:SysML Quantities and Units Library::ISQLight,open,,
-sysml-lib:SysML Quantities and Units Library::ISQMechanics,open,,
-sysml-lib:SysML Quantities and Units Library::ISQSpaceTime,open,,
-sysml-lib:SysML Quantities and Units Library::ISQThermodynamics,open,,
-sysml-lib:SysML Quantities and Units Library::MeasurementRefCalculations,open,,
-sysml-lib:SysML Quantities and Units Library::MeasurementReferences,open,,
-sysml-lib:SysML Quantities and Units Library::Quantities,open,,
-sysml-lib:SysML Quantities and Units Library::QuantityCalculations,open,,
-sysml-lib:SysML Quantities and Units Library::SI,open,,
-sysml-lib:SysML Quantities and Units Library::SIPrefixes,open,,
-sysml-lib:SysML Quantities and Units Library::TensorCalculations,open,,
-sysml-lib:SysML Quantities and Units Library::Time,open,,
-sysml-lib:SysML Quantities and Units Library::USCustomaryUnits,open,,
-sysml-lib:SysML Quantities and Units Library::VectorCalculations,open,,
-sysml-lib:SysML Requirement Derivation Library,open,,
-sysml-lib:SysML Requirement Derivation Library::DerivationConnections,open,,
-sysml-lib:SysML Requirement Derivation Library::RequirementsDerivation,open,,Published index names a file the archive lacks (ADR 0016); the library loader must diagnose it
-sysml-lib:SysML Systems Library,open,,
-sysml-lib:SysML Systems Library::Actions,open,,
-sysml-lib:SysML Systems Library::Allocations,open,,
-sysml-lib:SysML Systems Library::AnalysisCases,open,,Published index names a file the archive lacks (ADR 0016); the library loader must diagnose it
-sysml-lib:SysML Systems Library::Attributes,open,,
-sysml-lib:SysML Systems Library::Calculations,open,,
-sysml-lib:SysML Systems Library::Cases,open,,
-sysml-lib:SysML Systems Library::Connections,open,,
-sysml-lib:SysML Systems Library::Constraints,open,,
-sysml-lib:SysML Systems Library::Flows,open,,
-sysml-lib:SysML Systems Library::Interfaces,open,,
-sysml-lib:SysML Systems Library::Items,open,,
-sysml-lib:SysML Systems Library::Metadata,open,,
-sysml-lib:SysML Systems Library::Parts,open,,
-sysml-lib:SysML Systems Library::Ports,open,,
-sysml-lib:SysML Systems Library::Requirements,open,,
-sysml-lib:SysML Systems Library::StandardViewDefinitions,open,,
-sysml-lib:SysML Systems Library::States,open,,
-sysml-lib:SysML Systems Library::SysML,open,,
-sysml-lib:SysML Systems Library::UseCases,open,,
-sysml-lib:SysML Systems Library::VerificationCases,open,,
-sysml-lib:SysML Systems Library::Views,open,,
+sysml-lib:SysML Analysis Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Analysis Library::AnalysisTooling,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Analysis Library::SampledFunctions,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Analysis Library::StateSpaceRepresentation,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Analysis Library::TradeStudies,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Cause and Effect Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Cause and Effect Library::CausationConnections,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Cause and Effect Library::CauseAndEffect,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Geometry Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Geometry Library::ShapeItems,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Geometry Library::SpatialItems,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Metadata Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Metadata Library::ImageMetadata,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Metadata Library::ModelingMetadata,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Metadata Library::ParametersOfInterestMetadata,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Metadata Library::RiskMetadata,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQ,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQAcoustics,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQAtomicNuclear,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQBase,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQCharacteristicNumbers,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQChemistryMolecular,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQCondensedMatter,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQElectromagnetism,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQInformation,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQLight,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQMechanics,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQSpaceTime,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::ISQThermodynamics,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::MeasurementRefCalculations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::MeasurementReferences,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::Quantities,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::QuantityCalculations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::SI,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::SIPrefixes,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::TensorCalculations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::Time,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::USCustomaryUnits,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Quantities and Units Library::VectorCalculations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Requirement Derivation Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Requirement Derivation Library::DerivationConnections,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Requirement Derivation Library::RequirementsDerivation,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Actions,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Allocations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::AnalysisCases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Attributes,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Calculations,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Cases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Connections,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Constraints,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Flows,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Interfaces,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Items,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Metadata,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Parts,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Ports,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Requirements,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::StandardViewDefinitions,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::States,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::SysML,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::UseCases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::VerificationCases,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
+sysml-lib:SysML Systems Library::Views,library,,Resident library generated from the pinned archive by Sysml2Libraries against the KerML libraries; every name resolves and the text round trip is exact (Sysml2LibrariesTest)
 sysml-view:ActionFlowView,partial,diagram:ActionFlowView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
 sysml-view:BrowserView,open,,
 sysml-view:GeneralView,partial,diagram:GeneralView,"Presentation subset; exposure, filtering and rendering semantics are open (SV2-13)"
@@ -196,7 +196,7 @@ sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionOriginalPortDef
 sysml:ConjugatedPortDefinition::effectiveName(),open,,
 sysml:ConjugatedPortDefinition::originalPortDefinition,open,,
 sysml:ConjugatedPortDefinition::ownedPortConjugator,open,,
-sysml:ConjugatedPortTyping,open,,
+sysml:ConjugatedPortTyping,folded,PortUsage,"PortUsage isConjugated with the original port definition as its type; written back as "": ~P"" (Sysml2NotationTest)"
 sysml:ConjugatedPortTyping::[deriveConjugatedPortTypingPortDefinition],open,,
 sysml:ConjugatedPortTyping::conjugatedPortDefinition,open,,
 sysml:ConjugatedPortTyping::portDefinition,open,,
@@ -384,7 +384,7 @@ sysml:JoinNode::[validateJoinNodeOutgoingSuccessions],implemented,rule:JOIN_NODE
 sysml:LoopActionUsage,abstract,LoopActionUsage,
 sysml:LoopActionUsage::[deriveLoopActionUsageBodyAction],open,,
 sysml:LoopActionUsage::bodyAction,open,,
-sysml:MembershipExpose,open,,
+sysml:MembershipExpose,partial,MembershipExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:MergeNode,partial,MergeNode,Stereotype without KerML resolution (SV2-01)
 sysml:MergeNode::[checkMergeNodeIncomingSuccessionSpecialization],open,,
 sysml:MergeNode::[checkMergeNodeSpecialization],open,,
@@ -395,7 +395,7 @@ sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],open,,
 sysml:MetadataUsage,partial,MetadataUsage,Stereotype without KerML resolution (SV2-01)
 sysml:MetadataUsage::[checkMetadataUsageSpecialization],open,,
 sysml:MetadataUsage::metadataDefinition,open,,
-sysml:NamespaceExpose,open,,
+sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:ObjectiveMembership,open,,
 sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],open,,
 sysml:ObjectiveMembership::[validateObjectiveMembershipOwningType],open,,

@@ -1,0 +1,16 @@
+{
+  "id": "NamespaceExpose",
+  "label": "Namespace expose",
+  "treeIcon": "ex",
+  "specializes": [
+    "org.architect.kerml:NamespaceImport"
+  ],
+  "roles": [
+    {
+      "id": "importer",
+      "owner": [
+        "ViewUsage"
+      ]
+    }
+  ]
+}

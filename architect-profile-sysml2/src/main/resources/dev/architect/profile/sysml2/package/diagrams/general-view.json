@@ -55,6 +55,8 @@
     "Subclassification.line",
     "Dependency.line",
     "NamespaceImport.line",
+    "MembershipExpose.line",
+    "NamespaceExpose.line",
     "ConnectionUsage.line",
     "AllocationUsage.line",
     "SatisfyRequirementUsage.line",
@@ -373,6 +375,11 @@
           "id": "import",
           "label": "Import",
           "recipe": "import"
+        },
+        {
+          "id": "expose",
+          "label": "Expose",
+          "recipe": "expose"
         },
         {
           "id": "connection",
@@ -2215,6 +2222,44 @@
         {
           "place": "item",
           "presentation": "NamespaceImport.line"
+        }
+      ]
+    },
+    {
+      "id": "expose",
+      "label": "Expose",
+      "inputs": [
+        {
+          "id": "view",
+          "label": "View",
+          "targets": [
+            "ViewUsage"
+          ]
+        },
+        {
+          "id": "exposed",
+          "label": "Exposed",
+          "targets": [
+            "org.architect.kerml:Element"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "MembershipExpose",
+          "as": "item",
+          "owner": {
+            "$input": "view"
+          },
+          "set": {
+            "importedMembership": {
+              "$input": "exposed"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "MembershipExpose.line"
         }
       ]
     },

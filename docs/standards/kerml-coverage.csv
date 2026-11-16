@@ -3,45 +3,45 @@ kerml-interchange:JSON interchange (KerML.json schema),open,,
 kerml-interchange:Project interchange (.kpar),partial,,"Archives are read with their metadata and index problems (KparTest, PS-19); import and export are open"
 kerml-interchange:Textual notation (.kerml),partial,,"Parser and canonical printer (architect-profile-kerml CanonicalTextTest, PS-17/18); mapping to items is open"
 kerml-interchange:XMI interchange,open,,
-kerml-lib:Kernel Data Type Library,open,,
-kerml-lib:Kernel Data Type Library::Collections,open,,
-kerml-lib:Kernel Data Type Library::ScalarValues,open,,
-kerml-lib:Kernel Data Type Library::VectorValues,open,,
-kerml-lib:Kernel Function Library,open,,
-kerml-lib:Kernel Function Library::BaseFunctions,open,,
-kerml-lib:Kernel Function Library::BooleanFunctions,open,,
-kerml-lib:Kernel Function Library::CollectionFunctions,open,,
-kerml-lib:Kernel Function Library::ComplexFunctions,open,,
-kerml-lib:Kernel Function Library::ControlFunctions,open,,
-kerml-lib:Kernel Function Library::DataFunctions,open,,
-kerml-lib:Kernel Function Library::IntegerFunctions,open,,
-kerml-lib:Kernel Function Library::NaturalFunctions,open,,
-kerml-lib:Kernel Function Library::NumericalFunctions,open,,
-kerml-lib:Kernel Function Library::OccurrenceFunctions,open,,
-kerml-lib:Kernel Function Library::RationalFunctions,open,,
-kerml-lib:Kernel Function Library::RealFunctions,open,,
-kerml-lib:Kernel Function Library::ScalarFunctions,open,,
-kerml-lib:Kernel Function Library::SequenceFunctions,open,,
-kerml-lib:Kernel Function Library::StringFunctions,open,,
-kerml-lib:Kernel Function Library::TrigFunctions,open,,
-kerml-lib:Kernel Function Library::VectorFunctions,open,,
-kerml-lib:Kernel Semantic Library,open,,
-kerml-lib:Kernel Semantic Library::Base,open,,
-kerml-lib:Kernel Semantic Library::Clocks,open,,
-kerml-lib:Kernel Semantic Library::ControlPerformances,open,,
-kerml-lib:Kernel Semantic Library::FeatureReferencingPerformances,open,,
-kerml-lib:Kernel Semantic Library::KerML,open,,
-kerml-lib:Kernel Semantic Library::Links,open,,
-kerml-lib:Kernel Semantic Library::Metaobjects,open,,
-kerml-lib:Kernel Semantic Library::Objects,open,,
-kerml-lib:Kernel Semantic Library::Observation,open,,
-kerml-lib:Kernel Semantic Library::Occurrences,open,,
-kerml-lib:Kernel Semantic Library::Performances,open,,
-kerml-lib:Kernel Semantic Library::SpatialFrames,open,,
-kerml-lib:Kernel Semantic Library::StatePerformances,open,,
-kerml-lib:Kernel Semantic Library::Transfers,open,,
-kerml-lib:Kernel Semantic Library::TransitionPerformances,open,,
-kerml-lib:Kernel Semantic Library::Triggers,open,,
+kerml-lib:Kernel Data Type Library,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Data Type Library::Collections,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Data Type Library::ScalarValues,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Data Type Library::VectorValues,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::BaseFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::BooleanFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::CollectionFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::ComplexFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::ControlFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::DataFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::IntegerFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::NaturalFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::NumericalFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::OccurrenceFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::RationalFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::RealFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::ScalarFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::SequenceFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::StringFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::TrigFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Function Library::VectorFunctions,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Base,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Clocks,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::ControlPerformances,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::FeatureReferencingPerformances,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::KerML,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Links,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Metaobjects,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Objects,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Observation,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Occurrences,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Performances,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::SpatialFrames,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::StatePerformances,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Transfers,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::TransitionPerformances,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
+kerml-lib:Kernel Semantic Library::Triggers,library,,Resident library generated from the pinned archive by LibraryGenerator; every name resolves and the text round trip is exact (KermlLibrariesTest)
 kerml:AnnotatingElement,open,,
 kerml:AnnotatingElement::[deriveAnnotatingElementAnnotatedElement],open,,
 kerml:AnnotatingElement::[deriveAnnotatingElementAnnotation],open,,

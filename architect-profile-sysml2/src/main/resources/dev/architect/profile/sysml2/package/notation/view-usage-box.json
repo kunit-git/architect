@@ -142,12 +142,6 @@
       "property": "redefines",
       "label": "redefines",
       "targetEnd": "open-arrow"
-    },
-    {
-      "property": "exposes",
-      "label": "«expose»",
-      "line": "dashed",
-      "targetEnd": "open-arrow"
     }
   ],
   "accessibility": "View usage {name}"

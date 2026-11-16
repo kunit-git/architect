@@ -1,0 +1,9 @@
+{
+  "id": "NamespaceExpose.line",
+  "for": "NamespaceExpose",
+  "kind": "edge",
+  "line": "dashed",
+  "targetEnd": "open-arrow",
+  "label": "«expose»",
+  "accessibility": "Namespace expose {name}"
+}

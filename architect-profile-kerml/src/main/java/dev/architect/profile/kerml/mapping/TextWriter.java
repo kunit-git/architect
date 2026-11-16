@@ -1,6 +1,7 @@
 package dev.architect.profile.kerml.mapping;
 
 import dev.architect.model.generic.Item;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.semantics.Kerml;
 import dev.architect.profile.kerml.syntax.Ast;
@@ -227,7 +228,6 @@ public final class TextWriter {
       relationship(i, kind, ctx, clauses);
     } else if (kind.equals("@")) {
       clauses.add(clause(":", names(i, "types", ctx)));
-      if (!refs(i, "about").isEmpty()) clauses.add(clause("about", names(i, "about", ctx)));
       featureClauses(i, ctx, clauses, Set.of("types"));
     } else {
       if (kerml.isA(i, "Feature")) featureClauses(i, ctx, clauses, Set.of());
@@ -288,7 +288,7 @@ public final class TextWriter {
       clauses.add(clause(":", types));
     }
     if (!refs(i, "subsets").isEmpty()) clauses.add(clause(":>", featureNames(i, "subsets", ctx)));
-    if (!refs(i, "references").isEmpty())
+    if (!skip.contains("references") && !refs(i, "references").isEmpty())
       clauses.add(clause("::>", featureNames(i, "references", referenceContext)));
     if (!refs(i, "crosses").isEmpty())
       clauses.add(clause("crosses", featureNames(i, "crosses", ctx)));
@@ -304,25 +304,16 @@ public final class TextWriter {
     if (flag(i, "isOrdered")) clauses.add(clause("ordered", List.of()));
     if (i.values().get("isUnique") instanceof Value.Bool b && !b.value())
       clauses.add(clause("nonunique", List.of()));
-    if (kerml.isA(i, "Flow") && text(i, "payloadName") != null)
+    if (kerml.isA(i, "Flow") && text(i, "payloadName") != null) {
       // A named payload: 'of ignitionCmd : IgnitionCmd'.
-      clauses.add(
-          clause(
-              "of",
-              List.of(
-                  new Element(
-                      Span.NONE,
-                      List.of(),
-                      "",
-                      new Identification(null, text(i, "payloadName")),
-                      refs(i, "payloadTypes").isEmpty()
-                          ? List.of()
-                          : List.of(clause(":", names(i, "payloadTypes", ctx))),
-                      null,
-                      null))));
-    else if (kerml.isA(i, "Flow") && !refs(i, "payloadTypes").isEmpty())
+      clauses.add(clause("of", List.of(new Name(Span.NONE, List.of(text(i, "payloadName"))))));
+      if (!refs(i, "payloadTypes").isEmpty())
+        clauses.add(clause(":", names(i, "payloadTypes", ctx)));
+    } else if (kerml.isA(i, "Flow") && !refs(i, "payloadTypes").isEmpty())
       clauses.add(clause("of", names(i, "payloadTypes", ctx)));
     if (kerml.isA(i, "Connector")) ends(i, ctx, clauses);
+    if (kerml.isA(i, "MetadataFeature") && !refs(i, "about").isEmpty())
+      clauses.add(clause("about", names(i, "about", ctx)));
     var value = text(i, "value");
     if (value != null) {
       var k =
@@ -355,7 +346,22 @@ public final class TextWriter {
     }
     if (args.isEmpty()) return; // its ends are owned end features
     if (args.size() != 2) {
-      problems.add(kerml.qualifiedName(i.id()) + ": only binary connectors are written");
+      // An n-ary connector: 'connect (a ::> x, b ::> y, c ::> z)', KerML '(…)' after the
+      // declaration.
+      boolean sysml = language.dialect() == Dialect.SYSML;
+      if (kerml.isA(i, "Succession") || kerml.isA(i, "BindingConnector") || kerml.isA(i, "Flow"))
+        problems.add(kerml.qualifiedName(i.id()) + ": only binary successions, bindings and flows");
+      else
+        clauses.add(
+            new Clause(
+                Span.NONE,
+                sysml
+                    ? (kerml.isA(i, new StereotypeId(SYSML, "AllocationUsage"))
+                        ? "allocate"
+                        : "connect")
+                    : "",
+                List.copyOf(args),
+                true));
       return;
     }
     String first = "from", second = "to";
@@ -432,7 +438,9 @@ public final class TextWriter {
     return new Element(
         Span.NONE,
         modifiers,
-        flag(i, "isImportAll") ? "import all" : "import",
+        i.stereotype().namespace().equals(SYSML) && i.stereotype().name().endsWith("Expose")
+            ? "expose"
+            : flag(i, "isImportAll") ? "import all" : "import",
         null,
         List.of(clause("", List.of(imp))),
         members.isEmpty() ? null : new Body(Span.NONE, members, null),
@@ -723,7 +731,8 @@ public final class TextWriter {
       if (!refs(i, "satisfyingFeature").isEmpty())
         clauses.add(clause("by", names(i, "satisfyingFeature", i.id())));
     } else if (!clauses.isEmpty()) {
-      // a reference statement: its head is all
+      // A reference statement: its head, then its other clauses ('perform a.b redefines b').
+      featureClauses(i, ctx, clauses, Set.of(head.getValue()));
     } else typeAndFeature(i, ctx, clauses);
     if (flag(i, "isParallel")) clauses.add(clause("parallel", List.of()));
     var members = members(i, bodyMembers(i, prefix));
