@@ -50,5 +50,8 @@ final class Sysml2Migrations {
         }
       };
 
-  static final List<RecordMigration> ALL = List.of(DERIVED_REFERENCE);
+  /** 1.x to 2.0.0: the profile rebuilt on KerML. */
+  static final RecordMigration KERML_FOUNDATION = new KermlFoundationMigration();
+
+  static final List<RecordMigration> ALL = List.of(DERIVED_REFERENCE, KERML_FOUNDATION);
 }

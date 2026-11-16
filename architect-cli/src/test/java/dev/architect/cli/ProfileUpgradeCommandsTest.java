@@ -217,6 +217,47 @@ class ProfileUpgradeCommandsTest {
   }
 
   @Test
+  void aSysml13ModelIsMigratedToTheKermlBased200WithoutAMapping() throws Exception {
+    var caps = Installation.RUNTIME.capabilities();
+    var p130 =
+        dev.architect.profile.sysml2.Sysml2Profile.releasedPackages().stream()
+            .filter(p -> p.version().toString().equals("1.3.0"))
+            .findFirst()
+            .orElseThrow();
+    var env = Profiles.compile(p130, Repository.empty(), caps).environment();
+    var ids = dev.architect.testkit.Ids.seeded(9);
+    var editor =
+        new dev.architect.commands.generic.Editor(
+            Snapshot.create(ids.get(), "Vehicle", env), ids, 100, java.util.Map.of());
+    var root = editor.state().snapshot().modelId();
+    var ns = dev.architect.profile.sysml2.Sysml2Profile.NS;
+    editor.execute(
+        new dev.architect.commands.generic.CreateItem(
+            null,
+            new dev.architect.model.generic.StereotypeId(ns, "PartDefinition"),
+            root,
+            null,
+            java.util.Map.of(
+                "name", new dev.architect.model.generic.Value.Text("Vehicle"),
+                "documentation", new dev.architect.model.generic.Value.Text("A vehicle."))));
+    var model = temp.resolve("vehicle");
+    try (var store = GenericStore.create(model, editor.state().snapshot())) {}
+    assertEquals("1.3.0", pinned(model));
+
+    assertEquals(0, run("profile", "upgrade", model.toString()), output());
+    assertTrue(
+        output().contains("installed migration org.architect.sysml2 [1.0.0, 2.0.0)"), output());
+    assertEquals(0, run("validate", model.toString()), output());
+    assertEquals("2.0.0", pinned(model));
+    var snapshot = GenericReader.load(model, caps).snapshot();
+    assertEquals(
+        "org.architect.kerml:RootNamespace",
+        snapshot.item(snapshot.modelId()).orElseThrow().stereotype().toString());
+    assertEquals(0, run("profile", "upgrade", model.toString()), output());
+    assertTrue(output().contains("already"), output());
+  }
+
+  @Test
   void usageErrors() {
     assertEquals(2, run("profile", "upgrade"));
     assertEquals(2, run("profile", "upgrade", "a", "b"));

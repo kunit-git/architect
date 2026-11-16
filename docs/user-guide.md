@@ -904,7 +904,10 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
   custom profiles: put the new version of the profile (with a higher `packageVersion`) in a
   library folder and pass it with `--repository`. Bundled languages ship the migrations between
   their own versions (for example SysML v2 1.3.1, where attribute and reference usages are always
-  references and the flag earlier versions stored is dropped), so upgrading to a newer bundled
+  references and the flag earlier versions stored is dropped, and SysML v2 2.0.0, rebuilt on
+  KerML: documentation and transition triggers, guards and effects become owned elements,
+  connector ends become feature chains and a view's exposed elements become expose
+  relationships), so upgrading to a newer bundled
   version needs no mapping; the preview names the migration it uses. When records would become invalid (a renamed
   property, a removed stereotype, a new required value), the desktop asks what becomes of them,
   one row per question: items of a stereotype the new version lacks are renamed to another or
@@ -924,10 +927,13 @@ sequence views; in SysML 2 a block is a *part definition*. All models use native
    "defaults": {"ns:Service": {"criticality": "medium"}},
    "delete": ["ns:Queue"],
    "renamePresentations": {"ns:Topic.queue": "ns:Channel.queue"},
-   "renameDiagramTypes": {"ns:Map": "ns:ServiceMap"}}
+   "renameDiagramTypes": {"ns:Map": "ns:ServiceMap"},
+   "renameEndRoles": {"ns:Calls": {"caller": "client"}}}
   ```
 
-  A stereotype named in a rename, drop or deletion covers its specializations. Agents use
+  `renameEndRoles` renames the connection roles that diagram lines of a connection stereotype
+  attach to. A stereotype named in a rename, drop, deletion or end-role rename covers its
+  specializations. Agents use
   `plan_profile_upgrade` and `apply_profile_upgrade` ([MCP guide](mcp.md)).
 - **Agents:** `mcp --model <dir>` and **Model › Agent access…** serve any profile model with the
   same tools ([MCP guide](mcp.md)).

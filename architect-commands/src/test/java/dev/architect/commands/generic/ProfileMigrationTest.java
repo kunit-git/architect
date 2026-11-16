@@ -461,4 +461,20 @@ class ProfileMigrationTest {
         IllegalArgumentException.class,
         () -> Capabilities.none().withMigration(a).withMigration(b));
   }
+
+  @Test
+  void endRoleRenamesAreReadAndWrittenAsMappingJson() {
+    var json =
+        Map.<String, Object>of(
+            "renameEndRoles", Map.of(q("Calls"), Map.of("caller", "client", "callee", "server")));
+    var mapping = ProfileUpgrades.mapping(json, layered());
+    assertEquals(
+        Map.of("caller", "client", "callee", "server"), mapping.endRoles().get(s("Calls")));
+    assertEquals(json, ProfileUpgrades.mappingJson(mapping));
+    var over = MigrateRecords.Mapping.builder().renameEndRole(q("Calls"), "caller", "user").build();
+    assertEquals("user", mapping.and(over).endRoles().get(s("Calls")).get("caller"));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> ProfileUpgrades.mapping(Map.of("renameEndRoles", List.of()), layered()));
+  }
 }

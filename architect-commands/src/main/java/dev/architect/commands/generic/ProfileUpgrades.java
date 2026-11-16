@@ -122,7 +122,8 @@ public final class ProfileUpgrades {
           "defaults",
           "delete",
           "renamePresentations",
-          "renameDiagramTypes");
+          "renameDiagramTypes",
+          "renameEndRoles");
 
   /**
    * Reads a mapping:
@@ -135,7 +136,8 @@ public final class ProfileUpgrades {
    *  "defaults": {"ns:Service": {"criticality": "medium"}},
    *  "delete": ["ns:Queue"],
    *  "renamePresentations": {"ns:Topic.queue": "ns:Channel.queue"},
-   *  "renameDiagramTypes": {"ns:Map": "ns:ServiceMap"}}
+   *  "renameDiagramTypes": {"ns:Map": "ns:ServiceMap"},
+   *  "renameEndRoles": {"ns:Calls": {"caller": "client"}}}
    * }</pre>
    *
    * Default values are canonical item JSON, decoded with the new profile's property types.
@@ -179,6 +181,10 @@ public final class ProfileUpgrades {
       strings(root.get("renamePresentations"), "renamePresentations")
           .forEach(b::renamePresentation);
       strings(root.get("renameDiagramTypes"), "renameDiagramTypes").forEach(b::renameDiagramType);
+      nested(root.get("renameEndRoles"), "renameEndRoles")
+          .forEach(
+              (s, m) ->
+                  strings(m, "renameEndRoles." + s).forEach((f, t) -> b.renameEndRole(s, f, t)));
     } catch (ValueFormatException e) {
       throw new IllegalArgumentException(e.getMessage(), e);
     }
@@ -325,6 +331,7 @@ public final class ProfileUpgrades {
     if (!m.presentations().isEmpty())
       out.put("renamePresentations", new LinkedHashMap<>(m.presentations()));
     if (!m.diagramTypes().isEmpty()) out.put("renameDiagramTypes", keyed(m.diagramTypes()));
+    if (!m.endRoles().isEmpty()) out.put("renameEndRoles", keyed(m.endRoles()));
     return out;
   }
 

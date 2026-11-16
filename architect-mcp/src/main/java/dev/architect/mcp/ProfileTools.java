@@ -1746,7 +1746,8 @@ public final class ProfileTools implements McpTools {
             + " dropProperties {stereotype: [key]}, mapLiterals {stereotype: {key: {old: new}}},"
             + " defaults {stereotype: {key: canonical value}} (set where missing), delete"
             + " [stereotype] (deletes its items), renamePresentations {old: new},"
-            + " renameDiagramTypes {old: new}. Stereotype keys of renames, drops and deletes"
+            + " renameDiagramTypes {old: new}, renameEndRoles {stereotype: {old role: new}}"
+            + " (edge ends of its connections). Stereotype keys of renames, drops and deletes"
             + " cover their specializations.\", \"additionalProperties\": false, \"properties\":"
             + " {"
             + ProfileUpgrades.MAPPING_KEYS.stream()

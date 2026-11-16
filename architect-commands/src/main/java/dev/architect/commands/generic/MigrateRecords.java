@@ -19,7 +19,8 @@ import java.util.*;
  * renamed; per (old) stereotype, properties are renamed, then dropped, then enumeration literals
  * are mapped; {@linkplain Mapping#defaults defaults} are set where the item has no value, for every
  * item of that stereotype or a specialization of it under the new profile; finally view
- * presentations and diagram types are renamed.
+ * presentations, the connection roles edge view ends project (keyed by the edge's item's old
+ * stereotype) and diagram types are renamed.
  */
 public record MigrateRecords(Mapping mapping) implements Edit {
   public MigrateRecords {
@@ -39,7 +40,8 @@ public record MigrateRecords(Mapping mapping) implements Edit {
       SortedMap<StereotypeId, SortedMap<String, Value>> defaults,
       SortedSet<StereotypeId> delete,
       SortedMap<String, String> presentations,
-      SortedMap<DiagramTypeId, DiagramTypeId> diagramTypes) {
+      SortedMap<DiagramTypeId, DiagramTypeId> diagramTypes,
+      SortedMap<StereotypeId, SortedMap<String, String>> endRoles) {
     public Mapping {
       stereotypes = Collections.unmodifiableSortedMap(new TreeMap<>(stereotypes));
       properties = deep(properties);
@@ -49,6 +51,7 @@ public record MigrateRecords(Mapping mapping) implements Edit {
       delete = Collections.unmodifiableSortedSet(new TreeSet<>(delete));
       presentations = Collections.unmodifiableSortedMap(new TreeMap<>(presentations));
       diagramTypes = Collections.unmodifiableSortedMap(new TreeMap<>(diagramTypes));
+      endRoles = deep(endRoles);
     }
 
     public static final Mapping NONE = builder().build();
@@ -88,7 +91,10 @@ public record MigrateRecords(Mapping mapping) implements Edit {
       pr.putAll(over.presentations);
       var dt = new TreeMap<>(diagramTypes);
       dt.putAll(over.diagramTypes);
-      return new Mapping(s, p, d, l, f, del, pr, dt);
+      var er = new TreeMap<StereotypeId, SortedMap<String, String>>();
+      endRoles.forEach((k, v) -> er.put(k, new TreeMap<>(v)));
+      over.endRoles.forEach((k, v) -> er.computeIfAbsent(k, x -> new TreeMap<>()).putAll(v));
+      return new Mapping(s, p, d, l, f, del, pr, dt, er);
     }
 
     public static Builder builder() {
@@ -132,6 +138,7 @@ public record MigrateRecords(Mapping mapping) implements Edit {
       private final SortedSet<StereotypeId> delete = new TreeSet<>();
       private final SortedMap<String, String> presentations = new TreeMap<>();
       private final SortedMap<DiagramTypeId, DiagramTypeId> diagramTypes = new TreeMap<>();
+      private final SortedMap<StereotypeId, SortedMap<String, String>> endRoles = new TreeMap<>();
 
       public Builder renameStereotype(String from, String to) {
         stereotypes.put(StereotypeId.parse(from), StereotypeId.parse(to));
@@ -180,9 +187,25 @@ public record MigrateRecords(Mapping mapping) implements Edit {
         return this;
       }
 
+      /** Renames the role edge ends of connections of {@code stereotype} (old ID) project. */
+      public Builder renameEndRole(String stereotype, String from, String to) {
+        endRoles
+            .computeIfAbsent(StereotypeId.parse(stereotype), k -> new TreeMap<>())
+            .put(from, to);
+        return this;
+      }
+
       public Mapping build() {
         return new Mapping(
-            stereotypes, properties, drop, literals, defaults, delete, presentations, diagramTypes);
+            stereotypes,
+            properties,
+            drop,
+            literals,
+            defaults,
+            delete,
+            presentations,
+            diagramTypes,
+            endRoles);
       }
     }
   }
@@ -264,6 +287,34 @@ public record MigrateRecords(Mapping mapping) implements Edit {
                   e.labels()));
       }
     }
+    if (!mapping.endRoles().isEmpty())
+      for (var e : scope.snapshot().edges().values()) {
+        var item = scope.base().snapshot().item(e.itemId()).orElse(null);
+        if (item == null) continue;
+        var renames = new TreeMap<String, String>();
+        for (var r : applicable(before, item.stereotype(), mapping.endRoles())) renames.putAll(r);
+        if (renames.isEmpty()) continue;
+        var ends =
+            e.ends().stream()
+                .map(
+                    x ->
+                        new EdgeView.End(
+                            x.viewId(), renames.getOrDefault(x.role(), x.role()), x.memberId()))
+                .toList();
+        if (ends.equals(e.ends())) continue;
+        scope.put(
+            new EdgeView(
+                e.id(),
+                e.diagramId(),
+                e.itemId(),
+                e.presentation(),
+                ends,
+                e.points(),
+                e.hub(),
+                e.style(),
+                e.extensions(),
+                e.labels()));
+      }
     if (!mapping.diagramTypes().isEmpty())
       for (var d : scope.snapshot().diagrams().values()) {
         var to = mapping.diagramTypes().get(d.type());
