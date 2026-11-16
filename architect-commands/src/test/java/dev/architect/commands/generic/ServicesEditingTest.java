@@ -37,8 +37,7 @@ class ServicesEditingTest {
     return Map.of("name", new Text(name));
   }
 
-  final Editor editor =
-      new Editor(Snapshot.create(MODEL, "Shop", ENV), Ids.seeded(7), 100, Map.of());
+  final Editor editor = new Editor(Snapshot.create(MODEL, "Shop", ENV), Ids.seeded(7), 100);
 
   UUID create(String stereotype, UUID owner, String name) {
     return editor.execute(new CreateItem(s(stereotype), owner, named(name))).created().getFirst();

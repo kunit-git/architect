@@ -2,7 +2,7 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.diagrams.Pt;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value.*;
@@ -32,7 +32,7 @@ class ProfileModelPanelTest {
 
   ProfileModelPanel panel() {
     var panel =
-        new ProfileModelPanel(new ProfileModelWorkspace(ProfileRuntime.standard()), dialogs);
+        new ProfileModelPanel(new ProfileModelWorkspace(ApplicationRuntime.standard()), dialogs);
     panel.projectsOnly = false;
     return panel;
   }

@@ -75,7 +75,7 @@ class ProjectTest {
     var load = GenericReader.load(project.folder(imported.model()), NONE);
     assertEquals(List.of(), load.diagnostics());
     assertEquals(imported.model().id(), load.snapshot().modelId());
-    var check = ProjectValidation.validate(project, NONE, Map.of());
+    var check = ProjectValidation.validate(project, NONE);
     assertFalse(check.hasErrors(), check.toString());
 
     var again = project;
@@ -149,6 +149,6 @@ class ProjectTest {
     var registered = reopened.register("models/stray");
     assertEquals(
         List.of("MISSING_MODEL"), registered.diagnostics().stream().map(Diagnostic::code).toList());
-    assertTrue(ProjectValidation.validate(registered, NONE, Map.of()).hasErrors());
+    assertTrue(ProjectValidation.validate(registered, NONE).hasErrors());
   }
 }

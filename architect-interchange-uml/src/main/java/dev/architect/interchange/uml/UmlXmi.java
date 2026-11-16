@@ -14,7 +14,7 @@ import java.util.function.Supplier;
  * (ADR 0008 §6, docs/uml-design.md, FIX_ARCH.md PX3): {@link XmiWriter} exports, {@link XmiReader}
  * plans imports. A model of an extension is exported as plain UML ({@link UmlProjection}), with a
  * loss for every extension stereotype, value and diagram the file does not carry. The composition
- * root installs it with {@link dev.architect.interchange.Formats#install}.
+ * root lists it in the application's {@link dev.architect.interchange.FormatCatalog}.
  */
 public final class UmlXmi implements ModelFormat {
   public static final String ID = "uml-xmi";

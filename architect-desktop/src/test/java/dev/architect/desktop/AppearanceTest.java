@@ -2,7 +2,7 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import java.nio.file.*;
 import java.util.function.Function;
 import javax.swing.*;
@@ -61,7 +61,7 @@ class AppearanceTest {
                             });
             var panel =
                 new ProfileModelPanel(
-                    new ProfileModelWorkspace(ProfileRuntime.standard()), dialogs, settings);
+                    new ProfileModelWorkspace(ApplicationRuntime.standard()), dialogs, settings);
             var menu = panel.menuBar().getMenu(1);
             var item = menu.getItem(menu.getItemCount() - 1);
             assertEquals("Settings…", item.getText());

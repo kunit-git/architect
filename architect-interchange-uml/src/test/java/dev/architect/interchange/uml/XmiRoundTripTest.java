@@ -21,8 +21,7 @@ class XmiRoundTripTest {
   private static final UUID OTHER = Ids.of("model:other");
 
   static List<String> codes(Snapshot model) {
-    return new SnapshotValidator(UmlSamples.capabilities().checks())
-        .all(model).stream().map(Finding::code).sorted().toList();
+    return new SnapshotValidator().all(model).stream().map(Finding::code).sorted().toList();
   }
 
   @Test
@@ -129,8 +128,7 @@ class XmiRoundTripTest {
             .build();
     assertEquals(
         List.of(),
-        new SnapshotValidator(UmlSamples.capabilities().checks())
-            .structural(model).stream().filter(Finding::blocking).toList());
+        new SnapshotValidator().structural(model).stream().filter(Finding::blocking).toList());
     var export = UmlXmi.INSTANCE.export(model);
     assertTrue(
         export.report().stream()

@@ -2,10 +2,9 @@ package dev.architect.mcp;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.Session;
-import dev.architect.interchange.Formats;
 import dev.architect.interchange.uml.UmlXmi;
 import dev.architect.profile.uml.UmlSamples;
 import dev.architect.testkit.Ids;
@@ -30,22 +29,12 @@ class UmlProfileToolsTest {
   final AgentClient writer = new AgentClient("w", "Writer", AccessMode.READ_WRITE);
   final AgentClient other = new AgentClient("o", "Other", AccessMode.READ_WRITE);
 
-  static ProfileRuntime runtime() {
-    return new ProfileRuntime(
+  static ApplicationRuntime runtime() {
+    return new ApplicationRuntime(
         UmlSamples.capabilities(),
-        Map.of(),
         dev.architect.profile.uml.UmlProfile.install(
-            dev.architect.diagrams.profile.Layouts.standard()));
-  }
-
-  @BeforeAll
-  static void install() {
-    Formats.install(List.of(UmlXmi.INSTANCE));
-  }
-
-  @AfterAll
-  static void uninstall() {
-    Formats.install(List.of());
+            dev.architect.diagrams.profile.Layouts.standard()),
+        dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
   }
 
   Path shop() {
@@ -74,11 +63,7 @@ class UmlProfileToolsTest {
   void anAgentRetypesAnItemAlongItsHierarchy() throws Exception {
     try (var session =
         Session.open(
-            shop(),
-            UmlSamples.capabilities(),
-            Map.of(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT)) {
+            shop(), UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "standalone-session"),
@@ -152,11 +137,7 @@ class UmlProfileToolsTest {
   void anAgentAddsAStandardLibraryListedInTheCatalog() throws Exception {
     try (var session =
         Session.open(
-            shop(),
-            UmlSamples.capabilities(),
-            Map.of(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT)) {
+            shop(), UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "standalone-session"),
@@ -236,11 +217,7 @@ class UmlProfileToolsTest {
         UmlSamples.write(temp.resolve("gallery"), dev.architect.profile.uml.UmlGallery.build());
     try (var session =
         Session.open(
-            dir,
-            UmlSamples.capabilities(),
-            Map.of(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT)) {
+            dir, UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "standalone-session"),
@@ -436,11 +413,7 @@ class UmlProfileToolsTest {
   void changeSetsHaveAStatusAndCanBeUndoneByTheirAgent() throws Exception {
     try (var session =
         Session.open(
-            shop(),
-            UmlSamples.capabilities(),
-            Map.of(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT)) {
+            shop(), UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "standalone-session"),
@@ -559,7 +532,6 @@ class UmlProfileToolsTest {
     return Session.open(
         UmlSamples.write(dir, UmlSamples.orders()),
         UmlSamples.capabilities(),
-        Map.of(),
         UUID::randomUUID,
         Editor.DEFAULT_HISTORY_LIMIT);
   }
@@ -944,11 +916,7 @@ class UmlProfileToolsTest {
     }
     try (var session =
         Session.open(
-            dir,
-            UmlSamples.capabilities(),
-            Map.of(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT)) {
+            dir, UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools = live(session);
       assertEquals(old.get("expectedRevision"), session.state().revision());
       var stale = fails("STALE_SESSION", () -> tools.call(writer, "apply_change_set", old));

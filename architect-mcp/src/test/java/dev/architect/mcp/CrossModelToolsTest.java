@@ -2,6 +2,7 @@ package dev.architect.mcp;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.*;
 import dev.architect.model.generic.Value.Text;
 import dev.architect.profiles.Capabilities;
@@ -52,7 +53,7 @@ class CrossModelToolsTest {
               ProfileSource.live(session, "desktop-session"),
               AccessMode.READ_WRITE,
               new ActivityLog(),
-              ProfileRuntime.standard());
+              ApplicationRuntime.standard());
       var result =
           tools.call(
               writer,
@@ -141,7 +142,7 @@ class CrossModelToolsTest {
               ProfileSource.live(session, "desktop-session"),
               AccessMode.READ_WRITE,
               new ActivityLog(),
-              ProfileRuntime.standard());
+              ApplicationRuntime.standard());
       @SuppressWarnings("unchecked")
       var info =
           (Map<String, Object>)

@@ -62,7 +62,7 @@ class XmiFormatTest {
         TextFormat.SYSML.plan(
             empty, empty.modelId(), text.getBytes(StandardCharsets.UTF_8), "t", UUID::randomUUID);
     if (valid) assertEquals(List.of(), plan.findings(), "the seed is valid");
-    var editor = new Editor(empty, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(empty, UUID::randomUUID, 10);
     editor.execute(plan.edit("Seed"));
     return editor.state().snapshot();
   }
@@ -190,7 +190,7 @@ class XmiFormatTest {
     var empty = Snapshot.create(UUID.randomUUID(), "Copy", model.environment());
     var plan = XmiFormat.SYSML.plan(empty, empty.modelId(), bytes, "x", UUID::randomUUID);
     assertEquals(List.of(), plan.findings());
-    var editor = new Editor(empty, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(empty, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     var copy = editor.state().snapshot();
     assertEquals(
@@ -279,7 +279,7 @@ class XmiFormatTest {
             xml.getBytes(StandardCharsets.UTF_8),
             "file:///other.xmi",
             UUID::randomUUID);
-    var editor = new Editor(empty, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(empty, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     var text = TextFormat.SYSML.export(editor.state().snapshot()).text();
     assertTrue(
@@ -344,7 +344,7 @@ class XmiFormatTest {
 
     var empty = Snapshot.create(UUID.randomUUID(), "Copy", model.environment());
     var plan = XmiFormat.SYSML.plan(empty, empty.modelId(), export.bytes(), "v", UUID::randomUUID);
-    var editor = new Editor(empty, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(empty, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     assertEquals(
         TextFormat.SYSML.export(model).text(),

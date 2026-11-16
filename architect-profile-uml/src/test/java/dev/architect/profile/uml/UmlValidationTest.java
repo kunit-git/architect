@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class UmlValidationTest {
   static SnapshotValidator validator() {
-    return new SnapshotValidator(UmlSamples.capabilities().checks());
+    return new SnapshotValidator();
   }
 
   static List<Finding> findings(Snapshot s) {

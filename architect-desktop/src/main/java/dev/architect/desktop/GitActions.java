@@ -27,7 +27,7 @@ public final class GitActions {
   }
 
   /** What the window installs, for reading revisions under their pinned profiles. */
-  dev.architect.commands.generic.ProfileRuntime runtime() {
+  dev.architect.application.ApplicationRuntime runtime() {
     return host.workspace().runtime();
   }
 
@@ -111,8 +111,7 @@ public final class GitActions {
     GenericConflictSession session;
     var runtime = host.workspace().runtime();
     try {
-      session =
-          GenericConflictSession.start(repository(dir), runtime.capabilities(), runtime.checks());
+      session = GenericConflictSession.start(repository(dir), runtime.capabilities());
     } catch (IOException | IllegalArgumentException e) {
       dialogs.error("Cannot resolve conflicts", e.getMessage());
       return null;

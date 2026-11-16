@@ -1,5 +1,6 @@
 package dev.architect.desktop;
 
+import dev.architect.application.ApplicationRuntime;
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.file.Path;
@@ -28,18 +29,15 @@ public final class DesktopApplication {
    *
    * @param model a model directory to open, or null
    */
-  public static void launch(Path model) {
-    SwingUtilities.invokeLater(() -> open(model));
+  public static void launch(Path model, ApplicationRuntime runtime) {
+    SwingUtilities.invokeLater(() -> open(model, runtime));
   }
 
-  static JFrame open(Path model) {
+  static JFrame open(Path model, ApplicationRuntime runtime) {
     var settings = settings();
     var frame =
         ProfileModelFrame.create(
-            dev.architect.commands.generic.ProfileRuntime.installed(),
-            settings,
-            WATCH_SETTLE_MILLIS,
-            DesktopApplication::onScreen);
+            runtime, settings, WATCH_SETTLE_MILLIS, DesktopApplication::onScreen);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
     panel.restoreLayout();

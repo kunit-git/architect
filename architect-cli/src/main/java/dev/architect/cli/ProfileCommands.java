@@ -229,7 +229,7 @@ final class ProfileCommands {
     }
     var runtime = ModelCommands.RUNTIME;
     var result =
-        dev.architect.commands.generic.ProfilePreview.run(
+        dev.architect.application.ProfilePreview.run(
             loaded.environment(), java.util.UUID::randomUUID, runtime.layouts());
     result.steps().forEach(out::println);
     result
@@ -274,7 +274,7 @@ final class ProfileCommands {
     }
     long ran =
         result.steps().stream()
-            .filter(st -> st.outcome() == dev.architect.commands.generic.ProfilePreview.Outcome.RAN)
+            .filter(st -> st.outcome() == dev.architect.application.ProfilePreview.Outcome.RAN)
             .count();
     out.println(
         "Preview of "
@@ -318,13 +318,7 @@ final class ProfileCommands {
         return ModelCommands.FAILED;
       }
     }
-    try (var session =
-        dev.architect.commands.generic.Session.open(
-            dir,
-            capabilities,
-            runtime.checks(),
-            java.util.UUID::randomUUID,
-            dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
+    try (var session = new dev.architect.application.ModelSessions(runtime).open(dir)) {
       var editor = session.editor();
       var outcome =
           upgrade(editor, repositories, profile, version, mappingJson, dryRun, json, out, err);

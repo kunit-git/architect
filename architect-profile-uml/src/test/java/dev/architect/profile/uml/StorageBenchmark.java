@@ -140,7 +140,7 @@ class StorageBenchmark {
     var load = measure(warmups, iterations, () -> GenericReader.load(dir, caps));
     var loaded = GenericReader.load(dir, caps);
     assertTrue(loaded.writable(), loaded.diagnostics().toString());
-    var validator = new SnapshotValidator(caps.checks());
+    var validator = new SnapshotValidator();
     var validate = measure(warmups, iterations, () -> validator.all(loaded.snapshot()));
     var blocking = validator.all(loaded.snapshot()).stream().filter(Finding::blocking).toList();
     assertEquals(List.of(), blocking);

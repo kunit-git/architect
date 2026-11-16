@@ -39,7 +39,7 @@ class CrossModelReferencesTest {
   }
 
   final Editor editor =
-      new Editor(Snapshot.create(B, "B", TestProfiles.services()), Ids.seeded(3), 100, Map.of());
+      new Editor(Snapshot.create(B, "B", TestProfiles.services()), Ids.seeded(3), 100);
   final UUID team;
   final UUID service;
 

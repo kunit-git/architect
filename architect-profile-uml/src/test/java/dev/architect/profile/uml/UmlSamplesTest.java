@@ -101,7 +101,7 @@ class UmlSamplesTest {
     var load = GenericReader.load(committed, UmlSamples.capabilities());
     assertEquals(List.of(), load.diagnostics());
     var snapshot = load.snapshot();
-    var findings = new SnapshotValidator(UmlSamples.capabilities().checks()).all(snapshot);
+    var findings = new SnapshotValidator().all(snapshot);
     assertEquals(List.of(), findings.stream().filter(f -> f.blocking()).toList());
     try (var store = GenericStore.create(rewritten, snapshot)) {}
     var actual = DirectoryContents.read(rewritten);

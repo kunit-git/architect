@@ -139,7 +139,7 @@ class PilotOracleTest {
             key -> StableIds.of("Oracle", key));
     for (var p : read.problems()) facts.add("error " + line(text, p.span()));
     var ids = Ids.seeded(5);
-    var editor = new Editor(Snapshot.create(ids.get(), "Oracle", env), ids, 10, Map.of());
+    var editor = new Editor(Snapshot.create(ids.get(), "Oracle", env), ids, 10);
     var rootId = editor.state().snapshot().modelId();
     var items = new ArrayList<Item>();
     for (var i : read.items())

@@ -1,8 +1,7 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.diagrams.profile.Layouts;
-import dev.architect.interchange.Formats;
 import dev.architect.interchange.uml.UmlXmi;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.uml.UmlProfile;
@@ -15,10 +14,11 @@ import java.util.*;
 final class UmlWindows {
   private UmlWindows() {}
 
-  static ProfileRuntime runtime() {
-    Formats.install(List.of(UmlXmi.INSTANCE));
-    return new ProfileRuntime(
-        UmlSamples.capabilities(), Map.of(), UmlProfile.install(Layouts.standard()));
+  static ApplicationRuntime runtime() {
+    return new ApplicationRuntime(
+        UmlSamples.capabilities(),
+        UmlProfile.install(Layouts.standard()),
+        dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
   }
 
   /** A window without a file watcher (tests trigger external changes explicitly). */

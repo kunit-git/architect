@@ -2,6 +2,7 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.Pt;
 import dev.architect.diagrams.profile.Layouts;
@@ -39,8 +40,7 @@ class UmlSequenceClickTest {
             .environment();
     var initial = Snapshot.create(UUID.randomUUID(), "Model", env);
     try (var store = GenericStore.create(temp.resolve("new-sequence"), initial)) {}
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     SwingUtilities.invokeAndWait(
         () -> {
           try (var workspace = new ProfileModelWorkspace(runtime)) {
@@ -118,8 +118,7 @@ class UmlSequenceClickTest {
                         .stereotype()
                         .equals(kind("InteractionOperand"))));
     try (var store = GenericStore.create(temp.resolve("model"), snapshot)) {}
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     SwingUtilities.invokeAndWait(
         () -> {
           try (var workspace = new ProfileModelWorkspace(runtime)) {
@@ -207,8 +206,7 @@ class UmlSequenceClickTest {
             .environment();
     var initial = Snapshot.create(UUID.randomUUID(), "Model", env);
     try (var store = GenericStore.create(temp.resolve("tree"), initial)) {}
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     SwingUtilities.invokeAndWait(
         () -> {
           try (var workspace = new ProfileModelWorkspace(runtime)) {

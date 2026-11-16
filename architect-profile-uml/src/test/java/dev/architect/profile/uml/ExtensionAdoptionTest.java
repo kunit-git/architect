@@ -44,7 +44,7 @@ class ExtensionAdoptionTest {
 
   Session open(Path model) throws Exception {
     return Session.open(
-        model, UmlSamples.capabilities(), Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+        model, UmlSamples.capabilities(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   ProfileMigration.Plan plan(Session session, Object profile) {

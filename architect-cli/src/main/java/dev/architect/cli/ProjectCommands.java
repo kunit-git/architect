@@ -233,9 +233,7 @@ final class ProjectCommands {
   }
 
   static int validate(Project project, PrintStream out) {
-    var result =
-        ProjectValidation.validate(
-            project, ModelCommands.RUNTIME.capabilities(), ModelCommands.RUNTIME.checks());
+    var result = ProjectValidation.validate(project, ModelCommands.RUNTIME.capabilities());
     result.project().forEach(out::println);
     result.profiles().forEach(out::println);
     result
@@ -315,21 +313,14 @@ final class ProjectCommands {
         return ModelCommands.FAILED;
       }
     var results =
-        dev.architect.project.ProjectUpgrade.run(
-            project,
-            id,
-            target,
-            version,
-            mapping,
-            !dryRun,
-            ModelCommands.RUNTIME.capabilities(),
-            ModelCommands.RUNTIME.checks());
+        dev.architect.application.ProjectUpgrade.run(
+            project, id, target, version, mapping, !dryRun, ModelCommands.RUNTIME);
     var bad =
         results.stream()
             .anyMatch(
                 r ->
-                    r.status() == dev.architect.project.ProjectUpgrade.Status.BLOCKED
-                        || r.status() == dev.architect.project.ProjectUpgrade.Status.FAILED);
+                    r.status() == dev.architect.application.ProjectUpgrade.Status.BLOCKED
+                        || r.status() == dev.architect.application.ProjectUpgrade.Status.FAILED);
     if (json) {
       var list = new ArrayList<Object>();
       for (var r : results) {
@@ -363,7 +354,7 @@ final class ProjectCommands {
                 + " in project '"
                 + project.name()
                 + "':");
-        dev.architect.project.ProjectUpgrade.text(results).forEach(out::println);
+        dev.architect.application.ProjectUpgrade.text(results).forEach(out::println);
         if (bad)
           out.println(
               "Blocked or failed models were not changed; see 'profile upgrade <model> --dry-run'"
@@ -450,17 +441,11 @@ final class ProjectCommands {
     project.publishProfile(draft, capabilities);
     out.println("Added profile " + id + "@" + draft.version() + " to the library");
     var results =
-        dev.architect.project.ProjectUpgrade.run(
-            project,
-            id,
-            draft.version().toString(),
-            null,
-            false,
-            capabilities,
-            ModelCommands.RUNTIME.checks());
+        dev.architect.application.ProjectUpgrade.run(
+            project, id, draft.version().toString(), null, false, ModelCommands.RUNTIME);
     if (!results.isEmpty()) {
       out.println("Models of " + id + ":");
-      dev.architect.project.ProjectUpgrade.text(results).forEach(out::println);
+      dev.architect.application.ProjectUpgrade.text(results).forEach(out::println);
       out.println(
           "Upgrade them with 'project upgrade "
               + project.root()
@@ -513,14 +498,16 @@ final class ProjectCommands {
   /** Refreshes every model's references to other models; exit 1 when a model failed. */
   static int refreshReferences(Project project, PrintStream out) {
     var results =
-        dev.architect.project.ProjectReferences.refresh(
-            project, ModelCommands.RUNTIME.capabilities(), ModelCommands.RUNTIME.checks());
+        dev.architect.application.ProjectReferenceRefresh.refresh(project, ModelCommands.RUNTIME);
     if (results.isEmpty())
       out.println("No model of project '" + project.name() + "' references other models");
     results.forEach(out::println);
     return results.stream()
             .anyMatch(
-                r -> r.status() == dev.architect.project.ProjectReferences.Refreshed.Status.FAILED)
+                r ->
+                    r.status()
+                        == dev.architect.application.ProjectReferenceRefresh.Refreshed.Status
+                            .FAILED)
         ? ModelCommands.FAILED
         : ModelCommands.OK;
   }

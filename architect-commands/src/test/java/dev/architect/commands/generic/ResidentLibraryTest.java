@@ -43,8 +43,7 @@ class ResidentLibraryTest {
           Capabilities.none());
 
   final Editor editor =
-      new Editor(
-          Snapshot.create(Ids.of("landscape"), "Landscape", ENV), Ids.seeded(5), 100, Map.of());
+      new Editor(Snapshot.create(Ids.of("landscape"), "Landscape", ENV), Ids.seeded(5), 100);
 
   UUID create(String stereotype, UUID owner, String name) {
     return editor

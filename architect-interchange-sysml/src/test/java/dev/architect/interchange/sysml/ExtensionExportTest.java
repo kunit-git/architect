@@ -57,7 +57,7 @@ class ExtensionExportTest {
     var model = Snapshot.create(UUID.randomUUID(), "M", extension());
     var bytes = "package Cars { part def Car { part engine; } }".getBytes(StandardCharsets.UTF_8);
     var plan = TextFormat.SYSML.plan(model, model.modelId(), bytes, "test", UUID::randomUUID);
-    var editor = new Editor(model, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(model, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     var engine =
         editor.state().snapshot().items().stream()

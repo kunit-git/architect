@@ -28,6 +28,7 @@ class ModuleBoundariesTest {
           "architect-project",
           "architect-interchange",
           "architect-testkit",
+          "architect-application",
           "architect-mcp",
           "architect-desktop");
 
@@ -89,7 +90,7 @@ class ModuleBoundariesTest {
     assertTrue(LANGUAGE_PACKAGE.matcher("import dev.architect.profile.uml.UmlProfile;").find());
     assertTrue(LANGUAGE_PACKAGE.matcher("dev.architect.interchange.uml.UmlXmi.INSTANCE").find());
     assertFalse(LANGUAGE_PACKAGE.matcher("import dev.architect.profiles.Notation;").find());
-    assertFalse(LANGUAGE_PACKAGE.matcher("import dev.architect.interchange.Formats;").find());
+    assertFalse(LANGUAGE_PACKAGE.matcher("import dev.architect.interchange.FormatCatalog;").find());
     assertTrue(UML_RECORDS.matcher("var c = new UmlClass(id);").find());
     assertTrue(UML_RECORDS.matcher("StereotypeId.parse(\"org.architect.uml:Class\")").find());
     assertTrue(UML_RECORDS.matcher("StereotypeId.parse(\"org.architect.kerml:Feature\")").find());

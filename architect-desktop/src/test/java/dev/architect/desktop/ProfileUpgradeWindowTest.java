@@ -2,7 +2,7 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profile.uml.UmlSamples;
@@ -57,8 +57,7 @@ class ProfileUpgradeWindowTest {
   }
 
   void window(Capabilities capabilities) throws Exception {
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     Edt.run(
         () -> {
           panel =

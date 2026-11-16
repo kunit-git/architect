@@ -54,7 +54,7 @@ class KermlProfileTest {
   void aKermlModelValidatesAndDerivesItsTexts() {
     var env = env();
     var ids = Ids.seeded(7);
-    var editor = new Editor(Snapshot.create(ids.get(), "Kernel", env), ids, 100, Map.of());
+    var editor = new Editor(Snapshot.create(ids.get(), "Kernel", env), ids, 100);
     var root = editor.state().snapshot().modelId();
     var pkg = create(editor, "Package", root, Map.of("name", new Text("Vehicles")));
     var type =

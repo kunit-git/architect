@@ -2845,7 +2845,6 @@ final class XmiReader {
   private List<Finding> validate() {
     var byId = new HashMap<UUID, Staged>();
     for (var s : all()) if (s.id != null) byId.put(s.id, s);
-    var checks = env.capabilities().checks();
     for (int round = 0; round < 1000; round++) {
       var records = new ArrayList<Item>();
       for (var s : all())
@@ -2857,7 +2856,7 @@ final class XmiReader {
           && views.nodes.isEmpty()
           && views.edges.isEmpty()) return List.of();
       try {
-        return new Editor(model, UUID::randomUUID, 1, checks)
+        return new Editor(model, UUID::randomUUID, 1)
             .preview(
                 List.of(
                     new ImportItems(

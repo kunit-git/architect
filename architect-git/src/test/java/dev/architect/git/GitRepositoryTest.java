@@ -160,7 +160,7 @@ class GitRepositoryTest {
     assertEquals(Operation.REBASE, state.operation());
     assertTrue(state.inputs().theirsLabel().contains("your commit being replayed from feature"));
     assertTrue(state.inputs().oursLabel().contains("branch main"), state.inputs().oursLabel());
-    var session = GenericConflictSession.start(git, Capabilities.none(), Map.of());
+    var session = GenericConflictSession.start(git, Capabilities.none());
     var c = session.result().decisions().getFirst();
     assertEquals(new JsonString("Upstream"), c.ours());
     assertEquals(new JsonString("Mine"), c.theirs());

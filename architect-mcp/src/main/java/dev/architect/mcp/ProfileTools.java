@@ -1,11 +1,11 @@
 package dev.architect.mcp;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.CommandException;
 import dev.architect.commands.StaleRevisionException;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.diagrams.profile.ProfileSvg;
-import dev.architect.interchange.Formats;
 import dev.architect.interchange.ImportPlan;
 import dev.architect.interchange.InterchangeException;
 import dev.architect.interchange.Loss;
@@ -108,14 +108,14 @@ public final class ProfileTools implements McpTools {
   private final ProfileSource source;
   private final AccessMode maximum;
   private final ActivityLog activity;
-  private final ProfileRuntime runtime;
+  private final ApplicationRuntime runtime;
   private final Receipts receipts = new Receipts(1000);
 
   /** Signs preview tokens and page cursors; a restart invalidates both. */
   private final byte[] secret = new byte[32];
 
   public ProfileTools(
-      ProfileSource source, AccessMode maximum, ActivityLog activity, ProfileRuntime runtime) {
+      ProfileSource source, AccessMode maximum, ActivityLog activity, ApplicationRuntime runtime) {
     this.source = Objects.requireNonNull(source);
     if (maximum == AccessMode.READ_WRITE && source.session().isEmpty())
       throw new IllegalArgumentException("A disk snapshot cannot be edited");
@@ -313,7 +313,7 @@ public final class ProfileTools implements McpTools {
         source.storageDiagnostics().stream().map(d -> Json.diagnostic(d, false)).toList());
     out.put(
         "formats",
-        Formats.forModel(env).stream()
+        runtime.formats().forModel(env).stream()
             .map(f -> Map.<String, Object>of("id", f.id(), "label", f.label()))
             .toList());
     var catalog = a.raw("catalog");
@@ -644,7 +644,7 @@ public final class ProfileTools implements McpTools {
 
   private ModelFormat format(Args a, ProfileSource.View v, String tool) {
     var id = a.string("format", false, 64);
-    var formats = Formats.forModel(v.snapshot().environment());
+    var formats = runtime.formats().forModel(v.snapshot().environment());
     if (formats.isEmpty())
       throw new ToolError(
           "UNSUPPORTED_FORMAT",
@@ -876,7 +876,7 @@ public final class ProfileTools implements McpTools {
             source
                 .session()
                 .map(Session::editor)
-                .orElseGet(() -> new Editor(v.snapshot(), UUID::randomUUID, 1, runtime.checks()));
+                .orElseGet(() -> new Editor(v.snapshot(), UUID::randomUUID, 1));
         var preview = editor.preview(built.edits());
         out.put("outcome", "valid");
         out.put("previewToken", token(v, operations));
@@ -1100,7 +1100,7 @@ public final class ProfileTools implements McpTools {
             source
                 .session()
                 .map(Session::editor)
-                .orElseGet(() -> new Editor(v.snapshot(), UUID::randomUUID, 1, runtime.checks()));
+                .orElseGet(() -> new Editor(v.snapshot(), UUID::randomUUID, 1));
         var preview =
             editor.preview(List.of(dev.architect.commands.generic.TextEdits.edit(change)));
         out.put("outcome", change.empty() ? "unchanged" : "valid");

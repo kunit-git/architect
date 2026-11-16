@@ -39,8 +39,7 @@ public final class ProjectValidation {
     }
   }
 
-  public static Result validate(
-      Project project, Capabilities capabilities, Map<String, ConstraintCheck> checks) {
+  public static Result validate(Project project, Capabilities capabilities) {
     var scan = project.profiles();
     var profiles = new ArrayList<Diagnostic>(scan.problems());
     for (var p : scan.repository().all()) {
@@ -60,8 +59,7 @@ public final class ProjectValidation {
       var load = GenericReader.load(project.folder(m), capabilities);
       var out = new ArrayList<>(load.diagnostics());
       // References to other models of the project are resolved and checked against them.
-      var validator =
-          new SnapshotValidator(checks, new ProjectModels(project, m.id(), capabilities));
+      var validator = new SnapshotValidator(new ProjectModels(project, m.id(), capabilities));
       if (load.snapshot() != null)
         for (var f : validator.all(load.snapshot())) out.add(f.diagnostic());
       out.sort(Diagnostic.ORDER);

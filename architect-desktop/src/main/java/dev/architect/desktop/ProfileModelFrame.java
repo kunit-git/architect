@@ -1,6 +1,6 @@
 package dev.architect.desktop;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import java.awt.*;
 import java.awt.event.*;
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ public final class ProfileModelFrame {
   private ProfileModelFrame() {}
 
   /** A window with {@code model} open, or null if it could not be opened. */
-  public static JFrame open(Path model, ProfileRuntime runtime) {
+  public static JFrame open(Path model, ApplicationRuntime runtime) {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
@@ -27,7 +27,7 @@ public final class ProfileModelFrame {
   }
 
   /** A window that asks for a profile and creates a model selecting it. */
-  public static JFrame newModel(ProfileRuntime runtime) {
+  public static JFrame newModel(ApplicationRuntime runtime) {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
@@ -40,7 +40,7 @@ public final class ProfileModelFrame {
   }
 
   /** A window that previews a draft profile folder in a temporary sample model. */
-  public static JFrame preview(ProfileRuntime runtime) {
+  public static JFrame preview(ApplicationRuntime runtime) {
     var frame = frame(runtime);
     var panel = (ProfileModelPanel) frame.getContentPane();
     frame.setVisible(true);
@@ -58,7 +58,7 @@ public final class ProfileModelFrame {
    * closes; {@code onScreen} tells whether saved bounds are still visible.
    */
   static JFrame create(
-      ProfileRuntime runtime,
+      ApplicationRuntime runtime,
       UserSettings settings,
       long watchSettleMillis,
       java.util.function.Predicate<Rectangle> onScreen) {
@@ -109,7 +109,7 @@ public final class ProfileModelFrame {
     return frame;
   }
 
-  private static JFrame frame(ProfileRuntime runtime) {
+  private static JFrame frame(ApplicationRuntime runtime) {
     return create(
         runtime,
         DesktopApplication.settings(),

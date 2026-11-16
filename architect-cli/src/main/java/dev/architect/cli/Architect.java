@@ -278,7 +278,7 @@ public final class Architect {
       }
     }
     try {
-      dev.architect.mcp.StdioServer.run(model, mode, err);
+      dev.architect.mcp.StdioServer.run(model, mode, err, Installation.RUNTIME);
       return 0;
     } catch (java.io.IOException e) {
       err.println("Cannot serve " + model + ": " + e.getMessage());
@@ -692,7 +692,8 @@ public final class Architect {
           "The GUI requires a desktop-capable Java 25 runtime and a display. Use --help for headless commands.");
       return USAGE;
     }
-    dev.architect.desktop.DesktopApplication.launch(model == null ? null : model.toAbsolutePath());
+    dev.architect.desktop.DesktopApplication.launch(
+        model == null ? null : model.toAbsolutePath(), Installation.RUNTIME);
     return 0;
   }
 }

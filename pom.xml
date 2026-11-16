@@ -22,6 +22,7 @@
     <module>architect-interchange-uml</module>
     <module>architect-interchange-sysml</module>
     <module>architect-testkit</module>
+    <module>architect-application</module>
     <module>architect-mcp</module>
     <module>architect-desktop</module>
     <module>architect-cli</module>
@@ -121,6 +122,11 @@
       <dependency>
         <groupId>dev.architect</groupId>
         <artifactId>architect-testkit</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.architect</groupId>
+        <artifactId>architect-application</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

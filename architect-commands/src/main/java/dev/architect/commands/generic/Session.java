@@ -41,16 +41,12 @@ public final class Session implements AutoCloseable {
   Saver saver = GenericStore::save;
 
   private Session(
-      GenericStore store,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks,
-      Supplier<UUID> ids,
-      int historyLimit) {
+      GenericStore store, Capabilities capabilities, Supplier<UUID> ids, int historyLimit) {
     this.root = store.root();
     this.store = store;
     this.capabilities = capabilities;
     this.clean = store.snapshot();
-    this.editor = new Editor(clean, ids, historyLimit, checks);
+    this.editor = new Editor(clean, ids, historyLimit);
   }
 
   /**
@@ -71,7 +67,7 @@ public final class Session implements AutoCloseable {
     var store = GenericStore.create(root, initial);
     // The environment was compiled with these capabilities; a reload or recovery recompiles the
     // profile with them.
-    return from(store, environment.capabilities(), Map.of(), ids, Editor.DEFAULT_HISTORY_LIMIT);
+    return from(store, environment.capabilities(), ids, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   /**
@@ -82,29 +78,20 @@ public final class Session implements AutoCloseable {
    *     format version, or has an interrupted save
    */
   public static Session open(Path root) throws IOException {
-    return open(
-        root, Capabilities.none(), Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+    return open(root, Capabilities.none(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   public static Session open(
-      Path root,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks,
-      Supplier<UUID> ids,
-      int historyLimit)
+      Path root, Capabilities capabilities, Supplier<UUID> ids, int historyLimit)
       throws IOException {
-    return from(GenericStore.open(root, capabilities), capabilities, checks, ids, historyLimit);
+    return from(GenericStore.open(root, capabilities), capabilities, ids, historyLimit);
   }
 
   private static Session from(
-      GenericStore store,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks,
-      Supplier<UUID> ids,
-      int historyLimit)
+      GenericStore store, Capabilities capabilities, Supplier<UUID> ids, int historyLimit)
       throws IOException {
     try {
-      return new Session(store, capabilities, checks, ids, historyLimit);
+      return new Session(store, capabilities, ids, historyLimit);
     } catch (RuntimeException | Error failure) {
       try {
         store.close();

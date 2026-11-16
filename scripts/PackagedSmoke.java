@@ -1,6 +1,6 @@
 import dev.architect.cli.Architect;
 import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.commands.generic.SetValue;
 import dev.architect.diagrams.profile.Layouts;
@@ -116,9 +116,9 @@ class PackagedSmoke {
     }));
   }
 
-  static final ProfileRuntime RUNTIME =
-      new ProfileRuntime(
-          UmlProfile.install(Capabilities.none()), Map.of(), UmlProfile.install(Layouts.standard()));
+  static final ApplicationRuntime RUNTIME =
+      new ApplicationRuntime(
+          UmlProfile.install(Capabilities.none()), UmlProfile.install(Layouts.standard()));
 
   /** A new UML-profile model, created by the release JAR's {@code init}. */
   static void init(Path dir, String name) {
@@ -127,7 +127,7 @@ class PackagedSmoke {
   }
 
   static Session open(Path dir) throws Exception {
-    return Session.open(dir, RUNTIME.capabilities(), RUNTIME.checks(), java.util.UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+    return Session.open(dir, RUNTIME.capabilities(), java.util.UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   public static void main(String[] args) throws Exception {

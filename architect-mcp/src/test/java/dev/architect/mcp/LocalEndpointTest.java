@@ -28,7 +28,6 @@ class LocalEndpointTest {
     return Session.open(
         UmlSamples.write(dir, UmlSamples.orders()),
         UmlSamples.capabilities(),
-        Map.of(),
         UUID::randomUUID,
         Editor.DEFAULT_HISTORY_LIMIT);
   }

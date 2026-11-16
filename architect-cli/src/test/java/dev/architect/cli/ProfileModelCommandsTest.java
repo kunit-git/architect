@@ -84,8 +84,7 @@ class ProfileModelCommandsTest {
     try (var store =
         dev.architect.storage.GenericStore.open(dir, Installation.RUNTIME.capabilities())) {
       var ids = dev.architect.testkit.Ids.seeded(3);
-      var editor =
-          new dev.architect.commands.generic.Editor(store.snapshot(), ids, 100, java.util.Map.of());
+      var editor = new dev.architect.commands.generic.Editor(store.snapshot(), ids, 100);
       var snapshot = editor.state().snapshot();
       var notation =
           dev.architect.commands.generic.TextEdits.notation(snapshot.environment()).orElseThrow();

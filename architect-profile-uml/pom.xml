@@ -9,6 +9,11 @@
   <dependencies>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-application</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-model</artifactId>
     </dependency>
     <dependency>

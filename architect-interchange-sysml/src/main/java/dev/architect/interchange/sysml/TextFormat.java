@@ -204,9 +204,7 @@ public final class TextFormat implements ModelFormat {
             List.of(), deletions);
     var findings =
         plan.changesModel()
-            ? new Editor(model, ids, 1, Map.of())
-                .preview(List.of(plan.edit("Import")))
-                .newFindings()
+            ? new Editor(model, ids, 1).preview(List.of(plan.edit("Import"))).newFindings()
             : List.<dev.architect.profiles.Finding>of();
     return new ImportPlan(
         targetId,

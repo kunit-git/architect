@@ -2,8 +2,8 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.SetValue;
 import dev.architect.commands.generic.TextEdits;
 import dev.architect.diagrams.profile.Layouts;
@@ -40,7 +40,7 @@ class TextViewEditorTest {
         Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
             .environment();
     var initial = Snapshot.create(UUID.randomUUID(), "M", env);
-    var seed = new Editor(initial, UUID::randomUUID, 10, Map.of());
+    var seed = new Editor(initial, UUID::randomUUID, 10);
     var notation = TextEdits.notation(env).orElseThrow();
     seed.execute(
         TextEdits.edit(
@@ -49,7 +49,7 @@ class TextViewEditorTest {
     pkg = s.children(s.modelId()).getFirst().id();
     var dir = temp.resolve("m");
     try (var store = GenericStore.create(dir, s)) {}
-    var runtime = new ProfileRuntime(capabilities, Map.of(), Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
     Edt.run(
         () -> {
           panel =

@@ -37,7 +37,7 @@ class Sysml2ReferenceTest {
 
   static Editor editor(ProfileEnvironment env) {
     var ids = Ids.seeded(3);
-    return new Editor(Snapshot.create(ids.get(), "References", env), ids, 100, Map.of());
+    return new Editor(Snapshot.create(ids.get(), "References", env), ids, 100);
   }
 
   static UUID create(Editor editor, String kind, Map<String, Value> values) {

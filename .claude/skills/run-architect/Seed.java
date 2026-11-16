@@ -18,7 +18,7 @@ public class Seed {
 
   public static void main(String[] a) throws Exception {
     var caps = Sysml1Profile.install(UmlProfile.install(Capabilities.none()));
-    try (var s = Session.open(Path.of(a[0]), caps, Map.of(), UUID::randomUUID, 100)) {
+    try (var s = Session.open(Path.of(a[0]), caps, UUID::randomUUID, 100)) {
       var root = s.state().snapshot().modelId();
       var env = s.state().snapshot().environment();
       var pkg = c(s, U, "Package", root, "Vehicle requirements");

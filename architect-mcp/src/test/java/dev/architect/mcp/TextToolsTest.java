@@ -2,8 +2,8 @@ package dev.architect.mcp;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.commands.generic.TextEdits;
 import dev.architect.diagrams.profile.Layouts;
@@ -36,14 +36,14 @@ class TextToolsTest {
   @SuppressWarnings("unchecked")
   void anAgentReadsPreviewsAndAppliesText() throws Exception {
     var capabilities = KermlProfile.install(Capabilities.none());
-    var runtime = new ProfileRuntime(capabilities, Map.of(), Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
     var env =
         Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
             .environment();
     var dir = temp.resolve("m");
     var initial = Snapshot.create(UUID.randomUUID(), "M", env);
     // Content written through the text notation.
-    var seed = new Editor(initial, UUID::randomUUID, 10, Map.of());
+    var seed = new Editor(initial, UUID::randomUUID, 10);
     var notation = TextEdits.notation(env).orElseThrow();
     seed.execute(
         TextEdits.edit(
@@ -57,7 +57,7 @@ class TextToolsTest {
     try (var store = GenericStore.create(dir, seed.state().snapshot())) {}
 
     try (var session =
-        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+        Session.open(dir, capabilities, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "desktop-session"),
@@ -185,13 +185,13 @@ class TextToolsTest {
   @Test
   void anArchiveTravelsAsBase64() throws Exception {
     var capabilities = KermlProfile.install(Capabilities.none());
-    var runtime = new ProfileRuntime(capabilities, Map.of(), Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
     var env =
         Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
             .environment();
     var dir = temp.resolve("k");
     var initial = Snapshot.create(UUID.randomUUID(), "K", env);
-    var seed = new Editor(initial, UUID::randomUUID, 10, Map.of());
+    var seed = new Editor(initial, UUID::randomUUID, 10);
     seed.execute(
         TextEdits.edit(
             TextEdits.read(
@@ -202,16 +202,18 @@ class TextToolsTest {
                 null,
                 UUID::randomUUID)));
     try (var store = GenericStore.create(dir, seed.state().snapshot())) {}
-    dev.architect.interchange.Formats.install(
-        List.of(dev.architect.interchange.sysml.KparFormat.INSTANCE));
+    var withKpar =
+        runtime.withFormats(
+            dev.architect.interchange.FormatCatalog.of(
+                dev.architect.interchange.sysml.KparFormat.INSTANCE));
     try (var session =
-        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+        Session.open(dir, capabilities, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "desktop-session"),
               AccessMode.READ_WRITE,
               new ActivityLog(),
-              runtime);
+              withKpar);
       var export = tools.call(reader, "export_model", args("format", "kpar"));
       assertEquals("base64", export.get("encoding"));
       var content = (String) export.get("content");
@@ -232,8 +234,6 @@ class TextToolsTest {
                       args(
                           "format", "kpar", "content", "%%", "encoding", "base64", "source", "k")));
       assertTrue(thrown.getMessage().contains("base64"), thrown.getMessage());
-    } finally {
-      dev.architect.interchange.Formats.install(List.of());
     }
   }
 }

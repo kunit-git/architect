@@ -30,7 +30,7 @@ User preferences, locks and agent credentials are not shared model content.
 | --- | --- |
 | `architect-model` | Generic immutable records, IDs and typed values (`dev.architect.model.generic`) |
 | `architect-profiles` | Descriptors, compiler, dependency resolution, environment-bound snapshots, indexes, deltas, rules and capability contracts |
-| `architect-commands` | Transactions, previews, copy/delete policies, undo/redo and session lifecycle |
+| `architect-commands` | Transactions, previews, copy/delete policies, undo/redo and session lifecycle; no dependency on diagrams |
 | `architect-storage` | Canonical records, pinned packages, locking, journaled saves and recovery |
 | `architect-validation` | Shared validation entry points |
 | `architect-diagrams` | Profile scenes, geometry, routing, layout contracts and SVG export |
@@ -42,13 +42,16 @@ User preferences, locks and agent credentials are not shared model content.
 | `architect-interchange` | Import plans, language-independent interchange contracts and the shared XML writer |
 | `architect-interchange-uml` | UML XMI and diagram interchange adapters |
 | `architect-interchange-sysml` | SysML and KerML textual notation files (`sysml-text`, `kerml-text`), project archives (`kpar`) and XMI (`sysml-xmi`, `kerml-xmi`) |
+| `architect-application` | `ApplicationRuntime` (capabilities, layouts, `FormatCatalog`), `ModelSessions` (the one way to open or create a model for editing, with its project's other models attached), whole-project upgrade and reference refresh, and the draft-profile preview |
 | `architect-desktop` | Swing views, profile-driven tools and forms, shared selection and agent controls |
 | `architect-mcp` | Profile-discovered tools, stdio and authenticated loopback transports |
 | `architect-cli` | Composition root, bundled runtime and executable JAR |
 | `architect-testkit` | Shared test fixtures; not a runtime language provider |
 
-Generic modules do not depend on language implementation modules. The composition root installs
-the bundled runtime; capabilities travel with the compiled environment. `ModuleBoundariesTest`
+Generic modules do not depend on language implementation modules. The composition root builds
+one `ApplicationRuntime` and passes it to the CLI commands, the desktop and the MCP servers;
+nothing is installed process-wide, so two runtimes can coexist in one JVM. Capabilities travel
+with the compiled environment, and validation reads constraint checks from it. `ModuleBoundariesTest`
 checks the dependency boundary. Snapshot, delta and index live with profiles because their
 meaning depends on connection ends, order scopes and defaults.
 

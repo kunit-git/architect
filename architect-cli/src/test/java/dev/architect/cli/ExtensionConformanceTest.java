@@ -3,7 +3,6 @@ package dev.architect.cli;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.*;
-import dev.architect.interchange.Formats;
 import dev.architect.interchange.Loss;
 import dev.architect.model.generic.ProfileId;
 import dev.architect.model.generic.StereotypeId;
@@ -50,7 +49,7 @@ class ExtensionConformanceTest {
 
   Session open(String name) throws Exception {
     return Session.open(
-        temp.resolve(name), CAPABILITIES, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+        temp.resolve(name), CAPABILITIES, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
   }
 
   static UUID create(Session session, StereotypeId stereotype, Map<String, Value> values) {
@@ -114,7 +113,7 @@ class ExtensionConformanceTest {
       assertEquals(new Text("y"), item.get("extra").orElseThrow());
 
       // Every installed format of the language exports it and reports the extension.
-      var formats = Formats.forModel(env);
+      var formats = Installation.RUNTIME.formats().forModel(env);
       assertFalse(formats.isEmpty(), "the language's formats apply to the extension");
       for (var format : formats) {
         var export = format.export(session.state().snapshot());

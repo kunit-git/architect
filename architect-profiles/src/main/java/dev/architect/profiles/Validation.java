@@ -16,20 +16,13 @@ public final class Validation {
   private final ProfileEnvironment env;
   private final Map<String, ConstraintCheck> checks;
 
-  /** Validates with the constraint checks the environment was compiled with. */
-  public Validation(ProfileEnvironment env) {
-    this(env, Map.of());
-  }
-
   /**
-   * {@code checks} are constraint capabilities by capability ID, in addition to those the
-   * environment was compiled with; a check given here replaces one with the same ID.
+   * Validates with the constraint checks the environment was compiled with: a test needing another
+   * check compiles its environment with it.
    */
-  public Validation(ProfileEnvironment env, Map<String, ConstraintCheck> checks) {
+  public Validation(ProfileEnvironment env) {
     this.env = env;
-    var all = new HashMap<>(env.capabilities().checks());
-    all.putAll(checks);
-    this.checks = Map.copyOf(all);
+    this.checks = env.capabilities().checks();
   }
 
   /**

@@ -1,6 +1,6 @@
 package dev.architect.mcp;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.model.Diagnostic;
 import dev.architect.profiles.Finding;
@@ -51,7 +51,7 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
     return new Live(session, kind);
   }
 
-  static ProfileSource disk(Path root, ProfileRuntime runtime) {
+  static ProfileSource disk(Path root, ApplicationRuntime runtime) {
     return new Disk(root, runtime);
   }
 
@@ -110,13 +110,13 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
   final class Disk implements ProfileSource {
     private static final int ATTEMPTS = 4;
     private final Path root;
-    private final ProfileRuntime runtime;
+    private final ApplicationRuntime runtime;
     private final UUID sessionId = UUID.randomUUID();
     private Map<String, String> baseline;
     private View current;
     private List<Diagnostic> diagnostics = List.of();
 
-    private Disk(Path root, ProfileRuntime runtime) {
+    private Disk(Path root, ApplicationRuntime runtime) {
       this.root = Objects.requireNonNull(root);
       this.runtime = Objects.requireNonNull(runtime);
     }
@@ -152,7 +152,7 @@ public sealed interface ProfileSource permits ProfileSource.Live, ProfileSource.
                 revision,
                 snapshot,
                 Index.of(snapshot),
-                new SnapshotValidator(runtime.checks(), foreign).all(snapshot),
+                new SnapshotValidator(foreign).all(snapshot),
                 dev.architect.profiles.model.ModelContext.shown(snapshot, foreign));
         baseline = second.baseline();
         diagnostics = second.diagnostics();

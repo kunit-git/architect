@@ -59,8 +59,7 @@ class ViewEditingTest {
           Capabilities.none());
   static final UUID MODEL = Ids.of("views-model");
 
-  final Editor editor =
-      new Editor(Snapshot.create(MODEL, "Landscape", ENV), Ids.seeded(7), 100, Map.of());
+  final Editor editor = new Editor(Snapshot.create(MODEL, "Landscape", ENV), Ids.seeded(7), 100);
 
   static StereotypeId s(String name) {
     return new StereotypeId(S, name);

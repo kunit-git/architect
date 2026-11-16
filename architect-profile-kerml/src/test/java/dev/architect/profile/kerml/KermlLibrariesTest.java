@@ -125,7 +125,7 @@ class KermlLibrariesTest {
   @Test
   void aModelResolvesAndReferencesLibraryElementsWithoutStoringThem() {
     var ids = Ids.seeded(11);
-    var editor = new Editor(Snapshot.create(ids.get(), "Masses", ENV), ids, 100, Map.of());
+    var editor = new Editor(Snapshot.create(ids.get(), "Masses", ENV), ids, 100);
     var root = editor.state().snapshot().modelId();
     var kerml = Kerml.of(ENV, editor.state().snapshot());
     var real = kerml.resolve(List.of("ScalarValues", "Real"), root, null);

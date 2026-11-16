@@ -26,8 +26,7 @@ class CrossModelProjectTest {
 
   Session open(Project project, ProjectManifest.ModelEntry m) throws Exception {
     var session =
-        Session.open(
-            project.folder(m), NONE, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+        Session.open(project.folder(m), NONE, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
     session.setForeignModels(new ProjectModels(project, m.id(), NONE));
     return session;
   }
@@ -68,7 +67,7 @@ class CrossModelProjectTest {
       session.save();
     }
 
-    var check = ProjectValidation.validate(project, NONE, Map.of());
+    var check = ProjectValidation.validate(project, NONE);
     assertFalse(check.hasErrors(), check.toString());
     assertFalse(
         check.models().get(b.model().path()).stream()
@@ -86,7 +85,7 @@ class CrossModelProjectTest {
       session.execute(new DeleteItems(Set.of(ServicesModel.PAYMENTS)));
       session.save();
     }
-    var after = ProjectValidation.validate(project, NONE, Map.of());
+    var after = ProjectValidation.validate(project, NONE);
     assertFalse(after.hasErrors(), after.toString());
     assertTrue(
         after.models().get(b.model().path()).stream()

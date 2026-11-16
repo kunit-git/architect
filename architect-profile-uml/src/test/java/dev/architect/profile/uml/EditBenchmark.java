@@ -60,12 +60,11 @@ class EditBenchmark {
 
   private String row(int size) {
     var model = UmlGenerator.generate(size, SEED);
-    var checks = UmlSamples.capabilities().checks();
     var open = new ArrayList<Double>();
     Editor editor = null;
     for (int i = 0; i < WARMUPS + ITERATIONS; i++) {
       long start = System.nanoTime();
-      editor = new Editor(model, Ids.seeded(SEED + 1 + i), 10_000, checks);
+      editor = new Editor(model, Ids.seeded(SEED + 1 + i), 10_000);
       editor.state().structuralFindings();
       if (i >= WARMUPS) open.add((System.nanoTime() - start) / 1e6);
     }

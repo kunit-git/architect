@@ -2,7 +2,7 @@ package dev.architect.profile.sysml1;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfilePreview;
+import dev.architect.application.ProfilePreview;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.*;

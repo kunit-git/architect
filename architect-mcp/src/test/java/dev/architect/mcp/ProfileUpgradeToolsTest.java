@@ -2,8 +2,8 @@ package dev.architect.mcp;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ProfileRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.profile.uml.UmlProfile;
@@ -53,14 +53,13 @@ class ProfileUpgradeToolsTest {
     var capabilities =
         BundledReleases.withReleased(
             UmlProfile.install(Capabilities.none()), UmlProfile.bundledPackage(), List.of(older));
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     var env = Profiles.compile(older, Repository.empty(), capabilities).environment();
     var dir = temp.resolve("m");
     try (var store = GenericStore.create(dir, Snapshot.create(UUID.randomUUID(), "M", env))) {}
 
     try (var session =
-        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+        Session.open(dir, capabilities, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "desktop-session"),
@@ -154,7 +153,7 @@ class ProfileUpgradeToolsTest {
               ProfileSource.live(session, "standalone-session"),
               AccessMode.READ_WRITE,
               new ActivityLog(),
-              ProfileRuntime.standard());
+              ApplicationRuntime.standard());
       var plan = tools.call(reader, "plan_profile_upgrade", Map.of());
       assertEquals("1.2.0", ((Map<String, Object>) plan.get("to")).get("version"));
       assertEquals(true, plan.get("ok"));
@@ -166,8 +165,7 @@ class ProfileUpgradeToolsTest {
   @SuppressWarnings("unchecked")
   void anAgentChangesAModelToTheProfileItsProfileExtends() throws Exception {
     var capabilities = UmlProfile.install(Capabilities.none());
-    var runtime =
-        new ProfileRuntime(capabilities, Map.of(), UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
     var extension =
         Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
     var loaded = Profiles.load(extension, List.of(), capabilities);
@@ -176,7 +174,7 @@ class ProfileUpgradeToolsTest {
     try (var store =
         GenericStore.create(dir, Snapshot.create(UUID.randomUUID(), "M", loaded.environment()))) {}
     try (var session =
-        Session.open(dir, capabilities, Map.of(), UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
+        Session.open(dir, capabilities, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT)) {
       var tools =
           new ProfileTools(
               ProfileSource.live(session, "desktop-session"),

@@ -13,7 +13,7 @@ final class ModelCommands {
   static final int FAILED = 1;
 
   /** The profile capabilities and layouts this Architect installs (the composition root). */
-  static final dev.architect.commands.generic.ProfileRuntime RUNTIME = Installation.RUNTIME;
+  static final dev.architect.application.ApplicationRuntime RUNTIME = Installation.RUNTIME;
 
   private ModelCommands() {}
 
@@ -46,7 +46,8 @@ final class ModelCommands {
     }
     var modelName = name != null ? name : fileName(dir);
     try (var session =
-        dev.architect.commands.generic.Session.create(dir, modelName, loaded.environment())) {
+        new dev.architect.application.ModelSessions(RUNTIME)
+            .create(dir, modelName, loaded.environment())) {
       var root = loaded.environment().root();
       out.println(
           "Created model '"
@@ -100,7 +101,6 @@ final class ModelCommands {
     if (load.snapshot() != null)
       for (var f :
           new SnapshotValidator(
-                  RUNTIME.checks(),
                   dev.architect.project.ProjectModels.forModel(
                       dir, load.snapshot().modelId(), RUNTIME.capabilities()))
               .all(load.snapshot())) diagnostics.add(located(load.snapshot(), f.diagnostic()));

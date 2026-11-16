@@ -1,6 +1,7 @@
-package dev.architect.commands.generic;
+package dev.architect.application;
 
 import dev.architect.commands.CommandException;
+import dev.architect.commands.generic.*;
 import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.Diagnostic;
@@ -90,8 +91,7 @@ public final class ProfilePreview {
         new Editor(
             Snapshot.create(modelId, env.root().label() + " preview", env, ids),
             ids,
-            Editor.DEFAULT_HISTORY_LIMIT,
-            Map.of());
+            Editor.DEFAULT_HISTORY_LIMIT);
     var steps = new ArrayList<Step>();
     var diagrams = new ArrayList<UUID>();
     var created = new ArrayList<UUID>();
@@ -308,13 +308,29 @@ public final class ProfilePreview {
 
     /** True if {@code item} has a view on the diagram, a shape or a line. */
     private boolean shown(UUID item) {
-      return Support.viewOf(editor.state().snapshot(), diagram, item).isPresent();
+      return viewOf(editor.state().snapshot(), diagram, item).isPresent();
     }
 
     private UUID view(UUID item) {
-      return Support.viewOf(editor.state().snapshot(), diagram, item)
+      return viewOf(editor.state().snapshot(), diagram, item)
           .filter(v -> editor.state().snapshot().nodes().containsKey(v))
           .orElse(null);
     }
+  }
+
+  /** The first view of {@code item} on {@code diagram} by ID: a shape, else a line. */
+  private static Optional<UUID> viewOf(Snapshot s, UUID diagram, UUID item) {
+    var nodes =
+        s.nodes().values().stream()
+            .filter(n -> n.diagramId().equals(diagram) && n.itemId().equals(item))
+            .map(dev.architect.model.generic.NodeView::id)
+            .sorted()
+            .findFirst();
+    if (nodes.isPresent()) return nodes;
+    return s.edges().values().stream()
+        .filter(e -> e.diagramId().equals(diagram) && e.itemId().equals(item))
+        .map(dev.architect.model.generic.EdgeView::id)
+        .sorted()
+        .findFirst();
   }
 }

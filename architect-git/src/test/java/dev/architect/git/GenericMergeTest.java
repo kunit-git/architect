@@ -268,7 +268,7 @@ class GenericMergeTest {
   void twoInsertionsAtTheSamePlaceAreAnOrderingConflict() {
     var env = TestProfiles.sequences();
     var model = Ids.of("seq-merge");
-    var editor = new Editor(Snapshot.create(model, "M", env), Ids.seeded(5), 10, Map.of());
+    var editor = new Editor(Snapshot.create(model, "M", env), Ids.seeded(5), 10);
     var cls =
         editor
             .execute(
@@ -280,9 +280,9 @@ class GenericMergeTest {
             .getFirst();
     var start = editor.state().snapshot();
     var attr = new StereotypeId(TestProfiles.SEQUENCES, "Attribute");
-    var a = new Editor(start, Ids.seeded(1), 10, Map.of());
+    var a = new Editor(start, Ids.seeded(1), 10);
     a.execute(new CreateItem(attr, cls, Map.of("name", new Text("a"))));
-    var b = new Editor(start, Ids.seeded(2), 10, Map.of());
+    var b = new Editor(start, Ids.seeded(2), 10);
     b.execute(new CreateItem(attr, cls, Map.of("name", new Text("b"))));
     var result = GenericMerge.merge(start, a.state().snapshot(), b.state().snapshot());
     assertEquals(GenericMerge.Conflict.Kind.VALIDATION, result.conflicts().getFirst().kind());
@@ -293,7 +293,7 @@ class GenericMergeTest {
   void competingMovesFormingACycleAreReported() {
     var env = TestProfiles.sequences();
     var model = Ids.of("seq-cycle");
-    var editor = new Editor(Snapshot.create(model, "M", env), Ids.seeded(9), 50, Map.of());
+    var editor = new Editor(Snapshot.create(model, "M", env), Ids.seeded(9), 50);
     var i =
         editor
             .execute(
@@ -310,9 +310,9 @@ class GenericMergeTest {
     var f2 = editor.execute(new CreateItem(fragment, i, Map.of())).created().getFirst();
     var o2 = editor.execute(new CreateItem(operand, f2, Map.of())).created().getFirst();
     var start = editor.state().snapshot();
-    var a = new Editor(start, Ids.seeded(1), 10, Map.of());
+    var a = new Editor(start, Ids.seeded(1), 10);
     a.execute(new MoveItem(f1, o2));
-    var b = new Editor(start, Ids.seeded(2), 10, Map.of());
+    var b = new Editor(start, Ids.seeded(2), 10);
     b.execute(new MoveItem(f2, o1));
     var result = GenericMerge.merge(start, a.state().snapshot(), b.state().snapshot());
     assertTrue(

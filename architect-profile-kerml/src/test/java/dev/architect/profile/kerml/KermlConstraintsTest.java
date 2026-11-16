@@ -30,7 +30,7 @@ class KermlConstraintsTest {
   List<String> codes(String text) {
     var env = KermlProfileTest.env();
     var ids = Ids.seeded(5);
-    editor = new Editor(Snapshot.create(ids.get(), "Constraints", env), ids, 100, Map.of());
+    editor = new Editor(Snapshot.create(ids.get(), "Constraints", env), ids, 100);
     var parsed = Parser.parse(text, Dialect.KERML);
     assertEquals(List.of(), parsed.diagnostics(), text);
     var read =

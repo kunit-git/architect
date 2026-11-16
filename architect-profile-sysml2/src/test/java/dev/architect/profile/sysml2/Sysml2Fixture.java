@@ -25,8 +25,7 @@ import java.util.*;
 abstract class Sysml2Fixture {
   final java.util.function.Supplier<UUID> ids = Ids.seeded(21);
   final Editor editor =
-      new Editor(
-          Snapshot.create(ids.get(), "Semantics", Sysml2Environments.sysml()), ids, 100, Map.of());
+      new Editor(Snapshot.create(ids.get(), "Semantics", Sysml2Environments.sysml()), ids, 100);
 
   /** Reads {@code text} into the model, its top-level elements owned by the root. */
   void load(String text) {

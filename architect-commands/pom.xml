@@ -25,10 +25,6 @@
     </dependency>
     <dependency>
       <groupId>dev.architect</groupId>
-      <artifactId>architect-diagrams</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>dev.architect</groupId>
       <artifactId>architect-testkit</artifactId>
       <scope>test</scope>
     </dependency>

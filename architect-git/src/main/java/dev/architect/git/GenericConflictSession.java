@@ -7,7 +7,6 @@ import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.JsonValue.*;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profiles.Capabilities;
-import dev.architect.profiles.ConstraintCheck;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.storage.*;
 import dev.architect.validation.SnapshotValidator;
@@ -46,8 +45,8 @@ public final class GenericConflictSession {
    *
    * @throws GitException if no operation waits for resolution, or a revision has no readable model
    */
-  public static GenericConflictSession start(
-      Git git, Capabilities capabilities, Map<String, ConstraintCheck> checks) throws IOException {
+  public static GenericConflictSession start(Git git, Capabilities capabilities)
+      throws IOException {
     var state = git.state();
     if (state.inputs() == null)
       throw new GitException(
@@ -60,7 +59,7 @@ public final class GenericConflictSession {
     var base = read(git, inputs.base(), "base", capabilities);
     var ours = read(git, inputs.ours(), "ours", capabilities);
     var theirs = read(git, inputs.theirs(), "theirs", capabilities);
-    var validator = new SnapshotValidator(checks);
+    var validator = new SnapshotValidator();
     return new GenericConflictSession(
         git, inputs, capabilities, GenericMerge.merge(base, ours, theirs, validator));
   }

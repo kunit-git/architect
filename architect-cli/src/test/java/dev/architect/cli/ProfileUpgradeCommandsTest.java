@@ -228,7 +228,7 @@ class ProfileUpgradeCommandsTest {
     var ids = dev.architect.testkit.Ids.seeded(9);
     var editor =
         new dev.architect.commands.generic.Editor(
-            Snapshot.create(ids.get(), "Vehicle", env), ids, 100, java.util.Map.of());
+            Snapshot.create(ids.get(), "Vehicle", env), ids, 100);
     var root = editor.state().snapshot().modelId();
     var ns = dev.architect.profile.sysml2.Sysml2Profile.NS;
     editor.execute(

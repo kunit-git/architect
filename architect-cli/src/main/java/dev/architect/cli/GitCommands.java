@@ -86,7 +86,7 @@ final class GitCommands {
     if (b == null || o == null || t == null) return FAILED;
     GenericMerge.Result result;
     try {
-      result = GenericMerge.merge(b, o, t, new SnapshotValidator(Installation.RUNTIME.checks()));
+      result = GenericMerge.merge(b, o, t, new SnapshotValidator());
     } catch (IllegalArgumentException e) {
       err.println(e.getMessage());
       return FAILED;
@@ -261,9 +261,7 @@ final class GitCommands {
     try {
       var session =
           GenericConflictSession.start(
-              Git.open(dir, gitEnvironment),
-              Installation.RUNTIME.capabilities(),
-              Installation.RUNTIME.checks());
+              Git.open(dir, gitEnvironment), Installation.RUNTIME.capabilities());
       session.inputs().explanation().forEach(out::println);
       session.lines().forEach(out::println);
       return session.result().decisions().isEmpty() ? OK : FAILED;
@@ -288,9 +286,7 @@ final class GitCommands {
     try {
       var session =
           GenericConflictSession.start(
-              Git.open(dir, gitEnvironment),
-              Installation.RUNTIME.capabilities(),
-              Installation.RUNTIME.checks());
+              Git.open(dir, gitEnvironment), Installation.RUNTIME.capabilities());
       var resolutions = new HashMap<String, Resolution>();
       if (choices != null) resolutions.putAll(readChoices(choices));
       if (session.result().profileConflict()) {

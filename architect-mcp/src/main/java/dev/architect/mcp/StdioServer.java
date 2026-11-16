@@ -40,7 +40,12 @@ public final class StdioServer implements AutoCloseable {
    * @throws IOException if the model cannot be read, or (read-write) cannot be opened for editing;
    *     the message explains what to do
    */
-  public static StdioServer start(Path model, AccessMode mode, InputStream in, OutputStream out)
+  public static StdioServer start(
+      Path model,
+      AccessMode mode,
+      InputStream in,
+      OutputStream out,
+      dev.architect.application.ApplicationRuntime runtime)
       throws IOException {
     var version = dev.architect.storage.GenericReader.formatVersion(model);
     if (version.isEmpty())
@@ -52,8 +57,7 @@ public final class StdioServer implements AutoCloseable {
               + " uses native format "
               + version.getAsInt()
               + ", which this Architect does not serve; the folder was not changed");
-    return startProfile(
-        model, mode, in, out, dev.architect.commands.generic.ProfileRuntime.installed());
+    return startProfile(model, mode, in, out, runtime);
   }
 
   /**
@@ -65,19 +69,14 @@ public final class StdioServer implements AutoCloseable {
       AccessMode mode,
       InputStream in,
       OutputStream out,
-      dev.architect.commands.generic.ProfileRuntime runtime)
+      dev.architect.application.ApplicationRuntime runtime)
       throws IOException {
     dev.architect.commands.generic.Session session = null;
     ProfileSource source;
     if (mode == AccessMode.READ_WRITE) {
       try {
-        session =
-            dev.architect.commands.generic.Session.open(
-                model,
-                runtime.capabilities(),
-                runtime.checks(),
-                java.util.UUID::randomUUID,
-                dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT);
+        // The model's project, if any, resolves its references to the project's other models.
+        session = new dev.architect.application.ModelSessions(runtime).open(model);
       } catch (ModelLockedException e) {
         throw new IOException(
             "The model is open in another Architect process. To let an agent edit it there,"
@@ -87,10 +86,6 @@ public final class StdioServer implements AutoCloseable {
                 + ")",
             e);
       }
-      // A model of a project resolves its references to the project's other models.
-      session.setForeignModels(
-          dev.architect.project.ProjectModels.forModel(
-              model, session.state().snapshot().modelId(), runtime.capabilities()));
       source = ProfileSource.live(session, "standalone-session");
     } else {
       source = ProfileSource.disk(model, runtime);
@@ -140,8 +135,13 @@ public final class StdioServer implements AutoCloseable {
   }
 
   /** Runs on System.in/System.out until the process ends. */
-  public static void run(Path model, AccessMode mode, PrintStream err) throws IOException {
-    var server = start(model, mode, System.in, System.out);
+  public static void run(
+      Path model,
+      AccessMode mode,
+      PrintStream err,
+      dev.architect.application.ApplicationRuntime runtime)
+      throws IOException {
+    var server = start(model, mode, System.in, System.out, runtime);
     err.println(
         "Architect MCP server ("
             + mode.id()

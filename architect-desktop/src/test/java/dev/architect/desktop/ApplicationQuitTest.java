@@ -2,7 +2,7 @@ package dev.architect.desktop;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.SetValue;
 import dev.architect.model.generic.Value;
 import dev.architect.model.generic.ValuePath;
@@ -28,7 +28,7 @@ class ApplicationQuitTest {
     Edt.run(
         () -> {
           var dialogs = new ScriptedDialogs();
-          var workspace = new ProfileModelWorkspace(ProfileRuntime.standard());
+          var workspace = new ProfileModelWorkspace(ApplicationRuntime.standard());
           var panel = new ProfileModelPanel(workspace, dialogs);
           panel.projectsOnly = false;
           var frame = new JFrame();

@@ -18,8 +18,8 @@ Design choices within the confirmed scope, recorded here and in the references:
   checks and derived-value services next to the installed versions, and the bundled packages. The
   environment compiled with them evaluates them everywhere (validation, recipes, labels, rules).
   Only installed versions enter the lock and digest.
-- **The composition root installs the runtime.** The CLI builds the UML runtime once and
-  `ProfileRuntime.install` makes it the one the desktop and MCP servers use. Generic modules never
+- **The composition root builds the runtime.** The CLI builds one `ApplicationRuntime` with the
+  UML capabilities, layouts and XMI format and passes it to the desktop and the MCP servers. Generic modules never
   name `architect-profile-uml`.
 - **Bundled packages in models.** A model's copy of an `org.architect` package is accepted only when
   its digest is a bundled package's (`UNKNOWN_BUNDLED_PACKAGE`). Packages from earlier releases must

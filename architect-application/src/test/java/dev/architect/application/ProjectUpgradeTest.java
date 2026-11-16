@@ -1,13 +1,14 @@
-package dev.architect.project;
+package dev.architect.application;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import dev.architect.application.ProjectUpgrade.Status;
 import dev.architect.commands.generic.Session;
 import dev.architect.model.generic.ProfileId;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.profiles.ProfileManifest;
-import dev.architect.project.ProjectUpgrade.Status;
+import dev.architect.project.Project;
 import dev.architect.storage.GenericReader;
 import dev.architect.storage.GenericStore;
 import dev.architect.testkit.ServicesModel;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class ProjectUpgradeTest {
   static final Capabilities NONE = Capabilities.none();
+  static final ApplicationRuntime RUNTIME = ApplicationRuntime.standard();
   static final ProfileId SERVICES = new ProfileId(TestProfiles.SERVICES);
   @TempDir Path temp;
 
@@ -84,20 +86,20 @@ class ProjectUpgradeTest {
             });
     assertTrue(project.addProfile(v11.packages().getFirst()));
 
-    var dry = ProjectUpgrade.run(project, SERVICES, null, null, false, NONE, Map.of());
+    var dry = ProjectUpgrade.run(project, SERVICES, null, null, false, RUNTIME);
     assertEquals(
         Map.of("models/empty", Status.READY, "models/shop-landscape", Status.READY), statuses(dry));
     assertEquals("1.0.0", pinned(project, "models/shop-landscape"), "a dry run changes nothing");
 
-    var done = ProjectUpgrade.run(project, SERVICES, null, null, true, NONE, Map.of());
+    var done = ProjectUpgrade.run(project, SERVICES, null, null, true, RUNTIME);
     assertEquals(
         Map.of("models/empty", Status.UPGRADED, "models/shop-landscape", Status.UPGRADED),
         statuses(done));
     assertEquals("1.1.0", pinned(project, "models/shop-landscape"));
     assertEquals("1.1.0", pinned(project, "models/empty"));
-    assertFalse(ProjectValidation.validate(project, NONE, Map.of()).hasErrors());
+    assertFalse(dev.architect.project.ProjectValidation.validate(project, NONE).hasErrors());
 
-    var again = ProjectUpgrade.run(project, SERVICES, null, null, true, NONE, Map.of());
+    var again = ProjectUpgrade.run(project, SERVICES, null, null, true, RUNTIME);
     assertEquals(Status.UP_TO_DATE, again.getFirst().status());
   }
 
@@ -114,7 +116,7 @@ class ProjectUpgradeTest {
             });
     project.addProfile(v2.packages().getFirst());
 
-    var mixed = ProjectUpgrade.run(project, SERVICES, null, null, true, NONE, Map.of());
+    var mixed = ProjectUpgrade.run(project, SERVICES, null, null, true, RUNTIME);
     assertEquals(
         Map.of("models/empty", Status.UPGRADED, "models/shop-landscape", Status.BLOCKED),
         statuses(mixed));
@@ -127,7 +129,7 @@ class ProjectUpgradeTest {
         Map.<String, Object>of(
             "renameProperties",
             Map.of(TestProfiles.SERVICES + ":Service", Map.of("tier", "layer")));
-    var mapped = ProjectUpgrade.run(project, SERVICES, "2.0.0", mapping, true, NONE, Map.of());
+    var mapped = ProjectUpgrade.run(project, SERVICES, "2.0.0", mapping, true, RUNTIME);
     assertEquals(
         Map.of("models/empty", Status.UP_TO_DATE, "models/shop-landscape", Status.UPGRADED),
         statuses(mapped));
@@ -152,7 +154,7 @@ class ProjectUpgradeTest {
             .findFirst()
             .orElseThrow();
     try (var open = Session.open(project.folder(landscape))) {
-      var results = ProjectUpgrade.run(project, SERVICES, null, null, true, NONE, Map.of());
+      var results = ProjectUpgrade.run(project, SERVICES, null, null, true, RUNTIME);
       assertEquals(
           Map.of("models/empty", Status.UPGRADED, "models/shop-landscape", Status.FAILED),
           statuses(results));
@@ -162,6 +164,6 @@ class ProjectUpgradeTest {
           ProjectUpgrade.text(results).toString());
     }
     assertEquals("1.0.0", pinned(project, "models/shop-landscape"));
-    assertEquals(Map.of(SERVICES, 2), ProjectUpgrade.rootProfiles(project, NONE));
+    assertEquals(Map.of(SERVICES, 2), ProjectUpgrade.rootProfiles(project, RUNTIME));
   }
 }

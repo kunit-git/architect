@@ -218,7 +218,7 @@ class GenericResolutionTest {
       commitOn("feature", rename(BILLING, "Theirs"));
       commitOn("main", s -> rename(LEDGER, "Books").apply(rename(BILLING, "Ours").apply(s)));
       assertFalse(repo.run("merge", "feature").ok(), "the record files conflict textually");
-      return GenericConflictSession.start(git, Capabilities.none(), Map.of());
+      return GenericConflictSession.start(git, Capabilities.none());
     }
 
     @Test
@@ -231,7 +231,7 @@ class GenericResolutionTest {
       assertEquals(OptionalInt.of(2), git.formatVersion("HEAD"));
       var key = session.result().decisions().getFirst().key();
       session.saveDraft(Map.of(key, Resolution.theirs()));
-      var again = GenericConflictSession.start(git, Capabilities.none(), Map.of());
+      var again = GenericConflictSession.start(git, Capabilities.none());
       assertEquals(Map.of(key, Resolution.theirs()), again.loadDraft());
       assertTrue(again.lines().get(1).contains("properties.name"), again.lines().toString());
 
@@ -285,7 +285,7 @@ class GenericResolutionTest {
       assertTrue(git.loadGeneric("main", Capabilities.none()).writable());
       assertTrue(git.loadGeneric("feature", Capabilities.none()).writable());
       assertFalse(repo.run("merge", "feature").ok());
-      var session = GenericConflictSession.start(git, Capabilities.none(), Map.of());
+      var session = GenericConflictSession.start(git, Capabilities.none());
       var choices = all(session.result(), Resolution.ours());
       assertTrue(session.result().resolve(choices).valid());
       session.saveDraft(choices);
@@ -315,8 +315,7 @@ class GenericResolutionTest {
     void reportsWhenNothingIsInProgress() {
       var error =
           assertThrows(
-              GitException.class,
-              () -> GenericConflictSession.start(git, Capabilities.none(), Map.of()));
+              GitException.class, () -> GenericConflictSession.start(git, Capabilities.none()));
       assertTrue(error.getMessage().startsWith("No merge"), error.getMessage());
     }
   }

@@ -28,8 +28,7 @@ class UmlBehaviorTest {
       new Editor(
           Snapshot.create(Ids.of("uml:model"), "Model", env, Ids.seeded(7)),
           Ids.seeded(11),
-          Editor.DEFAULT_HISTORY_LIMIT,
-          Map.of());
+          Editor.DEFAULT_HISTORY_LIMIT);
   private final UUID model = editor.state().snapshot().modelId();
 
   private static StereotypeId s(String name) {

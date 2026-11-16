@@ -2,7 +2,6 @@ package dev.architect.commands.generic;
 
 import dev.architect.commands.CommandException;
 import dev.architect.commands.StaleRevisionException;
-import dev.architect.profiles.ConstraintCheck;
 import dev.architect.profiles.Finding;
 import dev.architect.profiles.Validation;
 import dev.architect.profiles.model.*;
@@ -37,24 +36,18 @@ public final class Editor {
   private boolean notifying;
 
   public Editor(Snapshot snapshot) {
-    this(snapshot, UUID::randomUUID, DEFAULT_HISTORY_LIMIT, Map.of());
+    this(snapshot, UUID::randomUUID, DEFAULT_HISTORY_LIMIT);
   }
 
   /**
    * @param ids generator for new record and member IDs
    * @param historyLimit maximum number of undo entries
-   * @param checks the installed constraint capabilities, by capability ID
    */
-  public Editor(
-      Snapshot snapshot,
-      Supplier<UUID> ids,
-      int historyLimit,
-      Map<String, ConstraintCheck> checks) {
+  public Editor(Snapshot snapshot, Supplier<UUID> ids, int historyLimit) {
     if (historyLimit < 1) throw new IllegalArgumentException("History limit must be positive");
     this.ids = Objects.requireNonNull(ids);
     this.historyLimit = historyLimit;
-    this.state =
-        new State(sessionId, 0, snapshot, Index.of(snapshot), new SnapshotValidator(checks));
+    this.state = new State(sessionId, 0, snapshot, Index.of(snapshot), new SnapshotValidator());
   }
 
   /**

@@ -24,9 +24,7 @@ public final class UmlGallery {
 
   private UmlGallery() {
     var ids = Ids.seeded(4_10);
-    editor =
-        new Editor(
-            Snapshot.create(ids.get(), "Gallery", UmlEnvironments.uml()), ids, 1000, Map.of());
+    editor = new Editor(Snapshot.create(ids.get(), "Gallery", UmlEnvironments.uml()), ids, 1000);
     root = editor.state().snapshot().modelId();
   }
 

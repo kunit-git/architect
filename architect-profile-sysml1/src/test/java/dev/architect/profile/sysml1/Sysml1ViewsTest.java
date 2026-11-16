@@ -32,8 +32,7 @@ class Sysml1ViewsTest {
   Sysml1ViewsTest() {
     var ids = Ids.seeded(7);
     editor =
-        new Editor(
-            Snapshot.create(ids.get(), "Vehicle", Sysml1Environments.sysml()), ids, 1000, Map.of());
+        new Editor(Snapshot.create(ids.get(), "Vehicle", Sysml1Environments.sysml()), ids, 1000);
     root = editor.state().snapshot().modelId();
   }
 

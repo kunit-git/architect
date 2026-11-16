@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.*;
 import dev.architect.model.generic.Value.*;
-import dev.architect.profile.uml.UmlSamples;
 import dev.architect.testkit.Ids;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -20,12 +19,7 @@ class XmiLibraryTest {
 
   @Test
   void libraryReferencesAreWrittenAsHrefsAndReadBackToTheLibrary() throws Exception {
-    var editor =
-        new Editor(
-            XmiFixtureTest.empty(MODEL, "Shop"),
-            Ids.seeded(3),
-            10,
-            UmlSamples.capabilities().checks());
+    var editor = new Editor(XmiFixtureTest.empty(MODEL, "Shop"), Ids.seeded(3), 10);
     editor.execute(new AddLibrary(UmlLibraries.PRIMITIVES, MODEL));
     editor.execute(new AddLibrary(UmlLibraries.STANDARD, MODEL));
     var env = editor.state().snapshot().environment();

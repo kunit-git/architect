@@ -1,10 +1,10 @@
 package dev.architect.desktop;
 
+import dev.architect.application.ProfilePreview;
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.diagrams.profile.ProfileSvg;
-import dev.architect.interchange.Formats;
 import dev.architect.interchange.ImportPlan;
 import dev.architect.interchange.InterchangeException;
 import dev.architect.interchange.ModelFormat;
@@ -613,13 +613,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     long start = System.nanoTime();
     try {
       var inProject = project;
-      workspace.open(
-          dir,
-          inProject == null
-              ? null
-              : id ->
-                  new dev.architect.project.ProjectModels(
-                      inProject, id, workspace.runtime().capabilities()));
+      // The model's project, if any, resolves its references to the project's other models.
+      workspace.open(dir);
     } catch (ModelLockedException e) {
       dialogs.error(
           "Model is in use",
@@ -1537,7 +1532,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var capabilities = workspace.runtime().capabilities();
     var roots =
         new ArrayList<>(
-            dev.architect.project.ProjectUpgrade.rootProfiles(project, capabilities).entrySet());
+            dev.architect.application.ProjectUpgrade.rootProfiles(project, workspace.runtime())
+                .entrySet());
     if (roots.isEmpty()) {
       dialogs.error("No models", "The project has no models.");
       return false;
@@ -1551,15 +1547,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var profile = roots.get(choice).getKey();
     Path reopen = workspace.isOpen() ? workspace.session().root() : null;
     if (!closeModel()) return false;
-    var checks = workspace.runtime().checks();
     var plan =
-        dev.architect.project.ProjectUpgrade.run(
-            project, profile, null, null, false, capabilities, checks);
+        dev.architect.application.ProjectUpgrade.run(
+            project, profile, null, null, false, workspace.runtime());
     var ready =
         plan.stream()
-            .filter(r -> r.status() == dev.architect.project.ProjectUpgrade.Status.READY)
+            .filter(r -> r.status() == dev.architect.application.ProjectUpgrade.Status.READY)
             .count();
-    var lines = dev.architect.project.ProjectUpgrade.text(plan);
+    var lines = dev.architect.application.ProjectUpgrade.text(plan);
     boolean applied = false;
     if (ready == 0)
       dialogs.showText(
@@ -1576,11 +1571,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             List.of("Upgrade " + ready + " model(s)", "Cancel"))
         == 0) {
       var done =
-          dev.architect.project.ProjectUpgrade.run(
-              project, profile, null, null, true, capabilities, checks);
+          dev.architect.application.ProjectUpgrade.run(
+              project, profile, null, null, true, workspace.runtime());
       var upgraded =
           done.stream()
-              .filter(r -> r.status() == dev.architect.project.ProjectUpgrade.Status.UPGRADED)
+              .filter(r -> r.status() == dev.architect.application.ProjectUpgrade.Status.UPGRADED)
               .count();
       applied = true;
       setStatus("Upgraded " + upgraded + " model(s) of " + profile);
@@ -1588,7 +1583,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         dialogs.showText(
             "Upgrade results",
             "Upgraded " + upgraded + " of " + done.size() + " model(s):",
-            String.join("\n", dev.architect.project.ProjectUpgrade.text(done)));
+            String.join("\n", dev.architect.application.ProjectUpgrade.text(done)));
     }
     if (reopen != null) open(reopen);
     else showProject();
@@ -2602,7 +2597,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   /** The installed format to use: the only one, or the one the user chooses. */
   private ModelFormat chooseFormat(String title) {
-    var formats = Formats.forModel(workspace.state().snapshot().environment());
+    var formats =
+        workspace.runtime().formats().forModel(workspace.state().snapshot().environment());
     if (formats.isEmpty()) {
       dialogs.error(title, "No standard-file format is installed for this model's profile.");
       return null;
@@ -3291,7 +3287,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "changeProfile",
             "agentAccess")) actions.get(name).setEnabled(open);
     boolean formats =
-        open && !Formats.forModel(workspace.state().snapshot().environment()).isEmpty();
+        open
+            && !workspace
+                .runtime()
+                .formats()
+                .forModel(workspace.state().snapshot().environment())
+                .isEmpty();
     actions.get("import").setEnabled(formats);
     actions.get("exportModel").setEnabled(formats);
     actions.get("paste").setEnabled(open && !clipboard.isEmpty());

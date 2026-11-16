@@ -41,7 +41,7 @@ class XmiFixtureTest {
   }
 
   static Snapshot apply(Snapshot model, ImportPlan plan) {
-    var editor = new Editor(model, Ids.seeded(99), 10, UmlSamples.capabilities().checks());
+    var editor = new Editor(model, Ids.seeded(99), 10);
     editor.execute(plan.edit("Import"));
     return editor.state().snapshot();
   }

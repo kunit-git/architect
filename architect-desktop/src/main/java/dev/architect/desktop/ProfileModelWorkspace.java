@@ -1,5 +1,7 @@
 package dev.architect.desktop;
 
+import dev.architect.application.ApplicationRuntime;
+import dev.architect.application.ModelSessions;
 import dev.architect.commands.ExternalChangeWatcher;
 import dev.architect.commands.generic.*;
 import dev.architect.profiles.ProfileEnvironment;
@@ -29,14 +31,14 @@ final class ProfileModelWorkspace implements AutoCloseable {
     default void externalChange(SortedSet<String> paths) {}
   }
 
-  private final ProfileRuntime runtime;
+  private final ApplicationRuntime runtime;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private final Event.Listener sessionListener = e -> onEdt(() -> fire(e));
   private Session session;
   private ExternalChangeWatcher watcher;
   private final long watchSettleMillis;
 
-  ProfileModelWorkspace(ProfileRuntime runtime) {
+  ProfileModelWorkspace(ApplicationRuntime runtime) {
     this(runtime, -1);
   }
 
@@ -44,12 +46,12 @@ final class ProfileModelWorkspace implements AutoCloseable {
    * @param watchSettleMillis quiet period before verifying file events; negative disables the
    *     watcher (saves verify the files regardless)
    */
-  ProfileModelWorkspace(ProfileRuntime runtime, long watchSettleMillis) {
+  ProfileModelWorkspace(ApplicationRuntime runtime, long watchSettleMillis) {
     this.runtime = Objects.requireNonNull(runtime);
     this.watchSettleMillis = watchSettleMillis;
   }
 
-  ProfileRuntime runtime() {
+  ApplicationRuntime runtime() {
     return runtime;
   }
 
@@ -73,33 +75,18 @@ final class ProfileModelWorkspace implements AutoCloseable {
 
   void create(Path directory, String name, ProfileEnvironment environment) throws IOException {
     requireNoneOpen();
-    install(Session.create(directory, name, environment));
-  }
-
-  void open(Path directory) throws IOException {
-    open(directory, null);
+    install(new ModelSessions(runtime).create(directory, name, environment));
   }
 
   /**
-   * Opens a model; {@code foreign} (given the model ID) resolves its references to the other models
-   * of its project, and is installed before anyone sees the session.
+   * Opens a model with the runtime; its project, if any, resolves its references to the project's
+   * other models before anyone sees the session.
    */
-  void open(
-      Path directory,
-      java.util.function.Function<UUID, dev.architect.profiles.model.ForeignModels> foreign)
-      throws IOException {
+  void open(Path directory) throws IOException {
     requireNoneOpen();
     long start = System.nanoTime();
-    var opened =
-        Session.open(
-            directory,
-            runtime.capabilities(),
-            runtime.checks(),
-            UUID::randomUUID,
-            Editor.DEFAULT_HISTORY_LIMIT);
+    var opened = new ModelSessions(runtime).open(directory);
     dev.architect.storage.Trace.log("session open: %.0f ms", dev.architect.storage.Trace.ms(start));
-    if (foreign != null)
-      opened.setForeignModels(foreign.apply(opened.state().snapshot().modelId()));
     install(opened);
   }
 

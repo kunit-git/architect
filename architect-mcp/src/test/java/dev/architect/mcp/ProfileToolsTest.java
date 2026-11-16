@@ -3,7 +3,7 @@ package dev.architect.mcp;
 import static dev.architect.testkit.ServicesModel.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.ProfileRuntime;
+import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.model.generic.Value;
 import dev.architect.storage.GenericReader;
@@ -45,7 +45,7 @@ class ProfileToolsTest {
         ProfileSource.live(session, "standalone-session"),
         AccessMode.READ_WRITE,
         new ActivityLog(),
-        ProfileRuntime.standard());
+        ApplicationRuntime.standard());
   }
 
   @Test
@@ -150,10 +150,10 @@ class ProfileToolsTest {
     var before = DirectoryContents.read(dir);
     var tools =
         new ProfileTools(
-            ProfileSource.disk(dir, ProfileRuntime.standard()),
+            ProfileSource.disk(dir, ApplicationRuntime.standard()),
             AccessMode.READ_ONLY,
             new ActivityLog(),
-            ProfileRuntime.standard());
+            ApplicationRuntime.standard());
     var info = tools.call(reader, "get_model_info", Map.of());
     var profile = (Map<?, ?>) info.get("profile");
     assertEquals("com.example.services", profile.get("id"));

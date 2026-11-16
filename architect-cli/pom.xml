@@ -9,6 +9,10 @@
   <dependencies>
     <dependency>
       <groupId>dev.architect</groupId>
+      <artifactId>architect-application</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
       <artifactId>architect-desktop</artifactId>
     </dependency>
     <dependency>

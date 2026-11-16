@@ -12,7 +12,6 @@ import dev.architect.model.json.JsonValue.JsonObject;
 import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profile.uml.UmlModels;
-import dev.architect.profile.uml.UmlSamples;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.testkit.Ids;
 import java.nio.file.*;
@@ -122,12 +121,7 @@ class XmiInteroperabilityIT {
   @Test
   void independentConsumerResolvesLibrariesAndStandardProfile() throws Exception {
     consumer();
-    var editor =
-        new Editor(
-            UmlModels.create(id("model"), "Library").build(),
-            Ids.seeded(20),
-            10,
-            UmlSamples.capabilities().checks());
+    var editor = new Editor(UmlModels.create(id("model"), "Library").build(), Ids.seeded(20), 10);
     editor.execute(new AddLibrary(UmlLibraries.PRIMITIVES, id("model")));
     editor.execute(new AddLibrary(UmlLibraries.STANDARD, id("model")));
     var base = editor.state().snapshot();

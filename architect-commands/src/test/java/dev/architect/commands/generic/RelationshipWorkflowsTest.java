@@ -31,8 +31,7 @@ class RelationshipWorkflowsTest {
     return new StereotypeId(TestProfiles.SEQUENCES, name);
   }
 
-  final Editor editor =
-      new Editor(Snapshot.create(MODEL, "Model", ENV), Ids.seeded(11), 100, Map.of());
+  final Editor editor = new Editor(Snapshot.create(MODEL, "Model", ENV), Ids.seeded(11), 100);
 
   UUID create(String stereotype, UUID owner, Map<String, Value> values) {
     return editor.execute(new CreateItem(s(stereotype), owner, values)).created().getFirst();

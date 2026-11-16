@@ -24,8 +24,7 @@ class ProfileMigrationTest {
   static final ProfileEnvironment V1 = TestProfiles.services();
   static final UUID MODEL = Ids.of("landscape");
 
-  final Editor editor =
-      new Editor(Snapshot.create(MODEL, "Landscape", V1), Ids.seeded(5), 100, Map.of());
+  final Editor editor = new Editor(Snapshot.create(MODEL, "Landscape", V1), Ids.seeded(5), 100);
   final UUID team = create("Team", MODEL, "Payments");
   final UUID billing = create("Service", team, "Billing");
   final UUID invoices = create("Topic", MODEL, "invoices");

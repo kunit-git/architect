@@ -30,10 +30,7 @@ final class Sysml1Vehicle {
     var ids = Ids.seeded(17_17);
     editor =
         new Editor(
-            Snapshot.create(ids.get(), "Vehicle model", Sysml1Environments.sysml()),
-            ids,
-            1000,
-            Map.of());
+            Snapshot.create(ids.get(), "Vehicle model", Sysml1Environments.sysml()), ids, 1000);
     root = editor.state().snapshot().modelId();
   }
 

@@ -677,9 +677,19 @@ class CompilerTest {
     var root = m2.add(T + ":Model", null, Map.of());
     var node = m2.add(T + ":Node", root, Map.of());
     assertEquals(List.of("CAPABILITY_UNAVAILABLE "), findings(m2.check(node)));
-    var withCheck =
-        new Validation(env, Map.of("org.architect.unknown", (e, model, item, c) -> List.of()));
-    assertEquals(List.of(), withCheck.check(m2.lookup(), node));
+    // An environment compiled with an implementation of the capability runs it.
+    var implemented =
+        compile(
+                Capabilities.of(new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 2))
+                    .with(
+                        new ProfileManifest.CapabilityRef("org.architect.unknown", 1),
+                        (ConstraintCheck) (e, model, item, c) -> List.of()),
+                pkg)
+            .environment();
+    var m3 = new Model(implemented);
+    var root3 = m3.add(T + ":Model", null, Map.of());
+    var node3 = m3.add(T + ":Node", root3, Map.of());
+    assertEquals(List.of(), new Validation(implemented).check(m3.lookup(), node3));
   }
 
   @Test

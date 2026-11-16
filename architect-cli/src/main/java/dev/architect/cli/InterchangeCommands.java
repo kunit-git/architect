@@ -80,8 +80,8 @@ final class InterchangeCommands {
     var env = model.environment();
     var format =
         formatId != null
-            ? Formats.find(formatId, env).orElse(null)
-            : Formats.forModel(env).stream()
+            ? Installation.RUNTIME.formats().find(formatId, env).orElse(null)
+            : Installation.RUNTIME.formats().forModel(env).stream()
                 .filter(f -> f.extension().equals("xmi"))
                 .findFirst()
                 .orElse(null);
@@ -91,7 +91,11 @@ final class InterchangeCommands {
               + " is installed for models of profile "
               + env.root().id()
               + ". Formats: "
-              + String.join(", ", Formats.forModel(env).stream().map(ModelFormat::id).toList()));
+              + String.join(
+                  ", ",
+                  Installation.RUNTIME.formats().forModel(env).stream()
+                      .map(ModelFormat::id)
+                      .toList()));
     }
     return format;
   }
@@ -159,13 +163,7 @@ final class InterchangeCommands {
       return ModelCommands.OK;
     }
     var runtime = Installation.RUNTIME;
-    try (var session =
-        dev.architect.commands.generic.Session.open(
-            dir,
-            runtime.capabilities(),
-            runtime.checks(),
-            UUID::randomUUID,
-            dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
+    try (var session = new dev.architect.application.ModelSessions(runtime).open(dir)) {
       var state = session.state();
       var plan = plan(state.snapshot(), formatId, into, replace, bytes, file, err);
       if (plan == null) return ModelCommands.FAILED;

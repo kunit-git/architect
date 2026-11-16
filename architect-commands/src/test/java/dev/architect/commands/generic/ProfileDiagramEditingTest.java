@@ -4,14 +4,12 @@ import static dev.architect.testkit.ServicesModel.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.CommandException;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.model.Bounds;
 import dev.architect.model.Point;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import dev.architect.testkit.Ids;
 import dev.architect.testkit.ServicesModel;
-import dev.architect.testkit.TestProfiles;
 import dev.architect.validation.SnapshotValidator;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -19,11 +17,11 @@ import org.junit.jupiter.api.Test;
 /**
  * Diagram editing of a file-defined profile as the desktop and MCP do it (docs/architecture.md
  * milestone 3): drops follow the diagram type's nesting rules, a nesting that owns its child moves
- * the item in the same transaction, palette tools place their shapes inside the shape they were
- * used on, and a draft profile's palette builds a sample model.
+ * the item in the same transaction, and palette tools place their shapes inside the shape they were
+ * used on.
  */
 class ProfileDiagramEditingTest {
-  final Editor editor = new Editor(ServicesModel.build(), Ids.seeded(11), 100, Map.of());
+  final Editor editor = new Editor(ServicesModel.build(), Ids.seeded(11), 100);
 
   Snapshot snapshot() {
     return editor.state().snapshot();
@@ -101,63 +99,6 @@ class ProfileDiagramEditingTest {
             .orElseThrow();
     assertNull(placed.parentId(), "a topic is not drawn inside a team");
     assertEquals(Bounds.of(30, 30, 100, 60), placed.bounds(), "at the same spot, made absolute");
-  }
-
-  @Test
-  void theDraftPreviewRunsEveryPaletteToolOfTheServicesProfile() {
-    var result = ProfilePreview.run(TestProfiles.services(), Ids.seeded(3), Layouts.standard());
-    assertTrue(result.complete(), result.steps() + " " + result.sceneProblems());
-    assertEquals(1, result.diagrams().size());
-    assertEquals(
-        List.of("team", "service", "external", "topic", "dependsOn", "bus"),
-        result.steps().stream().map(ProfilePreview.Step::tool).toList());
-    var s = result.snapshot();
-    var counts = new TreeMap<String, Integer>();
-    for (var i : s.items()) counts.merge(i.stereotype().name(), 1, Integer::sum);
-    assertEquals(
-        Map.of(
-            "Landscape",
-            1,
-            "Team",
-            2,
-            "Service",
-            2,
-            "ExternalService",
-            2,
-            "Topic",
-            2,
-            "DependsOn",
-            1,
-            "Bus",
-            1),
-        counts);
-    assertEquals(
-        List.of(), new SnapshotValidator().structural(s), "the sample has no structural problems");
-    var again = ProfilePreview.run(TestProfiles.services(), Ids.seeded(3), Layouts.standard());
-    assertEquals(s.itemMap(), again.snapshot().itemMap(), "deterministic for the same IDs");
-  }
-
-  @Test
-  void aToolThatCannotBeBoundIsReportedNotForced() {
-    var env =
-        TestProfiles.services(
-            files -> {
-              var map = files.get("diagrams/service-map.json");
-              // Without the team tool nothing can own a service.
-              files.put(
-                  "diagrams/service-map.json",
-                  map.replace(
-                      "{\n          \"id\": \"team\",\n          \"label\": \"Team\",\n          \"recipe\": \"newTeam\"\n        },\n",
-                      ""));
-              return files;
-            },
-            Capabilities.none());
-    var result = ProfilePreview.run(env, Ids.seeded(3), Layouts.standard());
-    assertFalse(result.complete());
-    var service =
-        result.steps().stream().filter(s -> s.tool().equals("service")).findFirst().orElseThrow();
-    assertEquals(ProfilePreview.Outcome.SKIPPED, service.outcome());
-    assertTrue(service.detail().contains("owner"), service.detail());
   }
 
   @Test

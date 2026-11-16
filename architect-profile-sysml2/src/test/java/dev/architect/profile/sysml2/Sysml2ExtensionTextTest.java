@@ -63,7 +63,7 @@ class Sysml2ExtensionTextTest {
 
   final java.util.function.Supplier<UUID> ids = Ids.seeded(31);
   final ProfileEnvironment env = extension();
-  final Editor editor = new Editor(Snapshot.create(ids.get(), "Cars", env), ids, 100, Map.of());
+  final Editor editor = new Editor(Snapshot.create(ids.get(), "Cars", env), ids, 100);
 
   void load(String text) {
     var parsed = Parser.parse(text, Dialect.SYSML);

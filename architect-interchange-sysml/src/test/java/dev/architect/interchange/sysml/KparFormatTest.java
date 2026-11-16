@@ -41,7 +41,7 @@ class KparFormatTest {
             text.getBytes(StandardCharsets.UTF_8),
             "seed",
             UUID::randomUUID);
-    var editor = new Editor(model, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(model, UUID::randomUUID, 10);
     editor.execute(plan.edit("Seed"));
     return editor.state().snapshot();
   }
@@ -99,7 +99,7 @@ class KparFormatTest {
     var empty = Snapshot.create(UUID.randomUUID(), "Garage", model.environment());
     var plan = KparFormat.INSTANCE.plan(empty, empty.modelId(), bytes, "a", UUID::randomUUID);
     assertEquals(List.of(), plan.findings());
-    var editor = new Editor(empty, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(empty, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     var copy = Kpar.read(KparFormat.INSTANCE.export(editor.state().snapshot()).bytes(), "copy");
     assertEquals(Kpar.read(bytes, "original").sources(), copy.sources());
@@ -196,7 +196,7 @@ class KparFormatTest {
             "package P { class A; } class Loose;".getBytes(StandardCharsets.UTF_8),
             "k",
             UUID::randomUUID);
-    var editor = new Editor(model, UUID::randomUUID, 10, Map.of());
+    var editor = new Editor(model, UUID::randomUUID, 10);
     editor.execute(plan.edit("Seed"));
     var kpar = Kpar.read(KparFormat.INSTANCE.export(editor.state().snapshot()).bytes(), "k");
     assertEquals(Set.of("P.kerml", "K.kerml"), kpar.sources().keySet());

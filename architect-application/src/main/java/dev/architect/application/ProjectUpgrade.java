@@ -1,13 +1,13 @@
-package dev.architect.project;
+package dev.architect.application;
 
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
 import dev.architect.model.Diagnostic;
 import dev.architect.model.generic.ProfileId;
 import dev.architect.profiles.Capabilities;
-import dev.architect.profiles.ConstraintCheck;
 import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
+import dev.architect.project.Project;
 import dev.architect.project.ProjectManifest.ModelEntry;
 import dev.architect.storage.*;
 import java.io.IOException;
@@ -61,9 +61,8 @@ public final class ProjectUpgrade {
       String version,
       Object mappingJson,
       boolean apply,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks) {
-    return run(project, profile, null, version, mappingJson, apply, capabilities, checks);
+      ApplicationRuntime runtime) {
+    return run(project, profile, null, version, mappingJson, apply, runtime);
   }
 
   /**
@@ -78,26 +77,25 @@ public final class ProjectUpgrade {
       String version,
       Object mappingJson,
       boolean apply,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks) {
+      ApplicationRuntime runtime) {
     var results = new ArrayList<ModelResult>();
     for (var m : project.models())
-      results.add(
-          one(project, m, profile, target, version, mappingJson, apply, capabilities, checks));
+      results.add(one(project, m, profile, target, version, mappingJson, apply, runtime));
     results.removeIf(Objects::isNull);
     return results;
   }
 
   /** The profile IDs the project's models select as root, with how many models use each. */
   public static SortedMap<ProfileId, Integer> rootProfiles(
-      Project project, Capabilities capabilities) {
+      Project project, ApplicationRuntime runtime) {
+    var capabilities = runtime.capabilities();
     var counts = new TreeMap<ProfileId, Integer>();
     for (var m : project.models()) {
       var load = GenericReader.load(project.folder(m), capabilities);
       var id =
           load.snapshot() != null
               ? Optional.of(load.snapshot().manifest().profile())
-              : legacyProfile(project, m, capabilities);
+              : legacyProfile(project, m, runtime.capabilities());
       id.ifPresent(p -> counts.merge(p, 1, Integer::sum));
     }
     return counts;
@@ -119,17 +117,15 @@ public final class ProjectUpgrade {
       String version,
       Object mappingJson,
       boolean apply,
-      Capabilities capabilities,
-      Map<String, ConstraintCheck> checks) {
+      ApplicationRuntime runtime) {
+    var capabilities = runtime.capabilities();
     var folder = project.folder(m);
     Session session = null;
     try {
       Editor editor;
       boolean legacy = false;
       try {
-        session =
-            Session.open(
-                folder, capabilities, checks, UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
+        session = new ModelSessions(runtime).open(folder);
         editor = session.editor();
       } catch (ModelNotWritableException e) {
         if (!ProfileUpgrades.needsLegacyLoad(e.diagnostics()))

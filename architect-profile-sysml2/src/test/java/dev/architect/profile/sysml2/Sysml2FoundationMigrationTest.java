@@ -34,7 +34,7 @@ class Sysml2FoundationMigrationTest {
 
   final ProfileEnvironment old = Sysml2ReferenceTest.released("1.3.1");
   final Editor editor =
-      new Editor(Snapshot.create(Ids.seeded(5).get(), "Legacy", old), Ids.seeded(6), 100, Map.of());
+      new Editor(Snapshot.create(Ids.seeded(5).get(), "Legacy", old), Ids.seeded(6), 100);
 
   UUID create(String kind, UUID owner, String role, Map<String, Value> values) {
     return editor

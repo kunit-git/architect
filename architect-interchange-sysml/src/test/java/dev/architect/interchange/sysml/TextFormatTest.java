@@ -48,7 +48,7 @@ class TextFormatTest {
     var plan = TextFormat.KERML.plan(model, model.modelId(), bytes, "test", UUID::randomUUID);
     assertEquals(4, plan.created(), plan.records().toString());
     assertEquals(List.of(), plan.findings());
-    var editor = new dev.architect.commands.generic.Editor(model, UUID::randomUUID, 10, Map.of());
+    var editor = new dev.architect.commands.generic.Editor(model, UUID::randomUUID, 10);
     editor.execute(plan.edit("Import"));
     var text = TextFormat.KERML.export(editor.state().snapshot()).text();
     assertTrue(text.contains("class B specializes A;"), text);
@@ -66,7 +66,7 @@ class TextFormatTest {
   @Test
   void anAdditiveImportNeverRenamesWhatTheFileDoesNotName() throws Exception {
     var model = Snapshot.create(UUID.randomUUID(), "M", kerml());
-    var editor = new dev.architect.commands.generic.Editor(model, UUID::randomUUID, 10, Map.of());
+    var editor = new dev.architect.commands.generic.Editor(model, UUID::randomUUID, 10);
     editor.execute(
         TextFormat.KERML
             .plan(
