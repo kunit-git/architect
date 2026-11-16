@@ -20,6 +20,7 @@
     <module>architect-project</module>
     <module>architect-interchange</module>
     <module>architect-interchange-uml</module>
+    <module>architect-interchange-sysml</module>
     <module>architect-testkit</module>
     <module>architect-mcp</module>
     <module>architect-desktop</module>
@@ -89,6 +90,11 @@
       <dependency>
         <groupId>dev.architect</groupId>
         <artifactId>architect-interchange-uml</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.architect</groupId>
+        <artifactId>architect-interchange-sysml</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

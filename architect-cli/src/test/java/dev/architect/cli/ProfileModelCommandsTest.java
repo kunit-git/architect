@@ -75,6 +75,111 @@ class ProfileModelCommandsTest {
   }
 
   @Test
+  void textPrintsAScopeAndATextViewExportsItsText() throws Exception {
+    var dir = temp.resolve("cars");
+    assertEquals(
+        0, run("init", dir.toString(), "--profile", "org.architect.sysml2", "--name", "Cars"));
+    // Content written through the text notation, as the text view applies it.
+    try (var store =
+        dev.architect.storage.GenericStore.open(dir, Installation.RUNTIME.capabilities())) {
+      var ids = dev.architect.testkit.Ids.seeded(3);
+      var editor =
+          new dev.architect.commands.generic.Editor(store.snapshot(), ids, 100, java.util.Map.of());
+      var snapshot = editor.state().snapshot();
+      var notation =
+          dev.architect.commands.generic.TextEdits.notation(snapshot.environment()).orElseThrow();
+      var change =
+          dev.architect.commands.generic.TextEdits.read(
+              notation,
+              snapshot,
+              snapshot.modelId(),
+              "package Cars { part def Engine; part def Car { part engine : Engine; } }",
+              null,
+              ids);
+      editor.execute(dev.architect.commands.generic.TextEdits.edit(change));
+      var cars = editor.state().snapshot().children(snapshot.modelId()).getFirst().id();
+      editor.execute(
+          new dev.architect.commands.generic.CreateDiagram(
+              dev.architect.model.generic.DiagramTypeId.parse("org.architect.kerml:TextView"),
+              cars,
+              "Cars text"));
+      store.save(editor.state().snapshot());
+    }
+    assertEquals(0, run("text", dir.toString(), "Cars"), output());
+    assertTrue(output().contains("part def Car {"), output());
+    assertTrue(output().contains("part engine : Engine;"), output());
+    assertEquals(0, run("text", dir.toString(), "/"), output());
+    assertTrue(output().startsWith("package Cars {"), output());
+    assertEquals(1, run("text", dir.toString(), "Bus"));
+
+    var file = temp.resolve("cars.sysml");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--diagram", "Cars text", "--output", file.toString()),
+        output());
+    assertTrue(Files.readString(file).contains("part def Engine;"));
+  }
+
+  @Test
+  void sysmlTextFilesImportExportAndReplace() throws Exception {
+    var dir = temp.resolve("trains");
+    assertEquals(
+        0, run("init", dir.toString(), "--profile", "org.architect.sysml2", "--name", "Trains"));
+    var file = temp.resolve("trains.sysml");
+    Files.writeString(
+        file,
+        "package Trains {\n  part def Engine;\n  part def Wagon;\n  part def Train {\n"
+            + "    part engine : Engine;\n  }\n}\n");
+    assertEquals(
+        0, run("import", dir.toString(), file.toString(), "--format", "sysml-text"), output());
+    assertTrue(output().contains("Created 5"), output());
+    var exported = temp.resolve("out.sysml");
+    assertEquals(
+        0,
+        run("export", dir.toString(), "--format", "sysml-text", "--output", exported.toString()),
+        output());
+    var text = Files.readString(exported);
+    assertTrue(text.contains("part engine : Engine;"), text);
+
+    // Re-importing an edited file updates the same elements; without --replace, what the file
+    // no longer holds stays.
+    var engine =
+        GenericReader.load(dir, Installation.RUNTIME.capabilities()).snapshot().items().stream()
+            .filter(
+                i ->
+                    i.values().get("name") != null
+                        && i.values().get("name").toString().contains("\"Engine\""))
+            .findFirst();
+    var edited = text.replace("Engine", "Locomotive").replace("part def Wagon;", "");
+    Files.writeString(file, edited);
+    assertEquals(
+        0,
+        run("import", dir.toString(), file.toString(), "--format", "sysml-text", "--dry-run"),
+        output());
+    assertTrue(output().contains("nothing was changed"), output());
+    assertEquals(0, run("import", dir.toString(), file.toString(), "--format", "sysml-text"));
+    assertTrue(output().contains("Created 0"), output());
+    assertEquals(0, run("text", dir.toString(), "/"));
+    assertTrue(output().contains("part def Locomotive;"), output());
+    assertTrue(output().contains("part def Wagon;"), "additive: " + output());
+    assertEquals(
+        0,
+        run("import", dir.toString(), file.toString(), "--format", "sysml-text", "--replace"),
+        output());
+    assertTrue(output().contains("deleted 1"), output());
+    assertEquals(0, run("text", dir.toString(), "/"));
+    assertFalse(output().contains("Wagon"), output());
+    // The renamed definition kept its ID.
+    var after = GenericReader.load(dir, Installation.RUNTIME.capabilities()).snapshot();
+    engine.ifPresent(e -> assertTrue(after.item(e.id()).isPresent()));
+    assertEquals(0, run("validate", dir.toString()), output());
+
+    assertEquals(1, run("import", dir.toString(), file.toString(), "--format", "nope"));
+    assertTrue(output().contains("Formats:"), output());
+    assertEquals(2, run("export", dir.toString(), "--output", exported.toString()));
+  }
+
+  @Test
   void initCreatesAModelWithTheBundledSysml1Profile() throws Exception {
     var dir = temp.resolve("vehicle");
     assertEquals(

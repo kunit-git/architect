@@ -16,14 +16,20 @@ import java.util.*;
  *
  * <p>Diagrams, node views and edge views (a standard file's diagram interchange) are written the
  * same way: each creates a diagram or view under an unused ID or replaces the one with that ID.
- * Nothing else on a replaced diagram is removed, as an import never deletes.
+ * Nothing else on a replaced diagram is removed.
+ *
+ * <p>{@code deletions} (a text apply, or a re-import asked to replace) are deleted after the
+ * records are written, with everything that depends on them ({@link DeleteItems}): a reference the
+ * new records no longer hold does not restrict the deletion. A deleted item cannot also be a
+ * record.
  */
 public record ImportItems(
     String description,
     List<Item> records,
     List<Diagram> diagrams,
     List<NodeView> nodes,
-    List<EdgeView> edges)
+    List<EdgeView> edges,
+    Set<UUID> deletions)
     implements Edit {
   public ImportItems {
     Objects.requireNonNull(description);
@@ -31,10 +37,25 @@ public record ImportItems(
     diagrams = List.copyOf(diagrams);
     nodes = List.copyOf(nodes);
     edges = List.copyOf(edges);
+    deletions = Collections.unmodifiableSortedSet(new TreeSet<>(deletions));
+  }
+
+  public ImportItems(
+      String description,
+      List<Item> records,
+      List<Diagram> diagrams,
+      List<NodeView> nodes,
+      List<EdgeView> edges) {
+    this(description, records, diagrams, nodes, edges, Set.of());
   }
 
   public ImportItems(String description, List<Item> records) {
-    this(description, records, List.of(), List.of(), List.of());
+    this(description, records, List.of(), List.of(), List.of(), Set.of());
+  }
+
+  /** Writes {@code records} and deletes {@code deletions}, in one edit. */
+  public ImportItems(String description, List<Item> records, Set<UUID> deletions) {
+    this(description, records, List.of(), List.of(), List.of(), deletions);
   }
 
   @Override
@@ -74,6 +95,13 @@ public record ImportItems(
       }
     }
     for (var c : connections) Support.repairEdges(scope, c);
+    if (!deletions.isEmpty()) {
+      for (var id : deletions)
+        if (seen.contains(id))
+          throw Reject.of(
+              Reject.INVALID_VALUE, "The import both writes and deletes item " + id, id);
+      new DeleteItems(deletions).execute(scope);
+    }
     var snapshot = scope.snapshot();
     for (var d : diagrams) {
       if (!seen.add(d.id()))

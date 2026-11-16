@@ -43,9 +43,14 @@ public final class TextReader {
    * The items read, owners before what they own, the problems found, and notes: what was resolved
    * by a rule a reader should know about (a name several imports bring in).
    */
-  public record Result(List<Item> items, List<Problem> problems, List<Problem> notes) {
+  public record Result(
+      List<Item> items, List<Problem> problems, List<Problem> notes, Map<UUID, Span> spans) {
+    public Result(List<Item> items, List<Problem> problems, List<Problem> notes) {
+      this(items, problems, notes, Map.of());
+    }
+
     public Result(List<Item> items, List<Problem> problems) {
-      this(items, problems, List.of());
+      this(items, problems, List.of(), Map.of());
     }
   }
 
@@ -141,6 +146,9 @@ public final class TextReader {
     final List<Node> children = new ArrayList<>();
     String key;
     OrderKey order;
+
+    /** Where the element was written; null for an implied item. */
+    Span span;
 
     /** 0 prefix metadata, 1 cross feature, 2 specializations, 3 chains, 4 body members. */
     int category = 4;
@@ -289,12 +297,35 @@ public final class TextReader {
       List<Source> sources,
       String rootKey,
       Function<String, UUID> ids) {
+    return read(env, language, context, sources, rootKey, ids, null);
+  }
+
+  /**
+   * {@link #read(ProfileEnvironment, Language, ItemLookup, List, String, Function)} as the members
+   * of {@code owner}, an item of {@code context} that is not read: the items read are owned by it,
+   * and their names resolve from it outward (a text view of a nested package).
+   */
+  public static Result read(
+      ProfileEnvironment env,
+      Language language,
+      ItemLookup context,
+      List<Source> sources,
+      String rootKey,
+      Function<String, UUID> ids,
+      Item owner) {
     var r = new TextReader(env, language.implicit(), context, ids);
     r.language = language;
+    Node scope = null;
+    if (owner != null) {
+      scope = new Node();
+      scope.id = owner.id();
+      scope.stereotype = owner.stereotype();
+      scope.key = rootKey;
+    }
     for (var source : sources) {
       r.origin = source.origin();
       r.dialect = source.dialect();
-      r.members(null, rootKey, source.root());
+      r.members(scope, rootKey, source.root());
     }
     r.resolveAll();
     return r.result();
@@ -302,8 +333,12 @@ public final class TextReader {
 
   private Result result() {
     var items = new ArrayList<Item>();
-    for (var n : nodes) items.add(n.item(env));
-    return new Result(items, List.copyOf(problems), List.copyOf(notes));
+    var spans = new HashMap<UUID, Span>();
+    for (var n : nodes) {
+      items.add(n.item(env));
+      if (n.span != null && n.span != Span.NONE) spans.put(n.id, n.span);
+    }
+    return new Result(items, List.copyOf(problems), List.copyOf(notes), spans);
   }
 
   private void problem(Pending p, String message) {
@@ -446,6 +481,7 @@ public final class TextReader {
               stereotype);
     n.role = variantRole != null ? variantRole : language.roles().get(kind);
     if (n.role == null && owner != null) n.role = generalRole(owner, stereotype);
+    n.span = e.span();
     fill(n, e);
   }
 
@@ -1099,6 +1135,7 @@ public final class TextReader {
       stereotype =
           new StereotypeId(SYSML, target.members() ? "NamespaceExpose" : "MembershipExpose");
     var n = node(owner, ownerKey, null, position, stereotype);
+    n.span = e.span();
     modifiers(n, e);
     if (target.recursive()) flag(n, "isRecursive");
     if (e.kind().endsWith("all")) flag(n, "isImportAll");

@@ -234,4 +234,25 @@ class KermlConstraintsTest {
     }
     assertEquals(List.of(), wrong);
   }
+
+  @Test
+  void kermlTextPrintsAndReadsBackWithRenamesKeepingIdentity() {
+    assertEquals(
+        List.of(),
+        codes("package P { class Vehicle { feature mass; } class Car specializes Vehicle; }"));
+    var model = editor.state().snapshot();
+    var env = model.environment();
+    var notation = env.capabilities().textNotations().get(KermlProfile.TEXT.id());
+    var pkg = named("P").id();
+    var rendering = notation.print(env, model, pkg);
+    assertTrue(rendering.text().contains("class Vehicle"), rendering.text());
+    var same = notation.parse(env, model, pkg, rendering.text(), rendering, Ids.seeded(9));
+    assertTrue(same.ok() && same.empty(), same.toString());
+    var vehicle = named("Vehicle").id();
+    var renamed =
+        notation.parse(
+            env, model, pkg, rendering.text().replace("Vehicle", "Auto"), rendering, Ids.seeded(9));
+    assertEquals(List.of(vehicle), renamed.records().stream().map(Item::id).toList());
+    assertEquals(Set.of(), renamed.deletions());
+  }
 }

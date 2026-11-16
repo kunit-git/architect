@@ -1,0 +1,29 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.architect</groupId>
+    <artifactId>architect-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>architect-interchange-sysml</artifactId>
+  <description>The textual notation adapters of the bundled SysML v2 and KerML profiles.</description>
+  <dependencies>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-interchange</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-kerml</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-sysml2</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

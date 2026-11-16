@@ -41,6 +41,7 @@ User preferences, locks and agent credentials are not shared model content.
 | `architect-git` | Semantic comparison, merge, conflict resolution and installed-Git integration |
 | `architect-interchange` | Import plans and language-independent interchange contracts |
 | `architect-interchange-uml` | UML XMI and diagram interchange adapters |
+| `architect-interchange-sysml` | SysML and KerML textual notation files (`sysml-text`, `kerml-text`) |
 | `architect-desktop` | Swing views, profile-driven tools and forms, shared selection and agent controls |
 | `architect-mcp` | Profile-discovered tools, stdio and authenticated loopback transports |
 | `architect-cli` | Composition root, bundled runtime and executable JAR |

@@ -49,7 +49,17 @@ public final class Architect {
         export <dir> --diagram <id|name> --output <file.svg>
                                          write a diagram as SVG (derived output, the same
                                          bytes as the desktop export); lists the diagrams when
-                                         the diagram is not found
+                                         the diagram is not found; a table or matrix as CSV, a
+                                         text view as its text
+        export <dir> --format <id> --output <file>
+                                         write the model as a standard file (uml-xmi,
+                                         sysml-text, kerml-text); derived output
+        import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]
+                                         import a standard file as one transaction and save;
+                                         additive unless --replace, which deletes what the
+                                         target holds and the file does not
+        text <dir> <id|A::B|/>           print an element's members in the model's textual
+                                         notation (SysML, KerML)
         export-xmi <dir> --output <file.xmi>
                                          write the model as OMG XMI 2.5.1 (derived output,
                                          deterministic; diagrams are not written)
@@ -137,6 +147,7 @@ public final class Architect {
     if (args.length > 0 && args[0].equals("project")) return ProjectCommands.run(args, out, err);
     if (args.length > 0 && args[0].equals("export")) return export(args, out, err);
     if (args.length > 0 && args[0].equals("export-xmi")) return exportXmi(args, out, err);
+    if (args.length > 0 && args[0].equals("import")) return importFile(args, out, err);
     if (args.length > 0 && args[0].equals("import-xmi")) return importXmi(args, out, err);
     if (args.length > 0 && args[0].equals("merge-driver"))
       return GitCommands.mergeDriver(args, err);
@@ -148,6 +159,8 @@ public final class Architect {
         default -> {}
       }
     if (args.length == 2 && args[0].equals("open")) return gui(Path.of(args[1]), err);
+    if (args.length == 3 && args[0].equals("text"))
+      return ModelCommands.text(Path.of(args[1]), args[2], out, err);
     if (args.length > 0 && args[0].equals("init")) return init(args, out, err);
     if (args.length == 2)
       switch (args[0]) {
@@ -266,15 +279,22 @@ public final class Architect {
     }
   }
 
-  /** {@code export <dir> --diagram <id|name> --output <file>}, options in either order. */
+  /**
+   * {@code export <dir> --diagram <id|name> --output <file>} or {@code export <dir> --format <id>
+   * --output <file>}, options in either order.
+   */
   private static int export(String[] args, PrintStream out, PrintStream err) {
     if (args.length != 6) return exportUsage(err);
-    String diagram = null, output = null;
+    String diagram = null, format = null, output = null;
     for (int i = 2; i < args.length; i += 2) {
       switch (args[i]) {
         case "--diagram" -> {
           if (diagram != null) return exportUsage(err);
           diagram = args[i + 1];
+        }
+        case "--format" -> {
+          if (format != null) return exportUsage(err);
+          format = args[i + 1];
         }
         case "--output" -> {
           if (output != null) return exportUsage(err);
@@ -285,8 +305,48 @@ public final class Architect {
         }
       }
     }
-    if (diagram == null || output == null) return exportUsage(err);
+    if (output == null || (diagram == null) == (format == null)) return exportUsage(err);
+    if (format != null)
+      return InterchangeCommands.export(Path.of(args[1]), format, Path.of(output), out, err);
     return ModelCommands.export(Path.of(args[1]), diagram, Path.of(output), out, err);
+  }
+
+  /**
+   * {@code import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]},
+   * options in any order.
+   */
+  private static int importFile(String[] args, PrintStream out, PrintStream err) {
+    if (args.length < 5) return importUsage(err);
+    String format = null, into = null;
+    boolean replace = false, dryRun = false, json = false;
+    for (int i = 3; i < args.length; i++) {
+      switch (args[i]) {
+        case "--format" -> {
+          if (format != null || i + 1 >= args.length) return importUsage(err);
+          format = args[++i];
+        }
+        case "--into" -> {
+          if (into != null || i + 1 >= args.length) return importUsage(err);
+          into = args[++i];
+        }
+        case "--replace" -> replace = true;
+        case "--dry-run" -> dryRun = true;
+        case "--json" -> json = true;
+        default -> {
+          return importUsage(err);
+        }
+      }
+    }
+    if (format == null) return importUsage(err);
+    return InterchangeCommands.importFile(
+        Path.of(args[1]), Path.of(args[2]), format, into, replace, dryRun, json, out, err);
+  }
+
+  private static int importUsage(PrintStream err) {
+    err.println(
+        "Usage: architect import <dir> <file> --format <id> [--into <package>] [--replace]"
+            + " [--dry-run] [--json]");
+    return USAGE;
   }
 
   /** {@code export-xmi <dir> --output <file>}. */
@@ -537,7 +597,8 @@ public final class Architect {
 
   private static int exportUsage(PrintStream err) {
     err.println(
-        "Usage: java -jar architect.jar export <dir> --diagram <id|name> --output <file.svg>");
+        "Usage: java -jar architect.jar export <dir> (--diagram <id|name> | --format <id>)"
+            + " --output <file>");
     return USAGE;
   }
 

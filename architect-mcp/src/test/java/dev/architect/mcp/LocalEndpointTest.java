@@ -81,8 +81,8 @@ class LocalEndpointTest {
         assertFalse(readTools.contains("apply_change_set"));
         assertTrue(readTools.contains("plan_profile_upgrade"));
         assertFalse(readTools.contains("apply_profile_upgrade"));
-        assertEquals(14, readTools.size());
-        assertEquals(20, writeTools.size());
+        assertEquals(16, readTools.size());
+        assertEquals(23, writeTools.size());
 
         // Unsaved desktop edits are visible.
         session.execute(SetValue.of(ORDER, "name", new Value.Text("Visible from desktop")));

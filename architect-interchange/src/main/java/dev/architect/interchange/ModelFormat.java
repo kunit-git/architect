@@ -44,4 +44,22 @@ public interface ModelFormat {
    */
   ImportPlan plan(Snapshot model, UUID targetId, byte[] bytes, String source, Supplier<UUID> ids)
       throws InterchangeException;
+
+  /**
+   * {@link #plan}, and with {@code replace} also deleting what the target held and the file no
+   * longer does (re-importing a text file that is the target's whole content). Formats that cannot
+   * tell refuse a replace.
+   */
+  default ImportPlan plan(
+      Snapshot model,
+      UUID targetId,
+      byte[] bytes,
+      String source,
+      Supplier<UUID> ids,
+      boolean replace)
+      throws InterchangeException {
+    if (replace)
+      throw new IllegalArgumentException(id() + " imports are additive: it cannot replace");
+    return plan(model, targetId, bytes, source, ids);
+  }
 }

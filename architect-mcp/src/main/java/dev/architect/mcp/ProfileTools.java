@@ -79,6 +79,9 @@ public final class ProfileTools implements McpTools {
     PREVIEW_IMPORT("preview_import", AccessMode.READ_ONLY, "Preview import"),
     PREVIEW_CHANGE_SET("preview_change_set", AccessMode.READ_ONLY, "Preview change set"),
     APPLY_CHANGE_SET("apply_change_set", AccessMode.READ_WRITE, "Apply change set"),
+    GET_TEXT("get_text", AccessMode.READ_ONLY, "Get text"),
+    PREVIEW_TEXT_EDIT("preview_text_edit", AccessMode.READ_ONLY, "Preview text edit"),
+    APPLY_TEXT_EDIT("apply_text_edit", AccessMode.READ_WRITE, "Apply text edit"),
     SAVE_MODEL("save_model", AccessMode.READ_WRITE, "Save model"),
     GET_OPERATION_STATUS("get_operation_status", AccessMode.READ_WRITE, "Operation status"),
     UNDO_CHANGE_SET("undo_change_set", AccessMode.READ_WRITE, "Undo change set"),
@@ -157,6 +160,7 @@ public final class ProfileTools implements McpTools {
                     DESCRIPTIONS.get(t),
                     SCHEMAS.get(t),
                     t == Tool.APPLY_CHANGE_SET
+                        || t == Tool.APPLY_TEXT_EDIT
                         || t == Tool.UNDO_CHANGE_SET
                         || t == Tool.APPLY_PROFILE_UPGRADE))
         .toList();
@@ -185,6 +189,9 @@ public final class ProfileTools implements McpTools {
             case PREVIEW_IMPORT -> previewImport(arguments);
             case PREVIEW_CHANGE_SET -> preview(arguments);
             case APPLY_CHANGE_SET -> apply(client, arguments);
+            case GET_TEXT -> getText(arguments);
+            case PREVIEW_TEXT_EDIT -> previewText(arguments);
+            case APPLY_TEXT_EDIT -> applyText(client, arguments);
             case SAVE_MODEL -> save(client, arguments);
             case GET_OPERATION_STATUS -> status(client, arguments);
             case UNDO_CHANGE_SET -> undo(client, arguments);
@@ -664,7 +671,13 @@ public final class ProfileTools implements McpTools {
     var result = format.export(v.snapshot());
     var out = envelope(v);
     out.put("format", format.id());
-    out.put("content", result.text());
+    // A binary file (a .kpar archive) is carried as base64.
+    out.put("encoding", result.binary() ? "base64" : "utf-8");
+    out.put(
+        "content",
+        result.binary()
+            ? java.util.Base64.getEncoder().encodeToString(result.bytes())
+            : result.text());
     out.put("report", result.report().stream().map(Loss::toString).toList());
     return out;
   }
@@ -964,6 +977,214 @@ public final class ProfileTools implements McpTools {
       throw reject(client, receipt, e);
     } catch (IllegalStateException e) {
       throw reject(client, receipt, new ToolError("SESSION_CLOSED", e.getMessage()));
+    }
+  }
+
+  // ------------------------------------------------------------------ text
+
+  /** The largest text an agent may send, the limit of other content. */
+  static final int MAX_TEXT = 8 * 1024 * 1024;
+
+  private static dev.architect.profiles.TextNotation notation(ProfileSource.View v) {
+    return dev.architect.commands.generic.TextEdits.notation(v.snapshot().environment())
+        .orElseThrow(
+            () ->
+                new ToolError(
+                    "UNSUPPORTED", "The model's profile has no text notation (SysML, KerML)"));
+  }
+
+  private static UUID scope(Args a, ProfileSource.View v) {
+    var scope = a.id("scopeId", false);
+    if (scope == null) return v.snapshot().modelId();
+    if (v.snapshot().item(scope).isEmpty() || v.snapshot().environment().isResident(scope))
+      throw new ToolError("NOT_FOUND", "No model element " + scope);
+    return scope;
+  }
+
+  private Map<String, Object> getText(Map<String, Object> arguments) {
+    var a = new Args(arguments, "get_text", Set.of("scopeId"));
+    var lock = source.session().<Object>map(s -> s).orElse(source);
+    synchronized (lock) {
+      var v = view();
+      var scope = scope(a, v);
+      var rendering =
+          dev.architect.commands.generic.TextEdits.print(notation(v), v.snapshot(), scope);
+      var out = envelope(v);
+      out.put("scopeId", scope.toString());
+      out.put("text", rendering.text());
+      var spans = new TreeMap<String, Object>();
+      rendering.spans().forEach((id, r) -> spans.put(id.toString(), List.of(r.start(), r.end())));
+      out.put("elements", spans);
+      return out;
+    }
+  }
+
+  private static List<Map<String, Object>> diagnostics(
+      dev.architect.profiles.TextNotation.TextChange change) {
+    var out = new ArrayList<Map<String, Object>>();
+    for (var d : change.diagnostics()) {
+      var m = new LinkedHashMap<String, Object>();
+      m.put("severity", d.severity().name().toLowerCase(Locale.ROOT));
+      m.put("start", d.range().start());
+      m.put("end", d.range().end());
+      m.put("message", d.message());
+      out.add(m);
+    }
+    return out;
+  }
+
+  private Map<String, Object> previewText(Map<String, Object> arguments) {
+    var a =
+        new Args(
+            arguments,
+            "preview_text_edit",
+            Set.of(
+                "scopeId", "text", "expectedSessionId", "expectedRevision", "expectedEnvironment"));
+    var text = a.string("text", true, MAX_TEXT);
+    var lock = source.session().<Object>map(s -> s).orElse(source);
+    synchronized (lock) {
+      var v = view();
+      check(a, v, false);
+      var scope = scope(a, v);
+      // The server reprints the scope at this revision: the printer is deterministic.
+      var change =
+          dev.architect.commands.generic.TextEdits.read(
+              notation(v), v.snapshot(), scope, text, null, UUID::randomUUID);
+      var out = envelope(v);
+      out.put("scopeId", scope.toString());
+      out.put("diagnostics", diagnostics(change));
+      out.put("notes", change.notes());
+      if (!change.ok()) {
+        out.put("outcome", "invalid");
+        return out;
+      }
+      try {
+        var editor =
+            source
+                .session()
+                .map(Session::editor)
+                .orElseGet(() -> new Editor(v.snapshot(), UUID::randomUUID, 1, runtime.checks()));
+        var preview =
+            editor.preview(List.of(dev.architect.commands.generic.TextEdits.edit(change)));
+        out.put("outcome", change.empty() ? "unchanged" : "valid");
+        out.put("previewToken", token(v, List.of(scope.toString(), text)));
+        out.put("idsAreIllustrative", true);
+        out.put("deletions", change.deletions().stream().map(UUID::toString).toList());
+        out.put("changes", changes(preview.delta()));
+        out.put("newFindings", preview.newFindings().stream().map(ProfileTools::finding).toList());
+      } catch (CommandException e) {
+        out.put("outcome", "rejected");
+        out.put("code", e.code());
+        out.put("problems", problems(e));
+      }
+      return out;
+    }
+  }
+
+  private Map<String, Object> applyText(AgentClient client, Map<String, Object> arguments) {
+    var a =
+        new Args(
+            arguments,
+            "apply_text_edit",
+            Set.of(
+                "scopeId",
+                "text",
+                "expectedSessionId",
+                "expectedRevision",
+                "expectedEnvironment",
+                "idempotencyKey",
+                "label",
+                "previewToken"));
+    var text = a.string("text", true, MAX_TEXT);
+    a.integer("expectedRevision", true, 0, Long.MAX_VALUE);
+    a.id("expectedSessionId", true);
+    var label = a.string("label", false, 200);
+    var key = idempotencyKey(a);
+    var session = writable();
+    var receipt =
+        receipts.begin(client.id(), key, "apply_text_edit", Json.sha256(Json.canonical(arguments)));
+    if (!receipt.fresh) return replay(client, receipt);
+    try {
+      CommitResult result;
+      ProfileSource.View before;
+      dev.architect.profiles.TextNotation.TextChange change;
+      UUID scope;
+      synchronized (session) {
+        recheck(client);
+        before = view();
+        check(a, before, true);
+        scope = scope(a, before);
+        change =
+            dev.architect.commands.generic.TextEdits.read(
+                notation(before), before.snapshot(), scope, text, null, UUID::randomUUID);
+        if (!change.ok())
+          throw new ToolError(
+              "TEXT_INVALID",
+              "The text has errors; nothing was changed",
+              Map.of("diagnostics", diagnostics(change)));
+        if (!change.deletions().isEmpty()) {
+          var token = a.string("previewToken", false, 64);
+          if (token == null)
+            throw new ToolError(
+                "PREVIEW_REQUIRED",
+                "This text deletes elements: pass the previewToken of a preview_text_edit call"
+                    + " with the same text at this revision; review its changes first");
+          if (!MessageDigest.isEqual(
+              token.getBytes(StandardCharsets.UTF_8),
+              token(before, List.of(scope.toString(), text)).getBytes(StandardCharsets.UTF_8)))
+            throw new ToolError(
+                "PREVIEW_MISMATCH",
+                "The previewToken does not belong to this text at this revision and environment;"
+                    + " preview again");
+        }
+        var edit = dev.architect.commands.generic.TextEdits.edit(change);
+        result =
+            session.execute(
+                "Agent " + client.name() + ": " + (label != null ? label : edit.label()),
+                before.revision(),
+                before.environment(),
+                List.of(edit));
+      }
+      var after = view();
+      var out = envelope(after);
+      out.put("outcome", result.changed() ? "applied" : "unchanged");
+      out.put("operationId", receipt.operationId.toString());
+      out.put("transactionId", result.changed() ? result.transaction().id().toString() : null);
+      out.put("created", result.created().stream().map(UUID::toString).toList());
+      out.put("changes", changes(result.delta()));
+      out.put("notes", change.notes());
+      var known = new HashSet<List<Object>>();
+      for (var f : before.findings()) known.add(identity(f));
+      out.put(
+          "newFindings",
+          after.findings().stream()
+              .filter(f -> !known.contains(identity(f)))
+              .map(ProfileTools::finding)
+              .toList());
+      out.put("dirty", session.isDirty());
+      out.put("saved", false);
+      receipts.complete(
+          receipt,
+          Receipts.Status.APPLIED,
+          result.changed() ? result.transaction().id() : null,
+          out);
+      activity.record(
+          client,
+          "apply_text_edit",
+          receipt.operationId.toString(),
+          result.changed() ? result.transaction().id() : null,
+          out.get("outcome").toString(),
+          result.transaction().label(),
+          result.delta().changedIds(),
+          after.revision());
+      return out;
+    } catch (CommandException e) {
+      throw reject(client, receipt, "apply_text_edit", engineError(e));
+    } catch (ToolError e) {
+      throw reject(client, receipt, "apply_text_edit", e);
+    } catch (IllegalStateException e) {
+      throw reject(
+          client, receipt, "apply_text_edit", new ToolError("SESSION_CLOSED", e.getMessage()));
     }
   }
 
@@ -1714,6 +1935,41 @@ public final class ProfileTools implements McpTools {
                 + " \"^[A-Za-z0-9._:-]{1,128}$\"}, \"label\": {\"type\": \"string\", \"maxLength\":"
                 + " 200}, \"previewToken\": {\"type\": \"string\", \"maxLength\": 64}",
             "operations",
+            "expectedSessionId",
+            "expectedRevision",
+            "idempotencyKey"));
+    tool(
+        Tool.GET_TEXT,
+        "The members of an element (default: the model root) in the profile's textual notation"
+            + " (SysML or KerML), deterministic for a revision, with the character range each"
+            + " element was printed at.",
+        object("\"scopeId\": " + ID));
+    var textArgs =
+        "\"scopeId\": "
+            + ID
+            + ", \"text\": {\"type\": \"string\", \"maxLength\": 8388608, \"description\":"
+            + " \"The whole edited text of the scope, as get_text returned it and edited\"}";
+    tool(
+        Tool.PREVIEW_TEXT_EDIT,
+        "Reads an edited text of a scope (from get_text at the expected revision) without changing"
+            + " anything: its diagnostics, the records it would create, update and delete (what the"
+            + " text no longer holds is deleted; a rename keeps the element's ID) and new findings."
+            + " Returns a previewToken that apply_text_edit needs for deletions.",
+        object(textArgs + ", " + expected, "text"));
+    tool(
+        Tool.APPLY_TEXT_EDIT,
+        "Applies an edited text of a scope as one undoable transaction in the shared session;"
+            + " refused when the text has errors. Requires the current expectedSessionId and"
+            + " expectedRevision and an idempotencyKey; deletions need the previewToken of a"
+            + " matching preview_text_edit. Does not save.",
+        object(
+            textArgs
+                + ", "
+                + expected
+                + ", \"idempotencyKey\": {\"type\": \"string\", \"pattern\":"
+                + " \"^[A-Za-z0-9._:-]{1,128}$\"}, \"label\": {\"type\": \"string\", \"maxLength\":"
+                + " 200}, \"previewToken\": {\"type\": \"string\", \"maxLength\": 64}",
+            "text",
             "expectedSessionId",
             "expectedRevision",
             "idempotencyKey"));

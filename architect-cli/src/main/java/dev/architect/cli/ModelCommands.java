@@ -187,11 +187,18 @@ final class ModelCommands {
     var view =
         snapshot.environment().diagramType(chosen.type()).filter(t -> !t.graphical()).orElse(null);
     if (view != null && view.isText()) {
-      err.println(
-          "'"
-              + chosen.name()
-              + "' is a text view; exporting text views is not available yet (ADR 0018 phase 5)");
-      return FAILED;
+      // A text view is written as its text: the members of its owner in the textual notation.
+      var notation = dev.architect.commands.generic.TextEdits.notation(snapshot, chosen);
+      if (notation.isEmpty()) {
+        err.println("'" + chosen.name() + "' needs a text notation that is not installed");
+        return FAILED;
+      }
+      var text =
+          dev.architect.commands.generic.TextEdits.print(notation.get(), snapshot, chosen.ownerId())
+              .text();
+      if (!writeSvg(output, text, err)) return FAILED;
+      out.println("Exported text view '" + chosen.name() + "' to " + output);
+      return OK;
     }
     if (view != null) {
       // A table or matrix is not drawn: its contents are exported as CSV.
@@ -219,6 +226,58 @@ final class ModelCommands {
       return FAILED;
     out.println("Exported diagram '" + matches.getFirst().name() + "' to " + output);
     return OK;
+  }
+
+  /**
+   * Prints the members of {@code scope} (an item ID, a name path {@code A::B} from the root, or
+   * {@code /} for the root) in the model's textual notation. The model is read without a lock and
+   * never changed.
+   */
+  static int text(Path dir, String scope, PrintStream out, PrintStream err) {
+    var load = GenericReader.load(dir, RUNTIME.capabilities());
+    var errors = load.diagnostics().stream().filter(Diagnostic::isError).toList();
+    if (load.snapshot() == null || !errors.isEmpty()) {
+      errors.forEach(err::println);
+      err.println("Cannot print: the model has storage errors; run 'validate' for details.");
+      return FAILED;
+    }
+    var snapshot = load.snapshot();
+    var notation = dev.architect.commands.generic.TextEdits.notation(snapshot.environment());
+    if (notation.isEmpty()) {
+      err.println("The model's profile has no text notation");
+      return FAILED;
+    }
+    var id = scope(snapshot, scope);
+    if (id == null) {
+      err.println("No element has the ID or name path '" + scope + "'");
+      return FAILED;
+    }
+    out.print(dev.architect.commands.generic.TextEdits.print(notation.get(), snapshot, id).text());
+    return OK;
+  }
+
+  /** The item named by an ID, a name path from the root ({@code A::B}) or {@code /}; else null. */
+  static UUID scope(dev.architect.profiles.model.Snapshot snapshot, String scope) {
+    if (scope.equals("/")) return snapshot.modelId();
+    try {
+      var id = UUID.fromString(scope);
+      return snapshot.item(id).isPresent() ? id : null;
+    } catch (IllegalArgumentException notAnId) {
+      // a name path
+    }
+    var at = snapshot.modelId();
+    for (var segment : scope.split("::")) {
+      UUID next = null;
+      for (var child : snapshot.children(at))
+        if (child.values().get("name") instanceof dev.architect.model.generic.Value.Text t
+            && t.value().equals(segment)) {
+          next = child.id();
+          break;
+        }
+      if (next == null) return null;
+      at = next;
+    }
+    return at;
   }
 
   static boolean writeSvg(Path output, String svg, PrintStream err) {

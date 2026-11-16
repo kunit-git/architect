@@ -24,7 +24,8 @@ public record Capabilities(
     List<ProfilePackage> bundled,
     Map<ProfileId, FormPresentation> formPresentations,
     List<RecordMigration> migrations,
-    Map<String, EditPolicy> editPolicies) {
+    Map<String, EditPolicy> editPolicies,
+    Map<String, TextNotation> textNotations) {
   public Capabilities {
     var copy = new TreeMap<String, SortedSet<Integer>>();
     installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
@@ -35,6 +36,7 @@ public record Capabilities(
     formPresentations = Map.copyOf(formPresentations);
     migrations = List.copyOf(migrations);
     editPolicies = Map.copyOf(editPolicies);
+    textNotations = Map.copyOf(textNotations);
     for (int i = 0; i < migrations.size(); i++)
       for (int j = i + 1; j < migrations.size(); j++)
         if (RecordMigration.ambiguous(migrations.get(i), migrations.get(j)))
@@ -58,14 +60,15 @@ public record Capabilities(
       Map<String, ConstraintCheck> checks,
       Map<String, Derivation> derivations,
       List<ProfilePackage> bundled) {
-    this(installed, checks, derivations, bundled, Map.of(), List.of(), Map.of());
+    this(installed, checks, derivations, bundled, Map.of(), List.of(), Map.of(), Map.of());
   }
 
   /** Presentation guidance does not alter pinned profile bytes or model semantics. */
   public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
     var all = new HashMap<>(formPresentations);
     all.put(profile, Objects.requireNonNull(presentation));
-    return new Capabilities(installed, checks, derivations, bundled, all, migrations, editPolicies);
+    return new Capabilities(
+        installed, checks, derivations, bundled, all, migrations, editPolicies, textNotations);
   }
 
   public Capabilities(
@@ -84,7 +87,14 @@ public record Capabilities(
     var all = new ArrayList<>(bundled);
     all.add(p);
     return new Capabilities(
-        installed, checks, derivations, all, formPresentations, migrations, editPolicies);
+        installed,
+        checks,
+        derivations,
+        all,
+        formPresentations,
+        migrations,
+        editPolicies,
+        textNotations);
   }
 
   /** The bundled packages as a repository. */
@@ -114,7 +124,14 @@ public record Capabilities(
     versions.add(ref.version());
     map.put(ref.id(), versions);
     return new Capabilities(
-        map, checks, derivations, bundled, formPresentations, migrations, editPolicies);
+        map,
+        checks,
+        derivations,
+        bundled,
+        formPresentations,
+        migrations,
+        editPolicies,
+        textNotations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code check}. */
@@ -123,7 +140,14 @@ public record Capabilities(
     var map = new HashMap<>(checks);
     map.put(ref.id(), Objects.requireNonNull(check));
     return new Capabilities(
-        next.installed, map, derivations, bundled, formPresentations, migrations, editPolicies);
+        next.installed,
+        map,
+        derivations,
+        bundled,
+        formPresentations,
+        migrations,
+        editPolicies,
+        textNotations);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code derivation}. */
@@ -132,7 +156,14 @@ public record Capabilities(
     var map = new HashMap<>(derivations);
     map.put(ref.id(), Objects.requireNonNull(derivation));
     return new Capabilities(
-        next.installed, checks, map, bundled, formPresentations, migrations, editPolicies);
+        next.installed,
+        checks,
+        map,
+        bundled,
+        formPresentations,
+        migrations,
+        editPolicies,
+        textNotations);
   }
 
   /** These capabilities and {@code ref}, implemented (also) by the edit policy {@code policy}. */
@@ -141,7 +172,32 @@ public record Capabilities(
     var map = new HashMap<>(editPolicies);
     map.put(ref.id(), Objects.requireNonNull(policy));
     return new Capabilities(
-        next.installed, checks, derivations, bundled, formPresentations, migrations, map);
+        next.installed,
+        checks,
+        derivations,
+        bundled,
+        formPresentations,
+        migrations,
+        map,
+        textNotations);
+  }
+
+  /**
+   * These capabilities and {@code ref}, implemented (also) by the text notation {@code notation}.
+   */
+  public Capabilities with(ProfileManifest.CapabilityRef ref, TextNotation notation) {
+    var next = with(ref);
+    var map = new HashMap<>(textNotations);
+    map.put(ref.id(), Objects.requireNonNull(notation));
+    return new Capabilities(
+        next.installed,
+        checks,
+        derivations,
+        bundled,
+        formPresentations,
+        migrations,
+        editPolicies,
+        map);
   }
 
   /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
@@ -162,8 +218,17 @@ public record Capabilities(
     for (var m : other.migrations) if (!allMigrations.contains(m)) allMigrations.add(m);
     var allPolicies = new HashMap<>(editPolicies);
     allPolicies.putAll(other.editPolicies);
+    var allNotations = new HashMap<>(textNotations);
+    allNotations.putAll(other.textNotations);
     return new Capabilities(
-        map, allChecks, allDerivations, packages, presentations, allMigrations, allPolicies);
+        map,
+        allChecks,
+        allDerivations,
+        packages,
+        presentations,
+        allMigrations,
+        allPolicies,
+        allNotations);
   }
 
   /**
@@ -175,7 +240,14 @@ public record Capabilities(
     var all = new ArrayList<>(migrations);
     all.add(migration);
     return new Capabilities(
-        installed, checks, derivations, bundled, formPresentations, all, editPolicies);
+        installed,
+        checks,
+        derivations,
+        bundled,
+        formPresentations,
+        all,
+        editPolicies,
+        textNotations);
   }
 
   /** The installed migration that moves a model of {@code root} from {@code from} to {@code to}. */

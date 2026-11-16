@@ -143,7 +143,7 @@ public final class KermlProfile {
         base.with(SEMANTICS, new KermlSemantics())
             .with(SEMANTICS, new KermlChecks())
             .with(SEMANTICS, new KermlRenames())
-            .with(TEXT)
+            .with(TEXT, new KermlTextNotation(dev.architect.profile.kerml.mapping.Language.KERML))
             .withBundled(bundledPackage());
     return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
   }

@@ -28,7 +28,31 @@ final class InterchangeCommands {
    */
   static int exportXmi(Path dir, Path output, PrintStream out, PrintStream err) {
     if (!ModelCommands.formatTwo(dir, err)) return ModelCommands.FAILED;
-    return exportGeneric(dir, output, out, err);
+    return exportGeneric(dir, null, output, out, err);
+  }
+
+  /** Writes the model as a file of the installed format {@code formatId}. */
+  static int export(Path dir, String formatId, Path output, PrintStream out, PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return ModelCommands.FAILED;
+    return exportGeneric(dir, formatId, output, out, err);
+  }
+
+  /**
+   * Plans importing a file of the installed format {@code formatId}, as {@link #importXmi} does;
+   * with {@code replace}, what the target holds and the file does not is deleted.
+   */
+  static int importFile(
+      Path dir,
+      Path file,
+      String formatId,
+      String into,
+      boolean replace,
+      boolean dryRun,
+      boolean json,
+      PrintStream out,
+      PrintStream err) {
+    if (!ModelCommands.formatTwo(dir, err)) return ModelCommands.FAILED;
+    return importGeneric(dir, file, formatId, into, replace, dryRun, json, out, err);
   }
 
   /**
@@ -45,21 +69,30 @@ final class InterchangeCommands {
       PrintStream out,
       PrintStream err) {
     if (!ModelCommands.formatTwo(dir, err)) return ModelCommands.FAILED;
-    return importGeneric(dir, file, into, dryRun, json, out, err);
+    return importGeneric(dir, file, null, into, false, dryRun, json, out, err);
   }
 
-  /** The installed XMI adapter for a model's profile, or null (reported). */
-  private static ModelFormat xmiFormat(Snapshot model, PrintStream err) {
+  /**
+   * The installed adapter {@code formatId} for a model's profile, or with null its XMI adapter;
+   * null (reported) when there is none.
+   */
+  private static ModelFormat format(Snapshot model, String formatId, PrintStream err) {
+    var env = model.environment();
     var format =
-        Formats.forModel(model.environment()).stream()
-            .filter(f -> f.extension().equals("xmi"))
-            .findFirst()
-            .orElse(null);
-    if (format == null)
+        formatId != null
+            ? Formats.find(formatId, env).orElse(null)
+            : Formats.forModel(env).stream()
+                .filter(f -> f.extension().equals("xmi"))
+                .findFirst()
+                .orElse(null);
+    if (format == null) {
       err.println(
-          "No XMI adapter is installed for models of profile "
-              + model.environment().root().id()
-              + ".");
+          (formatId != null ? "No format '" + formatId + "'" : "No XMI adapter")
+              + " is installed for models of profile "
+              + env.root().id()
+              + ". Formats: "
+              + String.join(", ", Formats.forModel(env).stream().map(ModelFormat::id).toList()));
+    }
     return format;
   }
 
@@ -75,10 +108,11 @@ final class InterchangeCommands {
     return load.snapshot();
   }
 
-  private static int exportGeneric(Path dir, Path output, PrintStream out, PrintStream err) {
+  private static int exportGeneric(
+      Path dir, String formatId, Path output, PrintStream out, PrintStream err) {
     var model = readGeneric(dir, "export", err);
     if (model == null) return ModelCommands.FAILED;
-    var format = xmiFormat(model, err);
+    var format = format(model, formatId, err);
     if (format == null) return ModelCommands.FAILED;
     var result = format.export(model);
     try {
@@ -98,7 +132,9 @@ final class InterchangeCommands {
   private static int importGeneric(
       Path dir,
       Path file,
+      String formatId,
       String into,
+      boolean replace,
       boolean dryRun,
       boolean json,
       PrintStream out,
@@ -117,7 +153,7 @@ final class InterchangeCommands {
     if (dryRun) {
       var model = readGeneric(dir, "import", err);
       if (model == null) return ModelCommands.FAILED;
-      var plan = plan(model, into, bytes, file, err);
+      var plan = plan(model, formatId, into, replace, bytes, file, err);
       if (plan == null) return ModelCommands.FAILED;
       print(plan, json, true, out);
       return ModelCommands.OK;
@@ -131,7 +167,7 @@ final class InterchangeCommands {
             UUID::randomUUID,
             dev.architect.commands.generic.Editor.DEFAULT_HISTORY_LIMIT)) {
       var state = session.state();
-      var plan = plan(state.snapshot(), into, bytes, file, err);
+      var plan = plan(state.snapshot(), formatId, into, replace, bytes, file, err);
       if (plan == null) return ModelCommands.FAILED;
       if (plan.changesModel()) {
         session.execute(
@@ -160,8 +196,14 @@ final class InterchangeCommands {
   }
 
   private static ImportPlan plan(
-      Snapshot model, String into, byte[] bytes, Path file, PrintStream err) {
-    var format = xmiFormat(model, err);
+      Snapshot model,
+      String formatId,
+      String into,
+      boolean replace,
+      byte[] bytes,
+      Path file,
+      PrintStream err) {
+    var format = format(model, formatId, err);
     if (format == null) return null;
     UUID target = model.modelId();
     if (into != null) {
@@ -187,7 +229,11 @@ final class InterchangeCommands {
           target,
           bytes,
           file.toAbsolutePath().normalize().toUri().toString(),
-          UUID::randomUUID);
+          UUID::randomUUID,
+          replace);
+    } catch (IllegalArgumentException e) {
+      err.println("Cannot import " + file + ": " + e.getMessage());
+      return null;
     } catch (InterchangeException e) {
       err.println("Cannot import " + file + ": " + e.getMessage());
       return null;
@@ -209,6 +255,9 @@ final class InterchangeCommands {
             + plan.updated()
             + ", unchanged "
             + plan.unchanged()
+            + (plan.deletions().isEmpty()
+                ? ""
+                : ", " + (dryRun ? "delete " : "deleted ") + plan.deletions().size())
             + "; "
             + plan.report().size()
             + " report entr"

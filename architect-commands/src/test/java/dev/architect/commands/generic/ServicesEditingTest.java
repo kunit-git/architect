@@ -124,6 +124,42 @@ class ServicesEditingTest {
   }
 
   @Test
+  void anImportCanDeleteWhatItsRecordsNoLongerReferToInOneStep() {
+    var team = create("Team", MODEL, "Payments");
+    var billing = create("Service", team, "Billing");
+    var ops = create("Team", MODEL, "Operations");
+    editor.execute(SetValue.of(billing, "onCall", new Ref(ops)));
+    // Deleting the on-call team alone is restricted ...
+    assertThrows(CommandException.class, () -> editor.execute(DeleteItems.of(ops)));
+    // ... but a record that drops the reference, written in the same import, releases it.
+    var released = item(billing);
+    var values = new TreeMap<>(released.values());
+    values.remove("onCall");
+    var record =
+        new Item(
+            billing,
+            released.ownerId(),
+            released.ownerRole(),
+            released.order(),
+            released.stereotype(),
+            values,
+            released.extensions());
+    int before = editor.history().size();
+    editor.execute(new ImportItems("Replace", List.of(record), Set.of(ops)));
+    assertTrue(editor.state().snapshot().item(ops).isEmpty());
+    assertFalse(item(billing).values().containsKey("onCall"));
+    assertEquals(before + 1, editor.history().size(), "one undo step");
+    editor.undo();
+    assertTrue(editor.state().snapshot().item(ops).isPresent());
+
+    var both =
+        assertThrows(
+            CommandException.class,
+            () -> editor.execute(new ImportItems("Both", List.of(record), Set.of(billing))));
+    assertEquals("INVALID_VALUE", both.code());
+  }
+
+  @Test
   void connectionsResolveRolesAndDeletionFollowsReferencePolicies() {
     var team = create("Team", MODEL, "Payments");
     var billing = create("Service", team, "Billing");

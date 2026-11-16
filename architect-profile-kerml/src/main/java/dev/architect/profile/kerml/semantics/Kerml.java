@@ -217,14 +217,25 @@ public final class Kerml {
   }
 
   public boolean isA(Item item, String kermlStereotype) {
-    return isA(item, new StereotypeId(KermlProfile.NS, kermlStereotype));
+    return isA(
+        item, kermlIds.computeIfAbsent(kermlStereotype, k -> new StereotypeId(KermlProfile.NS, k)));
   }
 
   public boolean isA(Item item, StereotypeId stereotype) {
-    return env.stereotype(item.stereotype()).isPresent()
-        && env.stereotype(stereotype).isPresent()
-        && env.isA(item.stereotype(), stereotype);
+    return kinds
+        .computeIfAbsent(item.stereotype(), k -> new HashMap<>())
+        .computeIfAbsent(
+            stereotype,
+            s ->
+                env.stereotype(item.stereotype()).isPresent()
+                    && env.stereotype(s).isPresent()
+                    && env.isA(item.stereotype(), s));
   }
+
+  // Kind questions repeat for every element: answered once per index.
+  private final Map<String, StereotypeId> kermlIds = new HashMap<>();
+  private final Map<StereotypeId, Map<StereotypeId, Boolean>> kinds = new HashMap<>();
+  private final Map<List<StereotypeId>, Optional<String>> defaultRoles = new HashMap<>();
 
   /** True if {@code item} relates exactly two ends: its own end features, or its connector ends. */
   boolean isBinary(Item item) {
@@ -236,6 +247,11 @@ public final class Kerml {
   }
 
   private final Map<List<String>, Optional<UUID>> implicitTargets = new HashMap<>();
+
+  /** The global element named {@code qualified} (a library type), cached; null when absent. */
+  public UUID libraryElement(List<String> qualified) {
+    return implicitTarget(qualified);
+  }
 
   /** The library element an implicit specialization names, by its qualified name. */
   UUID implicitTarget(List<String> qualified) {
@@ -257,7 +273,12 @@ public final class Kerml {
     if (child.ownerRole() != null) return child.ownerRole();
     if (child.ownerId() == null) return null;
     var owner = item(child.ownerId()).orElse(null);
-    return owner == null ? null : env.defaultRole(owner.stereotype(), child.stereotype());
+    if (owner == null) return null;
+    return defaultRoles
+        .computeIfAbsent(
+            List.of(owner.stereotype(), child.stereotype()),
+            k -> Optional.ofNullable(env.defaultRole(k.get(0), k.get(1))))
+        .orElse(null);
   }
 
   // ---- names ----------------------------------------------------------------------------------
@@ -903,6 +924,16 @@ public final class Kerml {
    * itself redefines, each once, nearest generals first.
    */
   public List<UUID> inheritedFeatures(UUID type) {
+    var cached = inheritedFeatures.get(type);
+    if (cached != null) return cached;
+    var result = inheritedFeaturesUncached(type);
+    inheritedFeatures.put(type, result);
+    return result;
+  }
+
+  private final Map<UUID, List<UUID>> inheritedFeatures = new HashMap<>();
+
+  private List<UUID> inheritedFeaturesUncached(UUID type) {
     var hidden = new HashSet<UUID>();
     for (var m : owned(type)) hidden.addAll(redefinedBy(m.element()));
     var out = new LinkedHashSet<UUID>();

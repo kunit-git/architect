@@ -58,5 +58,10 @@
       <type>test-jar</type>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>dev.architect</groupId>
+      <artifactId>architect-profile-kerml</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>

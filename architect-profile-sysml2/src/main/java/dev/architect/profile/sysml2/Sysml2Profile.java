@@ -159,6 +159,9 @@ public final class Sysml2Profile {
         base.with(
                 dev.architect.profile.kerml.KermlProfile.SEMANTICS,
                 new dev.architect.profile.kerml.KermlSemantics(Sysml2Language.SYSML.implicit()))
+            .with(
+                dev.architect.profile.kerml.KermlProfile.TEXT,
+                new dev.architect.profile.kerml.KermlTextNotation(Sysml2Language.SYSML))
             .with(TEXT, new Sysml2Text())
             .with(SEMANTICS, new Sysml2Checks())
             .withBundled(bundled);

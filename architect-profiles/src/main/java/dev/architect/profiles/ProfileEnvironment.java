@@ -171,6 +171,14 @@ public final class ProfileEnvironment {
     return out;
   }
 
+  /**
+   * The text notation a text view of {@code type} prints and reads with, when it is installed here.
+   */
+  public Optional<TextNotation> textNotation(DiagramType type) {
+    if (!type.isText() || type.text() == null) return Optional.empty();
+    return Optional.ofNullable(capabilities.textNotations().get(type.text().notation()));
+  }
+
   /** The derived value of {@code property} of {@code item}, or null. */
   public Value derive(ItemLookup model, Item item, PropertyDescriptor property) {
     if (property.derivation() == null) return null;

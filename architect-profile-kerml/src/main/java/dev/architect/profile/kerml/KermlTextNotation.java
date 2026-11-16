@@ -1,0 +1,410 @@
+package dev.architect.profile.kerml;
+
+import dev.architect.model.OrderKey;
+import dev.architect.model.Severity;
+import dev.architect.model.generic.Item;
+import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.Value;
+import dev.architect.profile.kerml.mapping.Language;
+import dev.architect.profile.kerml.mapping.StableIds;
+import dev.architect.profile.kerml.mapping.TextReader;
+import dev.architect.profile.kerml.mapping.TextWriter;
+import dev.architect.profile.kerml.semantics.Kerml;
+import dev.architect.profile.kerml.syntax.Ast.Span;
+import dev.architect.profile.kerml.syntax.Lexer;
+import dev.architect.profile.kerml.syntax.Parser;
+import dev.architect.profile.kerml.syntax.Printer;
+import dev.architect.profiles.ProfileEnvironment;
+import dev.architect.profiles.TextNotation;
+import java.util.*;
+import java.util.function.Supplier;
+
+/**
+ * Capability {@code org.architect.kerml.text/1}, its text notation (ADR 0018): the members of a
+ * scope printed in KerML's textual notation, or in that of a language built on it (SysML), and an
+ * edited text read back as a change.
+ *
+ * <p>Reading resolves names from the scope outward, as if the text were written inside it. The
+ * elements read are then matched to the scope's: under matched owners, first by kind and name, then
+ * in order by kind, so a renamed element (and an unnamed one, such as a specialization or a
+ * comment) keeps its ID. A matched element keeps its order key while its siblings stay in order,
+ * its stored containment role where the text implies the same one, the member IDs of its structures
+ * and its extensions; one whose kind changed is deleted and created anew. What the scope held and
+ * nothing in the text matched is deleted.
+ */
+public final class KermlTextNotation implements TextNotation {
+  private final Language language;
+
+  public KermlTextNotation(Language language) {
+    this.language = Objects.requireNonNull(language);
+  }
+
+  /** The key the elements of a text are read under. */
+  static final String ROOT_KEY = "text";
+
+  @Override
+  public Rendering print(ProfileEnvironment env, ItemLookup model, UUID scope) {
+    var kerml = Kerml.cached(env, model);
+    String text;
+    synchronized (kerml) {
+      var members = ordered(model.children(scope)).stream().map(Item::id).toList();
+      var written = TextWriter.write(kerml, members, language);
+      text = Printer.print(written.root(), language.dialect());
+    }
+    // The ranges come from reading the print back and matching it to the scope.
+    var spans = new HashMap<UUID, Range>();
+    var parsed = Parser.parse(text, language.dialect());
+    if (parsed.diagnostics().isEmpty()) {
+      var read = read(env, model, scope, parsed.root());
+      var matched = match(model, scope, read.items());
+      read.spans()
+          .forEach(
+              (id, span) -> {
+                var old = matched.get(id);
+                if (old != null) spans.put(old, range(span, text.length()));
+              });
+    }
+    return new Rendering(text, spans, tokens(text));
+  }
+
+  @Override
+  public TextChange parse(
+      ProfileEnvironment env,
+      ItemLookup model,
+      UUID scope,
+      String text,
+      Rendering previous,
+      Supplier<UUID> ids) {
+    var parsed = Parser.parse(text, language.dialect());
+    var diagnostics = new ArrayList<TextDiagnostic>();
+    for (var d : parsed.diagnostics())
+      diagnostics.add(
+          new TextDiagnostic(Severity.ERROR, range(d.span(), text.length()), d.message()));
+    if (!diagnostics.isEmpty()) return new TextChange(List.of(), Set.of(), diagnostics, List.of());
+    var read = read(env, model, scope, parsed.root());
+    for (var p : read.problems())
+      diagnostics.add(
+          new TextDiagnostic(Severity.ERROR, range(p.span(), text.length()), p.message()));
+    var notes = new ArrayList<String>();
+    for (var n : read.notes()) notes.add(n.message());
+    if (!diagnostics.isEmpty()) return new TextChange(List.of(), Set.of(), diagnostics, notes);
+
+    var matched = match(model, scope, read.items());
+    // Unmatched elements are new: they take fresh IDs.
+    var idMap = new HashMap<UUID, UUID>(matched);
+    for (var i : read.items()) idMap.computeIfAbsent(i.id(), k -> ids.get());
+    var oldIds = new HashSet<>(matched.values());
+
+    var remapped = new ArrayList<Item>();
+    for (var i : read.items()) remapped.add(remap(i, idMap));
+    // Where each element was printed before: what keeps its place there keeps its order key.
+    var before = previous != null ? previous : print(env, model, scope);
+    var rank = new HashMap<UUID, Integer>();
+    before.spans().forEach((id, r) -> rank.put(id, r.start()));
+    var kept = keep(env, model, remapped, rank);
+
+    var records = new ArrayList<Item>();
+    for (var i : kept) {
+      var old = model.item(i.id()).orElse(null);
+      if (old == null || !old.equals(i)) records.add(i);
+    }
+    var deletions = new TreeSet<UUID>();
+    for (var id : descendants(model, scope)) if (!oldIds.contains(id)) deletions.add(id);
+    // A deleted owner takes its members with it: name only the outermost.
+    deletions.removeIf(
+        id ->
+            model
+                .item(id)
+                .map(i -> i.ownerId() != null && deletions.contains(i.ownerId()))
+                .orElse(false));
+    return new TextChange(records, deletions, diagnostics, notes);
+  }
+
+  @Override
+  public List<Token> tokens(String text) {
+    var out = new ArrayList<Token>();
+    for (var t : Lexer.lex(text).tokens()) {
+      if (t.kind() == Lexer.Kind.EOF) continue;
+      var kind =
+          switch (t.kind()) {
+            case NAME -> language.dialect().isKeyword(t.text()) ? "keyword" : "name";
+            case QUOTED -> "name";
+            case INTEGER, REAL -> "number";
+            case STRING -> "string";
+            case COMMENT -> "comment";
+            case SYMBOL -> "operator";
+            case EOF -> "text";
+          };
+      out.add(new Token(new Range(t.start(), t.end()), kind));
+    }
+    return out;
+  }
+
+  // ---- reading --------------------------------------------------------------------------------
+
+  private TextReader.Result read(
+      ProfileEnvironment env,
+      ItemLookup model,
+      UUID scope,
+      dev.architect.profile.kerml.syntax.Ast.Body root) {
+    // The text replaces the scope's members: they are not context, everything else is.
+    var replaced = new HashSet<>(descendants(model, scope));
+    var context = new ArrayList<Item>();
+    for (var i : model.items()) if (!replaced.contains(i.id())) context.add(i);
+    var owner = model.item(scope).orElseThrow();
+    return TextReader.read(
+        env,
+        language,
+        ItemLookup.of(context),
+        List.of(new TextReader.Source(ROOT_KEY, root, language.dialect())),
+        ROOT_KEY,
+        key -> StableIds.of("text:" + scope, key),
+        owner);
+  }
+
+  private static Range range(Span span, int length) {
+    if (span == null || span == Span.NONE) return new Range(0, 0);
+    int start = Math.min(Math.max(0, span.start()), length);
+    int end = Math.min(Math.max(start, span.end()), length);
+    return new Range(start, end);
+  }
+
+  // ---- matching -------------------------------------------------------------------------------
+
+  /** The items {@code scope} owns, transitively. */
+  static List<UUID> descendants(ItemLookup model, UUID scope) {
+    var out = new ArrayList<UUID>();
+    var todo = new ArrayDeque<UUID>(List.of(scope));
+    while (!todo.isEmpty())
+      for (var c : model.children(todo.pop())) {
+        out.add(c.id());
+        todo.add(c.id());
+      }
+    return out;
+  }
+
+  private static List<Item> ordered(Collection<Item> items) {
+    var list = new ArrayList<>(items);
+    list.sort(
+        Comparator.comparing(Item::order, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(Item::id));
+    return list;
+  }
+
+  private static String name(Item i) {
+    return i.values().get("name") instanceof Value.Text t ? t.value() : null;
+  }
+
+  /**
+   * The model element each item read stands for: under owners already matched (the scope first), by
+   * kind and name, then by kind in order.
+   */
+  static Map<UUID, UUID> match(ItemLookup model, UUID scope, List<Item> read) {
+    var readChildren = new HashMap<UUID, List<Item>>();
+    for (var i : read) readChildren.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
+    var matched = new HashMap<UUID, UUID>();
+    var todo = new ArrayDeque<Map.Entry<UUID, UUID>>();
+    todo.add(Map.entry(scope, scope));
+    while (!todo.isEmpty()) {
+      var pair = todo.pop();
+      var news = readChildren.getOrDefault(pair.getKey(), List.of());
+      var olds = new ArrayList<>(ordered(model.children(pair.getValue())));
+      var taken = new HashSet<UUID>();
+      var result = new LinkedHashMap<Item, Item>();
+      // By kind and name.
+      for (var n : news) {
+        var nm = name(n);
+        if (nm == null) continue;
+        for (var o : olds)
+          if (!taken.contains(o.id())
+              && o.stereotype().equals(n.stereotype())
+              && nm.equals(name(o))) {
+            result.put(n, o);
+            taken.add(o.id());
+            break;
+          }
+      }
+      // By kind, in order: renamed and unnamed elements.
+      for (var n : news) {
+        if (result.containsKey(n)) continue;
+        for (var o : olds)
+          if (!taken.contains(o.id())
+              && o.stereotype().equals(n.stereotype())
+              && renamable(n, o, news)) {
+            result.put(n, o);
+            taken.add(o.id());
+            break;
+          }
+      }
+      result.forEach(
+          (n, o) -> {
+            matched.put(n.id(), o.id());
+            todo.add(Map.entry(n.id(), o.id()));
+          });
+    }
+    return matched;
+  }
+
+  /**
+   * True if {@code n} may stand for {@code o} by position: both unnamed, or both named and {@code
+   * o}'s name no longer in the text (a rename).
+   */
+  private static boolean renamable(Item n, Item o, List<Item> news) {
+    if (name(n) == null || name(o) == null) return name(n) == null && name(o) == null;
+    return !named(news, name(o));
+  }
+
+  /** True if one of {@code items} is named {@code name}. */
+  private static boolean named(List<Item> items, String name) {
+    for (var i : items) if (name.equals(name(i))) return true;
+    return false;
+  }
+
+  // ---- keeping what the text does not carry ---------------------------------------------------
+
+  private static Item remap(Item i, Map<UUID, UUID> ids) {
+    var values = new TreeMap<String, Value>();
+    i.values().forEach((k, v) -> values.put(k, remap(v, ids)));
+    return new Item(
+        ids.get(i.id()),
+        i.ownerId() == null ? null : ids.getOrDefault(i.ownerId(), i.ownerId()),
+        i.ownerRole(),
+        i.order(),
+        i.stereotype(),
+        values,
+        i.extensions());
+  }
+
+  private static Value remap(Value v, Map<UUID, UUID> ids) {
+    return switch (v) {
+      case Value.Ref r -> new Value.Ref(ids.getOrDefault(r.target(), r.target()));
+      case Value.Many m -> new Value.Many(m.values().stream().map(x -> remap(x, ids)).toList());
+      case Value.Struct s -> {
+        var fields = new TreeMap<String, Value>();
+        s.fields().forEach((k, x) -> fields.put(k, remap(x, ids)));
+        yield new Value.Struct(s.memberId(), fields);
+      }
+      default -> v;
+    };
+  }
+
+  /**
+   * {@code items} (remapped) with what the model holds and the text does not: order keys of
+   * siblings still in order, stored roles the text implies, member IDs and extensions.
+   */
+  private static List<Item> keep(
+      ProfileEnvironment env, ItemLookup model, List<Item> items, Map<UUID, Integer> rank) {
+    var byOwner = new LinkedHashMap<UUID, List<Item>>();
+    for (var i : items) byOwner.computeIfAbsent(i.ownerId(), k -> new ArrayList<>()).add(i);
+    var out = new LinkedHashMap<UUID, Item>();
+    for (var e : byOwner.entrySet()) {
+      var siblings = e.getValue();
+      var keys = orderKeys(model, siblings, rank);
+      for (int k = 0; k < siblings.size(); k++) {
+        var i = siblings.get(k);
+        var old = model.item(i.id()).orElse(null);
+        var role = i.ownerRole();
+        var values = i.values();
+        var extensions = i.extensions();
+        if (old != null) {
+          var owner = model.item(i.ownerId()).orElse(null);
+          var oldRole =
+              old.ownerRole() != null || owner == null
+                  ? old.ownerRole()
+                  : env.defaultRole(owner.stereotype(), old.stereotype());
+          var newRole =
+              role != null || owner == null
+                  ? role
+                  : env.defaultRole(owner.stereotype(), i.stereotype());
+          if (Objects.equals(oldRole, newRole)) role = old.ownerRole();
+          values = withMemberIds(values, old.values());
+          extensions = old.extensions();
+        }
+        out.put(
+            i.id(),
+            new Item(i.id(), i.ownerId(), role, keys.get(k), i.stereotype(), values, extensions));
+      }
+    }
+    return List.copyOf(out.values());
+  }
+
+  /**
+   * The order keys of {@code siblings} (in text order). A matched sibling keeps its key unless it
+   * moved: the siblings that keep their place are the longest run in the order they were printed
+   * before ({@code rank}; implied ones, not printed on their own, always keep theirs). The others
+   * get keys between their neighbours where those are in order, else after the previous one.
+   */
+  private static List<OrderKey> orderKeys(
+      ItemLookup model, List<Item> siblings, Map<UUID, Integer> rank) {
+    int n = siblings.size();
+    var old = new OrderKey[n];
+    for (int k = 0; k < n; k++)
+      old[k] = model.item(siblings.get(k).id()).map(Item::order).orElse(null);
+    // Longest run of matched, printed siblings in their former printed order.
+    var keep = new boolean[n];
+    int[] length = new int[n], prev = new int[n];
+    int best = -1;
+    for (int k = 0; k < n; k++) {
+      var r = rank.get(siblings.get(k).id());
+      if (old[k] == null) continue;
+      if (r == null) {
+        keep[k] = true;
+        continue;
+      }
+      length[k] = 1;
+      prev[k] = -1;
+      for (int j = 0; j < k; j++) {
+        var rj = rank.get(siblings.get(j).id());
+        if (old[j] != null && rj != null && rj < r && length[j] + 1 > length[k]) {
+          length[k] = length[j] + 1;
+          prev[k] = j;
+        }
+      }
+      if (best < 0 || length[k] > length[best]) best = k;
+    }
+    for (int k = best; k >= 0; k = prev[k]) keep[k] = true;
+    var keys = new ArrayList<OrderKey>(Collections.nCopies(n, null));
+    for (int k = 0; k < n; k++) if (keep[k]) keys.set(k, old[k]);
+    for (int k = 0; k < n; k++) {
+      if (keys.get(k) != null) continue;
+      OrderKey before = null, after = null;
+      for (int j = k - 1; j >= 0 && before == null; j--) before = keys.get(j);
+      for (int j = k + 1; j < n && after == null; j++) if (keep[j]) after = keys.get(j);
+      if (before != null && after != null && before.compareTo(after) >= 0) after = null;
+      if (before == null && after == null) {
+        // After every key of the group.
+        for (var key : keys)
+          if (key != null && (before == null || key.compareTo(before) > 0)) before = key;
+      }
+      keys.set(k, OrderKey.between(before, after));
+    }
+    return keys;
+  }
+
+  /**
+   * {@code values} with the member IDs {@code old} gave the structures at the same positions (edge
+   * views bind to them).
+   */
+  private static SortedMap<String, Value> withMemberIds(
+      Map<String, Value> values, Map<String, Value> old) {
+    var out = new TreeMap<String, Value>();
+    values.forEach((k, v) -> out.put(k, withMemberIds(v, old.get(k))));
+    return out;
+  }
+
+  private static Value withMemberIds(Value v, Value old) {
+    if (v instanceof Value.Struct s && old instanceof Value.Struct o) {
+      var fields = new TreeMap<String, Value>();
+      s.fields().forEach((k, x) -> fields.put(k, withMemberIds(x, o.fields().get(k))));
+      return new Value.Struct(o.memberId(), fields);
+    }
+    if (v instanceof Value.Many m && old instanceof Value.Many o) {
+      var list = new ArrayList<Value>();
+      for (int k = 0; k < m.values().size(); k++)
+        list.add(
+            withMemberIds(m.values().get(k), k < o.values().size() ? o.values().get(k) : null));
+      return new Value.Many(list);
+    }
+    return v;
+  }
+}

@@ -34,8 +34,10 @@ public record ImportPlan(
     int unchanged,
     List<Diagram> diagrams,
     List<NodeView> nodes,
-    List<EdgeView> edges) {
+    List<EdgeView> edges,
+    Set<UUID> deletions) {
   public ImportPlan {
+    deletions = Collections.unmodifiableSortedSet(new TreeSet<>(deletions));
     records = List.copyOf(records);
     report = List.copyOf(report);
     findings = List.copyOf(findings);
@@ -54,16 +56,37 @@ public record ImportPlan(
       int unchanged) {
     this(
         targetId, records, report, findings, created, updated, unchanged, List.of(), List.of(),
-        List.of());
+        List.of(), Set.of());
+  }
+
+  /** A plan that also writes diagram interchange, without deletions. */
+  public ImportPlan(
+      UUID targetId,
+      List<Item> records,
+      List<Loss> report,
+      List<Finding> findings,
+      int created,
+      int updated,
+      int unchanged,
+      List<Diagram> diagrams,
+      List<NodeView> nodes,
+      List<EdgeView> edges) {
+    this(
+        targetId, records, report, findings, created, updated, unchanged, diagrams, nodes, edges,
+        Set.of());
   }
 
   /** The one transaction that applies the plan. */
   public ImportItems edit(String description) {
-    return new ImportItems(description, records, diagrams, nodes, edges);
+    return new ImportItems(description, records, diagrams, nodes, edges, deletions);
   }
 
   public boolean changesModel() {
-    return !records.isEmpty() || !diagrams.isEmpty() || !nodes.isEmpty() || !edges.isEmpty();
+    return !records.isEmpty()
+        || !diagrams.isEmpty()
+        || !nodes.isEmpty()
+        || !edges.isEmpty()
+        || !deletions.isEmpty();
   }
 
   /** The plan as a JSON report: counts, report entries and new validation findings. */
@@ -74,6 +97,7 @@ public record ImportPlan(
     members.put("updated", new JsonValue.JsonNumber(Integer.toString(updated)));
     members.put("unchanged", new JsonValue.JsonNumber(Integer.toString(unchanged)));
     members.put("diagrams", new JsonValue.JsonNumber(Integer.toString(diagrams.size())));
+    members.put("deleted", new JsonValue.JsonNumber(Integer.toString(deletions.size())));
     members.put("report", Loss.toJson(report));
     var out = new ArrayList<JsonValue>();
     for (var f : findings) {

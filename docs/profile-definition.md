@@ -573,6 +573,15 @@ and they are written in the same transaction, so desktop, CLI and MCP edits beha
 follow-up is part of the same preview and undo step. KerML's `org.architect.kerml.semantics`
 rewrites the names in expressions when their elements are renamed or moved.
 
+A capability may also be installed with a *text notation* (`TextNotation`, ADR 0018), which a
+text view names (`"text": {"notation": "<capability>"}`). It prints the members of the view's
+scope deterministically, with the range each element was printed at and highlighting tokens, and
+reads an edited text back as a change: complete records to write, the IDs to delete, ranged
+diagnostics and notes. An unchanged print reads back as no change; a changed text keeps the IDs,
+order keys, member IDs and extensions of what it still holds (a rename keeps the ID), and what the
+scope held and the text no longer does is deleted. `architect-commands` applies the change as one
+`ImportItems` transaction with deletions, refused when the text has errors.
+
 **Semantics.** A rule is evaluated for each item of a target stereotype (or a specialization),
 bound to `self`. Every expression yields a sequence of items and values. A rule holds only when it
 yields exactly the single value `true`.

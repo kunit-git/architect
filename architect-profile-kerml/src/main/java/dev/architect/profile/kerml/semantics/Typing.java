@@ -108,8 +108,8 @@ public final class Typing {
   /** The most specific ScalarValues type {@code type} is or specializes, or null. */
   public static String primitive(Kerml kerml, UUID type, UUID context) {
     for (var name : PRIMITIVES) {
-      var r = kerml.resolve(List.of("ScalarValues", name), context, null);
-      if (r != null && r.ok() && kerml.specializes(type, r.element())) return name;
+      var p = kerml.libraryElement(List.of("ScalarValues", name));
+      if (p != null && kerml.specializes(type, p)) return name;
     }
     return null;
   }

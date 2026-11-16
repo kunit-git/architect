@@ -9,7 +9,6 @@ import dev.architect.profile.sysml1.Sysml1Profile;
 import dev.architect.profile.sysml2.Sysml2Profile;
 import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.Capabilities;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,7 +31,10 @@ final class Installation {
             Map.of(),
             UmlProfile.install(Layouts.standard()));
     ProfileRuntime.install(runtime);
-    Formats.install(List.of(UmlXmi.INSTANCE));
+    var formats = new java.util.ArrayList<dev.architect.interchange.ModelFormat>();
+    formats.add(UmlXmi.INSTANCE);
+    formats.addAll(dev.architect.interchange.sysml.TextFormat.ALL);
+    Formats.install(formats);
     return runtime;
   }
 }
