@@ -44,6 +44,32 @@
                 "var": "c"
               }
             }
+          },
+          {
+            "not": {
+              "present": {
+                "prop": "direction",
+                "of": {
+                  "var": "c"
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "EventOccurrenceUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "org.architect.kerml:Connector",
+              "of": {
+                "var": "c"
+              }
+            }
           }
         ]
       }

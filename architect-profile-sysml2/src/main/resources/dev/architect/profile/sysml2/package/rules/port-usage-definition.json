@@ -1,0 +1,24 @@
+{
+  "code": "PORT_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "PortUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "PortDefinition",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a port is typed by port definitions",
+  "fields": [
+    "types"
+  ]
+}

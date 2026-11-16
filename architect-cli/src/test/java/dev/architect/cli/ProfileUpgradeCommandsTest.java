@@ -248,7 +248,7 @@ class ProfileUpgradeCommandsTest {
     assertTrue(
         output().contains("installed migration org.architect.sysml2 [1.0.0, 2.0.0)"), output());
     assertEquals(0, run("validate", model.toString()), output());
-    assertEquals("2.0.0", pinned(model));
+    assertEquals(dev.architect.profile.sysml2.Sysml2Profile.VERSION.toString(), pinned(model));
     var snapshot = GenericReader.load(model, caps).snapshot();
     assertEquals(
         "org.architect.kerml:RootNamespace",

@@ -27,7 +27,14 @@ import java.util.TreeMap;
  */
 public final class KermlProfile {
   public static final ProfileId ID = new ProfileId("org.architect.kerml");
-  public static final Version VERSION = Version.parse("1.0.0");
+  public static final Version VERSION = Version.parse("1.1.0");
+
+  /**
+   * False while {@link #VERSION} is being developed; the release test then accepts an unfrozen
+   * package. Set it when the version is frozen, and before a release.
+   */
+  public static final boolean FROZEN = false;
+
   public static final String NS = ID.value();
   public static final CapabilityRef SEMANTICS =
       new CapabilityRef("org.architect.kerml.semantics", 1);
@@ -132,7 +139,11 @@ public final class KermlProfile {
    */
   public static Capabilities install(Capabilities base) {
     var installed =
-        base.with(SEMANTICS, new KermlSemantics()).with(TEXT).withBundled(bundledPackage());
+        base.with(SEMANTICS, new KermlSemantics())
+            .with(SEMANTICS, new KermlChecks())
+            .with(SEMANTICS, new KermlRenames())
+            .with(TEXT)
+            .withBundled(bundledPackage());
     return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
   }
 

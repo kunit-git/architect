@@ -1,0 +1,24 @@
+{
+  "code": "ATTRIBUTE_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AttributeUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:DataType",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: an attribute is typed by data types (attribute definitions)",
+  "fields": [
+    "types"
+  ]
+}

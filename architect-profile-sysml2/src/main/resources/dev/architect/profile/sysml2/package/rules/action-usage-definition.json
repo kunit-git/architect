@@ -1,0 +1,24 @@
+{
+  "code": "ACTION_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ActionUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Behavior",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: an action is typed by behaviors (action definitions)",
+  "fields": [
+    "types"
+  ]
+}

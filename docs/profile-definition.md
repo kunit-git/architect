@@ -566,6 +566,13 @@ repaired step by step) or `semantic` (reported; never blocks editing). Severity 
 the package declares; if no implementation is installed the finding `CAPABILITY_UNAVAILABLE` is
 reported, the constraint is never skipped. Built-in codes cannot be reused (`RESERVED_CODE`).
 
+A capability a package declares may also be installed with an *edit policy* (ADR 0018): reviewed
+Java that keeps a language rule through any edit. After a transaction's edits and before its
+validation, each policy of the model's environment says once which records follow from the change,
+and they are written in the same transaction, so desktop, CLI and MCP edits behave alike and the
+follow-up is part of the same preview and undo step. KerML's `org.architect.kerml.semantics`
+rewrites the names in expressions when their elements are renamed or moved.
+
 **Semantics.** A rule is evaluated for each item of a target stereotype (or a specialization),
 bound to `self`. Every expression yields a sequence of items and values. A rule holds only when it
 yields exactly the single value `true`.

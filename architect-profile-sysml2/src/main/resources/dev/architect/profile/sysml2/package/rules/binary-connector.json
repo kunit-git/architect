@@ -7,16 +7,27 @@
     "FlowUsage"
   ],
   "rule": {
-    "eq": [
+    "or": [
       {
-        "count": {
-          "prop": "ends"
-        }
+        "eq": [
+          {
+            "count": {
+              "prop": "ends"
+            }
+          },
+          2
+        ]
       },
-      2
+      {
+        "not": {
+          "present": {
+            "prop": "ends"
+          }
+        }
+      }
     ]
   },
-  "message": "{name} must have exactly two ends",
+  "message": "{name} must have exactly two ends, or none (its definition's)",
   "fields": [
     "ends"
   ]

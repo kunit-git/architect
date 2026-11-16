@@ -1,0 +1,10 @@
+{
+  "code": "NAME_UNRESOLVED",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a name in an expression does not resolve"
+}

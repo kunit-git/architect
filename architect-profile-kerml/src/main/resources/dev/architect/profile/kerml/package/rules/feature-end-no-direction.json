@@ -1,0 +1,31 @@
+{
+  "code": "FEATURE_END_NO_DIRECTION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "isEnd"
+          },
+          true
+        ]
+      },
+      {
+        "not": {
+          "present": {
+            "prop": "direction"
+          }
+        }
+      }
+    ]
+  },
+  "message": "End feature {name} has a direction; end features have none",
+  "fields": [
+    "direction"
+  ]
+}

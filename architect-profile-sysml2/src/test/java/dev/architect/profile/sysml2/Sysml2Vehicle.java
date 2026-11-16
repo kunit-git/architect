@@ -202,6 +202,10 @@ final class Sysml2Vehicle {
     var off = tool("off", "state", Map.of("owner", states), viewOf(states), 120, 80);
     var on = tool("on", "state", Map.of("owner", states), viewOf(states), 460, 80);
     tool(null, "transition", Map.of("owner", states, "source", entry, "target", off), null, 0, 0);
+    // What the triggers and the guard name, declared in the package (SV2-06: names resolve).
+    item("StartSignal", "ItemDefinition", root, null, Map.of());
+    item("OffSignal", "ItemDefinition", root, null, Map.of());
+    item("brakePedalDepressed", "AttributeUsage", root, null, Map.of());
     var start =
         tool(null, "transition", Map.of("owner", states, "source", off, "target", on), null, 0, 0);
     trigger(start, "StartSignal");

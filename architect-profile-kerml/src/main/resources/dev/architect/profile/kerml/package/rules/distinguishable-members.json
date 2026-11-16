@@ -1,0 +1,10 @@
+{
+  "code": "DISTINGUISHABLE_MEMBERS",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "another member of the same namespace has the same name or short name"
+}

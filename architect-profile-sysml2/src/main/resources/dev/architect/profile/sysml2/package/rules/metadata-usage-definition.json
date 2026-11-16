@@ -1,0 +1,24 @@
+{
+  "code": "METADATA_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "MetadataUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Metaclass",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a metadata usage is typed by metaclasses (metadata definitions)",
+  "fields": [
+    "types"
+  ]
+}

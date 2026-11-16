@@ -146,11 +146,34 @@ public final class Editor {
         throw Reject.of(Reject.INVALID_VALUE, e.getMessage());
       }
     }
+    follow(scope);
     var delta = scope.delta();
     if (delta.isEmpty()) return new Preview(state, state, delta, scope.createdIds());
     var next = delta.applyTo(state.snapshot());
     var result = state.next(state.revision(), next, state.index().apply(delta, next));
     return new Preview(state, result, delta, scope.createdIds());
+  }
+
+  /**
+   * Writes what the environment's edit policies say follows from the edits so far (ADR 0018), once
+   * per transaction: their own records are not followed again.
+   */
+  private static void follow(EditScope scope) {
+    var policies = scope.env().editPolicies();
+    if (policies.isEmpty()) return;
+    var delta = scope.delta();
+    if (delta.isEmpty() || delta.items().isEmpty()) return;
+    var changed = Set.copyOf(delta.items().keySet());
+    var before = scope.base().snapshot();
+    var after = scope.snapshot();
+    var writes = new ArrayList<dev.architect.model.generic.Item>();
+    for (var policy : policies) writes.addAll(policy.follow(scope.env(), before, after, changed));
+    for (var item : writes) {
+      var current = after.item(item.id()).orElse(null);
+      if (current == null)
+        throw Reject.of(Reject.INVALID_VALUE, "An edit policy wrote a missing item", item.id());
+      if (!current.equals(item)) scope.put(item);
+    }
   }
 
   private void rejectIntroduced(Preview preview) {

@@ -1,0 +1,10 @@
+{
+  "code": "EXPRESSION_SYNTAX",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "an expression kept as text does not parse"
+}

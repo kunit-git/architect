@@ -16,7 +16,6 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.*;
-import dev.architect.model.generic.Version;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.testkit.Ids;
@@ -84,6 +83,10 @@ class Sysml2FoundationMigrationTest {
             Map.of());
     var note = create("Comment", car, "comments", Map.of("body", t("Check the mass.")));
     var fuelPort = create("PortDefinition", pkg, null, Map.of("name", t("FuelPort")));
+    // What the transition's texts name, so that they resolve after the upgrade (SV2-06).
+    create("ItemDefinition", pkg, null, Map.of("name", t("StartSignal")));
+    create("ItemDefinition", pkg, null, Map.of("name", t("Started")));
+    create("AttributeUsage", pkg, null, Map.of("name", t("brakePressed")));
     var system = create("PartUsage", car, null, Map.of("name", t("system")));
     var engine = create("PartUsage", system, null, Map.of("name", t("engine")));
     var tank = create("PartUsage", system, null, Map.of("name", t("tank")));
@@ -185,7 +188,7 @@ class Sysml2FoundationMigrationTest {
     ProfileMigration.apply(editor, plan);
 
     var snapshot = editor.state().snapshot();
-    assertEquals(Version.parse("2.0.0"), snapshot.manifest().version());
+    assertEquals(Sysml2Profile.VERSION, snapshot.manifest().version());
     assertEquals(List.of(), new SnapshotValidator().all(snapshot), "valid in 2.0.0");
 
     // The foundation is KerML's.
@@ -288,5 +291,24 @@ class Sysml2FoundationMigrationTest {
     assertFalse(item.values().containsKey("isReference"));
     assertEquals(
         t("kg"), snapshot.environment().value(snapshot, item, "documentation").orElseThrow());
+  }
+
+  @Test
+  void aModelOf200UpgradesToTheCurrentVersionWithoutAMigration() {
+    var released = Sysml2ReferenceTest.released("2.0.0");
+    var model = Sysml2ReferenceTest.editor(released);
+    Sysml2ReferenceTest.create(model, "PartDefinition", Map.of("name", t("Vehicle")));
+    var plan =
+        ProfileMigration.plan(
+            model,
+            Sysml2Environments.sysml(),
+            MigrateRecords.Mapping.NONE,
+            Sysml2ReferenceTest.INSTALLED);
+    assertTrue(plan.ok(), plan.blocking().toString());
+    assertNull(plan.migration(), "an additive version needs no migration");
+    ProfileMigration.apply(model, plan);
+    var snapshot = model.state().snapshot();
+    assertEquals(Sysml2Profile.VERSION, snapshot.manifest().version());
+    assertEquals(List.of(), new SnapshotValidator().all(snapshot));
   }
 }

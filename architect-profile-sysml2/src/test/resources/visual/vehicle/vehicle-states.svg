@@ -40,21 +40,21 @@
     <clipPath id="clip-93a49182-a4c0-4eef-b626-742c7dda8a53"><rect x="40" y="110" width="20" height="20"/></clipPath>
     <path d="M60,120 C60,125.52 55.52,130 50,130 C44.48,130 40,125.52 40,120 C40,114.48 44.48,110 50,110 C55.52,110 60,114.48 60,120 Z" fill="#2b2b2b" stroke="#2b2b2b"/>
   </g>
-  <g id="d0159425-118d-4b50-a25c-5a99a2ebbd7e" role="img">
+  <g id="9d42402e-3d11-42ca-94dc-082f91479b2c" role="img">
     <title>Transition usage </title>
     <polyline points="550,160 550,230 210,230 210,160" fill="none" stroke="#334155"/>
     <path d="M215,170 L210,160 L205,170" fill="none" stroke="#334155"/>
     <text x="380" y="224" text-anchor="middle" fill="#0f172a">accept OffSignal</text>
   </g>
-  <g id="0b276052-015b-41bc-bce6-da7c3354d389" role="img">
-    <title>Transition usage </title>
-    <polyline points="300,120 460,120" fill="none" stroke="#334155"/>
-    <path d="M450,125 L460,120 L450,115" fill="none" stroke="#334155"/>
-    <text x="380" y="114" text-anchor="middle" fill="#0f172a">accept StartSignal [brakePedalDepressed]</text>
-  </g>
   <g id="6a352fb7-f878-41f1-94e5-358b98ca28b8" role="img">
     <title>Transition usage </title>
     <polyline points="60,120 120,120" fill="none" stroke="#334155"/>
     <path d="M110,125 L120,120 L110,115" fill="none" stroke="#334155"/>
+  </g>
+  <g id="70bf57cd-8218-44e1-82bb-5994952d78e1" role="img">
+    <title>Transition usage </title>
+    <polyline points="300,120 460,120" fill="none" stroke="#334155"/>
+    <path d="M450,125 L460,120 L450,115" fill="none" stroke="#334155"/>
+    <text x="380" y="114" text-anchor="middle" fill="#0f172a">accept StartSignal [brakePedalDepressed]</text>
   </g>
 </svg>

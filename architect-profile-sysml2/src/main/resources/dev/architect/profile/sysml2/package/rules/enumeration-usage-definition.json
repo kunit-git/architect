@@ -1,0 +1,24 @@
+{
+  "code": "ENUMERATION_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "EnumerationUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "EnumerationDefinition",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: an enumeration usage is typed by enumeration definitions",
+  "fields": [
+    "types"
+  ]
+}

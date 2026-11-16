@@ -23,7 +23,8 @@ public record Capabilities(
     Map<String, Derivation> derivations,
     List<ProfilePackage> bundled,
     Map<ProfileId, FormPresentation> formPresentations,
-    List<RecordMigration> migrations) {
+    List<RecordMigration> migrations,
+    Map<String, EditPolicy> editPolicies) {
   public Capabilities {
     var copy = new TreeMap<String, SortedSet<Integer>>();
     installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
@@ -33,6 +34,7 @@ public record Capabilities(
     bundled = List.copyOf(bundled);
     formPresentations = Map.copyOf(formPresentations);
     migrations = List.copyOf(migrations);
+    editPolicies = Map.copyOf(editPolicies);
     for (int i = 0; i < migrations.size(); i++)
       for (int j = i + 1; j < migrations.size(); j++)
         if (RecordMigration.ambiguous(migrations.get(i), migrations.get(j)))
@@ -56,14 +58,14 @@ public record Capabilities(
       Map<String, ConstraintCheck> checks,
       Map<String, Derivation> derivations,
       List<ProfilePackage> bundled) {
-    this(installed, checks, derivations, bundled, Map.of(), List.of());
+    this(installed, checks, derivations, bundled, Map.of(), List.of(), Map.of());
   }
 
   /** Presentation guidance does not alter pinned profile bytes or model semantics. */
   public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
     var all = new HashMap<>(formPresentations);
     all.put(profile, Objects.requireNonNull(presentation));
-    return new Capabilities(installed, checks, derivations, bundled, all, migrations);
+    return new Capabilities(installed, checks, derivations, bundled, all, migrations, editPolicies);
   }
 
   public Capabilities(
@@ -81,7 +83,8 @@ public record Capabilities(
   public Capabilities withBundled(ProfilePackage p) {
     var all = new ArrayList<>(bundled);
     all.add(p);
-    return new Capabilities(installed, checks, derivations, all, formPresentations, migrations);
+    return new Capabilities(
+        installed, checks, derivations, all, formPresentations, migrations, editPolicies);
   }
 
   /** The bundled packages as a repository. */
@@ -110,7 +113,8 @@ public record Capabilities(
     var versions = new TreeSet<>(map.getOrDefault(ref.id(), new TreeSet<>()));
     versions.add(ref.version());
     map.put(ref.id(), versions);
-    return new Capabilities(map, checks, derivations, bundled, formPresentations, migrations);
+    return new Capabilities(
+        map, checks, derivations, bundled, formPresentations, migrations, editPolicies);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code check}. */
@@ -119,7 +123,7 @@ public record Capabilities(
     var map = new HashMap<>(checks);
     map.put(ref.id(), Objects.requireNonNull(check));
     return new Capabilities(
-        next.installed, map, derivations, bundled, formPresentations, migrations);
+        next.installed, map, derivations, bundled, formPresentations, migrations, editPolicies);
   }
 
   /** These capabilities and {@code ref}, implemented by {@code derivation}. */
@@ -127,7 +131,17 @@ public record Capabilities(
     var next = with(ref);
     var map = new HashMap<>(derivations);
     map.put(ref.id(), Objects.requireNonNull(derivation));
-    return new Capabilities(next.installed, checks, map, bundled, formPresentations, migrations);
+    return new Capabilities(
+        next.installed, checks, map, bundled, formPresentations, migrations, editPolicies);
+  }
+
+  /** These capabilities and {@code ref}, implemented (also) by the edit policy {@code policy}. */
+  public Capabilities with(ProfileManifest.CapabilityRef ref, EditPolicy policy) {
+    var next = with(ref);
+    var map = new HashMap<>(editPolicies);
+    map.put(ref.id(), Objects.requireNonNull(policy));
+    return new Capabilities(
+        next.installed, checks, derivations, bundled, formPresentations, migrations, map);
   }
 
   /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
@@ -146,7 +160,10 @@ public record Capabilities(
     presentations.putAll(other.formPresentations);
     var allMigrations = new ArrayList<>(migrations);
     for (var m : other.migrations) if (!allMigrations.contains(m)) allMigrations.add(m);
-    return new Capabilities(map, allChecks, allDerivations, packages, presentations, allMigrations);
+    var allPolicies = new HashMap<>(editPolicies);
+    allPolicies.putAll(other.editPolicies);
+    return new Capabilities(
+        map, allChecks, allDerivations, packages, presentations, allMigrations, allPolicies);
   }
 
   /**
@@ -157,7 +174,8 @@ public record Capabilities(
     if (migrations.contains(Objects.requireNonNull(migration))) return this;
     var all = new ArrayList<>(migrations);
     all.add(migration);
-    return new Capabilities(installed, checks, derivations, bundled, formPresentations, all);
+    return new Capabilities(
+        installed, checks, derivations, bundled, formPresentations, all, editPolicies);
   }
 
   /** The installed migration that moves a model of {@code root} from {@code from} to {@code to}. */

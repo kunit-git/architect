@@ -98,7 +98,7 @@ sysml:ActionUsage::[checkActionUsageOwnedActionSpecialization],open,,
 sysml:ActionUsage::[checkActionUsageSpecialization],open,,
 sysml:ActionUsage::[checkActionUsageStateActionRedefinition],open,,
 sysml:ActionUsage::[checkActionUsageSubactionSpecialization],open,,
-sysml:ActionUsage::actionDefinition,open,,
+sysml:ActionUsage::actionDefinition,implemented,rule:ACTION_USAGE_DEFINITION,
 sysml:ActionUsage::argument(),open,,
 sysml:ActionUsage::inputParameter(),open,,
 sysml:ActionUsage::inputParameters(),open,,
@@ -148,7 +148,7 @@ sysml:AttributeUsage,partial,AttributeUsage,Stereotype without KerML resolution 
 sysml:AttributeUsage::[checkAttributeUsageSpecialization],open,,
 sysml:AttributeUsage::[validateAttributeUsageFeatures],open,,
 sysml:AttributeUsage::[validateAttributeUsageIsReference],implemented,AttributeUsage.isReference,Derived true by org.architect.sysml2.text (SV2-03); Sysml2ReferenceTest
-sysml:AttributeUsage::attributeDefinition,open,,
+sysml:AttributeUsage::attributeDefinition,implemented,rule:ATTRIBUTE_USAGE_DEFINITION,"Types are KerML data types, so library ScalarValues::Real types an attribute (SV2-04)"
 sysml:AttributeUsage::isReference,derived,AttributeUsage.isReference,Always true (SV2-03)
 sysml:BindingConnectorAsUsage,partial,BindingConnectorAsUsage,Stereotype without KerML resolution (SV2-01)
 sysml:CalculationDefinition,partial,CalculationDefinition,Stereotype without KerML resolution (SV2-01)
@@ -158,7 +158,7 @@ sysml:CalculationDefinition::calculation,open,,
 sysml:CalculationUsage,partial,CalculationUsage,Stereotype without KerML resolution (SV2-01)
 sysml:CalculationUsage::[checkCalculationUsageSpecialization],open,,
 sysml:CalculationUsage::[checkCalculationUsageSubcalculationSpecialization],open,,
-sysml:CalculationUsage::calculationDefinition,open,,
+sysml:CalculationUsage::calculationDefinition,implemented,rule:CALCULATION_USAGE_DEFINITION,
 sysml:CalculationUsage::modelLevelEvaluable(),open,,
 sysml:CaseDefinition,partial,CaseDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:CaseDefinition::[checkCaseDefinitionSpecialization],open,,
@@ -209,7 +209,7 @@ sysml:ConnectionDefinition::isSufficient,open,,
 sysml:ConnectionUsage,partial,ConnectionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:ConnectionUsage::[checkConnectionUsageBinarySpecialization],open,,
 sysml:ConnectionUsage::[checkConnectionUsageSpecialization],open,,
-sysml:ConnectionUsage::connectionDefinition,open,,
+sysml:ConnectionUsage::connectionDefinition,implemented,rule:CONNECTION_USAGE_DEFINITION,
 sysml:ConnectorAsUsage,abstract,ConnectorAsUsage,
 sysml:ConstraintDefinition,partial,ConstraintDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:ConstraintDefinition::[checkConstraintDefinitionSpecialization],open,,
@@ -217,7 +217,7 @@ sysml:ConstraintUsage,partial,ConstraintUsage,Stereotype without KerML resolutio
 sysml:ConstraintUsage::[checkConstraintUsageCheckedConstraintSpecialization],open,,
 sysml:ConstraintUsage::[checkConstraintUsageRequirementConstraintSpecialization],open,,
 sysml:ConstraintUsage::[checkConstraintUsageSpecialization],open,,
-sysml:ConstraintUsage::constraintDefinition,open,,
+sysml:ConstraintUsage::constraintDefinition,implemented,rule:CONSTRAINT_USAGE_DEFINITION,
 sysml:ConstraintUsage::modelLevelEvaluable(),open,,
 sysml:ConstraintUsage::namingFeature(),open,,
 sysml:ControlNode,abstract,ControlNode,
@@ -304,7 +304,7 @@ sysml:EnumerationDefinition::[validateEnumerationDefinitionIsVariation],open,,
 sysml:EnumerationDefinition::enumeratedValue,open,,
 sysml:EnumerationDefinition::isVariation,partial,EnumerationDefinition.isVariation,Stored without resolution or type checking (SV2-01)
 sysml:EnumerationUsage,partial,EnumerationUsage,Stereotype without KerML resolution (SV2-01)
-sysml:EnumerationUsage::enumerationDefinition,open,,
+sysml:EnumerationUsage::enumerationDefinition,implemented,rule:ENUMERATION_USAGE_DEFINITION,
 sysml:EventOccurrenceUsage,partial,EventOccurrenceUsage,Stereotype without KerML resolution (SV2-01)
 sysml:EventOccurrenceUsage::[checkEventOccurrenceUsageSpecialization],open,,
 sysml:EventOccurrenceUsage::[deriveEventOccurrenceUsageEventOccurrence],open,,
@@ -377,7 +377,7 @@ sysml:ItemUsage,partial,ItemUsage,Stereotype without KerML resolution (SV2-01)
 sysml:ItemUsage::[checkItemUsageSpecialization],open,,
 sysml:ItemUsage::[checkItemUsageSubitemSpecialization],open,,
 sysml:ItemUsage::[deriveItemUsageItemDefinition],open,,
-sysml:ItemUsage::itemDefinition,open,,
+sysml:ItemUsage::itemDefinition,implemented,rule:ITEM_USAGE_DEFINITION,
 sysml:JoinNode,partial,JoinNode,Stereotype without KerML resolution (SV2-01)
 sysml:JoinNode::[checkJoinNodeSpecialization],open,,
 sysml:JoinNode::[validateJoinNodeOutgoingSuccessions],implemented,rule:JOIN_NODE_OUTGOING,
@@ -394,7 +394,7 @@ sysml:MetadataDefinition,partial,MetadataDefinition,Stereotype without KerML res
 sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],open,,
 sysml:MetadataUsage,partial,MetadataUsage,Stereotype without KerML resolution (SV2-01)
 sysml:MetadataUsage::[checkMetadataUsageSpecialization],open,,
-sysml:MetadataUsage::metadataDefinition,open,,
+sysml:MetadataUsage::metadataDefinition,implemented,rule:METADATA_USAGE_DEFINITION,
 sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:ObjectiveMembership,open,,
 sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],open,,
@@ -416,7 +416,7 @@ sysml:OccurrenceUsage::[validateOccurrenceUsageIsPortion],open,,
 sysml:OccurrenceUsage::[validateOccurrenceUsagePortionKind],open,,
 sysml:OccurrenceUsage::individualDefinition,open,,
 sysml:OccurrenceUsage::isIndividual,partial,OccurrenceUsage.isIndividual,Stored without resolution or type checking (SV2-01)
-sysml:OccurrenceUsage::occurrenceDefinition,open,,
+sysml:OccurrenceUsage::occurrenceDefinition,implemented,rule:OCCURRENCE_USAGE_DEFINITION,
 sysml:OccurrenceUsage::portionKind,partial,OccurrenceUsage.portionKind,Stored without resolution or type checking (SV2-01)
 sysml:PartDefinition,partial,PartDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:PartDefinition::[checkPartDefinitionSpecialization],open,,
@@ -427,7 +427,7 @@ sysml:PartUsage::[checkPartUsageStakeholderSpecialization],open,,
 sysml:PartUsage::[checkPartUsageSubpartSpecialization],open,,
 sysml:PartUsage::[derivePartUsagePartDefinition],open,,
 sysml:PartUsage::[validatePartUsagePartDefinition],partial,rule:PART_USAGE_PART_DEFINITION,"Checks authored typing only, not effective typing (SV2-01)"
-sysml:PartUsage::partDefinition,open,,
+sysml:PartUsage::partDefinition,implemented,rule:PART_USAGE_PART_DEFINITION,
 sysml:PerformActionUsage,partial,PerformActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:PerformActionUsage::[checkPerformActionUsageSpecialization],open,,
 sysml:PerformActionUsage::[validatePerformActionUsageReference],open,,
@@ -440,15 +440,15 @@ sysml:PortDefinition,partial,PortDefinition,Stereotype without KerML resolution 
 sysml:PortDefinition::[checkPortDefinitionSpecialization],open,,
 sysml:PortDefinition::[derivePortDefinitionConjugatedPortDefinition],open,,
 sysml:PortDefinition::[validatePortDefinitionConjugatedPortDefinition],open,,
-sysml:PortDefinition::[validatePortDefinitionOwnedUsagesNotComposite],partial,rule:PORT_DEFINITION_NONCOMPOSITE,Direct children only; inherited features need the resolver (SV2-07)
+sysml:PortDefinition::[validatePortDefinitionOwnedUsagesNotComposite],partial,rule:PORT_DEFINITION_NONCOMPOSITE,Direct children; directed usages count as references; inherited features are not checked
 sysml:PortDefinition::conjugatedPortDefinition,open,,
 sysml:PortUsage,partial,PortUsage,Stereotype without KerML resolution (SV2-01)
 sysml:PortUsage::[checkPortUsageOwnedPortSpecialization],open,,
 sysml:PortUsage::[checkPortUsageSpecialization],open,,
 sysml:PortUsage::[checkPortUsageSubportSpecialization],open,,
 sysml:PortUsage::[validatePortUsageIsReference],open,,"Contextual reference rule for ports, audited separately (SV2-03)"
-sysml:PortUsage::[validatePortUsageNestedUsagesNotComposite],open,,
-sysml:PortUsage::portDefinition,open,,
+sysml:PortUsage::[validatePortUsageNestedUsagesNotComposite],partial,rule:PORT_USAGE_NESTED_NOT_COMPOSITE,Direct children; directed usages count as references; inherited features are not checked
+sysml:PortUsage::portDefinition,implemented,rule:PORT_USAGE_DEFINITION,
 sysml:PortionKind,open,,
 sysml:PortionKind::snapshot,open,,
 sysml:PortionKind::timeslice,open,,
@@ -513,7 +513,7 @@ sysml:RequirementUsage::assumedConstraint,open,,
 sysml:RequirementUsage::framedConcern,open,,
 sysml:RequirementUsage::reqId,open,,
 sysml:RequirementUsage::requiredConstraint,open,,
-sysml:RequirementUsage::requirementDefinition,open,,
+sysml:RequirementUsage::requirementDefinition,implemented,rule:REQUIREMENT_USAGE_DEFINITION,
 sysml:RequirementUsage::stakeholderParameter,open,,
 sysml:RequirementUsage::subjectParameter,open,,
 sysml:RequirementUsage::text,open,,
@@ -769,7 +769,7 @@ sysml:ViewUsage::exposedElement,open,,
 sysml:ViewUsage::includeAsExposed(),open,,
 sysml:ViewUsage::satisfiedViewpoint,open,,
 sysml:ViewUsage::viewCondition,open,,
-sysml:ViewUsage::viewDefinition,open,,
+sysml:ViewUsage::viewDefinition,implemented,rule:VIEW_USAGE_DEFINITION,
 sysml:ViewUsage::viewRendering,open,,
 sysml:ViewpointDefinition,partial,ViewpointDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:ViewpointDefinition::[checkViewpointDefinitionSpecialization],open,,

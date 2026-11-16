@@ -275,6 +275,9 @@ public final class Sysml2Language {
                         "exhibitedState",
                         "includedUseCase",
                         "eventOccurrence",
-                        "satisfiedRequirement")));
+                        "satisfiedRequirement",
+                        // 'do senseTemperature { out temp; }', 'assert c': named by what they
+                        // reference (SysML 2.0 Usage::namingFeature).
+                        "references")));
   }
 }

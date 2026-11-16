@@ -21,7 +21,8 @@
       "label": "First",
       "type": {
         "reference": [
-          "OccurrenceUsage"
+          "OccurrenceUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "cascade"
       }
@@ -31,7 +32,8 @@
       "label": "Then",
       "type": {
         "reference": [
-          "OccurrenceUsage"
+          "OccurrenceUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "cascade"
       }

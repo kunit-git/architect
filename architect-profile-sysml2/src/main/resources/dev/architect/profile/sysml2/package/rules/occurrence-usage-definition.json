@@ -1,0 +1,24 @@
+{
+  "code": "OCCURRENCE_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OccurrenceUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Class",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: an occurrence is typed by classes (occurrence definitions)",
+  "fields": [
+    "types"
+  ]
+}

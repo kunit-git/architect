@@ -23,7 +23,11 @@ class KermlReleasesTest {
   void theCurrentPackageIsFrozenUnderItsOwnVersion() throws IOException {
     var current = KermlProfile.bundledPackage();
     if (Boolean.getBoolean("architect.freezeBundled")) BundledReleases.freeze(current, RELEASED);
-    assertEquals(List.of(), BundledReleases.check(current, RELEASED));
+    var problems = BundledReleases.check(current, RELEASED);
+    // A version still in development is not frozen yet; it must not claim a released version.
+    if (!KermlProfile.FROZEN)
+      problems = problems.stream().filter(p -> !p.contains("is not frozen")).toList();
+    assertEquals(List.of(), problems);
     assertEquals(
         KermlProfile.VERSION, current.version(), "KermlProfile.VERSION must match packageVersion");
   }

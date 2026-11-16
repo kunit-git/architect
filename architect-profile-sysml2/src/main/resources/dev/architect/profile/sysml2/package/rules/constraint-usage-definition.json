@@ -1,0 +1,24 @@
+{
+  "code": "CONSTRAINT_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ConstraintUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Predicate",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a constraint is typed by predicates (constraint definitions)",
+  "fields": [
+    "types"
+  ]
+}

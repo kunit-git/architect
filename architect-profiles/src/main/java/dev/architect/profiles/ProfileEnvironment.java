@@ -157,6 +157,20 @@ public final class ProfileEnvironment {
         .map(p -> derive(model, item, p));
   }
 
+  /**
+   * The edit policies of this environment: those installed for a capability that a package of the
+   * closure requires, dependencies first, each once.
+   */
+  public List<EditPolicy> editPolicies() {
+    var out = new ArrayList<EditPolicy>();
+    for (var p : packages)
+      for (var ref : p.manifest().capabilities()) {
+        var policy = capabilities.editPolicies().get(ref.id());
+        if (policy != null && !out.contains(policy)) out.add(policy);
+      }
+    return out;
+  }
+
   /** The derived value of {@code property} of {@code item}, or null. */
   public Value derive(ItemLookup model, Item item, PropertyDescriptor property) {
     if (property.derivation() == null) return null;

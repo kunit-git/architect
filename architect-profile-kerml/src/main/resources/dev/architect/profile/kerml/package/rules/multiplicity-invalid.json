@@ -1,0 +1,10 @@
+{
+  "code": "MULTIPLICITY_INVALID",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a multiplicity is not a valid bound or range"
+}

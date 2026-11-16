@@ -11,7 +11,8 @@
       "label": "Event",
       "type": {
         "reference": [
-          "OccurrenceUsage"
+          "OccurrenceUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "clear"
       }

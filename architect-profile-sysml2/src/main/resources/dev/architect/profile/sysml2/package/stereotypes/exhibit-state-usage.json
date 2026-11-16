@@ -12,7 +12,8 @@
       "label": "Exhibited state",
       "type": {
         "reference": [
-          "StateUsage"
+          "StateUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "clear"
       }

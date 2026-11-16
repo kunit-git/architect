@@ -12,7 +12,8 @@
       "label": "Performed action",
       "type": {
         "reference": [
-          "ActionUsage"
+          "ActionUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "clear"
       }

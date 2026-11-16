@@ -1,0 +1,24 @@
+{
+  "code": "VIEW_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ViewUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "ViewDefinition",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a view is typed by view definitions",
+  "fields": [
+    "types"
+  ]
+}

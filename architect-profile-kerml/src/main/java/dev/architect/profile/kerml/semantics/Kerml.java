@@ -95,7 +95,25 @@ public final class Kerml {
    * KerML's implicit specializations.
    */
   public static Kerml of(ProfileEnvironment env, ItemLookup model) {
-    return new Kerml(env, model, Implicit.kerml(), Set.of());
+    return new Kerml(
+        env, model, dev.architect.profile.kerml.KermlSemantics.implicit(env), Set.of());
+  }
+
+  // Values must be weak too: a Kerml holds its model, which is also the weak map's key.
+  private static final Map<ItemLookup, java.lang.ref.WeakReference<Kerml>> CACHE =
+      Collections.synchronizedMap(new WeakHashMap<>());
+
+  /**
+   * The index of {@code model} shared by validation, derivations and edit policies, kept while the
+   * snapshot lives (a snapshot never changes). Its lookups fill caches: callers synchronize on it.
+   */
+  public static Kerml cached(ProfileEnvironment env, ItemLookup model) {
+    var reference = CACHE.get(model);
+    var cached = reference == null ? null : reference.get();
+    if (cached != null && cached.env == env) return cached;
+    var kerml = of(env, model);
+    CACHE.put(model, new java.lang.ref.WeakReference<>(kerml));
+    return kerml;
   }
 
   /** The index with a language's implicit specializations (SysML's, for SysML models). */

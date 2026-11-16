@@ -11,22 +11,22 @@
       "label": "Satisfied requirement",
       "type": {
         "reference": [
-          "RequirementUsage"
+          "RequirementUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "cascade"
-      },
-      "multiplicity": "1"
+      }
     },
     {
       "key": "satisfyingFeature",
       "label": "Satisfied by",
       "type": {
         "reference": [
-          "org.architect.kerml:Feature"
+          "org.architect.kerml:Feature",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "cascade"
-      },
-      "multiplicity": "1"
+      }
     }
   ],
   "roles": [

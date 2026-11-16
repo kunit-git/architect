@@ -1,0 +1,24 @@
+{
+  "code": "ITEM_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ItemUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Structure",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: an item is typed by structures (item definitions)",
+  "fields": [
+    "types"
+  ]
+}

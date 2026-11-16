@@ -1,0 +1,24 @@
+{
+  "code": "CONNECTION_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ConnectionUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Association",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a connection is typed by associations (connection definitions)",
+  "fields": [
+    "types"
+  ]
+}

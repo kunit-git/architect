@@ -1,0 +1,24 @@
+{
+  "code": "CALCULATION_USAGE_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CalculationUsage"
+  ],
+  "rule": {
+    "all": {
+      "follow": "types"
+    },
+    "as": "d",
+    "satisfies": {
+      "isA": "org.architect.kerml:Function",
+      "of": {
+        "var": "d"
+      }
+    }
+  },
+  "message": "{name}: a calculation is typed by functions (calculation definitions)",
+  "fields": [
+    "types"
+  ]
+}

@@ -29,6 +29,34 @@ import java.util.List;
 public final class KermlSemantics implements Derivation {
   public static final int DOC_WIDTH = 40;
 
+  private final dev.architect.profile.kerml.semantics.Implicit implicit;
+
+  /** KerML's own implicit specializations. */
+  public KermlSemantics() {
+    this(dev.architect.profile.kerml.semantics.Implicit.kerml());
+  }
+
+  /**
+   * With a language's implicit specializations: SysML installs KerML's table with its own entries
+   * first, which still treats a KerML-only model as KerML does.
+   */
+  public KermlSemantics(dev.architect.profile.kerml.semantics.Implicit implicit) {
+    this.implicit = java.util.Objects.requireNonNull(implicit);
+  }
+
+  /** The implicit specializations the resolver applies. */
+  public dev.architect.profile.kerml.semantics.Implicit implicit() {
+    return implicit;
+  }
+
+  /** The implicit specializations installed for {@code env}: its semantics capability's. */
+  public static dev.architect.profile.kerml.semantics.Implicit implicit(ProfileEnvironment env) {
+    return env.capabilities().derivations().get(KermlProfile.SEMANTICS.id())
+            instanceof KermlSemantics s
+        ? s.implicit
+        : dev.architect.profile.kerml.semantics.Implicit.kerml();
+  }
+
   @Override
   public Value derive(ProfileEnvironment env, ItemLookup model, Item item, PropertyDescriptor p) {
     return switch (p.key()) {

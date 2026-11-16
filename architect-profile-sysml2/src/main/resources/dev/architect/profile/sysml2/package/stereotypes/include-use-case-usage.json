@@ -11,11 +11,11 @@
       "label": "Included use case",
       "type": {
         "reference": [
-          "UseCaseUsage"
+          "UseCaseUsage",
+          "org.architect.kerml:ChainFeature"
         ],
         "onDelete": "cascade"
-      },
-      "multiplicity": "1"
+      }
     }
   ],
   "roles": [
