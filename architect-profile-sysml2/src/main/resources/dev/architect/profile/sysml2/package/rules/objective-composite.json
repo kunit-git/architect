@@ -1,0 +1,32 @@
+{
+  "code": "OBJECTIVE_COMPOSITE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "CaseDefinition",
+    "CaseUsage"
+  ],
+  "rule": {
+    "all": {
+      "children": {
+        "var": "self"
+      },
+      "role": "objective"
+    },
+    "as": "c",
+    "satisfies": {
+      "not": {
+        "eq": [
+          {
+            "prop": "isReference",
+            "of": {
+              "var": "c"
+            }
+          },
+          true
+        ]
+      }
+    }
+  },
+  "message": "The objective of {name} must be composite, not a reference"
+}

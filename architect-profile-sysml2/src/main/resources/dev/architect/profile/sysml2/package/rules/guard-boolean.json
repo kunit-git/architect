@@ -1,0 +1,10 @@
+{
+  "code": "GUARD_BOOLEAN",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TransitionUsage"
+  ],
+  "capability": "org.architect.sysml2.semantics",
+  "message": "a transition's guard is not Boolean"
+}

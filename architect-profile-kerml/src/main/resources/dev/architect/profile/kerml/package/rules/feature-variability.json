@@ -1,0 +1,10 @@
+{
+  "code": "FEATURE_VARIABILITY",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a variable, constant or initialized feature is not of an occurrence"
+}

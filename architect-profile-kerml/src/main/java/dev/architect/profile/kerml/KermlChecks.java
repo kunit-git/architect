@@ -7,6 +7,7 @@ import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.semantics.Expressions;
 import dev.architect.profile.kerml.semantics.Kerml;
+import dev.architect.profile.kerml.semantics.Typing;
 import dev.architect.profile.kerml.syntax.Ast.*;
 import dev.architect.profile.kerml.syntax.Dialect;
 import dev.architect.profile.kerml.syntax.Parser;
@@ -35,11 +36,10 @@ import java.util.*;
  *   <li>{@code MEMBER_HIDES_INHERITED} (a warning): no feature of the model that the namespace
  *       inherits and does not redefine has such a name either (the same constraint over inherited
  *       memberships; library features are not checked).
- *   <li>{@code VALUE_TYPE_MISMATCH}: a feature value that is a literal (a Boolean, a string, an
- *       integer, possibly negated, or a real) conforms to each type of the feature that is or
- *       specializes a ScalarValues type: the literal's type (KerML 1.0 §8.3.4.8: Boolean, String,
- *       Positive, Natural or Integer by sign, Real) specializes the most specific such type
- *       (kerml:FeatureValue, with kerml:Feature::type).
+ *   <li>{@code VALUE_TYPE_MISMATCH}: a feature value whose ScalarValues type follows from its form
+ *       ({@link Typing}: literals, feature references and chains, operators, conditionals) conforms
+ *       to each type of the feature that is or specializes a ScalarValues type: the most specific
+ *       such type (kerml:FeatureValue, with kerml:Feature::type).
  *   <li>{@code UNIT_MISMATCH}: a feature value {@code n [u]} whose unit is a name has a unit of the
  *       quantity the feature's types measure: the unit's type specializes the type of their {@code
  *       mRef} (SysML 2.0 Quantities: {@code attribute mass : MassValue = 5 [m]} is not a mass).
@@ -56,6 +56,20 @@ public final class KermlChecks implements ConstraintCheck {
       case "DISTINGUISHABLE_MEMBERS" -> distinguishable(env, model, item, c, out);
       case "MEMBER_HIDES_INHERITED" -> hides(env, model, item, c, out);
       case "VALUE_TYPE_MISMATCH", "UNIT_MISMATCH" -> values(env, model, item, c, out);
+      case "KIND_SPECIALIZATION",
+          "BINARY_SPECIALIZATION",
+          "METADATA_METACLASS",
+          "VALUE_OVERRIDING",
+          "REDEFINITION_CONFORMANCE",
+          "REDEFINITION_FEATURING_TYPES",
+          "SUBSETTING_UNIQUENESS",
+          "FEATURE_VARIABILITY",
+          "FILTER_BOOLEAN" -> {
+        var kerml = Kerml.cached(env, model);
+        synchronized (kerml) {
+          KermlStructureChecks.check(env, kerml, model, item, c, out);
+        }
+      }
       default -> {}
     }
     return out;
@@ -68,7 +82,7 @@ public final class KermlChecks implements ConstraintCheck {
         : Dialect.KERML;
   }
 
-  private static void add(
+  static void add(
       List<Finding> out, Constraint c, Item item, String path, String message, UUID... related) {
     var ids = new ArrayList<UUID>();
     ids.add(item.id());
@@ -117,21 +131,12 @@ public final class KermlChecks implements ConstraintCheck {
 
   private static void literalType(
       Kerml kerml, Item item, Expressions.Text text, Constraint c, List<Finding> out) {
-    var literal = literalTypeName(text.expr());
-    if (literal == null) return;
-    var type = library(kerml, item, literal);
+    var type = Typing.of(kerml, text.expr(), item.id());
     if (type == null) return;
     for (var t : kerml.effectiveTypes(item.id())) {
       // A user type (Count :> Natural) is checked as the ScalarValues type it specializes.
-      UUID primitive = null;
-      for (var name : PRIMITIVES) {
-        var p = library(kerml, item, name);
-        if (p != null && kerml.specializes(t, p)) {
-          primitive = p;
-          break;
-        }
-      }
-      if (primitive != null && !kerml.specializes(type, primitive))
+      var primitive = Typing.primitive(kerml, t, item.id());
+      if (primitive != null && !Typing.conforms(type, primitive))
         add(
             out,
             c,
@@ -139,54 +144,15 @@ public final class KermlChecks implements ConstraintCheck {
             "value",
             "'"
                 + text.text()
-                + "' is a "
-                + literal
-                + ", not a "
-                + kerml.qualifiedName(primitive)
-                + (primitive.equals(t) ? "" : " as " + kerml.qualifiedName(t) + " is"),
+                + "' is "
+                + article(type)
+                + ", not a ScalarValues::"
+                + primitive
+                + (kerml.qualifiedName(t).equals("ScalarValues::" + primitive)
+                    ? ""
+                    : " as " + kerml.qualifiedName(t) + " is"),
             t);
     }
-  }
-
-  /** The ScalarValues types, most specific first. */
-  static final List<String> PRIMITIVES =
-      List.of(
-          "Positive",
-          "Natural",
-          "Integer",
-          "Rational",
-          "Real",
-          "Complex",
-          "Number",
-          "NumericalValue",
-          "Boolean",
-          "String",
-          "ScalarValue");
-
-  /** The ScalarValues type of a literal value, or null when the value is not a literal. */
-  static String literalTypeName(Expr e) {
-    boolean negated = false;
-    if (e instanceof Op o && o.op().equals("-") && o.operands().size() == 1) {
-      negated = true;
-      e = o.operands().getFirst();
-    }
-    if (!(e instanceof Lit l)) return null;
-    return switch (l.kind()) {
-      case TRUE, FALSE -> negated ? null : "Boolean";
-      case STRING -> negated ? null : "String";
-      case REAL -> "Real";
-      case INTEGER -> {
-        var v = natural(l);
-        if (v == null) yield "Integer";
-        yield negated && v > 0 ? "Integer" : v > 0 ? "Positive" : "Natural";
-      }
-      default -> null;
-    };
-  }
-
-  private static UUID library(Kerml kerml, Item item, String name) {
-    var r = kerml.resolve(List.of("ScalarValues", name), item.id(), null);
-    return r != null && r.ok() ? r.element() : null;
   }
 
   private static void unit(
@@ -209,10 +175,10 @@ public final class KermlChecks implements ConstraintCheck {
               "value",
               "'"
                   + n
-                  + "' is a "
-                  + kerml.qualifiedName(unitTypes.getFirst())
-                  + ", not a "
-                  + kerml.qualifiedName(expected)
+                  + "' is "
+                  + article(kerml.qualifiedName(unitTypes.getFirst()))
+                  + ", not "
+                  + article(kerml.qualifiedName(expected))
                   + " as "
                   + kerml.qualifiedName(t)
                   + " needs",
@@ -348,6 +314,11 @@ public final class KermlChecks implements ConstraintCheck {
           }
       }
     }
+  }
+
+  /** {@code name} with its indefinite article. */
+  static String article(String name) {
+    return ("AEIOU".indexOf(Character.toUpperCase(name.charAt(0))) >= 0 ? "an " : "a ") + name;
   }
 
   /**

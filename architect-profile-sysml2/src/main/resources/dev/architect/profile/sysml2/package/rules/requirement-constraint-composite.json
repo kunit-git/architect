@@ -1,0 +1,58 @@
+{
+  "code": "REQUIREMENT_CONSTRAINT_COMPOSITE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "RequirementDefinition",
+    "RequirementUsage"
+  ],
+  "rule": {
+    "and": [
+      {
+        "all": {
+          "children": {
+            "var": "self"
+          },
+          "role": "assumptions"
+        },
+        "as": "c",
+        "satisfies": {
+          "not": {
+            "eq": [
+              {
+                "prop": "isReference",
+                "of": {
+                  "var": "c"
+                }
+              },
+              true
+            ]
+          }
+        }
+      },
+      {
+        "all": {
+          "children": {
+            "var": "self"
+          },
+          "role": "requiredConstraints"
+        },
+        "as": "c",
+        "satisfies": {
+          "not": {
+            "eq": [
+              {
+                "prop": "isReference",
+                "of": {
+                  "var": "c"
+                }
+              },
+              true
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "message": "The assumed and required constraints of {name} must be composite, not references"
+}

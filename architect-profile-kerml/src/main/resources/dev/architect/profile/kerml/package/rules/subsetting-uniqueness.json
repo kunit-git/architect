@@ -1,0 +1,10 @@
+{
+  "code": "SUBSETTING_UNIQUENESS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a nonunique feature subsets a unique one"
+}

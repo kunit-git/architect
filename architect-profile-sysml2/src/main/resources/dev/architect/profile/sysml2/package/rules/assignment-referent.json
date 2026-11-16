@@ -1,0 +1,14 @@
+{
+  "code": "ASSIGNMENT_REFERENT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AssignmentActionUsage"
+  ],
+  "rule": {
+    "present": {
+      "prop": "target"
+    }
+  },
+  "message": "Assignment {name} must name the feature it assigns"
+}

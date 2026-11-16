@@ -2,22 +2,10 @@ package dev.architect.profile.sysml2;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.commands.generic.Editor;
-import dev.architect.commands.generic.ImportItems;
 import dev.architect.commands.generic.MoveItem;
 import dev.architect.commands.generic.SetValue;
-import dev.architect.model.generic.Item;
-import dev.architect.model.generic.ItemLookup;
 import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.Text;
-import dev.architect.profile.kerml.mapping.StableIds;
-import dev.architect.profile.kerml.mapping.TextReader;
-import dev.architect.profile.kerml.syntax.Dialect;
-import dev.architect.profile.kerml.syntax.Parser;
-import dev.architect.profiles.Finding;
-import dev.architect.profiles.model.Snapshot;
-import dev.architect.testkit.Ids;
-import dev.architect.validation.SnapshotValidator;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -27,74 +15,7 @@ import org.junit.jupiter.api.Test;
  * distinguishable, and renaming or moving an element rewrites the expressions that name it in the
  * same transaction. Each check has a valid and an invalid case.
  */
-class Sysml2SemanticsTest {
-  final java.util.function.Supplier<UUID> ids = Ids.seeded(21);
-  final Editor editor =
-      new Editor(
-          Snapshot.create(ids.get(), "Semantics", Sysml2Environments.sysml()), ids, 100, Map.of());
-
-  /** Reads {@code text} into the model, its top-level elements owned by the root. */
-  void load(String text) {
-    var parsed = Parser.parse(text, Dialect.SYSML);
-    assertEquals(List.of(), parsed.diagnostics());
-    var read =
-        TextReader.read(
-            Sysml2Environments.sysml(),
-            Sysml2Language.SYSML,
-            ItemLookup.of(List.of()),
-            List.of(new TextReader.Source("text", parsed.root(), Dialect.SYSML)),
-            "",
-            key -> StableIds.of("Semantics", key));
-    assertEquals(List.of(), read.problems());
-    var root = editor.state().snapshot().modelId();
-    var items = new ArrayList<Item>();
-    for (var i : read.items())
-      items.add(
-          i.ownerId() != null
-              ? i
-              : new Item(
-                  i.id(), root, null, i.order(), i.stereotype(), i.values(), i.extensions()));
-    try {
-      editor.execute(new ImportItems("text", items));
-    } catch (dev.architect.commands.CommandException e) {
-      var counts = new TreeMap<String, Integer>();
-      for (var d : e.problems())
-        counts.merge(
-            d.code() + " " + d.path() + ": " + d.message().replaceAll("[0-9a-f-]{36}", "ID"),
-            1,
-            Integer::sum);
-      counts.forEach((k, v) -> System.out.println("STRUCT " + v + " " + k));
-      throw e;
-    }
-  }
-
-  List<String> codes() {
-    return new SnapshotValidator()
-        .all(editor.state().snapshot()).stream().map(f -> f.diagnostic().code()).sorted().toList();
-  }
-
-  List<Finding> findings(String code) {
-    return new SnapshotValidator()
-        .all(editor.state().snapshot()).stream()
-            .filter(f -> f.diagnostic().code().equals(code))
-            .toList();
-  }
-
-  Item named(String name) {
-    return editor.state().snapshot().items().stream()
-        .filter(i -> i.values().get("name") instanceof Text t && t.value().equals(name))
-        .findFirst()
-        .orElseThrow(() -> new AssertionError("no " + name));
-  }
-
-  Value value(UUID id, String key) {
-    return editor.state().snapshot().item(id).orElseThrow().values().get(key);
-  }
-
-  Value value(String name, String key) {
-    return editor.state().snapshot().item(named(name).id()).orElseThrow().values().get(key);
-  }
-
+class Sysml2SemanticsTest extends Sysml2Fixture {
   @Test
   void namesInExpressionsResolveThroughMembersChainsAndImports() {
     load(
@@ -363,6 +284,39 @@ class Sysml2SemanticsTest {
   }
 
   @Test
+  void expressionsAreTypedByTheirOperatorsAndTheFeaturesTheyName() {
+    load(
+        """
+        package P {
+          private import ScalarValues::*;
+          part def Car {
+            attribute wheels : Natural = 4;
+            attribute spare : Natural = wheels + 1;
+            attribute delta : Integer = wheels - 5;
+            attribute share : Real = wheels / 2;
+            attribute heavy : Boolean = wheels > 4 and not (spare == 0);
+            attribute label : String = "car " + "one";
+            attribute pick : Real = if heavy ? 1.5 else wheels;
+            attribute n : Natural = wheels * spare;
+          }
+        }
+        """);
+    assertEquals(List.of(), codes());
+    editor.execute(SetValue.of(named("spare").id(), "value", new Text("wheels - 1")));
+    editor.execute(SetValue.of(named("heavy").id(), "value", new Text("wheels * 2")));
+    editor.execute(SetValue.of(named("label").id(), "value", new Text("heavy or false")));
+    editor.execute(SetValue.of(named("n").id(), "value", new Text("wheels / 2")));
+    var bad = findings("VALUE_TYPE_MISMATCH");
+    assertEquals(
+        List.of(
+            "'heavy or false' is a Boolean, not a ScalarValues::String",
+            "'wheels * 2' is a Natural, not a ScalarValues::Boolean",
+            "'wheels - 1' is an Integer, not a ScalarValues::Natural",
+            "'wheels / 2' is a Rational, not a ScalarValues::Natural"),
+        bad.stream().map(f -> f.diagnostic().message()).sorted().toList());
+  }
+
+  @Test
   void quantityValuesHaveUnitsOfTheirQuantity() {
     load(
         """
@@ -448,7 +402,7 @@ class Sysml2SemanticsTest {
         findings("MEMBER_HIDES_INHERITED").getFirst().diagnostic().message());
     var unit = findings("UNIT_MISMATCH").getFirst().diagnostic();
     assertEquals(
-        "'m' is a ISQBase::LengthUnit, not a ISQSpaceTime::SpeedUnit as ISQSpaceTime::SpeedValue"
+        "'m' is an ISQBase::LengthUnit, not an ISQSpaceTime::SpeedUnit as ISQSpaceTime::SpeedValue"
             + " needs",
         unit.message());
     assertEquals(new Text("0 [m]"), value(unit.ids().getFirst(), "value"));

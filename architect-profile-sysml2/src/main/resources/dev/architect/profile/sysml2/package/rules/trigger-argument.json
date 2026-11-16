@@ -1,0 +1,10 @@
+{
+  "code": "TRIGGER_ARGUMENT",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AcceptActionUsage"
+  ],
+  "capability": "org.architect.sysml2.semantics",
+  "message": "a change trigger's condition is not Boolean or a time trigger's delay is not a duration"
+}

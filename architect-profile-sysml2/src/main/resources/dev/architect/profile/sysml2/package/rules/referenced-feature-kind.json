@@ -1,0 +1,11 @@
+{
+  "code": "REFERENCED_FEATURE_KIND",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "EventOccurrenceUsage",
+    "AssertConstraintUsage"
+  ],
+  "capability": "org.architect.sysml2.semantics",
+  "message": "what a perform, exhibit, include, satisfy, event or assert usage references is not of the kind it requires"
+}

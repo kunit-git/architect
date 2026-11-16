@@ -1,0 +1,59 @@
+{
+  "code": "END_FEATURE_FLAGS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "isEnd"
+          },
+          true
+        ]
+      },
+      {
+        "not": {
+          "or": [
+            {
+              "eq": [
+                {
+                  "prop": "isDerived"
+                },
+                true
+              ]
+            },
+            {
+              "eq": [
+                {
+                  "prop": "isAbstract"
+                },
+                true
+              ]
+            },
+            {
+              "eq": [
+                {
+                  "prop": "isComposite"
+                },
+                true
+              ]
+            },
+            {
+              "eq": [
+                {
+                  "prop": "isPortion"
+                },
+                true
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "End feature {name} must not be derived, abstract, composite or a portion"
+}

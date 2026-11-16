@@ -1,0 +1,11 @@
+{
+  "code": "FILTER_BOOLEAN",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Import",
+    "ElementFilter"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a filter condition is not Boolean"
+}

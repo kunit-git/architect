@@ -104,13 +104,27 @@
       "libraries/semantic-library.json"
     ],
     "rules": [
+      "rules/binary-specialization.json",
       "rules/distinguishable-members.json",
+      "rules/end-feature-flags.json",
       "rules/expression-syntax.json",
+      "rules/feature-chain.json",
       "rules/feature-end-no-direction.json",
+      "rules/feature-variability.json",
+      "rules/filter-boolean.json",
+      "rules/import-top-level-private.json",
+      "rules/kind-specialization.json",
       "rules/member-hides-inherited.json",
+      "rules/metadata-metaclass.json",
       "rules/multiplicity-invalid.json",
       "rules/name-unresolved.json",
+      "rules/redefinition-conformance.json",
+      "rules/redefinition-featuring-types.json",
+      "rules/specific-not-conjugated.json",
+      "rules/subsetting-uniqueness.json",
+      "rules/type-operands.json",
       "rules/unit-mismatch.json",
+      "rules/value-overriding.json",
       "rules/value-type-mismatch.json"
     ]
   }

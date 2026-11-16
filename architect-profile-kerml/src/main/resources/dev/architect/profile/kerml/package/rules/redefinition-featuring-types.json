@@ -1,0 +1,10 @@
+{
+  "code": "REDEFINITION_FEATURING_TYPES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a feature redefines a feature of its own owner"
+}

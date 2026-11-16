@@ -1,0 +1,92 @@
+{
+  "code": "ATTRIBUTE_FEATURES_NONCOMPOSITE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "AttributeDefinition",
+    "AttributeUsage"
+  ],
+  "rule": {
+    "all": {
+      "select": {
+        "children": {
+          "var": "self"
+        }
+      },
+      "as": "c",
+      "where": {
+        "and": [
+          {
+            "isA": "Usage",
+            "of": {
+              "var": "c"
+            }
+          },
+          {
+            "not": {
+              "isA": "AttributeUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "ReferenceUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "present": {
+                "prop": "direction",
+                "of": {
+                  "var": "c"
+                }
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "EventOccurrenceUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "org.architect.kerml:Connector",
+              "of": {
+                "var": "c"
+              }
+            }
+          },
+          {
+            "not": {
+              "isA": "MetadataUsage",
+              "of": {
+                "var": "c"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "as": "c",
+    "satisfies": {
+      "eq": [
+        {
+          "prop": "isReference",
+          "of": {
+            "var": "c"
+          }
+        },
+        true
+      ]
+    }
+  },
+  "message": "Attribute {name} owns a composite feature; the features of an attribute are references"
+}

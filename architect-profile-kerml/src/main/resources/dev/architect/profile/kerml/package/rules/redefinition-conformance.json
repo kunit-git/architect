@@ -1,0 +1,10 @@
+{
+  "code": "REDEFINITION_CONFORMANCE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a redefining feature does not keep the end or direction of what it redefines"
+}

@@ -70,6 +70,14 @@
                 "var": "c"
               }
             }
+          },
+          {
+            "not": {
+              "isA": "MetadataUsage",
+              "of": {
+                "var": "c"
+              }
+            }
           }
         ]
       }

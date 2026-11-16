@@ -1,0 +1,66 @@
+{
+  "code": "INDIVIDUAL_DEFINITION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OccurrenceUsage"
+  ],
+  "rule": {
+    "and": [
+      {
+        "le": [
+          {
+            "count": {
+              "select": {
+                "follow": "types"
+              },
+              "as": "t",
+              "where": {
+                "eq": [
+                  {
+                    "prop": "isIndividual",
+                    "of": {
+                      "var": "t"
+                    }
+                  },
+                  true
+                ]
+              }
+            }
+          },
+          1
+        ]
+      },
+      {
+        "implies": [
+          {
+            "eq": [
+              {
+                "prop": "isIndividual"
+              },
+              true
+            ]
+          },
+          {
+            "any": {
+              "follow": "types"
+            },
+            "as": "t",
+            "satisfies": {
+              "eq": [
+                {
+                  "prop": "isIndividual",
+                  "of": {
+                    "var": "t"
+                  }
+                },
+                true
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "Individual {name} must be defined by exactly one individual definition"
+}

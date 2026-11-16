@@ -413,11 +413,16 @@ public final class TextReader {
       return;
     }
     if (kind.equals("package") && e.has("library")) stereotype = s("LibraryPackage");
-    // 'snapshot t0 { … }', 'timeslice t { … }': a portion of an occurrence (SysML 2.0 §8.2.2.8).
+    // 'snapshot t0 { … }', 'timeslice t { … }', 'individual a : C { … }': a portion of an
+    // occurrence or an individual one (SysML 2.0 §8.2.2.8, PortionUsage and IndividualUsage).
     if (kind.isEmpty()
         && language.kind("occurrence") != null
         && e.modifiers().stream()
-            .anyMatch(m -> "snapshot".equals(m.keyword()) || "timeslice".equals(m.keyword())))
+            .anyMatch(
+                m ->
+                    "snapshot".equals(m.keyword())
+                        || "timeslice".equals(m.keyword())
+                        || "individual".equals(m.keyword())))
       stereotype = language.kind("occurrence");
     // An interface's ends are port usages (SysML 2.0 §8.2.2.14: 'end p : ~FuelPort').
     if (kind.isEmpty() && e.has("end") && owner != null && isInterface(owner.stereotype))

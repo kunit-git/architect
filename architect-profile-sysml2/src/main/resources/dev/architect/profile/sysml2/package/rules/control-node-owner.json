@@ -1,0 +1,29 @@
+{
+  "code": "CONTROL_NODE_OWNER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ControlNode"
+  ],
+  "rule": {
+    "or": [
+      {
+        "isA": "ActionDefinition",
+        "of": {
+          "owner": {
+            "var": "self"
+          }
+        }
+      },
+      {
+        "isA": "ActionUsage",
+        "of": {
+          "owner": {
+            "var": "self"
+          }
+        }
+      }
+    ]
+  },
+  "message": "Control node {name} must be owned by an action definition or action usage"
+}

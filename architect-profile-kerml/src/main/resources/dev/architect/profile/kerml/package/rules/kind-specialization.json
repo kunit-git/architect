@@ -1,0 +1,10 @@
+{
+  "code": "KIND_SPECIALIZATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Classifier"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a type specializes a type of an incompatible kind"
+}

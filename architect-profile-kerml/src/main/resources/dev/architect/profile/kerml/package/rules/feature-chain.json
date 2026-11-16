@@ -1,0 +1,45 @@
+{
+  "code": "FEATURE_CHAIN",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "rule": {
+    "and": [
+      {
+        "or": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "chains"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "isA": "ChainFeature",
+            "of": {
+              "follow": "chains"
+            }
+          }
+        ]
+      },
+      {
+        "not": {
+          "contains": [
+            {
+              "prop": "chains"
+            },
+            {
+              "var": "self"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "{name} must chain no features or more than one, and not itself"
+}

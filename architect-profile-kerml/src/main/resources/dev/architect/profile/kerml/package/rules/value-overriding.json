@@ -1,0 +1,10 @@
+{
+  "code": "VALUE_OVERRIDING",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a feature value overrides a bound value"
+}

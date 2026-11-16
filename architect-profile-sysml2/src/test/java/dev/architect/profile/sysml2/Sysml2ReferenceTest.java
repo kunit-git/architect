@@ -59,7 +59,19 @@ class Sysml2ReferenceTest {
         Sysml2Profile.releasedPackages().stream()
             .filter(x -> x.version().equals(Version.parse(version)))
             .findFirst()
-            .orElseThrow();
+            .orElseThrow(
+                () ->
+                    new AssertionError(
+                        "no released "
+                            + version
+                            + " among "
+                            + Sysml2Profile.releasedPackages().stream()
+                                .map(x -> x.version().toString())
+                                .toList()
+                            + "; index "
+                            + Sysml2Profile.class.getResource(Sysml2Profile.RELEASED + "index.txt")
+                            + " from "
+                            + Sysml2Profile.class.getProtectionDomain().getCodeSource()));
     var loaded = Profiles.compile(p, Repository.empty(), INSTALLED);
     assertTrue(loaded.problems().isEmpty(), loaded.problems().toString());
     return loaded.environment();

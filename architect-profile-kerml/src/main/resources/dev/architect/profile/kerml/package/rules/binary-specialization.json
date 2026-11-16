@@ -1,0 +1,11 @@
+{
+  "code": "BINARY_SPECIALIZATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Association",
+    "Connector"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "an association or connector with more than two ends specializes Links::BinaryLink"
+}

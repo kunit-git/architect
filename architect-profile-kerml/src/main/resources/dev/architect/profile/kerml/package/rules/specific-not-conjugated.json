@@ -1,0 +1,47 @@
+{
+  "code": "SPECIFIC_NOT_CONJUGATED",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Type"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "conjugates"
+        }
+      },
+      {
+        "not": {
+          "or": [
+            {
+              "present": {
+                "children": {
+                  "var": "self"
+                },
+                "role": "specializations"
+              }
+            },
+            {
+              "present": {
+                "prop": "types"
+              }
+            },
+            {
+              "present": {
+                "prop": "subsets"
+              }
+            },
+            {
+              "present": {
+                "prop": "redefines"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "message": "{name} is conjugated and so cannot specialize other types"
+}

@@ -297,6 +297,7 @@ public final class Kerml {
       if (name == null && !chain.isEmpty()) name = effectiveName(chain.getLast());
       if (name == null)
         for (var key : implicit.referenceProperties()) {
+          if (implicit.unnamedReferences().contains(key)) continue;
           var r = refs(item, key);
           if (!r.isEmpty()) {
             name = effectiveName(r.getFirst());
@@ -487,7 +488,7 @@ public final class Kerml {
   }
 
   /** The features {@code feature} redefines, directly or through what those redefine. */
-  Set<UUID> redefinedBy(UUID feature) {
+  public Set<UUID> redefinedBy(UUID feature) {
     var out = new LinkedHashSet<UUID>();
     var todo = new ArrayDeque<UUID>(List.of(feature));
     while (!todo.isEmpty()) {
@@ -819,6 +820,17 @@ public final class Kerml {
   }
 
   // ---- derived features -----------------------------------------------------------------------
+
+  /** The types {@code type} specializes, transitively, itself excluded; nearest first. */
+  public List<UUID> supertypes(UUID type) {
+    var out = new LinkedHashSet<UUID>();
+    var todo = new ArrayDeque<>(generals(type));
+    while (!todo.isEmpty()) {
+      var t = todo.removeFirst();
+      if (!t.equals(type) && out.add(t)) todo.addAll(generals(t));
+    }
+    return List.copyOf(out);
+  }
 
   /** True if {@code type} is {@code general} or specializes it, transitively. */
   public boolean specializes(UUID type, UUID general) {

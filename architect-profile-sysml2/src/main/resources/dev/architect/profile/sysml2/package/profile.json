@@ -18,6 +18,10 @@
     {
       "id": "org.architect.sysml2.text",
       "version": 1
+    },
+    {
+      "id": "org.architect.sysml2.semantics",
+      "version": 1
     }
   ],
   "entryPoints": {
@@ -119,28 +123,45 @@
     ],
     "rules": [
       "rules/action-usage-definition.json",
+      "rules/assignment-referent.json",
+      "rules/attribute-features-noncomposite.json",
       "rules/attribute-usage-definition.json",
       "rules/binary-connector.json",
       "rules/calculation-usage-definition.json",
       "rules/connection-usage-definition.json",
       "rules/constraint-usage-definition.json",
+      "rules/control-node-composite.json",
+      "rules/control-node-owner.json",
       "rules/decision-node-incoming.json",
       "rules/enumeration-usage-definition.json",
+      "rules/flow-definition-ends.json",
       "rules/fork-node-incoming.json",
+      "rules/guard-boolean.json",
+      "rules/individual-definition.json",
       "rules/item-usage-definition.json",
       "rules/join-node-outgoing.json",
       "rules/merge-node-outgoing.json",
       "rules/metadata-usage-definition.json",
+      "rules/objective-composite.json",
       "rules/occurrence-usage-definition.json",
+      "rules/parallel-state-transitions.json",
       "rules/part-usage-part-definition.json",
       "rules/port-definition-noncomposite.json",
       "rules/port-usage-definition.json",
       "rules/port-usage-nested-not-composite.json",
+      "rules/portion-owner.json",
       "rules/redefinition-cycle.json",
+      "rules/referenced-feature-kind.json",
+      "rules/requirement-constraint-composite.json",
       "rules/requirement-usage-definition.json",
       "rules/self-specialization.json",
       "rules/specialization-cycle.json",
       "rules/subsetting-cycle.json",
+      "rules/transition-trigger-source.json",
+      "rules/trigger-argument.json",
+      "rules/variant-owner.json",
+      "rules/variation-features.json",
+      "rules/variation-specialization.json",
       "rules/view-usage-definition.json"
     ],
     "notation": [

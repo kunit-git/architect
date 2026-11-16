@@ -15,7 +15,10 @@ import java.util.*;
  * general, they do not add names a lookup would otherwise miss.
  */
 public record Implicit(
-    List<Entry> entries, List<String> referenceProperties, List<String> redefiningRoles) {
+    List<Entry> entries,
+    List<String> referenceProperties,
+    List<String> redefiningRoles,
+    Set<String> unnamedReferences) {
   /**
    * Items of {@code stereotype} implicitly specialize the element named {@code general}, or, when
    * they relate exactly two ends, {@code binaryGeneral} (KerML: a binary association specializes
@@ -31,10 +34,22 @@ public record Implicit(
     entries = List.copyOf(entries);
     referenceProperties = List.copyOf(referenceProperties);
     redefiningRoles = List.copyOf(redefiningRoles);
+    unnamedReferences = Set.copyOf(unnamedReferences);
   }
 
   public Implicit(List<Entry> entries) {
-    this(entries, List.of(), List.of());
+    this(entries, List.of(), List.of(), Set.of());
+  }
+
+  /**
+   * These entries, with {@code properties} among the reference properties that do not name their
+   * usage (SysML 2.0 Usage::namingFeature: a satisfy or event usage is not named by what it
+   * references, a perform usage is).
+   */
+  public Implicit withUnnamedReferences(Set<String> properties) {
+    var all = new HashSet<>(unnamedReferences);
+    all.addAll(properties);
+    return new Implicit(entries, referenceProperties, redefiningRoles, all);
   }
 
   /**
@@ -45,7 +60,7 @@ public record Implicit(
   public Implicit withRedefiningRoles(List<String> roles) {
     var all = new ArrayList<>(redefiningRoles);
     for (var r : roles) if (!all.contains(r)) all.add(r);
-    return new Implicit(entries, referenceProperties, all);
+    return new Implicit(entries, referenceProperties, all, unnamedReferences);
   }
 
   /**
@@ -56,7 +71,7 @@ public record Implicit(
   public Implicit withReferences(List<String> properties) {
     var all = new ArrayList<>(referenceProperties);
     for (var p : properties) if (!all.contains(p)) all.add(p);
-    return new Implicit(entries, all, redefiningRoles);
+    return new Implicit(entries, all, redefiningRoles, unnamedReferences);
   }
 
   private static Entry k(String stereotype, String general) {
@@ -103,7 +118,7 @@ public record Implicit(
   public Implicit before(List<Entry> first) {
     var all = new ArrayList<>(first);
     all.addAll(entries);
-    return new Implicit(all, referenceProperties, redefiningRoles);
+    return new Implicit(all, referenceProperties, redefiningRoles, unnamedReferences);
   }
 
   /** The implicit general of {@code item}, or null when it has none or it is not loaded. */

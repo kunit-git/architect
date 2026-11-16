@@ -1,0 +1,36 @@
+{
+  "code": "TRANSITION_TRIGGER_SOURCE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "TransitionUsage"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "and": [
+          {
+            "present": {
+              "children": {
+                "var": "self"
+              },
+              "role": "trigger"
+            }
+          },
+          {
+            "present": {
+              "prop": "source"
+            }
+          }
+        ]
+      },
+      {
+        "isA": "StateUsage",
+        "of": {
+          "follow": "source"
+        }
+      }
+    ]
+  },
+  "message": "Transition {name} has a trigger but its source is not a state"
+}

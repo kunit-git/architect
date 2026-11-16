@@ -1,0 +1,29 @@
+{
+  "code": "IMPORT_TOP_LEVEL_PRIVATE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Import"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "isA": "RootNamespace",
+        "of": {
+          "owner": {
+            "var": "self"
+          }
+        }
+      },
+      {
+        "eq": [
+          {
+            "prop": "visibility"
+          },
+          "private"
+        ]
+      }
+    ]
+  },
+  "message": "A top-level import must be private"
+}

@@ -7,8 +7,10 @@ reader in `architect-profile-kerml` (phase 2); and phase 3: `org.architect.kerml
 resident libraries, and the 1.x → 2.0.0 migration. Phase 4 so far (kerml 1.1.0, sysml2 2.1.0, in
 development): the `EditPolicy` contract, expressions parsed and their names resolved and checked,
 names in expressions following renames and moves, multiplicity, distinguishability (inherited
-members included), end, typing, literal value type and unit checks, derived effective types and
-inherited features, and SysML declarations and inherited ports on the resolver. The text
+members included), end, typing, expression type and unit checks, derived effective types and
+inherited features, SysML declarations and inherited ports on the resolver, and the KerML and
+SysML validation constraints mapped one by one (64 KerML and 78 SysML rows: a rule, a resolver
+check, or the representation that settles them; the rest stay open in the coverage maps). The text
 notation contract, text view and interchange are the
 [phased plan](../roadmap.md#sysml-2-and-kerml).
 Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).

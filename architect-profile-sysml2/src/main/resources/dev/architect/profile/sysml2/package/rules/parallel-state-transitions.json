@@ -1,0 +1,11 @@
+{
+  "code": "PARALLEL_STATE_TRANSITIONS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "StateDefinition",
+    "StateUsage"
+  ],
+  "capability": "org.architect.sysml2.semantics",
+  "message": "a transition enters or leaves a subaction of a parallel state"
+}

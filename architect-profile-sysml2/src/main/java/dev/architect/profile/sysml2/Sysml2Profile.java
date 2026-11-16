@@ -21,9 +21,9 @@ import java.util.TreeMap;
 /**
  * The SysML v2 language bundled with Architect (docs/sysml-design.md): the {@code
  * org.architect.sysml2} profile package shipped as resources of this module. The package is data
- * like any other profile; its only capability is {@link #TEXT} ({@link Sysml2Text}), the
- * declaration texts its notation shows, which templates cannot compose because they have no
- * conditionals.
+ * like any other profile; its capabilities are {@link #TEXT} ({@link Sysml2Text}), the declaration
+ * texts its notation shows, which templates cannot compose because they have no conditionals, and
+ * {@link #SEMANTICS} ({@link Sysml2Checks}), the constraints that need the KerML resolver.
  */
 public final class Sysml2Profile {
   public static final ProfileId ID = new ProfileId("org.architect.sysml2");
@@ -38,6 +38,10 @@ public final class Sysml2Profile {
 
   public static final String NS = ID.value();
   public static final CapabilityRef TEXT = new CapabilityRef("org.architect.sysml2.text", 1);
+
+  /** The SysML constraints that need the KerML resolver ({@link Sysml2Checks}). */
+  public static final CapabilityRef SEMANTICS =
+      new CapabilityRef("org.architect.sysml2.semantics", 1);
 
   private static final String RESOURCES = "/dev/architect/profile/sysml2/package/";
   private static final String ARCHIVE =
@@ -155,6 +159,7 @@ public final class Sysml2Profile {
                 dev.architect.profile.kerml.KermlProfile.SEMANTICS,
                 new dev.architect.profile.kerml.KermlSemantics(Sysml2Language.SYSML.implicit()))
             .with(TEXT, new Sysml2Text())
+            .with(SEMANTICS, new Sysml2Checks())
             .withBundled(bundled);
     for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
     return installed;

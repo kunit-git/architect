@@ -1,0 +1,19 @@
+{
+  "code": "CONTROL_NODE_COMPOSITE",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "ControlNode"
+  ],
+  "rule": {
+    "not": {
+      "eq": [
+        {
+          "prop": "isReference"
+        },
+        true
+      ]
+    }
+  },
+  "message": "Control node {name} must be composite, not a reference"
+}

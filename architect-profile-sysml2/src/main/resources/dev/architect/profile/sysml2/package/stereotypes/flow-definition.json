@@ -3,6 +3,7 @@
   "label": "Flow definition",
   "treeIcon": "F",
   "specializes": [
-    "ActionDefinition"
+    "ActionDefinition",
+    "org.architect.kerml:Interaction"
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "code": "VARIATION_FEATURES",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Definition",
+    "Usage"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "eq": [
+          {
+            "prop": "isVariation"
+          },
+          true
+        ]
+      },
+      {
+        "eq": [
+          {
+            "count": {
+              "select": {
+                "children": {
+                  "var": "self"
+                }
+              },
+              "as": "c",
+              "where": {
+                "isA": "org.architect.kerml:Feature",
+                "of": {
+                  "var": "c"
+                }
+              }
+            }
+          },
+          {
+            "count": {
+              "children": {
+                "var": "self"
+              },
+              "role": "variants"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "Variation {name} owns features other than its variants"
+}

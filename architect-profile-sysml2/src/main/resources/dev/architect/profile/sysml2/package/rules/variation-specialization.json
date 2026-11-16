@@ -1,0 +1,11 @@
+{
+  "code": "VARIATION_SPECIALIZATION",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Definition",
+    "Usage"
+  ],
+  "capability": "org.architect.sysml2.semantics",
+  "message": "a variation specializes another variation"
+}

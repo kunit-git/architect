@@ -84,7 +84,7 @@ sysml:AcceptActionUsage::[checkAcceptActionUsageTriggerActionSpecialization],ope
 sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadArgument],open,,
 sysml:AcceptActionUsage::[deriveAcceptActionUsagePayloadParameter],open,,
 sysml:AcceptActionUsage::[deriveAcceptActionUsageReceiverArgument],open,,
-sysml:AcceptActionUsage::[validateAcceptActionUsageParameters],open,,
+sysml:AcceptActionUsage::[validateAcceptActionUsageParameters],folded,AcceptActionUsage.payload AcceptActionUsage.via,The payload and receiver parameters are the payload text and via
 sysml:AcceptActionUsage::isTriggerAction(),open,,
 sysml:AcceptActionUsage::payloadArgument,open,,
 sysml:AcceptActionUsage::payloadParameter,open,,
@@ -104,7 +104,7 @@ sysml:ActionUsage::inputParameter(),open,,
 sysml:ActionUsage::inputParameters(),open,,
 sysml:ActionUsage::isSubactionUsage(),open,,
 sysml:ActorMembership,open,,
-sysml:ActorMembership::[validateActorMembershipOwningType],open,,
+sysml:ActorMembership::[validateActorMembershipOwningType],implemented,RequirementDefinition/actors RequirementUsage/actors CaseDefinition/actors CaseUsage/actors generic:INVALID_OWNER_ROLE,Actors are a containment role of requirements and cases only
 sysml:ActorMembership::ownedActorParameter,open,,
 sysml:AllocationDefinition,partial,AllocationDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:AllocationDefinition::[checkAllocationDefinitionSpecialization],open,,
@@ -126,7 +126,7 @@ sysml:AnalysisCaseUsage::resultExpression,open,,
 sysml:AssertConstraintUsage,partial,AssertConstraintUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AssertConstraintUsage::[checkAssertConstraintUsageSpecialization],open,,
 sysml:AssertConstraintUsage::[deriveAssertConstraintUsageAssertedConstraint],open,,
-sysml:AssertConstraintUsage::[validateAssertConstraintUsageReference],open,,
+sysml:AssertConstraintUsage::[validateAssertConstraintUsageReference],implemented,check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:AssertConstraintUsage::assertedConstraint,open,,
 sysml:AssignmentActionUsage,partial,AssignmentActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AssignmentActionUsage::[checkAssignmentActionUsageAccessedFeatureRedefinition],open,,
@@ -137,16 +137,16 @@ sysml:AssignmentActionUsage::[checkAssignmentActionUsageSubactionSpecialization]
 sysml:AssignmentActionUsage::[deriveAssignmentActionUsageReferent],open,,
 sysml:AssignmentActionUsage::[deriveAssignmentActionUsageValueExpression],open,,
 sysml:AssignmentActionUsage::[deriveAssignmentUsageTargetArgument],open,,
-sysml:AssignmentActionUsage::[validateAssignmentActionUsageReferent],open,,
+sysml:AssignmentActionUsage::[validateAssignmentActionUsageReferent],implemented,AssignmentActionUsage.target rule:ASSIGNMENT_REFERENT,
 sysml:AssignmentActionUsage::[validateAssignmentActionUsage],open,,
 sysml:AssignmentActionUsage::referent,open,,
 sysml:AssignmentActionUsage::targetArgument,open,,
 sysml:AssignmentActionUsage::valueExpression,open,,
 sysml:AttributeDefinition,partial,AttributeDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:AttributeDefinition::[validateAttributeDefinitionFeatures],open,,
+sysml:AttributeDefinition::[validateAttributeDefinitionFeatures],implemented,rule:ATTRIBUTE_FEATURES_NONCOMPOSITE,"Attribute, reference, directed, event, connector and metadata usages are references by kind"
 sysml:AttributeUsage,partial,AttributeUsage,Stereotype without KerML resolution (SV2-01)
 sysml:AttributeUsage::[checkAttributeUsageSpecialization],open,,
-sysml:AttributeUsage::[validateAttributeUsageFeatures],open,,
+sysml:AttributeUsage::[validateAttributeUsageFeatures],implemented,rule:ATTRIBUTE_FEATURES_NONCOMPOSITE,"Attribute, reference, directed, event, connector and metadata usages are references by kind"
 sysml:AttributeUsage::[validateAttributeUsageIsReference],implemented,AttributeUsage.isReference,Derived true by org.architect.sysml2.text (SV2-03); Sysml2ReferenceTest
 sysml:AttributeUsage::attributeDefinition,implemented,rule:ATTRIBUTE_USAGE_DEFINITION,"Types are KerML data types, so library ScalarValues::Real types an attribute (SV2-04)"
 sysml:AttributeUsage::isReference,derived,AttributeUsage.isReference,Always true (SV2-03)
@@ -165,9 +165,9 @@ sysml:CaseDefinition::[checkCaseDefinitionSpecialization],open,,
 sysml:CaseDefinition::[deriveCaseDefinitionActorParameter],open,,
 sysml:CaseDefinition::[deriveCaseDefinitionObjectiveRequirement],open,,
 sysml:CaseDefinition::[deriveCaseDefinitionSubjectParameter],open,,
-sysml:CaseDefinition::[validateCaseDefinitionOnlyOneObjective],open,,
-sysml:CaseDefinition::[validateCaseDefinitionOnlyOneSubject],open,,
-sysml:CaseDefinition::[validateCaseDefinitionSubjectParameterPosition],open,,
+sysml:CaseDefinition::[validateCaseDefinitionOnlyOneObjective],implemented,CaseDefinition/objective generic:TOO_MANY_CHILDREN,The objective role holds at most one
+sysml:CaseDefinition::[validateCaseDefinitionOnlyOneSubject],implemented,CaseDefinition/subject generic:TOO_MANY_CHILDREN,The subject role holds at most one
+sysml:CaseDefinition::[validateCaseDefinitionSubjectParameterPosition],folded,CaseDefinition/subject,"The subject is a role of its own, read and printed as the first parameter"
 sysml:CaseDefinition::actorParameter,open,,
 sysml:CaseDefinition::objectiveRequirement,open,,
 sysml:CaseDefinition::subjectParameter,open,,
@@ -177,9 +177,9 @@ sysml:CaseUsage::[checkCaseUsageSubcaseSpecialization],open,,
 sysml:CaseUsage::[deriveCaseUsageActorParameter],open,,
 sysml:CaseUsage::[deriveCaseUsageObjectiveRequirement],open,,
 sysml:CaseUsage::[deriveCaseUsageSubjectParameter],open,,
-sysml:CaseUsage::[validateCaseUsageOnlyOneObjective],open,,
-sysml:CaseUsage::[validateCaseUsageOnlyOneSubject],open,,
-sysml:CaseUsage::[validateCaseUsageSubjectParameterPosition],open,,
+sysml:CaseUsage::[validateCaseUsageOnlyOneObjective],implemented,CaseUsage/objective generic:TOO_MANY_CHILDREN,The objective role holds at most one
+sysml:CaseUsage::[validateCaseUsageOnlyOneSubject],implemented,CaseUsage/subject generic:TOO_MANY_CHILDREN,The subject role holds at most one
+sysml:CaseUsage::[validateCaseUsageSubjectParameterPosition],folded,CaseUsage/subject,"The subject is a role of its own, read and printed as the first parameter"
 sysml:CaseUsage::actorParameter,open,,
 sysml:CaseUsage::caseDefinition,open,,
 sysml:CaseUsage::objectiveRequirement,open,,
@@ -191,8 +191,8 @@ sysml:ConcernUsage::[checkConcernUsageFramedConcernSpecialization],open,,
 sysml:ConcernUsage::[checkConcernUsageSpecialization],open,,
 sysml:ConcernUsage::concernDefinition,open,,
 sysml:ConjugatedPortDefinition,open,,
-sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionConjugatedPortDefinitionIsEmpty],open,,
-sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionOriginalPortDefinition],open,,
+sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionConjugatedPortDefinitionIsEmpty],folded,PortUsage.isConjugated,Conjugated port definitions are not stored: a conjugated typing is the original definition with isConjugated
+sysml:ConjugatedPortDefinition::[validateConjugatedPortDefinitionOriginalPortDefinition],folded,PortUsage.isConjugated,Conjugated port definitions are not stored: a conjugated typing is the original definition with isConjugated
 sysml:ConjugatedPortDefinition::effectiveName(),open,,
 sysml:ConjugatedPortDefinition::originalPortDefinition,open,,
 sysml:ConjugatedPortDefinition::ownedPortConjugator,open,,
@@ -203,7 +203,7 @@ sysml:ConjugatedPortTyping::portDefinition,open,,
 sysml:ConnectionDefinition,partial,ConnectionDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:ConnectionDefinition::[checkConnectionDefinitionBinarySpecialization],open,,
 sysml:ConnectionDefinition::[checkConnectionDefinitionSpecializations],open,,
-sysml:ConnectionDefinition::[validateConnectionDefinitionIsSufficient],open,,
+sysml:ConnectionDefinition::[validateConnectionDefinitionIsSufficient],derived,ConnectionDefinition,Sufficient by kind; isSufficient is not consulted for connection definitions
 sysml:ConnectionDefinition::connectionEnd,open,,
 sysml:ConnectionDefinition::isSufficient,open,,
 sysml:ConnectionUsage,partial,ConnectionUsage,Stereotype without KerML resolution (SV2-01)
@@ -222,16 +222,16 @@ sysml:ConstraintUsage::modelLevelEvaluable(),open,,
 sysml:ConstraintUsage::namingFeature(),open,,
 sysml:ControlNode,abstract,ControlNode,
 sysml:ControlNode::[checkControlNodeSpecialization],open,,
-sysml:ControlNode::[validateControlNodeIncomingSuccessions],open,,
-sysml:ControlNode::[validateControlNodeIsComposite],open,,
-sysml:ControlNode::[validateControlNodeOutgoingSuccessions],open,,
-sysml:ControlNode::[validateControlNodeOwningType],open,,
+sysml:ControlNode::[validateControlNodeIncomingSuccessions],derived,ControlNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
+sysml:ControlNode::[validateControlNodeIsComposite],implemented,rule:CONTROL_NODE_COMPOSITE,
+sysml:ControlNode::[validateControlNodeOutgoingSuccessions],derived,ControlNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
+sysml:ControlNode::[validateControlNodeOwningType],implemented,rule:CONTROL_NODE_OWNER,
 sysml:ControlNode::multiplicityHasBounds(),open,,
 sysml:DecisionNode,partial,DecisionNode,Stereotype without KerML resolution (SV2-01)
 sysml:DecisionNode::[checkDecisionNodeOutgoingSuccessionSpecialization],open,,
 sysml:DecisionNode::[checkDecisionNodeSpecialization],open,,
 sysml:DecisionNode::[validateDecisionNodeIncomingSuccessions],implemented,rule:DECISION_NODE_INCOMING,
-sysml:DecisionNode::[validateDecisionNodeOutgoingSuccessions],open,,
+sysml:DecisionNode::[validateDecisionNodeOutgoingSuccessions],derived,DecisionNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
 sysml:Definition,partial,Definition,Stereotype without KerML resolution (SV2-01)
 sysml:Definition::[deriveDefinitionDirectedUsage],open,,
 sysml:Definition::[deriveDefinitionOwnedAction],open,,
@@ -264,9 +264,9 @@ sysml:Definition::[deriveDefinitionOwnedViewpoint],open,,
 sysml:Definition::[deriveDefinitionUsage],open,,
 sysml:Definition::[deriveDefinitionVariantMembership],open,,
 sysml:Definition::[deriveDefinitionVariant],open,,
-sysml:Definition::[validateDefinitionVariationIsAbstract],open,,
-sysml:Definition::[validateDefinitionVariationOwnedFeatureMembership],open,,
-sysml:Definition::[validateDefinitionVariationSpecialization],open,,
+sysml:Definition::[validateDefinitionVariationIsAbstract],derived,Definition.isVariation,A variation is abstract by kind: isAbstract is implied by isVariation
+sysml:Definition::[validateDefinitionVariationOwnedFeatureMembership],implemented,Definition/variants rule:VARIATION_FEATURES,
+sysml:Definition::[validateDefinitionVariationSpecialization],implemented,check:VARIATION_SPECIALIZATION,Through the resolver's generals
 sysml:Definition::directedUsage,open,,
 sysml:Definition::isVariation,partial,Definition.isVariation,Stored without resolution or type checking (SV2-01)
 sysml:Definition::ownedAction,open,,
@@ -300,7 +300,7 @@ sysml:Definition::usage,open,,
 sysml:Definition::variant,open,,
 sysml:Definition::variantMembership,open,,
 sysml:EnumerationDefinition,partial,EnumerationDefinition,Stereotype without KerML resolution (SV2-01)
-sysml:EnumerationDefinition::[validateEnumerationDefinitionIsVariation],open,,
+sysml:EnumerationDefinition::[validateEnumerationDefinitionIsVariation],derived,EnumerationDefinition/enumeratedValues,A variation by kind; its enumerated values are its variants
 sysml:EnumerationDefinition::enumeratedValue,open,,
 sysml:EnumerationDefinition::isVariation,partial,EnumerationDefinition.isVariation,Stored without resolution or type checking (SV2-01)
 sysml:EnumerationUsage,partial,EnumerationUsage,Stereotype without KerML resolution (SV2-01)
@@ -308,24 +308,24 @@ sysml:EnumerationUsage::enumerationDefinition,implemented,rule:ENUMERATION_USAGE
 sysml:EventOccurrenceUsage,partial,EventOccurrenceUsage,Stereotype without KerML resolution (SV2-01)
 sysml:EventOccurrenceUsage::[checkEventOccurrenceUsageSpecialization],open,,
 sysml:EventOccurrenceUsage::[deriveEventOccurrenceUsageEventOccurrence],open,,
-sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageIsReference],open,,
-sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageReference],open,,
+sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageIsReference],derived,EventOccurrenceUsage,Referential by kind; isReference is the ref keyword and is not consulted
+sysml:EventOccurrenceUsage::[validateEventOccurrenceUsageReference],implemented,EventOccurrenceUsage.eventOccurrence check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:EventOccurrenceUsage::eventOccurrence,partial,EventOccurrenceUsage.eventOccurrence,Stored without resolution or type checking (SV2-01)
 sysml:EventOccurrenceUsage::isReference,partial,EventOccurrenceUsage.isReference,Stored without resolution or type checking (SV2-01)
 sysml:ExhibitStateUsage,partial,ExhibitStateUsage,Stereotype without KerML resolution (SV2-01)
 sysml:ExhibitStateUsage::[checkExhibitStateUsageSpecialization],open,,
-sysml:ExhibitStateUsage::[validateExhibitStateUsageReference],open,,
+sysml:ExhibitStateUsage::[validateExhibitStateUsageReference],implemented,ExhibitStateUsage.exhibitedState check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:ExhibitStateUsage::exhibitedState,partial,ExhibitStateUsage.exhibitedState,Stored without resolution or type checking (SV2-01)
 sysml:Expose,abstract,,
-sysml:Expose::[validateExposeIsImportAll],open,,
-sysml:Expose::[validateExposeOwningNamespace],open,,
-sysml:Expose::[validateExposeVisibility],open,,
+sysml:Expose::[validateExposeIsImportAll],derived,MembershipExpose NamespaceExpose,Fixed by kind; not stored
+sysml:Expose::[validateExposeOwningNamespace],implemented,MembershipExpose NamespaceExpose generic:ROLE_TARGET,An expose may only be owned by a view usage
+sysml:Expose::[validateExposeVisibility],derived,MembershipExpose NamespaceExpose,Fixed by kind; not stored
 sysml:Expose::isImportAll,open,,
 sysml:Expose::visibility,open,,
 sysml:FlowDefinition,partial,FlowDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:FlowDefinition::[checkFlowDefinitionBinarySpecialization],open,,
 sysml:FlowDefinition::[checkFlowDefinitionSpecialization],open,,
-sysml:FlowDefinition::[validateFlowDefinitionFlowEnds],open,,
+sysml:FlowDefinition::[validateFlowDefinitionFlowEnds],implemented,rule:FLOW_DEFINITION_ENDS,
 sysml:FlowDefinition::flowEnd,open,,
 sysml:FlowUsage,partial,FlowUsage,Stereotype without KerML resolution (SV2-01)
 sysml:FlowUsage::[checkFlowUsageFlowSpecialization],open,,
@@ -337,15 +337,15 @@ sysml:ForLoopActionUsage::[checkForLoopActionUsageSubactionSpecialization],open,
 sysml:ForLoopActionUsage::[checkForLoopActionUsageVarRedefinition],open,,
 sysml:ForLoopActionUsage::[deriveForLoopActionUsageLoopVariable],open,,
 sysml:ForLoopActionUsage::[deriveForLoopActionUsageSeqArgument],open,,
-sysml:ForLoopActionUsage::[validateForLoopActionUsageLoopVariable],open,,
-sysml:ForLoopActionUsage::[validateForLoopActionUsageParameters],open,,
+sysml:ForLoopActionUsage::[validateForLoopActionUsageLoopVariable],folded,ForLoopActionUsage.loopVariable,The loop variable is a property
+sysml:ForLoopActionUsage::[validateForLoopActionUsageParameters],folded,ForLoopActionUsage.loopVariable ForLoopActionUsage.sequence,The parameters are properties
 sysml:ForLoopActionUsage::loopVariable,partial,ForLoopActionUsage.loopVariable,Stored without resolution or type checking (SV2-01)
 sysml:ForLoopActionUsage::seqArgument,open,,
 sysml:ForkNode,partial,ForkNode,Stereotype without KerML resolution (SV2-01)
 sysml:ForkNode::[checkForkNodeSpecialization],open,,
 sysml:ForkNode::[validateForkNodeIncomingSuccessions],implemented,rule:FORK_NODE_INCOMING,
 sysml:FramedConcernMembership,open,,
-sysml:FramedConcernMembership::[validateFramedConcernMembershipConstraintKind],open,,
+sysml:FramedConcernMembership::[validateFramedConcernMembershipConstraintKind],derived,RequirementDefinition/framedConcerns RequirementUsage/framedConcerns,The kind is the role
 sysml:FramedConcernMembership::kind,open,,
 sysml:FramedConcernMembership::ownedConcern,open,,
 sysml:FramedConcernMembership::referencedConcern,open,,
@@ -355,13 +355,13 @@ sysml:IfActionUsage::[checkIfActionUsageSubactionSpecialization],open,,
 sysml:IfActionUsage::[deriveIfActionUsageElseAction],open,,
 sysml:IfActionUsage::[deriveIfActionUsageIfArgument],open,,
 sysml:IfActionUsage::[deriveIfActionUsageThenAction],open,,
-sysml:IfActionUsage::[validateIfActionUsageParameters],open,,
+sysml:IfActionUsage::[validateIfActionUsageParameters],folded,IfActionUsage.condition IfActionUsage/thenAction,The parameters are the condition and the then action
 sysml:IfActionUsage::elseAction,open,,
 sysml:IfActionUsage::ifArgument,open,,
 sysml:IfActionUsage::thenAction,open,,
 sysml:IncludeUseCaseUsage,partial,IncludeUseCaseUsage,Stereotype without KerML resolution (SV2-01)
 sysml:IncludeUseCaseUsage::[checkIncludeUseCaseSpecialization],open,,
-sysml:IncludeUseCaseUsage::[validateIncludeUseCaseUsageReference],open,,
+sysml:IncludeUseCaseUsage::[validateIncludeUseCaseUsageReference],implemented,IncludeUseCaseUsage.includedUseCase check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:IncludeUseCaseUsage::useCaseIncluded,open,,
 sysml:InterfaceDefinition,partial,InterfaceDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:InterfaceDefinition::[checkInterfaceDefinitionBinarySpecialization],open,,
@@ -388,7 +388,7 @@ sysml:MembershipExpose,partial,MembershipExpose,"An import owned by a view, read
 sysml:MergeNode,partial,MergeNode,Stereotype without KerML resolution (SV2-01)
 sysml:MergeNode::[checkMergeNodeIncomingSuccessionSpecialization],open,,
 sysml:MergeNode::[checkMergeNodeSpecialization],open,,
-sysml:MergeNode::[validateMergeNodeIncomingSuccessions],open,,
+sysml:MergeNode::[validateMergeNodeIncomingSuccessions],derived,MergeNode,Succession end multiplicities are not stored: a successions's ends are its first and then; the node kind implies them
 sysml:MergeNode::[validateMergeNodeOutgoingSuccessions],implemented,rule:MERGE_NODE_OUTGOING,
 sysml:MetadataDefinition,partial,MetadataDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:MetadataDefinition::[checkMetadataDefinitionSpecialization],open,,
@@ -397,8 +397,8 @@ sysml:MetadataUsage::[checkMetadataUsageSpecialization],open,,
 sysml:MetadataUsage::metadataDefinition,implemented,rule:METADATA_USAGE_DEFINITION,
 sysml:NamespaceExpose,partial,NamespaceExpose,"An import owned by a view, read and written as expose with recursion and filters (Sysml2NotationTest); exposed-element derivation and view rendering are open (SV2-13)"
 sysml:ObjectiveMembership,open,,
-sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],open,,
-sysml:ObjectiveMembership::[validateObjectiveMembershipOwningType],open,,
+sysml:ObjectiveMembership::[validateObjectiveMembershipIsComposite],implemented,rule:OBJECTIVE_COMPOSITE,
+sysml:ObjectiveMembership::[validateObjectiveMembershipOwningType],implemented,CaseDefinition/objective CaseUsage/objective generic:INVALID_OWNER_ROLE,
 sysml:ObjectiveMembership::ownedObjectiveRequirement,open,,
 sysml:OccurrenceDefinition,partial,OccurrenceDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:OccurrenceDefinition::[checkOccurrenceDefinitionIndividualSpecialization],open,,
@@ -410,10 +410,10 @@ sysml:OccurrenceUsage::[checkOccurrenceUsageSpecialization],open,,
 sysml:OccurrenceUsage::[checkOccurrenceUsageSuboccurrenceSpecialization],open,,
 sysml:OccurrenceUsage::[checkOccurrenceUsageTimeSliceSpecialization],open,,
 sysml:OccurrenceUsage::[deriveOccurrenceUsageIndividualDefinition],open,,
-sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualDefinition],open,,
-sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualUsage],open,,
-sysml:OccurrenceUsage::[validateOccurrenceUsageIsPortion],open,,
-sysml:OccurrenceUsage::[validateOccurrenceUsagePortionKind],open,,
+sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualDefinition],implemented,rule:INDIVIDUAL_DEFINITION,
+sysml:OccurrenceUsage::[validateOccurrenceUsageIndividualUsage],implemented,rule:INDIVIDUAL_DEFINITION,
+sysml:OccurrenceUsage::[validateOccurrenceUsageIsPortion],derived,OccurrenceUsage.portionKind,isPortion is implied by portionKind
+sysml:OccurrenceUsage::[validateOccurrenceUsagePortionKind],implemented,rule:PORTION_OWNER,
 sysml:OccurrenceUsage::individualDefinition,open,,
 sysml:OccurrenceUsage::isIndividual,partial,OccurrenceUsage.isIndividual,Stored without resolution or type checking (SV2-01)
 sysml:OccurrenceUsage::occurrenceDefinition,implemented,rule:OCCURRENCE_USAGE_DEFINITION,
@@ -430,7 +430,7 @@ sysml:PartUsage::[validatePartUsagePartDefinition],partial,rule:PART_USAGE_PART_
 sysml:PartUsage::partDefinition,implemented,rule:PART_USAGE_PART_DEFINITION,
 sysml:PerformActionUsage,partial,PerformActionUsage,Stereotype without KerML resolution (SV2-01)
 sysml:PerformActionUsage::[checkPerformActionUsageSpecialization],open,,
-sysml:PerformActionUsage::[validatePerformActionUsageReference],open,,
+sysml:PerformActionUsage::[validatePerformActionUsageReference],implemented,PerformActionUsage.performedAction check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:PerformActionUsage::namingFeature(),open,,
 sysml:PerformActionUsage::performedAction,partial,PerformActionUsage.performedAction,Stored without resolution or type checking (SV2-01)
 sysml:PortConjugation,open,,
@@ -439,14 +439,14 @@ sysml:PortConjugation::originalPortDefinition,open,,
 sysml:PortDefinition,partial,PortDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:PortDefinition::[checkPortDefinitionSpecialization],open,,
 sysml:PortDefinition::[derivePortDefinitionConjugatedPortDefinition],open,,
-sysml:PortDefinition::[validatePortDefinitionConjugatedPortDefinition],open,,
+sysml:PortDefinition::[validatePortDefinitionConjugatedPortDefinition],folded,PortUsage.isConjugated,Conjugated port definitions are not stored: a conjugated typing is the original definition with isConjugated
 sysml:PortDefinition::[validatePortDefinitionOwnedUsagesNotComposite],partial,rule:PORT_DEFINITION_NONCOMPOSITE,Direct children; directed usages count as references; inherited features are not checked
 sysml:PortDefinition::conjugatedPortDefinition,open,,
 sysml:PortUsage,partial,PortUsage,Stereotype without KerML resolution (SV2-01)
 sysml:PortUsage::[checkPortUsageOwnedPortSpecialization],open,,
 sysml:PortUsage::[checkPortUsageSpecialization],open,,
 sysml:PortUsage::[checkPortUsageSubportSpecialization],open,,
-sysml:PortUsage::[validatePortUsageIsReference],open,,"Contextual reference rule for ports, audited separately (SV2-03)"
+sysml:PortUsage::[validatePortUsageIsReference],derived,PortUsage,Ports outside ports are referential by kind; isReference is the ref keyword and is not consulted
 sysml:PortUsage::[validatePortUsageNestedUsagesNotComposite],partial,rule:PORT_USAGE_NESTED_NOT_COMPOSITE,Direct children; directed usages count as references; inherited features are not checked
 sysml:PortUsage::portDefinition,implemented,rule:PORT_USAGE_DEFINITION,
 sysml:PortionKind,open,,
@@ -470,8 +470,8 @@ sysml:RequirementConstraintKind::assumption,open,,
 sysml:RequirementConstraintKind::requirement,open,,
 sysml:RequirementConstraintMembership,open,,
 sysml:RequirementConstraintMembership::[deriveRequirementConstraintMembershipReferencedConstraint],open,,
-sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipIsComposite],open,,
-sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipOwningType],open,,
+sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipIsComposite],implemented,rule:REQUIREMENT_CONSTRAINT_COMPOSITE,
+sysml:RequirementConstraintMembership::[validateRequirementConstraintMembershipOwningType],implemented,RequirementDefinition/assumptions RequirementUsage/assumptions RequirementDefinition/requiredConstraints RequirementUsage/requiredConstraints generic:INVALID_OWNER_ROLE,
 sysml:RequirementConstraintMembership::kind,open,,
 sysml:RequirementConstraintMembership::ownedConstraint,open,,
 sysml:RequirementConstraintMembership::referencedConstraint,open,,
@@ -484,8 +484,8 @@ sysml:RequirementDefinition::[deriveRequirementDefinitionRequiredConstraint],ope
 sysml:RequirementDefinition::[deriveRequirementDefinitionStakeholderParameter],open,,
 sysml:RequirementDefinition::[deriveRequirementDefinitionSubjectParameter],open,,
 sysml:RequirementDefinition::[deriveRequirementDefinitionText],open,,
-sysml:RequirementDefinition::[validateRequirementDefinitionOnlyOneSubject],open,,
-sysml:RequirementDefinition::[validateRequirementDefinitionSubjectParameterPosition],open,,
+sysml:RequirementDefinition::[validateRequirementDefinitionOnlyOneSubject],implemented,RequirementDefinition/subject generic:TOO_MANY_CHILDREN,The subject role holds at most one
+sysml:RequirementDefinition::[validateRequirementDefinitionSubjectParameterPosition],folded,RequirementDefinition/subject,"The subject is a role of its own, read and printed as the first parameter"
 sysml:RequirementDefinition::actorParameter,open,,
 sysml:RequirementDefinition::assumedConstraint,open,,
 sysml:RequirementDefinition::framedConcern,open,,
@@ -506,8 +506,8 @@ sysml:RequirementUsage::[deriveRequirementUsageRequiredConstraint],open,,
 sysml:RequirementUsage::[deriveRequirementUsageStakeholderParameter],open,,
 sysml:RequirementUsage::[deriveRequirementUsageSubjectParameter],open,,
 sysml:RequirementUsage::[deriveRequirementUsageText],open,,
-sysml:RequirementUsage::[validateRequirementUsageOnlyOneSubject],open,,
-sysml:RequirementUsage::[validateRequirementUsageSubjectParameterPosition],open,,
+sysml:RequirementUsage::[validateRequirementUsageOnlyOneSubject],implemented,RequirementUsage/subject generic:TOO_MANY_CHILDREN,The subject role holds at most one
+sysml:RequirementUsage::[validateRequirementUsageSubjectParameterPosition],folded,RequirementUsage/subject,"The subject is a role of its own, read and printed as the first parameter"
 sysml:RequirementUsage::actorParameter,open,,
 sysml:RequirementUsage::assumedConstraint,open,,
 sysml:RequirementUsage::framedConcern,open,,
@@ -518,8 +518,8 @@ sysml:RequirementUsage::stakeholderParameter,open,,
 sysml:RequirementUsage::subjectParameter,open,,
 sysml:RequirementUsage::text,open,,
 sysml:RequirementVerificationMembership,open,,
-sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipKind],open,,
-sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipOwningType],open,,
+sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipKind],derived,VerificationCaseDefinition.verifies VerificationCaseUsage.verifies,The verified requirements are the verifies property
+sysml:RequirementVerificationMembership::[validateRequirementVerificationMembershipOwningType],folded,VerificationCaseDefinition.verifies VerificationCaseUsage.verifies,"The verified requirements are the verifies property of the case, not memberships of its objective"
 sysml:RequirementVerificationMembership::kind,open,,
 sysml:RequirementVerificationMembership::ownedRequirement,open,,
 sysml:RequirementVerificationMembership::verifiedRequirement,open,,
@@ -527,7 +527,7 @@ sysml:SatisfyRequirementUsage,partial,SatisfyRequirementUsage,Stereotype without
 sysml:SatisfyRequirementUsage::[checkSatisfyRequirementUsageBindingConnector],open,,
 sysml:SatisfyRequirementUsage::[checkSatisfyRequirementUsageSpecialization],open,,
 sysml:SatisfyRequirementUsage::[deriveSatisfyRequirementUsageSatisfyingFeature],open,,
-sysml:SatisfyRequirementUsage::[validateSatisfyRequirementUsageReference],open,,
+sysml:SatisfyRequirementUsage::[validateSatisfyRequirementUsageReference],implemented,SatisfyRequirementUsage.satisfiedRequirement check:REFERENCED_FEATURE_KIND,At the end of a chain
 sysml:SatisfyRequirementUsage::satisfiedRequirement,partial,SatisfyRequirementUsage.satisfiedRequirement,Stored without resolution or type checking (SV2-01)
 sysml:SatisfyRequirementUsage::satisfyingFeature,partial,SatisfyRequirementUsage.satisfyingFeature,Stored without resolution or type checking (SV2-01)
 sysml:SendActionUsage,partial,SendActionUsage,Stereotype without KerML resolution (SV2-01)
@@ -536,12 +536,12 @@ sysml:SendActionUsage::[checkSendActionUsageSubactionSpecialization],open,,
 sysml:SendActionUsage::[deriveSendActionUsagePayloadArgument],open,,
 sysml:SendActionUsage::[deriveSendActionUsageReceiverArgument],open,,
 sysml:SendActionUsage::[deriveSendActionUsageSenderArgument],open,,
-sysml:SendActionUsage::[validateSendActionParameters],open,,
+sysml:SendActionUsage::[validateSendActionParameters],folded,SendActionUsage.payload SendActionUsage.via SendActionUsage.to,"The payload, sender and receiver parameters are properties"
 sysml:SendActionUsage::payloadArgument,open,,
 sysml:SendActionUsage::receiverArgument,open,,
 sysml:SendActionUsage::senderArgument,open,,
 sysml:StakeholderMembership,open,,
-sysml:StakeholderMembership::[validateStakeholderMembershipOwningType],open,,
+sysml:StakeholderMembership::[validateStakeholderMembershipOwningType],implemented,RequirementDefinition/stakeholders RequirementUsage/stakeholders generic:INVALID_OWNER_ROLE,
 sysml:StakeholderMembership::ownedStakeholderParameter,open,,
 sysml:StateDefinition,partial,StateDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:StateDefinition::[checkStateDefinitionSpecialization],open,,
@@ -549,8 +549,8 @@ sysml:StateDefinition::[deriveStateDefinitionDoAction],open,,
 sysml:StateDefinition::[deriveStateDefinitionEntryAction],open,,
 sysml:StateDefinition::[deriveStateDefinitionExitAction],open,,
 sysml:StateDefinition::[deriveStateDefinitionState],open,,
-sysml:StateDefinition::[validateStateDefinitionParallelSubactions],open,,
-sysml:StateDefinition::[validateStateDefinitionStateSubactionKind],open,,
+sysml:StateDefinition::[validateStateDefinitionParallelSubactions],implemented,check:PARALLEL_STATE_TRANSITIONS,
+sysml:StateDefinition::[validateStateDefinitionStateSubactionKind],implemented,StateDefinition/entryAction StateDefinition/doAction StateDefinition/exitAction generic:TOO_MANY_CHILDREN,Each subaction role holds at most one
 sysml:StateDefinition::doAction,folded,StateDefinition/doAction,Containment role
 sysml:StateDefinition::entryAction,folded,StateDefinition/entryAction,Containment role
 sysml:StateDefinition::exitAction,folded,StateDefinition/exitAction,Containment role
@@ -561,7 +561,7 @@ sysml:StateSubactionKind::do,open,,
 sysml:StateSubactionKind::entry,open,,
 sysml:StateSubactionKind::exit,open,,
 sysml:StateSubactionMembership,open,,
-sysml:StateSubactionMembership::[validateStateSubactionMembershipOwningType],open,,
+sysml:StateSubactionMembership::[validateStateSubactionMembershipOwningType],implemented,StateDefinition/entryAction StateUsage/entryAction StateDefinition/doAction StateUsage/doAction StateDefinition/exitAction StateUsage/exitAction generic:INVALID_OWNER_ROLE,
 sysml:StateSubactionMembership::action,open,,
 sysml:StateSubactionMembership::kind,open,,
 sysml:StateUsage,partial,StateUsage,Stereotype without KerML resolution (SV2-01)
@@ -572,8 +572,8 @@ sysml:StateUsage::[checkStateUsageSubstateSpecialization],open,,
 sysml:StateUsage::[deriveStateUsageDoAction],open,,
 sysml:StateUsage::[deriveStateUsageEntryAction],open,,
 sysml:StateUsage::[deriveStateUsageExitAction],open,,
-sysml:StateUsage::[validateStateUsageParallelSubactions],open,,
-sysml:StateUsage::[validateStateUsageStateSubactionKind],open,,
+sysml:StateUsage::[validateStateUsageParallelSubactions],implemented,check:PARALLEL_STATE_TRANSITIONS,
+sysml:StateUsage::[validateStateUsageStateSubactionKind],implemented,StateUsage/entryAction StateUsage/doAction StateUsage/exitAction generic:TOO_MANY_CHILDREN,Each subaction role holds at most one
 sysml:StateUsage::doAction,folded,StateUsage/doAction,Containment role
 sysml:StateUsage::entryAction,folded,StateUsage/entryAction,Containment role
 sysml:StateUsage::exitAction,folded,StateUsage/exitAction,Containment role
@@ -581,7 +581,7 @@ sysml:StateUsage::isParallel,partial,StateUsage.isParallel,Stored without resolu
 sysml:StateUsage::isSubstateUsage(),open,,
 sysml:StateUsage::stateDefinition,open,,
 sysml:SubjectMembership,open,,
-sysml:SubjectMembership::[validateSubjectMembershipOwningType],open,,
+sysml:SubjectMembership::[validateSubjectMembershipOwningType],implemented,RequirementDefinition/subject RequirementUsage/subject CaseDefinition/subject CaseUsage/subject generic:INVALID_OWNER_ROLE,
 sysml:SubjectMembership::ownedSubjectParameter,open,,
 sysml:SuccessionAsUsage,partial,SuccessionAsUsage,Stereotype without KerML resolution (SV2-01)
 sysml:SuccessionFlowUsage,partial,SuccessionFlowUsage,Stereotype without KerML resolution (SV2-01)
@@ -596,10 +596,10 @@ sysml:TransitionFeatureKind::effect,open,,
 sysml:TransitionFeatureKind::guard,open,,
 sysml:TransitionFeatureKind::trigger,open,,
 sysml:TransitionFeatureMembership,open,,
-sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipEffectAction],open,,
-sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipGuardExpression],open,,
-sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipOwningType],open,,
-sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipTriggerAction],open,,
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipEffectAction],implemented,TransitionUsage/effect generic:ROLE_TARGET,The effect role holds action usages
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipGuardExpression],partial,TransitionUsage/guard check:GUARD_BOOLEAN,A guard whose type cannot be inferred (an invocation) is not checked
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipOwningType],implemented,TransitionUsage/trigger TransitionUsage/guard TransitionUsage/effect generic:INVALID_OWNER_ROLE,
+sysml:TransitionFeatureMembership::[validateTransitionFeatureMembershipTriggerAction],implemented,TransitionUsage/trigger generic:ROLE_TARGET,The trigger role holds accept action usages
 sysml:TransitionFeatureMembership::kind,open,,
 sysml:TransitionFeatureMembership::transitionFeature,open,,
 sysml:TransitionUsage,partial,TransitionUsage,Stereotype without KerML resolution (SV2-01)
@@ -617,9 +617,9 @@ sysml:TransitionUsage::[deriveTransitionUsageSource],open,,
 sysml:TransitionUsage::[deriveTransitionUsageSuccession],open,,
 sysml:TransitionUsage::[deriveTransitionUsageTarget],open,,
 sysml:TransitionUsage::[deriveTransitionUsageTriggerAction],open,,
-sysml:TransitionUsage::[validateTransitionUsageParameters],open,,
-sysml:TransitionUsage::[validateTransitionUsageSuccession],open,,
-sysml:TransitionUsage::[validateTransitionUsageTriggerActions],open,,
+sysml:TransitionUsage::[validateTransitionUsageParameters],folded,TransitionUsage.source TransitionUsage/trigger,The source and the trigger payload are a property and the accept action's payload
+sysml:TransitionUsage::[validateTransitionUsageSuccession],implemented,TransitionUsage.target generic:MISSING_VALUE generic:REFERENCE_TARGET,The target is a required reference to an action usage
+sysml:TransitionUsage::[validateTransitionUsageTriggerActions],implemented,rule:TRANSITION_TRIGGER_SOURCE,
 sysml:TransitionUsage::effectAction,open,,
 sysml:TransitionUsage::guardExpression,open,,
 sysml:TransitionUsage::source,partial,TransitionUsage.source,Stored without resolution or type checking (SV2-01)
@@ -629,9 +629,9 @@ sysml:TransitionUsage::target,partial,TransitionUsage.target,Stored without reso
 sysml:TransitionUsage::triggerAction,open,,
 sysml:TransitionUsage::triggerPayloadParameter(),open,,
 sysml:TriggerInvocationExpression,open,,
-sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionAfterArgument],open,,
+sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionAfterArgument],partial,AcceptActionUsage.payload check:TRIGGER_ARGUMENT,A delay written n [u] has a duration unit; other delays are not typed
 sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionAtArgument],open,,
-sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionWhenArgument],open,,
+sysml:TriggerInvocationExpression::[validateTriggerInvocationExpressionWhenArgument],partial,AcceptActionUsage.payload check:TRIGGER_ARGUMENT,A condition whose type can be inferred is Boolean
 sysml:TriggerInvocationExpression::instantiatedType(),open,,
 sysml:TriggerInvocationExpression::kind,open,,
 sysml:TriggerKind,open,,
@@ -675,10 +675,10 @@ sysml:Usage::[deriveUsageNestedViewpoint],open,,
 sysml:Usage::[deriveUsageUsage],open,,
 sysml:Usage::[deriveUsageVariantMembership],open,,
 sysml:Usage::[deriveUsageVariant],open,,
-sysml:Usage::[validateUsageIsReferential],open,,
-sysml:Usage::[validateUsageVariationIsAbstract],open,,
-sysml:Usage::[validateUsageVariationOwnedFeatureMembership],open,,
-sysml:Usage::[validateUsageVariationSpecialization],open,,
+sysml:Usage::[validateUsageIsReferential],derived,Usage.isReference,"Directed, end and top-level usages are referential by kind; isReference is the ref keyword"
+sysml:Usage::[validateUsageVariationIsAbstract],derived,Usage.isVariation,A variation is abstract by kind: isAbstract is implied by isVariation
+sysml:Usage::[validateUsageVariationOwnedFeatureMembership],implemented,Usage/variants rule:VARIATION_FEATURES,
+sysml:Usage::[validateUsageVariationSpecialization],implemented,check:VARIATION_SPECIALIZATION,Through the resolver's generals
 sysml:Usage::definition,partial,Usage.types,Stored without resolution or type checking (SV2-01)
 sysml:Usage::directedUsage,open,,
 sysml:Usage::isReference,partial,Usage.isReference,Authored for usages other than attribute and reference usages; the standard derives it as not isComposite (SV2-03 audit of PortUsage pending)
@@ -729,7 +729,7 @@ sysml:UseCaseUsage::[deriveUseCaseUsageIncludedUseCase],open,,
 sysml:UseCaseUsage::includedUseCase,open,,
 sysml:UseCaseUsage::useCaseDefinition,open,,
 sysml:VariantMembership,open,,
-sysml:VariantMembership::[validateVariantMembershipOwningNamespace],open,,
+sysml:VariantMembership::[validateVariantMembershipOwningNamespace],implemented,Usage/variants Definition/variants rule:VARIANT_OWNER,
 sysml:VariantMembership::ownedVariantUsage,open,,
 sysml:VerificationCaseDefinition,partial,VerificationCaseDefinition,Stereotype without KerML resolution (SV2-01)
 sysml:VerificationCaseDefinition::[checkVerificationCaseSpecialization],open,,
@@ -786,6 +786,6 @@ sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSpecialization],open,,
 sysml:WhileLoopActionUsage::[checkWhileLoopActionUsageSubactionSpecialization],open,,
 sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageUntilArgument],open,,
 sysml:WhileLoopActionUsage::[deriveWhileLoopActionUsageWhileArgument],open,,
-sysml:WhileLoopActionUsage::[validateWhileLoopActionUsage],open,,
+sysml:WhileLoopActionUsage::[validateWhileLoopActionUsage],folded,WhileLoopActionUsage.condition WhileLoopActionUsage.until,The parameters are the condition and until texts
 sysml:WhileLoopActionUsage::untilArgument,open,,
 sysml:WhileLoopActionUsage::whileArgument,open,,

@@ -1,0 +1,38 @@
+{
+  "code": "PORTION_OWNER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "OccurrenceUsage"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "portionKind"
+        }
+      },
+      {
+        "or": [
+          {
+            "isA": "OccurrenceDefinition",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          },
+          {
+            "isA": "OccurrenceUsage",
+            "of": {
+              "owner": {
+                "var": "self"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "Snapshot or time slice {name} must be owned by an occurrence definition or usage"
+}

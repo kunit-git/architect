@@ -1,0 +1,91 @@
+{
+  "code": "TYPE_OPERANDS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Type"
+  ],
+  "rule": {
+    "and": [
+      {
+        "and": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "unions"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "not": {
+              "contains": [
+                {
+                  "prop": "unions"
+                },
+                {
+                  "var": "self"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "intersects"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "not": {
+              "contains": [
+                {
+                  "prop": "intersects"
+                },
+                {
+                  "var": "self"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "and": [
+          {
+            "ne": [
+              {
+                "count": {
+                  "prop": "differences"
+                }
+              },
+              1
+            ]
+          },
+          {
+            "not": {
+              "contains": [
+                {
+                  "prop": "differences"
+                },
+                {
+                  "var": "self"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "message": "{name} must union, intersect or difference no types or more than one, and not itself"
+}

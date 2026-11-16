@@ -189,7 +189,15 @@ class Sysml2FoundationMigrationTest {
 
     var snapshot = editor.state().snapshot();
     assertEquals(Sysml2Profile.VERSION, snapshot.manifest().version());
-    assertEquals(List.of(), new SnapshotValidator().all(snapshot), "valid in 2.0.0");
+    // The assignment whose target named nothing keeps it as a note, and is reported as having no
+    // referent (sysml:AssignmentActionUsage::[validateAssignmentActionUsageReferent]).
+    var findings = new SnapshotValidator().all(snapshot);
+    assertEquals(
+        List.of("ASSIGNMENT_REFERENT " + unknown),
+        findings.stream()
+            .map(f -> f.diagnostic().code() + " " + f.diagnostic().ids().getFirst())
+            .toList(),
+        "valid in 2.0.0 but for the unresolved assignment");
 
     // The foundation is KerML's.
     assertEquals(new StereotypeId(KERML, "Package"), item(pkg).stereotype());

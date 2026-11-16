@@ -1,0 +1,10 @@
+{
+  "code": "METADATA_METACLASS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "MetadataFeature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a metadata feature is not typed by exactly one concrete metaclass"
+}

@@ -1,0 +1,35 @@
+{
+  "code": "FLOW_DEFINITION_ENDS",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "FlowDefinition"
+  ],
+  "rule": {
+    "le": [
+      {
+        "count": {
+          "select": {
+            "children": {
+              "var": "self"
+            }
+          },
+          "as": "c",
+          "where": {
+            "eq": [
+              {
+                "prop": "isEnd",
+                "of": {
+                  "var": "c"
+                }
+              },
+              true
+            ]
+          }
+        }
+      },
+      2
+    ]
+  },
+  "message": "Flow definition {name} has more than two ends"
+}

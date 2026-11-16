@@ -1,0 +1,30 @@
+{
+  "code": "VARIANT_OWNER",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Definition",
+    "Usage"
+  ],
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "children": {
+            "var": "self"
+          },
+          "role": "variants"
+        }
+      },
+      {
+        "eq": [
+          {
+            "prop": "isVariation"
+          },
+          true
+        ]
+      }
+    ]
+  },
+  "message": "{name} has variants but is not a variation"
+}
