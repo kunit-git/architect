@@ -77,6 +77,18 @@
         "onDelete": "clear"
       },
       "multiplicity": "0..*"
+    },
+    {
+      "key": "inheritedFeatures",
+      "label": "Inherited features",
+      "type": {
+        "reference": [
+          "Feature"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics",
+      "multiplicity": "0..*"
     }
   ],
   "contains": [

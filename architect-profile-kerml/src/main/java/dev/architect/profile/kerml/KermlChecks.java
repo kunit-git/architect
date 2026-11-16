@@ -29,9 +29,20 @@ import java.util.*;
  *       multiplicity is a bound or a range whose literal lower bound is a natural number not above
  *       a literal upper bound, the upper bound possibly {@code *}
  *       (kerml:MultiplicityRange::[validateMultiplicityRangeBoundResultTypes]).
- *   <li>{@code DISTINGUISHABLE_MEMBERS}: no other member of the namespace has the element's name or
- *       short name as its name or short name
- *       (kerml:Namespace::[validateNamespaceDistinguishibility]).
+ *   <li>{@code DISTINGUISHABLE_MEMBERS}: no other owned member of the namespace has the element's
+ *       name or short name as its name or short name, an unnamed redefinition named by what it
+ *       redefines (kerml:Namespace::[validateNamespaceDistinguishibility]).
+ *   <li>{@code MEMBER_HIDES_INHERITED} (a warning): no feature of the model that the namespace
+ *       inherits and does not redefine has such a name either (the same constraint over inherited
+ *       memberships; library features are not checked).
+ *   <li>{@code VALUE_TYPE_MISMATCH}: a feature value that is a literal (a Boolean, a string, an
+ *       integer, possibly negated, or a real) conforms to each type of the feature that is or
+ *       specializes a ScalarValues type: the literal's type (KerML 1.0 §8.3.4.8: Boolean, String,
+ *       Positive, Natural or Integer by sign, Real) specializes the most specific such type
+ *       (kerml:FeatureValue, with kerml:Feature::type).
+ *   <li>{@code UNIT_MISMATCH}: a feature value {@code n [u]} whose unit is a name has a unit of the
+ *       quantity the feature's types measure: the unit's type specializes the type of their {@code
+ *       mRef} (SysML 2.0 Quantities: {@code attribute mass : MassValue = 5 [m]} is not a mass).
  * </ul>
  */
 public final class KermlChecks implements ConstraintCheck {
@@ -42,7 +53,9 @@ public final class KermlChecks implements ConstraintCheck {
       case "EXPRESSION_SYNTAX" -> syntax(env, item, c, out);
       case "NAME_UNRESOLVED" -> names(env, model, item, c, out);
       case "MULTIPLICITY_INVALID" -> multiplicities(item, c, out);
-      case "DISTINGUISHABLE_MEMBERS" -> distinguishable(model, item, c, out);
+      case "DISTINGUISHABLE_MEMBERS" -> distinguishable(env, model, item, c, out);
+      case "MEMBER_HIDES_INHERITED" -> hides(env, model, item, c, out);
+      case "VALUE_TYPE_MISMATCH", "UNIT_MISMATCH" -> values(env, model, item, c, out);
       default -> {}
     }
     return out;
@@ -84,6 +97,128 @@ public final class KermlChecks implements ConstraintCheck {
           if (!r.ok()) add(out, c, item, t.key(), "In '" + t.text() + "', " + r.problem());
         }
       }
+    }
+  }
+
+  // ---- value types and units -------------------------------------------------------------------
+
+  private static void values(
+      ProfileEnvironment env, ItemLookup model, Item item, Constraint c, List<Finding> out) {
+    if (!(item.values().get("value") instanceof Value.Text t)) return;
+    var text = Expressions.parse("value", t.value(), dialect(env));
+    if (text.expr() == null) return;
+    var kerml = Kerml.cached(env, model);
+    synchronized (kerml) {
+      if (!kerml.isA(item, "Feature")) return;
+      if (c.code().equals("VALUE_TYPE_MISMATCH")) literalType(kerml, item, text, c, out);
+      else unit(kerml, item, text, c, out);
+    }
+  }
+
+  private static void literalType(
+      Kerml kerml, Item item, Expressions.Text text, Constraint c, List<Finding> out) {
+    var literal = literalTypeName(text.expr());
+    if (literal == null) return;
+    var type = library(kerml, item, literal);
+    if (type == null) return;
+    for (var t : kerml.effectiveTypes(item.id())) {
+      // A user type (Count :> Natural) is checked as the ScalarValues type it specializes.
+      UUID primitive = null;
+      for (var name : PRIMITIVES) {
+        var p = library(kerml, item, name);
+        if (p != null && kerml.specializes(t, p)) {
+          primitive = p;
+          break;
+        }
+      }
+      if (primitive != null && !kerml.specializes(type, primitive))
+        add(
+            out,
+            c,
+            item,
+            "value",
+            "'"
+                + text.text()
+                + "' is a "
+                + literal
+                + ", not a "
+                + kerml.qualifiedName(primitive)
+                + (primitive.equals(t) ? "" : " as " + kerml.qualifiedName(t) + " is"),
+            t);
+    }
+  }
+
+  /** The ScalarValues types, most specific first. */
+  static final List<String> PRIMITIVES =
+      List.of(
+          "Positive",
+          "Natural",
+          "Integer",
+          "Rational",
+          "Real",
+          "Complex",
+          "Number",
+          "NumericalValue",
+          "Boolean",
+          "String",
+          "ScalarValue");
+
+  /** The ScalarValues type of a literal value, or null when the value is not a literal. */
+  static String literalTypeName(Expr e) {
+    boolean negated = false;
+    if (e instanceof Op o && o.op().equals("-") && o.operands().size() == 1) {
+      negated = true;
+      e = o.operands().getFirst();
+    }
+    if (!(e instanceof Lit l)) return null;
+    return switch (l.kind()) {
+      case TRUE, FALSE -> negated ? null : "Boolean";
+      case STRING -> negated ? null : "String";
+      case REAL -> "Real";
+      case INTEGER -> {
+        var v = natural(l);
+        if (v == null) yield "Integer";
+        yield negated && v > 0 ? "Integer" : v > 0 ? "Positive" : "Natural";
+      }
+      default -> null;
+    };
+  }
+
+  private static UUID library(Kerml kerml, Item item, String name) {
+    var r = kerml.resolve(List.of("ScalarValues", name), item.id(), null);
+    return r != null && r.ok() ? r.element() : null;
+  }
+
+  private static void unit(
+      Kerml kerml, Item item, Expressions.Text text, Constraint c, List<Finding> out) {
+    if (!(text.expr() instanceof Op o && o.op().equals("[") && o.operands().size() == 2)) return;
+    if (!(o.operands().get(1) instanceof Name n)) return;
+    var unit = kerml.resolve(n.segments(), item.id(), null);
+    if (unit == null || !unit.ok()) return; // NAME_UNRESOLVED reports it
+    var unitTypes = kerml.effectiveTypes(unit.element());
+    if (unitTypes.isEmpty()) return;
+    for (var t : kerml.effectiveTypes(item.id())) {
+      var mRef = kerml.member(t, "mRef", null, null);
+      if (mRef == null || !mRef.ok()) continue;
+      for (var expected : kerml.effectiveTypes(mRef.element()))
+        if (unitTypes.stream().noneMatch(u -> kerml.specializes(u, expected))) {
+          add(
+              out,
+              c,
+              item,
+              "value",
+              "'"
+                  + n
+                  + "' is a "
+                  + kerml.qualifiedName(unitTypes.getFirst())
+                  + ", not a "
+                  + kerml.qualifiedName(expected)
+                  + " as "
+                  + kerml.qualifiedName(t)
+                  + " needs",
+              unit.element());
+          return;
+        }
     }
   }
 
@@ -161,32 +296,75 @@ public final class KermlChecks implements ConstraintCheck {
   // ---- distinguishability ---------------------------------------------------------------------
 
   private static void distinguishable(
-      ItemLookup model, Item item, Constraint c, List<Finding> out) {
+      ProfileEnvironment env, ItemLookup model, Item item, Constraint c, List<Finding> out) {
     if (item.ownerId() == null) return;
-    var own = names(item);
-    if (own.isEmpty()) return;
-    for (var sibling : model.children(item.ownerId())) {
-      if (sibling.id().equals(item.id())) continue;
-      for (var n : names(sibling))
-        if (own.contains(n)) {
-          add(
-              out,
-              c,
-              item,
-              "name",
-              "Another member of the same namespace is also named " + n,
-              sibling.id());
-          break;
-        }
+    var kerml = Kerml.cached(env, model);
+    synchronized (kerml) {
+      var own = names(kerml, item);
+      if (own.isEmpty()) return;
+      for (var sibling : model.children(item.ownerId())) {
+        if (sibling.id().equals(item.id())) continue;
+        for (var n : names(kerml, sibling))
+          if (own.contains(n)) {
+            add(
+                out,
+                c,
+                item,
+                "name",
+                "Another member of the same namespace is also named " + n,
+                sibling.id());
+            return;
+          }
+      }
     }
   }
 
-  /** The names an element is a member by: its name and short name. */
-  private static Set<String> names(Item item) {
+  /** A feature of the model's general types that the owner inherits and does not redefine. */
+  private static void hides(
+      ProfileEnvironment env, ItemLookup model, Item item, Constraint c, List<Finding> out) {
+    if (item.ownerId() == null) return;
+    var kerml = Kerml.cached(env, model);
+    synchronized (kerml) {
+      var own = names(kerml, item);
+      if (own.isEmpty()) return;
+      var owner = kerml.item(item.ownerId()).orElse(null);
+      if (owner == null || !kerml.isA(owner, "Type")) return;
+      for (var inherited : kerml.inheritedFeatures(owner.id())) {
+        if (env.residentItem(inherited).isPresent()) continue;
+        var other = kerml.item(inherited).orElse(null);
+        if (other == null) continue;
+        for (var n : names(kerml, other))
+          if (own.contains(n)) {
+            add(
+                out,
+                c,
+                item,
+                "name",
+                "Hides the inherited "
+                    + kerml.qualifiedName(inherited)
+                    + "; redefine it or rename this one",
+                inherited);
+            return;
+          }
+      }
+    }
+  }
+
+  /**
+   * The names an element is a member by: its name, else the name of what it redefines, and its
+   * short name.
+   */
+  private static Set<String> names(Kerml kerml, Item item) {
     var out = new LinkedHashSet<String>();
-    for (var key : List.of("name", "shortName"))
-      if (item.values().get(key) instanceof Value.Text t && !t.value().isEmpty())
-        out.add(t.value());
+    var name = item.values().get("name") instanceof Value.Text t ? t.value() : "";
+    if (name.isEmpty()
+        && item.values().get("redefines") instanceof Value.Many m
+        && !m.values().isEmpty()
+        && m.values().getFirst() instanceof Value.Ref r)
+      name = Objects.requireNonNullElse(kerml.effectiveName(r.target()), "");
+    if (!name.isEmpty()) out.add(name);
+    if (item.values().get("shortName") instanceof Value.Text t && !t.value().isEmpty())
+      out.add(t.value());
     return out;
   }
 }

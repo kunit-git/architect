@@ -14,7 +14,8 @@ import java.util.*;
  * feature of a structure subsets {@code Objects::subobjects}) are not applied yet: they refine the
  * general, they do not add names a lookup would otherwise miss.
  */
-public record Implicit(List<Entry> entries, List<String> referenceProperties) {
+public record Implicit(
+    List<Entry> entries, List<String> referenceProperties, List<String> redefiningRoles) {
   /**
    * Items of {@code stereotype} implicitly specialize the element named {@code general}, or, when
    * they relate exactly two ends, {@code binaryGeneral} (KerML: a binary association specializes
@@ -29,10 +30,22 @@ public record Implicit(List<Entry> entries, List<String> referenceProperties) {
   public Implicit {
     entries = List.copyOf(entries);
     referenceProperties = List.copyOf(referenceProperties);
+    redefiningRoles = List.copyOf(redefiningRoles);
   }
 
   public Implicit(List<Entry> entries) {
-    this(entries, List.of());
+    this(entries, List.of(), List.of());
+  }
+
+  /**
+   * These entries, and {@code roles} as containment roles whose feature redefines the feature in
+   * the same role of its owner's generals (SysML 2.0 §8.4.13: a requirement's subject redefines the
+   * subject of the requirement it specializes).
+   */
+  public Implicit withRedefiningRoles(List<String> roles) {
+    var all = new ArrayList<>(redefiningRoles);
+    for (var r : roles) if (!all.contains(r)) all.add(r);
+    return new Implicit(entries, referenceProperties, all);
   }
 
   /**
@@ -43,7 +56,7 @@ public record Implicit(List<Entry> entries, List<String> referenceProperties) {
   public Implicit withReferences(List<String> properties) {
     var all = new ArrayList<>(referenceProperties);
     for (var p : properties) if (!all.contains(p)) all.add(p);
-    return new Implicit(entries, all);
+    return new Implicit(entries, all, redefiningRoles);
   }
 
   private static Entry k(String stereotype, String general) {
@@ -90,7 +103,7 @@ public record Implicit(List<Entry> entries, List<String> referenceProperties) {
   public Implicit before(List<Entry> first) {
     var all = new ArrayList<>(first);
     all.addAll(entries);
-    return new Implicit(all, referenceProperties);
+    return new Implicit(all, referenceProperties, redefiningRoles);
   }
 
   /** The implicit general of {@code item}, or null when it has none or it is not loaded. */

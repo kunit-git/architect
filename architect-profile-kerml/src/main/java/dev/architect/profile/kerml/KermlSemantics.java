@@ -10,10 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Capability {@code org.architect.kerml.semantics/1}, its derivations so far (ADR 0018; the
- * resolver's derived features join it): for a derived property whose {@code derivation} is this
- * capability, given the snapshot and the item, the value below, or none when it would be empty.
- * Deterministic, reading only the item and its owned items.
+ * Capability {@code org.architect.kerml.semantics/1}, its derivations (ADR 0018): for a derived
+ * property whose {@code derivation} is this capability, given the snapshot and the item, the value
+ * below, or none when it would be empty. Deterministic; the names and documentation read the item
+ * and its owned items, the derived features the resolver's index of the snapshot and libraries.
  *
  * <ul>
  *   <li>{@code displayName} of any element: {@code <shortName> name}, either part alone when the
@@ -24,6 +24,10 @@ import java.util.List;
  *   <li>{@code docLines} of any element: that documentation as lines for a {@code doc} compartment,
  *       each paragraph wrapped at word boundaries to {@value #DOC_WIDTH} code points (a longer word
  *       stays whole); blank lines are kept between paragraphs.
+ *   <li>{@code effectiveTypes} of a feature: its types, typed or through what it subsets,
+ *       redefines, references or chains, the most specific ones only (KerML Feature::type).
+ *   <li>{@code inheritedFeatures} of a type: the features it inherits and does not redefine,
+ *       nearest generals first (KerML Type::inheritedFeature).
  * </ul>
  */
 public final class KermlSemantics implements Derivation {
@@ -68,8 +72,22 @@ public final class KermlSemantics implements Derivation {
             ? null
             : new Value.Many(lines.stream().map(l -> (Value) new Value.Text(l)).toList());
       }
+      case "effectiveTypes" -> refs(env, model, item, true);
+      case "inheritedFeatures" -> refs(env, model, item, false);
       default -> null;
     };
+  }
+
+  /** A feature's effective types, or a type's inherited features, as references. */
+  private static Value refs(ProfileEnvironment env, ItemLookup model, Item item, boolean types) {
+    var kerml = dev.architect.profile.kerml.semantics.Kerml.cached(env, model);
+    List<java.util.UUID> ids;
+    synchronized (kerml) {
+      ids = types ? kerml.effectiveTypes(item.id()) : kerml.inheritedFeatures(item.id());
+    }
+    return ids.isEmpty()
+        ? null
+        : new Value.Many(ids.stream().map(id -> (Value) new Value.Ref(id)).toList());
   }
 
   private static Value text(String s) {

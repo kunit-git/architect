@@ -32,6 +32,21 @@ class Sysml2TextTest {
               item(BASE, "PartUsage", Map.of("name", new Text("parts"))),
               item(PORT, "PortDefinition", Map.of("name", new Text("DrivePort")))));
 
+  /** The declaration of {@code item} in {@link #model}, names as the resolver finds them. */
+  String declaration(Item item) {
+    var all = new ArrayList<>(model.items());
+    all.add(item);
+    var env = Sysml2Environments.sysml();
+    return Sysml2Text.declaration(
+        dev.architect.profile.kerml.semantics.Kerml.of(env, ItemLookup.of(all)), item);
+  }
+
+  static String label(
+      dev.architect.profiles.ProfileEnvironment env, ItemLookup model, Item transition) {
+    return Sysml2Text.transitionLabel(
+        env, dev.architect.profile.kerml.semantics.Kerml.of(env, model), model, transition);
+  }
+
   @Test
   void displayNamesCombineShortNameAndName() {
     assertEquals(
@@ -63,22 +78,22 @@ class Sysml2TextTest {
                 "multiplicity", new Text("1..2"),
                 "subsets", refs(BASE),
                 "value", new Text("e1")));
-    assertEquals("engine : Engine [1..2] :> parts = e1", Sysml2Text.declaration(model, engine));
+    assertEquals("engine : Engine [1..2] :> parts = e1", declaration(engine));
     var redefined =
         item(
             PART,
             "PartUsage",
             Map.of("redefines", refs(BASE), "value", new Text("x"), "isDefault", new Bool(true)));
-    assertEquals(":>> parts default = x", Sysml2Text.declaration(model, redefined));
+    assertEquals(":>> parts default = x", declaration(redefined));
     var initial =
         item(
             PART,
             "AttributeUsage",
             Map.of("name", new Text("speed"), "value", new Text("0"), "isInitial", new Bool(true)));
-    assertEquals("speed := 0", Sysml2Text.declaration(model, initial));
+    assertEquals("speed := 0", declaration(initial));
     var reference =
         item(PART, "ReferenceUsage", Map.of("name", new Text("r"), "references", new Ref(BASE)));
-    assertEquals("r ::> parts", Sysml2Text.declaration(model, reference));
+    assertEquals("r ::> parts", declaration(reference));
   }
 
   @Test
@@ -91,7 +106,7 @@ class Sysml2TextTest {
                 "name", new Text("p"),
                 "types", refs(PORT, UUID.fromString("00000000-0000-0000-0000-0000000000ff")),
                 "isConjugated", new Bool(true)));
-    assertEquals("p : ~DrivePort", Sysml2Text.declaration(model, port));
+    assertEquals("p : ~DrivePort", declaration(port));
   }
 
   @Test
@@ -109,13 +124,9 @@ class Sysml2TextTest {
             new TreeMap<String, Value>(Map.of("result", new Text("ready"))));
     var effect = child(t, "effect", "SendActionUsage", Map.of("payload", new Text("new Log()")));
     var all = ItemLookup.of(List.of(transition, trigger, guard, effect));
-    assertEquals(
-        "accept Start [ready] / send new Log()", Sysml2Text.transitionLabel(env, all, transition));
-    assertEquals(
-        "[ready]",
-        Sysml2Text.transitionLabel(env, ItemLookup.of(List.of(transition, guard)), transition));
-    assertEquals(
-        "", Sysml2Text.transitionLabel(env, ItemLookup.of(List.of(transition)), transition));
+    assertEquals("accept Start [ready] / send new Log()", label(env, all, transition));
+    assertEquals("[ready]", label(env, ItemLookup.of(List.of(transition, guard)), transition));
+    assertEquals("", label(env, ItemLookup.of(List.of(transition)), transition));
   }
 
   private static int children;

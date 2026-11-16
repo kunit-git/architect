@@ -107,8 +107,11 @@
       "rules/distinguishable-members.json",
       "rules/expression-syntax.json",
       "rules/feature-end-no-direction.json",
+      "rules/member-hides-inherited.json",
       "rules/multiplicity-invalid.json",
-      "rules/name-unresolved.json"
+      "rules/name-unresolved.json",
+      "rules/unit-mismatch.json",
+      "rules/value-type-mismatch.json"
     ]
   }
 }

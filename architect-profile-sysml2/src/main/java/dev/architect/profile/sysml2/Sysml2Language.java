@@ -278,6 +278,7 @@ public final class Sysml2Language {
                         "satisfiedRequirement",
                         // 'do senseTemperature { out temp; }', 'assert c': named by what they
                         // reference (SysML 2.0 Usage::namingFeature).
-                        "references")));
+                        "references"))
+                .withRedefiningRoles(List.of("subject", "objective")));
   }
 }

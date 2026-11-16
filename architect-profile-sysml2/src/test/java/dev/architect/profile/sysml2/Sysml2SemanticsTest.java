@@ -87,6 +87,10 @@ class Sysml2SemanticsTest {
         .orElseThrow(() -> new AssertionError("no " + name));
   }
 
+  Value value(UUID id, String key) {
+    return editor.state().snapshot().item(id).orElseThrow().values().get(key);
+  }
+
   Value value(String name, String key) {
     return editor.state().snapshot().item(named(name).id()).orElseThrow().values().get(key);
   }
@@ -163,6 +167,43 @@ class Sysml2SemanticsTest {
     assertEquals(List.of(), codes());
     editor.execute(SetValue.of(named("Motor").id(), "shortName", new Text("e")));
     assertEquals(List.of("DISTINGUISHABLE_MEMBERS", "DISTINGUISHABLE_MEMBERS"), codes());
+  }
+
+  @Test
+  void anOwnedFeatureMayNotHideAnInheritedOne() {
+    load(
+        """
+        package P {
+          part def Vehicle { attribute mass; }
+          part def Car :> Vehicle { attribute :>> mass; attribute speed; }
+        }
+        """);
+    assertEquals(List.of(), codes());
+    editor.execute(SetValue.of(named("speed").id(), "name", new Text("mass")));
+    var hidden = findings("DISTINGUISHABLE_MEMBERS");
+    // The redefinition is named mass too: both members of Car are reported against each other,
+    // and neither hides Vehicle's mass, which the redefinition replaces.
+    assertEquals(2, hidden.size(), hidden.toString());
+    assertEquals(List.of("DISTINGUISHABLE_MEMBERS", "DISTINGUISHABLE_MEMBERS"), codes());
+  }
+
+  @Test
+  void anOwnedFeatureNamedLikeAnUnredefinedInheritedOneIsReported() {
+    load(
+        """
+        package P {
+          part def Vehicle { attribute mass; }
+          part def Car :> Vehicle { attribute weight; }
+        }
+        """);
+    assertEquals(List.of(), codes());
+    editor.execute(SetValue.of(named("weight").id(), "name", new Text("mass")));
+    var hidden = findings("MEMBER_HIDES_INHERITED");
+    assertEquals(1, hidden.size(), hidden.toString());
+    assertEquals(
+        "Hides the inherited P::Vehicle::mass; redefine it or rename this one",
+        hidden.getFirst().diagnostic().message());
+    assertEquals(dev.architect.model.Severity.WARNING, hidden.getFirst().diagnostic().severity());
   }
 
   @Test
@@ -286,7 +327,108 @@ class Sysml2SemanticsTest {
   }
 
   @Test
-  void theOmgVehicleExampleHasNoFindings() throws Exception {
+  void literalValuesConformToTheScalarTypesOfTheirFeatures() {
+    load(
+        """
+        package P {
+          private import ScalarValues::*;
+          attribute def Count :> Natural;
+          part def Car {
+            attribute wheels : Count = 4;
+            attribute mass : Real = 1500;
+            attribute ratio : Rational = -2;
+            attribute name : String = "car";
+            attribute ok : Boolean = true;
+            attribute total : Real = wheels * 2;
+            attribute spare :> wheels = 1;
+          }
+        }
+        """);
+    assertEquals(List.of(), codes());
+    editor.execute(SetValue.of(named("wheels").id(), "value", new Text("-1")));
+    editor.execute(SetValue.of(named("name").id(), "value", new Text("1.5")));
+    editor.execute(SetValue.of(named("ok").id(), "value", new Text("\"yes\"")));
+    editor.execute(SetValue.of(named("spare").id(), "value", new Text("true")));
+    var bad = findings("VALUE_TYPE_MISMATCH");
+    assertEquals(
+        Set.of(named("wheels").id(), named("name").id(), named("ok").id(), named("spare").id()),
+        Set.copyOf(bad.stream().map(f -> f.diagnostic().ids().getFirst()).toList()),
+        bad.toString());
+    assertTrue(
+        bad.stream()
+            .anyMatch(
+                f ->
+                    f.diagnostic().message().equals("'1.5' is a Real, not a ScalarValues::String")),
+        bad.toString());
+  }
+
+  @Test
+  void quantityValuesHaveUnitsOfTheirQuantity() {
+    load(
+        """
+        package P {
+          private import ISQ::*;
+          private import SI::*;
+          part def Car {
+            attribute mass : MassValue = 1500 [kg];
+            attribute length :> ISQ::length = 4.5 [m];
+            attribute width : LengthValue = 1800 [mm];
+          }
+        }
+        """);
+    assertEquals(List.of(), codes());
+    editor.execute(SetValue.of(named("mass").id(), "value", new Text("1500 [m]")));
+    editor.execute(SetValue.of(named("length").id(), "value", new Text("4.5 [s]")));
+    var bad = findings("UNIT_MISMATCH");
+    assertEquals(2, bad.size(), bad.toString());
+    assertTrue(bad.getFirst().diagnostic().message().contains("MassUnit"), bad.toString());
+  }
+
+  @Test
+  void featuresHaveEffectiveTypesAndTypesInheritedFeatures() {
+    load(
+        """
+        package P {
+          private import ISQ::*;
+          port def FuelPort;
+          port def DataPort;
+          part def Vehicle {
+            port fuel : FuelPort;
+            port data : DataPort;
+            attribute mass :> ISQ::mass;
+          }
+          part def Car :> Vehicle { port :>> data; }
+          part car : Car;
+        }
+        """);
+    var env = editor.state().snapshot().environment();
+    var model = editor.state().snapshot();
+    var mass = model.item(named("mass").id()).orElseThrow();
+    var types = env.value(model, mass, "effectiveTypes").orElseThrow();
+    var kerml = dev.architect.profile.kerml.semantics.Kerml.of(env, model);
+    assertEquals(
+        List.of("ISQBase::MassValue"),
+        ((Value.Many) types)
+            .values().stream().map(v -> kerml.qualifiedName(((Value.Ref) v).target())).toList());
+    var car = model.item(named("Car").id()).orElseThrow();
+    var inherited = (Value.Many) env.value(model, car, "inheritedFeatures").orElseThrow();
+    assertTrue(inherited.values().contains(new Value.Ref(named("fuel").id())));
+    assertFalse(inherited.values().contains(new Value.Ref(named("data").id())), "redefined");
+    assertEquals(
+        Optional.of(new Value.Many(List.of(new Text("^fuel : FuelPort")))),
+        env.value(model, car, "inheritedPorts"),
+        "the library's ports are not listed");
+    // A usage inherits from its definition, the redefinition included.
+    var usage = model.item(named("car").id()).orElseThrow();
+    assertEquals(
+        Optional.of(new Value.Many(List.of(new Text("^:>> data"), new Text("^fuel : FuelPort")))),
+        env.value(model, usage, "inheritedPorts"));
+    // Declarations name library types as they resolve from the usage.
+    assertEquals(Optional.of(new Text("mass :> mass")), env.value(model, mass, "declaration"));
+  }
+
+  @Test
+  void theOmgVehicleExampleHasOnlyItsTwoKnownFindings() throws Exception {
     var path =
         java.nio.file.Path.of("..", "target", "standards", "SysML-2.0", "ptc-25-04-31.sysml");
     if (!java.nio.file.Files.isRegularFile(path)) Sysml2LibrariesTest.requireCache();
@@ -296,6 +438,19 @@ class Sysml2SemanticsTest {
     var codes = codes();
     long ms = (System.nanoTime() - start) / 1_000_000;
     System.out.println("validated the vehicle example in " + ms + " ms");
-    assertEquals(List.of(), codes);
+    // The published example sets a velocity in metres ('vehicle_b_1_t0 { :>>Vehicle::velocity=0
+    // [m]; }'), and vehicle_b's fuelCmdPort declares 'in item fuelCmd redefines pwrCmd' while its
+    // type FuelCmdPort already has a fuelCmd that it inherits: its two findings.
+    assertEquals(List.of("MEMBER_HIDES_INHERITED", "UNIT_MISMATCH"), codes);
+    assertEquals(
+        "Hides the inherited SimpleVehicleModel::Definitions::PortDefinitions::FuelCmdPort::fuelCmd;"
+            + " redefine it or rename this one",
+        findings("MEMBER_HIDES_INHERITED").getFirst().diagnostic().message());
+    var unit = findings("UNIT_MISMATCH").getFirst().diagnostic();
+    assertEquals(
+        "'m' is a ISQBase::LengthUnit, not a ISQSpaceTime::SpeedUnit as ISQSpaceTime::SpeedValue"
+            + " needs",
+        unit.message());
+    assertEquals(new Text("0 [m]"), value(unit.ids().getFirst(), "value"));
   }
 }

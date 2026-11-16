@@ -82,7 +82,8 @@ conditionals:
 | Property | Text |
 | --- | --- |
 | `displayName` (every element) | `<shortName> name`, either part alone when the other is absent |
-| `declaration` (every usage) | `<short> name : Def1, ~Def2 [mult] :> subsetted :>> redefined ::> referenced = value`, in textual notation order; `default = v` for a default value, `:= v` for an initial one |
+| `declaration` (every usage) | `<short> name : Def1, ~Def2 [mult] :> subsetted :>> redefined ::> referenced = value`, in textual notation order; `default = v` for a default value, `:= v` for an initial one. Types are named as the KerML resolver finds them from the usage: a library type its imports make visible by its name, another by its qualified name |
+| `inheritedPorts` (definitions and usages) | The declarations of the model's ports the element inherits and does not redefine, each prefixed with `^`, nearest generals first; shown in an `inherited ports` compartment after `ports` |
 | `label` (transition) | `trigger [guard] / effect` |
 | `docLines` (every element) | Documentation wrapped at word boundaries to 40 code points, shown in a requirement's `doc` compartment |
 

@@ -1,0 +1,10 @@
+{
+  "code": "MEMBER_HIDES_INHERITED",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Element"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a member has the name of an inherited feature it does not redefine"
+}

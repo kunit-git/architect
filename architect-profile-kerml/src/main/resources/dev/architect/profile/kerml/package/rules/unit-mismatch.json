@@ -1,0 +1,10 @@
+{
+  "code": "UNIT_MISMATCH",
+  "category": "semantic",
+  "severity": "error",
+  "targets": [
+    "Feature"
+  ],
+  "capability": "org.architect.kerml.semantics",
+  "message": "a feature's value has a unit of another quantity"
+}

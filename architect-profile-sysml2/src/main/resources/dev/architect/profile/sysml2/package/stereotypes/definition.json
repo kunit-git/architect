@@ -11,6 +11,14 @@
       "label": "Variation",
       "type": "boolean",
       "default": false
+    },
+    {
+      "key": "inheritedPorts",
+      "label": "Inherited ports",
+      "type": "text",
+      "derived": true,
+      "derivation": "org.architect.sysml2.text",
+      "multiplicity": "0..*"
     }
   ],
   "contains": [

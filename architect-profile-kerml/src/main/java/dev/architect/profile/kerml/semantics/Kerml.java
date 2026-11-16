@@ -502,18 +502,25 @@ public final class Kerml {
   }
 
   /**
-   * The features a feature redefines without saying so (KerML 1.0 §8.4.4: the directed features of
-   * a behavior or step redefine those of its generals, and end features redefine the ends of their
-   * owner's generals): the same-named features of the same kind in the owner's generals.
+   * The features a feature redefines without saying so: the same-named features of the same kind in
+   * the owner's generals for the directed features of a behavior or step and for end features
+   * (KerML 1.0 §8.4.4), and for the features of a metadata feature's body (KerML 1.0 §8.4.4.13);
+   * the feature in the same role for a language's redefining roles (SysML: a subject).
    */
   List<UUID> implicitlyRedefined(Item feature) {
+    if (feature.ownerId() == null) return List.of();
+    var owner = item(feature.ownerId()).orElse(null);
+    if (owner == null) return List.of();
     boolean directed = feature.values().get("direction") != null;
     boolean end = feature.values().get("isEnd") instanceof Value.Bool b && b.value();
-    if (feature.ownerId() == null || !(directed || end)) return List.of();
+    var role = role(feature);
+    boolean byRole = role != null && implicit.redefiningRoles().contains(role);
+    boolean metadata = !byRole && isA(owner, "MetadataFeature");
+    if (directed && !end && !byRole && !metadata && !(isA(owner, "Behavior") || isA(owner, "Step")))
+      directed = false;
+    if (!(directed || end || byRole || metadata)) return List.of();
     var name = text(feature, "name");
-    var owner = item(feature.ownerId()).orElse(null);
-    if (name == null || owner == null) return List.of();
-    if (directed && !end && !(isA(owner, "Behavior") || isA(owner, "Step"))) return List.of();
+    if (name == null && !byRole) return List.of();
     var out = new ArrayList<UUID>();
     var seen = new HashSet<UUID>();
     var todo = new ArrayDeque<>(generals(owner.id()));
@@ -521,16 +528,27 @@ public final class Kerml {
       var g = todo.pop();
       if (!seen.add(g)) continue;
       boolean found = false;
-      for (var m : owned(g))
-        if (m.name().equals(name) && !m.element().equals(feature.id())) {
-          var other = item(m.element()).orElse(null);
-          if (other == null) continue;
-          boolean otherEnd = other.values().get("isEnd") instanceof Value.Bool ob && ob.value();
-          if (end ? otherEnd : other.values().get("direction") != null) {
-            out.add(m.element());
+      if (byRole) {
+        for (var c : children(g))
+          if (role.equals(role(c)) && !c.id().equals(feature.id())) {
+            out.add(c.id());
             found = true;
           }
-        }
+      } else
+        for (var m : owned(g))
+          if (m.name().equals(name) && !m.element().equals(feature.id())) {
+            var other = item(m.element()).orElse(null);
+            if (other == null) continue;
+            boolean otherEnd = other.values().get("isEnd") instanceof Value.Bool ob && ob.value();
+            boolean same =
+                metadata
+                    ? isA(other, "Feature")
+                    : end ? otherEnd : other.values().get("direction") != null;
+            if (same) {
+              out.add(m.element());
+              found = true;
+            }
+          }
       if (!found) todo.addAll(generals(g));
     }
     return out;
@@ -798,6 +816,100 @@ public final class Kerml {
           && last.equals(text(c, "name"))
           && refs(c, "memberElement").contains(r.element())) return Resolution.found(c.id());
     return r;
+  }
+
+  // ---- derived features -----------------------------------------------------------------------
+
+  /** True if {@code type} is {@code general} or specializes it, transitively. */
+  public boolean specializes(UUID type, UUID general) {
+    var seen = new HashSet<UUID>();
+    var todo = new ArrayDeque<UUID>(List.of(type));
+    while (!todo.isEmpty()) {
+      var t = todo.pop();
+      if (t.equals(general)) return true;
+      if (seen.add(t)) todo.addAll(generals(t));
+    }
+    return false;
+  }
+
+  /**
+   * The types of a feature (KerML 1.0 §8.3.3.3: Feature::type): its typings and the types of the
+   * features it subsets, redefines, references or ends a chain with, transitively; the most
+   * specific ones only, in the order found.
+   */
+  public List<UUID> effectiveTypes(UUID feature) {
+    var found = new LinkedHashSet<UUID>();
+    var seen = new HashSet<UUID>();
+    var todo = new ArrayDeque<UUID>(List.of(feature));
+    while (!todo.isEmpty()) {
+      var f = todo.removeFirst();
+      if (!seen.add(f)) continue;
+      var item = item(f).orElse(null);
+      if (item == null) continue;
+      found.addAll(refs(item, "types"));
+      for (var key : List.of("subsets", "redefines", "references")) todo.addAll(refs(item, key));
+      for (var key : implicit.referenceProperties()) todo.addAll(refs(item, key));
+      var chain = refs(item, "chains");
+      if (!chain.isEmpty()) todo.add(chain.getLast());
+      if (refs(item, "redefines").isEmpty()) todo.addAll(implicitlyRedefined(item));
+    }
+    var out = new ArrayList<UUID>();
+    for (var t : found) {
+      boolean general = false;
+      for (var other : found)
+        if (!other.equals(t) && specializes(other, t) && !specializes(t, other)) {
+          general = true;
+          break;
+        }
+      if (!general) out.add(t);
+    }
+    return List.copyOf(out);
+  }
+
+  /**
+   * The features {@code type} inherits (KerML 1.0 §8.3.3.1: Type::inheritedMembership, features
+   * only): those of its generals that are not private and that neither a general nor {@code type}
+   * itself redefines, each once, nearest generals first.
+   */
+  public List<UUID> inheritedFeatures(UUID type) {
+    var hidden = new HashSet<UUID>();
+    for (var m : owned(type)) hidden.addAll(redefinedBy(m.element()));
+    var out = new LinkedHashSet<UUID>();
+    var ms = new ArrayList<>(inherited(type, new HashSet<>()));
+    ms.sort(Comparator.comparingInt(Membership::depth));
+    for (var m : ms)
+      if (!hidden.contains(m.element())
+          && isA(m.element(), "Feature")
+          // A specialization cycle brings a type's own features back: they are not inherited.
+          && !item(m.element()).map(f -> type.equals(f.ownerId())).orElse(false))
+        out.add(m.element());
+    return List.copyOf(out);
+  }
+
+  /**
+   * The shortest name {@code target} resolves by from {@code context}: its effective name where
+   * that resolves to it, else its qualified name from the outermost namespace; null when neither
+   * does (an unnamed element, or one hidden from the context).
+   */
+  public List<String> nameFrom(UUID target, UUID context) {
+    var name = effectiveName(target);
+    if (name != null) {
+      var r = resolve(List.of(name), context, null);
+      if (r != null && r.ok() && target.equals(r.element())) return List.of(name);
+    }
+    var qualified = new ArrayList<String>();
+    for (UUID at = target; at != null; ) {
+      var item = item(at).orElse(null);
+      if (item == null) return null;
+      if (item.ownerId() == null && !isA(item, "Package")) break;
+      var n = effectiveName(at);
+      if (n == null) return null;
+      qualified.addFirst(n);
+      at = item.ownerId();
+    }
+    if (qualified.isEmpty()) return null;
+    var r = resolve(qualified, context, null);
+    return r != null && r.ok() && target.equals(r.element()) ? qualified : null;
   }
 
   /** The qualified name of an element, from its outermost named namespace; null for unnamed. */

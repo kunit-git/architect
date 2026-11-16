@@ -2,7 +2,9 @@ package dev.architect.profile.sysml2;
 
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.ItemLookup;
+import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
+import dev.architect.profile.kerml.semantics.Kerml;
 import dev.architect.profiles.Derivation;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.profiles.PropertyDescriptor;
@@ -11,10 +13,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Capability {@code org.architect.sysml2.text/1}: the texts the SysML notation shows, composed from
- * stored values only. Contract: for a derived property whose {@code derivation} is this capability,
- * given the snapshot and the item, the value below, or none when it would be empty; deterministic,
- * reading only the item and the names of the items it refers to.
+ * Capability {@code org.architect.sysml2.text/1}: the texts the SysML notation shows. Contract: for
+ * a derived property whose {@code derivation} is this capability, given the snapshot and the item,
+ * the value below, or none when it would be empty; deterministic, reading the item, the names of
+ * the items it refers to as the KerML resolver ({@link Kerml}) finds them from the item, and for
+ * inherited ports its general types.
  *
  * <ul>
  *   <li>{@code displayName} of any element: {@code <shortName> name}, either part alone when the
@@ -23,6 +26,11 @@ import java.util.Optional;
  *       Def1, ~Def2 [multiplicity] :> subsetted :>> redefined ::> referenced = value}; a default
  *       value is {@code default = v} and an initial one {@code := v}. Conjugated port typings are
  *       prefixed with {@code ~}.
+ *   <li>{@code inheritedPorts} of a definition or usage: the declarations of the ports it inherits
+ *       and does not redefine, each prefixed with {@code ^} (SysML 2.0 §8.2.3.4, inherited features
+ *       in compartments), nearest generals first, those of library types left out. A type is named
+ *       as it resolves from the usage: a library type its imports make visible by its name, another
+ *       by its qualified name.
  *   <li>{@code label} of a transition: {@code trigger [guard] / effect}, each part only when set.
  *   <li>{@code isReference} of an attribute or reference usage: always true, as SysML 2.0 requires
  *       of both kinds.
@@ -45,15 +53,30 @@ final class Sysml2Text implements Derivation {
           ? null
           : new Value.Many(lines.stream().map(l -> (Value) new Value.Text(l)).toList());
     }
-    var text =
-        switch (p.key()) {
-          case "displayName" -> displayName(item);
-          case "declaration" -> declaration(model, item);
-          case "label" -> transitionLabel(env, model, item);
-          default -> "";
-        };
-    return text.isEmpty() ? null : new Value.Text(text);
+    var kerml = Kerml.cached(env, model);
+    synchronized (kerml) {
+      if (p.key().equals("inheritedPorts")) {
+        var out = new ArrayList<Value>();
+        // The model's ports: a library type's ports are not part of the user's design.
+        for (var id : kerml.inheritedFeatures(item.id()))
+          kerml
+              .item(id)
+              .filter(f -> env.residentItem(id).isEmpty() && kerml.isA(f, PORT_USAGE))
+              .ifPresent(f -> out.add(new Value.Text("^" + declaration(kerml, f))));
+        return out.isEmpty() ? null : new Value.Many(out);
+      }
+      var text =
+          switch (p.key()) {
+            case "displayName" -> displayName(item);
+            case "declaration" -> declaration(kerml, item);
+            case "label" -> transitionLabel(env, kerml, model, item);
+            default -> "";
+          };
+      return text.isEmpty() ? null : new Value.Text(text);
+    }
   }
+
+  private static final StereotypeId PORT_USAGE = new StereotypeId(Sysml2Profile.NS, "PortUsage");
 
   static String displayName(Item item) {
     var shortName = text(item, "shortName");
@@ -62,18 +85,18 @@ final class Sysml2Text implements Derivation {
     return name.isEmpty() ? "<" + shortName + ">" : "<" + shortName + "> " + name;
   }
 
-  static String declaration(ItemLookup model, Item item) {
+  static String declaration(Kerml kerml, Item item) {
     var out = new StringBuilder(displayName(item));
-    var types = names(model, item, "types");
+    var types = typeNames(kerml, item);
     if (!types.isEmpty()) {
       var prefix = bool(item, "isConjugated") ? "~" : "";
       append(out, ": " + prefix + String.join(", " + prefix, types));
     }
     var multiplicity = text(item, "multiplicity");
     if (!multiplicity.isEmpty()) append(out, "[" + multiplicity + "]");
-    relation(out, ":>", names(model, item, "subsets"));
-    relation(out, ":>>", names(model, item, "redefines"));
-    relation(out, "::>", names(model, item, "references"));
+    relation(out, ":>", names(kerml, item, "subsets"));
+    relation(out, ":>>", names(kerml, item, "redefines"));
+    relation(out, "::>", names(kerml, item, "references"));
     var value = text(item, "value");
     if (!value.isEmpty()) {
       if (bool(item, "isDefault")) append(out, "default");
@@ -87,7 +110,7 @@ final class Sysml2Text implements Derivation {
    * (SV2-10): an accept action's {@code accept payload}, a guard expression's text, and an effect
    * action's declaration ({@code send payload}, or the action it performs).
    */
-  static String transitionLabel(ProfileEnvironment env, ItemLookup model, Item item) {
+  static String transitionLabel(ProfileEnvironment env, Kerml kerml, ItemLookup model, Item item) {
     String trigger = "", guard = "", effect = "";
     for (var child : model.children(item.id())) {
       var role =
@@ -97,7 +120,7 @@ final class Sysml2Text implements Derivation {
       switch (role == null ? "" : role) {
         case "trigger" -> trigger = "accept " + text(child, "payload");
         case "guard" -> guard = text(child, "result");
-        case "effect" -> effect = actionText(model, child);
+        case "effect" -> effect = actionText(kerml, child);
         default -> {}
       }
     }
@@ -107,13 +130,13 @@ final class Sysml2Text implements Derivation {
     return out.toString();
   }
 
-  private static String actionText(ItemLookup model, Item action) {
+  private static String actionText(Kerml kerml, Item action) {
     if (!text(action, "payload").isEmpty()) {
       var s = "send " + text(action, "payload");
       if (!text(action, "to").isEmpty()) s += " to " + text(action, "to");
       return s;
     }
-    var names = names(model, action, "references");
+    var names = names(kerml, action, "references");
     if (!names.isEmpty()) return String.join(", ", names);
     return displayName(action);
   }
@@ -149,18 +172,44 @@ final class Sysml2Text implements Derivation {
   }
 
   /**
-   * The display names of the items {@code key} refers to, in stored order; dangling ones skipped.
+   * The names of the types of {@code item}, in stored order: each as it resolves from the item (a
+   * library type its import makes visible by its name, another by its qualified name), else by its
+   * display name; dangling ones skipped.
    */
-  private static List<String> names(ItemLookup model, Item item, String key) {
+  private static List<String> typeNames(Kerml kerml, Item item) {
+    var out = new ArrayList<String>();
+    for (var v : values(item, "types"))
+      if (v instanceof Value.Ref r && kerml.item(r.target()).isPresent()) {
+        var target = kerml.item(r.target()).get();
+        var path = kerml.nameFrom(r.target(), item.id());
+        var name =
+            path != null && path.size() > 1 ? String.join("::", path) : nameOf(kerml, target);
+        if (!name.isEmpty()) out.add(name);
+      }
+    return out;
+  }
+
+  /**
+   * The names of the features {@code key} refers to, in stored order: display names, else the
+   * effective name (an unnamed redefinition is named by what it redefines); dangling ones skipped.
+   */
+  private static List<String> names(Kerml kerml, Item item, String key) {
     var out = new ArrayList<String>();
     for (var v : values(item, key))
       if (v instanceof Value.Ref r)
-        model
+        kerml
             .item(r.target())
-            .map(Sysml2Text::displayName)
+            .map(t -> nameOf(kerml, t))
             .filter(n -> !n.isEmpty())
             .ifPresent(out::add);
     return out;
+  }
+
+  private static String nameOf(Kerml kerml, Item target) {
+    var name = displayName(target);
+    if (name.isEmpty())
+      name = java.util.Objects.requireNonNullElse(kerml.effectiveName(target.id()), "");
+    return name;
   }
 
   private static List<Value> values(Item item, String key) {

@@ -181,6 +181,18 @@
       "label": "Initial value",
       "type": "boolean",
       "default": false
+    },
+    {
+      "key": "effectiveTypes",
+      "label": "Effective types",
+      "type": {
+        "reference": [
+          "Type"
+        ]
+      },
+      "derived": true,
+      "derivation": "org.architect.kerml.semantics",
+      "multiplicity": "0..*"
     }
   ],
   "contains": [

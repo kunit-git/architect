@@ -158,29 +158,9 @@ public final class KermlRenames implements EditPolicy {
     return b.toString();
   }
 
-  /**
-   * The shortest name for {@code target} from {@code context} in the new model: its effective name,
-   * else its name qualified from the outermost namespace; null when neither resolves to it.
-   */
+  /** The shortest name for {@code target} from {@code context} in the new model, or null. */
   static List<String> firstName(Kerml kerml, UUID target, UUID context) {
-    var name = kerml.effectiveName(target);
-    if (name != null) {
-      var r = kerml.resolve(List.of(name), context, null);
-      if (r != null && r.ok() && target.equals(r.element())) return List.of(name);
-    }
-    var qualified = new ArrayList<String>();
-    for (UUID at = target; at != null; ) {
-      var item = kerml.item(at).orElse(null);
-      if (item == null) return null;
-      if (item.ownerId() == null && !kerml.isA(item, "Package")) break;
-      var n = kerml.effectiveName(at);
-      if (n == null) return null;
-      qualified.addFirst(n);
-      at = item.ownerId();
-    }
-    if (qualified.isEmpty()) return null;
-    var r = kerml.resolve(qualified, context, null);
-    return r != null && r.ok() && target.equals(r.element()) ? qualified : null;
+    return kerml.nameFrom(target, context);
   }
 
   /** The name {@code target} is a member of {@code ns} by in the new model, or null. */

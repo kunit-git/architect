@@ -70,6 +70,13 @@
       "hideEmpty": true
     },
     {
+      "id": "inheritedPorts",
+      "label": "inherited ports",
+      "property": "inheritedPorts",
+      "template": "{value}",
+      "hideEmpty": true
+    },
+    {
       "id": "items",
       "label": "items",
       "children": "items",
