@@ -2,21 +2,16 @@ package dev.architect.profile.sysml2;
 
 import dev.architect.model.generic.ProfileId;
 import dev.architect.model.generic.Version;
-import dev.architect.model.json.JsonValue.JsonArray;
 import dev.architect.model.json.JsonValue.JsonObject;
-import dev.architect.model.json.JsonValue.JsonString;
 import dev.architect.model.json.StrictJson;
+import dev.architect.profiles.BundledProfile;
 import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
-import dev.architect.profiles.PackageArchive;
 import dev.architect.profiles.ProfileManifest;
 import dev.architect.profiles.ProfileManifest.CapabilityRef;
 import dev.architect.profiles.ProfilePackage;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.SortedMap;
-import java.util.TreeMap;
 
 /**
  * The SysML v2 language bundled with Architect (docs/sysml-design.md): the {@code
@@ -47,45 +42,35 @@ public final class Sysml2Profile {
   /** What views expose ({@link Sysml2Views}). */
   public static final CapabilityRef VIEWS = new CapabilityRef("org.architect.sysml2.views", 1);
 
-  private static final String RESOURCES = "/dev/architect/profile/sysml2/package/";
-  private static final String ARCHIVE =
-      "/dev/architect/profile/sysml2/package" + PackageArchive.EXTENSION;
-
   /** The resource folder of the frozen released versions ({@link BundledReleases}). */
   public static final String RELEASED = "/dev/architect/profile/sysml2/released/";
 
-  private static volatile ProfilePackage bundled;
-  private static volatile List<ProfilePackage> released;
-
   private Sysml2Profile() {}
 
-  /**
-   * The bundled package, read once from this module's resources: the archive the build packs from
-   * the package folder (the release JAR ships only the archive), or the folder itself where a
-   * development build has not packed it.
-   */
+  /** The bundled package and its released versions, read once from this module's resources. */
+  public static final BundledProfile PACKAGE =
+      new BundledProfile(
+          Sysml2Profile.class,
+          ID,
+          VERSION,
+          "SysML",
+          "/dev/architect/profile/sysml2/package/",
+          RELEASED,
+          "libraries/");
+
+  /** The bundled package; the release JAR ships it as an archive. */
   public static ProfilePackage bundledPackage() {
-    var p = bundled;
-    if (p == null) {
-      var origin = ID + "@" + VERSION;
-      var archive = optionalResource(ARCHIVE);
-      var loaded =
-          archive != null
-              ? PackageArchive.read(archive, true, origin)
-              : ProfilePackage.of(sourceFiles(), true, origin);
-      if (loaded.profilePackage() == null || !loaded.problems().isEmpty())
-        throw new IllegalStateException(
-            "The bundled SysML profile is broken: " + loaded.problems());
-      bundled = p = loaded.profilePackage();
-    }
-    return p;
+    return PACKAGE.bundledPackage();
   }
 
   /** The released versions Architect keeps, so models pinned to any of them still open. */
   public static List<ProfilePackage> releasedPackages() {
-    var r = released;
-    if (r == null) released = r = BundledReleases.load(Sysml2Profile.class, RELEASED);
-    return r;
+    return PACKAGE.releasedPackages();
+  }
+
+  /** The files of the package folder by package path; development builds and tests only. */
+  static SortedMap<String, byte[]> sourceFiles() {
+    return PACKAGE.sourceFiles();
   }
 
   /**
@@ -119,29 +104,6 @@ public final class Sysml2Profile {
     return compiled.environment();
   }
 
-  /** The files of the package folder by package path; development builds and tests only. */
-  static SortedMap<String, byte[]> sourceFiles() {
-    var files = new TreeMap<String, byte[]>();
-    var manifest = resource(ProfileManifest.FILE);
-    files.put(ProfileManifest.FILE, manifest);
-    JsonObject json;
-    try {
-      json = (JsonObject) StrictJson.parse(manifest);
-    } catch (dev.architect.model.json.JsonSyntaxException e) {
-      throw new IllegalStateException("The bundled SysML manifest is not JSON", e);
-    }
-    var listed = (JsonObject) json.members().get("files");
-    for (var group : listed.members().values())
-      for (var path : ((JsonArray) group).elements()) {
-        var name = ((JsonString) path).value();
-        // Library files may be missing while Sysml2Libraries regenerates them.
-        var bytes = optionalResource(RESOURCES + name);
-        if (bytes == null && !name.startsWith("libraries/")) bytes = resource(name);
-        if (bytes != null) files.put(name, bytes);
-      }
-    return files;
-  }
-
   /**
    * {@code base} with the SysML capability, its implementation, the bundled package and its
    * released versions, and the record migrations between them.
@@ -171,19 +133,5 @@ public final class Sysml2Profile {
             .withBundled(bundled);
     for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
     return installed;
-  }
-
-  private static byte[] resource(String path) {
-    var bytes = optionalResource(RESOURCES + path);
-    if (bytes == null) throw new IllegalStateException("Missing SysML profile file " + path);
-    return bytes;
-  }
-
-  private static byte[] optionalResource(String name) {
-    try (var in = Sysml2Profile.class.getResourceAsStream(name)) {
-      return in == null ? null : in.readAllBytes();
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
   }
 }
