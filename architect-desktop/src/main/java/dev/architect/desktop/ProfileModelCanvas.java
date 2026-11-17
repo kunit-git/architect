@@ -48,7 +48,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     }
   }
 
-  private final ProfileModelWorkspace workspace;
+  private final ModelWorkspace workspace;
   private final UUID diagramId;
   private final Consumer<Exception> failures;
   private final Dialogs dialogs;
@@ -88,10 +88,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
   private double scrollPressed;
 
   ProfileModelCanvas(
-      ProfileModelWorkspace workspace,
-      UUID diagramId,
-      Consumer<Exception> failures,
-      Dialogs dialogs) {
+      ModelWorkspace workspace, UUID diagramId, Consumer<Exception> failures, Dialogs dialogs) {
     this.workspace = workspace;
     this.diagramId = diagramId;
     this.failures = failures;

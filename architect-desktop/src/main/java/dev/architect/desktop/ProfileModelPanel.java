@@ -233,7 +233,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           }
 
           @Override
-          public void externalChange(SortedSet<String> paths) {
+          public void externalChange(ModelWorkspace model, SortedSet<String> paths) {
+            if (model.modelId() != null) workspace.activate(model.modelId());
             showExternalChange(paths);
           }
         });
@@ -587,12 +588,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (!closeModel()) return false;
     if (owner != null && (project == null || !project.root().equals(owner))) {
       try {
-        project = dev.architect.project.Project.open(owner);
+        setProject(dev.architect.project.Project.open(owner));
       } catch (IOException | dev.architect.project.ProjectException e) {
         dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
         return false;
       }
-    } else if (owner == null && !directOpen) project = null;
+    } else if (owner == null && !directOpen) setProject(null);
     var version = GenericReader.formatVersion(dir);
     if (version.isEmpty()
         && !Files.isRegularFile(dir.resolve(ModelLayout.MANIFEST), LinkOption.NOFOLLOW_LINKS)) {
@@ -1246,11 +1247,17 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         workspace.runtime().capabilities());
   }
 
+  /** Sets the window's project, here and in the workspace that opens its models. */
+  private void setProject(dev.architect.project.Project next) {
+    project = next;
+    workspace.setProject(next);
+  }
+
   /** Opens a project: closes the open model, shows the project's models and profiles. */
   boolean openProject(Path dir) {
     if (!closeModel()) return false;
     try {
-      project = dev.architect.project.Project.open(dir);
+      setProject(dev.architect.project.Project.open(dir));
     } catch (IOException | dev.architect.project.ProjectException e) {
       dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
       return false;
@@ -1365,7 +1372,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       dialogs.error("Cannot import model", String.valueOf(e.getMessage()));
       return false;
     }
-    project = imported.project();
+    setProject(imported.project());
     if (!open(project.folder(imported.model()))) return false;
     setStatus(
         "Imported "
@@ -1393,7 +1400,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var loaded = chosen.loaded();
     try {
       var created = project.createModel(name.strip(), loaded.environment());
-      project = created.project();
+      setProject(created.project());
       if (!open(project.folder(created.model()))) return false;
       addFirstDiagram(loaded.environment());
       workspace.save();
@@ -1468,7 +1475,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         && sameFolder(workspace.session().root(), project.folder(entry))
         && !closeModel()) return false;
     try {
-      project = project.removeModel(entry.id(), target);
+      setProject(project.removeModel(entry.id(), target));
     } catch (IOException | dev.architect.project.ProjectException e) {
       dialogs.error("Cannot remove model", String.valueOf(e.getMessage()));
       return false;
@@ -1504,7 +1511,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     try {
       var before = project.profiles().repository().all().size();
       var p = project.addProfile(dir, workspace.runtime().capabilities());
-      project = dev.architect.project.Project.open(project.root());
+      setProject(dev.architect.project.Project.open(project.root()));
       var added = project.profiles().repository().all().size() > before;
       showProject();
       setStatus(
@@ -2714,7 +2721,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       openView(diagramId);
       return null;
     }
-    var canvas = new ProfileModelCanvas(workspace, diagramId, this::rejected, dialogs);
+    var canvas = new ProfileModelCanvas(workspace.active(), diagramId, this::rejected, dialogs);
     canvas.addListener(
         new ProfileModelCanvas.Listener() {
           @Override
