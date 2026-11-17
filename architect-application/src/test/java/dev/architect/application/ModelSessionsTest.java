@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.CreateItem;
 import dev.architect.commands.generic.SetValue;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.interchange.Export;
 import dev.architect.interchange.FormatCatalog;
 import dev.architect.interchange.ImportPlan;
@@ -134,13 +133,10 @@ class ModelSessionsTest {
 
   @Test
   void twoRuntimesWithDifferentFormatsAndCapabilitiesWorkInOneJvm() throws Exception {
-    var a =
-        new ApplicationRuntime(
-            Capabilities.none(), Layouts.standard(), FormatCatalog.of(new Named("a")));
+    var a = new ApplicationRuntime(Capabilities.none(), FormatCatalog.of(new Named("a")));
     var b =
         new ApplicationRuntime(
             TestProfiles.services().capabilities(),
-            Layouts.standard(),
             FormatCatalog.of(new Named("b"), new Named("c")));
     var env = TestProfiles.services();
     assertEquals(List.of("a"), a.formats().forModel(env).stream().map(ModelFormat::id).toList());

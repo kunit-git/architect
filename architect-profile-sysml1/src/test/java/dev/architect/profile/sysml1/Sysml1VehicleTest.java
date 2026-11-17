@@ -2,10 +2,8 @@ package dev.architect.profile.sysml1;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.diagrams.profile.ProfileSvg;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.Finding;
 import dev.architect.validation.SnapshotValidator;
 import java.nio.charset.StandardCharsets;
@@ -41,7 +39,13 @@ class Sysml1VehicleTest {
     var expected = new TreeSet<Path>();
     var mismatched = new ArrayList<String>();
     for (var d : snapshot.diagrams().values()) {
-      var scene = ProfileScene.of(snapshot, d.id(), UmlProfile.install(Layouts.standard()));
+      var scene =
+          ProfileScene.of(
+              snapshot,
+              d.id(),
+              dev.architect.diagrams.profile.Layouts.of(
+                  dev.architect.profile.uml.UmlProfile.install(
+                      dev.architect.profiles.Capabilities.none())));
       assertEquals(List.of(), scene.problems(), d.name());
       var file = DIR.resolve(d.name().toLowerCase(Locale.ROOT).replace(' ', '-') + ".svg");
       assertTrue(expected.add(file), "two diagrams named " + d.name());

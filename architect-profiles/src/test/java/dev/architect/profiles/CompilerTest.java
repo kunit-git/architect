@@ -664,10 +664,15 @@ class CompilerTest {
     assertEquals(
         List.of("CAPABILITY_VERSION " + m + "0", "UNSUPPORTED_CAPABILITY " + m + "1"),
         errors(compile(installed, pkg).problems()));
-    var both =
-        Capabilities.of(
-            new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 2),
-            new ProfileManifest.CapabilityRef("org.architect.unknown", 1));
+    var lanes = new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 2);
+    // A layout capability installed without a layout service fails to compile, not to draw.
+    var withoutLayout =
+        Capabilities.of(lanes, new ProfileManifest.CapabilityRef("org.architect.unknown", 1));
+    assertEquals(
+        List.of("UNSUPPORTED_CAPABILITY " + AT + "diagrams/d.json#/layout"),
+        errors(compile(withoutLayout, pkg).problems()));
+    LayoutService layout = new LayoutService() {};
+    var both = withoutLayout.toBuilder().register(lanes, LayoutService.class, layout).build();
     var env = compile(both, pkg).environment();
     assertNotNull(env);
     assertEquals(2, env.lock().capabilities().size(), "the lock pins capability versions");
@@ -680,7 +685,9 @@ class CompilerTest {
     // An environment compiled with an implementation of the capability runs it.
     var implemented =
         compile(
-                Capabilities.of(new ProfileManifest.CapabilityRef("org.architect.layout.lanes", 2))
+                Capabilities.builder()
+                    .register(lanes, LayoutService.class, layout)
+                    .build()
                     .with(
                         new ProfileManifest.CapabilityRef("org.architect.unknown", 1),
                         (ConstraintCheck) (e, model, item, c) -> List.of()),
@@ -690,6 +697,49 @@ class CompilerTest {
     var root3 = m3.add(T + ":Model", null, Map.of());
     var node3 = m3.add(T + ":Node", root3, Map.of());
     assertEquals(List.of(), new Validation(implemented).check(m3.lookup(), node3));
+  }
+
+  /** One version of a capability per closure: an environment resolves services by ID. */
+  @Test
+  void aClosureRequiringTwoVersionsOfOneCapabilityDoesNotCompile() {
+    var base = new Pkg("com.example.base").model().capability("org.architect.unknown", 1).build();
+    var derived =
+        new Pkg("com.example.derived")
+            .root("com.example.base:Model")
+            .dependsOn("com.example.base", "1.0.0")
+            .capability("org.architect.unknown", 2)
+            .build();
+    var installed =
+        Capabilities.of(
+            new ProfileManifest.CapabilityRef("org.architect.unknown", 1),
+            new ProfileManifest.CapabilityRef("org.architect.unknown", 2));
+    var problems = errors(compile(installed, derived, base).problems());
+    assertEquals(1, problems.size(), problems.toString());
+    assertTrue(
+        problems.getFirst().startsWith("CAPABILITY_VERSION com.example.derived"),
+        problems.toString());
+  }
+
+  /** Registration is checked: a second service under one key is a mistake, not an override. */
+  @Test
+  void aServiceRegisteredTwiceOrOfTheWrongTypeIsRejected() {
+    var ref = new ProfileManifest.CapabilityRef("org.architect.unknown", 1);
+    ConstraintCheck check = (e, model, item, c) -> List.of();
+    var builder = Capabilities.builder().register(ref, ConstraintCheck.class, check);
+    var twice =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> builder.register(ref, ConstraintCheck.class, check));
+    assertEquals(
+        "Two services registered for org.architect.unknown/1 as ConstraintCheck",
+        twice.getMessage());
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    Class<Object> wrong = (Class) Derivation.class;
+    assertThrows(IllegalArgumentException.class, () -> builder.register(ref, wrong, check));
+    // A language built on another replaces a service deliberately.
+    ConstraintCheck other = (e, model, item, c) -> List.of();
+    var replaced = builder.replace(ref, ConstraintCheck.class, other).build();
+    assertSame(other, replaced.find(ref, ConstraintCheck.class).orElseThrow());
   }
 
   @Test

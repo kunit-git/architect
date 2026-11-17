@@ -7,7 +7,6 @@ import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.Mark;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.profile.uml.UmlGallery;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profile.uml.UmlSamples;
 import dev.architect.profiles.Notation.Shape;
 import dev.architect.profiles.model.Snapshot;
@@ -24,7 +23,9 @@ import org.junit.jupiter.api.io.TempDir;
  * shop sample and {@code UmlGallery}, whose diagrams are the visual baselines.
  */
 class DiagramFamiliesTest {
-  private static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());
+  private static final Layouts LAYOUTS =
+      dev.architect.diagrams.profile.Layouts.of(
+          dev.architect.profile.uml.UmlProfile.install(dev.architect.profiles.Capabilities.none()));
   private static final Set<Shape> TOP_ON_OUTLINE =
       EnumSet.of(
           Shape.RECTANGLE,

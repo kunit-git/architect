@@ -1,100 +1,248 @@
 package dev.architect.profiles;
 
 import dev.architect.model.generic.ProfileId;
+import dev.architect.profiles.ProfileManifest.CapabilityRef;
 import java.util.*;
 
 /**
  * What this Architect installs for profiles: the capabilities, reviewed Java services that profiles
- * reference by stable ID and contract version (ADR 0014 §1), with the implementations behind them
- * (constraint checks and derived-value services by capability ID), and the bundled profile packages
- * that ship with it. Profiles cannot add capabilities; a profile that requires one that is not
- * installed, or not in that version, does not compile. A capability may be installed without an
- * implementation of one kind (a layout capability has neither); a constraint or derived property
- * naming it then reports that it is unavailable. Record migrations ({@link RecordMigration}) are
- * installed beside them; they are not referenced by profiles but found by the profile upgrade.
+ * reference by stable ID and contract version (ADR 0014 §1), with the services behind them, and the
+ * bundled profile packages that ship with it. Profiles cannot add capabilities; a profile that
+ * requires one that is not installed, or not in that version, does not compile.
+ *
+ * <p>Services are registered by {@link ServiceKey}: capability ID, version and contract type
+ * ({@link ConstraintCheck}, {@link Derivation}, {@link EditPolicy}, {@link TextNotation}, {@link
+ * LayoutService}, or any other interface a language and its clients agree on). One capability may
+ * register several contracts (KerML's semantics is a derivation and an edit policy). A capability
+ * may be installed with no service of a kind; a constraint or derived property naming it then
+ * reports that it is unavailable. Form presentations (by profile) and record migrations are
+ * installed beside them; profiles do not reference those, the form and the upgrade find them.
+ * Everything is added through one {@link Builder} (FIX_ARCH.md A2); a language contributes its part
+ * through a {@link LanguageModule}.
  *
  * <p>Only bundled packages may use the reserved {@code org.architect} namespace. A model's copy of
  * a reserved package is accepted when its digest is that of a bundled package, so a model pins the
  * exact bundled content it was created with and nothing else can claim that namespace.
  */
-public record Capabilities(
-    SortedMap<String, SortedSet<Integer>> installed,
-    Map<String, ConstraintCheck> checks,
-    Map<String, Derivation> derivations,
-    List<ProfilePackage> bundled,
-    Map<ProfileId, FormPresentation> formPresentations,
-    List<RecordMigration> migrations,
-    Map<String, EditPolicy> editPolicies,
-    Map<String, TextNotation> textNotations) {
-  public Capabilities {
+public final class Capabilities {
+  /** The key of a registered service. */
+  public record ServiceKey(String capabilityId, int version, Class<?> contract) {
+    public ServiceKey {
+      Objects.requireNonNull(capabilityId);
+      Objects.requireNonNull(contract);
+    }
+
+    public static ServiceKey of(CapabilityRef ref, Class<?> contract) {
+      return new ServiceKey(ref.id(), ref.version(), contract);
+    }
+  }
+
+  private final SortedMap<String, SortedSet<Integer>> installed;
+  private final Map<ServiceKey, Object> services;
+  private final List<ProfilePackage> bundled;
+  private final Map<ProfileId, FormPresentation> formPresentations;
+  private final List<RecordMigration> migrations;
+
+  private Capabilities(Builder b) {
     var copy = new TreeMap<String, SortedSet<Integer>>();
-    installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
-    installed = Collections.unmodifiableSortedMap(copy);
-    checks = Map.copyOf(checks);
-    derivations = Map.copyOf(derivations);
-    bundled = List.copyOf(bundled);
-    formPresentations = Map.copyOf(formPresentations);
-    migrations = List.copyOf(migrations);
-    editPolicies = Map.copyOf(editPolicies);
-    textNotations = Map.copyOf(textNotations);
-    for (int i = 0; i < migrations.size(); i++)
-      for (int j = i + 1; j < migrations.size(); j++)
-        if (RecordMigration.ambiguous(migrations.get(i), migrations.get(j)))
-          throw new IllegalArgumentException(
-              "Two record migrations of "
-                  + migrations.get(i).profile()
-                  + " claim the same upgrade: "
-                  + migrations.get(i).from()
-                  + " -> "
-                  + migrations.get(i).to()
-                  + " and "
-                  + migrations.get(j).from()
-                  + " -> "
-                  + migrations.get(j).to());
-    for (var p : bundled)
+    b.installed.forEach((k, v) -> copy.put(k, Collections.unmodifiableSortedSet(new TreeSet<>(v))));
+    this.installed = Collections.unmodifiableSortedMap(copy);
+    this.services = Collections.unmodifiableMap(new LinkedHashMap<>(b.services));
+    this.bundled = List.copyOf(b.bundled);
+    this.formPresentations = Map.copyOf(b.formPresentations);
+    this.migrations = List.copyOf(b.migrations);
+  }
+
+  public static Builder builder() {
+    return new Builder();
+  }
+
+  /** A builder starting from these capabilities. */
+  public Builder toBuilder() {
+    var b = new Builder();
+    installed.forEach((k, v) -> b.installed.put(k, new TreeSet<>(v)));
+    b.services.putAll(services);
+    b.bundled.addAll(bundled);
+    b.formPresentations.putAll(formPresentations);
+    b.migrations.addAll(migrations);
+    return b;
+  }
+
+  public static Capabilities none() {
+    return builder().build();
+  }
+
+  /** Capabilities installed without services, for tests of the compiler. */
+  public static Capabilities of(CapabilityRef... refs) {
+    var b = builder();
+    for (var r : refs) b.install(r);
+    return b.build();
+  }
+
+  /**
+   * Accumulates capabilities, services, bundled packages, form presentations and migrations, and
+   * checks them once in {@link #build}: a service registered twice under one key, two migrations
+   * claiming one upgrade and a non-bundled package are rejected.
+   */
+  public static final class Builder {
+    private final SortedMap<String, SortedSet<Integer>> installed = new TreeMap<>();
+    private final Map<ServiceKey, Object> services = new LinkedHashMap<>();
+    private final List<ProfilePackage> bundled = new ArrayList<>();
+    private final Map<ProfileId, FormPresentation> formPresentations = new HashMap<>();
+    private final List<RecordMigration> migrations = new ArrayList<>();
+
+    private Builder() {}
+
+    /** Installs {@code ref} without a service (a layout-free or marker capability). */
+    public Builder install(CapabilityRef ref) {
+      installed.computeIfAbsent(ref.id(), k -> new TreeSet<>()).add(ref.version());
+      return this;
+    }
+
+    /**
+     * Installs {@code ref} and registers {@code service} as its implementation of {@code contract}.
+     *
+     * @throws IllegalArgumentException if {@code service} does not implement {@code contract}, or a
+     *     service is already registered for this capability, version and contract
+     */
+    public <T> Builder register(CapabilityRef ref, Class<T> contract, T service) {
+      var key = ServiceKey.of(ref, contract);
+      if (!contract.isInstance(Objects.requireNonNull(service)))
+        throw new IllegalArgumentException(
+            service.getClass().getName() + " does not implement " + contract.getName());
+      if (services.containsKey(key))
+        throw new IllegalArgumentException(
+            "Two services registered for "
+                + ref.id()
+                + "/"
+                + ref.version()
+                + " as "
+                + contract.getSimpleName());
+      install(ref);
+      services.put(key, service);
+      return this;
+    }
+
+    /**
+     * Registers {@code service} in place of the one registered for this capability, version and
+     * contract, if any: a language built on another replaces its base's service (SysML's text
+     * notation stands in for KerML's). Use it only for that; {@link #register} catches mistakes.
+     */
+    public <T> Builder replace(CapabilityRef ref, Class<T> contract, T service) {
+      services.remove(ServiceKey.of(ref, contract));
+      return register(ref, contract, service);
+    }
+
+    public Builder bundled(ProfilePackage p) {
       if (!p.bundled()) throw new IllegalArgumentException(p.key() + " is not a bundled package");
+      if (bundled.stream().noneMatch(q -> q.digest().equals(p.digest()))) bundled.add(p);
+      return this;
+    }
+
+    /** Presentation guidance does not alter pinned profile bytes or model semantics. */
+    public Builder formPresentation(ProfileId profile, FormPresentation presentation) {
+      formPresentations.put(profile, Objects.requireNonNull(presentation));
+      return this;
+    }
+
+    /** Installing the same migration again changes nothing. */
+    public Builder migration(RecordMigration migration) {
+      if (!migrations.contains(Objects.requireNonNull(migration))) migrations.add(migration);
+      return this;
+    }
+
+    /** Lets {@code module} contribute its capabilities, services and packages. */
+    public Builder add(LanguageModule module) {
+      module.contribute(this);
+      return this;
+    }
+
+    /** True if this builder already holds the bundled package with {@code digest}. */
+    public boolean hasBundled(String digest) {
+      return bundled.stream().anyMatch(p -> p.digest().equals(digest));
+    }
+
+    public Capabilities build() {
+      for (int i = 0; i < migrations.size(); i++)
+        for (int j = i + 1; j < migrations.size(); j++)
+          if (RecordMigration.ambiguous(migrations.get(i), migrations.get(j)))
+            throw new IllegalArgumentException(
+                "Two record migrations of "
+                    + migrations.get(i).profile()
+                    + " claim the same upgrade: "
+                    + migrations.get(i).from()
+                    + " -> "
+                    + migrations.get(i).to()
+                    + " and "
+                    + migrations.get(j).from()
+                    + " -> "
+                    + migrations.get(j).to());
+      return new Capabilities(this);
+    }
   }
 
-  public Capabilities(
-      SortedMap<String, SortedSet<Integer>> installed,
-      Map<String, ConstraintCheck> checks,
-      Map<String, Derivation> derivations,
-      List<ProfilePackage> bundled) {
-    this(installed, checks, derivations, bundled, Map.of(), List.of(), Map.of(), Map.of());
+  // ---------------------------------------------------------------- reading
+
+  /** Installed capability versions by capability ID. */
+  public SortedMap<String, SortedSet<Integer>> installed() {
+    return installed;
   }
 
-  /** Presentation guidance does not alter pinned profile bytes or model semantics. */
-  public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
-    var all = new HashMap<>(formPresentations);
-    all.put(profile, Objects.requireNonNull(presentation));
-    return new Capabilities(
-        installed, checks, derivations, bundled, all, migrations, editPolicies, textNotations);
+  public List<ProfilePackage> bundled() {
+    return bundled;
   }
 
-  public Capabilities(
-      SortedMap<String, SortedSet<Integer>> installed,
-      Map<String, ConstraintCheck> checks,
-      Map<String, Derivation> derivations) {
-    this(installed, checks, derivations, List.of());
+  public Map<ProfileId, FormPresentation> formPresentations() {
+    return formPresentations;
   }
 
-  public Capabilities(SortedMap<String, SortedSet<Integer>> installed) {
-    this(installed, Map.of(), Map.of());
+  public List<RecordMigration> migrations() {
+    return migrations;
   }
 
-  /** These capabilities with {@code p}, a package bundled with Architect, available offline. */
-  public Capabilities withBundled(ProfilePackage p) {
-    var all = new ArrayList<>(bundled);
-    all.add(p);
-    return new Capabilities(
-        installed,
-        checks,
-        derivations,
-        all,
-        formPresentations,
-        migrations,
-        editPolicies,
-        textNotations);
+  /** Every registered service by key, in registration order. */
+  public Map<ServiceKey, Object> services() {
+    return services;
+  }
+
+  /** The service registered for {@code ref} as {@code contract}. */
+  public <T> Optional<T> find(CapabilityRef ref, Class<T> contract) {
+    return Optional.ofNullable(services.get(ServiceKey.of(ref, contract))).map(contract::cast);
+  }
+
+  /**
+   * The services of {@code contract} by capability ID. When several versions of one capability
+   * register it, the highest wins; an environment resolves the version its closure pins instead
+   * ({@link ProfileEnvironment#service}).
+   */
+  public <T> Map<String, T> services(Class<T> contract) {
+    var best = new HashMap<String, Integer>();
+    var out = new HashMap<String, T>();
+    for (var e : services.entrySet()) {
+      var k = e.getKey();
+      if (k.contract() != contract) continue;
+      var prior = best.get(k.capabilityId());
+      if (prior != null && prior > k.version()) continue;
+      best.put(k.capabilityId(), k.version());
+      out.put(k.capabilityId(), contract.cast(e.getValue()));
+    }
+    return Map.copyOf(out);
+  }
+
+  public Map<String, ConstraintCheck> checks() {
+    return services(ConstraintCheck.class);
+  }
+
+  public Map<String, Derivation> derivations() {
+    return services(Derivation.class);
+  }
+
+  public Map<String, EditPolicy> editPolicies() {
+    return services(EditPolicy.class);
+  }
+
+  public Map<String, TextNotation> textNotations() {
+    return services(TextNotation.class);
   }
 
   /** The bundled packages as a repository. */
@@ -105,149 +253,6 @@ public record Capabilities(
   /** True if {@code digest} is that of a bundled package. */
   public boolean isBundled(String digest) {
     return bundled.stream().anyMatch(p -> p.digest().equals(digest));
-  }
-
-  public static Capabilities none() {
-    return new Capabilities(new TreeMap<>());
-  }
-
-  public static Capabilities of(ProfileManifest.CapabilityRef... refs) {
-    var map = new TreeMap<String, SortedSet<Integer>>();
-    for (var r : refs) map.computeIfAbsent(r.id(), k -> new TreeSet<>()).add(r.version());
-    return new Capabilities(map);
-  }
-
-  /** These capabilities and {@code ref}. */
-  public Capabilities with(ProfileManifest.CapabilityRef ref) {
-    var map = new TreeMap<>(installed);
-    var versions = new TreeSet<>(map.getOrDefault(ref.id(), new TreeSet<>()));
-    versions.add(ref.version());
-    map.put(ref.id(), versions);
-    return new Capabilities(
-        map,
-        checks,
-        derivations,
-        bundled,
-        formPresentations,
-        migrations,
-        editPolicies,
-        textNotations);
-  }
-
-  /** These capabilities and {@code ref}, implemented by {@code check}. */
-  public Capabilities with(ProfileManifest.CapabilityRef ref, ConstraintCheck check) {
-    var next = with(ref);
-    var map = new HashMap<>(checks);
-    map.put(ref.id(), Objects.requireNonNull(check));
-    return new Capabilities(
-        next.installed,
-        map,
-        derivations,
-        bundled,
-        formPresentations,
-        migrations,
-        editPolicies,
-        textNotations);
-  }
-
-  /** These capabilities and {@code ref}, implemented by {@code derivation}. */
-  public Capabilities with(ProfileManifest.CapabilityRef ref, Derivation derivation) {
-    var next = with(ref);
-    var map = new HashMap<>(derivations);
-    map.put(ref.id(), Objects.requireNonNull(derivation));
-    return new Capabilities(
-        next.installed,
-        checks,
-        map,
-        bundled,
-        formPresentations,
-        migrations,
-        editPolicies,
-        textNotations);
-  }
-
-  /** These capabilities and {@code ref}, implemented (also) by the edit policy {@code policy}. */
-  public Capabilities with(ProfileManifest.CapabilityRef ref, EditPolicy policy) {
-    var next = with(ref);
-    var map = new HashMap<>(editPolicies);
-    map.put(ref.id(), Objects.requireNonNull(policy));
-    return new Capabilities(
-        next.installed,
-        checks,
-        derivations,
-        bundled,
-        formPresentations,
-        migrations,
-        map,
-        textNotations);
-  }
-
-  /**
-   * These capabilities and {@code ref}, implemented (also) by the text notation {@code notation}.
-   */
-  public Capabilities with(ProfileManifest.CapabilityRef ref, TextNotation notation) {
-    var next = with(ref);
-    var map = new HashMap<>(textNotations);
-    map.put(ref.id(), Objects.requireNonNull(notation));
-    return new Capabilities(
-        next.installed,
-        checks,
-        derivations,
-        bundled,
-        formPresentations,
-        migrations,
-        editPolicies,
-        map);
-  }
-
-  /** The union of these capabilities and {@code other}'s; {@code other}'s implementations win. */
-  public Capabilities and(Capabilities other) {
-    var map = new TreeMap<String, SortedSet<Integer>>();
-    for (var source : List.of(installed, other.installed))
-      source.forEach((k, v) -> map.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
-    var allChecks = new HashMap<>(checks);
-    allChecks.putAll(other.checks);
-    var allDerivations = new HashMap<>(derivations);
-    allDerivations.putAll(other.derivations);
-    var packages = new ArrayList<>(bundled);
-    for (var p : other.bundled)
-      if (packages.stream().noneMatch(q -> q.digest().equals(p.digest()))) packages.add(p);
-    var presentations = new HashMap<>(formPresentations);
-    presentations.putAll(other.formPresentations);
-    var allMigrations = new ArrayList<>(migrations);
-    for (var m : other.migrations) if (!allMigrations.contains(m)) allMigrations.add(m);
-    var allPolicies = new HashMap<>(editPolicies);
-    allPolicies.putAll(other.editPolicies);
-    var allNotations = new HashMap<>(textNotations);
-    allNotations.putAll(other.textNotations);
-    return new Capabilities(
-        map,
-        allChecks,
-        allDerivations,
-        packages,
-        presentations,
-        allMigrations,
-        allPolicies,
-        allNotations);
-  }
-
-  /**
-   * These capabilities and {@code migration}, which moves records between versions of a bundled
-   * root profile during an upgrade (ADR 0018). Installing the same migration again changes nothing.
-   */
-  public Capabilities withMigration(RecordMigration migration) {
-    if (migrations.contains(Objects.requireNonNull(migration))) return this;
-    var all = new ArrayList<>(migrations);
-    all.add(migration);
-    return new Capabilities(
-        installed,
-        checks,
-        derivations,
-        bundled,
-        formPresentations,
-        all,
-        editPolicies,
-        textNotations);
   }
 
   /** The installed migration that moves a model of {@code root} from {@code from} to {@code to}. */
@@ -262,7 +267,92 @@ public record Capabilities(
     return installed.containsKey(id);
   }
 
-  public boolean supports(ProfileManifest.CapabilityRef ref) {
+  public boolean supports(CapabilityRef ref) {
     return installed.getOrDefault(ref.id(), Collections.emptySortedSet()).contains(ref.version());
+  }
+
+  // ---------------------------------------------------------------- conveniences
+
+  /** These capabilities and {@code ref}. */
+  public Capabilities with(CapabilityRef ref) {
+    return toBuilder().install(ref).build();
+  }
+
+  public Capabilities with(CapabilityRef ref, ConstraintCheck check) {
+    return toBuilder().register(ref, ConstraintCheck.class, check).build();
+  }
+
+  public Capabilities with(CapabilityRef ref, Derivation derivation) {
+    return toBuilder().register(ref, Derivation.class, derivation).build();
+  }
+
+  public Capabilities with(CapabilityRef ref, EditPolicy policy) {
+    return toBuilder().register(ref, EditPolicy.class, policy).build();
+  }
+
+  public Capabilities with(CapabilityRef ref, TextNotation notation) {
+    return toBuilder().register(ref, TextNotation.class, notation).build();
+  }
+
+  /** These capabilities and {@code p}, a package bundled with Architect, available offline. */
+  public Capabilities withBundled(ProfilePackage p) {
+    return toBuilder().bundled(p).build();
+  }
+
+  public Capabilities withFormPresentation(ProfileId profile, FormPresentation presentation) {
+    return toBuilder().formPresentation(profile, presentation).build();
+  }
+
+  public Capabilities withMigration(RecordMigration migration) {
+    return toBuilder().migration(migration).build();
+  }
+
+  /** These capabilities with {@code module}'s contribution. */
+  public Capabilities with(LanguageModule module) {
+    return toBuilder().add(module).build();
+  }
+
+  /**
+   * The union of these capabilities and {@code other}'s; a service both register under one key must
+   * be the same instance.
+   */
+  public Capabilities and(Capabilities other) {
+    var b = toBuilder();
+    other.installed.forEach(
+        (k, v) -> {
+          for (var version : v) b.install(new CapabilityRef(k, version));
+        });
+    other.services.forEach(
+        (k, v) -> {
+          var mine = services.get(k);
+          if (mine == v) return;
+          @SuppressWarnings("unchecked")
+          var contract = (Class<Object>) k.contract();
+          b.register(new CapabilityRef(k.capabilityId(), k.version()), contract, v);
+        });
+    for (var p : other.bundled) b.bundled(p);
+    other.formPresentations.forEach(b::formPresentation);
+    for (var m : other.migrations) b.migration(m);
+    return b.build();
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    return o instanceof Capabilities c
+        && installed.equals(c.installed)
+        && services.equals(c.services)
+        && bundled.equals(c.bundled)
+        && formPresentations.equals(c.formPresentations)
+        && migrations.equals(c.migrations);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(installed, services, bundled, formPresentations, migrations);
+  }
+
+  @Override
+  public String toString() {
+    return "Capabilities" + installed + " with " + services.size() + " service(s)";
   }
 }

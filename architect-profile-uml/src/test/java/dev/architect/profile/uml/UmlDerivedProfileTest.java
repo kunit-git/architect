@@ -26,7 +26,9 @@ import org.junit.jupiter.api.Test;
 class UmlDerivedProfileTest {
   static final Path DIR = Path.of("..", "samples", "profiles", "uml-services");
   static final String NS = "com.example.umlservices";
-  static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());
+  static final Layouts LAYOUTS =
+      dev.architect.diagrams.profile.Layouts.of(
+          dev.architect.profile.uml.UmlProfile.install(dev.architect.profiles.Capabilities.none()));
 
   static dev.architect.profiles.ProfileEnvironment env() {
     var loaded = Profiles.load(DIR, List.of(), UmlSamples.capabilities());

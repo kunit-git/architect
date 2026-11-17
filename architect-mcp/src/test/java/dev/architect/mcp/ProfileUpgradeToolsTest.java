@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
 import dev.architect.commands.generic.Session;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.Snapshot;
@@ -53,7 +52,7 @@ class ProfileUpgradeToolsTest {
     var capabilities =
         BundledReleases.withReleased(
             UmlProfile.install(Capabilities.none()), UmlProfile.bundledPackage(), List.of(older));
-    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities);
     var env = Profiles.compile(older, Repository.empty(), capabilities).environment();
     var dir = temp.resolve("m");
     try (var store = GenericStore.create(dir, Snapshot.create(UUID.randomUUID(), "M", env))) {}
@@ -165,7 +164,7 @@ class ProfileUpgradeToolsTest {
   @SuppressWarnings("unchecked")
   void anAgentChangesAModelToTheProfileItsProfileExtends() throws Exception {
     var capabilities = UmlProfile.install(Capabilities.none());
-    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities);
     var extension =
         Path.of("..", "samples", "profiles", "uml-services").toAbsolutePath().normalize();
     var loaded = Profiles.load(extension, List.of(), capabilities);

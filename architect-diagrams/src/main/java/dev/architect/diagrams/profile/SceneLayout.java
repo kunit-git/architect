@@ -15,7 +15,7 @@ import java.util.*;
  * so a specialized layout (lanes, time axes, interaction fragments) can never look different on
  * screen and in an export. A layout computes geometry only; it never changes the model.
  */
-public interface SceneLayout {
+public interface SceneLayout extends dev.architect.profiles.LayoutService {
   /** The layout that draws every view where it is stored. */
   SceneLayout FREE = input -> input.stored();
 

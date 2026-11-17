@@ -102,6 +102,9 @@ Dependencies are ingredients of that profile, not further active profiles. Resol
 each dependency names an exact version, one version per namespace is allowed, and a second
 requirement for another version is `DEPENDENCY_CONFLICT`; the newest available version is never
 picked instead. Missing packages are `MISSING_DEPENDENCY`, cycles `DEPENDENCY_CYCLE`.
+Capabilities follow the same rule: a closure uses one version of each capability, and two packages
+requiring different versions of one capability are `CAPABILITY_VERSION`, because services are
+resolved by capability ID in the version the lock pins.
 
 A package sees its own namespace and its dependencies' closures; naming a stereotype of a package
 that is in the environment but not among its own dependencies is `NOT_IN_CLOSURE`.
@@ -469,7 +472,9 @@ views of another subject or its descendants are rejected. References to other su
 `subject` cannot be combined with `frame` or used on tables or matrices. Existing profiles that
 omit `subject` retain their existing behavior.
 
-`layout` is `free`, `sequence` or a declared layout capability. `sequence` is built in: views
+`layout` is `free`, `sequence` or a declared layout capability, which must be installed with a
+layout service (`UNSUPPORTED_CAPABILITY` otherwise, at compile time rather than when a diagram
+opens). `sequence` is built in: views
 drawn with the `lifeline` shape are the lifelines of the interaction that owns their items, laid out
 level from their highest stored head; an edge between two lifeline views is a message from its
 first end to its second, drawn horizontally at its row, the rows following the messages' order

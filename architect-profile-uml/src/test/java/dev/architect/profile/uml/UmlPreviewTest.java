@@ -3,7 +3,6 @@ package dev.architect.profile.uml;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.application.ProfilePreview;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.testkit.Ids;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +11,13 @@ class UmlPreviewTest {
   @Test
   void everyPaletteToolRunsAndEveryDiagramIsDrawn() {
     var env = UmlEnvironments.uml();
-    var result = ProfilePreview.run(env, Ids.seeded(41), UmlProfile.install(Layouts.standard()));
+    var result =
+        ProfilePreview.run(
+            env,
+            Ids.seeded(41),
+            dev.architect.diagrams.profile.Layouts.of(
+                dev.architect.profile.uml.UmlProfile.install(
+                    dev.architect.profiles.Capabilities.none())));
     var notRun =
         result.steps().stream()
             .filter(s -> s.outcome() != ProfilePreview.Outcome.RAN)

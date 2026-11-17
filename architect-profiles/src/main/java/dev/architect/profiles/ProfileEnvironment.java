@@ -165,10 +165,21 @@ public final class ProfileEnvironment {
     var out = new ArrayList<EditPolicy>();
     for (var p : packages)
       for (var ref : p.manifest().capabilities()) {
-        var policy = capabilities.editPolicies().get(ref.id());
+        var policy = capabilities.find(ref, EditPolicy.class).orElse(null);
         if (policy != null && !out.contains(policy)) out.add(policy);
       }
     return out;
+  }
+
+  /**
+   * The service of capability {@code capabilityId} as {@code contract}, in the one version this
+   * closure pins (the lock); empty when the closure does not require the capability or no service
+   * of that kind is installed for it.
+   */
+  public <T> Optional<T> service(String capabilityId, Class<T> contract) {
+    for (var ref : lock.capabilities())
+      if (ref.id().equals(capabilityId)) return capabilities.find(ref, contract);
+    return Optional.empty();
   }
 
   /**
@@ -176,13 +187,13 @@ public final class ProfileEnvironment {
    */
   public Optional<TextNotation> textNotation(DiagramType type) {
     if (!type.isText() || type.text() == null) return Optional.empty();
-    return Optional.ofNullable(capabilities.textNotations().get(type.text().notation()));
+    return service(type.text().notation(), TextNotation.class);
   }
 
   /** The derived value of {@code property} of {@code item}, or null. */
   public Value derive(ItemLookup model, Item item, PropertyDescriptor property) {
     if (property.derivation() == null) return null;
-    var derivation = capabilities.derivations().get(property.derivation());
+    var derivation = service(property.derivation(), Derivation.class).orElse(null);
     return derivation == null ? null : derivation.derive(this, model, item, property);
   }
 

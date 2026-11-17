@@ -1,10 +1,8 @@
 package dev.architect.desktop;
 
 import dev.architect.application.ApplicationRuntime;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.interchange.uml.UmlXmi;
 import dev.architect.model.generic.Value;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profile.uml.UmlSamples;
 import dev.architect.profiles.model.Snapshot;
 import java.nio.file.Path;
@@ -16,9 +14,7 @@ final class UmlWindows {
 
   static ApplicationRuntime runtime() {
     return new ApplicationRuntime(
-        UmlSamples.capabilities(),
-        UmlProfile.install(Layouts.standard()),
-        dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
+        UmlSamples.capabilities(), dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
   }
 
   /** A window without a file watcher (tests trigger external changes explicitly). */

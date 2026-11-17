@@ -3,7 +3,6 @@ import dev.architect.commands.generic.Editor;
 import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Session;
 import dev.architect.commands.generic.SetValue;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.mcp.AccessMode;
 import dev.architect.mcp.ActivityLog;
 import dev.architect.mcp.LocalEndpoint;
@@ -118,7 +117,7 @@ class PackagedSmoke {
 
   static final ApplicationRuntime RUNTIME =
       new ApplicationRuntime(
-          UmlProfile.install(Capabilities.none()), UmlProfile.install(Layouts.standard()));
+          UmlProfile.install(Capabilities.none()));
 
   /** A new UML-profile model, created by the release JAR's {@code init}. */
   static void init(Path dir, String name) {

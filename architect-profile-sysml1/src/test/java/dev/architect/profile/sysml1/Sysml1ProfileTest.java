@@ -3,8 +3,6 @@ package dev.architect.profile.sysml1;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.application.ProfilePreview;
-import dev.architect.diagrams.profile.Layouts;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.*;
 import dev.architect.testkit.Ids;
 import java.util.List;
@@ -41,7 +39,11 @@ class Sysml1ProfileTest {
   void everyPaletteToolRunsAndEveryDiagramIsDrawn() {
     var result =
         ProfilePreview.run(
-            Sysml1Environments.sysml(), Ids.seeded(41), UmlProfile.install(Layouts.standard()));
+            Sysml1Environments.sysml(),
+            Ids.seeded(41),
+            dev.architect.diagrams.profile.Layouts.of(
+                dev.architect.profile.uml.UmlProfile.install(
+                    dev.architect.profiles.Capabilities.none())));
     var notRun =
         result.steps().stream()
             .filter(s -> s.outcome() != ProfilePreview.Outcome.RAN)

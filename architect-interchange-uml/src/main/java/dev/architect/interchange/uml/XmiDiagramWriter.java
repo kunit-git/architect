@@ -12,7 +12,6 @@ import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value.*;
 import dev.architect.model.json.StrictJson;
 import dev.architect.profile.uml.Uml;
-import dev.architect.profile.uml.UmlProfile;
 import dev.architect.profiles.Appearance;
 import dev.architect.profiles.Labels;
 import dev.architect.profiles.Notation;
@@ -56,7 +55,9 @@ final class XmiDiagramWriter {
 
   static final String DIAGRAM_KEY = "architect:diagram";
   static final String VIEW_KEY = "architect:view";
-  static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());
+  static final Layouts LAYOUTS =
+      dev.architect.diagrams.profile.Layouts.of(
+          dev.architect.profile.uml.UmlProfile.install(dev.architect.profiles.Capabilities.none()));
 
   private final Snapshot model;
   private final Uml uml;

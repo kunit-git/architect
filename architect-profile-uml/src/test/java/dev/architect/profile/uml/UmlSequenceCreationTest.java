@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.Bounds;
 import dev.architect.model.Point;
@@ -63,7 +62,13 @@ class UmlSequenceCreationTest {
     assertEquals(new Value.Text("Checkout"), interaction.values().get("name"));
     var frame = frame(diagram);
     assertNull(frame.parentId());
-    var scene = ProfileScene.of(after, diagram, UmlProfile.install(Layouts.standard()));
+    var scene =
+        ProfileScene.of(
+            after,
+            diagram,
+            dev.architect.diagrams.profile.Layouts.of(
+                dev.architect.profile.uml.UmlProfile.install(
+                    dev.architect.profiles.Capabilities.none())));
     assertTrue(scene.problems().isEmpty(), scene.problems().toString());
     var shape = scene.node(frame.id()).orElseThrow();
     assertEquals(Notation.Shape.FRAME, shape.shape());

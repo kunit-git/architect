@@ -98,7 +98,7 @@ public final class Sysml2Profile {
         dev.architect.profiles.Profiles.compile(
             loaded.profilePackage(),
             dev.architect.profiles.Repository.empty(),
-            installing(Capabilities.none(), loaded.profilePackage()));
+            contributed(loaded.profilePackage()));
     if (!compiled.problems().isEmpty())
       throw new IllegalStateException("The SysML package is broken: " + compiled.problems());
     return compiled.environment();
@@ -108,30 +108,41 @@ public final class Sysml2Profile {
    * {@code base} with the SysML capability, its implementation, the bundled package and its
    * released versions, and the record migrations between them.
    */
-  public static Capabilities install(Capabilities base) {
-    var installed = installing(base, bundledPackage());
-    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
+  private static Capabilities contributed(ProfilePackage bundled) {
+    var b = Capabilities.builder();
+    contribute(b, bundled, false);
+    return b.build();
   }
 
-  private static Capabilities installing(Capabilities base, ProfilePackage bundled) {
-    // SysML v2 is built on KerML (ADR 0018): its package depends on the bundled KerML one.
+  public static Capabilities install(Capabilities base) {
+    return base.with(MODULE);
+  }
+
+  /**
+   * SysML v2 as a language module. SysML is built on KerML (ADR 0018), so KerML is installed too
+   * when it is not yet, and SysML replaces two KerML services: the resolver applies SysML's
+   * implicit specializations before KerML's, and the text notation reads SysML (a model of KerML
+   * alone has no SysML kinds, so both still serve it as KerML).
+   */
+  public static final dev.architect.profiles.LanguageModule MODULE =
+      b -> contribute(b, bundledPackage(), true);
+
+  private static void contribute(Capabilities.Builder b, ProfilePackage bundled, boolean released) {
     var kerml = dev.architect.profile.kerml.KermlProfile.bundledPackage();
-    if (!base.isBundled(kerml.digest()))
-      base = dev.architect.profile.kerml.KermlProfile.install(base);
-    // The resolver applies SysML's implicit specializations before KerML's (a KerML model has no
-    // SysML kinds, so it resolves as KerML does).
-    var installed =
-        base.with(
-                dev.architect.profile.kerml.KermlProfile.SEMANTICS,
-                new dev.architect.profile.kerml.KermlSemantics(Sysml2Language.SYSML.implicit()))
-            .with(
-                dev.architect.profile.kerml.KermlProfile.TEXT,
-                new dev.architect.profile.kerml.KermlTextNotation(Sysml2Language.SYSML))
-            .with(TEXT, new Sysml2Text())
-            .with(SEMANTICS, new Sysml2Checks())
-            .with(VIEWS, new Sysml2Views())
-            .withBundled(bundled);
-    for (var m : Sysml2Migrations.ALL) installed = installed.withMigration(m);
-    return installed;
+    if (!b.hasBundled(kerml.digest())) b.add(dev.architect.profile.kerml.KermlProfile.MODULE);
+    b.replace(
+            dev.architect.profile.kerml.KermlProfile.SEMANTICS,
+            dev.architect.profiles.Derivation.class,
+            new dev.architect.profile.kerml.KermlSemantics(Sysml2Language.SYSML.implicit()))
+        .replace(
+            dev.architect.profile.kerml.KermlProfile.TEXT,
+            dev.architect.profiles.TextNotation.class,
+            new dev.architect.profile.kerml.KermlTextNotation(Sysml2Language.SYSML))
+        .register(TEXT, dev.architect.profiles.Derivation.class, new Sysml2Text())
+        .register(SEMANTICS, dev.architect.profiles.ConstraintCheck.class, new Sysml2Checks())
+        .register(VIEWS, dev.architect.profiles.Derivation.class, new Sysml2Views())
+        .bundled(bundled);
+    if (released) for (var p : releasedPackages()) b.bundled(p);
+    for (var m : Sysml2Migrations.ALL) b.migration(m);
   }
 }

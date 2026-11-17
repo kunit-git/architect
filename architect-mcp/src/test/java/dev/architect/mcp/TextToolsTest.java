@@ -6,7 +6,6 @@ import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
 import dev.architect.commands.generic.Session;
 import dev.architect.commands.generic.TextEdits;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.profile.kerml.KermlProfile;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.Snapshot;
@@ -36,7 +35,7 @@ class TextToolsTest {
   @SuppressWarnings("unchecked")
   void anAgentReadsPreviewsAndAppliesText() throws Exception {
     var capabilities = KermlProfile.install(Capabilities.none());
-    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities);
     var env =
         Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
             .environment();
@@ -185,7 +184,7 @@ class TextToolsTest {
   @Test
   void anArchiveTravelsAsBase64() throws Exception {
     var capabilities = KermlProfile.install(Capabilities.none());
-    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities);
     var env =
         Profiles.compile(KermlProfile.bundledPackage(), Repository.empty(), capabilities)
             .environment();

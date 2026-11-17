@@ -61,7 +61,8 @@ public final class KermlSemantics implements Derivation {
 
   /** The implicit specializations installed for {@code env}: its semantics capability's. */
   public static dev.architect.profile.kerml.semantics.Implicit implicit(ProfileEnvironment env) {
-    return env.capabilities().derivations().get(KermlProfile.SEMANTICS.id())
+    return env.service(KermlProfile.SEMANTICS.id(), dev.architect.profiles.Derivation.class)
+                .orElse(null)
             instanceof KermlSemantics s
         ? s.implicit
         : dev.architect.profile.kerml.semantics.Implicit.kerml();

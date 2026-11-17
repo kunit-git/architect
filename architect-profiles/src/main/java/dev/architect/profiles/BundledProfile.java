@@ -126,10 +126,10 @@ public final class BundledProfile {
     return files;
   }
 
-  /** {@code base} with the bundled package and its released versions. */
-  public Capabilities withPackages(Capabilities base) {
-    return BundledReleases.withReleased(
-        base.withBundled(bundledPackage()), bundledPackage(), releasedPackages());
+  /** Adds the bundled package and its released versions to {@code builder}. */
+  public void contribute(Capabilities.Builder builder) {
+    builder.bundled(bundledPackage());
+    for (var p : releasedPackages()) builder.bundled(p);
   }
 
   private byte[] resource(String path) {

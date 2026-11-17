@@ -14,7 +14,6 @@ import java.util.*;
  */
 public final class Validation {
   private final ProfileEnvironment env;
-  private final Map<String, ConstraintCheck> checks;
 
   /**
    * Validates with the constraint checks the environment was compiled with: a test needing another
@@ -22,7 +21,6 @@ public final class Validation {
    */
   public Validation(ProfileEnvironment env) {
     this.env = env;
-    this.checks = env.capabilities().checks();
   }
 
   /**
@@ -103,7 +101,7 @@ public final class Validation {
       if (!semantic && !c.category().blocksEdits()) continue;
       var path = c.fields().isEmpty() ? "" : c.fields().getFirst();
       if (c.capability() != null) {
-        var check = checks.get(c.capability());
+        var check = env.service(c.capability(), ConstraintCheck.class).orElse(null);
         if (check == null)
           out.add(
               new Finding(

@@ -50,8 +50,14 @@ User preferences, locks and agent credentials are not shared model content.
 
 Generic modules do not depend on language implementation modules. The composition root builds
 one `ApplicationRuntime` and passes it to the CLI commands, the desktop and the MCP servers;
-nothing is installed process-wide, so two runtimes can coexist in one JVM. Capabilities travel
-with the compiled environment, and validation reads constraint checks from it. `ModuleBoundariesTest`
+nothing is installed process-wide, so two runtimes can coexist in one JVM. Each bundled language is
+one `LanguageModule` that contributes, through one `Capabilities.Builder`, its capabilities with
+their services (registered by capability ID, version and contract type: checks, derivations,
+edit policies, text notations and layout services), its bundled packages with their released
+versions (`BundledProfile`), form presentations and record migrations; a second service under one
+key is an error, and a language built on another replaces a base service explicitly. Scene layouts
+are the layout services of the capabilities. Capabilities travel with the compiled environment,
+which resolves a service in the version its lock pins. `ModuleBoundariesTest`
 checks the dependency boundary. Snapshot, delta and index live with profiles because their
 meaning depends on connection ends, order scopes and defaults.
 

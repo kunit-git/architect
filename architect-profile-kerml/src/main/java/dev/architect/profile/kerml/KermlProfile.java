@@ -103,12 +103,23 @@ public final class KermlProfile {
    * released versions.
    */
   public static Capabilities install(Capabilities base) {
-    var installed =
-        base.with(SEMANTICS, new KermlSemantics())
-            .with(SEMANTICS, new KermlChecks())
-            .with(SEMANTICS, new KermlRenames())
-            .with(TEXT, new KermlTextNotation(dev.architect.profile.kerml.mapping.Language.KERML))
-            .withBundled(bundledPackage());
-    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
+    return base.with(MODULE);
+  }
+
+  /**
+   * KerML as a language module: the semantics capability (derivation, checks and the rename edit
+   * policy), the text notation, and the bundled package with its released versions.
+   */
+  public static final dev.architect.profiles.LanguageModule MODULE = KermlProfile::contribute;
+
+  private static void contribute(Capabilities.Builder b) {
+    b.register(SEMANTICS, dev.architect.profiles.Derivation.class, new KermlSemantics())
+        .register(SEMANTICS, dev.architect.profiles.ConstraintCheck.class, new KermlChecks())
+        .register(SEMANTICS, dev.architect.profiles.EditPolicy.class, new KermlRenames())
+        .register(
+            TEXT,
+            dev.architect.profiles.TextNotation.class,
+            new KermlTextNotation(dev.architect.profile.kerml.mapping.Language.KERML));
+    PACKAGE.contribute(b);
   }
 }

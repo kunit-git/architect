@@ -6,7 +6,6 @@ import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.Editor;
 import dev.architect.commands.generic.SetValue;
 import dev.architect.commands.generic.TextEdits;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.model.generic.DiagramTypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.KermlProfile;
@@ -49,7 +48,7 @@ class TextViewEditorTest {
     pkg = s.children(s.modelId()).getFirst().id();
     var dir = temp.resolve("m");
     try (var store = GenericStore.create(dir, s)) {}
-    var runtime = new ApplicationRuntime(capabilities, Layouts.standard());
+    var runtime = new ApplicationRuntime(capabilities);
     Edt.run(
         () -> {
           panel =

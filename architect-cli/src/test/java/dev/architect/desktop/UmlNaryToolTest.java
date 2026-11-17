@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import dev.architect.application.ApplicationRuntime;
 import dev.architect.commands.generic.*;
 import dev.architect.diagrams.Pt;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.model.Bounds;
 import dev.architect.model.generic.*;
 import dev.architect.model.generic.Value.*;
@@ -116,7 +115,7 @@ class UmlNaryToolTest {
             .getFirst();
     editor.execute(new AddNode(diagram, sales, Bounds.of(x, 0, 160, 100)));
     try (var store = GenericStore.create(temp.resolve("model"), editor.state().snapshot())) {}
-    var runtime = new ApplicationRuntime(capabilities, UmlProfile.install(Layouts.standard()));
+    var runtime = new ApplicationRuntime(capabilities);
     SwingUtilities.invokeAndWait(
         () -> {
           try (var workspace = new ProfileModelWorkspace(runtime)) {

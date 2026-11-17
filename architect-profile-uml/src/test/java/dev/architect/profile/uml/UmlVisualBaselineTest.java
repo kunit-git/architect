@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
  * -Darchitect.updateBaselines=true} to rewrite the baselines; review the diff.
  */
 class UmlVisualBaselineTest {
-  private static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());
+  private static final Layouts LAYOUTS =
+      dev.architect.diagrams.profile.Layouts.of(
+          dev.architect.profile.uml.UmlProfile.install(dev.architect.profiles.Capabilities.none()));
   private static final Path DIR = Path.of("src", "test", "resources", "visual");
 
   private static Map<String, Snapshot> models() {

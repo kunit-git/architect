@@ -29,7 +29,9 @@ import org.junit.jupiter.api.Test;
  * the exports write.
  */
 class UmlNotationTest {
-  private static final Layouts LAYOUTS = UmlProfile.install(Layouts.standard());
+  private static final Layouts LAYOUTS =
+      dev.architect.diagrams.profile.Layouts.of(
+          dev.architect.profile.uml.UmlProfile.install(dev.architect.profiles.Capabilities.none()));
 
   @Test
   void framedDiagramsAreHeadedByKindAndNameAndBoundTheirExports() {

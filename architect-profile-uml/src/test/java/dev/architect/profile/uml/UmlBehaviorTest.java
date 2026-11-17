@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.*;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.Mark;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.Bounds;
@@ -441,7 +440,10 @@ class UmlBehaviorTest {
     editor.execute(new AddNode(diagram, b, Bounds.of(200, 0, 100, 40)));
     var e1 = editor.execute(new AddEdge(diagram, first)).created().getFirst();
     var e2 = editor.execute(new AddEdge(diagram, second)).created().getFirst();
-    var layouts = UmlProfile.install(Layouts.standard());
+    var layouts =
+        dev.architect.diagrams.profile.Layouts.of(
+            dev.architect.profile.uml.UmlProfile.install(
+                dev.architect.profiles.Capabilities.none()));
     var scene = ProfileScene.of(editor.state().snapshot(), diagram, layouts);
     assertEquals(List.of(), scene.problems());
     double y1 = scene.edge(e1).orElseThrow().path().getFirst().y();

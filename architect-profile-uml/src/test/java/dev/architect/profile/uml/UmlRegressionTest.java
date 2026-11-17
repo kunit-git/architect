@@ -3,7 +3,6 @@ package dev.architect.profile.uml;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.commands.generic.*;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.ProfileScene;
 import dev.architect.model.Bounds;
 import dev.architect.model.Point;
@@ -126,7 +125,10 @@ class UmlRegressionTest {
     var copy = snapshot.edit();
     for (var item : snapshot.items())
       copy.put(GenericCodec.decodeItem(env, GenericCodec.encode(env, item)));
-    var layouts = UmlProfile.install(Layouts.standard());
+    var layouts =
+        dev.architect.diagrams.profile.Layouts.of(
+            dev.architect.profile.uml.UmlProfile.install(
+                dev.architect.profiles.Capabilities.none()));
     var before = ProfileScene.of(snapshot, diagram, layouts);
     var after = ProfileScene.of(copy.build(), diagram, layouts);
     var bounds = after.node(frame).orElseThrow().bounds();

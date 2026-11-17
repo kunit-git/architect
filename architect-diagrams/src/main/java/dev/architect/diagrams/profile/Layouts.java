@@ -5,7 +5,7 @@ import java.util.*;
 
 /**
  * The scene layouts installed in this Architect, by layout ID: {@code free} and {@code sequence}
- * always, and the implementations of layout capabilities the composition root registers. Profiles
+ * always, and the layout services the installed capabilities register ({@link #of}). Profiles
  * select one by ID and cannot add their own (ADR 0014 §1).
  */
 public record Layouts(SortedMap<String, SceneLayout> installed) {
@@ -19,6 +19,21 @@ public record Layouts(SortedMap<String, SceneLayout> installed) {
   /** Only the built-in layouts. */
   public static Layouts standard() {
     return new Layouts(new TreeMap<>());
+  }
+
+  /**
+   * The built-in layouts and every layout service {@code capabilities} register, by capability ID;
+   * a layout capability whose service is not a {@link SceneLayout} is not drawn here.
+   */
+  public static Layouts of(dev.architect.profiles.Capabilities capabilities) {
+    var installed = new TreeMap<String, SceneLayout>();
+    capabilities
+        .services(dev.architect.profiles.LayoutService.class)
+        .forEach(
+            (id, service) -> {
+              if (service instanceof SceneLayout layout) installed.put(id, layout);
+            });
+    return new Layouts(installed);
   }
 
   public Layouts with(String id, SceneLayout layout) {

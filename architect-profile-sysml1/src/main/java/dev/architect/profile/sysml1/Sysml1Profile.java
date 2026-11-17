@@ -5,6 +5,7 @@ import dev.architect.model.generic.Version;
 import dev.architect.profiles.BundledProfile;
 import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.LanguageModule;
 import dev.architect.profiles.ProfilePackage;
 import java.util.List;
 import java.util.SortedMap;
@@ -51,9 +52,11 @@ public final class Sysml1Profile {
     return PACKAGE.sourceFiles();
   }
 
-  /** {@code base} with the bundled package; UML must be installed in {@code base} too. */
+  /** SysML v1 as a language module: its bundled package; UML must be installed too. */
+  public static final LanguageModule MODULE = PACKAGE::contribute;
+
+  /** {@code base} with SysML v1 ({@link #MODULE}); UML must be installed in {@code base} too. */
   public static Capabilities install(Capabilities base) {
-    return BundledReleases.withReleased(
-        base.withBundled(bundledPackage()), bundledPackage(), releasedPackages());
+    return base.with(MODULE);
   }
 }

@@ -1,12 +1,15 @@
 package dev.architect.profile.uml;
 
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.diagrams.profile.SequenceLayout;
 import dev.architect.model.generic.ProfileId;
 import dev.architect.model.generic.Version;
 import dev.architect.profiles.BundledProfile;
 import dev.architect.profiles.BundledReleases;
 import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.ConstraintCheck;
+import dev.architect.profiles.Derivation;
+import dev.architect.profiles.LanguageModule;
+import dev.architect.profiles.LayoutService;
 import dev.architect.profiles.ProfileManifest.CapabilityRef;
 import dev.architect.profiles.ProfilePackage;
 import java.util.*;
@@ -59,27 +62,27 @@ public final class UmlProfile {
     return PACKAGE.sourceFiles();
   }
 
-  /** {@code base} with the UML capabilities, their implementations and the bundled package. */
-  public static Capabilities install(Capabilities base) {
-    var installed =
-        base.with(TEXT, new UmlText())
-            .with(RULES, new UmlChecks())
-            .with(SEQUENCE)
-            .with(ACTIVITY)
-            .with(REGIONS)
-            .with(COMMUNICATION)
-            .with(TIMING)
-            .withBundled(bundledPackage())
-            .withFormPresentation(ID, new UmlFormPresentation());
-    return BundledReleases.withReleased(installed, bundledPackage(), releasedPackages());
+  /**
+   * UML as a language module: the text and rules capabilities with their services, the layout
+   * capabilities with their scene layouts, the form presentation, and the bundled package with its
+   * released versions.
+   */
+  public static final LanguageModule MODULE = UmlProfile::contribute;
+
+  private static void contribute(Capabilities.Builder b) {
+    b.register(TEXT, Derivation.class, new UmlText())
+        .register(RULES, ConstraintCheck.class, new UmlChecks())
+        .register(SEQUENCE, LayoutService.class, new SequenceLayout(UmlSequence::new))
+        .register(ACTIVITY, LayoutService.class, new ActivityLayout())
+        .register(REGIONS, LayoutService.class, new RegionLayout())
+        .register(COMMUNICATION, LayoutService.class, new CommunicationLayout())
+        .register(TIMING, LayoutService.class, new TimingLayout())
+        .formPresentation(ID, new UmlFormPresentation());
+    PACKAGE.contribute(b);
   }
 
-  /** {@code base} with the UML diagram layouts. */
-  public static Layouts install(Layouts base) {
-    return base.with(SEQUENCE.id(), new SequenceLayout(UmlSequence::new))
-        .with(ACTIVITY.id(), new ActivityLayout())
-        .with(REGIONS.id(), new RegionLayout())
-        .with(COMMUNICATION.id(), new CommunicationLayout())
-        .with(TIMING.id(), new TimingLayout());
+  /** {@code base} with UML ({@link #MODULE}). */
+  public static Capabilities install(Capabilities base) {
+    return base.with(MODULE);
   }
 }

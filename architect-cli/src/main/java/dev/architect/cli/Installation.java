@@ -1,7 +1,6 @@
 package dev.architect.cli;
 
 import dev.architect.application.ApplicationRuntime;
-import dev.architect.diagrams.profile.Layouts;
 import dev.architect.interchange.FormatCatalog;
 import dev.architect.interchange.uml.UmlXmi;
 import dev.architect.profile.kerml.KermlProfile;
@@ -27,10 +26,13 @@ final class Installation {
     formats.addAll(dev.architect.interchange.sysml.TextFormat.ALL);
     formats.add(dev.architect.interchange.sysml.KparFormat.INSTANCE);
     formats.addAll(dev.architect.interchange.sysml.XmiFormat.ALL);
-    return new ApplicationRuntime(
-        Sysml2Profile.install(
-            KermlProfile.install(Sysml1Profile.install(UmlProfile.install(Capabilities.none())))),
-        UmlProfile.install(Layouts.standard()),
-        new FormatCatalog(formats));
+    var capabilities =
+        Capabilities.builder()
+            .add(UmlProfile.MODULE)
+            .add(Sysml1Profile.MODULE)
+            .add(KermlProfile.MODULE)
+            .add(Sysml2Profile.MODULE)
+            .build();
+    return new ApplicationRuntime(capabilities, new FormatCatalog(formats));
   }
 }

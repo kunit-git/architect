@@ -31,10 +31,7 @@ class UmlProfileToolsTest {
 
   static ApplicationRuntime runtime() {
     return new ApplicationRuntime(
-        UmlSamples.capabilities(),
-        dev.architect.profile.uml.UmlProfile.install(
-            dev.architect.diagrams.profile.Layouts.standard()),
-        dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
+        UmlSamples.capabilities(), dev.architect.interchange.FormatCatalog.of(UmlXmi.INSTANCE));
   }
 
   Path shop() {

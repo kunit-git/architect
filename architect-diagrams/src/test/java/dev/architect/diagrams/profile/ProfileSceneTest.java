@@ -239,31 +239,6 @@ class ProfileSceneTest {
 
   @Test
   void aSpecializedLayoutDecidesWhereEverythingIsDrawnAndHit() {
-    var env =
-        TestProfiles.services(
-            files -> {
-              files.put(
-                  ProfileManifest.FILE,
-                  files
-                      .get(ProfileManifest.FILE)
-                      .replace(
-                          "\"rootStereotype\"",
-                          "\"capabilities\": [{\"id\": \"test.stack\", \"version\": 1}],\n  \"rootStereotype\""));
-              files.put(
-                  "diagrams/service-map.json",
-                  files
-                      .get("diagrams/service-map.json")
-                      .replace("\"layout\": \"free\"", "\"layout\": \"test.stack\""));
-              return files;
-            },
-            Capabilities.of(new ProfileManifest.CapabilityRef("test.stack", 1)));
-    var model = ServicesModel.build(env);
-    var unavailable = ProfileScene.of(model, MAP);
-    assertEquals(
-        List.of("LAYOUT_UNAVAILABLE"),
-        unavailable.problems().stream().map(ProfileScene.Problem::code).toList());
-    assertEquals(new Rect(40, 60, 160, 90), unavailable.node(BILLING_NODE).orElseThrow().bounds());
-
     SceneLayout stack =
         new SceneLayout() {
           @Override
@@ -283,7 +258,39 @@ class ProfileSceneTest {
             return false;
           }
         };
-    var scene = ProfileScene.of(model, MAP, Layouts.standard().with("test.stack", stack));
+    var stackCapabilities =
+        Capabilities.builder()
+            .register(
+                new ProfileManifest.CapabilityRef("test.stack", 1),
+                dev.architect.profiles.LayoutService.class,
+                stack)
+            .build();
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace(
+                          "\"rootStereotype\"",
+                          "\"capabilities\": [{\"id\": \"test.stack\", \"version\": 1}],\n  \"rootStereotype\""));
+              files.put(
+                  "diagrams/service-map.json",
+                  files
+                      .get("diagrams/service-map.json")
+                      .replace("\"layout\": \"free\"", "\"layout\": \"test.stack\""));
+              return files;
+            },
+            stackCapabilities);
+    var model = ServicesModel.build(env);
+    var unavailable = ProfileScene.of(model, MAP);
+    assertEquals(
+        List.of("LAYOUT_UNAVAILABLE"),
+        unavailable.problems().stream().map(ProfileScene.Problem::code).toList());
+    assertEquals(new Rect(40, 60, 160, 90), unavailable.node(BILLING_NODE).orElseThrow().bounds());
+
+    var scene = ProfileScene.of(model, MAP, Layouts.of(stackCapabilities));
     assertEquals(List.of(), scene.problems());
     var billing = scene.node(BILLING_NODE).orElseThrow().bounds();
     assertEquals(0, billing.x());
@@ -295,25 +302,6 @@ class ProfileSceneTest {
 
   @Test
   void aLayoutMayRouteItsEdgesAndDecorateItsNodes() {
-    var env =
-        TestProfiles.services(
-            files -> {
-              files.put(
-                  ProfileManifest.FILE,
-                  files
-                      .get(ProfileManifest.FILE)
-                      .replace(
-                          "\"rootStereotype\"",
-                          "\"capabilities\": [{\"id\": \"test.rows\", \"version\": 1}],\n  \"rootStereotype\""));
-              files.put(
-                  "diagrams/service-map.json",
-                  files
-                      .get("diagrams/service-map.json")
-                      .replace("\"layout\": \"free\"", "\"layout\": \"test.rows\""));
-              return files;
-            },
-            Capabilities.of(new ProfileManifest.CapabilityRef("test.rows", 1)));
-    var model = ServicesModel.build(env);
     var bar = new Mark.Polyline(List.of(new Pt(1, 2), new Pt(3, 4)), "#000000", null);
     SceneLayout rows =
         new SceneLayout() {
@@ -332,7 +320,33 @@ class ProfileSceneTest {
             return Map.of(BILLING_NODE, List.of(bar));
           }
         };
-    var scene = ProfileScene.of(model, MAP, Layouts.standard().with("test.rows", rows));
+    var rowsCapabilities =
+        Capabilities.builder()
+            .register(
+                new ProfileManifest.CapabilityRef("test.rows", 1),
+                dev.architect.profiles.LayoutService.class,
+                rows)
+            .build();
+    var env =
+        TestProfiles.services(
+            files -> {
+              files.put(
+                  ProfileManifest.FILE,
+                  files
+                      .get(ProfileManifest.FILE)
+                      .replace(
+                          "\"rootStereotype\"",
+                          "\"capabilities\": [{\"id\": \"test.rows\", \"version\": 1}],\n  \"rootStereotype\""));
+              files.put(
+                  "diagrams/service-map.json",
+                  files
+                      .get("diagrams/service-map.json")
+                      .replace("\"layout\": \"free\"", "\"layout\": \"test.rows\""));
+              return files;
+            },
+            rowsCapabilities);
+    var model = ServicesModel.build(env);
+    var scene = ProfileScene.of(model, MAP, Layouts.of(rowsCapabilities));
     var edge = scene.edge(DEPENDENCY_EDGE).orElseThrow();
     assertEquals(500, edge.path().getFirst().y());
     assertEquals(500, edge.path().getLast().y());

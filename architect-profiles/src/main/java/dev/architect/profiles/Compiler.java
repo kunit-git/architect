@@ -72,6 +72,7 @@ public final class Compiler {
       read(p);
     }
     for (var p : resolution.packages()) checkCapabilities(p);
+    checkOneVersionPerCapability(resolution.packages());
     inheritance();
     for (var s : stereotypes.values()) checkStereotype(s);
     for (var p : resolution.packages()) checkRoot(p);
@@ -953,7 +954,10 @@ public final class Compiler {
               n.sets() + " of " + n.child() + " cannot refer to " + n.parent());
       }
     }
-    if (!DiagramType.builtInLayout(d.layout())) declaredCapability(p, d.layout(), at + "/layout");
+    if (!DiagramType.builtInLayout(d.layout())) {
+      declaredCapability(p, d.layout(), at + "/layout");
+      layoutService(p, d.layout(), at + "/layout");
+    }
     if (d.table() != null) checkTable(d, d.table(), at + "/table");
     if (d.matrix() != null) checkMatrix(d, d.matrix(), at + "/matrix");
     if (d.text() != null) declaredCapability(p, d.text().notation(), at + "/text/notation");
@@ -1545,6 +1549,46 @@ public final class Compiler {
                 + ", not "
                 + c.version());
     }
+  }
+
+  /**
+   * One version of a capability per closure (FIX_ARCH.md P3): the environment resolves a service by
+   * ID in the version the closure pins, so two packages requiring different versions of one
+   * capability cannot be combined.
+   */
+  private void checkOneVersionPerCapability(List<ProfilePackage> packages) {
+    var first = new HashMap<String, Map.Entry<Integer, ProfilePackage>>();
+    for (var p : packages) {
+      var caps = p.manifest().capabilities();
+      for (int i = 0; i < caps.size(); i++) {
+        var c = caps.get(i);
+        var prior = first.putIfAbsent(c.id(), Map.entry(c.version(), p));
+        if (prior != null && prior.getKey() != c.version())
+          error(
+              "CAPABILITY_VERSION",
+              p.key() + "/" + ProfileManifest.FILE + "#/capabilities/" + i,
+              c.id()
+                  + " "
+                  + c.version()
+                  + " conflicts with version "
+                  + prior.getKey()
+                  + " required by "
+                  + prior.getValue().key()
+                  + "; a closure uses one version of a capability");
+      }
+    }
+  }
+
+  /** A diagram type's layout capability must have a layout service installed. */
+  private void layoutService(ProfilePackage p, String id, String where) {
+    for (var ref : p.manifest().capabilities())
+      if (ref.id().equals(id)
+          && capabilities.supports(ref)
+          && capabilities.find(ref, LayoutService.class).isEmpty())
+        error(
+            "UNSUPPORTED_CAPABILITY",
+            where,
+            id + " " + ref.version() + " is installed without a layout service in this Architect");
   }
 
   private void declaredCapability(ProfilePackage p, String id, String where) {
