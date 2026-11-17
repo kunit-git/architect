@@ -40,6 +40,17 @@ public final class Session implements AutoCloseable {
 
   Saver saver = GenericStore::save;
 
+  private final List<Runnable> saveListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+  /** Runs {@code listener} after every successful {@link #save()}, on the saving thread. */
+  public void addSaveListener(Runnable listener) {
+    saveListeners.add(Objects.requireNonNull(listener));
+  }
+
+  public void removeSaveListener(Runnable listener) {
+    saveListeners.remove(listener);
+  }
+
   private Session(
       GenericStore store, Capabilities capabilities, Supplier<UUID> ids, int historyLimit) {
     this.root = store.root();
@@ -187,15 +198,17 @@ public final class Session implements AutoCloseable {
     editor.checkNotNotifying();
     refreshReferences();
     var snapshot = editor.state().snapshot();
+    SaveResult result;
     try {
-      var result = saver.save(store, snapshot);
+      result = saver.save(store, snapshot);
       clean = snapshot;
       editor.markSaved();
-      return result;
     } catch (IOException | RuntimeException e) {
       if (store.isRecoveryRequired()) status = Status.RECOVERY_REQUIRED;
       throw e;
     }
+    for (var listener : saveListeners) listener.run();
+    return result;
   }
 
   /**
