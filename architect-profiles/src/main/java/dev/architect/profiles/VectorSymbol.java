@@ -78,7 +78,10 @@ public record VectorSymbol(
       factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
       factory.setExpandEntityReferences(false);
       factory.setNamespaceAware(true);
-      root = factory.newDocumentBuilder().parse(new ByteArrayInputStream(svg)).getDocumentElement();
+      var builder = factory.newDocumentBuilder();
+      // The default handler prints "[Fatal Error] …" to stderr; the exception below reports it.
+      builder.setErrorHandler(null);
+      root = builder.parse(new ByteArrayInputStream(svg)).getDocumentElement();
     } catch (Exception e) {
       return new Parsed(null, "not well-formed XML: " + e.getMessage());
     }
