@@ -76,6 +76,16 @@ evidence. ADR 0010's activity-ended flows stay an explicit Architect extension: 
 interchange capability keeps exporting them with `FLOW_END_NOT_A_NODE` and counts them in
 extension fixtures, not in standard-conformance evidence.
 
+### 7. Contract versions (2026-11-17)
+
+A capability's version names a contract, not an implementation. A fix that makes a check match its
+documented constraint keeps the version; a change of intent is a new version or ID and a new
+package version of the language that requires it. One capability that dispatches many constraint
+codes (`org.architect.uml.rules`) is not split for this: each of its codes is pinned by a test
+naming it, enforced by `CapabilityContractCoverageTest`. A closure uses one version of each
+capability, and services are registered per capability, version and contract type
+(`Capabilities.Builder`, FIX_ARCH.md A2).
+
 ## Rejected
 
 - **Scripting (JavaScript, Groovy, OCL interpreters) in custom profiles.** Makes profile loading

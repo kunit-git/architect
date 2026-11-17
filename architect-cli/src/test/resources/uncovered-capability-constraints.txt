@@ -1,0 +1,17 @@
+# Capability-backed constraints of the bundled profiles that no test names yet (FIX_ARCH.md P3).
+# CapabilityContractCoverageTest keeps this list exact; it may only shrink. Add a test that
+# exercises a constraint, then delete its line.
+
+ACTION_EXECUTION_ACTION
+ACTION_INPUT_PIN_ACTION
+ASSOCIATION_END_UNTYPED
+INVALID_NAME
+INVALID_TAG_VALUE
+LIFELINE_REPRESENTS
+MESSAGE_CONNECTOR
+OBJECT_NODE_SELECTION_PARAMETERS
+PART_DECOMPOSITION_PART
+PIN_FLOW_OUT_OF_NODE
+REDUCER_PARAMETERS
+REDUNDANT_INTERFACE
+VALUE_PIN_TYPE

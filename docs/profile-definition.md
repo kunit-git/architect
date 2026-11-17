@@ -580,6 +580,17 @@ repaired step by step) or `semantic` (reported; never blocks editing). Severity 
 the package declares; if no implementation is installed the finding `CAPABILITY_UNAVAILABLE` is
 reported, the constraint is never skipped. Built-in codes cannot be reused (`RESERVED_CODE`).
 
+*Capability contracts.* A capability's ID and version name a contract: what each constraint,
+derivation or policy it implements does, as its constraint's message and the language's
+documentation state it. A fix that makes a check do what its constraint documents keeps the
+version. A change of intent (a check that reports something else, a derivation that computes
+another value) is a new capability version or ID, in a new package version of the language. The
+tests are the contract: every capability-backed constraint of a bundled profile is exercised by a
+test that names its code (`CapabilityContractCoverageTest`, which lists the few not yet exercised
+and lets the list only shrink), so an accidental change of behaviour fails a test. Capabilities
+are installed with an Architect release; a custom profile cannot add one, and a custom Java check
+needs a source contribution to Architect.
+
 A capability a package declares may also be installed with an *edit policy* (ADR 0018): reviewed
 Java that keeps a language rule through any edit. After a transaction's edits and before its
 validation, each policy of the model's environment says once which records follow from the change,
