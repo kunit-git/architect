@@ -1,7 +1,8 @@
 # ADR 0019: Profile definition schema 2
 
-Status: proposed. Implemented so far: §1 and diagram extension (§2), with
-`samples/profiles/uml-services` 1.2.0 as the worked example.
+Status: accepted and implemented: §1 and diagram extension (§2), with
+`samples/profiles/uml-services` 1.2.0 as the worked example; model-scoped uniqueness (§3), property
+roles (§4) and expression derivations (§5), with `samples/profiles/tasks` as the worked example.
 Date: 2026-11-17. Review: [FIX_ARCH.md](../../FIX_ARCH.md) D3, A1, A4 (work package P4).
 Design reference: [profile definition](../profile-definition.md).
 
@@ -78,7 +79,7 @@ keep their presentation.
 **Change detection.** A compiled diagram type records the sources of its contributions, so
 `ProfileDiff` sees a changed or removed contribution even when the base file is unchanged.
 
-### 3. Model-scoped uniqueness (A1), when it ships
+### 3. Model-scoped uniqueness (A1)
 
 A constraint with `"scope": "model"` and `"modelRule": {"uniqueBy": e, "within": e}` groups the
 targets by the pair of values, each evaluated once per item under the per-item budget, and reports
@@ -86,20 +87,20 @@ one finding per member of a group of two or more. `items`, `referrers` and `clos
 inside it, so the pass is linear. An item rule that uses `items` gets the warning
 `RULE_SCANS_MODEL`. Acyclicity is not added until benchmarks (P0b) ask for it.
 
-### 4. Property roles (A4), when they ship
+### 4. Property roles (A4)
 
 A property may declare `"role"`: `name`, `label` or `documentation`. A property keyed `name` or
 `documentation` keeps that role by default, so every schema 1 profile is unchanged. Generic code
 asks the environment for the role's property instead of naming a key.
 
-### 5. Expression derivations (A1), when they ship
+### 5. Expression derivations (A1)
 
 A derivation is a capability reference (schema 1) or `{"expr": …}` over a bounded set of added
 operators (`concat`, `join`, `reverse`, `first`, `if`, exact `add`/`sub`/`mul`). One budget covers
 a top-level evaluation; the compiler rejects derivation cycles; a result that does not fit the
 property is absent and reported, never stored.
 
-§3 to §5 may ship in schema 2 or a later version; each is added to this ADR's status when it does.
+§3 to §5 ship in schema 2. Details and diagnostics are in the profile definition reference (§6, §9).
 
 ## Rejected
 
