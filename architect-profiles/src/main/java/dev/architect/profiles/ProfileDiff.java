@@ -363,9 +363,26 @@ public record ProfileDiff(
     if (source != null) {
       var x = file(from, source.apply(a));
       var y = file(to, source.apply(b));
-      if (x != null && y != null) return !Arrays.equals(x, y);
+      if (x != null && y != null) {
+        if (!Arrays.equals(x, y)) return true;
+        // A diagram type merged from several files (ADR 0019 §2) is unchanged only if all are.
+        if (a instanceof DiagramType da && b instanceof DiagramType db)
+          return contributionsDiffer(da, db, from, to);
+        return false;
+      }
     }
     return !a.equals(b);
+  }
+
+  private static boolean contributionsDiffer(
+      DiagramType a, DiagramType b, ProfileEnvironment from, ProfileEnvironment to) {
+    if (a.contributions().size() != b.contributions().size()) return true;
+    for (int i = 0; i < a.contributions().size(); i++) {
+      var x = file(from, a.contributions().get(i));
+      var y = file(to, b.contributions().get(i));
+      if (x == null || y == null || !Arrays.equals(x, y)) return true;
+    }
+    return false;
   }
 
   /** The bytes of the file a source names, {@code <id>@<version>/<path>[#…]}; null if unknown. */

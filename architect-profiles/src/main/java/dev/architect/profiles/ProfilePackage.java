@@ -152,14 +152,14 @@ public final class ProfilePackage {
         DefinitionReader.manifest(manifestJson, origin + "/" + ProfileManifest.FILE, problems);
     if (manifest == null) return new Loaded(null, problems);
     var at = manifest.key();
-    if (manifest.schemaVersion() != ProfileManifest.SCHEMA_VERSION)
+    if (manifest.schemaVersion() < 1 || manifest.schemaVersion() > ProfileManifest.SCHEMA_VERSION)
       problems.add(
           Diagnostic.error(
               "UNSUPPORTED_SCHEMA_VERSION",
               at + "/" + ProfileManifest.FILE + "#/schemaVersion",
               "schema version "
                   + manifest.schemaVersion()
-                  + "; this Architect reads "
+                  + "; this Architect reads 1 to "
                   + ProfileManifest.SCHEMA_VERSION));
     if (manifest.id().isReserved() && !bundled)
       problems.add(

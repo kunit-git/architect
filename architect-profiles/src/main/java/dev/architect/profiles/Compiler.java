@@ -71,13 +71,22 @@ public final class Compiler {
       packageOfFile.put(p.key() + "/" + ProfileManifest.FILE, p);
       read(p);
     }
+    resolveDiagrams();
     for (var p : resolution.packages()) checkCapabilities(p);
     checkOneVersionPerCapability(resolution.packages());
     inheritance();
     for (var s : stereotypes.values()) checkStereotype(s);
     for (var p : resolution.packages()) checkRoot(p);
     for (var n : notations.values()) checkNotation(n);
-    for (var d : diagrams.values()) checkDiagram(d);
+    for (var d : diagramDefinitions)
+      switch (d) {
+        case DefinitionReader.DiagramDefinition.Declared declared ->
+            checkDiagram(declared.type(), diagrams.get(declared.type().id()));
+        case DefinitionReader.DiagramDefinition.Extension e -> {
+          if (applied.contains(e))
+            checkDiagram(e.contribution(), diagrams.get(e.contribution().id()));
+        }
+      }
     var codes = new HashSet<String>();
     for (var c : constraints) {
       if (!codes.add(c.code()))
@@ -141,15 +150,19 @@ public final class Compiler {
               });
     for (var path : files.diagrams())
       parse(p, path)
-          .map(r -> r.diagram(json(p, path)))
+          .map(r -> r.diagramDefinition(json(p, path)))
           .ifPresent(
-              d -> {
-                if (own(p, d.id().namespace(), d.source() + "#/id")
-                    && diagrams.putIfAbsent(d.id(), d) != null)
-                  error(
-                      "DUPLICATE_ID",
-                      d.source() + "#/id",
-                      "diagram type " + d.id() + " is declared twice");
+              definition -> {
+                if (definition instanceof DefinitionReader.DiagramDefinition.Declared declared) {
+                  var d = declared.type();
+                  if (!own(p, d.id().namespace(), d.source() + "#/id")) return;
+                  if (diagrams.putIfAbsent(d.id(), d) != null)
+                    error(
+                        "DUPLICATE_ID",
+                        d.source() + "#/id",
+                        "diagram type " + d.id() + " is declared twice");
+                  else diagramDefinitions.add(definition);
+                } else diagramDefinitions.add(definition);
               });
     for (var path : files.notation())
       parse(p, path)
@@ -173,6 +186,203 @@ public final class Compiler {
 
   private final List<Map.Entry<String, DefinitionReader.LibraryFile>> libraryFiles =
       new ArrayList<>();
+
+  // ---------------------------------------------------------------- diagram extension (ADR 0019)
+
+  /** Every diagram file's definition, in closure order and then file order. */
+  private final List<DefinitionReader.DiagramDefinition> diagramDefinitions = new ArrayList<>();
+
+  /** The extensions merged into their target; the others have a diagnostic. */
+  private final Set<DefinitionReader.DiagramDefinition.Extension> applied = new HashSet<>();
+
+  /**
+   * Merges extensions and inheriting types into {@link #diagrams}, package by package in closure
+   * order: a package's extensions in file order, then its inheriting types, then the qualified
+   * recipe references of its tools (ADR 0019 §2).
+   */
+  private void resolveDiagrams() {
+    for (var p : resolution.packages()) {
+      var mine = diagramDefinitions.stream().filter(d -> packageOf(d.source()) == p).toList();
+      for (var d : mine)
+        if (d instanceof DefinitionReader.DiagramDefinition.Extension e) extend(p, e);
+      var inheriting = new LinkedHashMap<DiagramTypeId, DiagramTypeId>();
+      for (var d : mine)
+        if (d instanceof DefinitionReader.DiagramDefinition.Declared declared
+            && declared.inherits() != null)
+          inheriting.put(declared.type().id(), declared.inherits());
+      var done = new HashSet<DiagramTypeId>();
+      for (var id : inheriting.keySet()) inherit(p, id, inheriting, done, new HashSet<>());
+      if (p.manifest().schemaVersion() >= 2)
+        for (var d : mine)
+          if (d instanceof DefinitionReader.DiagramDefinition.Declared declared)
+            diagrams.computeIfPresent(declared.type().id(), (id, t) -> withReferencedRecipes(p, t));
+    }
+  }
+
+  /** The diagram type {@code id} if it exists and {@code p} sees it; reports otherwise. */
+  private DiagramType baseType(ProfilePackage p, DiagramTypeId id, String where) {
+    var base = diagrams.get(id);
+    if (base == null || !visibleFrom(p, id.namespace())) {
+      error("UNKNOWN_DIAGRAM_TYPE", where, "no diagram type " + id);
+      return null;
+    }
+    if (!base.graphical()) {
+      error("INVALID_DEFINITION", where, id + " is not drawn and cannot be extended or inherited");
+      return null;
+    }
+    return base;
+  }
+
+  private void extend(ProfilePackage p, DefinitionReader.DiagramDefinition.Extension e) {
+    var c = e.contribution();
+    var at = c.source() + "#";
+    if (c.id().namespace().equals(p.id().value())) {
+      error("INVALID_DEFINITION", at + "/extend", "a package extends its dependencies' types");
+      return;
+    }
+    var base = baseType(p, c.id(), at + "/extend");
+    if (base == null) return;
+    var presentations = new ArrayList<>(base.presentations());
+    for (var id : c.presentations()) if (!presentations.contains(id)) presentations.add(id);
+    var nesting = new ArrayList<>(base.nesting());
+    for (var n : c.nesting()) if (!nesting.contains(n)) nesting.add(n);
+    var recipes = new ArrayList<>(base.recipes());
+    for (int i = 0; i < c.recipes().size(); i++) {
+      var r = c.recipes().get(i);
+      if (base.recipe(r.id()).isPresent())
+        error(
+            "DUPLICATE_ID",
+            at + "/recipes/" + i + "/id",
+            "recipe " + r.id() + " is already in " + base.id());
+      else recipes.add(r);
+    }
+    var toolIds = new HashSet<String>();
+    for (var g : base.palette()) for (var t : g.tools()) toolIds.add(t.id());
+    var palette = new ArrayList<>(base.palette());
+    for (int g = 0; g < c.palette().size(); g++) {
+      var group = c.palette().get(g);
+      var tools = new ArrayList<DiagramType.Tool>();
+      for (int i = 0; i < group.tools().size(); i++) {
+        var t = group.tools().get(i);
+        if (toolIds.contains(t.id()))
+          error(
+              "DUPLICATE_ID",
+              at + "/palette/" + g + "/tools/" + i + "/id",
+              "tool " + t.id() + " is already in " + base.id());
+        else tools.add(t);
+      }
+      var existing = -1;
+      for (int i = 0; i < palette.size(); i++)
+        if (palette.get(i).label().equals(group.label())) existing = i;
+      if (existing < 0) palette.add(new DiagramType.PaletteGroup(group.label(), tools));
+      else {
+        var merged = new ArrayList<>(palette.get(existing).tools());
+        merged.addAll(tools);
+        palette.set(existing, new DiagramType.PaletteGroup(group.label(), merged));
+      }
+    }
+    var contributions = new ArrayList<>(base.contributions());
+    contributions.add(c.source());
+    var merged =
+        base.with(
+            base.owners(),
+            presentations,
+            palette,
+            recipes,
+            nesting,
+            base.layout(),
+            base.frame(),
+            base.subject(),
+            contributions);
+    diagrams.put(base.id(), withReferencedRecipes(p, merged));
+    applied.add(e);
+  }
+
+  /** Resolves the inheriting type {@code id} of {@code p}, its base first when {@code p} has it. */
+  private void inherit(
+      ProfilePackage p,
+      DiagramTypeId id,
+      Map<DiagramTypeId, DiagramTypeId> inheriting,
+      Set<DiagramTypeId> done,
+      Set<DiagramTypeId> visiting) {
+    if (done.contains(id)) return;
+    var own = diagrams.get(id);
+    var at = own.source() + "#/inherits";
+    if (!visiting.add(id)) {
+      error("INVALID_DEFINITION", at, id + " inherits from itself");
+      done.add(id);
+      return;
+    }
+    var baseId = inheriting.get(id);
+    if (inheriting.containsKey(baseId)) inherit(p, baseId, inheriting, done, visiting);
+    done.add(id);
+    var base = baseType(p, baseId, at);
+    if (base == null) return;
+    var presentations = new ArrayList<>(base.presentations());
+    for (var x : own.presentations()) if (!presentations.contains(x)) presentations.add(x);
+    var nesting = new ArrayList<>(base.nesting());
+    for (var n : own.nesting()) if (!nesting.contains(n)) nesting.add(n);
+    var recipes = new ArrayList<>(base.recipes());
+    for (int i = 0; i < own.recipes().size(); i++) {
+      var r = own.recipes().get(i);
+      if (base.recipe(r.id()).isPresent())
+        error(
+            "DUPLICATE_ID",
+            own.source() + "#/recipes/" + i + "/id",
+            "recipe " + r.id() + " is inherited from " + base.id());
+      else recipes.add(r);
+    }
+    var ownFrame = own.frame() != null || own.subject() != null;
+    var contributions = new ArrayList<String>();
+    contributions.add(base.source());
+    contributions.addAll(base.contributions());
+    diagrams.put(
+        id,
+        own.with(
+            own.owners().isEmpty() ? base.owners() : own.owners(),
+            presentations,
+            own.palette(),
+            recipes,
+            nesting,
+            own.layout() == null ? base.layout() : own.layout(),
+            ownFrame ? own.frame() : base.frame(),
+            ownFrame ? own.subject() : base.subject(),
+            contributions));
+  }
+
+  /**
+   * {@code type} with a copy of each recipe its tools name as {@code <diagram type>#<recipe>},
+   * under that name, from a diagram type that {@code p} sees. Unresolved names are left for {@link
+   * #checkDiagram} to report.
+   */
+  private DiagramType withReferencedRecipes(ProfilePackage p, DiagramType type) {
+    if (p.manifest().schemaVersion() < 2) return type;
+    var recipes = new ArrayList<>(type.recipes());
+    for (var g : type.palette())
+      for (var t : g.tools()) {
+        var hash = t.recipe().lastIndexOf('#');
+        if (hash < 0 || type.recipe(t.recipe()).isPresent()) continue;
+        if (recipes.stream().anyMatch(r -> r.id().equals(t.recipe()))) continue;
+        var typeName = Ids.qualify(p.id().value(), t.recipe().substring(0, hash));
+        if (!Ids.isQualified(typeName, Ids.NAME)) continue;
+        var source = DiagramTypeId.parse(typeName);
+        var from = source.equals(type.id()) ? type : diagrams.get(source);
+        if (from == null || !visibleFrom(p, source.namespace())) continue;
+        from.recipe(t.recipe().substring(hash + 1))
+            .ifPresent(r -> recipes.add(new Recipe(t.recipe(), r.label(), r.inputs(), r.steps())));
+      }
+    if (recipes.size() == type.recipes().size()) return type;
+    return type.with(
+        type.owners(),
+        type.presentations(),
+        type.palette(),
+        recipes,
+        type.nesting(),
+        type.layout(),
+        type.frame(),
+        type.subject(),
+        type.contributions());
+  }
 
   /**
    * Decodes every library's items against the compiled stereotypes and checks them: known concrete
@@ -285,7 +495,8 @@ public final class Compiler {
     packageOfFile.put(file, p);
     try {
       parsed.put(file, StrictJson.parse(p.bytes(path).orElseThrow()));
-      return Optional.of(new DefinitionReader(p.id().value(), file, problems));
+      return Optional.of(
+          new DefinitionReader(p.id().value(), file, problems, p.manifest().schemaVersion()));
     } catch (JsonSyntaxException e) {
       error("INVALID_JSON", file, e.getMessage());
       return Optional.empty();
@@ -895,8 +1106,15 @@ public final class Compiler {
 
   // ---------------------------------------------------------------- diagrams and recipes
 
-  private void checkDiagram(DiagramType d) {
+  /**
+   * Checks what one diagram file declares ({@code declared}) from its own package, against the type
+   * it contributes to as merged ({@code merged}): an extension's or inheriting type's recipes are
+   * checked against the presentations of the result, and its tools may run any of its recipes.
+   */
+  private void checkDiagram(DiagramType declared, DiagramType merged) {
+    var d = declared;
     var at = d.source() + "#";
+    var effective = merged.from(d.source());
     var owners = new ArrayList<>(d.owners());
     for (int i = 0; i < owners.size(); i++) known(owners.get(i), d.source(), at + "/owners/" + i);
     var p = packageOf(d.source());
@@ -913,20 +1131,23 @@ public final class Compiler {
             "DUPLICATE_ID",
             at + "/recipes/" + i + "/id",
             "recipe " + r.id() + " is declared twice");
-      checkRecipe(d, r, at + "/recipes/" + i);
+      checkRecipe(effective, r, at + "/recipes/" + i);
     }
     var toolIds = new HashSet<String>();
     for (int g = 0; g < d.palette().size(); g++) {
       var tools = d.palette().get(g).tools();
       for (int i = 0; i < tools.size(); i++) {
         var where = at + "/palette/" + g + "/tools/" + i;
-        if (!toolIds.add(tools.get(i).id()))
-          error("DUPLICATE_ID", where + "/id", "tool " + tools.get(i).id() + " is declared twice");
-        if (!recipeIds.contains(tools.get(i).recipe()))
+        var tool = tools.get(i);
+        if (!toolIds.add(tool.id()))
+          error("DUPLICATE_ID", where + "/id", "tool " + tool.id() + " is declared twice");
+        var recipe = effective.recipe(tool.recipe());
+        if (recipe.isEmpty())
           error(
-              "UNKNOWN_RECIPE",
-              where + "/recipe",
-              "no recipe " + tools.get(i).recipe() + " in " + d.id());
+              "UNKNOWN_RECIPE", where + "/recipe", "no recipe " + tool.recipe() + " in " + d.id());
+        else if (!recipeIds.contains(tool.recipe()) && tool.recipe().indexOf('#') >= 0)
+          // A recipe named from another type is checked against this one's presentations.
+          checkRecipe(effective, recipe.get(), where + "/recipe");
       }
     }
     for (int i = 0; i < d.nesting().size(); i++) {
@@ -954,14 +1175,14 @@ public final class Compiler {
               n.sets() + " of " + n.child() + " cannot refer to " + n.parent());
       }
     }
-    if (!DiagramType.builtInLayout(d.layout())) {
+    if (d.layout() != null && !DiagramType.builtInLayout(d.layout())) {
       declaredCapability(p, d.layout(), at + "/layout");
       layoutService(p, d.layout(), at + "/layout");
     }
     if (d.table() != null) checkTable(d, d.table(), at + "/table");
     if (d.matrix() != null) checkMatrix(d, d.matrix(), at + "/matrix");
     if (d.text() != null) declaredCapability(p, d.text().notation(), at + "/text/notation");
-    if (d.subject() != null) checkSubject(d, at + "/subject");
+    if (d.subject() != null) checkSubject(effective, at + "/subject");
   }
 
   private void checkSubject(DiagramType d, String at) {

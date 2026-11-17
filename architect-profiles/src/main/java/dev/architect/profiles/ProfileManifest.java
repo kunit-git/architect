@@ -27,8 +27,11 @@ public record ProfileManifest(
     List<DiagramTypeId> entryDiagrams,
     Files files,
     String defaultFill) {
-  /** The profile-definition schema version this implementation reads. */
-  public static final int SCHEMA_VERSION = 1;
+  /**
+   * The newest profile-definition schema version this implementation reads; it reads every version
+   * from 1 up to this one (ADR 0019 §1).
+   */
+  public static final int SCHEMA_VERSION = 2;
 
   public static final String FILE = "profile.json";
 

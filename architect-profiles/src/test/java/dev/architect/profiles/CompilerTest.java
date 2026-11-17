@@ -776,18 +776,33 @@ class CompilerTest {
         errors(loaded.problems()).stream().sorted().toList());
   }
 
-  @Test
-  void theReaderAndThePublishedSchemaAcceptTheSameKeys() throws Exception {
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.ValueSource(ints = {1, 2})
+  void theReaderAndThePublishedSchemaAcceptTheSameKeys(int version) throws Exception {
+    assertTrue(version <= ProfileManifest.SCHEMA_VERSION);
     try (var in =
         getClass()
-            .getResourceAsStream("/dev/architect/profiles/profile-definition-1.schema.json")) {
+            .getResourceAsStream(
+                "/dev/architect/profiles/profile-definition-" + version + ".schema.json")) {
       assertNotNull(in, "the schema is published with the module");
       var schema =
           (dev.architect.model.json.JsonValue.JsonObject)
               dev.architect.model.json.StrictJson.parse(
                   new String(in.readAllBytes(), StandardCharsets.UTF_8));
       var defs = (dev.architect.model.json.JsonValue.JsonObject) schema.members().get("$defs");
-      for (var e : DefinitionReader.KEYS.entrySet()) {
+      var manifest = (dev.architect.model.json.JsonValue.JsonObject) defs.members().get("manifest");
+      var schemaVersion =
+          ((dev.architect.model.json.JsonValue.JsonObject) manifest.members().get("properties"))
+              .members()
+              .get("schemaVersion");
+      assertEquals(
+          String.valueOf(version),
+          ((dev.architect.model.json.JsonValue.JsonNumber)
+                  ((dev.architect.model.json.JsonValue.JsonObject) schemaVersion)
+                      .members()
+                      .get("const"))
+              .lexeme());
+      for (var e : DefinitionReader.keys(version).entrySet()) {
         var def = (dev.architect.model.json.JsonValue.JsonObject) defs.members().get(e.getKey());
         assertNotNull(def, "schema $defs." + e.getKey());
         var props = (dev.architect.model.json.JsonValue.JsonObject) def.members().get("properties");

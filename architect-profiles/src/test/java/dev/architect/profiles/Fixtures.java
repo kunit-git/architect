@@ -63,6 +63,7 @@ final class Fixtures {
     private final SortedMap<String, String> files = new TreeMap<>();
     private final SortedMap<String, byte[]> raw = new TreeMap<>();
     private boolean bundled;
+    private int schema = 1;
 
     Pkg(String id) {
       this.id = id;
@@ -85,6 +86,11 @@ final class Fixtures {
 
     Pkg capability(String capId, int capVersion) {
       capabilities.add(json("{'id': '" + capId + "', 'version': " + capVersion + "}"));
+      return this;
+    }
+
+    Pkg schema(int schemaVersion) {
+      schema = schemaVersion;
       return this;
     }
 
@@ -134,7 +140,9 @@ final class Fixtures {
               + id
               + "\", \"label\": \"Test\", \"packageVersion\": \""
               + version
-              + "\", \"schemaVersion\": 1, \"license\": \"CC0-1.0\", \"dependencies\": ["
+              + "\", \"schemaVersion\": "
+              + schema
+              + ", \"license\": \"CC0-1.0\", \"dependencies\": ["
               + String.join(", ", dependencies)
               + "], \"rootStereotype\": \""
               + root

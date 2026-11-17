@@ -182,7 +182,7 @@ class PackageTest {
 
     var manifest =
         new String(files.get("profile.json"), StandardCharsets.UTF_8)
-            .replace("\"schemaVersion\": 1", "\"schemaVersion\": 2");
+            .replace("\"schemaVersion\": 1", "\"schemaVersion\": 3");
     files.put("profile.json", manifest.getBytes(StandardCharsets.UTF_8));
     assertEquals(
         List.of("UNSUPPORTED_SCHEMA_VERSION com.example.test@1.0.0/profile.json#/schemaVersion"),

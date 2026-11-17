@@ -22,11 +22,12 @@ import java.util.regex.Pattern;
  * <package>/<file>#<pointer>}. Reading never throws; a descriptor with problems is left out and the
  * problems make compilation fail. Local names are qualified with the package namespace.
  *
- * <p>The published JSON Schema ({@code profile-definition-1.schema.json}) describes the same
- * shapes; {@code CompilerTest} keeps the two in step.
+ * <p>The published JSON Schemas ({@code profile-definition-<version>.schema.json}) describe the
+ * same shapes; {@code CompilerTest} keeps each in step with {@link #keys(int)}. A key of a newer
+ * schema version in an older package is {@code UNKNOWN_KEY} (ADR 0019 §1).
  */
 final class DefinitionReader {
-  /** The keys each kind of definition object accepts. */
+  /** The keys each kind of definition object accepts in schema version 1. */
   static final Map<String, Set<String>> KEYS =
       Map.ofEntries(
           Map.entry(
@@ -190,6 +191,51 @@ final class DefinitionReader {
                   "message",
                   "fields")));
 
+  /** The keys each kind of definition object accepts in schema version 2. */
+  static final Map<String, Set<String>> KEYS_2 = schema2();
+
+  private static Map<String, Set<String>> schema2() {
+    var keys = new HashMap<>(KEYS);
+    var diagram = new HashSet<>(KEYS.get("diagram"));
+    diagram.add("inherits");
+    keys.put("diagram", Set.copyOf(diagram));
+    keys.put(
+        "diagramExtension", Set.of("extend", "presentations", "palette", "recipes", "nesting"));
+    return Map.copyOf(keys);
+  }
+
+  /** The keys each kind of definition object accepts in {@code schemaVersion}. */
+  static Map<String, Set<String>> keys(int schemaVersion) {
+    return schemaVersion >= 2 ? KEYS_2 : KEYS;
+  }
+
+  /**
+   * What a diagram file defines: a diagram type, possibly inheriting from {@code inherits}, or an
+   * extension of a dependency's diagram type (ADR 0019 §2).
+   */
+  sealed interface DiagramDefinition {
+    String source();
+
+    /** A diagram type; {@code inherits} is its base type or null. */
+    record Declared(DiagramType type, DiagramTypeId inherits) implements DiagramDefinition {
+      @Override
+      public String source() {
+        return type.source();
+      }
+    }
+
+    /**
+     * Contributions to the diagram type {@code contribution.id()}: its presentations, palette,
+     * recipes and nesting; nothing else is set.
+     */
+    record Extension(DiagramType contribution) implements DiagramDefinition {
+      @Override
+      public String source() {
+        return contribution.source();
+      }
+    }
+  }
+
   /** Operators of the rule language and the keys each accepts besides the operator. */
   static final Map<String, Set<String>> OPERATORS =
       Map.ofEntries(
@@ -234,16 +280,23 @@ final class DefinitionReader {
   private final String namespace;
   private final String file;
   private final List<Diagnostic> problems;
+  private final int schemaVersion;
   private int ruleNodes;
 
   /**
    * @param namespace the package namespace local names are qualified with
    * @param file the reported location of the file, {@code <package>/<path>}
+   * @param schemaVersion the package's schema version, which decides the accepted keys
    */
-  DefinitionReader(String namespace, String file, List<Diagnostic> problems) {
+  DefinitionReader(String namespace, String file, List<Diagnostic> problems, int schemaVersion) {
     this.namespace = namespace;
     this.file = file;
     this.problems = problems;
+    this.schemaVersion = schemaVersion;
+  }
+
+  DefinitionReader(String namespace, String file, List<Diagnostic> problems) {
+    this(namespace, file, problems, 1);
   }
 
   // ---------------------------------------------------------------- manifest
@@ -701,31 +754,86 @@ final class DefinitionReader {
 
   // ---------------------------------------------------------------- diagrams and recipes
 
-  DiagramType diagram(JsonValue json) {
+  /** A diagram file: a diagram type or, from schema 2, an extension of one. */
+  DiagramDefinition diagramDefinition(JsonValue json) {
+    if (schemaVersion >= 2
+        && json instanceof JsonObject raw
+        && raw.members().containsKey("extend")) {
+      var extension = extension(json);
+      return extension == null ? null : new DiagramDefinition.Extension(extension);
+    }
     var before = errorCount(problems);
-    var o = object(json, "", "diagram");
+    var type = diagram(json);
+    if (type == null) return null;
+    var o = new Obj((JsonObject) json, "");
+    var inherits = o.string("inherits", false);
+    if (inherits == null) return new DiagramDefinition.Declared(type, null);
+    var base =
+        qualified(inherits, "/inherits", Ids.NAME, "diagram type")
+            .map(DiagramTypeId::parse)
+            .orElse(null);
+    if (!type.graphical())
+      error("INVALID_DEFINITION", "/inherits", "only a drawn diagram type inherits");
+    if (errorCount(problems) > before || base == null) return null;
+    return new DiagramDefinition.Declared(type, base);
+  }
+
+  private DiagramType extension(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "diagramExtension");
     if (o == null) return null;
-    var idText = o.string("id", true);
-    var label = o.string("label", true);
-    var treeIcon = treeIcon(o);
-    var id =
-        idText == null
+    var targetText = o.string("extend", true);
+    var target =
+        targetText == null
             ? null
-            : qualified(idText, "/id", Ids.NAME, "diagram type")
+            : qualified(targetText, "/extend", Ids.NAME, "diagram type")
                 .map(DiagramTypeId::parse)
                 .orElse(null);
-    var owners = stereotypes(o, "owners", false);
+    var presentations = presentations(o);
+    var recipes = recipes(o);
+    var palette = palette(o);
+    var nesting = nesting(o);
+    if (errorCount(problems) > before || target == null) return null;
+    return new DiagramType(
+        target,
+        null,
+        null,
+        Set.of(),
+        presentations,
+        palette,
+        recipes,
+        nesting,
+        null,
+        null,
+        null,
+        DiagramType.DIAGRAM,
+        null,
+        null,
+        null,
+        file,
+        List.of());
+  }
+
+  private List<String> presentations(Obj o) {
     var presentations = new ArrayList<String>();
     for (var p : o.list("presentations")) {
       var name = text(p);
       if (name != null)
         qualified(name, p.pointer(), Ids.LOCAL, "presentation").ifPresent(presentations::add);
     }
+    return presentations;
+  }
+
+  private List<Recipe> recipes(Obj o) {
     var recipes = new ArrayList<Recipe>();
     for (var r : o.list("recipes")) {
       var recipe = recipe(r.json(), r.pointer());
       if (recipe != null) recipes.add(recipe);
     }
+    return recipes;
+  }
+
+  private List<DiagramType.PaletteGroup> palette(Obj o) {
     var palette = new ArrayList<DiagramType.PaletteGroup>();
     for (var g : o.list("palette")) {
       var go = object(g.json(), g.pointer(), "paletteGroup");
@@ -743,6 +851,10 @@ final class DefinitionReader {
       var groupLabel = go.string("label", true);
       if (groupLabel != null) palette.add(new DiagramType.PaletteGroup(groupLabel, tools));
     }
+    return palette;
+  }
+
+  private List<DiagramType.Nesting> nesting(Obj o) {
     var nesting = new ArrayList<DiagramType.Nesting>();
     for (var n : o.list("nesting")) {
       var no = object(n.json(), n.pointer(), "nesting");
@@ -757,6 +869,29 @@ final class DefinitionReader {
       if (p != null && c != null)
         nesting.add(new DiagramType.Nesting(p, c, no.bool("ownsChild"), sets, no.bool("boundary")));
     }
+    return nesting;
+  }
+
+  /** A diagram type; an inheriting one (schema 2) leaves an absent layout null. */
+  DiagramType diagram(JsonValue json) {
+    var before = errorCount(problems);
+    var o = object(json, "", "diagram");
+    if (o == null) return null;
+    var inheriting = o.get("inherits") != null;
+    var idText = o.string("id", true);
+    var label = o.string("label", true);
+    var treeIcon = treeIcon(o);
+    var id =
+        idText == null
+            ? null
+            : qualified(idText, "/id", Ids.NAME, "diagram type")
+                .map(DiagramTypeId::parse)
+                .orElse(null);
+    var owners = stereotypes(o, "owners", false);
+    var presentations = presentations(o);
+    var recipes = recipes(o);
+    var palette = palette(o);
+    var nesting = nesting(o);
     var layout = o.string("layout", false);
     DiagramType.Frame frame = null;
     if (o.get("frame") != null) {
@@ -843,14 +978,15 @@ final class DefinitionReader {
         palette,
         recipes,
         nesting,
-        layout == null ? DiagramType.FREE_LAYOUT : layout,
+        layout == null && !inheriting ? DiagramType.FREE_LAYOUT : layout,
         frame,
         subject,
         kind,
         table,
         matrix,
         text,
-        file);
+        file,
+        List.of());
   }
 
   private DiagramType.Table table(JsonValue json) {
@@ -1675,7 +1811,7 @@ final class DefinitionReader {
       error("INVALID_DEFINITION", pointer, "expected an object");
       return null;
     }
-    var allowed = KEYS.get(kind);
+    var allowed = keys(schemaVersion).get(kind);
     for (var key : o.members().keySet())
       if (!allowed.contains(key) && !(pointer.isEmpty() && key.equals("$schema")))
         error("UNKNOWN_KEY", pointer + "/" + escape(key), "unknown key " + key);

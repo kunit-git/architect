@@ -15,6 +15,11 @@ import java.util.*;
  * palette, recipes, nesting or frame. A type of kind {@value #TEXT} is not drawn either: it shows
  * the members of its owner as textual notation, printed and parsed by the capability {@link #text}
  * names (ADR 0018), and stores nothing but its owner.
+ *
+ * <p>In schema 2 (ADR 0019 §2) a type may have been extended by other packages of the closure or
+ * may inherit from a base type; this record is the result. {@link #contributions} lists the sources
+ * of what was merged in besides {@link #source}: extensions, and an inheriting type's base with the
+ * base's own contributions.
  */
 public record DiagramType(
     DiagramTypeId id,
@@ -32,9 +37,11 @@ public record DiagramType(
     Table table,
     Matrix matrix,
     Text text,
-    String source) {
+    String source,
+    List<String> contributions) {
   public DiagramType {
     kind = kind == null ? DIAGRAM : kind;
+    contributions = contributions == null ? List.of() : List.copyOf(contributions);
     owners = Collections.unmodifiableSortedSet(new TreeSet<>(owners));
     presentations = List.copyOf(presentations);
     palette = List.copyOf(palette);
@@ -69,7 +76,61 @@ public record DiagramType(
         null,
         null,
         null,
-        source);
+        source,
+        List.of());
+  }
+
+  /** This type with other content lists, layout, frame, subject and contributions. */
+  DiagramType with(
+      Set<StereotypeId> owners,
+      List<String> presentations,
+      List<PaletteGroup> palette,
+      List<Recipe> recipes,
+      List<Nesting> nesting,
+      String layout,
+      Frame frame,
+      Subject subject,
+      List<String> contributions) {
+    return new DiagramType(
+        id,
+        label,
+        treeIcon,
+        owners,
+        presentations,
+        palette,
+        recipes,
+        nesting,
+        layout,
+        frame,
+        subject,
+        kind,
+        table,
+        matrix,
+        text,
+        source,
+        contributions);
+  }
+
+  /** This type as described by another file; checks report against that file. */
+  DiagramType from(String otherSource) {
+    return new DiagramType(
+        id,
+        label,
+        treeIcon,
+        owners,
+        presentations,
+        palette,
+        recipes,
+        nesting,
+        layout,
+        frame,
+        subject,
+        kind,
+        table,
+        matrix,
+        text,
+        otherSource,
+        contributions);
   }
 
   /** The kind of a drawn diagram. */
