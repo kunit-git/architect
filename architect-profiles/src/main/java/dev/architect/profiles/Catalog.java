@@ -248,9 +248,10 @@ public final class Catalog {
     o.put("category", str(c.category().jsonName()));
     o.put("severity", str(c.severity().name().toLowerCase(Locale.ROOT)));
     o.put("targets", ids(c.targets()));
+    if (c.modelScoped()) o.put("scope", str("model"));
     o.put(
-        c.rule() != null ? "rule" : "capability",
-        str(c.rule() != null ? "declarative" : c.capability()));
+        c.declarative() ? "rule" : "capability",
+        str(c.declarative() ? "declarative" : c.capability()));
     o.put("message", str(c.message()));
     return new JsonObject(o);
   }

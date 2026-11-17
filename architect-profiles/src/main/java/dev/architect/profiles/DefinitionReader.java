@@ -201,6 +201,10 @@ final class DefinitionReader {
     keys.put("diagram", Set.copyOf(diagram));
     keys.put(
         "diagramExtension", Set.of("extend", "presentations", "palette", "recipes", "nesting"));
+    var constraint = new HashSet<>(KEYS.get("constraint"));
+    constraint.addAll(Set.of("scope", "modelRule"));
+    keys.put("constraint", Set.copyOf(constraint));
+    keys.put("modelRule", Set.of("uniqueBy", "within"));
     return Map.copyOf(keys);
   }
 
@@ -1553,22 +1557,56 @@ final class DefinitionReader {
     }
     Expr rule = null;
     String capability = null;
-    if ((o.get("rule") == null) == (o.get("capability") == null))
-      error("INVALID_DEFINITION", "", "a constraint has exactly one of rule and capability");
-    else if (o.get("rule") != null) {
-      ruleNodes = 0;
-      rule = expr(o.get("rule"), "/rule");
-      if (ruleNodes > MAX_RULE_NODES)
+    Constraint.Unique unique = null;
+    // In schema 1 both keys are UNKNOWN_KEY (reported by object()) and are not read further.
+    var scope = schemaVersion >= 2 ? o.string("scope", false) : null;
+    var modelRuleJson = schemaVersion >= 2 ? o.get("modelRule") : null;
+    if (scope != null && !scope.equals("item") && !scope.equals("model"))
+      error("INVALID_DEFINITION", "/scope", "expected item or model");
+    if ("model".equals(scope)) {
+      if (o.get("rule") != null || o.get("capability") != null)
         error(
-            "RULE_TOO_COMPLEX",
-            "/rule",
-            ruleNodes + " expression nodes, at most " + MAX_RULE_NODES);
-    } else capability = o.string("capability", true);
+            "INVALID_DEFINITION",
+            "",
+            "a model-scoped constraint has a modelRule, not a rule or capability");
+      else if (modelRuleJson == null)
+        error("MISSING_KEY", "/modelRule", "a model-scoped constraint has a modelRule");
+      else unique = modelRule(modelRuleJson);
+    } else if (modelRuleJson != null)
+      error("INVALID_DEFINITION", "/modelRule", "only a constraint with scope model has one");
+    else if ((o.get("rule") == null) == (o.get("capability") == null))
+      error("INVALID_DEFINITION", "", "a constraint has exactly one of rule and capability");
+    else if (o.get("rule") != null) rule = boundedExpr(o.get("rule"), "/rule");
+    else capability = o.string("capability", true);
     if (targets.isEmpty() && o.get("targets") != null)
       error("INVALID_DEFINITION", "/targets", "a constraint targets at least one stereotype");
     if (errorCount(problems) > before || code == null || message == null) return null;
     return new Constraint(
-        code, category, severity, targets, rule, capability, message, fields, file);
+        code, category, severity, targets, rule, capability, unique, message, fields, file);
+  }
+
+  /** A {@code modelRule}: {@code uniqueBy} and the optional {@code within}. */
+  private Constraint.Unique modelRule(JsonValue json) {
+    var o = object(json, "/modelRule", "modelRule");
+    if (o == null) return null;
+    if (o.get("uniqueBy") == null) {
+      error("MISSING_KEY", "/modelRule/uniqueBy", "uniqueBy is required");
+      return null;
+    }
+    var by = boundedExpr(o.get("uniqueBy"), "/modelRule/uniqueBy");
+    var within = o.get("within") == null ? null : boundedExpr(o.get("within"), "/modelRule/within");
+    if (by == null || (o.get("within") != null && within == null)) return null;
+    return new Constraint.Unique(by, within);
+  }
+
+  /** An expression of at most {@link #MAX_RULE_NODES} nodes; null (reported) otherwise. */
+  private Expr boundedExpr(JsonValue json, String pointer) {
+    ruleNodes = 0;
+    var e = expr(json, pointer);
+    if (ruleNodes > MAX_RULE_NODES)
+      error(
+          "RULE_TOO_COMPLEX", pointer, ruleNodes + " expression nodes, at most " + MAX_RULE_NODES);
+    return e;
   }
 
   private Expr expr(JsonValue json, String pointer) {

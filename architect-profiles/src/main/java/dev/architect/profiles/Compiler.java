@@ -1635,7 +1635,58 @@ public final class Compiler {
     }
     if (c.capability() != null)
       declaredCapability(packageOf(c.source()), c.capability(), at + "/capability");
-    else checkExpr(c.rule(), Set.of("self"), packageOf(c.source()), at + "/rule");
+    else if (c.unique() != null) {
+      checkModelRuleExpr(c.unique().by(), packageOf(c.source()), at + "/modelRule/uniqueBy");
+      if (c.unique().within() != null)
+        checkModelRuleExpr(c.unique().within(), packageOf(c.source()), at + "/modelRule/within");
+    } else {
+      checkExpr(c.rule(), Set.of("self"), packageOf(c.source()), at + "/rule");
+      if (scansModel(c.rule()))
+        problems.add(
+            Diagnostic.warning(
+                "RULE_SCANS_MODEL",
+                at + "/rule",
+                c.code()
+                    + " visits every item of a stereotype for each target; a model-scoped"
+                    + " uniqueness rule (scope model) checks the same in one pass"));
+    }
+  }
+
+  /**
+   * A {@code uniqueBy} or {@code within} expression: an ordinary expression over {@code self}
+   * without the whole-model operators, so the pass stays linear in its targets.
+   */
+  private void checkModelRuleExpr(Expr e, ProfilePackage p, String where) {
+    checkExpr(e, Set.of("self"), p, where);
+    var found = new ArrayList<String>();
+    walk(
+        e,
+        x -> {
+          switch (x) {
+            case Expr.Items i -> found.add("items");
+            case Expr.Referrers r -> found.add("referrers");
+            case Expr.Closure k -> found.add("closure");
+            default -> {}
+          }
+        });
+    if (!found.isEmpty())
+      error(
+          "INVALID_RULE",
+          where,
+          "a model rule key may not use " + String.join(", ", new TreeSet<>(found)));
+  }
+
+  /** True when {@code e} contains an {@code items} query. */
+  private static boolean scansModel(Expr e) {
+    var found = new boolean[1];
+    walk(e, x -> found[0] |= x instanceof Expr.Items);
+    return found[0];
+  }
+
+  /** Visits {@code e} and every sub-expression. */
+  static void walk(Expr e, java.util.function.Consumer<Expr> visit) {
+    visit.accept(e);
+    for (var child : Exprs.children(e)) walk(child, visit);
   }
 
   private void checkExpr(Expr e, Set<String> scope, ProfilePackage p, String where) {

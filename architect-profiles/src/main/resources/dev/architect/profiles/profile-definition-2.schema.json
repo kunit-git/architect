@@ -1735,6 +1735,16 @@
           "items": {
             "type": "string"
           }
+        },
+        "scope": {
+          "enum": [
+            "item",
+            "model"
+          ],
+          "description": "item (the default): rule or capability is checked for each target. model: modelRule is checked once over all targets (ADR 0019 §3)."
+        },
+        "modelRule": {
+          "$ref": "#/$defs/modelRule"
         }
       },
       "additionalProperties": false,
@@ -1755,7 +1765,34 @@
           "required": [
             "capability"
           ]
+        },
+        {
+          "required": [
+            "scope",
+            "modelRule"
+          ],
+          "properties": {
+            "scope": {
+              "const": "model"
+            }
+          }
         }
+      ]
+    },
+    "modelRule": {
+      "type": "object",
+      "description": "Targets are grouped by (within, uniqueBy), each evaluated once per target with self bound; every member of a group of two or more is reported. items, referrers and closure are not allowed in either.",
+      "properties": {
+        "uniqueBy": {
+          "$ref": "#/$defs/expression"
+        },
+        "within": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "uniqueBy"
       ]
     },
     "expression": {

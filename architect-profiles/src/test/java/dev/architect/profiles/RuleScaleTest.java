@@ -46,10 +46,28 @@ class RuleScaleTest {
        "message": "{name} is used by another team"}
       """;
 
+  /** The same check as {@link #UNIQUE_NAME_RULE} in the model-scoped form of schema 2 (P4a). */
+  static final String MODEL_UNIQUE_NAME_RULE =
+      """
+      {"code": "TEAM_NAME_UNIQUE_MODEL", "category": "semantic", "severity": "error",
+       "targets": ["Team"], "scope": "model",
+       "modelRule": {"uniqueBy": {"prop": "name"}},
+       "message": "{name} is used by another team"}
+      """;
+
   static ProfileEnvironment env;
 
   static synchronized ProfileEnvironment env() {
     if (env != null) return env;
+    var pack = ProfilePackage.of(packageFiles(), false, "scale");
+    assertTrue(pack.ok(), pack.problems().toString());
+    var loaded = Profiles.compile(pack.profilePackage(), Repository.empty(), Capabilities.none());
+    assertTrue(loaded.ok(), loaded.problems().toString());
+    return env = loaded.environment();
+  }
+
+  /** The services sample on schema 2 with the test rules added. */
+  static Map<String, byte[]> packageFiles() {
     var dir = servicesDir();
     var files = new TreeMap<String, byte[]>();
     try (var walk = Files.walk(dir)) {
@@ -62,15 +80,15 @@ class RuleScaleTest {
     manifest =
         manifest.replace(
             "\"rules/service-on-call.json\",",
-            "\"rules/service-on-call.json\", \"rules/on-call.json\", \"rules/unique-name.json\",");
+            "\"rules/service-on-call.json\", \"rules/on-call.json\", \"rules/unique-name.json\","
+                + " \"rules/model-unique-name.json\",");
+    manifest = manifest.replace("\"schemaVersion\": 1", "\"schemaVersion\": 2");
     files.put(ProfileManifest.FILE, manifest.getBytes(StandardCharsets.UTF_8));
     files.put("rules/on-call.json", ON_CALL_RULE.getBytes(StandardCharsets.UTF_8));
     files.put("rules/unique-name.json", UNIQUE_NAME_RULE.getBytes(StandardCharsets.UTF_8));
-    var pack = ProfilePackage.of(files, false, "scale");
-    assertTrue(pack.ok(), pack.problems().toString());
-    var loaded = Profiles.compile(pack.profilePackage(), Repository.empty(), Capabilities.none());
-    assertTrue(loaded.ok(), loaded.problems().toString());
-    return env = loaded.environment();
+    files.put(
+        "rules/model-unique-name.json", MODEL_UNIQUE_NAME_RULE.getBytes(StandardCharsets.UTF_8));
+    return files;
   }
 
   static Path servicesDir() {
@@ -139,9 +157,47 @@ class RuleScaleTest {
     assertTrue(small < 20, "steps: " + small);
   }
 
+  /**
+   * The steps the model-scoped uniqueness pass spends over the whole of {@code model}: one bounded
+   * evaluation of its key per team, as {@link Validation} runs it.
+   */
+  static long modelRuleSteps(Snapshot model) {
+    var queries = ModelQueries.scan(env(), model);
+    var evaluator = new Evaluator(env(), model, queries);
+    var by = constraint("TEAM_NAME_UNIQUE_MODEL").unique().by();
+    long total = 0;
+    for (var team : queries.extent(TEAM)) {
+      evaluator.evaluate(by, team);
+      total += evaluator.spent();
+    }
+    return total;
+  }
+
+  @Test
+  void theItemScopedItemsRuleIsFlaggedAsScanningTheModel() {
+    var warned =
+        Profiles.compile(
+                ProfilePackage.of(packageFiles(), false, "scale").profilePackage(),
+                Repository.empty(),
+                Capabilities.none())
+            .problems()
+            .stream()
+            .filter(d -> d.code().equals("RULE_SCANS_MODEL"))
+            .map(d -> d.path())
+            .toList();
+    assertEquals(List.of("com.example.services@1.0.0/rules/unique-name.json#/rule"), warned);
+  }
+
+  @Test
+  void theModelScopedUniquenessRuleIsLinearInTheExtent() {
+    var small = modelRuleSteps(model(1_000, 0));
+    var large = modelRuleSteps(model(5_000, 0));
+    assertEquals(5 * small, large, "the same steps per team at any size");
+  }
+
   @Test
   void anItemScopedItemsRuleStillGrowsWithTheExtent() {
-    // Expected until the model-scoped uniqueness form of P4a: the rule visits every team.
+    // The item-scoped form visits every team; the model-scoped form above replaces it.
     var small = steps(model(1_000, 0), "TEAM_NAME_UNIQUE");
     var large = steps(model(5_000, 0), "TEAM_NAME_UNIQUE");
     assertTrue(large > 4 * small, small + " → " + large);
@@ -153,6 +209,23 @@ class RuleScaleTest {
     assertEquals(0, count(findings, "RULE_LIMIT_EXCEEDED"));
     assertEquals(0, count(findings, "TEAM_ONE_ONCALL"));
     assertEquals(3, count(findings, "TEAM_NAME_UNIQUE"));
+    assertEquals(3, count(findings, "TEAM_NAME_UNIQUE_MODEL"));
+  }
+
+  @Test
+  void theModelScopedRuleFindsExactlyTheDuplicatesAtFortyThousandTeams() {
+    org.junit.jupiter.api.Assumptions.assumeTrue(Boolean.getBoolean("architect.benchmark"));
+    var model = model(40_000, 3);
+    var findings = new Validation(env()).check(model);
+    // The item-scoped TEAM_NAME_UNIQUE exceeds its budget here; the model-scoped form never does.
+    assertEquals(
+        0,
+        findings.stream()
+            .filter(f -> f.diagnostic().code().equals("RULE_LIMIT_EXCEEDED"))
+            .filter(f -> f.diagnostic().message().startsWith("TEAM_NAME_UNIQUE_MODEL"))
+            .count());
+    assertEquals(3, count(findings, "TEAM_NAME_UNIQUE_MODEL"));
+    assertEquals(40 * modelRuleSteps(model(1_000, 0)), modelRuleSteps(model(40_000, 0)));
   }
 
   @Test

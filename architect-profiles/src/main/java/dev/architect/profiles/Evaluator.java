@@ -282,6 +282,13 @@ final class Evaluator {
     return b ? TRUE : FALSE;
   }
 
+  /** The equality keys of {@code xs}, in order: equal sequences in the rule language's sense. */
+  static List<Object> keys(List<Object> xs) {
+    var out = new ArrayList<Object>(xs.size());
+    for (var x : xs) out.add(key(x));
+    return out;
+  }
+
   /** Equality key: items and references by ID, numbers by value, literals as their names. */
   private static Object key(Object x) {
     return switch (x) {

@@ -81,7 +81,7 @@ public final class CoverageMap {
       var code = token.substring(token.indexOf(':') + 1);
       for (var c : env.constraints())
         if (c.code().equals(code))
-          return (c.rule() != null) == declarative ? null : "is the other kind";
+          return c.declarative() == declarative ? null : "is the other kind";
       return "is no constraint";
     }
     int cut = indexOfAny(token, "./#");

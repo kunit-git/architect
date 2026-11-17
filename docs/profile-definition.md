@@ -692,9 +692,32 @@ cost does not grow with unrelated content and a large valid model does not repor
 `RULE_LIMIT_EXCEEDED` because of its size. (Before this, both scanned the model for each
 evaluated item; a rule that passed then still passes, and one that exceeded its budget only
 because of the model's size now reports its real result.) A rule over `items` evaluated for every
-item of a stereotype (uniqueness of names, for example) is still quadratic in that extent. The compiler checks that
-variables are bound, keys and stereotypes exist in the package's visible closure, and that
-`follow`/`referrers` keys are references.
+item of a stereotype (uniqueness of names, for example) is still quadratic in that extent; the
+compiler warns about such a rule (`RULE_SCANS_MODEL`, in both schema versions) and points to the
+model-scoped form below. The compiler checks that variables are bound, keys and stereotypes exist
+in the package's visible closure, and that `follow`/`referrers` keys are references.
+
+**Model-scoped uniqueness (schema 2).** A constraint with `"scope": "model"` has a `modelRule`
+instead of a `rule` or `capability` (`INVALID_DEFINITION` otherwise; `scope` defaults to `item`):
+
+```json
+{ "code": "TEAM_NAME_UNIQUE", "category": "semantic", "severity": "error",
+  "targets": ["Team"], "scope": "model",
+  "modelRule": {"uniqueBy": {"prop": "name"}, "within": {"owner": {"var": "self"}}},
+  "message": "{name} is used by another team", "fields": ["name"] }
+```
+
+`uniqueBy` and the optional `within` are expressions evaluated once for each target item with
+`self` bound, each under the ordinary per-item budget. The targets are grouped by the pair of
+results using the rule language's equality (so `2` and `2.0` are one key; `within` compares as a
+whole sequence and is one group per model when omitted). Every member of a group of two or more
+gets one finding with the constraint's code, on that item, so an edit is rejected for a duplicate it
+introduces while a model with duplicates loads and can be repaired. A target whose `uniqueBy` is
+empty is not grouped (an empty text is a value); one with more than one value is `INVALID_VALUE`
+on that item. `items`, `referrers` and `closure` are rejected inside both expressions
+(`INVALID_RULE`), so the pass is one bounded evaluation per target and linear in the extent;
+exceeding a budget reports `RULE_LIMIT_EXCEEDED` on that item. An item whose evaluation exceeded
+the budget both before and after an edit is not counted as newly broken, as for item rules.
 
 ## 10. Diagnostics
 
@@ -708,7 +731,7 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL`, `NOT_A_RELATIONSHIP`, `DUPLICATE_COLUMN` |
+| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL`, `NOT_A_RELATIONSHIP`, `DUPLICATE_COLUMN`, `RULE_SCANS_MODEL` (warning) |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
 | Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `DUPLICATE_VALUE`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE`, `LIBRARY_ITEM_CHANGED` |
