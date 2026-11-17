@@ -518,6 +518,69 @@ class ProjectWindowTest {
   }
 
   @Test
+  void agentsOpenTheProjectsModelsIntoTheWindowAndKeepAccessWhileItIsOpen() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          panel.agents().toggle();
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    var agent =
+        Edt.call(
+            () -> panel.agentAccess().addClient("Agent", dev.architect.mcp.AccessMode.READ_WRITE));
+    var tools = Edt.call(() -> panel.agentAccess().endpoint().orElseThrow().tools());
+    var names =
+        tools.specs(dev.architect.mcp.AccessMode.READ_WRITE).stream()
+            .map(dev.architect.mcp.McpTools.Spec::id)
+            .toList();
+    assertTrue(names.contains("open_model"), names.toString());
+
+    // Called from a server thread: the model opens in the window, the user's model stays active.
+    var opened = tools.call(agent.client(), "open_model", Map.of("model", "Search"));
+    assertEquals("Search", ((Map<?, ?>) opened.get("model")).get("name"));
+    Edt.run(
+        () -> {
+          assertEquals(2, panel.workspace().models().size());
+          assertEquals("Shop landscape", modelName());
+          assertTrue(panel.tree().labels().contains("Search"));
+        });
+    assertEquals(
+        "MODEL_REQUIRED",
+        assertThrows(
+                dev.architect.mcp.ToolError.class,
+                () -> tools.call(agent.client(), "get_model_info", Map.of()))
+            .code());
+
+    // The user's unsaved edits are never closed by an agent.
+    Edt.run(() -> addTeam("Unsaved"));
+    assertEquals(
+        "UNSAVED_CHANGES",
+        assertThrows(
+                dev.architect.mcp.ToolError.class,
+                () -> tools.call(agent.client(), "close_model", Map.of("model", "Shop landscape")))
+            .code());
+
+    // Closing a model keeps access; opening another project ends it.
+    Edt.run(
+        () -> {
+          dialogs.then(Dialogs.Unsaved.DISCARD);
+          assertTrue(panel.closeModel());
+          assertTrue(panel.agentAccess().isEnabled(), "the endpoint serves the project");
+          assertEquals(1, panel.workspace().models().size());
+          assertTrue(panel.closeAllModels());
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    var other = temp.resolve("other");
+    Project.create(other, "Other");
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(other));
+          assertFalse(panel.agentAccess().isEnabled(), "another project ends access");
+        });
+  }
+
+  @Test
   void aDiagramShowsAnotherModelsElementAndOpensItsModel() throws Exception {
     var caps = UmlSamples.capabilities();
     var source = temp.resolve("outside/landscape");

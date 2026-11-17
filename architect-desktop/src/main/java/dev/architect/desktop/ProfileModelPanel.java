@@ -3406,8 +3406,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "stage",
             "commit",
             "resolve",
-            "changeProfile",
-            "agentAccess")) actions.get(name).setEnabled(open);
+            "changeProfile")) actions.get(name).setEnabled(open);
+    // A project is served to agents even with no model open.
+    actions.get("agentAccess").setEnabled(agentAccess.isEnabled() || agentAccess.canEnable());
     boolean formats =
         open
             && !workspace

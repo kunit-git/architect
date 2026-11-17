@@ -122,6 +122,7 @@ final class ProfileModelWorkspace implements AutoCloseable {
     project = next;
     openModels = next == null ? null : new OpenModels(next, new ModelSessions(runtime));
     if (openModels != null) openModels.addListener(refreshes);
+    fireWorkspaceChanged();
   }
 
   /** Whether {@code dir} is a listed model folder of the window's project. */

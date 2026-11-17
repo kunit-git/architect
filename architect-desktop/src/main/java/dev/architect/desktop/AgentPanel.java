@@ -150,7 +150,7 @@ public final class AgentPanel extends JPanel {
       status.accept("Agent access disabled");
       return;
     }
-    if (!workspace.isOpen()) return;
+    if (!access.canEnable()) return;
     try {
       access.enable();
       status.accept("Agent access enabled at " + access.endpoint().orElseThrow().url());
@@ -243,7 +243,7 @@ public final class AgentPanel extends JPanel {
     var enabled = access.isEnabled();
     var open = workspace.isOpen();
     toggle.setText(enabled ? "Disable agent access" : "Enable agent access");
-    toggle.setEnabled(enabled || open);
+    toggle.setEnabled(enabled || access.canEnable());
     add.setEnabled(enabled);
     if (enabled) {
       var endpoint = access.endpoint().orElseThrow();
@@ -259,9 +259,12 @@ public final class AgentPanel extends JPanel {
               + " connected");
     } else
       state.setText(
-          open
-              ? "Agent access off. Enable it to let MCP agents analyze or edit this open model."
-              : "Open a model to enable agent access.");
+          workspace.project() != null
+              ? "Agent access off. Enable it to let MCP agents open, analyze or edit the"
+                  + " project's models."
+              : open
+                  ? "Agent access off. Enable it to let MCP agents analyze or edit this open model."
+                  : "Open a model or a project to enable agent access.");
     var client = selectedClient();
     readOnly.setEnabled(
         client.filter(c -> !c.isRevoked() && c.mode() != AccessMode.READ_ONLY).isPresent());
