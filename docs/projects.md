@@ -101,7 +101,7 @@ java -jar architect.jar project refresh-references <project>
 java -jar architect.jar project upgrade <project> --profile <id>
     [--to <version> | <profile-id>[@<version>]]
     [--mapping <file.json>] [--dry-run] [--json]           # exit 1 when a model is blocked
-java -jar architect.jar mcp --project <project> --model <id|folder|name> [--mode read-write]
+java -jar architect.jar mcp --project <project> [--model <id|folder|name>] [--mode read-write]
 ```
 
 Model commands (`validate`, `check`, `diff`, `merge`, `profile upgrade`, …) take a model folder,
@@ -112,7 +112,16 @@ inside a project or not.
 **File › New Project…** and **Open Project…** (also **Open Recent**) open a project; the
 **Project** tab of the primary panel lists its models with their profile versions and the library.
 Double-click a model to open it; **File › New Model…**, **Open Model…**, **Import Model into
-Project…** and **Remove Model from Project…** work within the project. **File › Profile › Add Profile Version to Project…** and
+Project…** and **Remove Model from Project…** work within the project.
+
+Several models of the project can be open at once. Each is a top-level row of the **Containment**
+tree (marked `*` while it has unsaved changes), the **Diagrams** tab groups diagrams by model, and
+diagram tabs carry their model's name. Selecting a row or an editor tab makes its model the
+*active* one, which Save, Undo, validation and the other model commands act on; each model keeps
+its own undo history and lock. **File › Close Model** (or **Close Model** on a model's row) closes
+the active model and its editors, asking about its unsaved changes; **Close All Models** and
+quitting ask about each one. **File › Save All** saves every model with unsaved changes. Opening
+a model folder of another project, or a model outside any project, closes the open models first. **File › Profile › Add Profile Version to Project…** and
 **Upgrade Models of a Profile…** manage the library; the upgrade banner of an open model also
 offers library versions. Opening a model folder that is not in a project offers to
 import a copy into the open project, a new project or another project.
@@ -156,7 +165,8 @@ such references with ordinary change sets.
 
 A diagram may show another model's element: **Diagram › Show Element from Another Model…** lists
 the elements of the project's other models that the diagram type can draw, grouped by model (a
-foreign element can also be dropped onto the canvas). It comes **with its contents**: what it owns
+foreign element can also be dragged onto the canvas from the tree, where its model is open
+beside this one). It comes **with its contents**: what it owns
 that the diagram type draws inside it (its nesting rules), recursively, laid out inside it, and the
 lines of the relationships, of either model, whose ends are all on the diagram. The views belong
 to this model; the elements are declared in `architect:references` like referenced targets and are
@@ -166,7 +176,9 @@ not copied. MCP change sets do the same with `show_with_contents`.
   corner; its accessible text ends "(from another model)", and MCP `get_diagram` gives its
   `foreignModel`.
 - It can be moved, resized, connected to by this model's relationships and removed from the
-  diagram, but not edited. Double-clicking it opens its model at the element.
+  diagram, but not edited. Double-clicking it shows its model at the element, opening it beside
+  this one when needed. An element is offered, and can be dropped, once its model has saved it:
+  other models are seen as saved, and a save refreshes them in every open model.
 - Showing another element later also draws the relationships between it and what is already on
   the diagram. Lines can be removed from the diagram like any view.
 - Outside the project, or once its model no longer has it, the view is drawn as a placeholder with

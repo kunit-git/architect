@@ -1,6 +1,7 @@
 # MCP server: setup, tools and error semantics
 
-Architect serves one model to AI agents through the Model Context Protocol. The server is
+Architect serves a model, or the models of a [project](projects.md), to AI agents through the
+Model Context Protocol. The server is
 bundled in `architect.jar`; Architect needs no language model, provider or API key. Contract
 version **`architect.mcp.profiles/1`**, MCP protocol **2025-11-25** (Java SDK 2.1.0). Decisions
 are recorded in [ADR 0004](adr/0004-mcp-server.md); the contract change of profile milestone 4b
@@ -16,9 +17,9 @@ modified.
 
 | Connection | Start | Sees | Lock |
 | --- | --- | --- | --- |
-| stdio, read-only | `java -jar architect.jar mcp --model <dir>` (or `--mode read-only`) | Verified disk snapshots; **not** unsaved desktop edits | None |
-| stdio, read-write | `java -jar architect.jar mcp --model <dir> --mode read-write` | Its own editing session | Takes the model's writer lock; fails if the desktop (or another server) has the model open |
-| Desktop, HTTP | In the desktop: **Model › Agent access…**, then **Add client…** | The desktop's live session, including unsaved edits; shares its undo history | The desktop's |
+| stdio, read-only | `java -jar architect.jar mcp --model <dir>` or `--project <dir>` (or `--mode read-only`) | Verified disk snapshots; **not** unsaved desktop edits | None |
+| stdio, read-write | `java -jar architect.jar mcp --model <dir>` or `--project <dir>`, with `--mode read-write` | Its own editing sessions | Takes each open model's writer lock; opening one the desktop (or another server) has open fails |
+| Desktop, HTTP | In the desktop: **Model › Agent access…**, then **Add client…** | The window's live sessions, including unsaved edits; shares their undo histories | The desktop's |
 
 Stdout of the stdio server carries only protocol messages; diagnostics go to stderr. When a
 read-write stdio server cannot get the lock, it exits with status 1 and explains how to attach
@@ -42,8 +43,21 @@ Stdio (any client that launches servers):
 ```
 
 Claude Code: `claude mcp add architect -- java -jar /path/architect.jar mcp --model /path/model`.
-A model of a [project](projects.md) can be named instead of given by folder:
-`mcp --project /path/project --model <model ID, folder or name>`.
+
+### Projects
+
+`mcp --project /path/project` serves a [project](projects.md) with no model open;
+`--model <model ID, folder or name>` opens one at startup, and `mcp --model <dir>` of a model
+inside a project serves its project with that model open. The agent then works with
+[the project tools](#project-tools): `list_models`, `open_model`, `create_model` (read-write) and
+`close_model`. Every other tool takes an optional `model` argument (a model ID, folder name or
+model name) naming the open model it acts on; it may be left out while exactly one model is open,
+and is otherwise `MODEL_REQUIRED`. Results of model tools carry `modelId`. Each open model keeps
+its own sessions, revisions, preview tokens, cursors and idempotency receipts.
+
+A model sees the project's other models as saved: saving one makes its new elements visible to
+the others (to reference or show them). A standalone model (outside any project) is served alone,
+without the project tools or the `model` argument.
 
 Desktop attachment: **Add client…** asks for a name and a mode, then shows the endpoint URL,
 the credential (once) and ready-made configurations, for example:
@@ -63,7 +77,9 @@ The endpoint binds `127.0.0.1` only, requires the exact `Host` `127.0.0.1:<port>
 other browser `Origin`s, and accepts at most 8 open protocol sessions per client (end one with
 HTTP DELETE). Credentials live only in memory as SHA-256 hashes; they are never written to
 model files, settings or logs, and they stop working when the client is revoked, agent access
-is disabled, or the model is closed.
+is disabled, or the window's project (or its standalone model) is closed. Inside a project the
+endpoint serves the project: agents open, create and close its models, which appear in the
+window's tree without changing the user's active model, and closing a model keeps access.
 
 ### Access control in the desktop
 
@@ -81,7 +97,7 @@ changed records, revision). The user can:
 - disable agent access, which disconnects everyone.
 
 An agent cannot change its own mode: no tool accepts a mode, a path, a shell command or a Git
-operation.
+operation (models are named by ID, folder name or name within the project, never by path).
 
 ## Tools
 
@@ -120,6 +136,17 @@ listing restarts without one, so the pages of one listing always come from one s
 | `plan_profile_upgrade` | read | Previews moving the model to another version of its profile (`version`, default the newest bundled one), or with `profile` (an ID, bundled or in the project library) to a profile that extends the model's or that the model's extends, with an optional `mapping`: `from`, `to`, `impact` (`presentation`, `additive`, `breaking`), the classified `changes`, `ok`, the `blocking` problems with the `affected` IDs, the effective `mapping` and the installed record `migration` it uses, if any (its mapping comes first and `mapping` is applied on top). `UP_TO_DATE` when there is nothing newer |
 | `apply_profile_upgrade` | write | Applies that upgrade with the same `profile`, `version` and `mapping` as one undoable transaction, guarded like a change set (`expectedSessionId`, `expectedRevision`, `idempotencyKey`); `UPGRADE_BLOCKED` with the plan as details while any record would be invalid. Does not save |
 | `edit_profile` | write | Edits a custom profile of the project library into its next version and adds that version to the library ([profile editing](profile-editing.md)): `edits` as in an edit file, optional `profile` (default: the model's), `from`, `version` (default: raised by the impact) and `dryRun`. Returns `version`, `impact`, `changes`, `problems`, `ok` and `added`; nothing is added with errors or `dryRun`. `NOT_IN_PROJECT` outside a project. The model is not changed: move it with `plan_profile_upgrade` / `apply_profile_upgrade` |
+
+### Project tools
+
+Served for a project (see [Projects](#projects)); every other tool above also takes `model`.
+
+| Tool | Mode | Purpose |
+| --- | --- | --- |
+| `list_models` | read | The project (`id`, `name`) and its `models`: `id`, `name`, `path`, `profile`, `open` and `dirty` |
+| `open_model` | read | Opens `model` (ID, folder or name) and returns it with its `sessionId`, `revision` and `environment`; an open model is returned as it is. Read-only servers open disk snapshots, read-write ones editing sessions with the model's lock (`MODEL_IN_USE` when another process holds it) |
+| `create_model` | write | Creates a model `name` selecting `profile` (an ID: the newest version in the project's library, else the newest bundled one), saved, and opens it |
+| `close_model` | read | Closes `model`; `UNSAVED_CHANGES` while it has unsaved changes (call `save_model`, or undo them). `closed: false` when it was not open |
 
 Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
 `ACCESS_DENIED`; a read-only stdio server does not register them at all. Each call reads one
@@ -242,6 +269,11 @@ A failed tool call returns `isError: true` and `{"schemaVersion": …, "error": 
 | `EXTERNAL_CHANGE` | Files changed on disk; the user must reload | No (session stays dirty) |
 | `RECOVERY_REQUIRED` / `SAVE_FAILED` | The journaled save failed; recovery may be needed | Files: see message |
 | `SESSION_CLOSED` | The model was closed | No |
+| `MODEL_REQUIRED` | Several models are open; pass `model` (details list `openModels`) | No |
+| `MODEL_NOT_OPEN` | The model is not open; call `open_model` | No |
+| `MODEL_IN_USE` | Another window or process is editing the model `open_model` asked for | No |
+| `UNSAVED_CHANGES` | `close_model` of a model with unsaved changes | No |
+| `NOT_IN_PROJECT` | A project tool or `edit_profile` outside a project | No |
 | `MODEL_UNREADABLE` / `SNAPSHOT_UNAVAILABLE` | A disk snapshot could not be read consistently | No |
 
 A stdio server started on a format-1 model exits with status 1 and `UNSUPPORTED_FORMAT_VERSION`
