@@ -1,7 +1,5 @@
 package dev.architect.project;
 
-import dev.architect.model.generic.Item;
-import dev.architect.model.generic.Value;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.model.ForeignModels;
 import dev.architect.profiles.model.Names;
@@ -59,9 +57,12 @@ public final class ProjectModels implements ForeignModels {
   @Override
   public List<Foreign> all() {
     var out = new ArrayList<>(index().values());
+    var models = snapshots;
     out.sort(
         Comparator.comparing(Foreign::modelName, String.CASE_INSENSITIVE_ORDER)
-            .thenComparing(f -> name(f.item()), String.CASE_INSENSITIVE_ORDER));
+            .thenComparing(
+                f -> Names.storedName(models.get(f.model()).environment(), f.item()),
+                String.CASE_INSENSITIVE_ORDER));
     return out;
   }
 
@@ -85,9 +86,5 @@ public final class ProjectModels implements ForeignModels {
       items = result = Collections.unmodifiableMap(map);
       return result;
     }
-  }
-
-  static String name(Item item) {
-    return item.get("name").map(v -> v instanceof Value.Text t ? t.value() : "").orElse("");
   }
 }

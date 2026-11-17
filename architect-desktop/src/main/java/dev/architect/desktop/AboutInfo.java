@@ -1,6 +1,6 @@
 package dev.architect.desktop;
 
-import dev.architect.model.generic.Value;
+import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import java.io.IOException;
 import java.io.InputStream;
@@ -94,12 +94,8 @@ final class AboutInfo {
     }
     var env = s.environment();
     var root = s.item(s.modelId()).orElse(null);
-    var name =
-        root != null
-                && root.get("name").orElse(null) instanceof Value.Text t
-                && !t.value().isBlank()
-            ? t.value()
-            : s.modelId().toString();
+    var stored = root == null ? "" : Names.storedName(env, root);
+    var name = stored.isBlank() ? s.modelId().toString() : stored;
     out.append("Model: ").append(name).append('\n');
     out.append("Profile: ")
         .append(env.root().label())

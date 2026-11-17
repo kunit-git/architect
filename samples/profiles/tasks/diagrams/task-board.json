@@ -1,0 +1,53 @@
+{
+  "id": "TaskBoard",
+  "label": "Task board",
+  "owners": [
+    "Plan"
+  ],
+  "presentations": [
+    "Task.card"
+  ],
+  "palette": [
+    {
+      "label": "Tasks",
+      "tools": [
+        {
+          "id": "task",
+          "label": "Task",
+          "recipe": "newTask"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "newTask",
+      "label": "New task",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Plan",
+          "targets": [
+            "Plan"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Task",
+          "as": "task",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "title": "Task"
+          }
+        },
+        {
+          "place": "task",
+          "presentation": "Task.card"
+        }
+      ]
+    }
+  ]
+}

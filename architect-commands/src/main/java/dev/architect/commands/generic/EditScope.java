@@ -185,12 +185,7 @@ public final class EditScope {
       table.put(
           id,
           new ForeignRefs.Entry(
-              f.model(),
-              f.item().stereotype(),
-              f.item()
-                  .get("name")
-                  .map(v -> v instanceof Value.Text t ? t.value() : "")
-                  .orElse("")));
+              f.model(), f.item().stereotype(), Names.storedName(env(), f.item())));
       changed = true;
     }
     if (!changed) return;

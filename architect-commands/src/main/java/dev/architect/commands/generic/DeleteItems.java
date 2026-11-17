@@ -159,11 +159,7 @@ public record DeleteItems(Set<UUID> items) implements Edit {
 
   private static String label(dev.architect.profiles.model.Snapshot s, UUID id) {
     return s.item(id)
-        .map(
-            i ->
-                i.get("name").orElse(null) instanceof Value.Text t
-                    ? t.value()
-                    : i.stereotype().name())
+        .map(i -> dev.architect.profiles.model.Names.nameOrKind(s.environment(), i))
         .orElse(id.toString());
   }
 

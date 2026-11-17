@@ -339,6 +339,14 @@
           "type": "string",
           "pattern": "^[^{}]*\\{n\\}[^{}]*$",
           "description": "Makes a stored, single-valued text property without a default an identifier the tool assigns: the format of its values, with one {n} for the number. Values are unique among the items of the stereotype that first declares the key."
+        },
+        "role": {
+          "enum": [
+            "name",
+            "label",
+            "documentation"
+          ],
+          "description": "What the property is for (ADR 0019 §4): name (a stored, single-valued text that rename, copies, new models and qualified names use), label (single-valued text, stored or derived, shown for the item) or documentation (single-valued text; read-only when derived). A property keyed name or documentation has that role unless another property declares it."
         }
       },
       "additionalProperties": false,

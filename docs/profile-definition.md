@@ -5,7 +5,8 @@ defines a modeling language: its stereotypes (the types of model items, connecti
 diagram types with palettes and creation recipes, constraints in a bounded rule language, and
 notation. Profiles are data: nothing in a package is executed, loaded as code or fetched
 ([ADR 0012](adr/0012-profile-definition-contract.md), [ADR 0014](adr/0014-language-runtime-services.md)).
-The worked example is [samples/profiles/services](../samples/profiles/services).
+The worked example is [samples/profiles/services](../samples/profiles/services); the schema 2
+features without Java are in [samples/profiles/tasks](../samples/profiles/tasks).
 
 The JSON Schemas are `profile-definition-1.schema.json` and `profile-definition-2.schema.json` in
 `architect-profiles/src/main/resources/dev/architect/profiles/`; point an editor at
@@ -15,7 +16,9 @@ lists. The compiler accepts exactly the keys the schema of the package's `schema
 test keeps them equal) and checks everything a schema cannot.
 
 **Schema versions** ([ADR 0019](adr/0019-definition-schema-2.md)). `schemaVersion` 2 is schema 1
-plus diagram extension and inheritance (§8, *Extending and inheriting diagram types*). Architect
+plus diagram extension and inheritance (§8, *Extending and inheriting diagram types*), property
+roles and expression derivations (§6), the operators `concat`, `join`, `reverse`, `first`, `if`,
+`add`, `sub` and `mul`, and model-scoped uniqueness (§9). Architect
 reads both; a higher version is `UNSUPPORTED_SCHEMA_VERSION`, and a schema 2 key in a schema 1
 package is `UNKNOWN_KEY`. A closure may mix versions, so a schema 2 extension of bundled UML (schema
 1) is fine. Bundled packages stay at schema 1 until a new version of them is cut.
@@ -143,7 +146,7 @@ manifests (`LOCK_INCONSISTENT`).
 
 **Properties** have a `key`, `label`, `type`, `multiplicity` (`1`, `0..1` default, `n..m`,
 `n..*`), `ordered` (default: true when multi-valued), `default`, `derived`, `derivation`, an editor
-`hint` (`multiline`) and a `sequence`. A derived property is never stored; its `derivation` names an installed
+`hint` (`multiline`), a `sequence` and, in schema 2, a `role`. A derived property is never stored; its `derivation` names an installed
 derived-value capability the package declares (`UNDECLARED_CAPABILITY` otherwise) that computes it
 (for example `org.architect.uml.text` for a UML operation's signature). Templates, compartments,
 rules and forms read derived values like stored ones; without an implementation the value is
@@ -169,7 +172,24 @@ its type (an integer also fits a decimal; a text naming a literal fits an enumer
 reference fits a reference to its stereotype) and at most its upper bound; nothing is an absent
 value. A result that does not fit, or exceeds the budget, is absent, and validation reports
 `TYPE_MISMATCH` or `RULE_LIMIT_EXCEEDED` on the item as a semantic warning, so it never blocks an
-edit. Derived values stay read-only and unstored. Types:
+edit. Derived values stay read-only and unstored.
+
+*Property roles (schema 2).* A property may declare `"role"`: `name`, `label` or `documentation`,
+so generic code finds it without assuming its key (a profile may name items by `title` and document
+them in `notes`). The **name** is a stored, single-valued text: rename (F2), numbered copies
+(`Design copy`), the name a new model's root gets, qualified names (`A::B`) and name paths in the
+CLI use it. The **label** is a single-valued text, stored or derived, shown wherever an item is
+displayed (tree, search results, MCP `name` fields, a reference in a template); when it is empty
+or there is none, the name is shown, then the stereotype's label. The **documentation** is a
+single-valued text, stored or derived, edited in the documentation view (read-only when derived) and
+searched. A property keyed `name` or `documentation` has that role unless another property of the
+stereotype's linearization declares it, so every schema 1 profile keeps working unchanged. A role
+is inherited with its property; a redeclaration may not change it (`INCOMPATIBLE_OVERRIDE`). When
+two properties of one linearization declare a role, the most specific wins if its declarer
+specializes the other's; otherwise, or when one stereotype declares it twice, the stereotype is
+`AMBIGUOUS_PROPERTY`. A role on anything but a single-valued text, or `name` on a derived property,
+is `INVALID_DEFINITION`. A schema 2 root stereotype without a name is the warning
+`ROOT_WITHOUT_NAME`. Types:
 
 | Type | JSON value | Notes |
 | --- | --- | --- |
@@ -758,7 +778,7 @@ value path inside the item (`endpoints[1].port`) and the item ID.
 | Dependencies and lock | `MISSING_DEPENDENCY`, `DEPENDENCY_CONFLICT`, `DEPENDENCY_CYCLE`, `DIGEST_MISMATCH`, `LOCK_INCONSISTENT`, `INVALID_LOCK` |
 | References | `UNKNOWN_STEREOTYPE`, `NOT_IN_CLOSURE`, `FOREIGN_NAMESPACE`, `DUPLICATE_ID`, `UNKNOWN_PROPERTY`, `UNKNOWN_ROLE`, `UNKNOWN_PRESENTATION`, `UNKNOWN_RECIPE`, `UNKNOWN_RECIPE_INPUT`, `UNKNOWN_ASSET`, `UNKNOWN_DIAGRAM_TYPE`, `UNBOUND_VARIABLE`, `RESERVED_CODE` |
 | Inheritance | `INHERITANCE_CYCLE`, `INCONSISTENT_HIERARCHY`, `AMBIGUOUS_PROPERTY`, `AMBIGUOUS_ROLE`, `AMBIGUOUS_CONTAINMENT`, `INCOMPATIBLE_OVERRIDE`, `INVALID_NARROWING` |
-| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL`, `NOT_A_RELATIONSHIP`, `DUPLICATE_COLUMN`, `RULE_SCANS_MODEL` (warning) |
+| Semantics of definitions | `INVALID_LIBRARY`, `INVALID_NESTING`, `INVALID_ROLE`, `INVALID_ORDER_SCOPE`, `INVALID_ENUMERATION`, `ROOT_STEREOTYPE`, `INVALID_TEMPLATE`, `INVALID_RECIPE`, `INVALID_VALUE`, `TYPE_MISMATCH`, `ABSTRACT_STEREOTYPE`, `PRESENTATION_NOT_ALLOWED`, `NESTING_NOT_CONTAINED`, `UNSUPPORTED_SYMBOL`, `NOT_A_RELATIONSHIP`, `DUPLICATE_COLUMN`, `RULE_SCANS_MODEL` (warning), `ROOT_WITHOUT_NAME` (warning) |
 | Capabilities | `UNSUPPORTED_CAPABILITY`, `CAPABILITY_VERSION`, `UNDECLARED_CAPABILITY` |
 | Model values (category value) | `UNKNOWN_STEREOTYPE`, `ABSTRACT_STEREOTYPE`, `UNKNOWN_PROPERTY`, `MISSING_VALUE`, `TYPE_MISMATCH`, `UNKNOWN_LITERAL`, `NOT_A_LIST`, `MULTIPLICITY`, `MEMBER_ID`, `DERIVED_STORED`, `OWNER_DERIVED_STORED`, `OWNER_ROLE_DERIVABLE`, `RECIPE_INPUT` |
 | Model structure (category structural) | `DANGLING_REFERENCE`, `REFERENCE_TARGET`, `DUPLICATE_MEMBER`, `DUPLICATE_VALUE`, `ROLE_TARGET`, `ROLE_ENDS`, `MISSING_OWNER`, `ROOT_OWNED`, `DANGLING_OWNER`, `OWNER_NOT_ALLOWED`, `OWNER_ROLE_REQUIRED`, `INVALID_OWNER_ROLE`, `TOO_MANY_CHILDREN`, `OWNERSHIP_CYCLE`, `LIBRARY_ITEM_CHANGED` |

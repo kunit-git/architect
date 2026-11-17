@@ -54,8 +54,7 @@ public final class Snapshot implements ItemLookup {
     for (var p : environment.properties(root))
       if (p.defaultValue() != null && !p.derived())
         values.put(p.key(), Values.withMemberIds(p, p.defaultValue(), ids));
-    if (environment.property(root, "name").filter(p -> !p.many()).isPresent())
-      values.put("name", new Value.Text(name));
+    environment.nameProperty(root).ifPresent(p -> values.put(p.key(), new Value.Text(name)));
     return builder(new Binding(Manifest.of(modelId, environment), environment))
         .put(new Item(modelId, null, root, values))
         .build();

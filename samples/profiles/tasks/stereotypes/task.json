@@ -1,0 +1,114 @@
+{
+  "id": "Task",
+  "label": "Task",
+  "treeIcon": "T",
+  "properties": [
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "role": "name"
+    },
+    {
+      "key": "notes",
+      "label": "Notes",
+      "type": "text",
+      "hint": "multiline",
+      "role": "documentation"
+    },
+    {
+      "key": "code",
+      "label": "Code",
+      "type": "text",
+      "sequence": "T-{n}"
+    },
+    {
+      "key": "estimate",
+      "label": "Estimate (days)",
+      "type": "decimal"
+    },
+    {
+      "key": "qualifiedName",
+      "label": "Qualified name",
+      "type": "text",
+      "derived": true,
+      "derivation": {
+        "expr": {
+          "concat": [
+            {
+              "join": {
+                "reverse": {
+                  "prop": "title",
+                  "of": {
+                    "ancestors": {
+                      "var": "self"
+                    }
+                  }
+                }
+              },
+              "with": " / "
+            },
+            " / ",
+            {
+              "prop": "title"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "subtaskCount",
+      "label": "Subtasks",
+      "type": "integer",
+      "derived": true,
+      "derivation": {
+        "expr": {
+          "count": {
+            "children": {
+              "var": "self"
+            },
+            "role": "subtasks"
+          }
+        }
+      }
+    },
+    {
+      "key": "caption",
+      "label": "Caption",
+      "type": "text",
+      "derived": true,
+      "role": "label",
+      "derivation": {
+        "expr": {
+          "if": {
+            "present": {
+              "prop": "code"
+            }
+          },
+          "then": {
+            "concat": [
+              {
+                "prop": "code"
+              },
+              ": ",
+              {
+                "prop": "title"
+              }
+            ]
+          },
+          "else": {
+            "prop": "title"
+          }
+        }
+      }
+    }
+  ],
+  "contains": [
+    {
+      "role": "subtasks",
+      "targets": [
+        "Task"
+      ]
+    }
+  ]
+}

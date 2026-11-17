@@ -3,7 +3,6 @@ package dev.architect.desktop;
 import dev.architect.commands.generic.State;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.StereotypeId;
-import dev.architect.model.generic.Value;
 import dev.architect.profiles.model.Names;
 import java.awt.*;
 import java.awt.event.*;
@@ -257,9 +256,9 @@ public final class SearchPanel extends JPanel {
   private String match(Item item, String needle) {
     var s = state.snapshot();
     if (Names.name(s, item.id()).toLowerCase(Locale.ROOT).contains(needle)) return "";
-    if (documentation.isSelected()
-        && item.get("documentation").orElse(null) instanceof Value.Text t
-        && t.value().toLowerCase(Locale.ROOT).contains(needle)) return excerpt(t.value(), needle);
+    if (!documentation.isSelected()) return null;
+    var text = Names.documentation(s.environment(), s, item).orElse("");
+    if (text.toLowerCase(Locale.ROOT).contains(needle)) return excerpt(text, needle);
     return null;
   }
 

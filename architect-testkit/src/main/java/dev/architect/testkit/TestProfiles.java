@@ -59,12 +59,24 @@ public final class TestProfiles {
   }
 
   public static Path servicesDir() {
+    return sampleDir("services");
+  }
+
+  /**
+   * The schema 2 tasks sample, which names items by {@code title}, documents them in {@code notes}
+   * and derives a caption, all without Java (FIX_ARCH.md P4).
+   */
+  public static Path tasksDir() {
+    return sampleDir("tasks");
+  }
+
+  private static Path sampleDir(String name) {
     for (var dir = Path.of("").toAbsolutePath(); dir != null; dir = dir.getParent()) {
-      var candidate = dir.resolve("samples").resolve("profiles").resolve("services");
+      var candidate = dir.resolve("samples").resolve("profiles").resolve(name);
       if (Files.isRegularFile(candidate.resolve(ProfileManifest.FILE))) return candidate;
     }
     throw new IllegalStateException(
-        "samples/profiles/services not found above the working directory");
+        "samples/profiles/" + name + " not found above the working directory");
   }
 
   /** The sequences test profile, version 1.0.0. */

@@ -1,0 +1,23 @@
+{
+  "code": "TASK_TITLE_UNIQUE",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Task"
+  ],
+  "scope": "model",
+  "modelRule": {
+    "uniqueBy": {
+      "prop": "title"
+    },
+    "within": {
+      "owner": {
+        "var": "self"
+      }
+    }
+  },
+  "message": "Another task here is also called {title}",
+  "fields": [
+    "title"
+  ]
+}

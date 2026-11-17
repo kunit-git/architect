@@ -47,6 +47,24 @@ class ModuleBoundariesTest {
           "\\b(?:Uml[A-Z]\\w*|ElementKind|DiagramKind|ElementProperties|ElementEdits|ModelSnapshot"
               + "|ModelValidator)\\b|\"org\\.architect\\.(?:uml|kerml|sysml[0-9]*)[:.\"]");
 
+  /**
+   * Reading or writing an item's {@code name} or {@code documentation} by key (FIX_ARCH.md P4b):
+   * {@code item.get("name")}, {@code values().get("name")}, {@code with("name", …)}, {@code
+   * property(s, "documentation")}, {@code SetValue.of(id, "name", …)} or {@code values.put("name",
+   * new Value…)}. JSON fields called {@code name} ({@code members().get("name")}, {@code
+   * o.put("name", …)}) are not item properties and do not match.
+   */
+  static final Pattern ITEM_NAME_KEY =
+      Pattern.compile(
+          "(?<!members\\(\\))\\.(?:get|with)\\(\"(?:name|documentation)\""
+              + "|property\\([^()]*,\\s*\"(?:name|documentation)\"\\)"
+              + "|SetValue\\.of\\([^()]*\"(?:name|documentation)\""
+              + "|\\.put\\(\"(?:name|documentation)\",\\s*new Value");
+
+  /** Where the role-to-key mapping lives (ADR 0019 §4). */
+  static final Set<String> NAME_KEY_OWNERS =
+      Set.of("Names.java", "ProfileEnvironment.java", "PropertyRole.java");
+
   static Path root() {
     return Path.of("..").toAbsolutePath().normalize();
   }
@@ -77,6 +95,31 @@ class ModuleBoundariesTest {
           for (int i = 0; i < lines.size(); i++) {
             var code = code(lines.get(i));
             if (LANGUAGE_PACKAGE.matcher(code).find() || UML_RECORDS.matcher(code).find())
+              violations.add(root().relativize(file) + ":" + (i + 1) + ": " + code.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), violations);
+  }
+
+  /**
+   * Generic code asks for a stereotype's name and documentation properties by role, never by key,
+   * so a custom profile may name them {@code title} and {@code notes} (FIX_ARCH.md P4b).
+   */
+  @Test
+  void genericMainCodeReadsNamesAndDocumentationByRole() throws IOException {
+    var violations = new ArrayList<String>();
+    for (var module : GENERIC) {
+      var sources = root().resolve(module).resolve("src/main/java");
+      if (!Files.isDirectory(sources)) continue;
+      try (var files = Files.walk(sources)) {
+        for (var file : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
+          if (NAME_KEY_OWNERS.contains(file.getFileName().toString())) continue;
+          var lines = Files.readAllLines(file);
+          for (int i = 0; i < lines.size(); i++) {
+            var code = code(lines.get(i));
+            if (ITEM_NAME_KEY.matcher(code).find())
               violations.add(root().relativize(file) + ":" + (i + 1) + ": " + code.strip());
           }
         }
@@ -121,6 +164,14 @@ class ModuleBoundariesTest {
     assertFalse(UML_RECORDS.matcher("var umlish = 1;").find());
     assertEquals("int x = 1; ", code("int x = 1; // UmlClass"));
     assertEquals("", code(" * {@code org.architect.uml:Class}"));
+    assertTrue(ITEM_NAME_KEY.matcher("item.get(\"name\").orElse(null)").find());
+    assertTrue(ITEM_NAME_KEY.matcher("i.values().get(\"documentation\")").find());
+    assertTrue(ITEM_NAME_KEY.matcher("copy.with(\"name\", new Value.Text(n))").find());
+    assertTrue(ITEM_NAME_KEY.matcher("env.property(s, \"documentation\").isEmpty()").find());
+    assertTrue(ITEM_NAME_KEY.matcher("SetValue.of(id, \"name\", value)").find());
+    assertTrue(ITEM_NAME_KEY.matcher("values.put(\"name\", new Value.Text(n))").find());
+    assertFalse(ITEM_NAME_KEY.matcher("o.members().get(\"name\") instanceof JsonString").find());
+    assertFalse(ITEM_NAME_KEY.matcher("o.put(\"name\", str(d.name()))").find());
     assertTrue(LANGUAGE_MODULE.matcher("<artifactId>architect-profile-uml</artifactId>").find());
     assertFalse(LANGUAGE_MODULE.matcher("<artifactId>architect-profiles</artifactId>").find());
     assertFalse(LANGUAGE_MODULE.matcher("<artifactId>architect-interchange</artifactId>").find());

@@ -1,0 +1,20 @@
+{
+  "code": "TASK_TOO_MANY_SUBTASKS",
+  "category": "semantic",
+  "severity": "warning",
+  "targets": [
+    "Task"
+  ],
+  "rule": {
+    "le": [
+      {
+        "prop": "subtaskCount"
+      },
+      7
+    ]
+  },
+  "message": "{caption} has {subtaskCount} subtasks; split it",
+  "fields": [
+    "subtaskCount"
+  ]
+}

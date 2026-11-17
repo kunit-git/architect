@@ -7,6 +7,7 @@ import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.*;
 import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
+import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import java.awt.*;
 import java.math.BigDecimal;
@@ -381,10 +382,7 @@ final class ProfileModelForm extends JPanel {
       var stereotype = f.item().stereotype();
       if (env.stereotype(stereotype).isEmpty() || !env.isAnyOf(stereotype, reference.targets()))
         continue;
-      var name =
-          f.item().get("name").orElse(null) instanceof Text t && !t.value().isBlank()
-              ? t.value()
-              : stereotype.name();
+      var name = Names.nameOrKind(env, f.item());
       out.add(
           new ForeignTarget(
               f.item().id(),

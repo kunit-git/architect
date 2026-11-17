@@ -196,6 +196,9 @@ final class DefinitionReader {
 
   private static Map<String, Set<String>> schema2() {
     var keys = new HashMap<>(KEYS);
+    var property = new HashSet<>(KEYS.get("property"));
+    property.add("role");
+    keys.put("property", Set.copyOf(property));
     var diagram = new HashSet<>(KEYS.get("diagram"));
     diagram.add("inherits");
     keys.put("diagram", Set.copyOf(diagram));
@@ -591,6 +594,20 @@ final class DefinitionReader {
             pointer + "/sequence",
             "a property with a sequence has no default");
     }
+    PropertyRole role = null;
+    var roleName = schemaVersion >= 2 ? o.string("role", false) : null;
+    if (roleName != null) {
+      role = PropertyRole.parse(roleName).orElse(null);
+      if (role == null)
+        error("INVALID_DEFINITION", pointer + "/role", "expected name, label or documentation");
+      else if (upper != 1 || type != ValueType.Primitive.TEXT)
+        error(
+            "INVALID_DEFINITION",
+            pointer + "/role",
+            "a " + roleName + " is a single-valued text property");
+      else if (role == PropertyRole.NAME && derived)
+        error("INVALID_DEFINITION", pointer + "/role", "a name is stored, not derived");
+    }
     var ordered = o.get("ordered") == null ? upper != 1 : o.bool("ordered");
     if (ordered && upper == 1)
       error("INVALID_DEFINITION", pointer + "/ordered", "a single-valued property is not ordered");
@@ -622,7 +639,8 @@ final class DefinitionReader {
         derived,
         hint != null && HINTS.contains(hint) ? hint : null,
         derivation,
-        sequence);
+        sequence,
+        role);
   }
 
   /**

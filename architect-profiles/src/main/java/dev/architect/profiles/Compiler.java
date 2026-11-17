@@ -76,6 +76,7 @@ public final class Compiler {
     checkOneVersionPerCapability(resolution.packages());
     inheritance();
     for (var s : stereotypes.values()) checkStereotype(s);
+    for (var s : stereotypes.values()) if (!cyclic.contains(s.id())) checkRoles(s);
     derivationCycles();
     for (var p : resolution.packages()) checkRoot(p);
     for (var n : notations.values()) checkNotation(n);
@@ -767,6 +768,13 @@ public final class Compiler {
     var base = ancestor + "/" + q.key();
     // A specialization may compute an inherited stored value, but cannot make a derived
     // value writable. Its value type and multiplicity must still narrow the inherited ones.
+    if (p.role() != null && q.role() != null && p.role() != q.role()) {
+      error(
+          "INCOMPATIBLE_OVERRIDE",
+          where + "/role",
+          "redeclares " + base + " with the role " + p.role().jsonName());
+      return;
+    }
     if ((q.derived() && !p.derived()) || p.many() != q.many() || !sameKind(p.type(), q.type())) {
       error(
           "INCOMPATIBLE_OVERRIDE",
@@ -848,6 +856,64 @@ public final class Compiler {
     if (!known(root, p.key() + "/" + ProfileManifest.FILE, where)) return;
     if (stereotypes.get(root).isAbstract() || !roles.get(root).isEmpty())
       error("ROOT_STEREOTYPE", where, root + " is abstract or a connection");
+    // Schema 2 only, so a schema 1 package compiles with the same problems as before.
+    if (cyclic.contains(root) || p.manifest().schemaVersion() < 2) return;
+    if (roleProperty(root, PropertyRole.NAME).isEmpty())
+      problems.add(
+          Diagnostic.warning(
+              "ROOT_WITHOUT_NAME",
+              where,
+              root + " has no name property, so new models and the model tree have no name"));
+  }
+
+  /** As {@link ProfileEnvironment#roleProperty}, over the compiler's tables. */
+  private Optional<PropertyDescriptor> roleProperty(StereotypeId id, PropertyRole role) {
+    for (var s : linearization.get(id))
+      for (var p : stereotypes.get(s).properties())
+        if (p.role() == role)
+          return properties.get(id).stream().filter(q -> q.key().equals(p.key())).findFirst();
+    if (role.defaultKey() == null) return Optional.empty();
+    return properties.get(id).stream()
+        .filter(q -> q.key().equals(role.defaultKey()))
+        .filter(
+            q ->
+                !q.many()
+                    && q.type() == ValueType.Primitive.TEXT
+                    && (role != PropertyRole.NAME || !q.derived()))
+        .findFirst();
+  }
+
+  /**
+   * A role is declared on at most one property of a stereotype's linearization, unless the most
+   * specific declarer specializes every other one (ADR 0019 §4).
+   */
+  private void checkRoles(Stereotype s) {
+    for (var role : PropertyRole.values()) {
+      var declarers = new ArrayList<StereotypeId>();
+      var keys = new TreeSet<String>();
+      for (var d : linearization.get(s.id()))
+        for (var p : stereotypes.get(d).properties())
+          if (p.role() == role) {
+            if (!declarers.contains(d)) declarers.add(d);
+            keys.add(d + "/" + p.key());
+          }
+      if (keys.size() < 2) continue;
+      var sameStereotype =
+          declarers.stream()
+              .anyMatch(
+                  d ->
+                      stereotypes.get(d).properties().stream().filter(p -> p.role() == role).count()
+                          > 1);
+      var winner =
+          declarers.stream()
+              .filter(c -> declarers.stream().allMatch(o -> linearization.get(c).contains(o)))
+              .findFirst();
+      if (sameStereotype || winner.isEmpty())
+        error(
+            "AMBIGUOUS_PROPERTY",
+            s.source() + "#",
+            s.id() + " has the role " + role.jsonName() + " on more than one property: " + keys);
+    }
   }
 
   // ---------------------------------------------------------------- notation

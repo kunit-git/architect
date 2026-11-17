@@ -53,8 +53,8 @@ public final class Labels {
                       c.template(),
                       key ->
                           v instanceof Struct s
-                              ? text(model, s.fields().get(key))
-                              : key.equals("value") ? text(model, v) : ""));
+                              ? text(env, model, s.fields().get(key))
+                              : key.equals("value") ? text(env, model, v) : ""));
           if (!members.isEmpty() || !c.hideEmpty())
             sections.add(new Section(c.id(), c.label(), members));
         }
@@ -121,7 +121,7 @@ public final class Labels {
                 ? ""
                 : Templates.render(
                     link.label(),
-                    key -> v instanceof Struct s ? text(model, s.fields().get(key)) : "");
+                    key -> v instanceof Struct s ? text(env, model, s.fields().get(key)) : "");
         out.add(new LinkLine(r.target(), label, link.line(), link.sourceEnd(), link.targetEnd()));
       }
     }
@@ -142,17 +142,22 @@ public final class Labels {
 
   /** A template over {@code item}'s stored properties. */
   public static String message(ItemLookup model, String template, Item item) {
-    return Templates.render(template, key -> text(model, item.values().get(key)));
+    return Templates.render(template, key -> text(null, model, item.values().get(key)));
   }
 
   /** A template over {@code item}'s properties, derived ones included. */
   public static String message(
       ProfileEnvironment env, ItemLookup model, String template, Item item) {
-    return Templates.render(template, key -> text(model, env.value(model, item, key).orElse(null)));
+    return Templates.render(
+        template, key -> text(env, model, env.value(model, item, key).orElse(null)));
   }
 
-  /** The display text of a value: references show their target's name, lists join with commas. */
-  static String text(ItemLookup model, Value value) {
+  /**
+   * The display text of a value: references show their target's label or name ({@link
+   * dev.architect.profiles.model.Names#referenceText}), lists join with commas. Without {@code
+   * env}, names are read by the default key.
+   */
+  static String text(ProfileEnvironment env, ItemLookup model, Value value) {
     return switch (value) {
       case null -> "";
       case Text t -> t.value();
@@ -163,11 +168,9 @@ public final class Labels {
       case Ref r ->
           model
               .item(r.target())
-              .flatMap(i -> i.get("name"))
-              .filter(Text.class::isInstance)
-              .map(n -> ((Text) n).value())
+              .flatMap(i -> dev.architect.profiles.model.Names.referenceText(env, model, i))
               .orElse(r.target().toString());
-      case Many m -> String.join(", ", m.values().stream().map(v -> text(model, v)).toList());
+      case Many m -> String.join(", ", m.values().stream().map(v -> text(env, model, v)).toList());
       case Struct s -> "";
     };
   }

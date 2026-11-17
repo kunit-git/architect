@@ -1,0 +1,34 @@
+{
+  "id": "Task.card",
+  "for": "Task",
+  "kind": "node",
+  "shape": "rounded-rectangle",
+  "size": {
+    "width": 180,
+    "height": 90
+  },
+  "minimumSize": {
+    "width": 120,
+    "height": 50
+  },
+  "style": {
+    "fill": "#fff6db",
+    "stroke": "#b58a2f"
+  },
+  "text": [
+    {
+      "template": "{caption}",
+      "style": "bold"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "subtasks",
+      "label": "Subtasks",
+      "children": "subtasks",
+      "template": "{caption}",
+      "hideEmpty": true
+    }
+  ],
+  "accessibility": "Task {caption}, {subtaskCount} subtasks"
+}

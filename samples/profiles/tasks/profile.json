@@ -1,0 +1,33 @@
+{
+  "id": "com.example.tasks",
+  "label": "Tasks",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 2,
+  "license": "CC0-1.0",
+  "description": "A small schema 2 profile with no Java: items are named by title and documented in notes (property roles), a qualified name, a subtask count and a caption are derived by expressions, and task titles are unique within their parent in one model-scoped pass.",
+  "rootStereotype": "Plan",
+  "entryPoints": {
+    "diagrams": [
+      "TaskBoard"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/plan.json",
+      "stereotypes/task.json"
+    ],
+    "diagrams": [
+      "diagrams/task-board.json",
+      "diagrams/task-table.json"
+    ],
+    "rules": [
+      "rules/title-unique.json",
+      "rules/too-many-subtasks.json"
+    ],
+    "notation": [
+      "notation/task-card.json"
+    ],
+    "assets": [],
+    "examples": []
+  }
+}

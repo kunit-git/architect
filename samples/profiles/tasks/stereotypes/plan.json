@@ -1,0 +1,28 @@
+{
+  "id": "Plan",
+  "label": "Plan",
+  "treeIcon": "P",
+  "properties": [
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "role": "name"
+    },
+    {
+      "key": "notes",
+      "label": "Notes",
+      "type": "text",
+      "hint": "multiline",
+      "role": "documentation"
+    }
+  ],
+  "contains": [
+    {
+      "role": "tasks",
+      "targets": [
+        "Task"
+      ]
+    }
+  ]
+}

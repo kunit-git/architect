@@ -2,6 +2,7 @@ package dev.architect.commands.generic;
 
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.model.ForeignRefs;
+import dev.architect.profiles.model.Names;
 import java.util.*;
 
 /**
@@ -36,10 +37,7 @@ public record RefreshReferences() implements Edit {
                           new ForeignRefs.Entry(
                               f.model(),
                               f.item().stereotype(),
-                              f.item()
-                                  .get("name")
-                                  .map(v -> v instanceof Value.Text t ? t.value() : "")
-                                  .orElse("")))
+                              Names.storedName(s.environment(), f.item())))
                   .orElse(entry));
         });
     if (!next.equals(table)) scope.put(ForeignRefs.with(root, next));

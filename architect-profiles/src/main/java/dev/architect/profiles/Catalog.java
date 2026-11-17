@@ -96,8 +96,8 @@ public final class Catalog {
         var root = new LinkedHashMap<String, JsonValue>();
         root.put("id", str(r.id().toString()));
         root.put("stereotype", str(r.stereotype().toString()));
-        if (r.values().get("name") instanceof dev.architect.model.generic.Value.Text t)
-          root.put("name", str(t.value()));
+        var name = dev.architect.profiles.model.Names.storedName(env, r);
+        if (!name.isEmpty()) root.put("name", str(name));
         roots.add(new JsonObject(root));
       }
       o.put("roots", arr(roots));

@@ -8,6 +8,7 @@ import dev.architect.profiles.DiagramType.Column;
 import dev.architect.profiles.ProfileEnvironment;
 import dev.architect.profiles.Stereotype;
 import dev.architect.profiles.model.Index;
+import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import java.util.*;
 
@@ -35,16 +36,11 @@ public final class ViewQuery {
         .thenComparing(Item::id);
   }
 
-  /** An item's name, else its stereotype's label; the ID if there is no such item. */
+  /** An item's display text ({@link Names#display}); the ID if there is no such item. */
   public static String label(Snapshot s, UUID id) {
     var item = s.item(id).orElse(null);
     if (item == null) return id.toString();
-    if (item.get("name").orElse(null) instanceof Value.Text t && !t.value().isBlank())
-      return t.value();
-    return s.environment()
-        .stereotype(item.stereotype())
-        .map(Stereotype::label)
-        .orElse(item.stereotype().name());
+    return Names.display(s.environment(), s, item);
   }
 
   /**

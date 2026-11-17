@@ -269,8 +269,8 @@ final class ModelCommands {
     for (var segment : scope.split("::")) {
       UUID next = null;
       for (var child : snapshot.children(at))
-        if (child.values().get("name") instanceof dev.architect.model.generic.Value.Text t
-            && t.value().equals(segment)) {
+        if (dev.architect.profiles.model.Names.storedName(snapshot.environment(), child)
+            .equals(segment)) {
           next = child.id();
           break;
         }

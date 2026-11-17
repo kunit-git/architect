@@ -924,7 +924,10 @@ public final class ProfileScene {
                 Map.entry(
                     snapshot
                         .item(ref.target())
-                        .map(i -> i.values().get("name") instanceof Value.Text t ? t.value() : "")
+                        .map(
+                            i ->
+                                dev.architect.profiles.model.Names.storedName(
+                                    snapshot.environment(), i))
                         .orElse(""),
                     stub.end()));
     if (ends.isEmpty()) return false;

@@ -15,7 +15,6 @@ import dev.architect.model.Point;
 import dev.architect.model.generic.Diagram;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.StereotypeId;
-import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import dev.architect.storage.ExternalChangeException;
@@ -730,7 +729,7 @@ public final class ProfileTools implements McpTools {
       o.put("change", s.contains(item.id()) ? "update" : "create");
       o.put("id", item.id().toString());
       o.put("stereotype", item.stereotype().toString());
-      o.put("name", item.get("name").orElse(null) instanceof Value.Text t ? t.value() : "");
+      o.put("name", Names.storedName(s.environment(), item));
       if (item.ownerId() != null) o.put("ownerId", item.ownerId().toString());
       changes.add(o);
     }
@@ -1765,12 +1764,7 @@ public final class ProfileTools implements McpTools {
   static String label(Snapshot s, UUID id) {
     var item = s.item(id).orElse(null);
     if (item == null) return id.toString();
-    if (item.get("name").orElse(null) instanceof Value.Text t && !t.value().isBlank())
-      return t.value();
-    return s.environment()
-        .stereotype(item.stereotype())
-        .map(Stereotype::label)
-        .orElse(item.stereotype().name());
+    return Names.display(s.environment(), s, item);
   }
 
   private static Map<String, Object> summary(Snapshot s, Item i) {

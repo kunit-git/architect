@@ -53,7 +53,7 @@ public final class Appearance {
     var label =
         own == null || ends.label() == null
             ? ""
-            : Templates.render(ends.label(), key -> Labels.text(model, own.fields().get(key)));
+            : Templates.render(ends.label(), key -> Labels.text(env, model, own.fields().get(key)));
     var evaluator = new Evaluator(env, model);
     for (var d : ends.decorations()) {
       var subject = d.at() == Notation.EndPlacement.END ? own : other;

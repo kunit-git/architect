@@ -292,6 +292,50 @@ public final class ProfileEnvironment {
     return properties(id).stream().filter(p -> p.key().equals(key)).findFirst();
   }
 
+  private record RoleKey(StereotypeId stereotype, PropertyRole role) {}
+
+  private final Map<RoleKey, Optional<PropertyDescriptor>> roleProperties =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  /**
+   * The property of {@code id} that has {@code role} (ADR 0019 §4): the one the most specific
+   * stereotype of the linearization declares it on, otherwise the role's default key ({@code name},
+   * {@code documentation}) when that is a single-valued text, and stored for a name; empty when
+   * there is none or the stereotype is unknown.
+   */
+  public Optional<PropertyDescriptor> roleProperty(StereotypeId id, PropertyRole role) {
+    return roleProperties.computeIfAbsent(new RoleKey(id, role), k -> resolveRole(id, role));
+  }
+
+  private Optional<PropertyDescriptor> resolveRole(StereotypeId id, PropertyRole role) {
+    if (!linearization.containsKey(id)) return Optional.empty();
+    for (var s : linearization.get(id))
+      for (var p : stereotypes.get(s).properties())
+        if (p.role() == role) return property(id, p.key());
+    if (role.defaultKey() == null) return Optional.empty();
+    return property(id, role.defaultKey())
+        .filter(
+            p ->
+                !p.many()
+                    && p.type() == ValueType.Primitive.TEXT
+                    && (role != PropertyRole.NAME || !p.derived()));
+  }
+
+  /** The stored, single-valued text property items of {@code id} are named by, if any. */
+  public Optional<PropertyDescriptor> nameProperty(StereotypeId id) {
+    return roleProperty(id, PropertyRole.NAME);
+  }
+
+  /** The text property shown for items of {@code id}, if it declares one; else the name is. */
+  public Optional<PropertyDescriptor> labelProperty(StereotypeId id) {
+    return roleProperty(id, PropertyRole.LABEL);
+  }
+
+  /** The documentation property of {@code id}, if any; read-only when derived. */
+  public Optional<PropertyDescriptor> documentationProperty(StereotypeId id) {
+    return roleProperty(id, PropertyRole.DOCUMENTATION);
+  }
+
   /** Guidance follows the property's declaring language, including inherited properties. */
   public FormPresentation.Guidance formPresentation(
       StereotypeId id, PropertyDescriptor property, String rootKey) {

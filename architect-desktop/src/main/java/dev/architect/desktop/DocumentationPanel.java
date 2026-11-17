@@ -141,7 +141,7 @@ public final class DocumentationPanel extends JPanel {
                       ? new DocumentDiagram(shown.id(), text)
                       : SetValue.of(
                           shown.id(),
-                          "documentation",
+                          writableKey(shown).orElseThrow(),
                           text.isEmpty() ? null : new Value.Text(text))));
     } finally {
       committing = false;
@@ -201,14 +201,32 @@ public final class DocumentationPanel extends JPanel {
       return d == null ? null : d.documentation();
     }
     var item = s.item(ref.id()).orElse(null);
-    if (item == null || s.environment().property(item.stereotype(), "documentation").isEmpty())
-      return null;
-    return item.get("documentation").orElse(null) instanceof Value.Text t ? t.value() : "";
+    if (item == null) return null;
+    return Names.documentation(s.environment(), s, item).orElse(null);
+  }
+
+  /**
+   * The key the shown item's documentation is written to; empty for a diagram, for an item without
+   * a documentation property, and for one whose documentation is derived (read-only).
+   */
+  private Optional<String> writableKey(TreeRef ref) {
+    if (state == null || ref.diagram()) return Optional.empty();
+    var s = state.snapshot();
+    return s.item(ref.id())
+        .flatMap(item -> s.environment().documentationProperty(item.stereotype()))
+        .filter(p -> !p.derived())
+        .map(p -> p.key());
+  }
+
+  /** True when the shown record's documentation can be edited here. */
+  private boolean writable(TreeRef ref) {
+    return ref.diagram() || writableKey(ref).isPresent();
   }
 
   private void update() {
     boolean editable =
         shown != null
+            && writable(shown)
             && host.workspace().isOpen()
             && host.workspace().session().status() == Session.Status.OPEN;
     area.setEditable(editable);

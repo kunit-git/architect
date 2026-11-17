@@ -14,6 +14,9 @@ import java.util.Objects;
  * with one {@code {n}} ({@code "{n}"}, {@code "REQ-{n}"}). A created or copied item gets the next
  * free number of its sequence, and no two items of the stereotype that first declares the key may
  * share a non-empty value ({@code DUPLICATE_VALUE}, structural). See {@link Sequences}.
+ *
+ * <p>{@code role} is the {@link PropertyRole} the property declares (schema 2), or null; {@link
+ * ProfileEnvironment#roleProperty} resolves the effective one, defaults included.
  */
 public record PropertyDescriptor(
     String key,
@@ -26,7 +29,8 @@ public record PropertyDescriptor(
     boolean derived,
     String hint,
     DerivedBy derivation,
-    String sequence) {
+    String sequence,
+    PropertyRole role) {
   /** How a derived property gets its value. */
   public sealed interface DerivedBy {
     /** The installed derived-value capability {@code id} computes it (schema 1 and 2). */
@@ -81,6 +85,7 @@ public record PropertyDescriptor(
         derived,
         hint,
         derivation == null ? null : new DerivedBy.ByCapability(derivation),
+        null,
         null);
   }
 
@@ -105,6 +110,7 @@ public record PropertyDescriptor(
         derived,
         hint,
         (DerivedBy) null,
+        null,
         null);
   }
 

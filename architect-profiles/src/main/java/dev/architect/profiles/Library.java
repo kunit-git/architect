@@ -42,13 +42,25 @@ public record Library(
     return items.stream().filter(i -> i.ownerId() == null).toList();
   }
 
-  /** The library's item of {@code name}, the first in definition order. */
+  /**
+   * The library's item whose default name key ({@link PropertyRole#NAME}) is {@code name}, the
+   * first in definition order; {@link #named(ProfileEnvironment, String)} follows the stereotype's
+   * declared name property.
+   */
   public Optional<Item> named(String name) {
+    var key = PropertyRole.NAME.defaultKey();
     return items.stream()
         .filter(
             i ->
-                i.values().get("name") instanceof dev.architect.model.generic.Value.Text t
+                i.values().get(key) instanceof dev.architect.model.generic.Value.Text t
                     && t.value().equals(name))
+        .findFirst();
+  }
+
+  /** The library's item of {@code name} in {@code env}, the first in definition order. */
+  public Optional<Item> named(ProfileEnvironment env, String name) {
+    return items.stream()
+        .filter(i -> dev.architect.profiles.model.Names.storedName(env, i).equals(name))
         .findFirst();
   }
 }

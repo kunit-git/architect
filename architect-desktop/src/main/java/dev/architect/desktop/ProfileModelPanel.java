@@ -1971,9 +1971,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var env = s.environment();
     var values = new HashMap<String, Value>();
     var label = env.stereotype(stereotype).orElseThrow().label();
-    if (env.property(stereotype, "name")
-        .filter(p -> !p.many() && p.type() == ValueType.Primitive.TEXT)
-        .isPresent()) values.put("name", new Value.Text("New " + label));
+    env.nameProperty(stereotype)
+        .ifPresent(p -> values.put(p.key(), new Value.Text("New " + label)));
     var ends = new HashSet<String>();
     for (var r : env.roles(stereotype)) if (r instanceof Role.Property e) ends.add(e.key());
     for (var p : env.properties(stereotype)) {
@@ -2151,7 +2150,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (!views.isEmpty()) canvas.select(views);
   }
 
-  /** Renames the selected item (its {@code name} property) or diagram. */
+  /** Renames the selected item (the property its stereotype is named by) or diagram. */
   void renameSelection() {
     if (!workspace.isOpen()) return;
     var s = workspace.state().snapshot();
@@ -2178,15 +2177,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     var item = s.item(id).orElse(null);
     if (item == null) return;
-    var property = s.environment().property(item.stereotype(), "name").orElse(null);
-    if (property == null || property.derived() || property.type() != ValueType.Primitive.TEXT) {
+    var key = Names.writableName(s.environment(), item).orElse(null);
+    if (key == null) {
       setStatus(Names.kind(s, id) + " items have no name");
       return;
     }
-    var current = item.get("name").orElse(null) instanceof Value.Text t ? t.value() : "";
+    var current = Names.storedName(s.environment(), item);
     var name = dialogs.askText("Rename " + Names.kind(s, id), "Name:", current);
     if (name == null || name.equals(current)) return;
-    run("Rename", List.of(SetValue.of(id, "name", name.isEmpty() ? null : new Value.Text(name))));
+    run("Rename", List.of(SetValue.of(id, key, name.isEmpty() ? null : new Value.Text(name))));
   }
 
   void duplicateSelection() {
@@ -2395,11 +2394,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           || !canvas.scene().viewsOf(item.id()).isEmpty()
           || AddNode.defaultPresentation(env, canvas.scene().type(), item.stereotype()).isEmpty())
         continue;
-      var name = item.get("name").map(v -> v instanceof Value.Text t ? t.value() : "").orElse("");
       choices.add(
           new Dialogs.Choice(
               item.id(),
-              (name.isBlank() ? item.stereotype().name() : name) + " — " + item.stereotype().name(),
+              Names.nameOrKind(env, item) + " — " + item.stereotype().name(),
               f.modelName(),
               null));
     }

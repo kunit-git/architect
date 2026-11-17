@@ -4,6 +4,7 @@ import dev.architect.model.OrderKey;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
+import dev.architect.profiles.model.Names;
 import java.util.*;
 
 /**
@@ -117,21 +118,23 @@ public record DuplicateItems(Set<UUID> items, UUID owner, Map<UUID, UUID> rootId
   private static Item named(EditScope scope, Item copy, UUID target, List<Item> pending) {
     var env = scope.env();
     if (env.isConnection(copy.stereotype())) return copy;
-    if (!(copy.values().get("name") instanceof Value.Text t) || t.value().isEmpty()) return copy;
+    var key = Names.writableName(env, copy).orElse(null);
+    if (key == null || !(copy.values().get(key) instanceof Value.Text t) || t.value().isEmpty())
+      return copy;
     var taken = new HashSet<String>();
     for (var child : scope.index().children(target)) {
       var sibling = scope.item(child).orElse(null);
       if (sibling != null
           && !sibling.id().equals(copy.id())
           && sibling.stereotype().equals(copy.stereotype())
-          && sibling.values().get("name") instanceof Value.Text n) taken.add(n.value());
+          && sibling.values().get(key) instanceof Value.Text n) taken.add(n.value());
     }
     for (var sibling : pending)
       if (Objects.equals(target, sibling.ownerId())
           && sibling.stereotype().equals(copy.stereotype())
-          && sibling.values().get("name") instanceof Value.Text n) taken.add(n.value());
+          && sibling.values().get(key) instanceof Value.Text n) taken.add(n.value());
     var name = Support.uniqueCopyName(t.value(), taken);
-    return name.equals(t.value()) ? copy : copy.with("name", new Value.Text(name));
+    return name.equals(t.value()) ? copy : copy.with(key, new Value.Text(name));
   }
 
   /** Records which member IDs of a copied value correspond to the original's. */

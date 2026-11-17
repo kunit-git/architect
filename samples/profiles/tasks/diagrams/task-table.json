@@ -1,0 +1,36 @@
+{
+  "id": "TaskTable",
+  "label": "Task table",
+  "kind": "table",
+  "owners": [
+    "Plan"
+  ],
+  "table": {
+    "rowTypes": [
+      "Task"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "caption",
+        "label": "Task",
+        "property": "caption"
+      },
+      {
+        "id": "qualifiedName",
+        "label": "Path",
+        "property": "qualifiedName"
+      },
+      {
+        "id": "subtasks",
+        "label": "Subtasks",
+        "property": "subtaskCount"
+      },
+      {
+        "id": "estimate",
+        "label": "Estimate",
+        "property": "estimate"
+      }
+    ]
+  }
+}

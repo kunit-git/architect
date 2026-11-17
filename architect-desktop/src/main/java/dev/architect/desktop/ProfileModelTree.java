@@ -2,7 +2,6 @@ package dev.architect.desktop;
 
 import dev.architect.model.generic.Diagram;
 import dev.architect.model.generic.Item;
-import dev.architect.model.generic.Value;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.*;
 import java.awt.Component;
@@ -122,12 +121,7 @@ final class ProfileModelTree extends JTree {
       var d = s.diagrams().get(id);
       return d == null ? id.toString() : d.name();
     }
-    if (item.get("name").orElse(null) instanceof Value.Text t && !t.value().isBlank())
-      return t.value();
-    return s.environment()
-        .stereotype(item.stereotype())
-        .map(Stereotype::label)
-        .orElse(item.stereotype().name());
+    return Names.display(s.environment(), s, item);
   }
 
   static String kind(Snapshot s, Item item) {
