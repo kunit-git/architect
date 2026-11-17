@@ -1,4 +1,4 @@
-# Profile definition reference (schema version 1)
+# Profile definition reference (schema versions 1 and 2)
 
 An **Architect profile** is a versioned package of JSON files that
 defines a modeling language: its stereotypes (the types of model items, connections included),
@@ -7,11 +7,18 @@ notation. Profiles are data: nothing in a package is executed, loaded as code or
 ([ADR 0012](adr/0012-profile-definition-contract.md), [ADR 0014](adr/0014-language-runtime-services.md)).
 The worked example is [samples/profiles/services](../samples/profiles/services).
 
-The JSON Schema is `architect-profiles/src/main/resources/dev/architect/profiles/profile-definition-1.schema.json`;
-point an editor at `#/$defs/manifest` for `profile.json` and at `#/$defs/stereotype`,
-`#/$defs/diagram`, `#/$defs/notation` or `#/$defs/constraint` for the files the manifest lists.
-The compiler accepts exactly the keys the schema lists (a test keeps them equal) and checks
-everything a schema cannot.
+The JSON Schemas are `profile-definition-1.schema.json` and `profile-definition-2.schema.json` in
+`architect-profiles/src/main/resources/dev/architect/profiles/`; point an editor at
+`#/$defs/manifest` for `profile.json` and at `#/$defs/stereotype`, `#/$defs/diagram` (schema 2 also
+`#/$defs/diagramExtension`), `#/$defs/notation` or `#/$defs/constraint` for the files the manifest
+lists. The compiler accepts exactly the keys the schema of the package's `schemaVersion` lists (a
+test keeps them equal) and checks everything a schema cannot.
+
+**Schema versions** ([ADR 0019](adr/0019-definition-schema-2.md)). `schemaVersion` 2 is schema 1
+plus diagram extension and inheritance (§8, *Extending and inheriting diagram types*). Architect
+reads both; a higher version is `UNSUPPORTED_SCHEMA_VERSION`, and a schema 2 key in a schema 1
+package is `UNKNOWN_KEY`. A closure may mix versions, so a schema 2 extension of bundled UML (schema
+1) is fine. Bundled packages stay at schema 1 until a new version of them is cut.
 
 ## 1. Workflow
 
@@ -490,6 +497,44 @@ drawn regions that can bind recipe context inputs, in innermost-first order; the
 become selectable node views. Drawing, hit testing, sizing and export all use that result. A layout
 that is not installed draws the stored geometry and reports `LAYOUT_UNAVAILABLE`.
 
+### Extending and inheriting diagram types (schema 2)
+
+A schema 2 package may add to a diagram type of a dependency instead of restating it. A diagram file
+that has `extend` instead of `id` is an **extension**:
+
+```json
+{ "extend": "org.architect.uml:ComponentDiagram",
+  "presentations": ["Microservice.box", "Calls.line"],
+  "palette": [{"label": "Services", "tools": [{"id": "microservice", "label": "Microservice", "recipe": "microservice"}]}],
+  "recipes": [{"id": "microservice", "label": "Microservice", "inputs": […], "steps": […]}] }
+```
+
+It may add `presentations`, `palette` groups and tools, `recipes` and `nesting`, and nothing else; it
+never removes or replaces. A palette group whose label matches one of the type's adds its tools to
+that group. A recipe or tool ID that the type already has is `DUPLICATE_ID`. In models whose closure
+holds the extension, the type is the union: its diagrams, palette, `catalog` and MCP `get_catalog`
+show the added tools, and a new view of an item takes the most specific stereotype's allowed
+presentation, so a `Microservice` is drawn with `Microservice.box`. Models of the base alone are
+unchanged, and so are the base package's bytes. Only a dependency's drawn diagram type can be
+extended (`UNKNOWN_DIAGRAM_TYPE`, `INVALID_DEFINITION`).
+
+A diagram type with `"inherits": "<diagram type>"` starts from that drawn type's presentations,
+nestings, recipes, layout, frame, subject and owners, and adds its own. It declares its own palette,
+which may use any inherited recipe; `layout`, `frame` (or `subject`) and `owners`, when given,
+replace the base's. The base's layout capability is the base's to declare.
+
+A tool of a schema 2 package may name a recipe of any diagram type it sees as `<diagram type
+id>#<recipe id>`, for example `"recipe": "org.architect.uml:ClassDiagram#class"`. The recipe is
+copied into the type under that name and checked against it like its own, so the type must show
+what the recipe places (`PRESENTATION_NOT_ALLOWED`).
+
+Contributions are applied package by package, dependencies first; within a package, extensions in
+file order, then inheriting types. So an inheriting type sees the extensions of its own package
+(the `uml-services` *Service architecture* diagram inherits microservices from its extension of the
+component diagram) but never those of packages that depend on it. Each contribution is checked from
+its own package: what it names must be in that package's dependencies. `ProfileDiff` and profile
+upgrades see a changed contribution as a change of the extended type.
+
 ### Tables and matrices
 
 A diagram type of `kind` `table` or `matrix` is not drawn. It is another view of the containment
@@ -713,7 +758,7 @@ structural finding `LIBRARY_ITEM_CHANGED`, so such an edit is rejected. Deleting
 top-level item removes the library. Interchange adapters may refer to library items as standard
 documents instead of writing them (UML's XMI writes `PrimitiveTypes.xmi#String`).
 
-## 12. Not yet in schema version 1
+## 12. Not yet in the schema
 
 Profile upgrade previews and rollback, `profile new` and `profile pack` remain in the
 [roadmap](roadmap.md#profile-lifecycle). Layout, constraint and derived-value capabilities are
@@ -748,7 +793,9 @@ surface:
   rule targets and recipe steps;
 - property keys and their types, in rules, templates, compartments, columns and recipe values;
 - containment roles and connection role IDs;
-- presentation IDs and diagram type IDs, in an extension's own diagram types;
+- presentation IDs and diagram type IDs, in an extension's own diagram types, `extend` and
+  `inherits` (schema 2);
+- recipe IDs of diagram types, through `inherits` and `<diagram type>#<recipe>` tools (schema 2);
 - library IDs;
 - capability IDs and versions, by naming base presentations, layouts and checks.
 

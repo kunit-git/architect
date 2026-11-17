@@ -52,6 +52,53 @@ class UmlDerivedProfileTest {
         env.diagramType(new DiagramTypeId("org.architect.uml", "ComponentDiagram")).isPresent());
   }
 
+  /** PX5: the extension adds microservices to UML's own component diagram (ADR 0019 §2). */
+  @Test
+  void umlsComponentDiagramOffersMicroservicesInModelsOfTheExtension() {
+    var env = env();
+    var component = new DiagramTypeId("org.architect.uml", "ComponentDiagram");
+    var type = env.diagramType(component).orElseThrow();
+    var services =
+        type.palette().stream().filter(g -> g.label().equals("Services")).findFirst().orElseThrow();
+    assertEquals(
+        List.of("microservice", "calls"),
+        services.tools().stream().map(dev.architect.profiles.DiagramType.Tool::id).toList());
+    assertTrue(
+        dev.architect.profiles.Catalog.text(env).contains("Microservice"),
+        "the catalog lists contributed tools");
+
+    var editor = new Editor(Snapshot.create(UUID.randomUUID(), "Shop", env));
+    var root = editor.state().snapshot().modelId();
+    var diagram =
+        editor.execute(new CreateDiagram(component, root, "Components")).created().getFirst();
+    var orders = recipe(editor, diagram, "microservice", Map.of("owner", root), 40);
+    var view =
+        editor.state().snapshot().nodes().values().stream()
+            .filter(v -> v.itemId().equals(orders))
+            .findFirst()
+            .orElseThrow();
+    assertEquals(NS + ":Microservice.box", view.presentation());
+    // A plain component tool still draws UML's box; the base recipes are untouched.
+    var billing = recipe(editor, diagram, "component", Map.of("owner", root), 400);
+    assertEquals(
+        "org.architect.uml:Component.box",
+        editor.state().snapshot().nodes().values().stream()
+            .filter(v -> v.itemId().equals(billing))
+            .findFirst()
+            .orElseThrow()
+            .presentation());
+
+    var plain =
+        Profiles.compile(
+            UmlProfile.bundledPackage(),
+            dev.architect.profiles.Repository.of(List.of()),
+            UmlSamples.capabilities());
+    assertTrue(
+        plain.environment().diagramType(component).orElseThrow().palette().stream()
+            .noneMatch(g -> g.label().equals("Services")),
+        "plain UML models do not see the contribution");
+  }
+
   @Test
   void everyToolOfTheServiceArchitectureDiagramRuns() {
     var result = ProfilePreview.run(env(), UUID::randomUUID, LAYOUTS);

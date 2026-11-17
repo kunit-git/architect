@@ -1,0 +1,96 @@
+{
+  "extend": "org.architect.uml:ComponentDiagram",
+  "presentations": [
+    "Microservice.box",
+    "Calls.line"
+  ],
+  "palette": [
+    {
+      "label": "Services",
+      "tools": [
+        {
+          "id": "microservice",
+          "label": "Microservice",
+          "recipe": "microservice"
+        },
+        {
+          "id": "calls",
+          "label": "Calls",
+          "recipe": "calls"
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "microservice",
+      "label": "Microservice",
+      "inputs": [
+        {
+          "id": "owner",
+          "label": "Owner",
+          "targets": [
+            "org.architect.uml:Package"
+          ],
+          "context": true
+        }
+      ],
+      "steps": [
+        {
+          "create": "Microservice",
+          "as": "item",
+          "owner": {
+            "$input": "owner"
+          },
+          "set": {
+            "name": "Service",
+            "team": "Team"
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Microservice.box"
+        }
+      ]
+    },
+    {
+      "id": "calls",
+      "label": "Calls",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "Caller",
+          "targets": [
+            "Microservice"
+          ]
+        },
+        {
+          "id": "target",
+          "label": "Callee",
+          "targets": [
+            "Microservice",
+            "org.architect.uml:Interface"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "create": "Calls",
+          "as": "item",
+          "owner": {
+            "$input": "source"
+          },
+          "set": {
+            "supplier": {
+              "$input": "target"
+            }
+          }
+        },
+        {
+          "place": "item",
+          "presentation": "Calls.line"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "id": "com.example.umlservices",
   "label": "UML services",
-  "packageVersion": "1.1.0",
-  "schemaVersion": 1,
+  "packageVersion": "1.2.0",
+  "schemaVersion": 2,
   "baseline": "UML 2.5.1",
   "license": "CC0-1.0",
-  "description": "A profile derived from the bundled UML profile (docs/profile-definition.md): microservices are UML components with an owning team, a tier and endpoints, calls are UML usages with a protocol, and a service architecture diagram mixes them with UML's own interfaces and packages. Models of it keep every UML diagram, rule and library.",
+  "description": "A profile derived from the bundled UML profile (docs/profile-definition.md): microservices are UML components with an owning team, a tier and endpoints, and calls are UML usages with a protocol. It adds both to UML's component diagram, and its service architecture diagram inherits that diagram with a palette of its own (definition schema 2, ADR 0019). Models of it keep every UML diagram, rule and library.",
   "dependencies": [
     {
       "id": "org.architect.uml",
@@ -28,6 +28,7 @@
       "stereotypes/microservice.json"
     ],
     "diagrams": [
+      "diagrams/component-diagram.json",
       "diagrams/service-architecture.json"
     ],
     "rules": [

@@ -964,7 +964,8 @@ text (see below). All models use native format
   `plan_profile_upgrade` and `apply_profile_upgrade` ([MCP guide](mcp.md)).
 - **Extend a bundled profile:** a custom profile may depend on a bundled one and specialize its
   types (see [samples/profiles/uml-services](../samples/profiles/uml-services), microservices that
-  are UML components). An existing model takes it up with **Model › Change Profile…**, which lists
+  are UML components). With definition schema 2 it can also add its tools to the base's own
+  diagram types, so microservices appear on UML component diagrams of its models. An existing model takes it up with **Model › Change Profile…**, which lists
   the bundled and project-library profiles that extend the model's profile, or that it extends.
   Adopting an extension changes no item; use **Edit › Change Type…** to turn existing items into
   its types (a component into a microservice). To drop an extension, change its items back to the

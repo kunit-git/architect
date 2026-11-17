@@ -1,6 +1,7 @@
 # ADR 0019: Profile definition schema 2
 
-Status: proposed. Implemented so far: diagram extension (§2).
+Status: proposed. Implemented so far: §1 and diagram extension (§2), with
+`samples/profiles/uml-services` 1.2.0 as the worked example.
 Date: 2026-11-17. Review: [FIX_ARCH.md](../../FIX_ARCH.md) D3, A1, A4 (work package P4).
 Design reference: [profile definition](../profile-definition.md).
 
@@ -119,7 +120,8 @@ property is absent and reported, never stored.
 - Dropping an extension (FIX_ARCH.md PX1) leaves the base diagram type, so its diagrams stay;
   views with contributed presentations are retyped or remapped first, as for any removed
   presentation.
-- A base release that removes a recipe named by `<type>#<recipe>` breaks extensions; the release
-  compatibility test treats removed recipes of a diagram type accordingly.
+- A base release that removes a recipe named by `<type>#<recipe>` or used by an inheriting type
+  breaks extensions. `ProfileDiff` rates a changed recipe list additive, so the release
+  compatibility test does not yet catch this; refining it is a follow-up.
 - `samples/profiles/uml-services` moves to schema 2 as the worked example. SysML 1 replaces its
   restated UML recipes with references when its next package version is cut.

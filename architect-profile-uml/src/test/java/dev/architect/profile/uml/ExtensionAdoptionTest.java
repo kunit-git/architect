@@ -120,6 +120,71 @@ class ExtensionAdoptionTest {
     }
   }
 
+  /**
+   * PX5 with PX1 and PX2: a microservice drawn from UML's component diagram, as extended, is
+   * retyped and the extension dropped; the diagram stays, its view now UML's component box.
+   */
+  @Test
+  void aDiagramDrawnWithTheExtensionsToolsSurvivesDroppingIt() throws Exception {
+    var model = UmlSamples.write(temp.resolve("shop"), UmlSamples.shop());
+    try (var session = open(model)) {
+      ProfileMigration.apply(session.editor(), plan(session, rebasedServices()));
+      var root = session.state().snapshot().modelId();
+      var component =
+          new dev.architect.model.generic.DiagramTypeId(UmlProfile.ID.value(), "ComponentDiagram");
+      var diagram =
+          session
+              .editor()
+              .execute(new CreateDiagram(component, root, "Services"))
+              .created()
+              .getFirst();
+      var result =
+          session
+              .editor()
+              .execute(
+                  new RunRecipe(
+                      diagram,
+                      "microservice",
+                      Map.of("owner", root),
+                      dev.architect.model.Point.of(40, 40)));
+      var service =
+          result.created().stream()
+              .filter(id -> result.state().snapshot().item(id).isPresent())
+              .findFirst()
+              .orElseThrow();
+      assertEquals(UmlDerivedProfileTest.NS + ":Microservice.box", viewOf(session, service));
+
+      session.editor().execute(new Retype(service, Uml.id("Component")));
+      assertEquals("org.architect.uml:Component.box", viewOf(session, service));
+      var drop = plan(session, UmlProfile.ID);
+      assertTrue(drop.ok(), drop.blocking().toString());
+      ProfileMigration.apply(session.editor(), drop);
+      session.save();
+    }
+    try (var session = open(model)) {
+      assertEquals(UmlProfile.ID, session.state().snapshot().manifest().profile());
+      var diagram =
+          session.state().snapshot().diagrams().values().stream()
+              .filter(d -> d.name().equals("Services"))
+              .findFirst()
+              .orElseThrow();
+      assertTrue(
+          session.state().snapshot().nodes().values().stream()
+              .anyMatch(
+                  v ->
+                      v.diagramId().equals(diagram.id())
+                          && v.presentation().equals("org.architect.uml:Component.box")));
+    }
+  }
+
+  private static String viewOf(Session session, UUID item) {
+    return session.state().snapshot().nodes().values().stream()
+        .filter(v -> v.itemId().equals(item))
+        .findFirst()
+        .orElseThrow()
+        .presentation();
+  }
+
   /** A model of an earlier UML adopts the extension: the base moves too, as one undo step. */
   @Test
   void adoptingAnExtensionOfANewerBaseUpgradesTheBaseInTheSameEdit() {

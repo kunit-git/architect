@@ -43,9 +43,10 @@ java -Djava.awt.headless=true -jar architect.jar profile inspect profiles/servic
 `profiles/uml-services/` is a derived example (profile milestone 4e): a profile that depends on
 the bundled UML profile instead of defining a language of its own. Its `Microservice` specializes
 UML's component (an owning team, a tier and structured endpoints), its `Calls` connection
-specializes UML's usage (a protocol), it adds two rules, a notation with its own symbol, and a
-*Service architecture* diagram type whose palette mixes these with UML's interfaces, packages and
-realizations. Its models keep every UML diagram, rule, derived value and library; a microservice
+specializes UML's usage (a protocol), it adds two rules and a notation with its own symbol. It uses
+definition schema 2: it adds microservices and calls to UML's own component diagram, and its
+*Service architecture* diagram type inherits that diagram with a palette mixing them with UML's
+interfaces, packages and realizations. Its models keep every UML diagram, rule, derived value and library; a microservice
 provides the interfaces it realizes like any component. Check it, preview every tool and create a
 model with it:
 
