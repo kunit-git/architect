@@ -3,7 +3,6 @@ package dev.architect.profile.kerml;
 import dev.architect.model.Diagnostic;
 import dev.architect.model.generic.Item;
 import dev.architect.model.generic.ItemLookup;
-import dev.architect.model.generic.StereotypeId;
 import dev.architect.model.generic.Value;
 import dev.architect.profile.kerml.semantics.Expressions;
 import dev.architect.profile.kerml.semantics.Kerml;
@@ -75,10 +74,16 @@ public final class KermlChecks implements ConstraintCheck {
     return out;
   }
 
-  /** The notation a model's expressions are written in: SysML's for a SysML model. */
+  /**
+   * The notation a model's expressions are written in: that of the language its installed text
+   * notation reads the model in (SysML's for a SysML model), KerML's without one.
+   */
   public static Dialect dialect(ProfileEnvironment env) {
-    return env.stereotype(new StereotypeId("org.architect.sysml2", "Usage")).isPresent()
-        ? Dialect.SYSML
+    return env.capabilities()
+                .find(KermlProfile.TEXT, dev.architect.profiles.TextNotation.class)
+                .orElse(null)
+            instanceof KermlTextNotation n
+        ? n.language(env).dialect()
         : Dialect.KERML;
   }
 

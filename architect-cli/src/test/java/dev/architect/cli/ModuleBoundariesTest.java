@@ -85,6 +85,27 @@ class ModuleBoundariesTest {
     assertEquals(List.of(), violations);
   }
 
+  /**
+   * KerML is the base of SysML 2 and must not name it (FIX_ARCH.md A6): the Maven dependency points
+   * from SysML to KerML, so a SysML namespace inside KerML would be an edge in the other direction
+   * that the POM check cannot see. The shared parser keeps SysML's dialect, but SysML's stereotypes
+   * and capabilities reach it through the {@code Language} SysML supplies.
+   */
+  @Test
+  void theKermlModuleDoesNotNameSysml() throws IOException {
+    var violations = new ArrayList<String>();
+    var sources = root().resolve("architect-profile-kerml/src/main/java");
+    try (var files = Files.walk(sources)) {
+      for (var file : files.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
+        var lines = Files.readAllLines(file);
+        for (int i = 0; i < lines.size(); i++)
+          if (lines.get(i).contains("\"org.architect.sysml2"))
+            violations.add(root().relativize(file) + ":" + (i + 1) + ": " + lines.get(i).strip());
+      }
+    }
+    assertEquals(List.of(), violations);
+  }
+
   @Test
   void theChecksRecognizeViolations() {
     assertTrue(LANGUAGE_PACKAGE.matcher("import dev.architect.profile.uml.UmlProfile;").find());

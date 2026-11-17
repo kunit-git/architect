@@ -790,7 +790,7 @@ public final class TextReader {
   private Node shorthandNode(Node owner, String ownerKey, int at, String stereotype) {
     var n = new Node();
     n.owner = owner;
-    n.stereotype = new StereotypeId(SYSML, stereotype);
+    n.stereotype = new StereotypeId(language.namespace(), stereotype);
     n.key = ownerKey + "#" + at + "/then";
     keys.add(n.key);
     n.id = ids.apply(n.key);
@@ -808,7 +808,7 @@ public final class TextReader {
   }
 
   private boolean isSysml(Node n, String name) {
-    return isA(n.stereotype, new StereotypeId(SYSML, name));
+    return isA(n.stereotype, new StereotypeId(language.namespace(), name));
   }
 
   private boolean isA(StereotypeId st, StereotypeId general) {
@@ -816,8 +816,6 @@ public final class TextReader {
         && env.stereotype(general).isPresent()
         && env.isA(st, general);
   }
-
-  static final String SYSML = "org.architect.sysml2";
 
   /**
    * A statement nested in a clause of {@code owner}: an owned item in {@code role}, of the kind the
@@ -838,7 +836,7 @@ public final class TextReader {
 
   /** An action that only references what it does: {@code do providePower}. */
   private Node referencing(Node owner, String suffix, Expr target, String role, UUID ctx) {
-    var n = aux(owner, suffix, new StereotypeId(SYSML, "ActionUsage"), 1);
+    var n = aux(owner, suffix, new StereotypeId(language.namespace(), "ActionUsage"), 1);
     n.role = role;
     pend(n, "references", target, ctx, null);
     return n;
@@ -911,7 +909,8 @@ public final class TextReader {
         case "" -> {
           if (args.getFirst() instanceof Element payload && payload.id() != null) {
             // A named payload is a parameter of its own (SysML: the accepted payload feature).
-            var parameter = aux(n, "/payload", new StereotypeId(SYSML, "ReferenceUsage"), 1);
+            var parameter =
+                aux(n, "/payload", new StereotypeId(language.namespace(), "ReferenceUsage"), 1);
             parameter.role = "payloadParameter";
             fill(parameter, payload);
             return true;
@@ -1018,7 +1017,7 @@ public final class TextReader {
 
   /** A body that is an action of its own: an if action's then and else parts. */
   private void bodyAction(Node owner, String suffix, Body body, String role) {
-    var n = aux(owner, suffix, new StereotypeId(SYSML, "ActionUsage"), 1);
+    var n = aux(owner, suffix, new StereotypeId(language.namespace(), "ActionUsage"), 1);
     n.role = role;
     members(n, n.key, body);
   }
@@ -1133,7 +1132,8 @@ public final class TextReader {
     // A view's 'expose' is an import of what the view shows (SysML 2.0 §8.2.2.26.3).
     if (e.kind().equals("expose"))
       stereotype =
-          new StereotypeId(SYSML, target.members() ? "NamespaceExpose" : "MembershipExpose");
+          new StereotypeId(
+              language.namespace(), target.members() ? "NamespaceExpose" : "MembershipExpose");
     var n = node(owner, ownerKey, null, position, stereotype);
     n.span = e.span();
     modifiers(n, e);

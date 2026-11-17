@@ -356,7 +356,7 @@ public final class TextWriter {
             new Clause(
                 Span.NONE,
                 sysml
-                    ? (kerml.isA(i, new StereotypeId(SYSML, "AllocationUsage"))
+                    ? (kerml.isA(i, new StereotypeId(language.namespace(), "AllocationUsage"))
                         ? "allocate"
                         : "connect")
                     : "",
@@ -438,7 +438,8 @@ public final class TextWriter {
     return new Element(
         Span.NONE,
         modifiers,
-        i.stereotype().namespace().equals(SYSML) && i.stereotype().name().endsWith("Expose")
+        i.stereotype().namespace().equals(language.namespace())
+                && i.stereotype().name().endsWith("Expose")
             ? "expose"
             : flag(i, "isImportAll") ? "import all" : "import",
         null,
@@ -448,8 +449,6 @@ public final class TextWriter {
   }
 
   // ---- SysML ----------------------------------------------------------------------------------
-
-  static final String SYSML = "org.architect.sysml2";
 
   /** Children written in their owner's clauses, not in its body. */
   static final Set<String> STATEMENT_PARTS =
@@ -461,14 +460,14 @@ public final class TextWriter {
 
   /** True for SysML's stereotypes and the specializations a profile extending SysML adds. */
   private boolean sysmlKind(dev.architect.model.generic.StereotypeId stereotype) {
-    if (stereotype.namespace().equals(SYSML)) return true;
+    if (stereotype.namespace().equals(language.namespace())) return true;
     for (var s : kerml.environment().linearization(stereotype))
-      if (s.namespace().equals(SYSML)) return true;
+      if (s.namespace().equals(language.namespace())) return true;
     return false;
   }
 
   private boolean isSysml(Item i, String name) {
-    return kerml.isA(i, new dev.architect.model.generic.StereotypeId(SYSML, name));
+    return kerml.isA(i, new dev.architect.model.generic.StereotypeId(language.namespace(), name));
   }
 
   /** A body: members in order, with the then shorthands written back (SysML 2.0 §8.2.2.17). */

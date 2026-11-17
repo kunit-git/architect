@@ -71,6 +71,19 @@ public record Language(
             Implicit.kerml());
   }
 
+  /**
+   * The namespace of this language's own stereotypes: KerML's for KerML, else the one namespace
+   * besides KerML's its kinds use (SysML's for SysML), so the shared parser and printer name a
+   * language built on KerML without knowing it (FIX_ARCH.md A6).
+   */
+  public String namespace() {
+    String own = null;
+    for (var k : kinds.values())
+      if (!k.namespace().equals(KermlProfile.NS)
+          && (own == null || k.namespace().compareTo(own) < 0)) own = k.namespace();
+    return own == null ? KermlProfile.NS : own;
+  }
+
   /** The stereotype {@code phrase} creates, or null. */
   public StereotypeId kind(String phrase) {
     return kinds.get(phrase);
