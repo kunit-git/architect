@@ -76,6 +76,7 @@ public final class Compiler {
     checkOneVersionPerCapability(resolution.packages());
     inheritance();
     for (var s : stereotypes.values()) checkStereotype(s);
+    derivationCycles();
     for (var p : resolution.packages()) checkRoot(p);
     for (var n : notations.values()) checkNotation(n);
     for (var d : diagramDefinitions)
@@ -696,8 +697,13 @@ public final class Compiler {
       var p = own.get(i);
       var where = at + "/properties/" + i;
       checkType(s.source(), where + "/type", p.type());
-      if (p.derivation() != null)
-        declaredCapability(packageOf(s.source()), p.derivation(), where + "/derivation");
+      switch (p.derivation()) {
+        case null -> {}
+        case PropertyDescriptor.DerivedBy.ByCapability c ->
+            declaredCapability(packageOf(s.source()), c.id(), where + "/derivation");
+        case PropertyDescriptor.DerivedBy.ByExpression e ->
+            checkExpr(e.expr(), Set.of("self"), packageOf(s.source()), where + "/derivation/expr");
+      }
       for (var ancestor : linearization.get(s.id()).subList(1, linearization.get(s.id()).size()))
         for (var q : stereotypes.get(ancestor).properties())
           if (q.key().equals(p.key())) checkOverride(where, p, q, ancestor);
@@ -1767,7 +1773,82 @@ public final class Compiler {
         if (!inner.add(c.as())) error("INVALID_RULE", where + "/as", c.as() + " is already bound");
         checkExpr(c.step(), inner, p, where + "/step");
       }
+      case Expr.Concat x -> {
+        for (int i = 0; i < x.operands().size(); i++)
+          checkExpr(x.operands().get(i), scope, p, where + "/concat/" + i);
+      }
+      case Expr.Join x -> checkExpr(x.of(), scope, p, where + "/join");
+      case Expr.Reverse x -> checkExpr(x.of(), scope, p, where + "/reverse");
+      case Expr.First x -> checkExpr(x.of(), scope, p, where + "/first");
+      case Expr.If x -> {
+        checkExpr(x.condition(), scope, p, where + "/if");
+        checkExpr(x.then(), scope, p, where + "/then");
+        checkExpr(x.otherwise(), scope, p, where + "/else");
+      }
+      case Expr.Arithmetic x -> {
+        var op = x.op().name().toLowerCase(Locale.ROOT);
+        checkExpr(x.left(), scope, p, where + "/" + op + "/0");
+        checkExpr(x.right(), scope, p, where + "/" + op + "/1");
+      }
     }
+  }
+
+  /**
+   * Rejects a cycle among expression derivations (ADR 0019 §5): a derivation reading key {@code k}
+   * (with {@code prop}, {@code follow} or {@code referrers}, of any item) depends on every
+   * expression derivation of {@code k}. A cycle that only data could close, such as an owner's
+   * label read by its child, is cut by the evaluator instead.
+   */
+  private void derivationCycles() {
+    var declarers = new TreeMap<String, List<String>>();
+    var reads = new HashMap<String, Set<String>>();
+    for (var s : stereotypes.values())
+      for (int i = 0; i < s.properties().size(); i++) {
+        var p = s.properties().get(i);
+        if (!(p.derivation() instanceof PropertyDescriptor.DerivedBy.ByExpression e)) continue;
+        declarers
+            .computeIfAbsent(p.key(), k -> new ArrayList<>())
+            .add(s.source() + "#/properties/" + i + "/derivation");
+        var keys = reads.computeIfAbsent(p.key(), k -> new TreeSet<>());
+        walk(
+            e.expr(),
+            x -> {
+              switch (x) {
+                case Expr.Prop q -> keys.add(q.key());
+                case Expr.Follow q -> keys.add(q.key());
+                case Expr.Referrers q -> keys.add(q.key());
+                default -> {}
+              }
+            });
+      }
+    var state = new HashMap<String, Integer>(); // 1 visiting, 2 done
+    for (var key : declarers.keySet()) {
+      var path = new ArrayDeque<String>();
+      if (cycleFrom(key, reads, declarers.keySet(), state, path)) {
+        var cycle = String.join(" -> ", path.reversed());
+        for (var at : declarers.get(path.peek()))
+          error("INVALID_DEFINITION", at, "derivations depend on each other: " + cycle);
+        return;
+      }
+    }
+  }
+
+  private static boolean cycleFrom(
+      String key,
+      Map<String, Set<String>> reads,
+      Set<String> derived,
+      Map<String, Integer> state,
+      Deque<String> path) {
+    var s = state.getOrDefault(key, 0);
+    if (s == 2) return false;
+    path.push(key);
+    if (s == 1) return true;
+    state.put(key, 1);
+    for (var next : reads.getOrDefault(key, Set.of()))
+      if (derived.contains(next) && cycleFrom(next, reads, derived, state, path)) return true;
+    state.put(key, 2);
+    path.pop();
+    return false;
   }
 
   private final Map<String, Set<String>> keyCache = new HashMap<>();

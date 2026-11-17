@@ -31,6 +31,12 @@ final class Exprs {
       case Expr.Implies i -> List.of(i.condition(), i.consequence());
       case Expr.Quantified q -> List.of(q.in(), q.test());
       case Expr.Closure c -> List.of(c.from(), c.step());
+      case Expr.Concat c -> c.operands();
+      case Expr.Join j -> List.of(j.of());
+      case Expr.Reverse r -> List.of(r.of());
+      case Expr.First f -> List.of(f.of());
+      case Expr.If i -> List.of(i.condition(), i.then(), i.otherwise());
+      case Expr.Arithmetic a -> List.of(a.left(), a.right());
     };
   }
 }

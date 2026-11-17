@@ -171,6 +171,7 @@ public final class Validation {
     var out = new ArrayList<>(new Conformance(env, model).check(item));
     if (env.stereotype(item.stereotype()).isEmpty()) return out;
     var evaluator = new Evaluator(env, model, queries);
+    if (semantic) derivations(item, evaluator, out);
     for (var c : env.constraints(item.stereotype())) {
       if (c.modelScoped() || (!semantic && !c.category().blocksEdits())) continue;
       var path = c.fields().isEmpty() ? "" : c.fields().getFirst();
@@ -212,6 +213,32 @@ public final class Validation {
     }
     out.sort(Finding.ORDER);
     return out;
+  }
+
+  /**
+   * Expression derivations of {@code item} whose result does not fit the property ({@code
+   * TYPE_MISMATCH}) or exceeds the budget ({@code RULE_LIMIT_EXCEEDED}): the value is absent, and
+   * the warning is semantic so it never blocks the edit that caused it (ADR 0019 §5).
+   */
+  private void derivations(Item item, Evaluator evaluator, List<Finding> out) {
+    for (var p : env.properties(item.stereotype())) {
+      if (!(p.derivation() instanceof PropertyDescriptor.DerivedBy.ByExpression)
+          || item.values().containsKey(p.key())) continue;
+      try {
+        var derived = evaluator.derive(item, p);
+        if (derived.problem() != null)
+          out.add(
+              new Finding(
+                  Category.SEMANTIC,
+                  Diagnostic.warning(derived.problem(), p.key(), derived.message(), item.id())));
+      } catch (Evaluator.LimitExceeded e) {
+        out.add(
+            new Finding(
+                Category.SEMANTIC,
+                Diagnostic.warning(
+                    "RULE_LIMIT_EXCEEDED", p.key(), p.key() + ": " + e.getMessage(), item.id())));
+      }
+    }
   }
 
   /**

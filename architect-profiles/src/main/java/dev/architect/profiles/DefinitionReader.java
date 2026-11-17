@@ -272,6 +272,27 @@ final class DefinitionReader {
           Map.entry("any", Set.of("as", "satisfies")),
           Map.entry("closure", Set.of("as", "step")));
 
+  /** The operators of schema version 2: those of 1 and the operators of ADR 0019 §5. */
+  static final Map<String, Set<String>> OPERATORS_2 = operators2();
+
+  private static Map<String, Set<String>> operators2() {
+    var ops = new HashMap<>(OPERATORS);
+    ops.put("concat", Set.of());
+    ops.put("join", Set.of("with"));
+    ops.put("reverse", Set.of());
+    ops.put("first", Set.of());
+    ops.put("if", Set.of("then", "else"));
+    ops.put("add", Set.of());
+    ops.put("sub", Set.of());
+    ops.put("mul", Set.of());
+    return Map.copyOf(ops);
+  }
+
+  /** The rule-language operators of {@code schemaVersion} and the keys each accepts. */
+  static Map<String, Set<String>> operators(int schemaVersion) {
+    return schemaVersion >= 2 ? OPERATORS_2 : OPERATORS;
+  }
+
   /** Rules larger than this many expression nodes are rejected (RULE_TOO_COMPLEX). */
   static final int MAX_RULE_NODES = 512;
 
@@ -549,9 +570,7 @@ final class DefinitionReader {
     if (hint != null && !HINTS.contains(hint))
       warning("UNKNOWN_EDITOR_HINT", pointer + "/hint", "ignored editor hint " + hint);
     var derived = o.bool("derived");
-    var derivation = o.string("derivation", false);
-    if (derivation != null && !Ids.NAMESPACE.matcher(derivation).matches())
-      error("INVALID_ID", pointer + "/derivation", "not a capability ID: " + derivation);
+    var derivation = derivation(o.get("derivation"), pointer + "/derivation");
     if (derivation != null && !derived)
       error("INVALID_DEFINITION", pointer + "/derivation", "only a derived property has one");
     var sequence = o.string("sequence", false);
@@ -604,6 +623,29 @@ final class DefinitionReader {
         hint != null && HINTS.contains(hint) ? hint : null,
         derivation,
         sequence);
+  }
+
+  /**
+   * A {@code derivation}: a capability ID, or in schema 2 {@code {"expr": e}} (ADR 0019 §5); null
+   * when absent or invalid (reported).
+   */
+  private PropertyDescriptor.DerivedBy derivation(JsonValue json, String pointer) {
+    if (json == null) return null;
+    if (json instanceof JsonObject o && schemaVersion >= 2) {
+      if (!o.members().keySet().equals(Set.of("expr"))) {
+        error("INVALID_DEFINITION", pointer, "an expression derivation is {\"expr\": …}");
+        return null;
+      }
+      var e = boundedExpr(o.members().get("expr"), pointer + "/expr");
+      return e == null ? null : new PropertyDescriptor.DerivedBy.ByExpression(e);
+    }
+    var id = text(new At(json, pointer));
+    if (id == null) return null;
+    if (!Ids.NAMESPACE.matcher(id).matches()) {
+      error("INVALID_ID", pointer, "not a capability ID: " + id);
+      return null;
+    }
+    return new PropertyDescriptor.DerivedBy.ByCapability(id);
   }
 
   /**
@@ -1627,7 +1669,8 @@ final class DefinitionReader {
         return null;
       }
       case JsonObject o -> {
-        var operators = o.members().keySet().stream().filter(OPERATORS::containsKey).toList();
+        var known = operators(schemaVersion);
+        var operators = o.members().keySet().stream().filter(known::containsKey).toList();
         if (operators.size() != 1) {
           error(
               "INVALID_RULE",
@@ -1637,7 +1680,7 @@ final class DefinitionReader {
         }
         var op = operators.getFirst();
         for (var key : o.members().keySet())
-          if (!key.equals(op) && !OPERATORS.get(op).contains(key))
+          if (!key.equals(op) && !known.get(op).contains(key))
             error("UNKNOWN_KEY", pointer + "/" + escape(key), key + " is not allowed with " + op);
         return operator(op, o, pointer);
       }
@@ -1744,6 +1787,41 @@ final class DefinitionReader {
           case "all" -> new Expr.Quantified(Expr.Quantifier.ALL, in, as, test);
           default -> new Expr.Quantified(Expr.Quantifier.ANY, in, as, test);
         };
+      }
+      case "concat" -> {
+        var operands = operands(value, at, 1, Integer.MAX_VALUE);
+        yield operands == null ? null : new Expr.Concat(operands);
+      }
+      case "join" -> {
+        var members = expr(value, at);
+        var withJson = o.members().get("with");
+        var with = withJson == null ? "" : text(new At(withJson, pointer + "/with"));
+        yield members == null || with == null ? null : new Expr.Join(members, with);
+      }
+      case "reverse", "first" -> {
+        var operand = expr(value, at);
+        if (operand == null) yield null;
+        yield op.equals("reverse") ? new Expr.Reverse(operand) : new Expr.First(operand);
+      }
+      case "if" -> {
+        var condition = expr(value, at);
+        Expr then = null, otherwise = null;
+        for (var key : List.of("then", "else"))
+          if (!o.members().containsKey(key))
+            error("MISSING_KEY", pointer + "/" + key, "if needs then and else");
+          else if (key.equals("then")) then = expr(o.members().get(key), pointer + "/" + key);
+          else otherwise = expr(o.members().get(key), pointer + "/" + key);
+        yield condition == null || then == null || otherwise == null
+            ? null
+            : new Expr.If(condition, then, otherwise);
+      }
+      case "add", "sub", "mul" -> {
+        var operands = operands(value, at, 2, 2);
+        if (operands == null) yield null;
+        yield new Expr.Arithmetic(
+            Expr.ArithmeticOp.valueOf(op.toUpperCase(Locale.ROOT)),
+            operands.get(0),
+            operands.get(1));
       }
       default -> throw new IllegalStateException(op);
     };

@@ -316,8 +316,24 @@
           ]
         },
         "derivation": {
-          "$ref": "#/$defs/namespace",
-          "description": "The installed derived-value capability computing a derived property."
+          "description": "How a derived property is computed: the ID of an installed derived-value capability, or {\"expr\": e}, an expression of the rule language with self bound to the item (ADR 0019 §5).",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/namespace"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "expr": {
+                  "$ref": "#/$defs/expression"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "expr"
+              ]
+            }
+          ]
         },
         "sequence": {
           "type": "string",
@@ -1890,6 +1906,30 @@
         },
         {
           "$ref": "#/$defs/op-closure"
+        },
+        {
+          "$ref": "#/$defs/op-concat"
+        },
+        {
+          "$ref": "#/$defs/op-join"
+        },
+        {
+          "$ref": "#/$defs/op-reverse"
+        },
+        {
+          "$ref": "#/$defs/op-first"
+        },
+        {
+          "$ref": "#/$defs/op-if"
+        },
+        {
+          "$ref": "#/$defs/op-add"
+        },
+        {
+          "$ref": "#/$defs/op-sub"
+        },
+        {
+          "$ref": "#/$defs/op-mul"
         }
       ]
     },
@@ -2322,6 +2362,138 @@
         "closure",
         "as",
         "step"
+      ]
+    },
+    "op-concat": {
+      "type": "object",
+      "description": "One text joining the operands; each yields nothing or one text, literal, number or Boolean.",
+      "properties": {
+        "concat": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "concat"
+      ]
+    },
+    "op-join": {
+      "type": "object",
+      "description": "One text joining the members, separated by with (default empty).",
+      "properties": {
+        "join": {
+          "$ref": "#/$defs/expression"
+        },
+        "with": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "join"
+      ]
+    },
+    "op-reverse": {
+      "type": "object",
+      "properties": {
+        "reverse": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "reverse"
+      ]
+    },
+    "op-first": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "first"
+      ]
+    },
+    "op-if": {
+      "type": "object",
+      "description": "then when the condition holds, otherwise else; only the chosen branch is evaluated.",
+      "properties": {
+        "if": {
+          "$ref": "#/$defs/expression"
+        },
+        "then": {
+          "$ref": "#/$defs/expression"
+        },
+        "else": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "if",
+        "then",
+        "else"
+      ]
+    },
+    "op-add": {
+      "type": "object",
+      "description": "Exact arithmetic on two single numbers.",
+      "properties": {
+        "add": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "add"
+      ]
+    },
+    "op-sub": {
+      "type": "object",
+      "description": "Exact arithmetic on two single numbers.",
+      "properties": {
+        "sub": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sub"
+      ]
+    },
+    "op-mul": {
+      "type": "object",
+      "description": "Exact arithmetic on two single numbers.",
+      "properties": {
+        "mul": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mul"
       ]
     },
     "library": {

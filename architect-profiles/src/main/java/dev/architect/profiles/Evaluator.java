@@ -38,6 +38,17 @@ final class Evaluator {
   private final ModelQueries queries;
   private int remaining;
 
+  /** The (item, key) pairs whose expression derivation is being evaluated: a guard for cycles. */
+  private final Set<List<Object>> deriving = new HashSet<>();
+
+  /**
+   * The value of an expression derivation, or why there is none: {@code problem} is {@code
+   * TYPE_MISMATCH} when the result does not fit the property, null otherwise.
+   */
+  record Derived(Value value, String problem, String message) {
+    static final Derived ABSENT = new Derived(null, null, null);
+  }
+
   Evaluator(ProfileEnvironment env, ItemLookup model) {
     this(env, model, ModelQueries.scan(env, model));
   }
@@ -75,6 +86,94 @@ final class Evaluator {
   List<Object> evaluate(Expr e, Item self) {
     remaining = BUDGET;
     return eval(e, Map.of("self", List.of(self)));
+  }
+
+  /**
+   * The value of {@code property}'s expression derivation for {@code item}, with a fresh budget
+   * that nested derivations share (FIX_ARCH.md P4c). Throws {@link LimitExceeded} past it.
+   */
+  Derived derive(Item item, PropertyDescriptor property) {
+    remaining = BUDGET;
+    deriving.clear();
+    return derived(item, property);
+  }
+
+  private Derived derived(Item item, PropertyDescriptor property) {
+    if (!(property.derivation() instanceof PropertyDescriptor.DerivedBy.ByExpression e))
+      return new Derived(env.derive(model, item, property), null, null);
+    var token = List.<Object>of(item.id(), property.key());
+    // A cycle through data (an owner's label reading its child's): the inner value is absent.
+    if (!deriving.add(token)) return Derived.ABSENT;
+    try {
+      return fit(property, eval(e.expr(), Map.of("self", List.of(item))));
+    } finally {
+      deriving.remove(token);
+    }
+  }
+
+  /** {@code xs} as a value of {@code p}, or a mismatch when it does not fit its type or bounds. */
+  private Derived fit(PropertyDescriptor p, List<Object> xs) {
+    if (xs.isEmpty()) return Derived.ABSENT;
+    if (p.upper() != -1 && xs.size() > p.upper())
+      return new Derived(
+          null,
+          "TYPE_MISMATCH",
+          p.key() + " is derived as " + xs.size() + " values, at most " + p.upper() + " fit");
+    var values = new ArrayList<Value>();
+    for (var x : xs) {
+      var v = member(p.type(), x);
+      if (v == null)
+        return new Derived(
+            null, "TYPE_MISMATCH", p.key() + " is derived as a value that is not " + kind(p));
+      values.add(v);
+    }
+    return new Derived(p.many() ? new Many(values) : values.getFirst(), null, null);
+  }
+
+  private Value member(ValueType type, Object x) {
+    return switch (type) {
+      case ValueType.Primitive prim ->
+          switch (prim) {
+            case TEXT -> x instanceof Text t ? t : null;
+            case BOOLEAN -> x instanceof Bool b ? b : null;
+            case INTEGER -> x instanceof Int i ? i : null;
+            case DECIMAL ->
+                switch (x) {
+                  case Decimal d -> d;
+                  case Int i -> new Decimal(new BigDecimal(i.value()));
+                  default -> null;
+                };
+          };
+      case ValueType.Enumeration en ->
+          switch (x) {
+            case Literal l when en.literals().contains(l.name()) -> l;
+            case Text t when en.literals().contains(t.value()) -> new Literal(t.value());
+            default -> null;
+          };
+      case ValueType.Reference r -> {
+        var item =
+            switch (x) {
+              case Item i -> i;
+              case Ref ref -> model.item(ref.target()).orElse(null);
+              default -> null;
+            };
+        if (item == null) yield x instanceof Ref ref && r.targets().isEmpty() ? ref : null;
+        yield r.targets().isEmpty() || env.isAnyOf(item.stereotype(), r.targets())
+            ? new Ref(item.id())
+            : null;
+      }
+      case ValueType.Structure st -> x instanceof Struct struct ? struct : null;
+    };
+  }
+
+  private static String kind(PropertyDescriptor p) {
+    return switch (p.type()) {
+      case ValueType.Primitive prim -> "a " + prim.jsonName();
+      case ValueType.Enumeration e -> "one of its literals";
+      case ValueType.Reference r ->
+          "a reference to " + (r.targets().isEmpty() ? "an item" : r.targets());
+      case ValueType.Structure st -> "a " + st.name();
+    };
   }
 
   private void spend(int units) {
@@ -192,9 +291,99 @@ final class Evaluator {
               bool(!truth(eval(i.condition(), vars)) || truth(eval(i.consequence(), vars)));
           case Expr.Quantified q -> quantified(q, vars);
           case Expr.Closure c -> closure(c, vars);
+          case Expr.Concat c -> {
+            var text = new StringBuilder();
+            for (var operand : c.operands()) {
+              var xs = eval(operand, vars);
+              if (xs.isEmpty()) continue;
+              var part = xs.size() == 1 ? scalar(xs.getFirst()) : null;
+              if (part == null) yield List.of();
+              grow(text, part);
+            }
+            yield List.<Object>of(new Text(text.toString()));
+          }
+          case Expr.Join j -> {
+            var text = new StringBuilder();
+            var first = true;
+            for (var x : eval(j.of(), vars)) {
+              var part = scalar(x);
+              if (part == null) yield List.of();
+              if (!first) grow(text, j.with());
+              grow(text, part);
+              first = false;
+            }
+            yield List.<Object>of(new Text(text.toString()));
+          }
+          case Expr.Reverse r -> {
+            var out = new BudgetList<Object>();
+            var xs = eval(r.of(), vars);
+            for (int i = xs.size() - 1; i >= 0; i--) out.add(xs.get(i));
+            yield out;
+          }
+          case Expr.First f -> {
+            var xs = eval(f.of(), vars);
+            yield xs.isEmpty() ? List.of() : List.of(xs.getFirst());
+          }
+          case Expr.If i ->
+              truth(eval(i.condition(), vars)) ? eval(i.then(), vars) : eval(i.otherwise(), vars);
+          case Expr.Arithmetic a -> arithmetic(a.op(), eval(a.left(), vars), eval(a.right(), vars));
         };
     if (!(result instanceof BudgetList<?>)) spend(result.size());
     return result;
+  }
+
+  /** Appends {@code part}, charging one step per code point before growing the text. */
+  private void grow(StringBuilder text, String part) {
+    spend(part.codePointCount(0, part.length()));
+    text.append(part);
+  }
+
+  /** The text form of one scalar for {@code concat} and {@code join}; null for anything else. */
+  private static String scalar(Object x) {
+    return switch (x) {
+      case Text t -> t.value();
+      case Literal l -> l.name();
+      case Int i -> i.value().toString();
+      case Decimal d -> d.value().toPlainString();
+      case Bool b -> Boolean.toString(b.value());
+      default -> null;
+    };
+  }
+
+  private List<Object> arithmetic(Expr.ArithmeticOp op, List<Object> left, List<Object> right) {
+    if (left.size() != 1 || right.size() != 1) return List.of();
+    var a = left.getFirst();
+    var b = right.getFirst();
+    if (number(a) == null || number(b) == null) return List.of();
+    // Charge the size of the result before computing it: digits grow with every multiplication.
+    var bits =
+        Math.max(bits(a), bits(b)) + (op == Expr.ArithmeticOp.MUL ? Math.min(bits(a), bits(b)) : 1);
+    spend(1 + bits / 64);
+    if (a instanceof Int x && b instanceof Int y)
+      return List.of(
+          new Int(
+              switch (op) {
+                case ADD -> x.value().add(y.value());
+                case SUB -> x.value().subtract(y.value());
+                case MUL -> x.value().multiply(y.value());
+              }));
+    var x = number(a);
+    var y = number(b);
+    return List.of(
+        new Decimal(
+            switch (op) {
+              case ADD -> x.add(y);
+              case SUB -> x.subtract(y);
+              case MUL -> x.multiply(y);
+            }));
+  }
+
+  private static int bits(Object x) {
+    return switch (x) {
+      case Int i -> i.value().bitLength();
+      case Decimal d -> d.value().unscaledValue().bitLength() + 4 * Math.abs(d.value().scale());
+      default -> 0;
+    };
   }
 
   private List<Object> quantified(Expr.Quantified q, Map<String, List<Object>> vars) {
@@ -254,7 +443,13 @@ final class Evaluator {
   /** A stored value, or for an item's derived property the value its derivation computes. */
   private Value field(Object x, String key) {
     return switch (x) {
-      case Item i -> env.value(model, i, key).orElse(null);
+      case Item i -> {
+        var stored = i.values().get(key);
+        if (stored != null) yield stored;
+        var p = env.property(i.stereotype(), key).filter(PropertyDescriptor::derived);
+        // An expression derivation is evaluated here, within this evaluation's budget.
+        yield p.isEmpty() ? null : derived(i, p.get()).value();
+      }
       case Struct s -> s.fields().get(key);
       default -> null;
     };

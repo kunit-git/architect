@@ -103,4 +103,44 @@ public sealed interface Expr {
    * current member), without the starting members unless a cycle reaches them again.
    */
   record Closure(Expr from, String as, Expr step) implements Expr {}
+
+  // Schema 2 (ADR 0019 §5): text, sequence, choice and exact arithmetic operators.
+
+  /**
+   * One text joining the operands: each yields nothing (contributing nothing) or one text, literal,
+   * number (in its stored lexical form) or Boolean; anything else makes the result empty.
+   */
+  record Concat(List<Expr> operands) implements Expr {
+    public Concat {
+      operands = List.copyOf(operands);
+    }
+  }
+
+  /**
+   * One text joining the members of {@code of}, scalars as for {@link Concat}, with {@code with}.
+   */
+  record Join(Expr of, String with) implements Expr {}
+
+  /** The members of {@code of} in reverse order. */
+  record Reverse(Expr of) implements Expr {}
+
+  /** The first member of {@code of}, or nothing. */
+  record First(Expr of) implements Expr {}
+
+  /**
+   * {@code then} when {@code condition} holds, otherwise {@code otherwise}; only one is evaluated.
+   */
+  record If(Expr condition, Expr then, Expr otherwise) implements Expr {}
+
+  enum ArithmeticOp {
+    ADD,
+    SUB,
+    MUL
+  }
+
+  /**
+   * Exact arithmetic on two single numbers: an integer when both are integers, otherwise an exact
+   * decimal; nothing when either side is not exactly one number. There is no division.
+   */
+  record Arithmetic(ArithmeticOp op, Expr left, Expr right) implements Expr {}
 }

@@ -190,11 +190,26 @@ public final class ProfileEnvironment {
     return service(type.text().notation(), TextNotation.class);
   }
 
-  /** The derived value of {@code property} of {@code item}, or null. */
+  /**
+   * The derived value of {@code property} of {@code item}, or null: computed by its capability, or
+   * by its expression under one step budget shared with the derivations it reads. A result that
+   * does not fit the property, or exceeds the budget, is absent; validation reports why.
+   */
   public Value derive(ItemLookup model, Item item, PropertyDescriptor property) {
-    if (property.derivation() == null) return null;
-    var derivation = service(property.derivation(), Derivation.class).orElse(null);
-    return derivation == null ? null : derivation.derive(this, model, item, property);
+    return switch (property.derivation()) {
+      case null -> null;
+      case PropertyDescriptor.DerivedBy.ByCapability c -> {
+        var derivation = service(c.id(), Derivation.class).orElse(null);
+        yield derivation == null ? null : derivation.derive(this, model, item, property);
+      }
+      case PropertyDescriptor.DerivedBy.ByExpression e -> {
+        try {
+          yield new Evaluator(this, model).derive(item, property).value();
+        } catch (Evaluator.LimitExceeded tooCostly) {
+          yield null;
+        }
+      }
+    };
   }
 
   public ProfileLock lock() {

@@ -810,7 +810,7 @@ class CompilerTest {
         keys.remove("$schema");
         assertEquals(new TreeSet<>(e.getValue()), keys, e.getKey());
       }
-      for (var op : DefinitionReader.OPERATORS.entrySet()) {
+      for (var op : DefinitionReader.operators(version).entrySet()) {
         var def =
             (dev.architect.model.json.JsonValue.JsonObject) defs.members().get("op-" + op.getKey());
         assertNotNull(def, "schema $defs.op-" + op.getKey());
@@ -819,6 +819,11 @@ class CompilerTest {
         keys.add(op.getKey());
         assertEquals(keys, new TreeSet<>(props.members().keySet()), op.getKey());
       }
+      for (var name : defs.members().keySet())
+        if (name.startsWith("op-"))
+          assertTrue(
+              DefinitionReader.operators(version).containsKey(name.substring(3)),
+              "the reader accepts schema $defs." + name);
     }
   }
 }

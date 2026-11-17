@@ -147,7 +147,29 @@ manifests (`LOCK_INCONSISTENT`).
 derived-value capability the package declares (`UNDECLARED_CAPABILITY` otherwise) that computes it
 (for example `org.architect.uml.text` for a UML operation's signature). Templates, compartments,
 rules and forms read derived values like stored ones; without an implementation the value is
-absent. Types:
+absent.
+
+*Expression derivations (schema 2).* A derivation may instead be `{"expr": e}`, an expression of
+the rule language (§9) evaluated with `self` bound to the item, so a qualified name, a count or a
+label needs no Java:
+
+```json
+{ "key": "qualifiedName", "label": "Qualified name", "type": "text", "derived": true,
+  "derivation": {"expr": {"concat": [
+    {"join": {"reverse": {"prop": "name", "of": {"ancestors": {"var": "self"}}}}, "with": "::"},
+    "::", {"prop": "name"}]}} }
+```
+
+The expression is checked like a rule (bound variables, known keys and stereotypes). One budget of
+100,000 steps covers a top-level evaluation, including the derivations it reads; text growth is
+charged per code point before it is allocated. A derivation that reads a key (`prop`, `follow`,
+`referrers`) depends on every expression derivation of that key, and a cycle among them is
+`INVALID_DEFINITION` at the derivation that closes it. The result must fit the property: values of
+its type (an integer also fits a decimal; a text naming a literal fits an enumeration; an item or
+reference fits a reference to its stereotype) and at most its upper bound; nothing is an absent
+value. A result that does not fit, or exceeds the budget, is absent, and validation reports
+`TYPE_MISMATCH` or `RULE_LIMIT_EXCEEDED` on the item as a semantic warning, so it never blocks an
+edit. Derived values stay read-only and unstored. Types:
 
 | Type | JSON value | Notes |
 | --- | --- | --- |
@@ -675,6 +697,11 @@ yields exactly the single value `true`.
 | `{"select": e, "as": "x", "where": p}` | The members of `e` for which `p` holds |
 | `{"all"\|"any": e, "as": "x", "satisfies": p}` | Whether `p` holds for all (true for none) or any member |
 | `{"closure": e, "as": "x", "step": s}` | Everything reachable from `e` by repeating `s`; a starting member is included only if a cycle reaches it again |
+| `{"concat": [a, b, …]}` (schema 2) | One text joining the operands; each yields nothing (contributing nothing) or one text, literal (its name), number (its stored form, `1.50`) or Boolean; anything else (an item, several values) makes the result empty |
+| `{"join": e, "with": ", "}` (schema 2) | One text joining the members of `e`, scalars as for `concat`, separated by `with` (default empty) |
+| `{"reverse": e}`, `{"first": e}` (schema 2) | The members in reverse order; the first member, or nothing |
+| `{"if": c, "then": a, "else": b}` (schema 2) | `a` when `c` holds, otherwise `b`; only the chosen branch is evaluated |
+| `{"add"\|"sub"\|"mul": [a, b]}` (schema 2) | Exact arithmetic on two single numbers: an integer when both are, otherwise an exact decimal; nothing when either side is not one number. There is no division or number formatting |
 
 *Absent values.* There is no null: an absent value is an empty sequence. A comparison is false when
 either side is not exactly one value, so both `eq` and `ne` are false for an absent value; test it

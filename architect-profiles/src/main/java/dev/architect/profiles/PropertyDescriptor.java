@@ -6,8 +6,9 @@ import java.util.Objects;
 /**
  * A property of a stereotype or a field of a structured type. {@code upper} of -1 means unbounded;
  * a property with {@code upper != 1} holds a {@link Value.Many}. A derived property is computed and
- * never stored; its value comes from the installed derived-value capability named by {@code
- * derivation}, or it has none. {@code hint} is an optional editor hint ({@code multiline}).
+ * never stored; its value comes from its {@link DerivedBy derivation}: an installed derived-value
+ * capability or, in schema 2, an expression of the rule language; or it has none. {@code hint} is
+ * an optional editor hint ({@code multiline}).
  *
  * <p>{@code sequence} makes a single-valued text property an identifier the tool assigns: a format
  * with one {@code {n}} ({@code "{n}"}, {@code "REQ-{n}"}). A created or copied item gets the next
@@ -24,8 +25,28 @@ public record PropertyDescriptor(
     Value defaultValue,
     boolean derived,
     String hint,
-    String derivation,
+    DerivedBy derivation,
     String sequence) {
+  /** How a derived property gets its value. */
+  public sealed interface DerivedBy {
+    /** The installed derived-value capability {@code id} computes it (schema 1 and 2). */
+    record ByCapability(String id) implements DerivedBy {
+      public ByCapability {
+        Objects.requireNonNull(id);
+      }
+    }
+
+    /**
+     * An expression of the rule language evaluated with {@code self} bound to the item (schema 2,
+     * ADR 0019 §5).
+     */
+    record ByExpression(Expr expr) implements DerivedBy {
+      public ByExpression {
+        Objects.requireNonNull(expr);
+      }
+    }
+  }
+
   public PropertyDescriptor {
     Objects.requireNonNull(key);
     Objects.requireNonNull(label);
@@ -49,7 +70,18 @@ public record PropertyDescriptor(
       boolean derived,
       String hint,
       String derivation) {
-    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, derivation, null);
+    this(
+        key,
+        label,
+        type,
+        lower,
+        upper,
+        ordered,
+        defaultValue,
+        derived,
+        hint,
+        derivation == null ? null : new DerivedBy.ByCapability(derivation),
+        null);
   }
 
   public PropertyDescriptor(
@@ -62,7 +94,23 @@ public record PropertyDescriptor(
       Value defaultValue,
       boolean derived,
       String hint) {
-    this(key, label, type, lower, upper, ordered, defaultValue, derived, hint, null, null);
+    this(
+        key,
+        label,
+        type,
+        lower,
+        upper,
+        ordered,
+        defaultValue,
+        derived,
+        hint,
+        (DerivedBy) null,
+        null);
+  }
+
+  /** The derived-value capability computing this property, or null. */
+  public String derivationCapability() {
+    return derivation instanceof DerivedBy.ByCapability c ? c.id() : null;
   }
 
   public boolean many() {
