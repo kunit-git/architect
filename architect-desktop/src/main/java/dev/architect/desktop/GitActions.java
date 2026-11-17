@@ -89,7 +89,7 @@ public final class GitActions {
       if (choice != 0 && choice != 1) return false;
     }
     try {
-      workspace.close();
+      workspace.close(workspace.active());
     } catch (IOException e) {
       dialogs.error("Close failed", e.getMessage());
       return false;

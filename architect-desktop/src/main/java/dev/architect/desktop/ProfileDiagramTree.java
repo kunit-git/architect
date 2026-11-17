@@ -45,6 +45,11 @@ final class ProfileDiagramTree extends JTree {
 
   /** Rebuilds from {@code s}, keeping group expansion and the selection. */
   void rebuild(Snapshot s) {
+    rebuild(List.of(s));
+  }
+
+  /** Rebuilds from the open models; with several, each group is labelled "Model › Type". */
+  void rebuild(List<Snapshot> models) {
     var root = (DefaultMutableTreeNode) model.getRoot();
     for (int i = 0; i < root.getChildCount(); i++) {
       var group = (DefaultMutableTreeNode) root.getChildAt(i);
@@ -55,8 +60,16 @@ final class ProfileDiagramTree extends JTree {
     }
     var selected = selectedRow();
     var groups = new TreeMap<String, List<Diagram>>(String.CASE_INSENSITIVE_ORDER);
-    for (var d : s.diagrams().values())
-      groups.computeIfAbsent(typeLabel(s, d), k -> new ArrayList<>()).add(d);
+    var snapshotOf = new HashMap<UUID, Snapshot>();
+    for (var s : models)
+      for (var d : s.diagrams().values()) {
+        var label =
+            models.size() == 1
+                ? typeLabel(s, d)
+                : dev.architect.profiles.model.Names.name(s, s.modelId()) + " › " + typeLabel(s, d);
+        groups.computeIfAbsent(label, k -> new ArrayList<>()).add(d);
+        snapshotOf.put(d.id(), s);
+      }
     var newRoot = new DefaultMutableTreeNode();
     for (var e : groups.entrySet()) {
       var group = new DefaultMutableTreeNode(e.getKey());
@@ -64,11 +77,13 @@ final class ProfileDiagramTree extends JTree {
       diagrams.sort(
           Comparator.comparing(Diagram::name, String.CASE_INSENSITIVE_ORDER)
               .thenComparing(Diagram::id));
-      for (var d : diagrams)
+      for (var d : diagrams) {
+        var s = snapshotOf.get(d.id());
         group.add(
             new DefaultMutableTreeNode(
                 new ProfileModelTree.Row(
                     d.id(), d.name(), owner(s, d), true, null, ProfileModelTree.icon(s, d))));
+      }
       newRoot.add(group);
     }
     model.setRoot(newRoot);

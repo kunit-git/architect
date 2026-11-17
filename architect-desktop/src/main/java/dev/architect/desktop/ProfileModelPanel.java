@@ -213,7 +213,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     treeKeys.put(KeyStroke.getKeyStroke(KeyEvent.VK_CONTEXT_MENU, 0), "architect-popup");
     tree.getActionMap().put("architect-popup", keyboardPopup);
     installDiagramTree();
-    tabs.addChangeListener(e -> canvasSelected());
+    tabs.addChangeListener(
+        e -> {
+          if (!syncing) activateSelectedTab();
+          canvasSelected();
+        });
     workspace.addListener(
         new ProfileModelWorkspace.Listener() {
           @Override
@@ -480,6 +484,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   @Override
   public void navigate(UUID id) {
     if (!workspace.isOpen() || id == null) return;
+    activateOwner(id);
     var s = workspace.state().snapshot();
     var elsewhere = foreignUsages.get(id);
     if (elsewhere != null && !s.contains(id) && !s.diagrams().containsKey(id)) {
@@ -585,7 +590,20 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     if (dev.architect.project.Project.isProject(dir)) return openProject(dir);
     var owner = projectOf(dir);
     if (owner == null && projectsOnly && !directOpen) return offerImport(dir);
-    if (!closeModel()) return false;
+    // A model of the window's project opens beside the others (docs/projects.md).
+    boolean beside =
+        owner != null
+            && project != null
+            && project.root().equals(owner)
+            && previewDirectory == null
+            && workspace.inProject(dir);
+    if (beside) {
+      var entry = project.modelAt(dir).orElseThrow();
+      if (workspace.activate(entry.id())) {
+        setStatus("Showing " + modelName());
+        return true;
+      }
+    } else if (!closeAllModels()) return false;
     if (owner != null && (project == null || !project.root().equals(owner))) {
       try {
         setProject(dev.architect.project.Project.open(owner));
@@ -1172,7 +1190,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
    */
   boolean newModel() {
     if (project != null || projectsOnly) return newModelInProject();
-    if (!closeModel()) return false;
+    if (!closeAllModels()) return false;
     var chosen = askNewModel();
     if (chosen == null) return false;
     var name = chosen.name();
@@ -1241,10 +1259,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private void showProject() {
-    projectPanel.show(
-        project,
-        workspace.isOpen() ? workspace.state().snapshot().modelId() : null,
-        workspace.runtime().capabilities());
+    var open = new HashSet<UUID>();
+    for (var m : workspace.models()) open.add(m.modelId());
+    projectPanel.show(project, open, workspace.runtime().capabilities());
   }
 
   /** Sets the window's project, here and in the workspace that opens its models. */
@@ -1253,9 +1270,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     workspace.setProject(next);
   }
 
-  /** Opens a project: closes the open model, shows the project's models and profiles. */
+  /** Opens a project: closes the open models, shows the project's models and profiles. */
   boolean openProject(Path dir) {
-    if (!closeModel()) return false;
+    if (!closeAllModels()) return false;
     try {
       setProject(dev.architect.project.Project.open(dir));
     } catch (IOException | dev.architect.project.ProjectException e) {
@@ -1290,7 +1307,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   /** Creates a project in an empty folder the user chooses, with Git, and opens it. */
   boolean newProject() {
-    if (!closeModel()) return false;
+    if (!closeAllModels()) return false;
     var dir = dialogs.chooseDirectory("New project: choose an empty or new folder", "Create");
     if (dir == null) return false;
     var defaultName = dir.getFileName() == null ? "Project" : dir.getFileName().toString();
@@ -1364,7 +1381,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private boolean importInto(dev.architect.project.Project target, Path dir) {
-    if (!closeModel()) return false;
+    boolean same = project != null && project.root().equals(target.root());
+    if (!same && !closeAllModels()) return false;
     dev.architect.project.Project.Imported imported;
     try {
       imported = target.importModel(dir, workspace.runtime().capabilities());
@@ -1392,16 +1410,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
    * folder profile, a name, one diagram of the first entry type; saved and opened.
    */
   private boolean newModelInProject() {
-    if (!closeModel()) return false;
     if (project == null && !newProject()) return false;
     var chosen = askNewModel();
     if (chosen == null) return false;
     var name = chosen.name();
     var loaded = chosen.loaded();
     try {
-      var created = project.createModel(name.strip(), loaded.environment());
-      setProject(created.project());
-      if (!open(project.folder(created.model()))) return false;
+      var created = workspace.createInProject(name.strip(), loaded.environment());
+      setProject(workspace.project());
+      remember(created.session().root());
       addFirstDiagram(loaded.environment());
       workspace.save();
       showProject();
@@ -1471,9 +1488,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       if (dir == null) return false;
       target = dir.resolve(project.folder(entry).getFileName().toString());
     }
-    if (workspace.isOpen()
-        && sameFolder(workspace.session().root(), project.folder(entry))
-        && !closeModel()) return false;
+    var openOne = workspace.model(entry.id()).orElse(null);
+    if (openOne != null && !closeModel(openOne)) return false;
     try {
       setProject(project.removeModel(entry.id(), target));
     } catch (IOException | dev.architect.project.ProjectException e) {
@@ -1552,8 +1568,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             roots.stream().map(e -> e.getKey() + " (" + e.getValue() + " model(s))").toList());
     if (choice < 0) return false;
     var profile = roots.get(choice).getKey();
-    Path reopen = workspace.isOpen() ? workspace.session().root() : null;
-    if (!closeModel()) return false;
+    var reopen = workspace.models().stream().map(m -> m.session().root()).toList();
+    if (!closeAllModels()) return false;
     var plan =
         dev.architect.application.ProjectUpgrade.run(
             project, profile, null, null, false, workspace.runtime());
@@ -1592,8 +1608,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             "Upgraded " + upgraded + " of " + done.size() + " model(s):",
             String.join("\n", dev.architect.application.ProjectUpgrade.text(done)));
     }
-    if (reopen != null) open(reopen);
-    else showProject();
+    for (var dir : reopen) open(dir);
+    if (reopen.isEmpty()) showProject();
     return applied;
   }
 
@@ -1637,13 +1653,27 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return false;
   }
 
-  /** Closes the model, asking about unsaved changes; false if the user cancelled. */
+  /** Closes the active model, asking about unsaved changes; false if the user cancelled. */
   boolean closeModel() {
-    if (!workspace.isOpen()) return true;
-    if (!documentation.commitPendingEdit()) return false;
-    if (workspace.session().isDirty() && previewDirectory == null)
-      switch (dialogs.unsaved(modelName())) {
+    return !workspace.isOpen() || closeModel(workspace.active());
+  }
+
+  /** Closes every open model, asking about each one's unsaved changes; false if cancelled. */
+  boolean closeAllModels() {
+    for (var model : workspace.models()) if (!closeModel(model)) return false;
+    return true;
+  }
+
+  /**
+   * Closes one model and its editors, asking about unsaved changes; false if the user cancelled.
+   */
+  boolean closeModel(ModelWorkspace model) {
+    if (!model.isOpen()) return true;
+    if (model == workspace.active() && !documentation.commitPendingEdit()) return false;
+    if (model.session().isDirty() && previewDirectory == null)
+      switch (dialogs.unsaved(modelName(model))) {
         case SAVE -> {
+          workspace.activate(model.modelId());
           if (!save()) return false;
         }
         case DISCARD -> {}
@@ -1652,14 +1682,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         }
       }
     try {
-      workspace.close();
+      workspace.close(model);
     } catch (IOException e) {
       dialogs.error("Close failed", String.valueOf(e.getMessage()));
     }
-    canvases.clear();
-    views.clear();
-    tabs.removeAll();
-    if (previewDirectory != null) {
+    removeEditorsOfClosedModels();
+    if (!workspace.isOpen() && previewDirectory != null) {
       try {
         try (var walk = Files.walk(previewDirectory)) {
           for (var p : walk.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
@@ -1673,8 +1701,23 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return true;
   }
 
+  /** Saves every open model with unsaved changes; false when one failed. */
+  boolean saveAll() {
+    var active = workspace.active();
+    try {
+      for (var model : workspace.models()) {
+        if (!model.session().isDirty()) continue;
+        workspace.activate(model.modelId());
+        if (!save()) return false;
+      }
+      return true;
+    } finally {
+      if (active.isOpen()) workspace.activate(active.modelId());
+    }
+  }
+
   boolean prepareExit() {
-    if (!closeModel()) return false;
+    if (!closeAllModels()) return false;
     for (var dock : docks()) dock.save();
     try {
       settings.save();
@@ -1713,8 +1756,53 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private String modelName() {
-    var s = workspace.state().snapshot();
+    return modelName(workspace.active());
+  }
+
+  private static String modelName(ModelWorkspace model) {
+    var s = model.state().snapshot();
     return ProfileModelTree.label(s, s.modelId());
+  }
+
+  /** The model of an editor tab's component: its canvas's or view's. */
+  private static ModelWorkspace modelOf(Component tab) {
+    if (tab instanceof JComponent c) {
+      if (c.getClientProperty("canvas") instanceof ProfileModelCanvas canvas) return canvas.model();
+      if (c.getClientProperty("view") instanceof ViewEditor view) return view.model();
+    }
+    return null;
+  }
+
+  /** Makes the model of the selected editor tab the active one. */
+  private void activateSelectedTab() {
+    var model = modelOf(tabs.getSelectedComponent());
+    if (model != null && model.isOpen() && model != workspace.active())
+      workspace.activate(model.modelId());
+  }
+
+  /** Makes the open model that holds {@code id} the active one, if another one does. */
+  private void activateOwner(UUID id) {
+    if (id == null || !workspace.isOpen() || workspace.state().snapshot().contains(id)) return;
+    workspace.owner(id).ifPresent(m -> workspace.activate(m.modelId()));
+  }
+
+  /** Removes the editors of models that are no longer open. */
+  private void removeEditorsOfClosedModels() {
+    for (var it = canvases.entrySet().iterator(); it.hasNext(); ) {
+      var e = it.next();
+      if (e.getValue().model().isOpen()) continue;
+      for (int i = tabs.getTabCount() - 1; i >= 0; i--)
+        if (tabs.getComponentAt(i) instanceof JComponent c
+            && c.getClientProperty("canvas") == e.getValue()) tabs.removeTabAt(i);
+      it.remove();
+    }
+    for (var it = views.entrySet().iterator(); it.hasNext(); ) {
+      var e = it.next();
+      if (e.getValue().model().isOpen()) continue;
+      tabs.remove(e.getValue());
+      problemsPanel.showText(e.getKey(), List.of());
+      it.remove();
+    }
   }
 
   // ------------------------------------------------------------------ profiles
@@ -1839,7 +1927,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var dir = dialogs.chooseDirectory("Preview profile: choose the profile folder", "Preview");
     if (dir == null) return;
     var loaded = load(dir);
-    if (loaded == null || !closeModel()) return;
+    if (loaded == null || !closeAllModels()) return;
     var result =
         ProfilePreview.run(loaded.environment(), UUID::randomUUID, workspace.runtime().layouts());
     Path temp;
@@ -2713,6 +2801,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             && c.getClientProperty("canvas") == existing) tabs.setSelectedIndex(i);
       return existing;
     }
+    activateOwner(diagramId);
     var s = workspace.state().snapshot();
     var diagram = s.diagrams().get(diagramId);
     if (diagram == null) return null;
@@ -2794,6 +2883,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       tabs.setSelectedComponent(existing);
       return existing;
     }
+    activateOwner(diagramId);
     var s = workspace.state().snapshot();
     var diagram = s.diagrams().get(diagramId);
     var type = diagram == null ? null : s.environment().diagramType(diagram.type()).orElse(null);
@@ -2985,13 +3075,25 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         gitPanel.show(null);
       } else {
         var stages = Trace.stages("refresh");
-        tree.rebuild(state.snapshot(), state.index());
+        var open = workspace.models();
+        boolean several = open.size() > 1;
+        tree.rebuild(
+            open.stream()
+                .map(
+                    m ->
+                        new ProfileModelTree.Shown(
+                            m.state().snapshot(),
+                            m.state().index(),
+                            m.session().isDirty() && previewDirectory == null))
+                .toList());
         stages.mark("tree");
-        diagramTree.rebuild(state.snapshot());
+        diagramTree.rebuild(open.stream().map(m -> m.state().snapshot()).toList());
         stages.mark("diagram tree");
+        removeEditorsOfClosedModels();
         for (var it = canvases.entrySet().iterator(); it.hasNext(); ) {
           var e = it.next();
-          if (!state.snapshot().diagrams().containsKey(e.getKey())) {
+          var own = e.getValue().model().state().snapshot();
+          if (!own.diagrams().containsKey(e.getKey())) {
             for (int i = tabs.getTabCount() - 1; i >= 0; i--)
               if (tabs.getComponentAt(i) instanceof JComponent c
                   && c.getClientProperty("canvas") == e.getValue()) tabs.removeTabAt(i);
@@ -3001,19 +3103,21 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             for (int i = 0; i < tabs.getTabCount(); i++)
               if (tabs.getComponentAt(i) instanceof JComponent c
                   && c.getClientProperty("canvas") == e.getValue())
-                tabs.setTitleAt(i, state.snapshot().diagrams().get(e.getKey()).name());
+                tabs.setTitleAt(
+                    i,
+                    tabTitle(own.diagrams().get(e.getKey()).name(), e.getValue().model(), several));
           }
         }
         for (var it = views.entrySet().iterator(); it.hasNext(); ) {
           var e = it.next();
-          var d = state.snapshot().diagrams().get(e.getKey());
+          var d = e.getValue().model().state().snapshot().diagrams().get(e.getKey());
           if (d == null || !e.getValue().refresh()) {
             tabs.remove(e.getValue());
             problemsPanel.showText(e.getKey(), List.of());
             it.remove();
           } else {
             int i = tabs.indexOfComponent(e.getValue());
-            if (i >= 0) tabs.setTitleAt(i, d.name());
+            if (i >= 0) tabs.setTitleAt(i, tabTitle(d.name(), e.getValue().model(), several));
           }
         }
         stages.mark("canvases and views");
@@ -3039,6 +3143,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     updateTitle();
   }
 
+  /** A diagram tab's title: its name, and its model's while several models are open. */
+  private static String tabTitle(String diagram, ModelWorkspace model, boolean several) {
+    return several ? diagram + " — " + modelName(model) : diagram;
+  }
+
   /** What the documentation view edits: the tree selection, item or diagram. */
   private TreeRef documentationTarget() {
     var row = tree.selectedRow();
@@ -3048,6 +3157,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private void treeSelected() {
     if (syncing) return;
     var row = tree.selectedRow();
+    if (row != null) activateOwner(row.id());
     if (workspace.isOpen()) documentation.show(workspace.state(), documentationTarget());
     if (row == null) return;
     diagramContext = false;
@@ -3094,14 +3204,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     var s = workspace.state().snapshot();
     var root = s.environment().root();
+    var open = workspace.models();
+    boolean dirty = previewDirectory == null && open.stream().anyMatch(m -> m.session().isDirty());
     titleListener.accept(
-        (workspace.session().isDirty() && previewDirectory == null ? "*" : "")
+        (dirty ? "*" : "")
             + (previewDirectory != null ? "Preview of " : "")
             + modelName()
-            + " — "
-            + root.label()
-            + " "
-            + root.packageVersion()
+            + (open.size() > 1
+                ? " (+" + (open.size() - 1) + ")"
+                : " — " + root.label() + " " + root.packageVersion())
             + (project == null ? "" : " — " + project.name())
             + " — Architect");
   }
@@ -3142,6 +3253,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("addProfile", "Add Profile Version to Project…", null, this::addProfileVersion);
     define("upgradeProject", "Upgrade Models of a Profile…", null, this::upgradeProfileModels);
     define("save", "Save", key(KeyEvent.VK_S, 0), this::save);
+    define("saveAll", "Save All", key(KeyEvent.VK_S, InputEvent.ALT_DOWN_MASK), this::saveAll);
     define("saveCopy", "Save a Copy…", null, this::saveCopy);
     define(
         "settings",
@@ -3157,6 +3269,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           activeView().ifPresent(v -> closeDiagram(v.diagramId()));
         });
     define("close", "Close Model", null, this::closeModel);
+    define("closeAll", "Close All Models", null, this::closeAllModels);
     var palette = define("palette", "Palette", null, () -> {});
     palette.putValue(Action.SELECTED_KEY, settings.integer("palette.visible").orElse(1) != 0);
     palette.addPropertyChangeListener(
@@ -3269,8 +3382,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     for (var name :
         List.of(
             "save",
+            "saveAll",
             "saveCopy",
             "close",
+            "closeAll",
             "reload",
             "info",
             "newElement",
@@ -3370,7 +3485,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         });
     fillRecent();
     file.addSeparator();
-    for (var name : List.of("save", "saveCopy", "reload"))
+    for (var name : List.of("save", "saveAll", "saveCopy", "reload"))
       file.add(new JMenuItem(actions.get(name)));
     file.addSeparator();
     for (var name : List.of("import", "exportModel", "export", "exportPng", "exportCsv"))
@@ -3386,6 +3501,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     file.addSeparator();
     file.add(new JMenuItem(actions.get("closeDiagram")));
     file.add(new JMenuItem(actions.get("close")));
+    file.add(new JMenuItem(actions.get("closeAll")));
     file.add(new JMenuItem(actions.get("exit")));
     bar.add(file);
 
@@ -3626,6 +3742,15 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     menu.addSeparator();
     menu.add(new JMenuItem(actions.get("usages")));
     menu.add(new JMenuItem(actions.get("delete")));
+    // A model's own row closes it (selecting the row made it the active model).
+    var row = tree.selectedRow();
+    if (row != null
+        && !row.diagram()
+        && workspace.isOpen()
+        && row.id().equals(workspace.state().snapshot().modelId())) {
+      menu.addSeparator();
+      menu.add(new JMenuItem(actions.get("close")));
+    }
     menu.show(invoker, x, y);
   }
 }

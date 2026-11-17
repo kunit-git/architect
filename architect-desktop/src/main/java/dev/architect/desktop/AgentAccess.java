@@ -52,8 +52,9 @@ public final class AgentAccess implements AutoCloseable {
         new ProfileModelWorkspace.Listener() {
           @Override
           public void workspaceChanged() {
-            var current = workspace.isOpen() ? workspace.session() : null;
-            if (endpoint != null && current != bound) disable();
+            // Agents keep their model while another open model becomes active.
+            if (endpoint != null && (bound == null || bound.status() == Session.Status.CLOSED))
+              disable();
           }
         });
   }

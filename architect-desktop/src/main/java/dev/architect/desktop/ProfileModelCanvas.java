@@ -48,6 +48,11 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     }
   }
 
+  /** The model this canvas's diagram belongs to. */
+  ModelWorkspace model() {
+    return workspace;
+  }
+
   private final ModelWorkspace workspace;
   private final UUID diagramId;
   private final Consumer<Exception> failures;
@@ -849,7 +854,10 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
                         .find(item)
                         .map(dev.architect.profiles.model.ForeignModels.Foreign::item))
             .orElse(null);
-    if (it == null) return;
+    if (it == null) {
+      status("Save the model that owns this element to show it in other models");
+      return;
+    }
     Edit edit;
     if (env.isConnection(it.stereotype())) edit = new AddEdge(diagramId, item);
     else {
