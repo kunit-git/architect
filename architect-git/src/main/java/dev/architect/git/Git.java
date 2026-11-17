@@ -483,21 +483,36 @@ public final class Git {
   /** Stages the given repository paths, including deletions. */
   public void stage(Collection<String> paths) throws IOException {
     if (paths.isEmpty()) return;
-    var args = new ArrayList<>(List.of("add", "-A", "--"));
-    args.addAll(paths);
-    require(args.toArray(String[]::new));
+    withPathspecs(List.of("add", "-A"), paths);
   }
 
   /** Removes the given paths from the index, keeping the work tree. */
   public void unstage(Collection<String> paths) throws IOException {
     if (paths.isEmpty()) return;
-    var args =
-        new ArrayList<>(
-            commitId("HEAD") == null
-                ? List.of("rm", "--cached", "--quiet", "-r", "--")
-                : List.of("restore", "--staged", "--"));
-    args.addAll(paths);
-    require(args.toArray(String[]::new));
+    withPathspecs(
+        commitId("HEAD") == null
+            ? List.of("rm", "--cached", "--quiet", "-r")
+            : List.of("restore", "--staged"),
+        paths);
+  }
+
+  /**
+   * Runs a command on the given paths, passed NUL-separated on standard input rather than as
+   * arguments, so that any number of paths fits (the command line is limited to about 1 MB on macOS
+   * and Linux and 32 KB on Windows).
+   */
+  private void withPathspecs(List<String> command, Collection<String> paths) throws IOException {
+    var args = new ArrayList<>(command);
+    args.addAll(List.of("--pathspec-from-file=-", "--pathspec-file-nul"));
+    var input = new ByteArrayOutputStream();
+    for (var path : paths) {
+      input.writeBytes(path.getBytes(StandardCharsets.UTF_8));
+      input.write(0);
+    }
+    var out = run(args, input.toByteArray(), Map.of());
+    if (out.exitCode() != 0)
+      throw new GitException(
+          "git " + args.getFirst() + " failed: " + out.error().trim(), out.exitCode(), out.error());
   }
 
   /**

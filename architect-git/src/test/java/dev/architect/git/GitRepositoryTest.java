@@ -133,6 +133,22 @@ class GitRepositoryTest {
   }
 
   @Test
+  void stagesAndUnstagesMorePathsThanFitOnACommandLine() throws Exception {
+    // About 1.5 MB of paths: more than ARG_MAX on macOS (1 MB) and far beyond Windows (32 KB).
+    var dir = Files.createDirectories(repo.dir().resolve("many"));
+    var paths = new ArrayList<String>();
+    for (int i = 0; i < 7_000; i++) {
+      var name = String.format("%05d-%s.txt", i, "x".repeat(200));
+      Files.writeString(dir.resolve(name), "file " + i + "\n");
+      paths.add("many/" + name);
+    }
+    git.stage(paths);
+    assertEquals(paths.size(), git.status().stagedPaths().size());
+    git.unstage(paths);
+    assertEquals(List.of(), git.status().stagedPaths());
+  }
+
+  @Test
   void readsTheModelOfAnyCommitWithoutTouchingTheWorkTree() throws Exception {
     commitOn("feature", rename(BILLING, "Theirs"));
     repo.require("checkout", "-q", "main");
