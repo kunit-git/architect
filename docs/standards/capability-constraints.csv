@@ -1,0 +1,129 @@
+code,profile,capability,version,reason
+BINARY_SPECIALIZATION,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (implied specializations of Links::BinaryLink)"
+DISTINGUISHABLE_MEMBERS,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (memberships with names and short names, inherited ones included)"
+EXPRESSION_SYNTAX,org.architect.kerml,org.architect.kerml.semantics,1,needs the expression parser and name resolution of the KerML text notation
+FEATURE_VARIABILITY,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (whether the featuring type is an occurrence)"
+FILTER_BOOLEAN,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model; the condition's type comes from expression typing"
+KIND_SPECIALIZATION,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (the kinds of classifier that may specialize each other)"
+MEMBER_HIDES_INHERITED,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (inherited memberships)"
+METADATA_METACLASS,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (metaclasses of the resident KerML library)"
+MULTIPLICITY_INVALID,org.architect.kerml,org.architect.kerml.semantics,1,needs the expression parser and name resolution of the KerML text notation (bounds are expressions)
+NAME_UNRESOLVED,org.architect.kerml,org.architect.kerml.semantics,1,needs the expression parser and name resolution of the KerML text notation
+REDEFINITION_CONFORMANCE,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model"
+REDEFINITION_FEATURING_TYPES,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model"
+SUBSETTING_UNIQUENESS,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (implied subsettings included)"
+UNIT_MISMATCH,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model; also needs quantity and unit libraries"
+VALUE_OVERRIDING,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model (inherited feature values)"
+VALUE_TYPE_MISMATCH,org.architect.kerml,org.architect.kerml.semantics,1,"needs the KerML semantic model (implied specializations, featuring and redefinition), built once in Java per model; also needs expression typing"
+GUARD_BOOLEAN,org.architect.sysml2,org.architect.sysml2.semantics,1,needs the SysML 2 semantic model on top of KerML's; the guard's type comes from expression typing
+PARALLEL_STATE_TRANSITIONS,org.architect.sysml2,org.architect.sysml2.semantics,1,needs the SysML 2 semantic model on top of KerML's (subactions of parallel states)
+REFERENCED_FEATURE_KIND,org.architect.sysml2,org.architect.sysml2.semantics,1,needs the SysML 2 semantic model on top of KerML's (the kind each referencing usage requires)
+TRIGGER_ARGUMENT,org.architect.sysml2,org.architect.sysml2.semantics,1,needs the SysML 2 semantic model on top of KerML's; trigger arguments are typed expressions
+VARIATION_SPECIALIZATION,org.architect.sysml2,org.architect.sysml2.semantics,1,needs the SysML 2 semantic model on top of KerML's (implied specializations of variations)
+ACTION_EXECUTION_ACTION,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+ACTION_INPUT_PIN_ACTION,org.architect.uml,org.architect.uml.rules,1,"checks the pins and flows of a nested action against UML's action input pin semantics, which depend on the action's metaclass"
+ACTION_NOT_A_FUNCTION,org.architect.uml,org.architect.uml.rules,1,"needs the behavioral context of the action (the classifier executing its activity) and its features, resolved through generalizations"
+ACTION_PIN_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"the pins an action requires depend on its metaclass and on the operation or behavior it calls; matches two ordered lists position by position (pins to parameters), which the rule language cannot index"
+ACTION_PIN_MISSING,org.architect.uml,org.architect.uml.rules,1,the pins an action requires depend on its metaclass and on the operation or behavior it calls
+ACTION_REFERENCE_MISSING,org.architect.uml,org.architect.uml.rules,1,"which reference UML requires differs per action and clause metaclass, a table kept with the UML actions in Java"
+ACTIVITY_EDGE_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+ACTIVITY_PARAMETER_NODES,org.architect.uml,org.architect.uml.rules,1,pairs parameters with activity parameter nodes and counts their incoming and outgoing flows per direction
+ACTIVITY_PARAMETER_NODE_MISSING,org.architect.uml,org.architect.uml.rules,1,"pairs parameters with activity parameter nodes, counting two for an inout parameter"
+ASSOCIATION_CLASS_SELF_END,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+ASSOCIATION_END_UNTYPED,org.architect.uml,org.architect.uml.rules,1,"association ends may be owned by the association or by the end types (navigable ends), resolved through UML's member-end derivation"
+ASSOCIATION_SPECIALIZED_END_NUMBER,org.architect.uml,org.architect.uml.rules,1,"compares member-end counts of an association and its generals, where member ends are derived in Java"
+ASSOCIATION_SPECIALIZED_END_TYPES,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute; matches two ordered lists position by position (pins to parameters), which the rule language cannot index"
+BEHAVIOR_SPECIFICATION_NOT_FEATURE,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility
+BEHAVIOR_SPECIFICATION_NOT_UNIQUE,org.architect.uml,org.architect.uml.rules,1,compares behaviors of the context classifier including inherited ones
+CALL_OPERATION_TARGET,org.architect.uml,org.architect.uml.rules,1,"needs UML namespace semantics: inherited and imported members and visibility; the target may be a port, whose type's features are inherited"
+CALL_PINS_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"matches two ordered lists position by position (pins to parameters), which the rule language cannot index"
+CLASSIFIER_ARGUMENT_NOT_CONSTRAINED,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute (substitutions included)"
+COLLABORATION_USE_CONNECTORS,org.architect.uml,org.architect.uml.rules,1,"needs the connectors between the bound elements, matched role by role against the collaboration's connected roles"
+COMBINED_FRAGMENT_BREAK,org.architect.uml,org.architect.uml.rules,1,"compares covered lifelines of the fragment with those of its enclosing interaction or operand, as computed from fragments"
+COMPOSITE_END_MULTIPLICITY,org.architect.uml,org.architect.uml.rules,1,reads the aggregation of the opposite member end and parses the multiplicity text
+CONDITIONAL_NODE_CLAUSES,org.architect.uml,org.architect.uml.rules,1,"checks that sets of nodes partition a structure, which needs set equality over computed collections"
+CONNECTION_POINT_NOT_OF_SUBMACHINE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions (a state's submachine)
+CONNECTOR_END_MULTIPLICITY,org.architect.uml,org.architect.uml.rules,1,"compares multiplicity ranges, parsed from text, for inclusion"
+CONNECTOR_END_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility (roles and the ports of their types)
+CONNECTOR_INTERFACE_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"provided and required interfaces of ports and parts are derived in Java, and matching them needs interface conformance"
+CONNECTOR_TYPE_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute; matches two ordered lists position by position (pins to parameters), which the rule language cannot index"
+CONTINUATION_PLACEMENT,org.architect.uml,org.architect.uml.rules,1,"needs operand fragment order, covered lifelines and the matching continuations of sibling operands"
+DECISION_INPUT_PARAMETERS,org.architect.uml,org.architect.uml.rules,1,the parameters the decision input needs depend on whether its flows carry objects or control
+DEPLOYMENT_SPECIFICATION_ELEMENTS,org.architect.uml,org.architect.uml.rules,1,follows deployments from the deployment target to the deployed artifacts' manifested elements
+DUPLICATE_NAME,org.architect.uml,org.architect.uml.rules,1,"UML distinguishability depends on the metaclasses of two members (isDistinguishableFrom), not only on equal names; candidate for a schema 2 rule when this package version is next cut: a model rule keyed by name within the owner, if kinds are exposed to rules"
+DUPLICATE_PARAMETER_NAME,org.architect.uml,org.architect.uml.rules,1,candidate for a schema 2 rule when this package version is next cut: a model rule keyed by name within the owning operation; kept in Java until then
+DUPLICATE_PARAMETER_SET,org.architect.uml,org.architect.uml.rules,1,"compares parameter sets as sets of parameters, which needs set equality"
+EXCEPTION_HANDLER_BODY,org.architect.uml,org.architect.uml.rules,1,"matches two ordered lists position by position (pins to parameters), which the rule language cannot index (output pins against the protected node's)"
+EXCEPTION_HANDLER_TYPE,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+EXTENDED_SIGNATURE_MISSING,org.architect.uml,org.architect.uml.rules,1,"needs the template signatures of the classifier's generals, through redefinable template signatures"
+EXTENSION_POINT_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility (extension points of the extended use case and its generals)
+FORK_TARGETS_NOT_ORTHOGONAL,org.architect.uml,org.architect.uml.rules,1,"needs the regions of an orthogonal state the transitions enter, through nested states"
+FUNCTION_PARAMETER_TYPES,org.architect.uml,org.architect.uml.rules,1,"checks that data type attributes are data types recursively, through generalizations"
+GATE_MATCHING,org.architect.uml,org.architect.uml.rules,1,matches formal and actual gates by name and message direction across interaction uses and combined fragments
+GENERAL_ORDERING_CYCLE,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build"
+GROUP_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+INFORMATION_FLOW_REALIZATION,org.architect.uml,org.architect.uml.rules,1,"compares the flow's sources and targets with those of each realizing relationship, which are of several metaclasses"
+INFORMATION_ITEM_FLOWS,org.architect.uml,org.architect.uml.rules,1,follows represented information items and the flows that convey them between classifiers
+INTERACTION_REFERENCE_MISSING,org.architect.uml,org.architect.uml.rules,1,which reference UML requires differs per fragment metaclass
+INTERACTION_USE_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build; also matches arguments to parameters by position"
+INTERRUPTING_EDGE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+INVALID_GENERALIZATION,org.architect.uml,org.architect.uml.rules,1,"compares the metaclasses of the general and the specific classifier through UML's metaclass hierarchy, which is not the profile's stereotype hierarchy"
+INVALID_MULTIPLICITY,org.architect.uml,org.architect.uml.rules,1,"parses text against a grammar; the rule language has no pattern matching (n, n..m, n..*)"
+INVALID_NAME,org.architect.uml,org.architect.uml.rules,1,tests a name for control characters; the rule language has no character classes
+INVALID_TAG_VALUE,org.architect.uml,org.architect.uml.rules,1,"decodes a tagged value against the type of its tag definition, which is a model element"
+INVALID_UNLIMITED_NATURAL,org.architect.uml,org.architect.uml.rules,1,parses text against a grammar; the rule language has no pattern matching
+JOIN_SOURCES_NOT_ORTHOGONAL,org.architect.uml,org.architect.uml.rules,1,"needs the regions of an orthogonal state the transitions leave, through nested states"
+LIFELINE_REPRESENTS,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility of the interaction's context
+LIFELINE_TYPE_MISMATCH,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+LINK_END_DATA,org.architect.uml,org.architect.uml.rules,1,matches end data and qualifier values to the association's member ends and qualifiers by position
+LINK_NOT_CONFORMING,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+LOOP_NODE_PARTS,org.architect.uml,org.architect.uml.rules,1,"checks that sets of nodes partition a structure, which needs set equality over computed collections"
+MEMBERS_NOT_DISTINGUISHABLE,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility; distinguishability depends on metaclasses
+MESSAGE_AFTER_DESTRUCTION,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build"
+MESSAGE_BEFORE_CREATION,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build"
+MESSAGE_CONNECTOR,org.architect.uml,org.architect.uml.rules,1,needs the parts the lifelines represent and the connectors joining them in the context's internal structure
+MESSAGE_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,compares the lifelines covered by the message's occurrences with those of its interaction
+MESSAGE_SIGNATURE,org.architect.uml,org.architect.uml.rules,1,"matches the message's sort, signature and arguments, positionally, with conformance of argument values"
+MULTIPLE_CREATE_MESSAGES,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build"
+NESTED_GROUP_OVERLAP,org.architect.uml,org.architect.uml.rules,1,compares a node's partitions with the transitive super- and subpartitions of each
+OBJECT_FLOW_BEHAVIOR_PARAMETERS,org.architect.uml,org.architect.uml.rules,1,counts in and out parameters per direction and checks their types against the flow's ends
+OBJECT_FLOW_ENDS,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute; also parses upper bounds and the weight"
+OBJECT_NODE_SELECTION_PARAMETERS,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+OPERATION_DEFAULT_SIGNATURE,org.architect.uml,org.architect.uml.rules,1,"matches two ordered lists position by position (pins to parameters), which the rule language cannot index"
+PARTITION_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+PARTITION_REPRESENTS,org.architect.uml,org.architect.uml.rules,1,"compares what nested partitions represent with what their enclosing partition represents, through ownership and typing"
+PART_DECOMPOSITION_PART,org.architect.uml,org.architect.uml.rules,1,needs the internal structure of the lifeline's context and what the lifeline represents
+PART_WITH_PORT_AMBIGUOUS,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility (the ports of the parts' types)
+PART_WITH_PORT_MISMATCH,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility (the ports of the part's type)
+PIN_FLOW_OUT_OF_NODE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions (inside or outside a structured activity node)
+PROFILE_NOT_APPLIED,org.architect.uml,org.architect.uml.rules,1,follows profile applications of every enclosing package and the profiles they import
+PROTOCOL_STATE_MACHINE_CONTENTS,org.architect.uml,org.architect.uml.rules,1,"inspects pseudostate kinds, state behaviors and transition kinds of every region of the machine, nested states included"
+PROTOCOL_TRANSITION_OPERATION,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility of the context classifier
+PROTOCOL_TRANSITION_OUTSIDE_PROTOCOL,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions (the state machine owning the transition's region)
+READ_SELF_CONTEXT,org.architect.uml,org.architect.uml.rules,1,needs the action's behavioral context and whether its behavior is the method of a static operation
+RECEPTION_SIGNAL_STRUCTURE,org.architect.uml,org.architect.uml.rules,1,"matches two ordered lists position by position (pins to parameters), which the rule language cannot index (parameters against signal attributes, inherited ones included)"
+REDEFINED_LEAF,org.architect.uml,org.architect.uml.rules,1,"follows redefinitions, which UML keeps on several metaclasses under different properties"
+REDEFINITION_INCONSISTENT,org.architect.uml,org.architect.uml.rules,1,"redefinition consistency differs per metaclass (operations, properties, states, behaviors) and needs conformance"
+REDEFINITION_OUT_OF_CONTEXT,org.architect.uml,org.architect.uml.rules,1,needs the redefinition contexts of both elements and their generalizations
+REDUCER_PARAMETERS,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute"
+REDUNDANT_INTERFACE,org.architect.uml,org.architect.uml.rules,1,"provided and required interfaces are derived in Java (org.architect.uml.text), through realizations, usages and ports"
+REPLY_WITHOUT_CALL,org.architect.uml,org.architect.uml.rules,1,"needs the interaction's occurrence order across lifelines (its traces), a partial order the rule language cannot build"
+REQUIRED_STEREOTYPE_MISSING,org.architect.uml,org.architect.uml.rules,1,follows applied profiles to required extensions and the metaclasses they extend
+ROLE_BINDING_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions
+SELF_EXTEND,org.architect.uml,org.architect.uml.rules,1,candidate for a schema 2 rule when this package version is next cut: an item rule comparing the extended case with the owner; kept in Java until then
+STEREOTYPE_NAME_CLASH,org.architect.uml,org.architect.uml.rules,1,"compares the name with UML's keyword list, kept with the UML notation in Java"
+STEREOTYPE_NOT_APPLICABLE,org.architect.uml,org.architect.uml.rules,1,compares the element's metaclass with the extended metaclasses through UML's metaclass hierarchy
+STRUCTURAL_FEATURE_NOT_ACCESSIBLE,org.architect.uml,org.architect.uml.rules,1,needs UML namespace semantics: inherited and imported members and visibility
+SUBSETTING_INCONSISTENT,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute; also compares multiplicity ranges"
+SUBSETTING_OUT_OF_CONTEXT,org.architect.uml,org.architect.uml.rules,1,needs the subsetting contexts of both properties and their generalizations
+TAG_DEFINITION_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,compares the tag definition's owner with the applied stereotype and its generals
+TAG_DEFINITION_TYPE,org.architect.uml,org.architect.uml.rules,1,"tests whether the type is a primitive type, including the resident primitive type library"
+TEMPLATE_ARGUMENT_INCOMPATIBLE,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute (template parameter kinds included)"
+TEMPLATE_SUBSTITUTION_FORMAL,org.architect.uml,org.architect.uml.rules,1,"compares the substitution's formal with the parameters of the bound signature, inherited signatures included"
+TIME_EVENT_NEGATIVE,org.architect.uml,org.architect.uml.rules,1,"evaluates the time expression, a UML value specification"
+TRANSITION_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions (the state machine owning each vertex through regions)
+UNBOUND_CALL_BEHAVIOR_ACTION,org.architect.uml,org.architect.uml.rules,1,candidate for a schema 2 rule when this package version is next cut: an item rule testing that behavior is present; kept in Java until then
+UNBOUND_CALL_OPERATION_ACTION,org.architect.uml,org.architect.uml.rules,1,candidate for a schema 2 rule when this package version is next cut: an item rule testing that operation is present; kept in Java until then
+USE_CASE_ASSOCIATION,org.architect.uml,org.architect.uml.rules,1,needs the association's member ends and the subjects of the use cases at each end
+VALUE_PIN_TYPE,org.architect.uml,org.architect.uml.rules,1,"type conformance follows generalizations, redefinitions and template bindings across the model, which the rule language cannot compute; the value is a UML value specification"
+VARIABLE_OUT_OF_SCOPE,org.architect.uml,org.architect.uml.rules,1,resolves which namespace or region an element is in through nested owners and redefinitions

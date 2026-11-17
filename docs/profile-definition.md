@@ -834,6 +834,15 @@ Profile upgrade previews and rollback, `profile new` and `profile pack` remain i
 [roadmap](roadmap.md#profile-lifecycle). Layout, constraint and derived-value capabilities are
 installed with bundled UML; UML XMI and diagram interchange are implemented in its adapter.
 
+Capabilities are installed with an Architect release: a custom profile can declare only those that
+ship, and a custom Java check or derivation needs a source contribution to Architect. Loading
+capabilities from a plug-in directory is future work and needs its own ADR. The Java share of the
+bundled languages is listed in
+[standards/capability-constraints.csv](standards/capability-constraints.csv): one row per
+capability-backed constraint with its capability, version and the reason it needs Java, kept
+complete by `CapabilityContractCoverageTest`. A constraint moves to a rule file only when a new
+version of its package is cut anyway; the rows marked as candidates are the first to move.
+
 ## 13. Bundled profiles
 
 Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1)

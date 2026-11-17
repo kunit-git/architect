@@ -83,6 +83,74 @@ class CapabilityContractCoverageTest {
     return out;
   }
 
+  /**
+   * Rows {@code code,profile,capability,version} of every capability-backed constraint of the
+   * bundled packages, the capability version as the declaring manifest pins it.
+   */
+  static SortedSet<String> declared() throws Exception {
+    var out = new TreeSet<String>();
+    for (var profile : PROFILES) {
+      var dir = root().resolve(profile);
+      var manifest = (JsonObject) StrictJson.parse(Files.readAllBytes(dir.resolve("profile.json")));
+      var id = ((JsonString) manifest.members().get("id")).value();
+      var versions = new HashMap<String, String>();
+      if (manifest.members().get("capabilities")
+          instanceof dev.architect.model.json.JsonValue.JsonArray caps)
+        for (var c : caps.elements()) {
+          var o = (JsonObject) c;
+          versions.put(
+              ((JsonString) o.members().get("id")).value(),
+              ((dev.architect.model.json.JsonValue.JsonNumber) o.members().get("version"))
+                  .lexeme());
+        }
+      var rules = dir.resolve("rules");
+      if (!Files.isDirectory(rules)) continue;
+      try (var files = Files.list(rules)) {
+        for (var file : files.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+          var json = (JsonObject) StrictJson.parse(Files.readAllBytes(file));
+          if (json.members().get("capability") instanceof JsonString capability
+              && json.members().get("code") instanceof JsonString code)
+            out.add(
+                String.join(
+                    ",",
+                    code.value(),
+                    id,
+                    capability.value(),
+                    versions.getOrDefault(capability.value(), "?")));
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The Java share stays visible (FIX_ARCH.md P4d): {@code
+   * docs/standards/capability-constraints.csv} has one row per capability-backed constraint of a
+   * bundled package, with its capability, the version the package pins and why it needs Java. A new
+   * one without a row fails, and so does a row whose constraint moved to a rule file or changed
+   * capability or version.
+   */
+  @Test
+  void everyCapabilityBackedConstraintSaysWhyItNeedsJava() throws Exception {
+    var csv = Files.readAllLines(root().resolve("docs/standards/capability-constraints.csv"));
+    assertEquals("code,profile,capability,version,reason", csv.getFirst());
+    var rows = new TreeSet<String>();
+    for (var line : csv.subList(1, csv.size())) {
+      var cells = line.split(",", 5);
+      assertEquals(5, cells.length, line);
+      var reason = cells[4].replace("\"", "").strip();
+      assertTrue(reason.length() >= 20, "a reason that says why: " + line);
+      assertTrue(rows.add(String.join(",", cells[0], cells[1], cells[2], cells[3])), line);
+    }
+    var declared = declared();
+    var missing = new TreeSet<>(declared);
+    missing.removeAll(rows);
+    assertEquals(Set.of(), missing, "capability-backed constraints without a row; add one");
+    var stale = new TreeSet<>(rows);
+    stale.removeAll(declared);
+    assertEquals(Set.of(), stale, "rows of no capability-backed constraint; remove or update them");
+  }
+
   @Test
   void everyCapabilityBackedConstraintIsExercisedByATestOrListed() throws Exception {
     var constraints = capabilityConstraints();

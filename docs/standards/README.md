@@ -145,3 +145,12 @@ The recorded differences on 2026-11-16 (17), by cause:
   [sysml-coverage.csv](sysml-coverage.csv), with outcomes `implemented`, `partial`, `derived`,
   `folded`, `abstract`, `library`, `scope` and `open` and evidence in the bundled profile.
   `Sysml2CoverageTest` checks them and lets the number of open rows only fall.
+
+## Capability-backed constraints
+
+[capability-constraints.csv](capability-constraints.csv) lists every constraint of a bundled
+package that a Java capability checks, with the capability and version the package pins and the
+reason the rule language cannot express it (FIX_ARCH.md P4d). `CapabilityContractCoverageTest`
+fails when a capability-backed constraint has no row or a row no longer matches one. Rows whose
+reason starts with "candidate" could become schema 2 rules when their package's next version is
+cut.
