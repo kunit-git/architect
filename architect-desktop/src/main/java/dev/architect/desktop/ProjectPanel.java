@@ -27,7 +27,7 @@ final class ProjectPanel extends JPanel {
 
   private final JTree tree = new JTree(new DefaultMutableTreeNode("No project"));
   private final Consumer<ModelEntry> open;
-  private UUID current;
+  private Set<UUID> openModels = Set.of();
 
   ProjectPanel(Consumer<ModelEntry> open) {
     super(new BorderLayout());
@@ -49,7 +49,7 @@ final class ProjectPanel extends JPanel {
             var font = t.getFont();
             if (value instanceof DefaultMutableTreeNode n
                 && n.getUserObject() instanceof ModelRow m
-                && m.entry().id().equals(current)) setFont(font.deriveFont(Font.BOLD));
+                && openModels.contains(m.entry().id())) setFont(font.deriveFont(Font.BOLD));
             else setFont(font);
             return this;
           }
@@ -75,9 +75,9 @@ final class ProjectPanel extends JPanel {
     return true;
   }
 
-  /** Shows {@code project} (null: none) with {@code currentModel} marked. */
-  void show(Project project, UUID currentModel, Capabilities capabilities) {
-    current = currentModel;
+  /** Shows {@code project} (null: none) with its {@code open} models marked. */
+  void show(Project project, Set<UUID> open, Capabilities capabilities) {
+    this.openModels = Set.copyOf(open);
     if (project == null) {
       tree.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("No project")));
       return;

@@ -30,10 +30,14 @@ abstract class ViewEditor extends JPanel {
   final JLabel summary = new JLabel();
   private Consumer<UUID> selectionListener = id -> {};
 
+  /** The model the view's diagram belongs to: the active one when the view was opened. */
+  private final ModelWorkspace model;
+
   ViewEditor(ModelHost host, UUID diagramId) {
     super(new BorderLayout());
     this.host = host;
     this.diagramId = diagramId;
+    this.model = host.workspace().active();
     toolbar.setLayout(new BoxLayout(toolbar, BoxLayout.Y_AXIS));
     add(toolbar, BorderLayout.NORTH);
     var status = new JPanel(new FlowLayout(FlowLayout.LEADING, 6, 2));
@@ -51,6 +55,10 @@ abstract class ViewEditor extends JPanel {
 
   UUID diagramId() {
     return diagramId;
+  }
+
+  ModelWorkspace model() {
+    return model;
   }
 
   /** Called with the element the user selects in the view. */
@@ -74,7 +82,7 @@ abstract class ViewEditor extends JPanel {
   // ------------------------------------------------------------------ model access
 
   Snapshot snapshot() {
-    return host.workspace().state().snapshot();
+    return model.state().snapshot();
   }
 
   ProfileEnvironment env() {
@@ -82,7 +90,7 @@ abstract class ViewEditor extends JPanel {
   }
 
   Optional<Diagram> diagram() {
-    return host.workspace().isOpen()
+    return model.isOpen()
         ? Optional.ofNullable(snapshot().diagrams().get(diagramId))
         : Optional.empty();
   }
@@ -92,7 +100,7 @@ abstract class ViewEditor extends JPanel {
   }
 
   ViewQuery query() {
-    var state = host.workspace().state();
+    var state = model.state();
     return new ViewQuery(state.snapshot(), state.index());
   }
 
@@ -166,7 +174,7 @@ abstract class ViewEditor extends JPanel {
    */
   UUID pickScope(String title) {
     var s = snapshot();
-    var state = host.workspace().state();
+    var state = model.state();
     var choices = new ArrayList<Dialogs.Choice>();
     var stack = new ArrayDeque<Item>();
     stack.push(s.item(s.modelId()).orElseThrow());

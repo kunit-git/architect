@@ -427,6 +427,159 @@ class ProjectWindowTest {
                 panel.workspace().state().snapshot().item(payments).isPresent(), "cancelled"));
   }
 
+  /** A project of the services landscape and an empty Search model; returns their folders. */
+  List<Path> twoModelProject() throws Exception {
+    var caps = UmlSamples.capabilities();
+    var source = temp.resolve("outside/landscape");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            source, dev.architect.testkit.ServicesModel.build())) {}
+    var project = Project.create(temp.resolve("p"), "Services");
+    var imported = project.importModel(source, caps);
+    var b = imported.project().createModel("Search", dev.architect.testkit.TestProfiles.services());
+    return List.of(b.project().folder(imported.model()), b.project().folder(b.model()));
+  }
+
+  UUID addTeam(String name) {
+    return panel
+        .workspace()
+        .execute(
+            new dev.architect.commands.generic.CreateItem(
+                dev.architect.testkit.ServicesModel.stereotype("Team"),
+                panel.workspace().state().snapshot().modelId(),
+                Map.of("name", new dev.architect.model.generic.Value.Text(name))))
+        .created()
+        .getFirst();
+  }
+
+  @Test
+  void modelsOfTheProjectOpenSideBySideAndCloseOneByOne() throws Exception {
+    var folders = twoModelProject();
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          assertTrue(panel.open(folders.get(1)), dialogs.asked.toString());
+          assertEquals(2, panel.workspace().models().size(), "the first model stays open");
+          assertEquals("Search", modelName());
+          assertTrue(titles.getLast().startsWith("Search (+1) — Services"), titles.getLast());
+
+          // Each model is a top-level row of the tree.
+          var labels = panel.tree().labels();
+          assertTrue(labels.contains("Shop landscape"), labels.toString());
+          assertTrue(labels.contains("Search"), labels.toString());
+          assertTrue(labels.contains("Payments"), "the other model's contents too");
+
+          // An unsaved element is not seen by the other model until saved.
+          var team = addTeam("Search team");
+          assertTrue(panel.tree().labels().contains("* Search"), "unsaved models are marked");
+          var landscape = panel.workspace().models().getFirst();
+          assertTrue(landscape.state().foreign().find(team).isEmpty());
+          assertTrue(panel.save());
+          assertEquals("Search", landscape.state().foreign().find(team).orElseThrow().modelName());
+
+          // Selecting an element of the other model makes that model active.
+          assertTrue(panel.tree().select(payments));
+          assertEquals("Shop landscape", modelName());
+
+          // Opening an open model again only activates it.
+          assertTrue(panel.open(folders.get(1)));
+          assertEquals("Search", modelName());
+          assertEquals(2, panel.workspace().models().size());
+
+          // Closing the active model asks about its own unsaved changes and keeps the other one.
+          addTeam("Unsaved");
+          dialogs.then(Dialogs.Unsaved.DISCARD);
+          assertTrue(panel.closeModel());
+          assertEquals("unsaved: Search", dialogs.last());
+          assertEquals(1, panel.workspace().models().size());
+          assertEquals("Shop landscape", modelName());
+          assertFalse(panel.tree().labels().contains("Search"), panel.tree().labels().toString());
+        });
+  }
+
+  @Test
+  void quittingAsksAboutEveryUnsavedModelAndCancelKeepsThemOpen() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          addTeam("A");
+          assertTrue(panel.open(folders.get(1)));
+          addTeam("B");
+          dialogs.then(Dialogs.Unsaved.DISCARD, Dialogs.Unsaved.CANCEL);
+          assertFalse(panel.prepareExit());
+          assertEquals(
+              List.of("unsaved: Shop landscape", "unsaved: Search"),
+              dialogs.asked.subList(dialogs.asked.size() - 2, dialogs.asked.size()));
+          assertEquals(1, panel.workspace().models().size(), "the cancelled one stays open");
+          assertTrue(panel.workspace().session().isDirty());
+        });
+  }
+
+  @Test
+  void agentsOpenTheProjectsModelsIntoTheWindowAndKeepAccessWhileItIsOpen() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          panel.agents().toggle();
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    var agent =
+        Edt.call(
+            () -> panel.agentAccess().addClient("Agent", dev.architect.mcp.AccessMode.READ_WRITE));
+    var tools = Edt.call(() -> panel.agentAccess().endpoint().orElseThrow().tools());
+    var names =
+        tools.specs(dev.architect.mcp.AccessMode.READ_WRITE).stream()
+            .map(dev.architect.mcp.McpTools.Spec::id)
+            .toList();
+    assertTrue(names.contains("open_model"), names.toString());
+
+    // Called from a server thread: the model opens in the window, the user's model stays active.
+    var opened = tools.call(agent.client(), "open_model", Map.of("model", "Search"));
+    assertEquals("Search", ((Map<?, ?>) opened.get("model")).get("name"));
+    Edt.run(
+        () -> {
+          assertEquals(2, panel.workspace().models().size());
+          assertEquals("Shop landscape", modelName());
+          assertTrue(panel.tree().labels().contains("Search"));
+        });
+    assertEquals(
+        "MODEL_REQUIRED",
+        assertThrows(
+                dev.architect.mcp.ToolError.class,
+                () -> tools.call(agent.client(), "get_model_info", Map.of()))
+            .code());
+
+    // The user's unsaved edits are never closed by an agent.
+    Edt.run(() -> addTeam("Unsaved"));
+    assertEquals(
+        "UNSAVED_CHANGES",
+        assertThrows(
+                dev.architect.mcp.ToolError.class,
+                () -> tools.call(agent.client(), "close_model", Map.of("model", "Shop landscape")))
+            .code());
+
+    // Closing a model keeps access; opening another project ends it.
+    Edt.run(
+        () -> {
+          dialogs.then(Dialogs.Unsaved.DISCARD);
+          assertTrue(panel.closeModel());
+          assertTrue(panel.agentAccess().isEnabled(), "the endpoint serves the project");
+          assertEquals(1, panel.workspace().models().size());
+          assertTrue(panel.closeAllModels());
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    var other = temp.resolve("other");
+    Project.create(other, "Other");
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(other));
+          assertFalse(panel.agentAccess().isEnabled(), "another project ends access");
+        });
+  }
+
   @Test
   void aDiagramShowsAnotherModelsElementAndOpensItsModel() throws Exception {
     var caps = UmlSamples.capabilities();

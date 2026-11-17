@@ -8,8 +8,9 @@ import java.io.*;
 import java.nio.file.Path;
 
 /**
- * {@code architect mcp --model <dir> --mode read-only|read-write}: one agent on stdin/stdout.
- * Stdout carries only protocol messages; diagnostics go to stderr.
+ * {@code architect mcp --model <dir> --mode read-only|read-write}, or {@code --project <dir>
+ * [--model <key>]}: one agent on stdin/stdout, serving one model or a project's models. Stdout
+ * carries only protocol messages; diagnostics go to stderr.
  *
  * <p>Read-only serves verified disk snapshots without taking the model lock (unsaved desktop edits
  * are not visible). Read-write opens an editing session with the model's writer lock, exactly as
@@ -112,6 +113,67 @@ public final class StdioServer implements AutoCloseable {
     }
   }
 
+  /**
+   * The tools of a project (docs/mcp.md): its models are opened, created and closed by the agent;
+   * {@code initial}, when not null, is opened at startup. Read-write opens editing sessions with
+   * the models' writer locks; read-only serves verified disk snapshots.
+   *
+   * @throws IOException if the project or the initial model cannot be opened; the message explains
+   *     what to do
+   */
+  public static StdioServer startProject(
+      Path projectRoot,
+      java.util.UUID initial,
+      AccessMode mode,
+      InputStream in,
+      OutputStream out,
+      dev.architect.application.ApplicationRuntime runtime)
+      throws IOException {
+    dev.architect.project.Project project;
+    try {
+      project = dev.architect.project.Project.open(projectRoot);
+    } catch (dev.architect.project.ProjectException e) {
+      throw new IOException(e.getMessage(), e);
+    }
+    ProjectTools.Host host;
+    ProjectHosts.Live live = null;
+    if (mode == AccessMode.READ_WRITE) {
+      live =
+          new ProjectHosts.Live(
+              new dev.architect.application.OpenModels(
+                  project, new dev.architect.application.ModelSessions(runtime)));
+      host = live;
+    } else host = new ProjectHosts.Disk(project, runtime);
+    try {
+      if (initial != null) {
+        try {
+          host.open(initial);
+        } catch (ModelLockedException e) {
+          throw new IOException(
+              "The model is open in another Architect process. To let an agent edit it there,"
+                  + " enable agent access in that desktop window (Model › Agent Access) and"
+                  + " attach over HTTP; or close it, or use --mode read-only. ("
+                  + e.getMessage()
+                  + ")",
+              e);
+        }
+      }
+      var tools = new ProjectTools(host, mode, new ActivityLog(), runtime);
+      var client = new AgentClient("stdio", "stdio", mode);
+      var transport =
+          new StdioServerTransportProvider(McpJsonDefaults.getMapper(), in, out, MAX_MESSAGE);
+      var opened = live;
+      return new StdioServer(
+          ArchitectMcp.stdio(transport, tools, client),
+          live,
+          () -> opened != null && opened.dirty(),
+          tools);
+    } catch (IOException | RuntimeException e) {
+      if (live != null) live.close();
+      throw e;
+    }
+  }
+
   McpTools tools() {
     return tools;
   }
@@ -142,13 +204,32 @@ public final class StdioServer implements AutoCloseable {
       dev.architect.application.ApplicationRuntime runtime)
       throws IOException {
     var server = start(model, mode, System.in, System.out, runtime);
+    serve(server, model.toAbsolutePath().toString(), mode, err);
+  }
+
+  /**
+   * Serves a project on System.in/System.out until the process ends, with {@code initial} (or no
+   * model) open.
+   */
+  public static void runProject(
+      Path project,
+      java.util.UUID initial,
+      AccessMode mode,
+      PrintStream err,
+      dev.architect.application.ApplicationRuntime runtime)
+      throws IOException {
+    var server = startProject(project, initial, mode, System.in, System.out, runtime);
+    serve(server, "project " + project.toAbsolutePath(), mode, err);
+  }
+
+  private static void serve(StdioServer server, String what, AccessMode mode, PrintStream err) {
     err.println(
         "Architect MCP server ("
             + mode.id()
             + ", protocol "
             + ArchitectMcp.PROTOCOL
             + ") serving "
-            + model.toAbsolutePath()
+            + what
             + (mode == AccessMode.READ_ONLY
                 ? "; disk snapshots, unsaved desktop edits are not visible"
                 : "; unsaved changes are lost unless save_model is called"));

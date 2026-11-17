@@ -145,6 +145,11 @@ public final class ProfileTools implements McpTools {
 
   @Override
   public List<Spec> specs(AccessMode mode) {
+    return specs(maximum, mode);
+  }
+
+  /** The tools of a model a server allowing {@code maximum} shows a client with {@code mode}. */
+  static List<Spec> specs(AccessMode maximum, AccessMode mode) {
     return Arrays.stream(Tool.values())
         .filter(
             t ->

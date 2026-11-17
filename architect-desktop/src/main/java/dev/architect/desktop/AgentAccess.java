@@ -3,7 +3,6 @@ package dev.architect.desktop;
 import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.CommitResult;
 import dev.architect.commands.generic.Session;
-import dev.architect.commands.generic.Transaction;
 import dev.architect.mcp.*;
 import java.time.Clock;
 import java.util.*;
@@ -11,13 +10,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.swing.SwingUtilities;
 
 /**
- * Agent access to the desktop's open model: the opt-in local MCP endpoint, its authorized clients
- * and their activity. Agents attach to the workspace's own {@link Session}, so they see unsaved
- * edits and share the command engine and undo history; there is never a second writable copy. They
- * use the profile tools of the model's language.
+ * Agent access to the desktop's models: the opt-in local MCP endpoint, its authorized clients and
+ * their activity. Agents attach to the workspace's own {@link Session}s, so they see unsaved edits
+ * and share the command engine and undo history; there is never a second writable copy. They use
+ * the profile tools of each model's language.
  *
- * <p>The endpoint is scoped to one open model. Closing or switching the model stops it, which
- * invalidates every credential. Credentials exist only in memory and are shown once.
+ * <p>Inside a project the endpoint serves the project ({@link ProjectTools}): agents list, open,
+ * create and close its models, which appear in the window, and it lasts while the project stays
+ * open. A standalone model is served alone, while it stays open. Closing the project (or that
+ * model) stops the endpoint, which invalidates every credential. Credentials exist only in memory
+ * and are shown once.
  *
  * <p>Call methods on the event dispatch thread; listeners are notified there, including for
  * requests that arrive on server threads.
@@ -36,7 +38,11 @@ public final class AgentAccess implements AutoCloseable {
   private final int port;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private LocalEndpoint endpoint;
+
+  /** What the endpoint serves: a standalone model's session, or the project's folder. */
   private Session bound;
+
+  private java.nio.file.Path boundProject;
   private final java.util.function.Consumer<LocalEndpoint> endpointListener =
       e -> onEdt(this::fireAccessChanged);
   private final java.util.function.Consumer<ActivityLog.Entry> activityListener =
@@ -52,8 +58,7 @@ public final class AgentAccess implements AutoCloseable {
         new ProfileModelWorkspace.Listener() {
           @Override
           public void workspaceChanged() {
-            var current = workspace.isOpen() ? workspace.session() : null;
-            if (endpoint != null && current != bound) disable();
+            if (endpoint != null && !stillServed()) disable();
           }
         });
   }
@@ -74,18 +79,43 @@ public final class AgentAccess implements AutoCloseable {
     return Optional.ofNullable(endpoint);
   }
 
-  /** Starts the endpoint for the open model. */
+  /** Whether what the endpoint serves is still open: the project, or the standalone model. */
+  private boolean stillServed() {
+    if (boundProject != null)
+      return workspace.project() != null && workspace.project().root().equals(boundProject);
+    return bound != null && bound.status() != Session.Status.CLOSED;
+  }
+
+  /** Whether {@link #enable()} has something to serve: a project, or an open model. */
+  public boolean canEnable() {
+    return workspace.project() != null || workspace.isOpen();
+  }
+
+  /** Starts the endpoint for the window's project, or else its open model. */
   public void enable() throws Exception {
     if (endpoint != null) return;
-    var session = workspace.session();
-    var tools =
-        new ProfileTools(
-            ProfileSource.live(session, "desktop-session"),
-            AccessMode.READ_WRITE,
-            new ActivityLog(),
-            workspace.runtime());
+    McpTools tools;
+    Session session = null;
+    var project = workspace.project();
+    if (project != null)
+      tools =
+          new ProjectTools(
+              new DesktopModels(workspace),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              workspace.runtime());
+    else {
+      session = workspace.session();
+      tools =
+          new ProfileTools(
+              ProfileSource.live(session, "desktop-session"),
+              AccessMode.READ_WRITE,
+              new ActivityLog(),
+              workspace.runtime());
+    }
     endpoint = new LocalEndpoint(tools, port, Clock.systemUTC());
     bound = session;
+    boundProject = project == null ? null : project.root();
     endpoint.addListener(endpointListener);
     tools.activity().addListener(activityListener);
     fireAccessChanged();
@@ -97,6 +127,7 @@ public final class AgentAccess implements AutoCloseable {
     var stopping = endpoint;
     endpoint = null;
     bound = null;
+    boundProject = null;
     stopping.removeListener(endpointListener);
     stopping.tools().activity().removeListener(activityListener);
     try {
@@ -143,13 +174,22 @@ public final class AgentAccess implements AutoCloseable {
   public CommitResult undo(ActivityLog.Entry entry) {
     if (entry.transactionId() == null)
       throw new IllegalArgumentException("This activity made no undoable change");
-    var label =
-        workspace.session().editor().history().stream()
-            .filter(t -> t.id().equals(entry.transactionId()))
-            .findFirst()
-            .map(Transaction::label)
-            .orElse("agent change");
-    return workspace.session().undoTransaction(entry.transactionId(), "Undo " + label, null);
+    // The model whose history holds the transaction; the active one when none still does.
+    var session = workspace.session();
+    String label = null;
+    for (var model : workspace.models()) {
+      var found =
+          model.session().editor().history().stream()
+              .filter(t -> t.id().equals(entry.transactionId()))
+              .findFirst();
+      if (found.isPresent()) {
+        session = model.session();
+        label = found.get().label();
+        break;
+      }
+    }
+    return session.undoTransaction(
+        entry.transactionId(), "Undo " + (label == null ? "agent change" : label), null);
   }
 
   /** Setup text for a newly issued client: URL, header and example configurations. */
@@ -176,7 +216,8 @@ public final class AgentAccess implements AutoCloseable {
             }
           }
 
-        The credential works only while this model stays open and agent access is enabled.
+        The credential works only while this project (or model) stays open and agent access
+        is enabled.
         Keep it private: it is shown only once and is never stored by Architect.
         """
         .formatted(

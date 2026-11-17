@@ -347,7 +347,7 @@ final class TextEditor extends ViewEditor {
           var result = change;
           SwingUtilities.invokeLater(
               () -> {
-                if (text.equals(buffer()) && host.workspace().isOpen() && snapshot() == against)
+                if (text.equals(buffer()) && model().isOpen() && snapshot() == against)
                   showCheck(text, against, result);
               });
         });

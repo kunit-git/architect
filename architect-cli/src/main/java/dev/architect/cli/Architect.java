@@ -117,7 +117,7 @@ public final class Architect {
                                          build a sample model with every palette tool of a
                                          draft profile and report what each did; optionally
                                          write the sample model and its diagrams as SVG
-        mcp [--project <dir>] --model <dir|id|name> [--mode read-only|read-write]
+        mcp --model <dir> | --project <dir> [--model <id|name>] [--mode read-only|read-write]
                                          serve the model to one MCP agent over stdio (default
                                          read-only: verified disk snapshots, no lock taken;
                                          read-write: takes the model lock, edits need save_model)
@@ -222,7 +222,10 @@ public final class Architect {
         : ModelCommands.initProfile(Path.of(dir), name, Path.of(profile), repositories, out, err);
   }
 
-  /** {@code mcp --model <dir> [--mode m]} in either order; stdout is reserved for the protocol. */
+  /**
+   * {@code mcp --model <dir> | --project <dir> [--model <key>]} and {@code [--mode m]}, in any
+   * order; stdout is reserved for the protocol.
+   */
   private static int mcp(String[] args, PrintStream err) {
     Path model = null;
     Path project = null;
@@ -255,9 +258,25 @@ public final class Architect {
         }
       }
     }
-    if (modelKey == null) return mcpUsage(err);
-    if (project == null) model = Path.of(modelKey);
-    else {
+    if (modelKey == null && project == null) return mcpUsage(err);
+    java.util.UUID initial = null;
+    if (project == null) {
+      model = Path.of(modelKey);
+      // A model inside a project serves the project, with that model open (docs/mcp.md).
+      var root = dev.architect.project.Project.rootOf(model.toAbsolutePath().normalize());
+      if (root.isPresent()) {
+        try {
+          var p = dev.architect.project.Project.open(root.get());
+          var entry = p.modelAt(model);
+          if (entry.isPresent()) {
+            project = root.get();
+            initial = entry.get().id();
+          }
+        } catch (java.io.IOException | dev.architect.project.ProjectException e) {
+          // Served as a single model.
+        }
+      }
+    } else if (modelKey != null) {
       // A model of the project by ID, folder (models/x or x) or name.
       try {
         var p = dev.architect.project.Project.open(project);
@@ -271,17 +290,19 @@ public final class Architect {
                   + "'; see 'project list'");
           return 1;
         }
-        model = p.folder(entry.get());
+        initial = entry.get().id();
       } catch (java.io.IOException | dev.architect.project.ProjectException e) {
         err.println("Cannot open project " + project + ": " + e.getMessage());
         return 1;
       }
     }
     try {
-      dev.architect.mcp.StdioServer.run(model, mode, err, Installation.RUNTIME);
+      if (project != null)
+        dev.architect.mcp.StdioServer.runProject(project, initial, mode, err, Installation.RUNTIME);
+      else dev.architect.mcp.StdioServer.run(model, mode, err, Installation.RUNTIME);
       return 0;
     } catch (java.io.IOException e) {
-      err.println("Cannot serve " + model + ": " + e.getMessage());
+      err.println("Cannot serve " + (project != null ? project : model) + ": " + e.getMessage());
       return 1;
     }
   }
@@ -681,7 +702,7 @@ public final class Architect {
 
   private static int mcpUsage(PrintStream err) {
     err.println(
-        "Usage: java -jar architect.jar mcp [--project <dir>] --model <dir|id|name>"
+        "Usage: java -jar architect.jar mcp --model <dir> | --project <dir> [--model <id|name>]"
             + " [--mode read-only|read-write]");
     return USAGE;
   }

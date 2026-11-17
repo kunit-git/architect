@@ -41,9 +41,15 @@ Use `--mode read-write` to allow edits. A read-write server takes the model's lo
 model in the desktop first (or use the desktop endpoint below). Edits stay in memory until the
 agent calls `save_model`; unsaved edits are discarded when the server stops.
 
-## Desktop (attach to the open model)
+For a [project](projects.md), pass `--project /absolute/path/project` instead (optionally with
+`--model <name>` to open one at startup). The agent calls `list_models`, `open_model` and
+`create_model`, names the model with `model` in other tools while several are open, saves with
+`save_model` (so the other models see its new elements), and `close_model` when done.
 
-1. Open the model in Architect.
+## Desktop (attach to the open model or project)
+
+1. Open the model, or the project, in Architect. Inside a project, agents can open, create and
+   close the project's models; they appear in your tree, and your active model stays active.
 2. **Model › Agent access…** enables the local endpoint (127.0.0.1 only).
 3. **Add client…**: give a name and choose *Read-only* or *Read/write*. The dialog shows the URL,
    a one-time credential and ready-made configuration, for example:

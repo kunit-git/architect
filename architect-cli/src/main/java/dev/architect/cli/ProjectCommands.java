@@ -173,11 +173,10 @@ final class ProjectCommands {
         err.println("No profile folder or ID " + profile);
         return ModelCommands.FAILED;
       }
-      var library = project.profiles().repository().versions(id);
       loaded =
-          library.isEmpty()
-              ? ModelCommands.load(Path.of(profile), project.repositories())
-              : Profiles.compile(library.getLast(), project.profiles().repository(), capabilities);
+          dev.architect.application.ProjectProfiles.byId(project, id, capabilities)
+              // Neither in the library nor bundled: reported as a missing folder.
+              .orElseGet(() -> ModelCommands.load(Path.of(profile), project.repositories()));
     }
     if (!loaded.ok()) {
       loaded.problems().stream().filter(Diagnostic::isError).forEach(err::println);

@@ -78,3 +78,13 @@ endpoint attached to the live desktop session. Phase 0 pinned the Java SDK 2.1.0
   Phase 4 commands. `get_diagram` already returns view records.
 - An external agent client acceptance run (beyond SDK clients) is still required for the exit
   gate.
+
+## Addendum: projects (2026-11)
+
+A server may serve a [project](../projects.md) instead of one model (`mcp --project`, or the
+desktop endpoint of a window with a project). A router (`ProjectTools`) adds `list_models`,
+`open_model`, `create_model` and `close_model`, and gives every model tool an optional `model`
+argument. Each open model keeps its own tool instance, so decision 10 holds unchanged: receipts,
+preview tokens and cursors stay per model session and client. `close_model` never discards
+changes; it refuses with `UNSAVED_CHANGES`. Models are named by ID, folder name or model name
+within the project, never by path.

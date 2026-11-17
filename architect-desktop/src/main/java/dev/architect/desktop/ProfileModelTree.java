@@ -159,12 +159,23 @@ final class ProfileModelTree extends JTree {
     model.setRoot(new DefaultMutableTreeNode("No model"));
   }
 
+  /** An open model the tree shows: its state and whether it has unsaved changes. */
+  record Shown(Snapshot snapshot, Index index, boolean dirty) {}
+
   /** Rebuilds from {@code s}, keeping expansion and selection by ID. */
   void rebuild(Snapshot s, Index index) {
+    rebuild(List.of(new Shown(s, index, false)));
+  }
+
+  /**
+   * Rebuilds from the open models, keeping expansion and selection by ID: one model is the root;
+   * several are the top-level rows under a hidden root, a model with unsaved changes marked "*".
+   */
+  void rebuild(List<Shown> models) {
     var expanded = new HashSet<UUID>();
     var expandedFolders = new HashSet<List<Object>>();
     var rootNode = (DefaultMutableTreeNode) model.getRoot();
-    if (rootNode.getUserObject() instanceof Row) {
+    if (rootNode.getChildCount() > 0) {
       var e = getExpandedDescendants(new TreePath(rootNode));
       if (e != null)
         while (e.hasMoreElements()) {
@@ -175,9 +186,28 @@ final class ProfileModelTree extends JTree {
     }
     var selected = selectedRow();
     var selectedFolder = selectedFolder();
-    var root = node(s, index, s.modelId(), new HashSet<>());
+    DefaultMutableTreeNode root;
+    var tops = new ArrayList<DefaultMutableTreeNode>();
+    if (models.size() == 1) {
+      var only = models.getFirst();
+      root = node(only.snapshot(), only.index(), only.snapshot().modelId(), new HashSet<>());
+      tops.add(root);
+    } else {
+      root = new DefaultMutableTreeNode("Models");
+      for (var shown : models) {
+        var s = shown.snapshot();
+        var top = node(s, shown.index(), s.modelId(), new HashSet<>());
+        if (shown.dirty() && top.getUserObject() instanceof Row r)
+          top.setUserObject(
+              new Row(r.id(), "* " + r.label(), r.kind(), r.diagram(), r.subject(), r.icon()));
+        root.add(top);
+        tops.add(top);
+      }
+    }
+    setRootVisible(models.size() == 1);
     model.setRoot(root);
     expandPath(new TreePath(root));
+    for (var top : tops) expandPath(new TreePath(top.getPath()));
     for (var path : paths(root)) {
       var last = path.getLastPathComponent();
       if ((row(last) instanceof Row r && expanded.contains(r.id()))

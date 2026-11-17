@@ -55,7 +55,7 @@ class UmlSequenceClickTest {
                     .getFirst();
             var interaction = workspace.state().snapshot().diagrams().get(diagram).ownerId();
             var failures = new ArrayList<Exception>();
-            var canvas = new ProfileModelCanvas(workspace, diagram, failures::add, null);
+            var canvas = new ProfileModelCanvas(workspace.active(), diagram, failures::add, null);
             var frame =
                 canvas.scene().node(canvas.scene().viewsOf(interaction).getFirst()).orElseThrow();
             assertEquals(dev.architect.profiles.Notation.Shape.FRAME, frame.shape());
@@ -123,7 +123,7 @@ class UmlSequenceClickTest {
           try (var workspace = new ProfileModelWorkspace(runtime)) {
             workspace.open(temp.resolve("model"));
             var failures = new ArrayList<Exception>();
-            var canvas = new ProfileModelCanvas(workspace, diagram, failures::add, null);
+            var canvas = new ProfileModelCanvas(workspace.active(), diagram, failures::add, null);
             var innerBounds =
                 canvas
                     .scene()
