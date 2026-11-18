@@ -315,4 +315,62 @@ class CrossModelReferencesTest {
                         map, Ids.of("nowhere"), dev.architect.model.Bounds.of(0, 0, 10, 10))));
     assertEquals("NOT_FOUND", missing.code());
   }
+
+  /**
+   * A recipe may take another model's shown element as an input: this model's service depends on
+   * the other model's, and the dependency, owned by the client, is this model's.
+   */
+  @Test
+  void aRecipeConnectsThisModelsElementToAForeignOne() {
+    var map =
+        editor
+            .execute(
+                new CreateDiagram(
+                    new DiagramTypeId(TestProfiles.SERVICES, "ServiceMap"), B, "Search map"))
+            .created()
+            .getFirst();
+    editor.execute(new AddNode(map, service, dev.architect.model.Bounds.of(0, 0, 120, 60)));
+    editor.execute(
+        new AddNode(map, ServicesModel.BILLING, dev.architect.model.Bounds.of(300, 0, 120, 60)));
+
+    var result =
+        editor.execute(
+            new RunRecipe(
+                map,
+                "dependsOn",
+                Map.of("client", service, "supplier", ServicesModel.BILLING),
+                dev.architect.model.Point.of(0, 0)));
+
+    var state = editor.state();
+    var s = state.snapshot();
+    var dependency =
+        result.created().stream().map(s::item).flatMap(Optional::stream).findFirst().orElseThrow();
+    assertEquals(s("DependsOn"), dependency.stereotype());
+    assertEquals(service, dependency.ownerId(), "the client owns it");
+    assertEquals(Optional.of(new Ref(ServicesModel.BILLING)), dependency.get("supplier"));
+    assertFalse(s.contains(ServicesModel.BILLING), "the supplier is not copied");
+    assertTrue(
+        s.edges().values().stream()
+            .anyMatch(e -> e.diagramId().equals(map) && e.itemId().equals(dependency.id())),
+        "the line is drawn");
+    assertEquals(List.of(), state.structuralFindings());
+    assertFalse(
+        codes(state.findings()).contains("UNRESOLVED_MODEL_REFERENCE"),
+        state.findings().toString());
+
+    // The foreign input is still checked against the recipe's targets: a team is not a service.
+    editor.execute(
+        new AddNode(map, ServicesModel.PAYMENTS, dev.architect.model.Bounds.of(0, 300, 300, 200)));
+    var wrong =
+        assertThrows(
+            CommandException.class,
+            () ->
+                editor.execute(
+                    new RunRecipe(
+                        map,
+                        "dependsOn",
+                        Map.of("client", service, "supplier", ServicesModel.PAYMENTS),
+                        dev.architect.model.Point.of(0, 0))));
+    assertTrue(wrong.getMessage().contains("is not one of"), wrong.getMessage());
+  }
 }

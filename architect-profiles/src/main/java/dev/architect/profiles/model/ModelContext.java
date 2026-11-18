@@ -73,4 +73,43 @@ public final class ModelContext implements ItemLookup {
   public boolean isForeign(UUID id) {
     return snapshot.isForeign(id);
   }
+
+  /**
+   * This model with {@code added} items added or replaced ({@link Snapshot#with}), still finding
+   * declared foreign targets, as a recipe's validation needs.
+   */
+  @Override
+  public ItemLookup with(Collection<Item> added) {
+    return new WithForeign(snapshot.with(added), foreign);
+  }
+
+  /** {@code own}, also finding the foreign items it declares. */
+  private record WithForeign(ItemLookup own, ForeignModels foreign) implements ItemLookup {
+    @Override
+    public Optional<Item> item(UUID id) {
+      var found = own.item(id);
+      if (found.isPresent() || !own.isForeign(id)) return found;
+      return foreign.find(id).map(ForeignModels.Foreign::item);
+    }
+
+    @Override
+    public List<Item> children(UUID owner) {
+      return own.children(owner);
+    }
+
+    @Override
+    public List<Item> items() {
+      return own.items();
+    }
+
+    @Override
+    public boolean isForeign(UUID id) {
+      return own.isForeign(id);
+    }
+
+    @Override
+    public ItemLookup with(Collection<Item> more) {
+      return new WithForeign(own.with(more), foreign);
+    }
+  }
 }

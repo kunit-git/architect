@@ -70,6 +70,7 @@ public record RunRecipe(
       throw Reject.of(Reject.NOT_FOUND, "No node view " + parent + " on this diagram", parent);
     var hostItem = host == null ? null : scope.require(host.itemId());
     var origin = host == null ? Point.of(0, 0) : Support.absolute(scope.snapshot(), parent);
+    // Inputs may be other models' elements this diagram shows (docs/projects.md).
     var outcome =
         Recipes.run(
             env,
@@ -78,7 +79,7 @@ public record RunRecipe(
             recipe,
             inputs,
             existing,
-            scope.snapshot(),
+            dev.architect.profiles.model.ModelContext.of(scope.snapshot(), scope.foreign()),
             scope::newId);
     if (!outcome.accepted())
       throw new CommandException(outcome.introduced().stream().map(Finding::diagnostic).toList());
