@@ -230,8 +230,7 @@ public final class ProfileTools implements McpTools {
   }
 
   private void authorize(AgentClient client, Tool tool) {
-    if (client.isRevoked())
-      throw new ToolError("ACCESS_DENIED", "Access for this client was revoked");
+    client.requireUsable();
     if (tool.required == AccessMode.READ_WRITE && maximum != AccessMode.READ_WRITE)
       throw new ToolError(
           "ACCESS_DENIED", "This server is read-only; '" + tool.id + "' is not available");
@@ -242,12 +241,9 @@ public final class ProfileTools implements McpTools {
   }
 
   private static void recheck(AgentClient client) {
+    client.requireUsable();
     if (!client.allows(AccessMode.READ_WRITE))
-      throw new ToolError(
-          "ACCESS_DENIED",
-          client.isRevoked()
-              ? "Access for this client was revoked"
-              : "Write access for this client was withdrawn");
+      throw new ToolError("ACCESS_DENIED", "Write access for this client was withdrawn");
   }
 
   private ProfileSource.View view() {

@@ -59,6 +59,7 @@ public final class ArchitectMcp {
               var client = clients.apply(context);
               return client != null
                   && !client.isRevoked()
+                  && client.isActive()
                   && tools.specs(client.mode()).stream().anyMatch(s -> s.id().equals(tool.name()));
             })
         .tools(

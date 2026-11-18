@@ -520,6 +520,7 @@ class ProjectWindowTest {
   @Test
   void agentsOpenTheProjectsModelsIntoTheWindowAndKeepAccessWhileItIsOpen() throws Exception {
     var folders = twoModelProject();
+    dialogs.then(Integer.toString(AgentAccess.freePort()));
     Edt.run(
         () -> {
           assertTrue(panel.open(folders.get(0)));
@@ -578,6 +579,131 @@ class ProjectWindowTest {
           assertTrue(panel.openProject(other));
           assertFalse(panel.agentAccess().isEnabled(), "another project ends access");
         });
+  }
+
+  @Test
+  void theProjectKeepsItsAgentClientsAndPortAndResumesAccessWhenReopened() throws Exception {
+    var folders = twoModelProject();
+    var root = temp.resolve("p");
+    var port = AgentAccess.freePort();
+    dialogs.then(Integer.toString(port));
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertTrue(panel.agentAccess().needsPort());
+          panel.agents().toggle();
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    assertEquals(
+        "http://127.0.0.1:" + port + "/mcp",
+        Edt.call(() -> panel.agentAccess().endpoint().orElseThrow().url()));
+    dialogs.then("Claude", 1);
+    Edt.run(() -> panel.agents().addClient());
+    var instructions = dialogs.shownTexts.getLast();
+    var matcher =
+        java.util.regex.Pattern.compile("Bearer (arch_[A-Za-z0-9_-]+)").matcher(instructions);
+    assertTrue(matcher.find(), instructions);
+    var credential = matcher.group(1);
+    assertTrue(instructions.contains("This project keeps the client"), instructions);
+    dialogs.then("Reader", 0);
+    Edt.run(() -> panel.agents().addClient());
+
+    // Only hashes are kept, in the project's local (Git-ignored) folder.
+    var stored = Files.readString(dev.architect.mcp.ProjectAgents.file(root));
+    assertFalse(stored.contains(credential));
+    assertTrue(stored.contains("\"enabled\": true"), stored);
+
+    // Deactivate the reader; leave access on and close the project.
+    Edt.run(
+        () -> {
+          panel.agents().clientsTable().setRowSelectionInterval(1, 1);
+          panel.agents().toggleSelectedActive();
+        });
+    var other = temp.resolve("other");
+    Project.create(other, "Other");
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(other));
+          assertFalse(panel.agentAccess().isEnabled());
+        });
+    assertThrows(Exception.class, () -> new java.net.Socket("127.0.0.1", port).close());
+
+    // Reopening resumes access on the same port; the same credential works again.
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertTrue(panel.agentAccess().isEnabled(), "access left on starts again");
+          assertEquals(2, panel.agents().clientsTable().getRowCount());
+          assertEquals("inactive", panel.agents().clientsTable().getValueAt(1, 2));
+        });
+    var agent = WindowWorkflowTest.connect("http://127.0.0.1:" + port + "/mcp", credential);
+    try {
+      var models =
+          agent.callTool(
+              new io.modelcontextprotocol.spec.McpSchema.CallToolRequest("list_models", Map.of()));
+      assertFalse(Boolean.TRUE.equals(models.isError()), models.toString());
+
+      // Turning access off is remembered; the clients stay and can be managed while it is off.
+      dialogs.then(true);
+      Edt.run(() -> panel.agents().toggle());
+      Edt.run(
+          () -> {
+            assertFalse(panel.agentAccess().isEnabled());
+            assertEquals(2, panel.agents().clientsTable().getRowCount());
+            assertTrue(
+                panel.agents().stateText().contains("Port " + port), panel.agents().stateText());
+            panel.agents().clientsTable().setRowSelectionInterval(1, 1);
+          });
+      dialogs.then(true);
+      Edt.run(() -> panel.agents().removeSelected());
+      Edt.run(() -> assertEquals(1, panel.agents().clientsTable().getRowCount()));
+    } finally {
+      try {
+        agent.closeGracefully();
+      } catch (RuntimeException ignored) {
+        // The endpoint has stopped.
+      }
+    }
+    Edt.run(() -> assertTrue(panel.openProject(other)));
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertFalse(panel.agentAccess().isEnabled(), "access turned off stays off");
+          assertEquals(1, panel.agents().clientsTable().getRowCount());
+          assertFalse(panel.agentAccess().needsPort(), "the port stays chosen");
+        });
+    // Enabling again asks nothing: the port is fixed.
+    Edt.run(
+        () -> {
+          panel.agents().toggle();
+          assertEquals(
+              "http://127.0.0.1:" + port + "/mcp",
+              panel.agentAccess().endpoint().orElseThrow().url());
+        });
+    assertTrue(dialogs.answers.isEmpty());
+    var again = WindowWorkflowTest.connect("http://127.0.0.1:" + port + "/mcp", credential);
+    again.closeGracefully();
+  }
+
+  @Test
+  void aBusyFixedPortIsReportedAndNeverReplaced() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    try (var blocker = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+      var port = blocker.getLocalPort();
+      new dev.architect.mcp.ProjectAgents(port, true, List.of()).save(root);
+      Edt.run(
+          () -> {
+            assertTrue(panel.openProject(root));
+            assertFalse(panel.agentAccess().isEnabled());
+            assertTrue(
+                panel.agents().stateText().contains("port " + port), panel.agents().stateText());
+            panel.agents().toggle();
+            assertFalse(panel.agentAccess().isEnabled());
+            assertTrue(dialogs.errors.getLast().contains("in use"), dialogs.errors.toString());
+            assertEquals(port, panel.agentAccess().port());
+          });
+    }
   }
 
   @Test

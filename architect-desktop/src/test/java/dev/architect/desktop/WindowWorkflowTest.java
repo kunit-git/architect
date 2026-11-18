@@ -504,9 +504,18 @@ class WindowWorkflowTest {
       assertFalse(
           agent.listTools().tools().stream().anyMatch(t -> t.name().equals("apply_change_set")));
 
+      // Deactivation refuses requests but keeps the client and its credential.
+      Edt.run(() -> panel.agents().toggleSelectedActive());
+      assertEquals("inactive", Edt.call(() -> panel.agents().clientsTable().getValueAt(0, 2)));
+      assertThrows(
+          Exception.class,
+          () -> agent.callTool(new McpSchema.CallToolRequest("get_model_info", Map.of())));
+      Edt.run(() -> panel.agents().toggleSelectedActive());
+      assertEquals("active", Edt.call(() -> panel.agents().clientsTable().getValueAt(0, 2)));
+
       dialogs.then(true);
-      Edt.run(() -> panel.agents().revokeSelected());
-      assertEquals("revoked", Edt.call(() -> panel.agents().clientsTable().getValueAt(0, 1)));
+      Edt.run(() -> panel.agents().removeSelected());
+      assertEquals(0, Edt.call(() -> panel.agents().clientsTable().getRowCount()));
       assertThrows(
           Exception.class,
           () -> agent.callTool(new McpSchema.CallToolRequest("get_model_info", Map.of())));
@@ -514,7 +523,7 @@ class WindowWorkflowTest {
       try {
         agent.closeGracefully();
       } catch (RuntimeException ignored) {
-        // The revoked credential can no longer end its session.
+        // The removed credential can no longer end its session.
       }
     }
   }

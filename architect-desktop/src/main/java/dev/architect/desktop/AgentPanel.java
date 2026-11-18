@@ -12,9 +12,10 @@ import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * The Agents view: enables the local MCP endpoint, authorizes clients with a mode, changes or
- * revokes their access, shows connection instructions and the agents' activity, and undoes an
- * agent's change.
+ * The Agents view: turns the local MCP endpoint on or off, chooses a project's fixed port,
+ * authorizes clients with a mode, changes their mode, deactivates, activates or removes them, shows
+ * connection instructions and the agents' activity, and undoes an agent's change. A project's
+ * clients and port are kept with the project, so they can be managed while access is off.
  */
 public final class AgentPanel extends JPanel {
   private static final DateTimeFormatter TIME =
@@ -27,9 +28,11 @@ public final class AgentPanel extends JPanel {
   private final JLabel state = new JLabel();
   private final JButton toggle = new JButton();
   private final JButton add = new JButton("Add client…");
+  private final JButton changePort = new JButton("Change port…");
   private final JButton readOnly = new JButton("Read-only");
   private final JButton readWrite = new JButton("Read/write");
-  private final JButton revoke = new JButton("Revoke");
+  private final JButton activate = new JButton("Deactivate");
+  private final JButton remove = new JButton("Remove");
   private final JButton undo = new JButton("Undo agent change");
   private final ClientTable clientModel = new ClientTable();
   private final ActivityTable activityModel = new ActivityTable();
@@ -54,8 +57,10 @@ public final class AgentPanel extends JPanel {
     var topButtons = new JPanel(new FlowLayout(FlowLayout.TRAILING, 4, 0));
     toggle.setMnemonic('G');
     add.setMnemonic('A');
+    changePort.setMnemonic('T');
     topButtons.add(toggle);
     topButtons.add(add);
+    topButtons.add(changePort);
     top.add(topButtons, BorderLayout.EAST);
     add(top, BorderLayout.NORTH);
 
@@ -71,10 +76,12 @@ public final class AgentPanel extends JPanel {
     var clientButtons = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
     readOnly.setMnemonic('O');
     readWrite.setMnemonic('W');
-    revoke.setMnemonic('K');
+    activate.setMnemonic('V');
+    remove.setMnemonic('M');
     clientButtons.add(readOnly);
     clientButtons.add(readWrite);
-    clientButtons.add(revoke);
+    clientButtons.add(activate);
+    clientButtons.add(remove);
     clientPane.add(clientButtons, BorderLayout.SOUTH);
 
     var activityPane = new JPanel(new BorderLayout(0, 2));
@@ -92,7 +99,9 @@ public final class AgentPanel extends JPanel {
     add.addActionListener(e -> addClient());
     readOnly.addActionListener(e -> setSelectedMode(AccessMode.READ_ONLY));
     readWrite.addActionListener(e -> setSelectedMode(AccessMode.READ_WRITE));
-    revoke.addActionListener(e -> revokeSelected());
+    changePort.addActionListener(e -> changePort());
+    activate.addActionListener(e -> toggleSelectedActive());
+    remove.addActionListener(e -> removeSelected());
     undo.addActionListener(e -> undoSelected());
     clients.getSelectionModel().addListSelectionListener(e -> refresh());
     activity.getSelectionModel().addListSelectionListener(e -> refresh());
@@ -138,25 +147,84 @@ public final class AgentPanel extends JPanel {
     return state.getText();
   }
 
-  /** Enables or disables agent access for the open model. */
+  /** Turns agent access for the project or the open model on or off. */
   void toggle() {
     if (access.isEnabled()) {
       if (!access.clients().isEmpty()
           && !dialogs.confirm(
               "Disable agent access",
-              "Disconnect every agent? Their credentials stop working; edits they already made"
-                  + " stay in the model and its undo history.")) return;
+              access.isProject()
+                  ? "Disconnect every agent? The project keeps its clients and port: their"
+                      + " credentials work again when you enable agent access. Edits they already"
+                      + " made stay in the model and its undo history."
+                  : "Disconnect every agent? Their credentials stop working; edits they already"
+                      + " made stay in the model and its undo history.")) return;
       access.disable();
       status.accept("Agent access disabled");
       return;
     }
     if (!access.canEnable()) return;
+    if (access.needsPort() && !choosePort()) return;
     try {
       access.enable();
       status.accept("Agent access enabled at " + access.endpoint().orElseThrow().url());
     } catch (Exception e) {
       dialogs.error("Agent access", "Could not start the local endpoint: " + e.getMessage());
     }
+  }
+
+  /** Lets the user choose the project's port, which stays fixed; false if cancelled or invalid. */
+  private boolean choosePort() {
+    var current = access.port();
+    var text =
+        dialogs.askText(
+            "Agent access port",
+            "Loopback port for this project's agents ("
+                + ProjectAgents.MIN_PORT
+                + "–"
+                + ProjectAgents.MAX_PORT
+                + "). It stays fixed, so agents configured once reconnect whenever the project is"
+                + " open:",
+            Integer.toString(current != 0 ? current : AgentAccess.freePort()));
+    if (text == null || text.isBlank()) return false;
+    int port;
+    try {
+      port = Integer.parseInt(text.strip());
+    } catch (NumberFormatException e) {
+      port = -1;
+    }
+    if (port < ProjectAgents.MIN_PORT || port > ProjectAgents.MAX_PORT) {
+      dialogs.error(
+          "Agent access port",
+          "Choose a port between "
+              + ProjectAgents.MIN_PORT
+              + " and "
+              + ProjectAgents.MAX_PORT
+              + ".");
+      return false;
+    }
+    if (port == current) return true;
+    try {
+      access.setPort(port);
+      return true;
+    } catch (Exception e) {
+      dialogs.error("Agent access port", "Could not keep the port: " + e.getMessage());
+      return false;
+    }
+  }
+
+  /** Changes the project's fixed port while access is off; configured agents need the new URL. */
+  void changePort() {
+    if (!access.isProject() || access.isEnabled()) return;
+    if (access.port() != 0
+        && !access.clients().isEmpty()
+        && !dialogs.confirm(
+            "Change agent access port",
+            "Agents configured for port "
+                + access.port()
+                + " will not reach the project until you configure them with the new URL."
+                + " Change it?")) return;
+    if (choosePort()) status.accept("Agents of this project use port " + access.port());
   }
 
   /** Authorizes a new client and shows its credential and setup instructions once. */
@@ -180,7 +248,7 @@ public final class AgentPanel extends JPanel {
           "Connect " + issued.client().name(),
           "Configure the agent with this endpoint and credential. The credential is shown only"
               + " now.",
-          AgentAccess.instructions(access.endpoint().orElseThrow(), issued));
+          access.instructions(issued));
       status.accept("Agent client '" + issued.client().name() + "' added");
     } catch (RuntimeException e) {
       dialogs.error("Add agent client", e.getMessage());
@@ -203,26 +271,55 @@ public final class AgentPanel extends JPanel {
     selectedClient()
         .filter(c -> !c.isRevoked() && c.mode() != mode)
         .ifPresent(
+            c ->
+                change(
+                    "Change agent access",
+                    () -> access.setMode(c.id(), mode),
+                    "'" + c.name() + "' now has " + mode.id() + " access"));
+  }
+
+  /** Deactivates the selected client, keeping its credential, or activates it again. */
+  void toggleSelectedActive() {
+    selectedClient()
+        .filter(c -> !c.isRevoked())
+        .ifPresent(
             c -> {
-              access.setMode(c.id(), mode);
-              status.accept("'" + c.name() + "' now has " + mode.id() + " access");
+              var active = !c.isActive();
+              change(
+                  active ? "Activate agent client" : "Deactivate agent client",
+                  () -> access.setActive(c.id(), active),
+                  "'"
+                      + c.name()
+                      + (active
+                          ? "' is active again"
+                          : "' is deactivated; its requests are refused until you activate it"));
             });
   }
 
-  void revokeSelected() {
+  /** Removes the selected client permanently: its credential never works again. */
+  void removeSelected() {
     selectedClient()
         .filter(c -> !c.isRevoked())
         .ifPresent(
             c -> {
               if (!dialogs.confirm(
-                  "Revoke agent access",
-                  "Revoke access for '"
+                  "Remove agent client",
+                  "Remove '"
                       + c.name()
-                      + "'? Its credential stops working at once and pending edits are refused."))
-                return;
-              access.revoke(c.id());
-              status.accept("Access for '" + c.name() + "' revoked");
+                      + "' permanently? Its credential stops working at once and for good, and"
+                      + " pending edits are refused. To pause it instead, deactivate it.")) return;
+              change(
+                  "Remove agent client", () -> access.remove(c.id()), "'" + c.name() + "' removed");
             });
+  }
+
+  private void change(String title, Runnable action, String done) {
+    try {
+      action.run();
+      status.accept(done);
+    } catch (RuntimeException e) {
+      dialogs.error(title, e.getMessage());
+    }
   }
 
   void undoSelected() {
@@ -245,32 +342,49 @@ public final class AgentPanel extends JPanel {
     toggle.setText(enabled ? "Disable agent access" : "Enable agent access");
     toggle.setEnabled(enabled || access.canEnable());
     add.setEnabled(enabled);
+    changePort.setVisible(access.isProject());
+    changePort.setEnabled(access.isProject() && !enabled);
+    var configured = access.clients().stream().filter(c -> !c.isRevoked()).toList();
+    var inactive = configured.stream().filter(c -> !c.isActive()).count();
+    var clientCount =
+        configured.size() + " client(s)" + (inactive == 0 ? "" : " (" + inactive + " inactive)");
+    String text;
     if (enabled) {
       var endpoint = access.endpoint().orElseThrow();
-      var connected =
-          access.clients().stream().filter(c -> endpoint.sessionCount(c.id()) > 0).count();
-      state.setText(
+      var connected = configured.stream().filter(c -> endpoint.sessionCount(c.id()) > 0).count();
+      text =
           "Agent access on: "
               + endpoint.url()
+              + (access.isProject() ? " (port fixed for this project)" : "")
               + " — "
-              + access.clients().stream().filter(c -> !c.isRevoked()).count()
-              + " client(s), "
+              + clientCount
+              + ", "
               + connected
-              + " connected");
-    } else
-      state.setText(
-          workspace.project() != null
-              ? "Agent access off. Enable it to let MCP agents open, analyze or edit the"
-                  + " project's models."
-              : open
-                  ? "Agent access off. Enable it to let MCP agents analyze or edit this open model."
-                  : "Open a model or a project to enable agent access.");
+              + " connected";
+    } else if (access.isProject())
+      text =
+          "Agent access off. Enable it to let MCP agents open, analyze or edit the project's"
+              + " models."
+              + (access.port() == 0 ? "" : " Port " + access.port() + " is kept for this project")
+              + (configured.isEmpty()
+                  ? ""
+                  : (access.port() == 0 ? " " : "; ") + clientCount + " configured")
+              + (access.port() == 0 && configured.isEmpty() ? "" : ".");
+    else
+      text =
+          open
+              ? "Agent access off. Enable it to let MCP agents analyze or edit this open model."
+              : "Open a model or a project to enable agent access.";
+    if (access.problem() != null) text += " " + access.problem();
+    state.setText(text);
     var client = selectedClient();
     readOnly.setEnabled(
         client.filter(c -> !c.isRevoked() && c.mode() != AccessMode.READ_ONLY).isPresent());
     readWrite.setEnabled(
         client.filter(c -> !c.isRevoked() && c.mode() != AccessMode.READ_WRITE).isPresent());
-    revoke.setEnabled(client.filter(c -> !c.isRevoked()).isPresent());
+    activate.setText(client.map(c -> !c.isActive()).orElse(false) ? "Activate" : "Deactivate");
+    activate.setEnabled(client.filter(c -> !c.isRevoked()).isPresent());
+    remove.setEnabled(client.filter(c -> !c.isRevoked()).isPresent());
     undo.setEnabled(
         open
             && workspace.session().status() == dev.architect.commands.generic.Session.Status.OPEN
@@ -302,12 +416,12 @@ public final class AgentPanel extends JPanel {
 
     @Override
     public int getColumnCount() {
-      return 4;
+      return 5;
     }
 
     @Override
     public String getColumnName(int column) {
-      return List.of("Client", "Access", "Sessions", "Last request").get(column);
+      return List.of("Client", "Access", "State", "Sessions", "Last request").get(column);
     }
 
     @Override
@@ -315,8 +429,9 @@ public final class AgentPanel extends JPanel {
       var c = rows.get(row);
       return switch (column) {
         case 0 -> c.name();
-        case 1 -> c.isRevoked() ? "revoked" : c.mode().id();
-        case 2 -> access.endpoint().map(e -> e.sessionCount(c.id())).orElse(0);
+        case 1 -> c.mode().id();
+        case 2 -> c.isRevoked() ? "revoked" : c.isActive() ? "active" : "inactive";
+        case 3 -> access.endpoint().map(e -> e.sessionCount(c.id())).orElse(0);
         default -> c.lastSeen() == null ? "never" : TIME.format(c.lastSeen());
       };
     }

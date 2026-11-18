@@ -4,6 +4,11 @@ import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.CommitResult;
 import dev.architect.commands.generic.Session;
 import dev.architect.mcp.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -16,10 +21,15 @@ import javax.swing.SwingUtilities;
  * the profile tools of each model's language.
  *
  * <p>Inside a project the endpoint serves the project ({@link ProjectTools}): agents list, open,
- * create and close its models, which appear in the window, and it lasts while the project stays
- * open. A standalone model is served alone, while it stays open. Closing the project (or that
- * model) stops the endpoint, which invalidates every credential. Credentials exist only in memory
- * and are shown once.
+ * create and close its models, which appear in the window. The project keeps its agent
+ * configuration on this machine ({@link ProjectAgents}): a port, fixed once the user chooses it;
+ * whether access is on; and its clients, each with its mode, whether it is active and its
+ * credential's hash. So an agent configured once reconnects whenever the project is open, and
+ * access the user left on starts again when the project is opened. Closing the project stops the
+ * endpoint without changing that configuration; turning access off is remembered.
+ *
+ * <p>A standalone model is served alone, on any free port, while it stays open: its clients and
+ * credentials exist only in memory and die with the endpoint.
  *
  * <p>Call methods on the event dispatch thread; listeners are notified there, including for
  * requests that arrive on server threads.
@@ -27,7 +37,7 @@ import javax.swing.SwingUtilities;
 public final class AgentAccess implements AutoCloseable {
   /** Receives agent access notifications on the event dispatch thread. */
   public interface Listener {
-    /** The endpoint started or stopped, or a client was added, changed, revoked or connected. */
+    /** The endpoint started or stopped, or a client was added, changed, removed or connected. */
     default void accessChanged() {}
 
     /** An agent tool call was recorded. */
@@ -35,32 +45,43 @@ public final class AgentAccess implements AutoCloseable {
   }
 
   private final ProfileModelWorkspace workspace;
-  private final int port;
+  private final Clock clock;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private LocalEndpoint endpoint;
 
   /** What the endpoint serves: a standalone model's session, or the project's folder. */
   private Session bound;
 
-  private java.nio.file.Path boundProject;
+  private Path boundProject;
+
+  /** The open project's folder and agent configuration; null outside a project. */
+  private Path configRoot;
+
+  private ProjectAgents config;
+
+  /** Why the project's configuration could not be read, or access could not start again. */
+  private String problem;
+
   private final java.util.function.Consumer<LocalEndpoint> endpointListener =
       e -> onEdt(this::fireAccessChanged);
   private final java.util.function.Consumer<ActivityLog.Entry> activityListener =
       entry -> onEdt(() -> fireActivity(entry));
 
-  /**
-   * @param port loopback port for the endpoint, or 0 for any free port
-   */
-  AgentAccess(ProfileModelWorkspace workspace, int port) {
+  AgentAccess(ProfileModelWorkspace workspace) {
+    this(workspace, Clock.systemUTC());
+  }
+
+  AgentAccess(ProfileModelWorkspace workspace, Clock clock) {
     this.workspace = Objects.requireNonNull(workspace);
-    this.port = port;
+    this.clock = Objects.requireNonNull(clock);
     workspace.addListener(
         new ProfileModelWorkspace.Listener() {
           @Override
           public void workspaceChanged() {
-            if (endpoint != null && !stillServed()) disable();
+            followWorkspace();
           }
         });
+    followWorkspace();
   }
 
   public void addListener(Listener listener) {
@@ -79,6 +100,59 @@ public final class AgentAccess implements AutoCloseable {
     return Optional.ofNullable(endpoint);
   }
 
+  /** Whether a project is open, whose agent configuration is kept. */
+  public boolean isProject() {
+    return config != null;
+  }
+
+  /** The open project's fixed port, or 0 outside a project or while none has been chosen. */
+  public int port() {
+    return config == null ? 0 : config.port();
+  }
+
+  /** Whether the open project needs a port chosen ({@link #setPort}) before access can start. */
+  public boolean needsPort() {
+    return config != null && config.port() == 0;
+  }
+
+  /** Why the project's agent configuration could not be read or access could not start, or null. */
+  public String problem() {
+    return problem;
+  }
+
+  /**
+   * Stops the endpoint when what it serves closed, and loads (and resumes) a newly open project.
+   */
+  private void followWorkspace() {
+    if (endpoint != null && !stillServed()) stop();
+    var project = workspace.project();
+    var root = project == null ? null : project.root();
+    if (Objects.equals(root, configRoot)) return;
+    configRoot = root;
+    config = null;
+    problem = null;
+    if (root != null) {
+      try {
+        config = ProjectAgents.load(root);
+      } catch (IOException e) {
+        config = ProjectAgents.NONE;
+        problem = "Could not read this project's agent settings: " + e.getMessage();
+      }
+      if (config.enabled() && config.port() != 0 && endpoint == null) {
+        try {
+          start();
+        } catch (Exception e) {
+          problem =
+              "Agent access could not start again on port "
+                  + config.port()
+                  + ", the port fixed for this project: "
+                  + reason(e);
+        }
+      }
+    }
+    fireAccessChanged();
+  }
+
   /** Whether what the endpoint serves is still open: the project, or the standalone model. */
   private boolean stillServed() {
     if (boundProject != null)
@@ -91,9 +165,54 @@ public final class AgentAccess implements AutoCloseable {
     return workspace.project() != null || workspace.isOpen();
   }
 
-  /** Starts the endpoint for the window's project, or else its open model. */
+  /** A free loopback port to suggest when the user chooses the project's port. */
+  public static int freePort() {
+    try (var socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+      return socket.getLocalPort();
+    } catch (IOException e) {
+      return 0;
+    }
+  }
+
+  /**
+   * Chooses the open project's port. It stays fixed for the project: agents configured with it keep
+   * reaching the endpoint. It can be changed only while access is off, and agents must then be
+   * configured with the new URL.
+   */
+  public void setPort(int port) throws IOException {
+    if (config == null) throw new IllegalStateException("Only a project keeps a port");
+    if (endpoint != null) throw new IllegalStateException("Turn agent access off first");
+    save(config.withPort(port));
+    fireAccessChanged();
+  }
+
+  /**
+   * Starts the endpoint for the window's project, on its fixed port, or else for its open model, on
+   * any free port. A project remembers that access is on.
+   */
   public void enable() throws Exception {
     if (endpoint != null) return;
+    if (needsPort()) throw new IllegalStateException("Choose a port for this project first");
+    try {
+      start();
+    } catch (Exception e) {
+      if (config != null && inUse(e))
+        throw new IOException(
+            "port " + config.port() + ", fixed for this project, is in use by another program", e);
+      throw e;
+    }
+    problem = null;
+    if (config != null && !config.enabled()) {
+      try {
+        save(config.withEnabled(true));
+      } catch (IOException e) {
+        problem = "Agent access is on, but could not be remembered: " + e.getMessage();
+      }
+    }
+    fireAccessChanged();
+  }
+
+  private void start() throws Exception {
     McpTools tools;
     Session session = null;
     var project = workspace.project();
@@ -113,7 +232,16 @@ public final class AgentAccess implements AutoCloseable {
               new ActivityLog(),
               workspace.runtime());
     }
-    endpoint = new LocalEndpoint(tools, port, Clock.systemUTC());
+    var started = new LocalEndpoint(tools, project == null ? 0 : config.port(), clock);
+    if (project != null)
+      try {
+        for (var c : config.clients())
+          started.restoreClient(c.toAgentClient(), c.credentialSha256());
+      } catch (RuntimeException e) {
+        started.close();
+        throw e;
+      }
+    endpoint = started;
     bound = session;
     boundProject = project == null ? null : project.root();
     endpoint.addListener(endpointListener);
@@ -121,8 +249,25 @@ public final class AgentAccess implements AutoCloseable {
     fireAccessChanged();
   }
 
-  /** Stops the endpoint: every client is disconnected and every credential becomes invalid. */
+  /**
+   * Turns access off: every client is disconnected. A project remembers that access is off and
+   * keeps its clients, whose credentials work again when access is turned on; a standalone model's
+   * credentials become invalid.
+   */
   public void disable() {
+    stop();
+    if (config != null && config.enabled()) {
+      try {
+        save(config.withEnabled(false));
+      } catch (IOException e) {
+        problem = "Agent access is off, but could not be remembered: " + e.getMessage();
+        fireAccessChanged();
+      }
+    }
+  }
+
+  /** Stops the endpoint without changing the project's configuration. */
+  private void stop() {
     if (endpoint == null) return;
     var stopping = endpoint;
     endpoint = null;
@@ -139,25 +284,92 @@ public final class AgentAccess implements AutoCloseable {
     }
   }
 
+  /**
+   * Stops the endpoint when the window closes; a project's access stays on for its next opening.
+   */
   @Override
   public void close() {
-    disable();
+    stop();
   }
 
+  /** Authorizes a new client; a project's client is remembered with its credential's hash. */
   public LocalEndpoint.Issued addClient(String name, AccessMode mode) {
-    return require().addClient(name, mode);
+    var issued = require().addClient(name, mode);
+    if (config != null) {
+      var c = issued.client();
+      try {
+        save(
+            config.withClient(
+                new ProjectAgents.Client(
+                    c.id(), c.name(), c.mode(), true, issued.credentialSha256(), clock.instant())));
+      } catch (IOException e) {
+        endpoint.remove(c.id());
+        throw new UncheckedIOException("Could not remember the client: " + e.getMessage(), e);
+      }
+    }
+    return issued;
   }
 
   public void setMode(String clientId, AccessMode mode) {
-    require().setMode(clientId, mode);
+    if (endpoint != null) endpoint.setMode(clientId, mode);
+    if (config != null)
+      update(
+          clientId,
+          c ->
+              new ProjectAgents.Client(
+                  c.id(), c.name(), mode, c.active(), c.credentialSha256(), c.added()));
   }
 
-  public void revoke(String clientId) {
-    require().revoke(clientId);
+  /**
+   * Activates or deactivates a client. A deactivated client keeps its credential, but every request
+   * is refused until it is activated again; a project remembers the choice.
+   */
+  public void setActive(String clientId, boolean active) {
+    if (endpoint != null) endpoint.setActive(clientId, active);
+    if (config != null)
+      update(
+          clientId,
+          c ->
+              new ProjectAgents.Client(
+                  c.id(), c.name(), c.mode(), active, c.credentialSha256(), c.added()));
   }
 
+  /** Removes a client permanently: its credential never works again, even in the project. */
+  public void remove(String clientId) {
+    if (endpoint != null && endpoint.clients().stream().anyMatch(c -> c.id().equals(clientId)))
+      endpoint.remove(clientId);
+    if (config != null) update(clientId, c -> null);
+  }
+
+  private void update(
+      String clientId, java.util.function.UnaryOperator<ProjectAgents.Client> change) {
+    var current =
+        config
+            .client(clientId)
+            .orElseThrow(() -> new IllegalArgumentException("Unknown client " + clientId));
+    try {
+      save(config.replacing(clientId, change.apply(current)));
+    } catch (IOException e) {
+      throw new UncheckedIOException(
+          "Changed for now, but could not be remembered: " + e.getMessage(), e);
+    } finally {
+      fireAccessChanged();
+    }
+  }
+
+  private void save(ProjectAgents changed) throws IOException {
+    changed.save(configRoot);
+    config = changed;
+  }
+
+  /**
+   * The clients: the endpoint's while it runs, else the project's configured ones (none for a
+   * standalone model).
+   */
   public List<AgentClient> clients() {
-    return endpoint == null ? List.of() : endpoint.clients();
+    if (endpoint != null) return endpoint.clients();
+    if (config == null) return List.of();
+    return config.clients().stream().map(ProjectAgents.Client::toAgentClient).toList();
   }
 
   /** Agent activity since the endpoint started, oldest first. */
@@ -193,14 +405,23 @@ public final class AgentAccess implements AutoCloseable {
   }
 
   /** Setup text for a newly issued client: URL, header and example configurations. */
-  public static String instructions(LocalEndpoint endpoint, LocalEndpoint.Issued issued) {
+  public String instructions(LocalEndpoint.Issued issued) {
+    return instructions(require(), issued, config != null);
+  }
+
+  /**
+   * Setup text for a newly issued client.
+   *
+   * @param kept whether the client is a project's, which keeps working whenever the project is open
+   */
+  static String instructions(LocalEndpoint endpoint, LocalEndpoint.Issued issued, boolean kept) {
     var url = endpoint.url();
     var credential = issued.credential();
     return """
         Endpoint:       %s
         Transport:      Streamable HTTP (MCP %s)
         Header:         Authorization: Bearer %s
-        Access:         %s (change or revoke it in Architect at any time)
+        Access:         %s (change, deactivate or remove it in Architect at any time)
 
         Claude Code:
           claude mcp add --transport http architect %s --header "Authorization: Bearer %s"
@@ -216,9 +437,8 @@ public final class AgentAccess implements AutoCloseable {
             }
           }
 
-        The credential works only while this project (or model) stays open and agent access
-        is enabled.
-        Keep it private: it is shown only once and is never stored by Architect.
+        %s
+        Keep it private: it is shown only once and Architect stores only its hash.
         """
         .formatted(
             url,
@@ -228,7 +448,21 @@ public final class AgentAccess implements AutoCloseable {
             url,
             credential,
             url,
-            credential);
+            credential,
+            kept
+                ? "This project keeps the client and its port: the credential works whenever the\n"
+                    + "project is open with agent access on, until you deactivate or remove it."
+                : "The credential works only while this model stays open and agent access is on.");
+  }
+
+  private static String reason(Exception e) {
+    return inUse(e) ? "it is in use by another program" : String.valueOf(e.getMessage());
+  }
+
+  private static boolean inUse(Throwable e) {
+    for (var t = e; t != null; t = t.getCause())
+      if (t instanceof java.net.BindException) return true;
+    return false;
   }
 
   private LocalEndpoint require() {

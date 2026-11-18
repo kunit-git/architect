@@ -75,26 +75,45 @@ claude mcp add --transport http architect http://127.0.0.1:<port>/mcp \
 
 The endpoint binds `127.0.0.1` only, requires the exact `Host` `127.0.0.1:<port>`, refuses
 other browser `Origin`s, and accepts at most 8 open protocol sessions per client (end one with
-HTTP DELETE). Credentials live only in memory as SHA-256 hashes; they are never written to
-model files, settings or logs, and they stop working when the client is revoked, agent access
-is disabled, or the window's project (or its standalone model) is closed. Inside a project the
-endpoint serves the project: agents open, create and close its models, which appear in the
-window's tree without changing the user's active model, and closing a model keeps access.
+HTTP DELETE). Credentials are kept only as SHA-256 hashes and never written to model files,
+settings or logs. Inside a project the endpoint serves the project: agents open, create and close
+its models, which appear in the window's tree without changing the user's active model, and
+closing a model keeps access.
+
+**A project keeps its agents** ([ADR 0020](adr/0020-project-agent-access.md)). Its clients
+(name, mode, active or not, credential hash) and its port are stored on this machine in the
+project's `.architect-local/agents.json`, which Git ignores. Configure an agent once and it
+reconnects whenever the project is open with agent access on:
+
+- **The port is fixed.** The first **Enable agent access** asks for a loopback port (a free one is
+  suggested); it then stays the same. If another program holds it, enabling fails and says so.
+  **Change port…** (only while access is off) picks another one; configured agents then need the
+  new URL.
+- **On or off is remembered.** Access left on starts again when the project is opened; access
+  turned off stays off. Closing the project or the window stops the endpoint without changing
+  either.
+
+A standalone model's credentials live only in memory, on any free port, and stop working when
+access is disabled or the model is closed.
 
 ### Access control in the desktop
 
 The **Agents** view (Alt+5, or Model › Agent access…) shows the endpoint, the clients with
-their mode, open sessions and last request, and every tool call (time, client, tool, outcome,
-changed records, revision). The user can:
+their mode, state (active or inactive), open sessions and last request, and every tool call
+(time, client, tool, outcome, changed records, revision). The user can, also while a project's
+access is off:
 
 - switch a client between **Read-only** and **Read/write** (applies to its next request and
   to edits queued behind the session lock; its tool list changes accordingly);
-- **Revoke** a client (its credential stops working at once; already committed edits stay in
-  the model and the undo history);
+- **Deactivate** a client: it keeps its credential, but every request is refused (HTTP 403,
+  `ACCESS_DENIED` for edits already queued) and its sessions end, until **Activate**;
+- **Remove** a client permanently (its credential stops working at once and for good; already
+  committed edits stay in the model and the undo history);
 - **Undo agent change** for a selected activity entry, when no later edit touched the same
   records (also possible with Edit › Undo, where agent transactions appear as
   "Agent ‹name›: …");
-- disable agent access, which disconnects everyone.
+- disable agent access, which disconnects everyone (a project's clients work again when it is
+  enabled).
 
 An agent cannot change its own mode: no tool accepts a mode, a path, a shell command or a Git
 operation (models are named by ID, folder name or name within the project, never by path).
@@ -255,7 +274,7 @@ A failed tool call returns `isError: true` and `{"schemaVersion": …, "error": 
 | Code | Meaning | Model changed? |
 | --- | --- | --- |
 | `INVALID_ARGUMENT` | Malformed arguments: unknown fields, bad IDs, undeclared aliases, wrong value types | No |
-| `ACCESS_DENIED` | Mode or revocation forbids the tool, or another client's change set | No |
+| `ACCESS_DENIED` | Mode, deactivation or removal forbids the tool, or another client's change set | No |
 | `NOT_FOUND` | Unknown item or diagram ID | No |
 | `STALE_SESSION` | `expectedSessionId` is not the current session (the model was reopened or the server restarted); details carry the current one | No |
 | `STALE_REVISION` | `expectedRevision` is not current; details carry the current value | No |

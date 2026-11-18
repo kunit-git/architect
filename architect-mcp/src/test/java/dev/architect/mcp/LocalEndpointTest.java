@@ -266,6 +266,79 @@ class LocalEndpointTest {
     assertThrows(Exception.class, () -> new Socket("127.0.0.1", port).close());
   }
 
+  @Test
+  void rememberedClientsAreRestoredDeactivatedAndRemoved() throws Exception {
+    String credential;
+    String hash;
+    String id;
+    try (var session = session(temp.resolve("m"))) {
+      try (var first = endpoint(session)) {
+        var issued = first.addClient("Agent", AccessMode.READ_WRITE);
+        credential = issued.credential();
+        hash = issued.credentialSha256();
+        id = issued.client().id();
+      }
+      var initialize =
+          """
+          {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25",\
+          "capabilities":{},"clientInfo":{"name":"t","version":"1"}}}""";
+      try (var second = endpoint(session);
+          var http = HttpClient.newHttpClient()) {
+        // A new endpoint knows the client only by its credential's hash.
+        assertEquals(
+            401,
+            http.send(post(second, credential, initialize), HttpResponse.BodyHandlers.discarding())
+                .statusCode());
+        second.restoreClient(new AgentClient(id, "Agent", AccessMode.READ_WRITE), hash);
+        assertEquals(
+            200,
+            http.send(post(second, credential, initialize), HttpResponse.BodyHandlers.discarding())
+                .statusCode());
+        assertEquals(1, second.sessionCount(id));
+
+        second.setActive(id, false);
+        assertEquals(0, second.sessionCount(id), "deactivation ends the client's sessions");
+        assertEquals(
+            403,
+            http.send(post(second, credential, initialize), HttpResponse.BodyHandlers.discarding())
+                .statusCode());
+        var client = second.clients().getFirst();
+        assertEquals(
+            "ACCESS_DENIED",
+            assertThrows(
+                    ToolError.class, () -> second.tools().call(client, "get_model_info", Map.of()))
+                .code());
+
+        second.setActive(id, true);
+        assertEquals(
+            200,
+            http.send(post(second, credential, initialize), HttpResponse.BodyHandlers.discarding())
+                .statusCode());
+
+        second.remove(id);
+        assertTrue(second.clients().isEmpty());
+        assertEquals(
+            401,
+            http.send(post(second, credential, initialize), HttpResponse.BodyHandlers.discarding())
+                .statusCode());
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> second.restoreClient(new AgentClient(id, "A", AccessMode.READ_ONLY), "nothex"));
+      }
+    }
+  }
+
+  private static LocalEndpoint endpoint(Session session) throws Exception {
+    return new LocalEndpoint(
+        new ProfileTools(
+            ProfileSource.live(session, "desktop-session"),
+            AccessMode.READ_WRITE,
+            new ActivityLog(),
+            UmlProfileToolsTest.runtime()),
+        0,
+        Clock.systemUTC());
+  }
+
   private static HttpRequest post(LocalEndpoint endpoint, String credential, String body) {
     return HttpRequest.newBuilder(URI.create(endpoint.url()))
         .header("Authorization", "Bearer " + credential)

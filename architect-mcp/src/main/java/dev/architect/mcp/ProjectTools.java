@@ -188,8 +188,7 @@ public final class ProjectTools implements McpTools {
     var key = args.remove("model");
     if (key != null && !(key instanceof String))
       throw ToolError.invalid(name + ": 'model' must be a string");
-    if (client.isRevoked())
-      throw new ToolError("ACCESS_DENIED", "Access for this client was revoked");
+    client.requireUsable();
     var target = target(name, (String) key);
     var result = new LinkedHashMap<>(toolsOf(target).call(client, name, args));
     result.put("modelId", target.toString());
@@ -271,8 +270,7 @@ public final class ProjectTools implements McpTools {
   }
 
   private void authorize(AgentClient client, Lifecycle tool) {
-    if (client.isRevoked())
-      throw new ToolError("ACCESS_DENIED", "Access for this client was revoked");
+    client.requireUsable();
     if (tool.required == AccessMode.READ_WRITE && maximum != AccessMode.READ_WRITE)
       throw new ToolError(
           "ACCESS_DENIED", "This server is read-only; '" + tool.id + "' is not available");

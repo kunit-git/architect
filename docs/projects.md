@@ -12,6 +12,8 @@ my-system/
   profiles/
     com.example.services-1.0.0/   the profile library: one folder per profile version
     com.example.services-1.1.0/
+  .architect-local/               this machine only, ignored by Git: the project lock and
+    agents.json                   the project's agent clients, port and on/off state
 ```
 
 `architect-project.json` is canonical JSON, models in folder order:

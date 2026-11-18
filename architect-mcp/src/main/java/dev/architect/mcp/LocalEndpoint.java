@@ -22,10 +22,12 @@ import org.eclipse.jetty.server.*;
  *   <li>Binds IPv4 loopback only; requests must name exactly that host and port, and browser
  *       origins other than the endpoint itself are refused (DNS-rebinding protection).
  *   <li>Every request needs {@code Authorization: Bearer <credential>}. Credentials are issued per
- *       client by trusted UI, shown once, and kept only as SHA-256 hashes in memory: never in model
- *       files, settings or logs. They die with the endpoint.
- *   <li>Each client has a granted mode that the UI can change or revoke at any time; the change
- *       applies to the next request and to queued mutations (see {@link ProfileTools}).
+ *       client by trusted UI, shown once, and kept only as SHA-256 hashes: never in model files,
+ *       settings or logs. A client the UI remembers (a project's, see {@link ProjectAgents}) is
+ *       restored from its hash with {@link #restoreClient}; any other dies with the endpoint.
+ *   <li>Each client has a granted mode that the UI can change, deactivate, revoke or remove at any
+ *       time; the change applies to the next request and to queued mutations (see {@link
+ *       ProfileTools}).
  *   <li>Sessions are bounded: at most {@value #MAX_SESSIONS_PER_CLIENT} open protocol sessions per
  *       client; a client ends one with HTTP DELETE, and stopping the endpoint ends all.
  * </ul>
@@ -38,7 +40,12 @@ public final class LocalEndpoint implements AutoCloseable {
   private static final String SESSION_HEADER = "Mcp-Session-Id";
 
   /** A newly authorized client and its credential, which is not retrievable later. */
-  public record Issued(AgentClient client, String credential) {}
+  public record Issued(AgentClient client, String credential) {
+    /** The SHA-256 hash (lowercase hex) of the credential: what may be stored to restore it. */
+    public String credentialSha256() {
+      return Json.sha256(credential);
+    }
+  }
 
   private final Server server = new Server();
   private final ServerConnector connector = new ServerConnector(server);
@@ -137,6 +144,27 @@ public final class LocalEndpoint implements AutoCloseable {
     return new Issued(client, credential);
   }
 
+  /**
+   * Authorizes a client remembered from an earlier endpoint by the SHA-256 hash of its credential,
+   * so an agent configured once reconnects with the same credential.
+   */
+  public void restoreClient(AgentClient client, String credentialSha256) {
+    Objects.requireNonNull(client);
+    if (!credentialSha256.matches("[0-9a-f]{64}"))
+      throw new IllegalArgumentException("Not a SHA-256 credential hash");
+    if (client.mode() == AccessMode.READ_WRITE && tools.maximum() != AccessMode.READ_WRITE)
+      throw new IllegalArgumentException("This endpoint is read-only");
+    synchronized (clients) {
+      if (clients.containsKey(client.id()))
+        throw new IllegalArgumentException("Duplicate client " + client.id());
+      if (byCredentialHash.containsKey(credentialSha256))
+        throw new IllegalArgumentException("Duplicate credential of client " + client.id());
+      clients.put(client.id(), client);
+      byCredentialHash.put(credentialSha256, client);
+    }
+    fire();
+  }
+
   /** Changes a client's mode; a downgrade applies to its next request and to queued edits. */
   public void setMode(String clientId, AccessMode mode) {
     var client = require(clientId);
@@ -144,6 +172,28 @@ public final class LocalEndpoint implements AutoCloseable {
     if (mode == AccessMode.READ_WRITE && tools.maximum() != AccessMode.READ_WRITE)
       throw new IllegalArgumentException("This endpoint is read-only");
     client.setMode(mode);
+    fire();
+  }
+
+  /**
+   * Activates or deactivates a client. A deactivated client keeps its credential, but its requests
+   * are refused (403), its sessions end and its queued edits are rejected until it is activated.
+   */
+  public void setActive(String clientId, boolean active) {
+    var client = require(clientId);
+    if (client.isRevoked()) throw new IllegalStateException("The client was revoked");
+    client.setActive(active);
+    if (!active) sessions.remove(clientId);
+    fire();
+  }
+
+  /** Revokes and forgets a client: its credential never works again and it leaves the list. */
+  public void remove(String clientId) {
+    var client = require(clientId);
+    client.revoke();
+    byCredentialHash.values().removeIf(c -> c == client);
+    sessions.remove(clientId);
+    clients.remove(clientId);
     fire();
   }
 
@@ -222,6 +272,10 @@ public final class LocalEndpoint implements AutoCloseable {
       if (client == null || client.isRevoked()) {
         response.setHeader("WWW-Authenticate", "Bearer");
         response.sendError(401, "Missing, unknown or revoked credential");
+        return;
+      }
+      if (!client.isActive()) {
+        response.sendError(403, "Access for this client is deactivated in Architect");
         return;
       }
       var session = request.getHeader(SESSION_HEADER);

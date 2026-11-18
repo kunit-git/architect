@@ -31,7 +31,9 @@ endpoint attached to the live desktop session. Phase 0 pinned the Java SDK 2.1.0
    client, keeps only its SHA-256 hash in memory, and maps each request to its client in a
    servlet filter before the protocol layer (Host, Origin, credential). The SDK's transport
    context carries the client into tool calls. A credential is scoped to the open model; it
-   dies on revocation, on disabling, or when the model closes.
+   dies on revocation, on disabling, or when the model closes. Inside a project, clients, their
+   hashes and a fixed port are kept with the project instead
+   ([ADR 0020](0020-project-agent-access.md)).
 5. **Bounded sessions instead of the SDK sweeper.** SDK 2.1.0's session sweeper leaks its
    scheduler thread on close (ADR 0001), so it stays disabled. The filter limits each client
    to 8 open protocol sessions (HTTP 429 beyond), clients to 32, and requests to 1 MiB;
