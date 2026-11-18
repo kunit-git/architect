@@ -33,6 +33,17 @@ class AboutInfoTest {
   }
 
   @Test
+  void listsWhatTheOtherWindowsHaveOpen() {
+    var shop = UmlSamples.shop();
+    var text =
+        AboutInfo.text(
+            new AboutInfo.Window(null, java.util.List.of(), null),
+            java.util.List.of(new AboutInfo.Window(null, java.util.List.of(shop), shop)));
+    assertTrue(text.contains("Model: none open\n"), text);
+    assertTrue(text.contains("Other windows:\n  Model "), text);
+  }
+
+  @Test
   void formatsMemorySizes() {
     assertEquals("512 B", AboutInfo.bytes(512));
     assertEquals("1.5 KB", AboutInfo.bytes(1536));

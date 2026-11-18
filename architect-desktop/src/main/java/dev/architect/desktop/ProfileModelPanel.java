@@ -227,6 +227,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
           @Override
           public void workspaceChanged() {
+            followProject();
             hideBanner();
             if (!workspace.isOpen()) {
               canvases.clear();
@@ -1258,10 +1259,31 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return projectPanel;
   }
 
+  /** The open models the Project tab last marked. */
+  private Set<UUID> shownOpen = Set.of();
+
   private void showProject() {
+    shownOpen = openModelIds();
+    projectPanel.show(project, shownOpen, workspace.runtime().capabilities());
+  }
+
+  private Set<UUID> openModelIds() {
     var open = new HashSet<UUID>();
     for (var m : workspace.models()) open.add(m.modelId());
-    projectPanel.show(project, open, workspace.runtime().capabilities());
+    return open;
+  }
+
+  /**
+   * Follows changes to the project made through the workspace rather than this panel, such as a
+   * model an agent creates or opens (docs/mcp.md): adopts the newer project and refreshes the
+   * Project tab when its models or the open ones changed.
+   */
+  private void followProject() {
+    var current = workspace.project();
+    if (current == null || project == null || !current.root().equals(project.root())) return;
+    if (current == project && openModelIds().equals(shownOpen)) return;
+    project = current;
+    showProject();
   }
 
   /** Sets the window's project, here and in the workspace that opens its models. */
@@ -1969,10 +1991,28 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     dialogs.showText("Profile information", "The language of this model", profileText(s));
   }
 
-  /** Help ▸ About: version and build, the open model's statistics and memory use. */
+  /**
+   * Help ▸ About: version and build, this window's project and open models with their statistics,
+   * what the other windows have open, and memory use.
+   */
   void about() {
-    var s = workspace.isOpen() ? workspace.state().snapshot() : null;
-    dialogs.showText("About " + AboutInfo.PRODUCT, AboutInfo.heading(), AboutInfo.text(s));
+    var others = new ArrayList<AboutInfo.Window>();
+    for (var frame : Frame.getFrames()) {
+      if (frame.isDisplayable()
+          && frame instanceof JFrame f
+          && f.getContentPane() instanceof ProfileModelPanel other
+          && other != this) others.add(other.aboutWindow());
+    }
+    dialogs.showText(
+        "About " + AboutInfo.PRODUCT, AboutInfo.heading(), AboutInfo.text(aboutWindow(), others));
+  }
+
+  /** What this window has open, for Help ▸ About. */
+  AboutInfo.Window aboutWindow() {
+    var models = new ArrayList<Snapshot>();
+    for (var m : workspace.models()) if (m.isOpen()) models.add(m.state().snapshot());
+    var active = workspace.isOpen() ? workspace.state().snapshot() : null;
+    return new AboutInfo.Window(project, models, active);
   }
 
   String profileText(Snapshot s) {

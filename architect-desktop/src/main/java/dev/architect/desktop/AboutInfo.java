@@ -9,13 +9,14 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Properties;
 
 /**
- * The text of Help ▸ About: product version and build, the open model's content statistics and the
- * Java runtime's memory use.
+ * The text of Help ▸ About: product version and build, the window's project and the statistics of
+ * each of its open models, the projects of the other windows, and the Java runtime's memory use.
  *
  * <p>The build time comes from {@code build.properties}, which Maven filters with the time the
  * build ran. The reproducibility check (requirement P0-11) pins it so rebuilds compare equal.
@@ -28,12 +29,55 @@ final class AboutInfo {
   private static final DateTimeFormatter TIME =
       DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z", Locale.ROOT);
 
-  /** The whole report; {@code snapshot} is null when no model is open. */
+  /**
+   * What a window has open: its project (null for a standalone model or an empty window), its open
+   * models in opening order and the active one among them (null when none is open).
+   */
+  record Window(dev.architect.project.Project project, List<Snapshot> models, Snapshot active) {
+    Window {
+      models = List.copyOf(models);
+    }
+
+    /** One line naming what the window has open, for the other windows' About. */
+    String summary() {
+      var open = models.size() == 1 ? "1 model open" : models.size() + " models open";
+      if (project != null) return "Project " + project.name() + " · " + open;
+      if (active != null) return "Model " + modelName(active);
+      return "No model open";
+    }
+  }
+
+  /** The report for one model, or none when {@code snapshot} is null. */
   static String text(Snapshot snapshot) {
+    return text(
+        new Window(null, snapshot == null ? List.of() : List.of(snapshot), snapshot), List.of());
+  }
+
+  /** The whole report for {@code window}, listing what the {@code others} have open. */
+  static String text(Window window, List<Window> others) {
     var out = new StringBuilder();
     product(out);
     out.append('\n');
-    model(out, snapshot);
+    if (window.project() != null) {
+      var p = window.project();
+      out.append("Project: ").append(p.name()).append('\n');
+      out.append("Folder: ").append(p.root()).append('\n');
+      out.append("Models: ")
+          .append(count(p.models().size()))
+          .append(", open: ")
+          .append(count(window.models().size()))
+          .append('\n');
+      for (var s : window.models()) {
+        out.append('\n');
+        model(out, s, window.active() != null && s.modelId().equals(window.active().modelId()));
+      }
+    } else {
+      model(out, window.active());
+    }
+    if (!others.isEmpty()) {
+      out.append('\n').append("Other windows:\n");
+      for (var o : others) out.append("  ").append(o.summary()).append('\n');
+    }
     out.append('\n');
     memory(out, Runtime.getRuntime());
     return out.toString();
@@ -92,11 +136,12 @@ final class AboutInfo {
       out.append("Model: none open\n");
       return;
     }
+    model(out, s, false);
+  }
+
+  private static void model(StringBuilder out, Snapshot s, boolean active) {
     var env = s.environment();
-    var root = s.item(s.modelId()).orElse(null);
-    var stored = root == null ? "" : Names.storedName(env, root);
-    var name = stored.isBlank() ? s.modelId().toString() : stored;
-    out.append("Model: ").append(name).append('\n');
+    out.append("Model: ").append(modelName(s)).append(active ? " (active)" : "").append('\n');
     out.append("Profile: ")
         .append(env.root().label())
         .append(' ')
@@ -120,6 +165,12 @@ final class AboutInfo {
         .append(" shapes, ")
         .append(count(s.edges().size()))
         .append(" lines\n");
+  }
+
+  private static String modelName(Snapshot s) {
+    var root = s.item(s.modelId()).orElse(null);
+    var stored = root == null ? "" : Names.storedName(s.environment(), root);
+    return stored.isBlank() ? s.modelId().toString() : stored;
   }
 
   static void memory(StringBuilder out, Runtime runtime) {

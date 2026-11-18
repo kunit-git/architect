@@ -464,6 +464,15 @@ class ProjectWindowTest {
           assertEquals("Search", modelName());
           assertTrue(titles.getLast().startsWith("Search (+1) — Services"), titles.getLast());
 
+          // About lists the project and every open model, marking the active one.
+          var window = panel.aboutWindow();
+          var about = AboutInfo.text(window, List.of());
+          assertTrue(about.contains("Project: "), about);
+          assertTrue(about.contains("Models: 2, open: 2\n"), about);
+          assertTrue(about.contains("Model: Shop landscape\n"), about);
+          assertTrue(about.contains("Model: Search (active)\n"), about);
+          assertEquals("Project " + window.project().name() + " · 2 models open", window.summary());
+
           // Each model is a top-level row of the tree.
           var labels = panel.tree().labels();
           assertTrue(labels.contains("Shop landscape"), labels.toString());
@@ -546,6 +555,22 @@ class ProjectWindowTest {
           assertEquals("Shop landscape", modelName());
           assertTrue(panel.tree().labels().contains("Search"));
         });
+
+    // A model the agent creates is listed in the Project tab.
+    tools.call(
+        agent.client(),
+        "create_model",
+        Map.of("name", "Billing", "profile", dev.architect.testkit.TestProfiles.SERVICES));
+    Edt.run(
+        () -> {
+          var rows = panel.projectPanel().rowsText();
+          assertTrue(rows.contains("Models (3)"), rows.toString());
+          assertTrue(rows.stream().anyMatch(r -> r.startsWith("Billing")), rows.toString());
+          assertEquals("Shop landscape", modelName());
+          assertEquals(3, panel.project().models().size());
+        });
+    tools.call(agent.client(), "close_model", Map.of("model", "Billing"));
+    Edt.run(() -> assertEquals(2, panel.workspace().models().size()));
     assertEquals(
         "MODEL_REQUIRED",
         assertThrows(
