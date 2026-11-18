@@ -175,6 +175,13 @@ final class ProfileModelTree extends JTree {
     var expanded = new HashSet<UUID>();
     var expandedFolders = new HashSet<List<Object>>();
     var rootNode = (DefaultMutableTreeNode) model.getRoot();
+    var collapsedModels = new HashSet<UUID>();
+    var previousTops = isRootVisible() ? List.of(rootNode) : Collections.list(rootNode.children());
+    for (var top : previousTops) {
+      if (row(top) instanceof Row r
+          && !top.isLeaf()
+          && isCollapsed(new TreePath(model.getPathToRoot(top)))) collapsedModels.add(r.id());
+    }
     if (rootNode.getChildCount() > 0) {
       var e = getExpandedDescendants(new TreePath(rootNode));
       if (e != null)
@@ -206,15 +213,20 @@ final class ProfileModelTree extends JTree {
     }
     setRootVisible(models.size() == 1);
     model.setRoot(root);
-    expandPath(new TreePath(root));
-    for (var top : tops) expandPath(new TreePath(top.getPath()));
+    if (!isRootVisible()) expandPath(new TreePath(root));
+    for (var top : tops) {
+      var path = new TreePath(top.getPath());
+      if (collapsedModels.contains(row(top).id())) collapsePath(path);
+      else expandPath(path);
+    }
     for (var path : paths(root)) {
       var last = path.getLastPathComponent();
+      if (!isVisible(path)) continue;
       if ((row(last) instanceof Row r && expanded.contains(r.id()))
           || (folder(last) instanceof Folder f && expandedFolders.contains(key(f))))
         expandPath(path);
     }
-    if (selected != null) select(selected.id());
+    if (selected != null) select(selected.id(), false);
     else if (selectedFolder != null) selectFolder(selectedFolder);
   }
 
@@ -293,8 +305,7 @@ final class ProfileModelTree extends JTree {
   private void selectFolder(Folder folder) {
     for (var path : paths((DefaultMutableTreeNode) model.getRoot()))
       if (folder(path.getLastPathComponent()) instanceof Folder f && key(f).equals(key(folder))) {
-        setSelectionPath(path);
-        scrollPathToVisible(path);
+        if (isVisible(path)) setSelectionPath(path);
         return;
       }
   }
@@ -330,11 +341,16 @@ final class ProfileModelTree extends JTree {
    * not in the tree.
    */
   boolean select(UUID id) {
+    return select(id, true);
+  }
+
+  private boolean select(UUID id, boolean reveal) {
     for (var path : paths((DefaultMutableTreeNode) model.getRoot()))
       if (row(path.getLastPathComponent()) instanceof Row r
           && (r.id().equals(id) || id.equals(r.subject()))) {
+        if (!reveal && !isVisible(path)) return false;
         setSelectionPath(path);
-        scrollPathToVisible(path);
+        if (reveal) scrollPathToVisible(path);
         return true;
       }
     return false;

@@ -96,6 +96,52 @@ class ProfileModelTreeTest {
   }
 
   @Test
+  void collapsedModelStaysClosedAcrossRefreshAndModelOpenClose() throws Exception {
+    var s = model();
+    var other =
+        UmlModels.create(Ids.of("tree:bank"), "Bank")
+            .add(Ids.of("tree:account"), Ids.of("tree:bank"), "Class", "name", "Account")
+            .build();
+    var both =
+        List.of(
+            new ProfileModelTree.Shown(s, Index.of(s), false),
+            new ProfileModelTree.Shown(other, Index.of(other), false));
+    Edt.run(
+        () -> {
+          var tree = new ProfileModelTree();
+          tree.rebuild(s, Index.of(s));
+          assertTrue(tree.isExpanded(0));
+          tree.collapseRow(0);
+          tree.rebuild(s, Index.of(s));
+          assertTrue(tree.isCollapsed(0));
+          tree.rebuild(both);
+          assertTrue(tree.isCollapsed(0));
+          assertTrue(tree.isExpanded(1));
+          tree.rebuild(s, Index.of(s));
+          assertTrue(tree.isCollapsed(0));
+        });
+  }
+
+  @Test
+  void movingSelectedBranchIntoClosedOwnerDoesNotExpandIt() throws Exception {
+    var s = model();
+    var edit = s.edit();
+    edit.put(s.item(ServicesModel.BILLING).orElseThrow().withOwner(ServicesModel.PLATFORM, null));
+    var moved = edit.build();
+    Edt.run(
+        () -> {
+          var tree = new ProfileModelTree();
+          tree.rebuild(s, Index.of(s));
+          assertTrue(tree.select(ZULU_BUS));
+          tree.rebuild(moved, Index.of(moved));
+          var root = (TreeNode) tree.getModel().getRoot();
+          assertTrue(tree.isCollapsed(new TreePath(child(root, "Platform").getPath())));
+          assertTrue(tree.select(ZULU_BUS));
+          assertEquals(ZULU_BUS, tree.selectedRow().id());
+        });
+  }
+
+  @Test
   void attributesAndOperationsAreGroupedInTreeOrderAfterDiagrams() throws Exception {
     var ids = Ids.seeded(11);
     var modelId = ids.get();
