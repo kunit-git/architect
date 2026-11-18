@@ -17,7 +17,8 @@ import java.util.*;
  * keeps earlier drafts for undo. Edits change the definition JSON; {@link #check} compiles the
  * draft and compares it with the version it started from, and {@link #build} gives the package to
  * publish (for example to a project's profile library, after which models move to it by an ordinary
- * profile upgrade). The released version itself never changes.
+ * profile upgrade). The released version itself never changes. {@link #create} starts a new profile
+ * that extends another one instead; it has no released version to start from.
  */
 public final class ProfileDraft {
   private final ProfilePackage base;
@@ -34,6 +35,59 @@ public final class ProfileDraft {
     this.manifest = manifest;
     this.definitions = Collections.unmodifiableSortedMap(new TreeMap<>(definitions));
     this.other = Collections.unmodifiableSortedMap(new TreeMap<>(other));
+  }
+
+  /**
+   * A new profile {@code id} at version 1.0.0 that extends {@code base}: it depends on {@code
+   * base}'s exact version, selects its root stereotype and offers its entry diagrams, and defines
+   * nothing yet. Edits then add the specializations (docs/profile-definition.md §14).
+   *
+   * @param license the SPDX licence expression of the new profile
+   */
+  public static ProfileDraft create(
+      ProfileId id, String label, String license, ProfilePackage base) {
+    if (id.equals(base.id()))
+      throw new ProfileEditException(
+          "INVALID_EDIT", "a new profile needs an ID of its own, not its base's " + id);
+    if (id.isReserved())
+      throw new ProfileEditException(
+          "INVALID_EDIT", id + " is reserved for profiles that ship with Architect");
+    if (label == null || label.isBlank())
+      throw new ProfileEditException("INVALID_EDIT", "a new profile needs a label");
+    if (license == null || license.isBlank())
+      throw new ProfileEditException("INVALID_EDIT", "a new profile needs a licence");
+    var b = base.manifest();
+    var m = new LinkedHashMap<String, JsonValue>();
+    m.put("id", str(id.value()));
+    m.put("label", str(label.strip()));
+    m.put("packageVersion", str("1.0.0"));
+    m.put("schemaVersion", new JsonNumber(String.valueOf(ProfileManifest.SCHEMA_VERSION)));
+    if (b.baseline() != null) m.put("baseline", str(b.baseline()));
+    m.put("license", str(license.strip()));
+    m.put(
+        "dependencies",
+        new JsonArray(
+            List.of(
+                new JsonObject(
+                    new LinkedHashMap<>(
+                        Map.of(
+                            "id",
+                            (JsonValue) str(base.id().value()),
+                            "version",
+                            str(base.version().toString())))))));
+    m.put("rootStereotype", str(b.rootStereotype().toString()));
+    m.put(
+        "entryPoints",
+        new JsonObject(
+            Map.of(
+                "diagrams",
+                new JsonArray(
+                    b.entryDiagrams().stream().<JsonValue>map(d -> str(d.toString())).toList()))));
+    var files = new LinkedHashMap<String, JsonValue>();
+    for (var list : List.of("stereotypes", "diagrams", "rules", "notation", "assets", "examples"))
+      files.put(list, new JsonArray(List.of()));
+    m.put("files", new JsonObject(files));
+    return new ProfileDraft(null, new JsonObject(m), new TreeMap<>(), new TreeMap<>());
   }
 
   /** A draft of the next version of {@code base}, initially identical to it. */
@@ -63,13 +117,20 @@ public final class ProfileDraft {
     }
   }
 
-  /** The released version this draft started from. */
+  /** The released version this draft started from; null for a {@link #create new} profile. */
   public ProfilePackage base() {
     return base;
   }
 
+  /** True for a profile made by {@link #create}, which has no released version yet. */
+  public boolean isNew() {
+    return base == null;
+  }
+
   public ProfileId id() {
-    return base.id();
+    return base != null
+        ? base.id()
+        : new ProfileId(((JsonString) manifest.members().get("id")).value());
   }
 
   /** The draft's {@code packageVersion}. */
@@ -110,6 +171,7 @@ public final class ProfileDraft {
 
   /** True if the draft's files differ from the released version's. */
   public boolean changed() {
+    if (base == null) return true;
     var files = files();
     if (!files.keySet().equals(base.paths())) return true;
     for (var e : files.entrySet())
@@ -321,7 +383,7 @@ public final class ProfileDraft {
 
   /** The draft as a package, or the problems that prevent reading it. */
   public ProfilePackage.Loaded build() {
-    return ProfilePackage.of(files(), false, base.key());
+    return ProfilePackage.of(files(), false, base != null ? base.key() : id() + "@" + version());
   }
 
   /**
@@ -356,7 +418,17 @@ public final class ProfileDraft {
   public Checked check(Repository repository, Capabilities capabilities) {
     var problems = new ArrayList<Diagnostic>();
     var at = id() + "@" + version() + "/" + ProfileManifest.FILE + "#/packageVersion";
-    if (!changed())
+    if (base == null) {
+      if (!repository.versions(id()).isEmpty()
+          || !capabilities.bundledRepository().versions(id()).isEmpty())
+        problems.add(
+            Diagnostic.error(
+                "PROFILE_EXISTS",
+                id() + "@" + version() + "/" + ProfileManifest.FILE + "#/id",
+                "a profile "
+                    + id()
+                    + " already exists; edit it into a new version, or choose another ID"));
+    } else if (!changed())
       problems.add(
           Diagnostic.error("NO_CHANGE", base.key(), "the draft is identical to " + base.key()));
     else if (version().compareTo(base.version()) <= 0)
@@ -375,7 +447,7 @@ public final class ProfileDraft {
     var compiled = Profiles.compile(built.profilePackage(), repository, capabilities);
     problems.addAll(compiled.problems());
     ProfileDiff diff = null;
-    if (compiled.ok()) {
+    if (compiled.ok() && base != null) {
       var before = Profiles.compile(base, repository, capabilities);
       if (before.ok()) diff = ProfileDiff.between(before.environment(), compiled.environment());
     }
@@ -387,6 +459,7 @@ public final class ProfileDraft {
    * version for a breaking change, else the next minor version.
    */
   public Version next(ProfileDiff.Impact impact) {
+    if (base == null) return version();
     var v = base.version();
     return impact == ProfileDiff.Impact.BREAKING
         ? new Version(v.major() + 1, 0, 0)
@@ -408,6 +481,6 @@ public final class ProfileDraft {
 
   @Override
   public String toString() {
-    return "draft " + id() + "@" + version() + " from " + base.key();
+    return "draft " + id() + "@" + version() + (base == null ? " (new)" : " from " + base.key());
   }
 }

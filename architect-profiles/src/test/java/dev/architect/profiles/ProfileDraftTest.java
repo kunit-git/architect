@@ -191,4 +191,75 @@ class ProfileDraftTest {
         "BUNDLED_PROFILE",
         assertThrows(ProfileEditException.class, () -> ProfileDraft.of(bundled)).code());
   }
+
+  @Test
+  void aNewProfileExtendsItsBaseAndIsCheckedLikeAnyOther() {
+    var id = new dev.architect.model.generic.ProfileId("com.example.payments");
+    var created = ProfileDraft.create(id, "Payments", "CC0-1.0", base);
+    assertTrue(created.isNew());
+    assertTrue(created.changed());
+    assertEquals(Version.parse("1.0.0"), created.version());
+    assertEquals(created.version(), created.next(ProfileDiff.Impact.BREAKING));
+    var library = Repository.of(List.of(base));
+    var empty = created.check(library, Capabilities.none());
+    assertTrue(empty.ok(), empty.problems().toString());
+    assertNull(empty.diff(), "nothing to compare a new profile with");
+    var root = empty.compiled().environment().root();
+    assertEquals(base.manifest().rootStereotype(), root.rootStereotype());
+    assertEquals(
+        List.of(new ProfileManifest.Dependency(base.id(), base.version())), root.dependencies());
+
+    var extended =
+        created.apply(
+            new Put(
+                Kind.STEREOTYPE,
+                object(
+                    "{'id': 'PaymentService', 'label': 'Payment service', 'specializes': ['"
+                        + SERVICES
+                        + ":Service'], 'properties': [{'key': 'pci', 'label': 'PCI scope',"
+                        + " 'type': 'boolean'}]}")));
+    var checked = extended.check(library, Capabilities.none());
+    assertTrue(checked.ok(), checked.problems().toString());
+    assertEquals(
+        List.of("stereotypes/payment-service.json"),
+        checked.compiled().environment().root().files().stereotypes());
+    assertTrue(
+        checked
+            .compiled()
+            .environment()
+            .property(new StereotypeId(id.value(), "PaymentService"), "pci")
+            .isPresent());
+
+    // Without its base the new profile does not compile; with the same ID as an existing one it
+    // is refused.
+    assertFalse(extended.check(Repository.empty(), Capabilities.none()).ok());
+    assertEquals(
+        "INVALID_EDIT",
+        assertThrows(
+                ProfileEditException.class,
+                () -> ProfileDraft.create(base.id(), "Services", "CC0-1.0", base))
+            .code());
+  }
+
+  @Test
+  void aNewProfileMayNotReuseTheIdOfOneInTheLibrary() {
+    var other =
+        ProfileDraft.create(
+                new dev.architect.model.generic.ProfileId("com.example.other"),
+                "Other",
+                "CC0-1.0",
+                base)
+            .build()
+            .profilePackage();
+    var again =
+        ProfileDraft.create(
+            new dev.architect.model.generic.ProfileId("com.example.other"),
+            "Other again",
+            "CC0-1.0",
+            base);
+    var checked = again.check(Repository.of(List.of(base, other)), Capabilities.none());
+    assertEquals(
+        List.of("PROFILE_EXISTS com.example.other@1.0.0/profile.json#/id"),
+        errors(checked.problems()));
+  }
 }

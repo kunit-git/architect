@@ -44,7 +44,10 @@ agent calls `save_model`; unsaved edits are discarded when the server stops.
 For a [project](projects.md), pass `--project /absolute/path/project` instead (optionally with
 `--model <name>` to open one at startup). The agent calls `list_models`, `open_model` and
 `create_model`, names the model with `model` in other tools while several are open, saves with
-`save_model` (so the other models see its new elements), and `close_model` when done.
+`save_model` (so the other models see its new elements), and `close_model` when done. To extend a
+modeling language, the agent reads the profiles with `list_profiles` and `get_profile`, starts an
+extension of a bundled one (for example UML) with `create_profile`, evolves it with `edit_profile`,
+and moves models to it with `plan_profile_upgrade` / `apply_profile_upgrade`.
 
 ## Desktop (attach to the open model or project)
 

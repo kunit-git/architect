@@ -1,7 +1,9 @@
 package dev.architect.application;
 
 import dev.architect.model.generic.ProfileId;
+import dev.architect.model.generic.Version;
 import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.ProfilePackage;
 import dev.architect.profiles.Profiles;
 import dev.architect.profiles.Repository;
 import dev.architect.project.Project;
@@ -27,5 +29,22 @@ public final class ProjectProfiles {
             p ->
                 Profiles.compile(
                     p, Repository.scan(project.repositories()).repository(), capabilities));
+  }
+
+  /**
+   * The package of {@code id} at {@code version} (null: the newest) from the project's library,
+   * else from the bundled profiles; empty when neither has it.
+   */
+  public static Optional<ProfilePackage> find(
+      Project project, ProfileId id, Version version, Capabilities capabilities) {
+    for (var repository :
+        java.util.List.of(project.profiles().repository(), capabilities.bundledRepository())) {
+      var versions = repository.versions(id);
+      if (versions.isEmpty()) continue;
+      return version == null
+          ? Optional.of(versions.getLast())
+          : versions.stream().filter(p -> p.version().equals(version)).findFirst();
+    }
+    return Optional.empty();
   }
 }

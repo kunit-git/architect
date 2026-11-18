@@ -18,11 +18,12 @@ import java.util.*;
 
 /**
  * The tools of a project (docs/mcp.md): {@code list_models}, {@code open_model}, {@code
- * create_model} and {@code close_model}, and every model tool of {@link ProfileTools} with an
- * optional {@code model} argument naming the open model it acts on. Each open model has its own
- * {@link ProfileTools}, so receipts, preview tokens, cursors and stale-session checks stay per
- * model. Where models are opened and closed is the {@link Host}'s: the stdio server's own sessions,
- * or the desktop window's.
+ * create_model} and {@code close_model}; the profile library's {@code list_profiles}, {@code
+ * get_profile} and {@code create_profile} ({@link ProfileLibraryTools}); and every model tool of
+ * {@link ProfileTools} with an optional {@code model} argument naming the open model it acts on.
+ * Each open model has its own {@link ProfileTools}, so receipts, preview tokens, cursors and
+ * stale-session checks stay per model. Where models are opened and closed is the {@link Host}'s:
+ * the stdio server's own sessions, or the desktop window's.
  */
 public final class ProjectTools implements McpTools {
   /** Where the project's models are opened and closed. */
@@ -50,7 +51,10 @@ public final class ProjectTools implements McpTools {
       closes one and refuses while it has unsaved changes (call save_model first). Every other \
       tool acts on one open model, named by its model argument (a model ID, folder name or model \
       name); it may be left out while exactly one model is open. Another model's elements are \
-      seen as saved, read-only: save a model to make its new elements visible to the others.\s"""
+      seen as saved, read-only: save a model to make its new elements visible to the others. \
+      list_profiles and get_profile read the profiles of the project's library and the bundled \
+      ones; create_profile (read-write) adds a new profile extending one of them, which models \
+      then select (create_model) or move to (apply_profile_upgrade).\s"""
           + ProfileTools.INSTRUCTIONS.replaceFirst(
               "^Architect exposes one model whose modeling language is the profile it selects\\. ",
               "Per model: ");
@@ -98,7 +102,25 @@ public final class ProjectTools implements McpTools {
         "{\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"model\"],"
             + " \"properties\": {"
             + MODEL_ARG.replace("The open model to act on", "The model to close")
-            + "}}");
+            + "}}"),
+    LIST_PROFILES(
+        "list_profiles",
+        AccessMode.READ_ONLY,
+        "List profiles",
+        ProfileLibraryTools.LIST_DESCRIPTION,
+        ProfileLibraryTools.LIST_SCHEMA),
+    GET_PROFILE(
+        "get_profile",
+        AccessMode.READ_ONLY,
+        "Get profile",
+        ProfileLibraryTools.GET_DESCRIPTION,
+        ProfileLibraryTools.GET_SCHEMA),
+    CREATE_PROFILE(
+        "create_profile",
+        AccessMode.READ_WRITE,
+        "Create profile",
+        ProfileLibraryTools.CREATE_DESCRIPTION,
+        ProfileLibraryTools.CREATE_SCHEMA);
 
     final String id;
     final AccessMode required;
@@ -252,8 +274,27 @@ public final class ProjectTools implements McpTools {
             case OPEN_MODEL -> open(arguments);
             case CREATE_MODEL -> create(arguments);
             case CLOSE_MODEL -> close(arguments);
+            case LIST_PROFILES -> library().list(arguments);
+            case GET_PROFILE -> library().get(arguments);
+            case CREATE_PROFILE -> library().create(arguments);
           };
-      activity.record(client, tool.id, null, null, "ok", "", List.of(), -1);
+      var summary =
+          Boolean.TRUE.equals(result.get("added"))
+              ? "Added "
+                  + result.get("profile")
+                  + "@"
+                  + result.get("version")
+                  + " to the profile library"
+              : "";
+      activity.record(
+          client,
+          tool.id,
+          null,
+          null,
+          summary.isEmpty() ? "ok" : "applied",
+          summary,
+          List.of(),
+          -1);
       return result;
     } catch (ToolError e) {
       activity.record(
@@ -267,6 +308,10 @@ public final class ProjectTools implements McpTools {
           -1);
       throw e;
     }
+  }
+
+  private ProfileLibraryTools library() {
+    return new ProfileLibraryTools(host.project(), runtime);
   }
 
   private void authorize(AgentClient client, Lifecycle tool) {

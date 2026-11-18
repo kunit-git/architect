@@ -50,7 +50,8 @@ Claude Code: `claude mcp add architect -- java -jar /path/architect.jar mcp --mo
 `--model <model ID, folder or name>` opens one at startup, and `mcp --model <dir>` of a model
 inside a project serves its project with that model open. The agent then works with
 [the project tools](#project-tools): `list_models`, `open_model`, `create_model` (read-write) and
-`close_model`. Every other tool takes an optional `model` argument (a model ID, folder name or
+`close_model`, and the profile library's `list_profiles`, `get_profile` and `create_profile`
+(read-write). Every other tool takes an optional `model` argument (a model ID, folder name or
 model name) naming the open model it acts on; it may be left out while exactly one model is open,
 and is otherwise `MODEL_REQUIRED`. Results of model tools carry `modelId`. Each open model keeps
 its own sessions, revisions, preview tokens, cursors and idempotency receipts.
@@ -166,6 +167,9 @@ Served for a project (see [Projects](#projects)); every other tool above also ta
 | `open_model` | read | Opens `model` (ID, folder or name) and returns it with its `sessionId`, `revision` and `environment`; an open model is returned as it is. Read-only servers open disk snapshots, read-write ones editing sessions with the model's lock (`MODEL_IN_USE` when another process holds it) |
 | `create_model` | write | Creates a model `name` selecting `profile` (an ID: the newest version in the project's library, else the newest bundled one), saved, and opens it |
 | `close_model` | read | Closes `model`; `UNSAVED_CHANGES` while it has unsaved changes (call `save_model`, or undo them). `closed: false` when it was not open |
+| `list_profiles` | read | Every profile version of the project's library (`bundled: false`) and every bundled one (`bundled: true`), ascending by version, with `id`, `version`, `label`, `description`, `dependencies` (`id@version`; a custom profile depending on a bundled one extends it) and `digest`; `problems` lists library folders that did not load |
+| `get_profile` | read | One package as written: `profile` (ID) and `version` (default: the newest; the library first, then the bundled profiles). Returns the summary as above, the `manifest`, the `definitions` (`kind`, `id`, `path`) and `assets`; with `paths` (at most 50), `files` holds those files (JSON as objects, SVG as text) and `missing` the paths the package does not have. Use it to read a definition before a `put` edit; `get_catalog` gives the compiled view of a model's profile |
+| `create_profile` | write | Starts a custom profile that **extends** `base` (an ID, bundled or in the library; `baseVersion`, default the newest) and adds its version 1.0.0 to the library ([profile editing](profile-editing.md#new-profiles)): `profile` (the new ID), `label`, optional `description`, `license` (SPDX, default `NOASSERTION`), `edits` as in `edit_profile`, and `dryRun`. Returns `profile`, `version`, `base` (`id@version`), `ok`, `problems` (`PROFILE_EXISTS` when the library or Architect has the ID), `definitions` and `added`; nothing is added with errors or `dryRun`. An `org.architect` ID is `INVALID_EDIT`. Models select it with `create_model`, or move to it with `plan_profile_upgrade` / `apply_profile_upgrade` and `profile` |
 
 Read-only clients do not see write tools in `tools/list`, and calling one anyway returns
 `ACCESS_DENIED`; a read-only stdio server does not register them at all. Each call reads one

@@ -4,7 +4,7 @@ A custom profile evolves by **new versions**: a released version never changes
 ([projects](projects.md#profile-library)). Profile editing prepares the next version of a library
 profile from typed edits, checks it, and adds it to the project's library; models then move to it
 by an ordinary [profile upgrade](projects.md#profile-library). It is the foundation of a future
-graphical profile editor and is used today from the CLI, MCP (`edit_profile`, see
+graphical profile editor and is used today from the CLI, MCP (`create_profile`, `edit_profile`, see
 [MCP](mcp.md)) and Java.
 
 ## Model
@@ -27,6 +27,18 @@ graphical profile editor and is used today from the CLI, MCP (`edit_profile`, se
 
 Bundled profiles (`org.architect.*`) cannot be edited (`BUNDLED_PROFILE`): create a profile that
 depends on one instead.
+
+## New profiles
+
+`ProfileDraft.create(id, label, license, base)` starts a profile that **extends** `base`
+([profile definition §14](profile-definition.md#14-extending-a-bundled-profile)): version 1.0.0,
+depending on `base`'s exact version, with its root stereotype and entry diagrams, and no
+definitions yet. Edits then add the specializations (a `put` of a stereotype that `specializes` a
+base stereotype). It is checked like any draft, except that there is nothing to diff: instead its
+ID must be new (`PROFILE_EXISTS` when the library or Architect already has it), and IDs under
+`org.architect` are reserved (`INVALID_EDIT`). `Project.publishProfile` adds it to the library.
+MCP `create_profile` does this in one call ([MCP](mcp.md#project-tools)); later versions come from
+`edit_profile`.
 
 ## Edits
 
