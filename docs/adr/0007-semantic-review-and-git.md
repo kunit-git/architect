@@ -125,8 +125,10 @@ ignored for any other revisions.
 
 ### 6. Staging and commits: explicit, exact, model-scoped
 
-The desktop stages only model files ("Stage model changes"); other files of a mixed repository
-are listed apart and never staged by Architect. A commit shows the exact staged path list and
+The desktop stages only model files ("Stage"); other files of a mixed repository
+are listed apart and never staged by Architect unless the user selects them. Inside a project
+([ADR 0017](0017-projects.md)) the scope is the project: all its models, its project file and its
+library, whichever models are open (docs/projects.md, Git). A commit shows the exact staged path list and
 is refused if the index changed since it was shown, if conflicts remain, or during a rebase,
 cherry-pick or revert (continue those in Git). Hooks run as usual. A commit never includes
 unsaved editor state: the user saves first or commits without it.
@@ -134,7 +136,9 @@ unsaved editor state: the user saves first or commits without it.
 ### 7. Optional field-level merge driver, repository-local only
 
 `architect git-setup <model>` configures a Git merge driver (`merge-driver %O %A %B %L %P`)
-in the repository's `.git/config` and `.git/info/attributes` for the model's record files.
+in the repository's `.git/config` and `.git/info/attributes` for the model's record files
+(`git-setup <project>`: every `models/*/` folder and the project file, which the driver merges
+by model). Installing for several models of one repository keeps each one's patterns.
 Nothing global, nothing tracked, no hooks; `--remove` undoes it. The driver merges one record
 field by field (Decision 1), so a rename and a visibility change of one class merge cleanly.
 On a real conflict it writes the whole record from both sides (and base) between conflict

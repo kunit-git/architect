@@ -123,4 +123,72 @@ public record ProjectManifest(int formatVersion, UUID id, String name, List<Mode
       throw new ProjectException("INVALID_PROJECT", FILE + " is invalid: " + e.getMessage());
     }
   }
+
+  /**
+   * Merges two versions of a project file with their common ancestor, as Git needs after both
+   * branches changed it: models added or removed on either side are added or removed, a model moved
+   * to another folder on one side is moved, and the name changes when one side changed it. The
+   * project's identity must be the same on all sides.
+   *
+   * @param base the common ancestor, or null when both sides added the file
+   * @throws ProjectException {@code PROJECT_MERGE_CONFLICT} when both sides changed the same thing
+   *     differently (the name, or one model's folder or presence), or the result lists two models
+   *     in one folder; {@code INVALID_PROJECT} when a side is not a readable project file
+   */
+  public static ProjectManifest merge(byte[] base, byte[] ours, byte[] theirs) {
+    var b = base == null || base.length == 0 ? null : read(base);
+    var o = read(ours);
+    var t = read(theirs);
+    var conflicts = new ArrayList<String>();
+    if (!o.id().equals(t.id()) || b != null && !b.id().equals(o.id()))
+      throw new ProjectException(
+          "PROJECT_MERGE_CONFLICT",
+          "The two sides are different projects (" + o.id() + ", " + t.id() + ")");
+    var name = pick(b == null ? null : b.name(), o.name(), t.name());
+    if (name == null) {
+      conflicts.add("both sides renamed the project (\"" + o.name() + "\", \"" + t.name() + "\")");
+      name = o.name();
+    }
+    var ids = new LinkedHashSet<UUID>();
+    if (b != null) b.models().forEach(m -> ids.add(m.id()));
+    o.models().forEach(m -> ids.add(m.id()));
+    t.models().forEach(m -> ids.add(m.id()));
+    var merged = new ArrayList<ModelEntry>();
+    for (var id : ids) {
+      var bp = b == null ? null : b.model(id).map(ModelEntry::path).orElse(null);
+      var op = o.model(id).map(ModelEntry::path).orElse(null);
+      var tp = t.model(id).map(ModelEntry::path).orElse(null);
+      if (Objects.equals(op, tp)) {
+        if (op != null) merged.add(new ModelEntry(id, op));
+      } else if (Objects.equals(tp, bp)) {
+        if (op != null) merged.add(new ModelEntry(id, op));
+      } else if (Objects.equals(op, bp)) {
+        if (tp != null) merged.add(new ModelEntry(id, tp));
+      } else {
+        conflicts.add(
+            "model "
+                + id
+                + ": ours "
+                + (op == null ? "removed it" : "has it in " + op)
+                + ", theirs "
+                + (tp == null ? "removed it" : "has it in " + tp));
+      }
+    }
+    if (!conflicts.isEmpty())
+      throw new ProjectException(
+          "PROJECT_MERGE_CONFLICT", FILE + " cannot be merged: " + String.join("; ", conflicts));
+    try {
+      return new ProjectManifest(FORMAT_VERSION, o.id(), name, merged);
+    } catch (IllegalArgumentException e) {
+      throw new ProjectException(
+          "PROJECT_MERGE_CONFLICT", FILE + " cannot be merged: " + e.getMessage());
+    }
+  }
+
+  /** The three-way result of one value: null when both sides changed it differently. */
+  private static String pick(String base, String ours, String theirs) {
+    if (Objects.equals(ours, theirs) || Objects.equals(theirs, base)) return ours;
+    if (Objects.equals(ours, base)) return theirs;
+    return null;
+  }
 }

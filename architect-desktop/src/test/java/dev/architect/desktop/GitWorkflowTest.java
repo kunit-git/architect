@@ -130,9 +130,9 @@ class GitWorkflowTest {
           assertEquals(2, git.table().getRowCount());
           assertEquals("modified", git.table().getValueAt(0, 0));
           assertTrue(
-              git.table().getValueAt(0, 2).toString().contains("Bestellung"),
-              git.table().getValueAt(0, 2).toString());
-          assertEquals("(outside the model)", git.table().getValueAt(1, 2));
+              git.table().getValueAt(0, 3).toString().contains("Bestellung"),
+              git.table().getValueAt(0, 3).toString());
+          assertEquals("Outside the model", git.table().getValueAt(1, 2));
           git.table().setRowSelectionInterval(0, 0);
           panel.navigate(MODEL);
           git.openSelected();

@@ -198,4 +198,96 @@ class GitCommandsTest {
     assertEquals(0, run("--help"));
     assertTrue(output().contains("git-setup <dir>"), output());
   }
+
+  @Test
+  void projectStatusConflictsResolveAndSetupWorkOnTheWholeProject() throws Exception {
+    var repo = GitRepo.init(temp.resolve("repo"));
+    GitCommands.gitEnvironment = repo.environment();
+    var root = repo.dir().resolve("design");
+    var project = dev.architect.project.Project.create(root, "Design");
+    project = project.importModel(model("src", m -> m), UmlSamples.capabilities()).project();
+    var orders = project.folder(project.models().getFirst());
+    Files.writeString(repo.dir().resolve("README.md"), "Repository\n");
+    repo.commitAll("base");
+
+    // Status groups by model, project and outside files.
+    try (var store = GenericStore.open(orders, UmlSamples.capabilities())) {
+      store.save(rename(ORDER, "Bestellung").apply(store.snapshot()));
+    }
+    Files.writeString(repo.dir().resolve("README.md"), "Changed\n");
+    assertEquals(0, run("git-status", root.toString()), output());
+    var text = output();
+    assertTrue(text.contains("Project: Design (design/)"), text);
+    assertTrue(text.contains("): 1 changed"), text);
+    assertTrue(text.contains("Class Sales::Ordering::Bestellung"), text);
+    assertTrue(text.contains("Outside the project: 1 changed"), text);
+    repo.require("checkout", "--", ".");
+
+    // The project file merges by model, through the merge driver and through resolve.
+    assertEquals(0, run("git-setup", root.toString(), "--command", "architect"), output());
+    assertTrue(output().contains("design/models/*/elements/** merge=architect"), output());
+    assertTrue(output().contains("design/architect-project.json merge=architect"), output());
+    assertEquals(0, run("git-setup", root.toString(), "--remove"), output());
+    repo.require("branch", "feature");
+    dev.architect.project.Project.open(root).createModel("Alpha", UmlSamples.environment());
+    repo.commitAll("alpha");
+    repo.require("checkout", "-q", "feature");
+    dev.architect.project.Project.open(root).createModel("Beta", UmlSamples.environment());
+    repo.commitAll("beta");
+    repo.require("checkout", "-q", "main");
+    assertFalse(repo.run("merge", "--no-edit", "feature").ok());
+    assertEquals(1, run("conflicts", root.toString()), output());
+    assertTrue(output().contains("architect-project.json: conflicted"), output());
+    assertEquals(2, run("resolve", root.toString(), "--take", "ours"), output());
+    assertEquals(0, run("resolve", root.toString()), output());
+    assertTrue(output().contains("Merged architect-project.json (3 model(s))"), output());
+    assertEquals(List.of(), repo.unmergedPaths());
+    assertEquals(3, dev.architect.project.Project.open(root).models().size());
+    assertEquals(0, run("conflicts", root.toString()), output());
+  }
+
+  @Test
+  void mergeDriverMergesProjectFilesByModel() throws Exception {
+    var base = dev.architect.project.ProjectManifest.create("P");
+    var ours =
+        base.with(
+            new dev.architect.project.ProjectManifest.ModelEntry(UUID.randomUUID(), "models/a"));
+    var theirs =
+        base.with(
+            new dev.architect.project.ProjectManifest.ModelEntry(UUID.randomUUID(), "models/b"));
+    var o = temp.resolve("o");
+    var b = temp.resolve("b");
+    var t = temp.resolve("t");
+    Files.write(b, base.bytes());
+    Files.write(o, ours.bytes());
+    Files.write(t, theirs.bytes());
+    assertEquals(
+        0,
+        run(
+            "merge-driver",
+            b.toString(),
+            o.toString(),
+            t.toString(),
+            "7",
+            "p/architect-project.json"),
+        output());
+    assertEquals(
+        2, dev.architect.project.ProjectManifest.read(Files.readAllBytes(o)).models().size());
+
+    var renamed = new dev.architect.project.ProjectManifest(1, base.id(), "Q", List.of());
+    Files.write(o, renamed.bytes());
+    Files.write(t, new dev.architect.project.ProjectManifest(1, base.id(), "R", List.of()).bytes());
+    assertEquals(
+        1,
+        run(
+            "merge-driver",
+            b.toString(),
+            o.toString(),
+            t.toString(),
+            "7",
+            "architect-project.json"),
+        output());
+    assertTrue(Files.readString(o).startsWith("<<<<<<< ours"), Files.readString(o));
+    assertTrue(output().contains("renamed the project"), output());
+  }
 }

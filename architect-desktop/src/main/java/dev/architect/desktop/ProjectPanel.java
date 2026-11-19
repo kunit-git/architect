@@ -13,13 +13,14 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 import java.util.List;
-import java.util.function.Consumer;
 import javax.swing.*;
 import javax.swing.tree.*;
 
 /**
  * The open project (docs/projects.md): its models, with the profile version each uses, and the
- * versions in its profile library. Double-click or Enter opens a model; the open one is bold.
+ * versions in its profile library. Double-click or Enter opens a model; the open one is bold. The
+ * context menu (right-click, Shift+F10 or the Menu key) opens, closes and exports the model under
+ * it, and opens or closes them all.
  */
 final class ProjectPanel extends JPanel {
   /** A model row: the entry, its name and the profile it pins. */
@@ -30,13 +31,32 @@ final class ProjectPanel extends JPanel {
     }
   }
 
-  private final JTree tree = new JTree(new DefaultMutableTreeNode("No project"));
-  private final Consumer<ModelEntry> open;
-  private Set<UUID> openModels = Set.of();
+  /** What the context menu does; the window carries it out. */
+  interface Commands {
+    /** Opens a model beside the others, or shows it when already open. */
+    void open(ModelEntry model);
 
-  ProjectPanel(Consumer<ModelEntry> open) {
+    /** Closes an open model, asking about unsaved changes. */
+    void close(ModelEntry model);
+
+    /** Writes a model, open or not, in a standard-file format. */
+    void export(ModelEntry model);
+
+    /** Opens every model of the project that is not open yet. */
+    void openAll();
+
+    /** Closes every open model, asking about each one's unsaved changes. */
+    void closeAll();
+  }
+
+  private final JTree tree = new JTree(new DefaultMutableTreeNode("No project"));
+  private final Commands commands;
+  private Set<UUID> openModels = Set.of();
+  private int modelCount;
+
+  ProjectPanel(Commands commands) {
     super(new BorderLayout());
-    this.open = open;
+    this.commands = commands;
     tree.setRootVisible(true);
     tree.getAccessibleContext().setAccessibleName("Project");
     tree.setCellRenderer(
@@ -65,19 +85,102 @@ final class ProjectPanel extends JPanel {
           public void mouseClicked(MouseEvent e) {
             if (e.getClickCount() == 2) openSelected();
           }
+
+          @Override
+          public void mousePressed(MouseEvent e) {
+            popup(e);
+          }
+
+          @Override
+          public void mouseReleased(MouseEvent e) {
+            popup(e);
+          }
         });
     Keys.bindActivate(tree, this::openSelected);
+    var keys = tree.getInputMap(JComponent.WHEN_FOCUSED);
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK), "project-popup");
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_CONTEXT_MENU, 0), "project-popup");
+    tree.getActionMap()
+        .put(
+            "project-popup",
+            new AbstractAction() {
+              @Override
+              public void actionPerformed(ActionEvent e) {
+                var path = tree.getLeadSelectionPath();
+                var bounds = path == null ? null : tree.getPathBounds(path);
+                menu()
+                    .show(
+                        tree,
+                        bounds == null ? 0 : bounds.x + 8,
+                        bounds == null ? 0 : bounds.y + bounds.height);
+              }
+            });
     add(new JScrollPane(tree), BorderLayout.CENTER);
   }
 
   /** Opens the selected model; false if no model row is selected. */
   private boolean openSelected() {
-    var path = tree.getSelectionPath();
-    if (path == null
-        || !(path.getLastPathComponent() instanceof DefaultMutableTreeNode n)
-        || !(n.getUserObject() instanceof ModelRow m)) return false;
-    open.accept(m.entry());
+    var m = selectedModel();
+    if (m == null) return false;
+    commands.open(m.entry());
     return true;
+  }
+
+  /** The selected model row, or null. */
+  private ModelRow selectedModel() {
+    var path = tree.getSelectionPath();
+    return path != null
+            && path.getLastPathComponent() instanceof DefaultMutableTreeNode n
+            && n.getUserObject() instanceof ModelRow m
+        ? m
+        : null;
+  }
+
+  private void popup(MouseEvent e) {
+    if (!e.isPopupTrigger()) return;
+    var path = tree.getPathForLocation(e.getX(), e.getY());
+    if (path != null) tree.setSelectionPath(path);
+    menu().show(tree, e.getX(), e.getY());
+  }
+
+  /**
+   * The context menu for the selection: on a model row, what opens, closes or exports that model;
+   * on any row, what opens or closes all of them.
+   */
+  JPopupMenu menu() {
+    var menu = new JPopupMenu();
+    var m = selectedModel();
+    if (m != null) {
+      boolean isOpen = openModels.contains(m.entry().id());
+      menu.add(item("Open Model", true, () -> commands.open(m.entry())));
+      menu.add(item("Close Model", isOpen, () -> commands.close(m.entry())));
+      menu.add(item("Export Model…", true, () -> commands.export(m.entry())));
+      menu.addSeparator();
+    }
+    menu.add(item("Open All Models", openModels.size() < modelCount, commands::openAll));
+    menu.add(item("Close All Models", !openModels.isEmpty(), commands::closeAll));
+    return menu;
+  }
+
+  private static JMenuItem item(String label, boolean enabled, Runnable action) {
+    var item = new JMenuItem(label);
+    item.setEnabled(enabled);
+    item.addActionListener(e -> action.run());
+    return item;
+  }
+
+  /** Selects the model row named {@code name}, for tests and the driver; false if none. */
+  boolean selectModel(String name) {
+    for (int i = 0; i < tree.getRowCount(); i++) {
+      var path = tree.getPathForRow(i);
+      if (path.getLastPathComponent() instanceof DefaultMutableTreeNode n
+          && n.getUserObject() instanceof ModelRow m
+          && m.name().equals(name)) {
+        tree.setSelectionPath(path);
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -86,6 +189,7 @@ final class ProjectPanel extends JPanel {
    */
   void show(Project project, Map<UUID, Snapshot> open, Capabilities capabilities) {
     this.openModels = Set.copyOf(open.keySet());
+    this.modelCount = project == null ? 0 : project.models().size();
     if (project == null) {
       tree.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("No project")));
       return;

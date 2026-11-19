@@ -582,6 +582,68 @@ class ProfileModelPanelTest {
         });
   }
 
+  static List<String> labels(JPopupMenu menu) {
+    return Arrays.stream(menu.getComponents())
+        .filter(c -> c instanceof JMenuItem)
+        .map(c -> ((JMenuItem) c).getText())
+        .toList();
+  }
+
+  @Test
+  void theDiagramContextMenuSelectsWhatItPointsAt() throws Exception {
+    Edt.run(
+        () -> {
+          var panel = panel();
+          dialogs.then(TestProfiles.servicesDir());
+          panel.previewProfile();
+          var canvas = panel.activeCanvas().orElseThrow();
+          var scene = canvas.scene();
+          // Shapes whose centre picks the shape itself, not a shape drawn inside it.
+          var shapes =
+              scene.nodes().stream()
+                  .filter(n -> scene.hit(n.bounds().center(), 1).equals(Optional.of(n.id())))
+                  .toList();
+          assertTrue(shapes.size() >= 2, "the preview draws shapes");
+          var first = shapes.get(0);
+          var second = shapes.get(1);
+
+          // A context click on a shape selects it and offers to edit it.
+          canvas.selectForContextMenu(first.bounds().center());
+          assertEquals(List.of(first.id()), canvas.selection());
+          var menu = labels(panel.canvasMenu(canvas));
+          assertTrue(
+              menu.containsAll(
+                  List.of("Rename…", "Find Usages", "Remove from Diagram", "Delete from Model…")),
+              menu.toString());
+
+          // On a shape of the selection it keeps the whole selection.
+          canvas.select(List.of(first.id(), second.id()));
+          canvas.selectForContextMenu(second.bounds().center());
+          assertEquals(List.of(first.id(), second.id()), canvas.selection());
+          var align =
+              Arrays.stream(panel.canvasMenu(canvas).getComponents())
+                  .anyMatch(c -> c instanceof JMenu m && m.getText().equals("Align"));
+          assertTrue(align, "several shapes can be aligned");
+
+          // On empty space it clears the selection and offers what applies to the diagram.
+          var extent = scene.drawnExtent();
+          canvas.selectForContextMenu(new Pt(extent.maxX() + 200, extent.maxY() + 200));
+          assertEquals(List.of(), canvas.selection());
+          menu = labels(panel.canvasMenu(canvas));
+          assertTrue(menu.contains("Select All in Diagram"), menu.toString());
+          assertFalse(menu.contains("Delete from Model…"), menu.toString());
+
+          var keys = canvas.getInputMap(JComponent.WHEN_FOCUSED);
+          for (var stroke :
+              List.of(
+                  KeyStroke.getKeyStroke(
+                      java.awt.event.KeyEvent.VK_F10, java.awt.event.InputEvent.SHIFT_DOWN_MASK),
+                  KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_CONTEXT_MENU, 0)))
+            assertNotNull(keys.get(stroke), stroke + " is unbound on the diagram");
+          assertTrue(panel.closeModel());
+        });
+  }
+
   @Test
   void aDraftProfileIsValidatedAndPreviewedInATemporaryModel() throws Exception {
     Edt.run(

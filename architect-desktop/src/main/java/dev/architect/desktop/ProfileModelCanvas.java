@@ -46,6 +46,9 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     default boolean opened(ProfileModelCanvas canvas, UUID itemId) {
       return false;
     }
+
+    /** The context menu was asked for at a point of the canvas, after selecting what is there. */
+    default void contextMenu(ProfileModelCanvas canvas, int x, int y) {}
   }
 
   /** The model this canvas's diagram belongs to. */
@@ -110,6 +113,8 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
     bind(KeyEvent.VK_ESCAPE, 0, "cancel", this::cancelTool);
     bind(KeyEvent.VK_ENTER, 0, "finish", this::finishTool);
     bind(KeyEvent.VK_DELETE, 0, "remove", this::removeSelectedViews);
+    bind(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK, "popup", this::keyboardContextMenu);
+    bind(KeyEvent.VK_CONTEXT_MENU, 0, "popup-key", this::keyboardContextMenu);
     bind(
         KeyEvent.VK_BACK_SPACE,
         0,
@@ -1092,10 +1097,56 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
             });
   }
 
+  /**
+   * Selects what a context click points at: a view already selected keeps the whole selection,
+   * another view becomes the selection, and empty space clears it.
+   */
+  void selectForContextMenu(Pt p) {
+    var view =
+        scene.labelAt(p, 2).map(ProfileScene.ViewLabel::view).or(() -> scene.hit(p, tolerance()));
+    if (view.isEmpty()) {
+      if (!selection.isEmpty()) select(List.of());
+    } else if (!selection.contains(view.get())) select(List.of(view.get()));
+  }
+
+  private void contextMenu(int x, int y) {
+    for (var l : listeners) l.contextMenu(this, x, y);
+  }
+
+  /** Shift+F10 or the Menu key: the context menu at the first selected shape, else the corner. */
+  private void keyboardContextMenu() {
+    if (tool != null) return;
+    var first = selection.stream().map(scene::node).flatMap(Optional::stream).findFirst();
+    var visible = getVisibleRect();
+    int x = visible.x + 8, y = visible.y + 8;
+    if (first.isPresent()) {
+      var b = first.get().bounds();
+      var o = origin();
+      int bx = (int) Math.round((b.x() - o.x()) * zoom) + 8;
+      int by = (int) Math.round((b.maxY() - o.y()) * zoom);
+      if (visible.contains(bx, by)) {
+        x = bx;
+        y = by;
+      }
+    }
+    contextMenu(x, y);
+  }
+
   private final class Mouse extends MouseAdapter {
+    /** The platform's popup trigger (right button; Control-click on macOS) opens the menu. */
+    private boolean popup(MouseEvent e) {
+      if (!e.isPopupTrigger()) return false;
+      if (tool != null) return true;
+      requestFocusInWindow();
+      pressed = null;
+      selectForContextMenu(toModel(e.getX(), e.getY()));
+      contextMenu(e.getX(), e.getY());
+      return true;
+    }
+
     @Override
     public void mousePressed(MouseEvent e) {
-      if (!SwingUtilities.isLeftMouseButton(e)) return;
+      if (popup(e) || !SwingUtilities.isLeftMouseButton(e)) return;
       // The first press of a double-click picked the shape; the second finishes the tool.
       if (tool != null && e.getClickCount() == 2) {
         finishTool();
@@ -1116,7 +1167,7 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
     @Override
     public void mouseReleased(MouseEvent e) {
-      if (!SwingUtilities.isLeftMouseButton(e)) return;
+      if (popup(e) || !SwingUtilities.isLeftMouseButton(e)) return;
       release(toModel(e.getX(), e.getY()));
     }
 

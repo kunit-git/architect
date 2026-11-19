@@ -81,15 +81,20 @@ public final class Architect {
                                          three-way semantic merge into a new directory; exit 1
                                          on conflicts (nothing written) or validation errors
         git-status <dir>                 branch, operation in progress and changed files, with
-                                         the element each model file stores
+                                         the element each model file stores; for a project
+                                         folder, grouped by model, project and outside files
         conflicts <dir>                  the conflicts of a stopped merge, rebase, cherry-pick or
-                                         revert by element, with base, ours and theirs values
+                                         revert by element, with base, ours and theirs values;
+                                         for a project folder, each conflicted model's
         resolve <dir> [--take ours|theirs|base] [--choices <file.json>] [--allow-invalid]
                                          write and stage the semantically resolved model; every
-                                         conflict needs a choice; finish the operation in Git
+                                         conflict needs a choice; finish the operation in Git.
+                                         For a project folder (no options): merge its project
+                                         file by model and list the models still to resolve
         git-setup <dir> [--remove | --command <launcher>]
                                          install (or remove) the field-level merge driver for
-                                         this repository only (.git/config, .git/info/attributes)
+                                         this repository only (.git/config, .git/info/attributes);
+                                         for a project folder, for all its models and its file
         merge-driver %O %A %B %L %P      Git merge driver entry point (see git-setup)
         profile upgrade <model-dir> [--to <version> | <profile-id>[@<version>] | <profile-dir>]
                 [--repository <dir>]... [--mapping <file.json>] [--dry-run] [--json]

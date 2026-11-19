@@ -793,7 +793,9 @@ everything else works without it.
    feature`, or `architect diff old-copy new-copy`; add `--json` for tools.
 4. **Status and commit**: the **Git** view (Alt+9) shows the branch, an operation in progress
    and every changed file with the element or diagram it stores (Enter shows it). Files outside
-   the model are listed apart. **Stage model changes** stages only model files; **Commit…**
+   the model are listed apart (in a project the view covers the whole project, grouped by model;
+   see [projects](projects.md#git)). **Stage** stages the selected files, or every model change
+   when none is selected; **Commit…**
    shows exactly the files the commit will contain and refuses if that list changed meanwhile.
    Unsaved edits are not on disk: save first, or commit without them. `architect git-status
    my-model` prints the same.
@@ -885,7 +887,8 @@ text (see below). All models use native format
   read-only. Ctrl+S still saves the model.
 - **Projects:** models live in a **project**, a folder (usually a Git repository) holding the
   models and the profile versions they use ([projects](projects.md)). **File › New Project…** and
-  **Open Project…** open one; its models are listed in the **Project** tab. Opening a model
+  **Open Project…** open one; its models are listed in the **Project** tab, whose context menu
+  opens, closes and exports a model, or opens or closes them all. Opening a model
   folder outside a project offers to import a copy. `java -jar architect.jar project init`,
   `import`, `new`, `list` and `validate` do the same from the command line. A model may reference
   elements of the project's other models (reference fields offer them as "Name — Model ↗") and show

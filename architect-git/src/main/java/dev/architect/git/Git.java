@@ -304,6 +304,104 @@ public final class Git {
   /** Changed files of the whole work tree, model files first resolved to their records. */
   public RepositoryStatus status() throws IOException {
     var state = state();
+    var modelId = currentModelId();
+    var model = new ArrayList<FileStatus>();
+    var other = new ArrayList<FileStatus>();
+    for (var f : changedFiles()) {
+      if (f.path().startsWith(prefix)) {
+        var modelPath = f.path().substring(prefix.length());
+        model.add(inModel(f, modelPath, modelId));
+      } else {
+        other.add(f);
+      }
+    }
+    Comparator<FileStatus> byPath = Comparator.comparing(FileStatus::path);
+    model.sort(byPath);
+    other.sort(byPath);
+    return new RepositoryStatus(state, model, other);
+  }
+
+  /** A folder of a model inside the opened directory, for {@link #projectStatus}. */
+  public record ModelFolder(String path, UUID modelId, String name) {
+    public ModelFolder {
+      Objects.requireNonNull(path);
+      if (path.isEmpty() || path.startsWith("/") || path.endsWith("/"))
+        throw new IllegalArgumentException("Not a relative folder: " + path);
+    }
+  }
+
+  /**
+   * Changed files of the whole work tree for a project opened at this directory: grouped by the
+   * model folder holding them (each file resolved to the record it stores in that model), the
+   * project's own files, and files outside the project. A model folder that is a Git repository of
+   * its own is reported with that repository's changes, which this repository cannot stage.
+   */
+  public ProjectStatus projectStatus(List<ModelFolder> models) throws IOException {
+    var state = state();
+    var folders = new ArrayList<>(models);
+    folders.sort(Comparator.comparing((ModelFolder m) -> m.path().length()).reversed());
+    var grouped = new LinkedHashMap<ModelFolder, List<FileStatus>>();
+    var own = new HashMap<ModelFolder, Git>();
+    for (var m : models) {
+      grouped.put(m, new ArrayList<>());
+      var dir = modelDir.resolve(m.path());
+      if (Files.exists(dir.resolve(".git"), LinkOption.NOFOLLOW_LINKS)) {
+        try {
+          own.put(m, Git.open(dir, environment));
+        } catch (GitException e) {
+          // Not a usable repository after all; its files belong to this one.
+        }
+      }
+    }
+    var project = new ArrayList<FileStatus>();
+    var outside = new ArrayList<FileStatus>();
+    next:
+    for (var f : changedFiles()) {
+      if (!f.path().startsWith(prefix)) {
+        outside.add(f);
+        continue;
+      }
+      var inProject = f.path().substring(prefix.length());
+      for (var m : folders) {
+        boolean folderItself = inProject.equals(m.path()) || inProject.equals(m.path() + "/");
+        if (!folderItself && !inProject.startsWith(m.path() + "/")) continue;
+        if (own.containsKey(m)) continue next; // Reported from its own repository.
+        grouped.get(m).add(inModel(f, inProject.substring(m.path().length() + 1), m.modelId()));
+        continue next;
+      }
+      project.add(f);
+    }
+    var changes = new ArrayList<ProjectStatus.ModelChanges>();
+    for (var e : grouped.entrySet()) {
+      var m = e.getKey();
+      var git = own.get(m);
+      var files = git == null ? e.getValue() : new ArrayList<>(git.status().modelFiles());
+      if (git == null && files.isEmpty()) continue;
+      files.sort(Comparator.comparing(FileStatus::path));
+      changes.add(
+          new ProjectStatus.ModelChanges(
+              m.path(), m.modelId(), m.name(), git == null ? null : git.workTree(), files));
+    }
+    changes.sort(Comparator.comparing(ProjectStatus.ModelChanges::folder));
+    Comparator<FileStatus> byPath = Comparator.comparing(FileStatus::path);
+    project.sort(byPath);
+    outside.sort(byPath);
+    return new ProjectStatus(state, prefix, changes, project, outside);
+  }
+
+  private static FileStatus inModel(FileStatus f, String modelPath, UUID modelId) {
+    return new FileStatus(
+        f.path(),
+        f.originalPath(),
+        f.index(),
+        f.workTree(),
+        f.unmerged(),
+        modelPath,
+        RecordRef.ofPath(modelPath, modelId).orElse(null));
+  }
+
+  /** Every changed path of the work tree, without model information. */
+  private List<FileStatus> changedFiles() throws IOException {
     var out =
         run(
             List.of("status", "--porcelain=v2", "-z", "--untracked-files=all"),
@@ -311,9 +409,7 @@ public final class Git {
             Map.of("GIT_OPTIONAL_LOCKS", "0"));
     if (out.exitCode() != 0)
       throw new GitException("git status failed", out.exitCode(), out.error());
-    var modelId = currentModelId();
-    var model = new ArrayList<FileStatus>();
-    var other = new ArrayList<FileStatus>();
+    var files = new ArrayList<FileStatus>();
     var fields = out.text().split("\0", -1);
     for (int i = 0; i < fields.length; i++) {
       var line = fields[i];
@@ -351,25 +447,26 @@ public final class Git {
           continue; // Ignored files and headers.
         }
       }
-      if (path.startsWith(prefix)) {
-        var modelPath = path.substring(prefix.length());
-        model.add(
-            new FileStatus(
-                path,
-                original,
-                x,
-                y,
-                unmerged,
-                modelPath,
-                RecordRef.ofPath(modelPath, modelId).orElse(null)));
-      } else {
-        other.add(new FileStatus(path, original, x, y, unmerged, null, null));
-      }
+      files.add(new FileStatus(path, original, x, y, unmerged, null, null));
     }
-    Comparator<FileStatus> byPath = Comparator.comparing(FileStatus::path);
-    model.sort(byPath);
-    other.sort(byPath);
-    return new RepositoryStatus(state, model, other);
+    return files;
+  }
+
+  /**
+   * A conflicted path's content at an index stage: 1 the common ancestor, 2 ours, 3 theirs; null
+   * when that stage has no such file (added or deleted on a side).
+   */
+  public byte[] indexStage(int stage, String repositoryPath) throws IOException {
+    if (stage < 1 || stage > 3) throw new IllegalArgumentException("stage " + stage);
+    var out = run(List.of("cat-file", "blob", ":" + stage + ":" + repositoryPath), null, Map.of());
+    return out.exitCode() == 0 ? out.stdout() : null;
+  }
+
+  /** Writes a resolved file into the work tree and stages it, ending its conflict. */
+  public void writeResolved(String repositoryPath, byte[] content) throws IOException {
+    var file = safeResolve(workTree, repositoryPath);
+    Files.write(file, content);
+    stage(List.of(repositoryPath));
   }
 
   private UUID currentModelId() {

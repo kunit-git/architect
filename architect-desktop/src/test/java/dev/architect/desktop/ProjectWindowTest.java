@@ -429,6 +429,73 @@ class ProjectWindowTest {
                 panel.workspace().state().snapshot().item(payments).isPresent(), "cancelled"));
   }
 
+  /** The labels of the Project tab's context menu, with "-" for disabled ones. */
+  List<String> menuItems() {
+    var out = new ArrayList<String>();
+    for (var c : panel.projectPanel().menu().getComponents())
+      if (c instanceof javax.swing.JMenuItem i) out.add((i.isEnabled() ? "" : "-") + i.getText());
+    return out;
+  }
+
+  void click(String label) {
+    for (var c : panel.projectPanel().menu().getComponents())
+      if (c instanceof javax.swing.JMenuItem i && i.getText().equals(label)) {
+        assertTrue(i.isEnabled(), label);
+        i.doClick();
+        return;
+      }
+    fail("no menu item " + label);
+  }
+
+  @Test
+  void theProjectTabsContextMenuOpensClosesAndExportsModels() throws Exception {
+    var project = Project.create(temp.resolve("p"), "P");
+    var shop =
+        project.importModel(UmlWindows.shop(temp.resolve("src/shop")), UmlSamples.capabilities());
+    shop.project().createModel("Orders", UmlSamples.environment());
+    var xmi = temp.resolve("shop.xmi");
+    Edt.run(() -> assertTrue(panel.open(shop.project().root())));
+    Edt.run(
+        () -> {
+          assertFalse(panel.workspace().isOpen());
+          assertEquals(List.of("Open All Models", "-Close All Models"), menuItems());
+
+          // A closed model exports from its folder without being opened.
+          assertTrue(panel.projectPanel().selectModel("Shop"));
+          assertEquals(
+              List.of(
+                  "Open Model",
+                  "-Close Model",
+                  "Export Model…",
+                  "Open All Models",
+                  "-Close All Models"),
+              menuItems());
+          dialogs.then(xmi);
+          click("Export Model…");
+          assertTrue(panel.status().startsWith("Exported the model to"), panel.status());
+          assertFalse(panel.workspace().isOpen(), "exporting does not open the model");
+
+          click("Open All Models");
+          assertEquals(2, panel.workspace().models().size());
+          assertEquals(List.of("-Open All Models", "Close All Models"), menuItems());
+
+          assertTrue(panel.projectPanel().selectModel("Orders"));
+          click("Close Model");
+          assertEquals(1, panel.workspace().models().size());
+          assertEquals("Shop", modelName());
+
+          click("Close All Models");
+          assertFalse(panel.workspace().isOpen());
+
+          assertTrue(panel.projectPanel().selectModel("Orders"));
+          click("Open Model");
+          assertEquals("Orders", modelName());
+        });
+    assertArrayEquals(
+        dev.architect.interchange.uml.UmlXmi.INSTANCE.export(UmlSamples.shop()).bytes(),
+        Files.readAllBytes(xmi));
+  }
+
   /** A project of the services landscape and an empty Search model; returns their folders. */
   List<Path> twoModelProject() throws Exception {
     var caps = UmlSamples.capabilities();

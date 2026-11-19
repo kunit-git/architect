@@ -113,6 +113,9 @@ inside a project or not.
 
 **File › New Project…** and **Open Project…** (also **Open Recent**) open a project; the
 **Project** tab of the primary panel lists its models with their profile versions and the library.
+Its context menu (right-click, Shift+F10 or the Menu key) opens, closes and exports the model under
+it (**Export Model…** reads a closed model from its folder without opening it) and opens or closes
+all of them.
 A window has one project at a time: opening another closes the current one first. **File › Close
 Project** closes the project's models, asking about unsaved changes, and leaves the window with no
 project; agent access to the project stops with it.
@@ -191,6 +194,34 @@ element through `architect:references`.
 
 `export --diagram` and MCP `get_diagram` / `export_diagram_svg` draw foreign elements the same way
 inside a project.
+
+## Git
+
+A project is one Git repository: the project folder, or a folder inside a larger repository.
+**New Project…** initializes one unless the folder is already in a work tree. Git works on the
+whole project, whichever models are open:
+
+- The **Git** view lists every changed file grouped by model (open or not; an open model names
+  the element or diagram a file stores), the project's own files (the project file, the profile
+  library) and files of the repository outside the project. **Stage** and **Unstage** act on the
+  selected rows, or on every change of the project when none is selected; files outside the
+  project are staged only when selected. **Commit…** lists the staged files by model and offers
+  to save every open model with unsaved edits first. A project folder without a repository shows
+  **Initialize repository**. `architect git-status <project>` prints the same grouping.
+- **Conflicts**: the project file merges by model: models added, moved or removed on either side
+  are kept, and only competing changes (both renamed the project, or moved or removed one model
+  differently) need a Git client. **Resolve conflicts…** merges it and then opens the resolver for
+  the conflicted model (or asks which one, when several are). A project whose project file has
+  conflict markers offers the merge when it is opened. From the command line, `architect resolve
+  <project>` merges the project file and lists the models still to resolve, each with `architect
+  resolve <project>/models/<folder>`; `architect conflicts <project>` lists them.
+- `architect git-setup <project>` installs the merge driver for every model folder under
+  `models/` (present and future) and for the project file.
+- A model folder that is a Git repository of its own (for example one cloned into `models/`) is
+  listed with its own changes and a warning; the project's repository cannot stage or commit
+  them. Commit them in that repository with your Git client, or remove its `.git` to make the
+  model part of the project's history.
+- The **Review** view stays per model: it compares the active model with a revision.
 
 ## Planned
 

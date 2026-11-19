@@ -16,6 +16,11 @@ interface ModelHost {
   /** Saves; false (after telling the user) when it failed. */
   boolean save();
 
+  /**
+   * Saves every open model with unsaved changes; false (after telling the user) when one failed.
+   */
+  boolean saveAll();
+
   /** Saves the current state to another folder; false when cancelled or failed. */
   boolean saveCopy();
 

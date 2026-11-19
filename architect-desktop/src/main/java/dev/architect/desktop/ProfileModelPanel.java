@@ -91,7 +91,34 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** Set while opening a temporary preview model, which belongs to no project. */
   private boolean directOpen;
 
-  private final ProjectPanel projectPanel = new ProjectPanel(e -> openProjectModel(e));
+  private final ProjectPanel projectPanel =
+      new ProjectPanel(
+          new ProjectPanel.Commands() {
+            @Override
+            public void open(dev.architect.project.ProjectManifest.ModelEntry model) {
+              openProjectModel(model);
+            }
+
+            @Override
+            public void close(dev.architect.project.ProjectManifest.ModelEntry model) {
+              closeProjectModel(model);
+            }
+
+            @Override
+            public void export(dev.architect.project.ProjectManifest.ModelEntry model) {
+              exportProjectModel(model);
+            }
+
+            @Override
+            public void openAll() {
+              openAllProjectModels();
+            }
+
+            @Override
+            public void closeAll() {
+              closeAllModels();
+            }
+          });
   private boolean syncing;
 
   /**
@@ -1316,8 +1343,18 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     try {
       setProject(dev.architect.project.Project.open(dir));
     } catch (IOException | dev.architect.project.ProjectException e) {
-      dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
-      return false;
+      if (!(e instanceof dev.architect.project.ProjectException p
+          && p.code().equals("INVALID_PROJECT")
+          && gitActions.offerProjectFileMerge(dir))) {
+        dialogs.error("Cannot open project", String.valueOf(e.getMessage()));
+        return false;
+      }
+      try {
+        setProject(dev.architect.project.Project.open(dir));
+      } catch (IOException | dev.architect.project.ProjectException again) {
+        dialogs.error("Cannot open project", String.valueOf(again.getMessage()));
+        return false;
+      }
     }
     settings.addRecentProject(project.root());
     try {
@@ -1384,6 +1421,32 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   boolean openProjectModel(dev.architect.project.ProjectManifest.ModelEntry entry) {
     return project != null && open(project.folder(entry));
+  }
+
+  /**
+   * Opens every model of the project that is not open yet, beside the open ones; false when one
+   * could not be opened (those before it stay open).
+   */
+  boolean openAllProjectModels() {
+    if (project == null) return false;
+    var active = workspace.isOpen() ? workspace.active() : null;
+    var open = openModelIds();
+    int opened = 0;
+    for (var entry : List.copyOf(project.models())) {
+      if (open.contains(entry.id())) continue;
+      if (!openProjectModel(entry)) return false;
+      opened++;
+    }
+    // The model the user was working on stays in front.
+    if (active != null && active.isOpen()) workspace.activate(active.modelId());
+    setStatus(opened == 0 ? "Every model is open" : "Opened " + opened + " model(s)");
+    return true;
+  }
+
+  /** Closes one of the project's models if it is open; false if the user cancelled. */
+  boolean closeProjectModel(dev.architect.project.ProjectManifest.ModelEntry entry) {
+    var model = workspace.model(entry.id()).orElse(null);
+    return model == null || closeModel(model);
   }
 
   /** Copies a model folder the user chooses into the open project and opens it. */
@@ -1758,7 +1821,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /** Saves every open model with unsaved changes; false when one failed. */
-  boolean saveAll() {
+  @Override
+  public boolean saveAll() {
     var active = workspace.active();
     try {
       for (var model : workspace.models()) {
@@ -2767,8 +2831,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   /** The installed format to use: the only one, or the one the user chooses. */
   private ModelFormat chooseFormat(String title) {
-    var formats =
-        workspace.runtime().formats().forModel(workspace.state().snapshot().environment());
+    return chooseFormat(title, workspace.state().snapshot());
+  }
+
+  /** The installed format to use for {@code model}: the only one, or the one the user chooses. */
+  private ModelFormat chooseFormat(String title, Snapshot model) {
+    var formats = workspace.runtime().formats().forModel(model.environment());
     if (formats.isEmpty()) {
       dialogs.error(title, "No standard-file format is installed for this model's profile.");
       return null;
@@ -2781,14 +2849,40 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   /** Writes the model in a standard-file format; derived output, the model does not change. */
   void exportModel() {
-    if (!workspace.isOpen()) return;
-    var format = chooseFormat("Export model");
+    if (workspace.isOpen()) exportModel(workspace.state().snapshot(), modelName());
+  }
+
+  /**
+   * Exports one of the project's models: an open one as it is in the window, unsaved edits
+   * included; a closed one read from its folder without opening it.
+   */
+  void exportProjectModel(dev.architect.project.ProjectManifest.ModelEntry entry) {
+    var open = workspace.model(entry.id()).orElse(null);
+    if (open != null) {
+      exportModel(open.state().snapshot(), modelName(open));
+      return;
+    }
+    if (project == null) return;
+    var load = GenericReader.load(project.folder(entry), workspace.runtime().capabilities());
+    var errors = load.diagnostics().stream().filter(d -> d.isError()).toList();
+    if (load.snapshot() == null || !errors.isEmpty()) {
+      dialogs.showText(
+          "Cannot export",
+          "The model has storage errors:",
+          String.join("\n", errors.stream().map(Object::toString).toList()));
+      return;
+    }
+    var s = load.snapshot();
+    exportModel(s, ProfileModelTree.label(s, s.modelId()));
+  }
+
+  private void exportModel(Snapshot model, String name) {
+    var format = chooseFormat("Export model", model);
     if (format == null) return;
     var file =
-        dialogs.chooseSaveFile(
-            "Export model as " + format.label(), modelName(), "." + format.extension());
+        dialogs.chooseSaveFile("Export model as " + format.label(), name, "." + format.extension());
     if (file == null) return;
-    var result = format.export(workspace.state().snapshot());
+    var result = format.export(model);
     try {
       Files.write(file, result.bytes());
     } catch (IOException e) {
@@ -2905,6 +2999,11 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             var target = DrillDown.target(workspace.state().snapshot(), itemId, c.diagramId());
             target.ifPresent(ProfileModelPanel.this::openDiagram);
             return target.isPresent();
+          }
+
+          @Override
+          public void contextMenu(ProfileModelCanvas c, int x, int y) {
+            canvasPopup(c, x, y);
           }
         });
     var editor = new JPanel(new BorderLayout());
@@ -3428,9 +3527,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("zoomReset", "Actual Size", key(KeyEvent.VK_0, 0), () -> zoom(0));
     define("validateModel", "Validate", key(KeyEvent.VK_F7, 0), this::validateModel);
     define("reviewChanges", "Review Changes", null, this::reviewChanges);
-    define("stage", "Stage Model Changes", null, gitActions::stageModelChanges);
+    define("stage", "Stage All Changes", null, gitActions::stageModelChanges);
     define("commit", "Commit…", null, gitActions::commit);
-    define("resolve", "Resolve Git Conflicts…", null, gitActions::resolveOpenModel);
+    define("resolve", "Resolve Git Conflicts…", null, gitActions::resolveConflicts);
     define(
         "agentAccess",
         "Agent Access…",
@@ -3807,6 +3906,57 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var path = tree.getPathForLocation(e.getX(), e.getY());
     if (path != null) tree.setSelectionPath(path);
     showPopup(tree, e.getX(), e.getY());
+  }
+
+  /**
+   * The diagram's context menu: for selected shapes and lines, what edits their items and views; on
+   * empty space, what applies to the whole diagram.
+   */
+  private void canvasPopup(ProfileModelCanvas canvas, int x, int y) {
+    if (workspace.isOpen()) canvasMenu(canvas).show(canvas, x, y);
+  }
+
+  /** The context menu for a diagram's current selection. */
+  JPopupMenu canvasMenu(ProfileModelCanvas canvas) {
+    var selection = canvas.selection();
+    diagramContext = !selection.isEmpty();
+    updateActions();
+    var menu = new JPopupMenu();
+    if (selection.isEmpty()) {
+      for (var name : List.of("paste", "pasteViews", "selectAll", "showForeign"))
+        menu.add(new JMenuItem(actions.get(name)));
+      menu.addSeparator();
+      menu.add(new JCheckBoxMenuItem(actions.get("orthogonalConnectors")));
+      menu.add(new JCheckBoxMenuItem(actions.get("monochrome")));
+      menu.addSeparator();
+      for (var name : List.of("copyImage", "export", "exportPng"))
+        menu.add(new JMenuItem(actions.get(name)));
+    } else {
+      for (var name : List.of("cut", "copy", "paste")) menu.add(new JMenuItem(actions.get(name)));
+      menu.addSeparator();
+      for (var name : List.of("rename", "duplicate", "move", "changeType"))
+        menu.add(new JMenuItem(actions.get(name)));
+      menu.addSeparator();
+      menu.add(new JMenuItem(actions.get("usages")));
+      long shapes = selection.stream().filter(v -> canvas.scene().node(v).isPresent()).count();
+      boolean lines = selection.stream().anyMatch(v -> canvas.scene().edge(v).isPresent());
+      if (shapes > 1 || lines) menu.addSeparator();
+      if (shapes > 1) {
+        var align = new JMenu("Align");
+        for (var a : Align.values()) align.add(new JMenuItem(actions.get("align" + a.name())));
+        menu.add(align);
+        var distribute = new JMenu("Distribute");
+        distribute.add(new JMenuItem(actions.get("distributeHorizontal")));
+        distribute.add(new JMenuItem(actions.get("distributeVertical")));
+        menu.add(distribute);
+      }
+      if (lines) menu.add(new JMenuItem(actions.get("straighten")));
+      menu.add(new JMenuItem(actions.get("resetLabels")));
+      menu.addSeparator();
+      menu.add(new JMenuItem(actions.get("remove")));
+      menu.add(new JMenuItem(actions.get("delete")));
+    }
+    return menu;
   }
 
   private void showPopup(Component invoker, int x, int y) {

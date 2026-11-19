@@ -132,7 +132,7 @@ public final class ReviewPanel extends JPanel {
 
   private void load() {
     var text = revision.getText().strip();
-    var repository = git.repository();
+    var repository = git.modelRepository();
     baseRevision = text.isEmpty() ? "HEAD" : text;
     if (repository.isEmpty()) {
       summary.setText("The model folder is not in a Git repository (or Git is not installed).");
