@@ -1366,6 +1366,22 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return true;
   }
 
+  /**
+   * Closes the window's project: closes its models first, asking about unsaved changes, then leaves
+   * the project, which also stops agent access to it. False if none is open or the user cancelled.
+   */
+  boolean closeProject() {
+    if (project == null) return false;
+    if (!closeAllModels()) return false;
+    var name = project.name();
+    setProject(null);
+    showProject();
+    updateTitle();
+    updateActions();
+    setStatus("Closed project '" + name + "'");
+    return true;
+  }
+
   boolean openProjectModel(dev.architect.project.ProjectManifest.ModelEntry entry) {
     return project != null && open(project.folder(entry));
   }
@@ -1758,6 +1774,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   boolean prepareExit() {
     if (!closeAllModels()) return false;
+    // A project's endpoint outlives its models; its server threads would keep the JVM running.
+    // Its configuration is kept, so access left on starts again when the project is reopened.
+    agentAccess.close();
     for (var dock : docks()) dock.save();
     try {
       settings.save();
@@ -3304,6 +3323,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("open", "Open Model…", key(KeyEvent.VK_O, 0), this::openModel);
     define("newProject", "New Project…", key(KeyEvent.VK_N, shift), this::newProject);
     define("openProject", "Open Project…", key(KeyEvent.VK_O, shift), this::openProject);
+    define("closeProject", "Close Project", null, this::closeProject);
     define("importModel", "Import Model into Project…", null, this::importModel);
     define("removeModel", "Remove Model from Project…", null, this::removeModelFromProject);
     define("addProfile", "Add Profile Version to Project…", null, this::addProfileVersion);
@@ -3495,6 +3515,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     actions.get("distributeVertical").setEnabled(canvas);
     actions.get("straighten").setEnabled(canvas);
     actions.get("showForeign").setEnabled(canvas && project != null);
+    actions.get("closeProject").setEnabled(project != null);
     var connectors = actions.get("orthogonalConnectors");
     connectors.setEnabled(canvas);
     connectors.putValue(
@@ -3524,6 +3545,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     for (var name : List.of("newProject", "openProject"))
       file.add(new JMenuItem(actions.get(name)));
     file.add(recentMenu);
+    file.add(new JMenuItem(actions.get("closeProject")));
     file.addSeparator();
     for (var name : List.of("new", "open", "importModel", "removeModel"))
       file.add(new JMenuItem(actions.get(name)));

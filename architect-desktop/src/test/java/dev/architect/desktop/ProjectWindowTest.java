@@ -533,6 +533,34 @@ class ProjectWindowTest {
   }
 
   @Test
+  void closingTheProjectClosesItsModelsAndCancelKeepsItOpen() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          assertTrue(panel.open(folders.get(1)));
+          addTeam("Unsaved");
+          assertTrue(panel.action("closeProject").isEnabled());
+
+          // Cancelled at the unsaved model: the project and that model stay open.
+          dialogs.then(Dialogs.Unsaved.CANCEL);
+          assertFalse(panel.closeProject());
+          assertNotNull(panel.project());
+          assertTrue(panel.workspace().isOpen());
+
+          dialogs.then(Dialogs.Unsaved.DISCARD);
+          assertTrue(panel.closeProject(), dialogs.asked.toString());
+          assertNull(panel.project());
+          assertNull(panel.workspace().project());
+          assertFalse(panel.workspace().isOpen());
+          assertEquals(List.of("No project"), panel.projectPanel().rowsText());
+          assertEquals("Architect", titles.getLast());
+          assertFalse(panel.action("closeProject").isEnabled());
+          assertFalse(panel.closeProject(), "no project is open");
+        });
+  }
+
+  @Test
   void quittingAsksAboutEveryUnsavedModelAndCancelKeepsThemOpen() throws Exception {
     var folders = twoModelProject();
     Edt.run(
@@ -549,6 +577,43 @@ class ProjectWindowTest {
           assertEquals(1, panel.workspace().models().size(), "the cancelled one stays open");
           assertTrue(panel.workspace().session().isDirty());
         });
+  }
+
+  @Test
+  void quittingStopsAgentAccessButKeepsItOnForTheProject() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    var port = AgentAccess.freePort();
+    dialogs.then(Integer.toString(port));
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          panel.agents().toggle();
+          assertTrue(panel.agentAccess().isEnabled());
+        });
+    var issued =
+        Edt.call(
+            () -> panel.agentAccess().addClient("Agent", dev.architect.mcp.AccessMode.READ_WRITE));
+    var agent =
+        WindowWorkflowTest.connect("http://127.0.0.1:" + port + "/mcp", issued.credential());
+    try {
+      Edt.run(
+          () -> {
+            assertTrue(panel.prepareExit());
+            assertFalse(panel.agentAccess().isEnabled(), "no server threads outlive the window");
+          });
+      assertThrows(Exception.class, () -> new java.net.Socket("127.0.0.1", port).close());
+      assertTrue(
+          Files.readString(dev.architect.mcp.ProjectAgents.file(root))
+              .contains("\"enabled\": true"),
+          "access left on starts again when the project is reopened");
+    } finally {
+      try {
+        agent.closeGracefully();
+      } catch (RuntimeException ignored) {
+        // The endpoint has stopped.
+      }
+    }
   }
 
   @Test

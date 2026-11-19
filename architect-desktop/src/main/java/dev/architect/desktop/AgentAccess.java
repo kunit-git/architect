@@ -426,6 +426,11 @@ public final class AgentAccess implements AutoCloseable {
         Claude Code:
           claude mcp add --transport http architect %s --header "Authorization: Bearer %s"
 
+        Codex (~/.codex/config.toml):
+          [mcp_servers.architect]
+          url = "%s"
+          http_headers = { Authorization = "Bearer %s" }
+
         JSON client configuration (for example .mcp.json):
           {
             "mcpServers": {
@@ -445,6 +450,8 @@ public final class AgentAccess implements AutoCloseable {
             ArchitectMcp.PROTOCOL,
             credential,
             issued.client().mode().id(),
+            url,
+            credential,
             url,
             credential,
             url,

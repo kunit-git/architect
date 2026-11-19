@@ -113,6 +113,9 @@ inside a project or not.
 
 **File › New Project…** and **Open Project…** (also **Open Recent**) open a project; the
 **Project** tab of the primary panel lists its models with their profile versions and the library.
+A window has one project at a time: opening another closes the current one first. **File › Close
+Project** closes the project's models, asking about unsaved changes, and leaves the window with no
+project; agent access to the project stops with it.
 Double-click a model to open it; **File › New Model…**, **Open Model…**, **Import Model into
 Project…** and **Remove Model from Project…** work within the project.
 

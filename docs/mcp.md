@@ -44,6 +44,8 @@ Stdio (any client that launches servers):
 
 Claude Code: `claude mcp add architect -- java -jar /path/architect.jar mcp --model /path/model`.
 
+Codex: `codex mcp add architect -- java -jar /path/architect.jar mcp --model /path/model`.
+
 ### Projects
 
 `mcp --project /path/project` serves a [project](projects.md) with no model open;
@@ -66,6 +68,13 @@ the credential (once) and ready-made configurations, for example:
 ```sh
 claude mcp add --transport http architect http://127.0.0.1:<port>/mcp \
   --header "Authorization: Bearer arch_…"
+```
+
+```toml
+# Codex: ~/.codex/config.toml
+[mcp_servers.architect]
+url = "http://127.0.0.1:<port>/mcp"
+http_headers = { Authorization = "Bearer arch_…" }
 ```
 
 ```json

@@ -37,6 +37,12 @@ Claude Code:
 claude mcp add architect -- java -jar /absolute/path/architect.jar mcp --model /absolute/path/my-model
 ```
 
+Codex:
+
+```sh
+codex mcp add architect -- java -jar /absolute/path/architect.jar mcp --model /absolute/path/my-model
+```
+
 Use `--mode read-write` to allow edits. A read-write server takes the model's lock, so close the
 model in the desktop first (or use the desktop endpoint below). Edits stay in memory until the
 agent calls `save_model`; unsaved edits are discarded when the server stops.
@@ -60,6 +66,14 @@ and moves models to it with `plan_profile_upgrade` / `apply_profile_upgrade`.
    ```sh
    claude mcp add --transport http architect http://127.0.0.1:<port>/mcp \
      --header "Authorization: Bearer arch_…"
+   ```
+
+   Codex (`~/.codex/config.toml`):
+
+   ```toml
+   [mcp_servers.architect]
+   url = "http://127.0.0.1:<port>/mcp"
+   http_headers = { Authorization = "Bearer arch_…" }
    ```
 
 4. The **Agents** view (Alt+5) lists clients and every tool call. Change a client's mode or

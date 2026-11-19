@@ -442,6 +442,7 @@ class WindowWorkflowTest {
     assertTrue(Edt.call(() -> panel.agents().stateText()).contains(url));
     var credential = addClient("Claude", 1);
     assertTrue(dialogs.shownTexts.getLast().contains("claude mcp add --transport http"));
+    assertTrue(dialogs.shownTexts.getLast().contains("[mcp_servers.architect]"));
 
     Edt.run(
         () ->
