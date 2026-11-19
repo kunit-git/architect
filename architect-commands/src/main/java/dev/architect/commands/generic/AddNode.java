@@ -51,12 +51,15 @@ public record AddNode(
       chosen =
           defaultPresentation(env, env.diagramType(d.type()).orElse(null), target.stereotype())
               .map(Notation::id)
-              .orElseThrow(
-                  () ->
-                      Reject.of(
-                          Reject.NO_PRESENTATION,
-                          "No node presentation of " + target.stereotype() + " on this diagram",
-                          item));
+              .orElse(null);
+    if (chosen == null) {
+      if (scope.snapshot().isForeign(item)) chosen = NodeView.FOREIGN_REFERENCE;
+      else
+        throw Reject.of(
+            Reject.NO_PRESENTATION,
+            "No node presentation of " + target.stereotype() + " on this diagram",
+            item);
+    }
     var b = bounds;
     if (b == null) {
       var size =

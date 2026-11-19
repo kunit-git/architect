@@ -182,10 +182,11 @@ public final class EditScope {
       var found = foreign.find(id);
       if (found.isEmpty()) continue;
       var f = found.get();
-      table.put(
-          id,
-          new ForeignRefs.Entry(
-              f.model(), f.item().stereotype(), Names.storedName(env(), f.item())));
+      var name =
+          env().stereotype(f.item().stereotype()).isPresent()
+              ? Names.storedName(env(), f.item())
+              : foreign.sourceName(f, env());
+      table.put(id, new ForeignRefs.Entry(f.model(), f.item().stereotype(), name));
       changed = true;
     }
     if (!changed) return;

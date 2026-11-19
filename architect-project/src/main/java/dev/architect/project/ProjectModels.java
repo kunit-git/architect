@@ -43,6 +43,12 @@ public final class ProjectModels implements ForeignModels {
     return Optional.ofNullable(index().get(item));
   }
 
+  @Override
+  public String sourceName(Foreign target, dev.architect.profiles.ProfileEnvironment fallback) {
+    var source = snapshots().get(target.model());
+    return Names.storedName(source == null ? fallback : source.environment(), target.item());
+  }
+
   /** The other models, by model ID, as saved. */
   public Map<UUID, Snapshot> snapshots() {
     index();

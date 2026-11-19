@@ -198,7 +198,15 @@ public final class SnapshotValidator {
       out.add(structural("VIEW_ITEM_MISSING", "no item " + n.itemId(), n.id()));
       return;
     }
-    presentation(s, n.diagramId(), n.id(), item.get(), n.presentation(), false, out);
+    boolean foreignReference =
+        NodeView.FOREIGN_REFERENCE.equals(n.presentation())
+            && s.isForeign(n.itemId())
+            && Optional.ofNullable(s.diagrams().get(n.diagramId()))
+                .flatMap(d -> s.environment().diagramType(d.type()))
+                .filter(DiagramType::graphical)
+                .isPresent();
+    if (!foreignReference)
+      presentation(s, n.diagramId(), n.id(), item.get(), n.presentation(), false, out);
     if (n.parentId() != null) {
       var parent = s.nodes().get(n.parentId());
       if (parent == null || !parent.diagramId().equals(n.diagramId()))

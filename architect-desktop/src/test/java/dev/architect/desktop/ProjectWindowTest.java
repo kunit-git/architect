@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.architect.profile.uml.UmlSamples;
 import dev.architect.project.Project;
+import dev.architect.storage.ModelLayout;
+import dev.architect.testkit.DirectoryContents;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.AfterEach;
@@ -453,6 +455,28 @@ class ProjectWindowTest {
   }
 
   @Test
+  void openingAProjectModelReadsOnlyTheOtherClosedModelsOnce() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          // The opened model's row comes from its session; the closed one is read once.
+          int before = panel.projectPanel().reads();
+          assertTrue(panel.open(folders.get(0)), dialogs.asked.toString());
+          assertEquals(1, panel.projectPanel().reads() - before);
+          var rows = panel.projectPanel().rowsText();
+          assertTrue(
+              rows.stream().anyMatch(r -> r.startsWith("Shop landscape  —  ")), rows.toString());
+          assertTrue(rows.stream().anyMatch(r -> r.startsWith("Search  —  ")), rows.toString());
+
+          // With both open, nothing is read from disk.
+          before = panel.projectPanel().reads();
+          assertTrue(panel.open(folders.get(1)), dialogs.asked.toString());
+          assertEquals(0, panel.projectPanel().reads() - before);
+          assertEquals(rows, panel.projectPanel().rowsText(), "the rows read the same");
+        });
+  }
+
+  @Test
   void modelsOfTheProjectOpenSideBySideAndCloseOneByOne() throws Exception {
     var folders = twoModelProject();
     var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
@@ -469,8 +493,9 @@ class ProjectWindowTest {
           var about = AboutInfo.text(window, List.of());
           assertTrue(about.contains("Project: "), about);
           assertTrue(about.contains("Models: 2, open: 2\n"), about);
-          assertTrue(about.contains("Model: Shop landscape\n"), about);
-          assertTrue(about.contains("Model: Search (active)\n"), about);
+          assertTrue(about.contains("\nShop landscape  "), about);
+          assertTrue(about.contains("\nSearch (active)  "), about);
+          assertTrue(about.contains("\nTotal  "), about);
           assertEquals("Project " + window.project().name() + " · 2 models open", window.summary());
 
           // Each model is a top-level row of the tree.
@@ -729,6 +754,67 @@ class ProjectWindowTest {
             assertEquals(port, panel.agentAccess().port());
           });
     }
+  }
+
+  @Test
+  void aServicesDiagramShowsAUmlClassAcrossSaveAndReopen() throws Exception {
+    var landscape = twoModelProject().getFirst();
+    var imported =
+        Project.open(temp.resolve("p"))
+            .importModel(UmlWindows.orders(temp.resolve("src/orders")), UmlSamples.capabilities());
+    var sourceFolder = imported.project().folder(imported.model());
+    var beforeSource = DirectoryContents.read(sourceFolder);
+    var beforeDiagram = DirectoryContents.read(landscape);
+    var map = dev.architect.testkit.ServicesModel.MAP;
+    dialogs.then(
+        (java.util.function.Function<List<Dialogs.Choice>, UUID>)
+            choices ->
+                choices.stream()
+                    .filter(
+                        c ->
+                            c.id().equals(UmlSamples.ORDER)
+                                && c.label().equals("Order — Class")
+                                && c.detail().equals("Orders"))
+                    .findFirst()
+                    .orElseThrow()
+                    .id());
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(landscape));
+          panel.openDiagram(map);
+          assertTrue(panel.save());
+          assertEquals(
+              Set.of(),
+              DirectoryContents.changedPaths(beforeDiagram, DirectoryContents.read(landscape)));
+          panel.showFromAnotherModel();
+          assertTrue(panel.save(), dialogs.errors.toString());
+          panel.workspace().close();
+          assertTrue(panel.open(landscape));
+          panel.openDiagram(map);
+          var state = panel.workspace().state();
+          assertFalse(state.snapshot().contains(UmlSamples.ORDER));
+          assertEquals(
+              UmlSamples.MODEL, state.snapshot().foreignRefs().get(UmlSamples.ORDER).model());
+          assertTrue(state.structuralFindings().isEmpty(), state.structuralFindings().toString());
+          var scene = panel.activeCanvas().orElseThrow().scene();
+          var node =
+              scene.nodes().stream()
+                  .filter(n -> n.itemId().equals(UmlSamples.ORDER))
+                  .findFirst()
+                  .orElseThrow();
+          assertEquals(
+              Set.of(
+                  ModelLayout.element(state.snapshot().modelId()),
+                  ModelLayout.node(map, node.id())),
+              DirectoryContents.changedPaths(beforeDiagram, DirectoryContents.read(landscape)));
+          assertEquals(
+              Set.of(),
+              DirectoryContents.changedPaths(beforeSource, DirectoryContents.read(sourceFolder)));
+          assertTrue(node.known());
+          assertEquals("Class Order (from another model)", node.accessibility());
+          assertTrue(panel.openForeign(UmlSamples.ORDER));
+          assertEquals("Orders", modelName());
+        });
   }
 
   @Test

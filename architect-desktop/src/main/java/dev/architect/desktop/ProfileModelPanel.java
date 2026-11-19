@@ -657,7 +657,8 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     stages.log();
     var root = workspace.state().snapshot().environment().root();
     setStatus("Opened " + dir + " · profile " + root.id() + "@" + root.packageVersion());
-    showProject();
+    // Usually done already: adding the model to the workspace refreshed the tab (followProject).
+    showProjectIfChanged();
     offerUpgrade();
     return true;
   }
@@ -1226,7 +1227,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       var dir = dialogs.chooseDirectory("Open project folder", "Open");
       return dir != null && open(dir);
     }
-    var rows = ProjectPanel.rows(project, workspace.runtime().capabilities());
+    var rows = projectPanel.rows(project, workspace.runtime().capabilities(), openSnapshots());
     if (rows.isEmpty()) {
       dialogs.error("No models", "The project '" + project.name() + "' has no models yet.");
       return false;
@@ -1262,14 +1263,31 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   /** The open models the Project tab last marked. */
   private Set<UUID> shownOpen = Set.of();
 
+  /** The project the Project tab last showed. */
+  private dev.architect.project.Project shownProject;
+
   private void showProject() {
-    shownOpen = openModelIds();
-    projectPanel.show(project, shownOpen, workspace.runtime().capabilities());
+    var open = openSnapshots();
+    shownOpen = Set.copyOf(open.keySet());
+    shownProject = project;
+    projectPanel.show(project, open, workspace.runtime().capabilities());
+  }
+
+  /** Refreshes the Project tab unless it already shows this project and these open models. */
+  private void showProjectIfChanged() {
+    if (project != shownProject || !openModelIds().equals(shownOpen)) showProject();
   }
 
   private Set<UUID> openModelIds() {
     var open = new HashSet<UUID>();
     for (var m : workspace.models()) open.add(m.modelId());
+    return open;
+  }
+
+  /** The open models' snapshots by model ID, so the Project tab need not read them again. */
+  private Map<UUID, Snapshot> openSnapshots() {
+    var open = new HashMap<UUID, Snapshot>();
+    for (var m : workspace.models()) open.put(m.modelId(), m.state().snapshot());
     return open;
   }
 
@@ -1443,7 +1461,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       remember(created.session().root());
       addFirstDiagram(loaded.environment());
       workspace.save();
-      showProject();
+      showProjectIfChanged();
     } catch (IOException
         | IllegalArgumentException
         | CommandException
@@ -2521,18 +2539,18 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var canvas = activeCanvas().orElse(null);
     if (canvas == null || project == null || !workspace.isOpen()) return;
     var state = workspace.state();
-    var env = state.snapshot().environment();
     var choices = new ArrayList<Dialogs.Choice>();
+    var drawn = new HashSet<UUID>();
+    for (var n : canvas.scene().nodes()) drawn.add(n.itemId());
+    for (var e : canvas.scene().edges()) drawn.add(e.itemId());
     for (var f : state.foreign().all()) {
       var item = f.item();
-      if (env.isConnection(item.stereotype())
-          || !canvas.scene().viewsOf(item.id()).isEmpty()
-          || AddNode.defaultPresentation(env, canvas.scene().type(), item.stereotype()).isEmpty())
-        continue;
+      if (drawn.contains(item.id())) continue;
+      var name = state.foreign().sourceName(f, state.snapshot().environment());
       choices.add(
           new Dialogs.Choice(
               item.id(),
-              Names.nameOrKind(env, item) + " — " + item.stereotype().name(),
+              (name.isBlank() ? item.stereotype().name() : name) + " — " + item.stereotype().name(),
               f.modelName(),
               null));
     }

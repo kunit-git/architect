@@ -1,9 +1,14 @@
 package dev.architect.desktop;
 
 import dev.architect.profiles.Capabilities;
+import dev.architect.profiles.Repository;
+import dev.architect.profiles.model.Manifest;
+import dev.architect.profiles.model.Names;
+import dev.architect.profiles.model.Snapshot;
 import dev.architect.project.Project;
 import dev.architect.project.ProjectManifest.ModelEntry;
 import dev.architect.storage.GenericReader;
+import dev.architect.storage.Trace;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -75,42 +80,92 @@ final class ProjectPanel extends JPanel {
     return true;
   }
 
-  /** Shows {@code project} (null: none) with its {@code open} models marked. */
-  void show(Project project, Set<UUID> open, Capabilities capabilities) {
-    this.openModels = Set.copyOf(open);
+  /**
+   * Shows {@code project} (null: none) with its {@code open} models marked; their rows come from
+   * the open snapshots, the others' from one read of their folders.
+   */
+  void show(Project project, Map<UUID, Snapshot> open, Capabilities capabilities) {
+    this.openModels = Set.copyOf(open.keySet());
     if (project == null) {
       tree.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("No project")));
       return;
     }
+    var stages = Trace.stages("project tab");
     var root = new DefaultMutableTreeNode(project.name());
+    var library = project.profiles().repository();
+    stages.mark("profiles");
     var models = new DefaultMutableTreeNode("Models (" + project.models().size() + ")");
-    for (var row : rows(project, capabilities)) models.add(new DefaultMutableTreeNode(row, false));
+    for (var row : rows(project, library, capabilities, open))
+      models.add(new DefaultMutableTreeNode(row, false));
     root.add(models);
-    var library = project.profiles().repository().all();
-    var profiles = new DefaultMutableTreeNode("Profiles (" + library.size() + ")");
-    for (var p : library)
+    stages.mark("models");
+    var profiles = new DefaultMutableTreeNode("Profiles (" + library.all().size() + ")");
+    for (var p : library.all())
       profiles.add(new DefaultMutableTreeNode(p.manifest().label() + "  —  " + p.key(), false));
     root.add(profiles);
     for (var d : project.diagnostics()) root.add(new DefaultMutableTreeNode(d.toString(), false));
     tree.setModel(new DefaultTreeModel(root));
     for (int i = 0; i < tree.getRowCount(); i++) tree.expandRow(i);
+    stages.log();
   }
 
-  /** The project's models by name, read from their folders. */
-  static List<ModelRow> rows(Project project, Capabilities capabilities) {
+  /** Model folders this panel has read for rows, for tests: open models are not read. */
+  int reads() {
+    return reads;
+  }
+
+  private int reads;
+
+  /**
+   * The project's models by name: an open model's from its {@code open} snapshot, the others' from
+   * their {@linkplain GenericReader#summary summaries}, which compile no profile.
+   */
+  List<ModelRow> rows(Project project, Capabilities capabilities, Map<UUID, Snapshot> open) {
+    return rows(project, project.profiles().repository(), capabilities, open);
+  }
+
+  private List<ModelRow> rows(
+      Project project, Repository library, Capabilities capabilities, Map<UUID, Snapshot> open) {
     var rows = new ArrayList<ModelRow>();
     for (var m : project.models()) {
-      var load = GenericReader.load(project.folder(m), capabilities);
-      var profile =
-          load.snapshot() == null
-              ? "cannot be read"
-              : load.snapshot().environment().root().label()
-                  + " "
-                  + load.snapshot().manifest().version();
-      rows.add(new ModelRow(m, project.name(m, capabilities), profile));
+      var folderName = m.path().substring(Project.MODELS.length() + 1);
+      var snapshot = open.get(m.id());
+      if (snapshot != null) {
+        rows.add(
+            new ModelRow(
+                m,
+                Names.name(snapshot, snapshot.modelId()),
+                snapshot.environment().root().label() + " " + snapshot.manifest().version()));
+        continue;
+      }
+      reads++;
+      var summary = GenericReader.summary(project.folder(m)).orElse(null);
+      if (summary == null) {
+        rows.add(new ModelRow(m, folderName, "cannot be read"));
+        continue;
+      }
+      var manifest = summary.manifest();
+      rows.add(
+          new ModelRow(
+              m,
+              summary.name().isBlank() ? folderName : summary.name(),
+              profileLabel(manifest, library, capabilities) + " " + manifest.version()));
     }
     rows.sort(Comparator.comparing(ModelRow::name, String.CASE_INSENSITIVE_ORDER));
     return rows;
+  }
+
+  /**
+   * The label of the profile a manifest pins, from the project library or the bundled profiles; its
+   * ID when neither has that exact package.
+   */
+  private static String profileLabel(
+      Manifest manifest, Repository library, Capabilities capabilities) {
+    for (var repository : List.of(library, capabilities.bundledRepository())) {
+      var p = repository.find(manifest.profile(), manifest.version()).orElse(null);
+      if (p != null && p.digest().equals(manifest.digest())) return p.manifest().label();
+    }
+    return manifest.profile().toString();
   }
 
   /** The text of every visible row, for tests and the driver. */

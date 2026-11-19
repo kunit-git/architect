@@ -858,31 +858,29 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
       status("Save the model that owns this element to show it in other models");
       return;
     }
+    boolean foreign = workspace.state().snapshot().item(item).isEmpty();
     Edit edit;
-    if (env.isConnection(it.stereotype())) edit = new AddEdge(diagramId, item);
+    if (!foreign && env.isConnection(it.stereotype())) edit = new AddEdge(diagramId, item);
     else {
       var notation = AddNode.defaultPresentation(env, scene.type(), it.stereotype());
-      if (notation.isEmpty()) {
-        status("This diagram has no shape for " + it.stereotype().name());
-        return;
-      }
       UUID parent = null;
-      for (var candidate : scene.nodesAt(p)) {
-        var host = scene.item(candidate);
-        if (host.isPresent()
-            && env.nesting(scene.type(), host.get().stereotype(), it.stereotype()).isPresent()) {
-          parent = candidate;
-          break;
+      if (notation.isPresent() && !env.isConnection(it.stereotype()))
+        for (var candidate : scene.nodesAt(p)) {
+          var host = scene.item(candidate);
+          if (host.isPresent()
+              && env.nesting(scene.type(), host.get().stereotype(), it.stereotype()).isPresent()) {
+            parent = candidate;
+            break;
+          }
         }
-      }
-      var size = AddNode.size(notation.get());
-      var at = parent == null ? p : relative(parent, p);
-      if (parent == null && !workspace.state().snapshot().contains(item))
-        // Another model's element comes with what it owns and its relationships.
-        edit =
-            new dev.architect.commands.generic.ShowWithContents(
-                diagramId, item, dev.architect.model.Point.of(at.x(), at.y()));
-      else
+      if (foreign && parent == null)
+        edit = new ShowWithContents(diagramId, item, dev.architect.model.Point.of(p.x(), p.y()));
+      else {
+        if (notation.isEmpty()) {
+          status("This diagram has no shape for " + it.stereotype().name());
+          return;
+        }
+        var at = parent == null ? p : relative(parent, p);
         edit =
             new AddNode(
                 null,
@@ -890,8 +888,9 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
                 item,
                 notation.get().id(),
                 parent,
-                new Rect(at.x(), at.y(), size.width().doubleValue(), size.height().doubleValue())
-                    .toBounds());
+                null,
+                dev.architect.model.Point.of(at.x(), at.y()));
+      }
     }
     try {
       var result = workspace.execute("Show on diagram", List.of(edit));

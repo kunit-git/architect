@@ -165,22 +165,21 @@ such references with ordinary change sets.
 
 ### On diagrams
 
-A diagram may show another model's element: **Diagram › Show Element from Another Model…** lists
-the elements of the project's other models that the diagram type can draw, grouped by model (a
-foreign element can also be dragged onto the canvas from the tree, where its model is open
-beside this one). It comes **with its contents**: what it owns
-that the diagram type draws inside it (its nesting rules), recursively, laid out inside it, and the
-lines of the relationships, of either model, whose ends are all on the diagram. The views belong
-to this model; the elements are declared in `architect:references` like referenced targets and are
-not copied. MCP change sets do the same with `show_with_contents`.
+On a graphical diagram, choose **Diagram › Show Element from Another Model…** to pick a saved
+element from any model in the project, grouped by model. You can also drag an element from its
+model's tree onto the canvas. The view belongs to the diagram's model and points to the original
+element through `architect:references`.
 
-- It is drawn with its profile notation from its own model as saved, marked ↗ in its top right
-  corner; its accessible text ends "(from another model)", and MCP `get_diagram` gives its
-  `foreignModel`.
-- It can be moved, resized, connected to by this model's relationships and removed from the
-  diagram, but not edited. Double-clicking it shows its model at the element, opening it beside
-  this one when needed. An element is offered, and can be dropped, once its model has saved it:
-  other models are seen as saved, and a save refreshes them in every open model.
+- When the diagram has suitable notation, it draws the element with that notation. It also draws
+  owned elements that its nesting rules allow, and relationships whose ends are on the diagram.
+  MCP change sets use `show_with_contents` for the same operation.
+- When the diagram has no suitable notation, it shows a reference box with the source stereotype
+  and name. For example, a UML class can appear on a SysML v2 diagram.
+- A node from another model carries a ↗ in its top right corner. Its accessible text ends
+  "(from another model)", and MCP `get_diagram` gives its `foreignModel`.
+- You can move, resize, or remove the view. A relationship can use the element as an endpoint
+  when its profile allows that type. Double-click the view to edit the element in its own model.
+  Saving that model refreshes the element in the other open models.
 - Showing another element later also draws the relationships between it and what is already on
   the diagram. Lines can be removed from the diagram like any view.
 - Outside the project, or once its model no longer has it, the view is drawn as a placeholder with

@@ -45,10 +45,14 @@ public record ShowWithContents(UUID diagram, UUID item, Point position) implemen
     var type = env.diagramType(d.type()).orElse(null);
     var top = scope.requireShown(item);
     if (env.isConnection(top.stereotype())) {
-      var edge = AddEdge.project(scope, diagram, item, null, scope.newId());
-      scope.put(edge);
-      scope.created(edge.id());
-      return;
+      try {
+        new AddEdge(diagram, item).execute(scope);
+        return;
+      } catch (dev.architect.commands.CommandException e) {
+        if (!scope.snapshot().isForeign(item)
+            || !(Reject.NO_PRESENTATION.equals(e.code())
+                || Reject.EDGE_ENDPOINT_MISSING.equals(e.code()))) throw e;
+      }
     }
     var onDiagram = new HashSet<UUID>();
     for (var n : scope.snapshot().nodes().values())
@@ -57,11 +61,11 @@ public record ShowWithContents(UUID diagram, UUID item, Point position) implemen
       throw Reject.of(Reject.INVALID_PLACEMENT, "The diagram already shows this element", item);
     var budget = new int[] {MAX_SHAPES};
     var box = box(scope, env, type, top, onDiagram, 0, budget);
-    if (box == null)
-      throw Reject.of(
-          Reject.NO_PRESENTATION,
-          "No node presentation of " + top.stereotype() + " on this diagram",
-          item);
+    if (box == null) {
+      new AddNode(null, diagram, item, null, null, null, position).execute(scope);
+      if (env.stereotype(top.stereotype()).isPresent()) connect(scope, env, Set.of(item));
+      return;
+    }
     var placed = new LinkedHashSet<UUID>();
     var at = position == null ? new Point(BigDecimal.ZERO, BigDecimal.ZERO) : position;
     place(scope, box, null, at.x().doubleValue(), at.y().doubleValue(), placed);
@@ -173,7 +177,7 @@ public record ShowWithContents(UUID diagram, UUID item, Point position) implemen
   }
 
   private static Set<UUID> pair(dev.architect.model.generic.EdgeView e) {
-    return Set.of(e.ends().get(0).viewId(), e.ends().get(1).viewId());
+    return Set.copyOf(e.endViews());
   }
 
   /**

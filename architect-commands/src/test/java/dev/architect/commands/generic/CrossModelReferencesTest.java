@@ -125,6 +125,54 @@ class CrossModelReferencesTest {
   }
 
   @Test
+  void aReferenceBoxUsesOnlyTheSelectedForeignItemAndSurvivesAnUnavailableSource() {
+    var target =
+        new Item(
+            Ids.of("foreign block"),
+            null,
+            StereotypeId.parse("org.other:Block"),
+            Map.of("title", new Text("Controller")));
+    var external = new ForeignModels.Foreign(Ids.of("foreign model"), "Design", target);
+    editor.setForeignModels(
+        new ForeignModels() {
+          public Optional<Foreign> find(UUID id) {
+            return id.equals(target.id()) ? Optional.of(external) : Optional.empty();
+          }
+
+          public String sourceName(Foreign f, dev.architect.profiles.ProfileEnvironment fallback) {
+            return ((Text) f.item().values().get("title")).value();
+          }
+
+          public List<Foreign> all() {
+            throw new AssertionError(
+                "Placing a cross-profile reference should only resolve its target");
+          }
+        });
+    var map =
+        editor
+            .execute(
+                new CreateDiagram(new DiagramTypeId(TestProfiles.SERVICES, "ServiceMap"), B, "Map"))
+            .created()
+            .getFirst();
+    var result = editor.execute(new ShowWithContents(map, target.id(), null));
+    var snapshot = editor.state().snapshot();
+    assertEquals(
+        NodeView.FOREIGN_REFERENCE,
+        snapshot.nodes().get(result.created().getFirst()).presentation());
+    assertEquals("Controller", snapshot.foreignRefs().get(target.id()).name());
+    assertTrue(MappingQuestions.of(snapshot, snapshot.environment(), Map.of()).isEmpty());
+    assertEquals(List.of(), editor.state().structuralFindings());
+    editor.setForeignModels(ForeignModels.NONE);
+    assertTrue(codes(editor.state().findings()).contains("UNRESOLVED_MODEL_REFERENCE"));
+    assertEquals(List.of(), editor.state().structuralFindings());
+    editor.execute(new RefreshReferences());
+    assertEquals(snapshot, editor.state().snapshot());
+    editor.undo();
+    assertTrue(editor.state().snapshot().foreignRefs().isEmpty());
+    assertTrue(editor.state().snapshot().nodes().isEmpty());
+  }
+
+  @Test
   void aTargetDeletedInItsModelBecomesAWarning() {
     editor.execute(SetValue.of(service, "onCall", new Ref(ServicesModel.PAYMENTS)));
     // The other model no longer has the team.

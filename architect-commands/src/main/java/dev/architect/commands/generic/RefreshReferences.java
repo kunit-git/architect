@@ -1,5 +1,6 @@
 package dev.architect.commands.generic;
 
+import dev.architect.model.generic.NodeView;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.model.ForeignRefs;
 import dev.architect.profiles.model.Names;
@@ -22,7 +23,11 @@ public record RefreshReferences() implements Edit {
     if (table.isEmpty()) return;
     var used = new HashSet<UUID>();
     for (var item : s.items()) for (var v : item.values().values()) refs(v, used);
-    for (var n : s.nodes().values()) used.add(n.itemId());
+    var referenceBoxes = new HashSet<UUID>();
+    for (var n : s.nodes().values()) {
+      used.add(n.itemId());
+      if (NodeView.FOREIGN_REFERENCE.equals(n.presentation())) referenceBoxes.add(n.itemId());
+    }
     for (var e : s.edges().values()) used.add(e.itemId());
     var next = new TreeMap<UUID, ForeignRefs.Entry>();
     table.forEach(
@@ -37,7 +42,9 @@ public record RefreshReferences() implements Edit {
                           new ForeignRefs.Entry(
                               f.model(),
                               f.item().stereotype(),
-                              Names.storedName(s.environment(), f.item())))
+                              referenceBoxes.contains(id)
+                                  ? scope.foreign().sourceName(f, s.environment())
+                                  : Names.storedName(s.environment(), f.item())))
                   .orElse(entry));
         });
     if (!next.equals(table)) scope.put(ForeignRefs.with(root, next));

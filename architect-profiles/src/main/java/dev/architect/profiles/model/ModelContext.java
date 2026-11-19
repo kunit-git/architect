@@ -35,17 +35,36 @@ public final class ModelContext implements ItemLookup {
   public static Snapshot shown(Snapshot snapshot, ForeignModels foreign) {
     if (foreign == ForeignModels.NONE || snapshot.foreignRefs().isEmpty()) return snapshot;
     var shown = new LinkedHashSet<UUID>();
-    for (var n : snapshot.nodes().values()) shown.add(n.itemId());
+    var referenceBoxes = new HashSet<UUID>();
+    for (var n : snapshot.nodes().values()) {
+      shown.add(n.itemId());
+      if (dev.architect.model.generic.NodeView.FOREIGN_REFERENCE.equals(n.presentation()))
+        referenceBoxes.add(n.itemId());
+    }
     for (var e : snapshot.edges().values()) shown.add(e.itemId());
     Snapshot.Builder builder = null;
+    SortedMap<UUID, ForeignRefs.Entry> entries = null;
     for (var id : shown) {
       if (snapshot.contains(id) || !snapshot.isForeign(id)) continue;
       var found = foreign.find(id);
       if (found.isEmpty()) continue;
       if (builder == null) builder = snapshot.edit();
       builder.put(found.get().item());
+      if (referenceBoxes.contains(id)) {
+        var f = found.get();
+        var entry =
+            new ForeignRefs.Entry(
+                f.model(), f.item().stereotype(), foreign.sourceName(f, snapshot.environment()));
+        if (!entry.equals(snapshot.foreignRefs().get(id))) {
+          if (entries == null) entries = new TreeMap<>(snapshot.foreignRefs());
+          entries.put(id, entry);
+        }
+      }
     }
-    return builder == null ? snapshot : builder.build();
+    if (builder == null) return snapshot;
+    if (entries != null)
+      builder.put(ForeignRefs.with(snapshot.item(snapshot.modelId()).orElseThrow(), entries));
+    return builder.build();
   }
 
   public Snapshot snapshot() {

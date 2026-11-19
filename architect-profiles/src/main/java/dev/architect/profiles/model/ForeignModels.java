@@ -1,6 +1,7 @@
 package dev.architect.profiles.model;
 
 import dev.architect.model.generic.Item;
+import dev.architect.profiles.ProfileEnvironment;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +15,11 @@ public interface ForeignModels {
 
   /** An item of another model and the model it belongs to. */
   record Foreign(UUID model, String modelName, Item item) {}
+
+  /** The owning profile supplies the name of an element shown in a generic reference box. */
+  default String sourceName(Foreign target, ProfileEnvironment fallback) {
+    return Names.storedName(fallback, target.item());
+  }
 
   /** The item with this ID in another model of the project, if there is one. */
   Optional<Foreign> find(UUID item);

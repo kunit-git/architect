@@ -75,6 +75,35 @@ public final class GenericReader {
   }
 
   /**
+   * What a list of models shows for one: its manifest, which pins the profile, and the root item's
+   * stored {@code name} ("" when it has none).
+   */
+  public record Summary(Manifest manifest, String name) {}
+
+  /**
+   * The model's {@link Summary}, read from the manifest and the root item's record only: no profile
+   * is compiled and no other record is read, so it is cheap enough for listing a project's models.
+   * The name is the root's {@code name} property, the key bundled profiles and their extensions
+   * give the root's name. Empty when the manifest cannot be read; a model with a summary may still
+   * fail to {@linkplain #load(Path, Capabilities) load}.
+   */
+  public static Optional<Summary> summary(Path root) {
+    var reader = new GenericReader(root, Capabilities.none(), false);
+    if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
+    var manifest = reader.manifest();
+    if (manifest == null) return Optional.empty();
+    var path = ModelLayout.element(manifest.modelId());
+    var bytes = reader.readFile(path, ModelLayout.MAX_RECORD_BYTES);
+    var json = bytes == null ? null : reader.parse(path, bytes);
+    var name = "";
+    if (json instanceof JsonValue.JsonObject record
+        && record.members().get("properties") instanceof JsonValue.JsonObject properties
+        && properties.members().get(PropertyRole.NAME.defaultKey())
+            instanceof JsonValue.JsonString s) name = s.value();
+    return Optional.of(new Summary(manifest, name));
+  }
+
+  /**
    * The format version a directory's manifest declares, without interpreting anything else; empty
    * when there is no readable manifest.
    */

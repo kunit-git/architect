@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -67,9 +68,9 @@ final class AboutInfo {
           .append(", open: ")
           .append(count(window.models().size()))
           .append('\n');
-      for (var s : window.models()) {
+      if (!window.models().isEmpty()) {
         out.append('\n');
-        model(out, s, window.active() != null && s.modelId().equals(window.active().modelId()));
+        table(out, window);
       }
     } else {
       model(out, window.active());
@@ -140,31 +141,116 @@ final class AboutInfo {
   }
 
   private static void model(StringBuilder out, Snapshot s, boolean active) {
-    var env = s.environment();
+    var c = Counts.of(s);
     out.append("Model: ").append(modelName(s)).append(active ? " (active)" : "").append('\n');
-    out.append("Profile: ")
-        .append(env.root().label())
-        .append(' ')
-        .append(env.root().packageVersion())
-        .append('\n');
-    long connections = 0;
-    for (var item : s.items()) if (env.isConnection(item.stereotype())) connections++;
-    long elements = s.items().size() - connections;
-    long graphical =
-        s.diagrams().values().stream()
-            .filter(d -> env.diagramType(d.type()).map(t -> t.graphical()).orElse(true))
-            .count();
-    out.append("Elements: ").append(count(elements)).append('\n');
-    out.append("Connections: ").append(count(connections)).append('\n');
-    out.append("Diagrams: ").append(count(graphical));
-    out.append(", tables and matrices: ")
-        .append(count(s.diagrams().size() - graphical))
-        .append('\n');
+    out.append("Profile: ").append(profile(s)).append('\n');
+    out.append("Elements: ").append(count(c.elements())).append('\n');
+    out.append("Connections: ").append(count(c.connections())).append('\n');
+    out.append("Diagrams: ").append(count(c.diagrams()));
+    out.append(", tables and matrices: ").append(count(c.tables())).append('\n');
     out.append("Views on diagrams: ")
-        .append(count(s.nodes().size()))
+        .append(count(c.shapes()))
         .append(" shapes, ")
-        .append(count(s.edges().size()))
+        .append(count(c.lines()))
         .append(" lines\n");
+  }
+
+  /** The statistics of one model, or the sum over several. */
+  record Counts(
+      long elements, long connections, long diagrams, long tables, long shapes, long lines) {
+    static final Counts NONE = new Counts(0, 0, 0, 0, 0, 0);
+
+    static Counts of(Snapshot s) {
+      var env = s.environment();
+      long connections = 0;
+      for (var item : s.items()) if (env.isConnection(item.stereotype())) connections++;
+      long graphical =
+          s.diagrams().values().stream()
+              .filter(d -> env.diagramType(d.type()).map(t -> t.graphical()).orElse(true))
+              .count();
+      return new Counts(
+          s.items().size() - connections,
+          connections,
+          graphical,
+          s.diagrams().size() - graphical,
+          s.nodes().size(),
+          s.edges().size());
+    }
+
+    Counts plus(Counts o) {
+      return new Counts(
+          elements + o.elements,
+          connections + o.connections,
+          diagrams + o.diagrams,
+          tables + o.tables,
+          shapes + o.shapes,
+          lines + o.lines);
+    }
+
+    List<String> cells() {
+      return List.of(
+          count(elements),
+          count(connections),
+          count(diagrams),
+          count(tables),
+          count(shapes),
+          count(lines));
+    }
+  }
+
+  private static final List<String> HEADERS =
+      List.of(
+          "Model", "Profile", "Elements", "Connections", "Diagrams", "Tables", "Shapes", "Lines");
+
+  /**
+   * The window's open models as a plain-text table, one row each and a total row, padded for the
+   * dialog's monospaced font. Names and profiles align left, counts right.
+   */
+  static void table(StringBuilder out, Window window) {
+    var rows = new ArrayList<List<String>>();
+    rows.add(HEADERS);
+    var total = Counts.NONE;
+    for (var s : window.models()) {
+      var c = Counts.of(s);
+      total = total.plus(c);
+      boolean active = window.active() != null && s.modelId().equals(window.active().modelId());
+      var row = new ArrayList<String>();
+      row.add(modelName(s) + (active ? " (active)" : ""));
+      row.add(profile(s));
+      row.addAll(c.cells());
+      rows.add(row);
+    }
+    var last = new ArrayList<String>();
+    last.add("Total");
+    last.add("");
+    last.addAll(total.cells());
+    rows.add(last);
+
+    int[] widths = new int[HEADERS.size()];
+    for (var row : rows)
+      for (int i = 0; i < widths.length; i++) widths[i] = Math.max(widths[i], row.get(i).length());
+    int ruleWidth = (widths.length - 1) * 2;
+    for (int w : widths) ruleWidth += w;
+    var rule = "-".repeat(ruleWidth) + '\n';
+    for (int r = 0; r < rows.size(); r++) {
+      if (r == 1 || r == rows.size() - 1) out.append(rule);
+      var row = rows.get(r);
+      var line = new StringBuilder();
+      for (int i = 0; i < widths.length; i++) {
+        if (i > 0) line.append("  ");
+        var cell = row.get(i);
+        var pad = " ".repeat(widths[i] - cell.length());
+        if (i < 2) line.append(cell).append(pad);
+        else line.append(pad).append(cell);
+      }
+      out.append(line.toString().stripTrailing()).append('\n');
+    }
+    out.append("Tables include matrices; shapes and lines are views on diagrams.\n");
+  }
+
+  private static String profile(Snapshot s) {
+    var root = s.environment().root();
+    return root.label() + " " + root.packageVersion();
   }
 
   private static String modelName(Snapshot s) {

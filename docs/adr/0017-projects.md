@@ -29,11 +29,11 @@ satisfying a requirement kept in another model).
 4. **Cross-model references:** a model records each foreign target it references in its root
    item's `architect:references` extension (model, stereotype, last known name); references stay
    plain UUIDs and resolve through a lookup of the model plus read-only snapshots of the project's
-   other models (`ModelContext`, `ForeignModels`). A foreign target must have a stereotype the referencing profile knows, so only
-   models of the same language (or a language built on it) reference each other. Foreign elements
-   may be shown on diagrams (a view of this model, drawn from a snapshot with the shown foreign
-   items added, `ModelContext.shown`) but are edited only in their own model; an unresolved foreign
-   reference or view is a warning, never a reason a model cannot open.
+   other models (`ModelContext`, `ForeignModels`). A typed reference requires a stereotype the
+   referencing profile knows and the property allows. Graphical diagrams can show elements from
+   any project model. The view belongs to the diagram's model and uses a reference box when the
+   diagram has no suitable notation. The scene resolves its target through `ModelContext.shown`.
+   Editing takes place in the element's own model. Unresolved targets produce warnings.
 
 ## Rejected
 

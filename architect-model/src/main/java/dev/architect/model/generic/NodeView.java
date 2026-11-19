@@ -24,6 +24,9 @@ public record NodeView(
     Style style,
     Extensions extensions,
     SortedMap<String, Point> labels) {
+  /** Built-in presentation for a read-only item from another model on a graphical diagram. */
+  public static final String FOREIGN_REFERENCE = "org.architect:ForeignReference";
+
   /** The key of the text drawn outside a node's shape (a port's name) in {@link #labels}. */
   public static final String OUTSIDE = "outside";
 

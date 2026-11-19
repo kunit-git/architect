@@ -306,6 +306,28 @@ class GenericStoreTest {
   }
 
   @Test
+  void aSummaryReadsTheManifestAndRootNameWithoutCompilingTheProfile() throws Exception {
+    var dir = write(temp.resolve("summary"), ServicesModel.build());
+    var load = GenericReader.load(dir);
+    var summary = GenericReader.summary(dir).orElseThrow();
+    assertEquals(load.snapshot().manifest(), summary.manifest());
+    assertEquals(Names.name(load.snapshot(), load.snapshot().modelId()), summary.name());
+
+    // A broken profile copy stops a load but not a summary: it never compiles the profile.
+    var digest = summary.manifest().digest();
+    var file = ModelLayout.resolve(dir, GenericLayout.packageFile(digest, "stereotypes/team.json"));
+    Files.writeString(file, Files.readString(file).replace("E-mail", "Mail"));
+    assertNull(GenericReader.load(dir).snapshot());
+    assertEquals(summary, GenericReader.summary(dir).orElseThrow());
+
+    // Without a root record the name is empty; without a readable manifest there is no summary.
+    Files.delete(ModelLayout.resolve(dir, ModelLayout.element(summary.manifest().modelId())));
+    assertEquals("", GenericReader.summary(dir).orElseThrow().name());
+    assertTrue(GenericReader.summary(formatOne(temp.resolve("v1"))).isEmpty());
+    assertTrue(GenericReader.summary(temp.resolve("missing")).isEmpty());
+  }
+
+  @Test
   void aTamperedPackageCopyStopsLoadingBeforeRecordsAreInterpreted() throws Exception {
     var dir = write(temp.resolve("tampered"), ServicesModel.build());
     var digest = ServicesModel.build().environment().lock().rootPackage().digest();

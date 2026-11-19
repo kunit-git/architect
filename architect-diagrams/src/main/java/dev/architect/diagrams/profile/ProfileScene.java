@@ -576,6 +576,10 @@ public final class ProfileScene {
   private NodeShape node(NodeView view, Rect r) {
     var env = snapshot.environment();
     var item = snapshot.item(view.itemId()).orElse(null);
+    if (item != null && NodeView.FOREIGN_REFERENCE.equals(view.presentation())) {
+      var foreign = snapshot.foreignRefs().get(view.itemId());
+      if (foreign != null) return foreignNode(view, r, foreign);
+    }
     var notation =
         env.notation(view.presentation()).orElse(null)
                 instanceof dev.architect.profiles.Notation.Node n
@@ -1150,6 +1154,42 @@ public final class ProfileScene {
               "EDGE_UNRESOLVED",
               e.id(),
               "An end is not drawn on this diagram, or the edges end on each other in a cycle"));
+  }
+
+  private static NodeShape foreignNode(NodeView view, Rect r, ForeignRefs.Entry entry) {
+    var text = Colors.text(view.style());
+    var kind = entry.stereotype().name();
+    var label = foreignLabel(entry);
+    var marks = new ArrayList<Mark>();
+    marks.add(
+        new Mark.Outline(
+            Outlines.shape(Shape.RECTANGLE, r),
+            first(view.style().fillColor(), NODE_FILL),
+            first(view.style().lineColor(), Colors.LINE),
+            null,
+            1));
+    double y = r.y() + PADDING + BASELINE;
+    marks.add(
+        new Mark.Label(FOREIGN_MARK, new Pt(r.maxX() - PADDING, y), Mark.Anchor.END, null, text));
+    marks.add(new Mark.Label(kind, new Pt(r.x() + PADDING, y), Mark.Anchor.START, null, text));
+    if (!entry.name().isBlank())
+      marks.add(
+          new Mark.Label(
+              entry.name(),
+              new Pt(r.center().x(), y + LINE),
+              Mark.Anchor.MIDDLE,
+              dev.architect.profiles.Notation.TextStyle.BOLD,
+              text));
+    var accessible = (entry.name().isBlank() ? kind : kind + " " + label) + " (from another model)";
+    return new NodeShape(
+        view.id(),
+        view.itemId(),
+        view.parentId(),
+        view.presentation(),
+        r,
+        Shape.RECTANGLE,
+        accessible,
+        marks);
   }
 
   /** A foreign target by its last known name, else its kind (an unnamed relationship). */

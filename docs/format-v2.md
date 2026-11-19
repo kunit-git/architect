@@ -168,6 +168,11 @@ text moved by hand, as for edge views; its only key is `outside`, the text the p
 outside the shape (a port's or a decision node's name), which moves as one block and follows its
 node.
 
+A node showing an item declared in `architect:references` may use the built-in
+`org.architect:ForeignReference` presentation on a graphical diagram. This stores the
+same node fields and the existing reference-table entry. Earlier application versions
+do not recognize this presentation when they resolve the foreign item.
+
 ### Edge views — `diagrams/<diagramId>/edges/<id>.json`
 
 `id`, `itemId`, `presentation`, `ends`, then `points` (when there are bend points), `hub` (for a

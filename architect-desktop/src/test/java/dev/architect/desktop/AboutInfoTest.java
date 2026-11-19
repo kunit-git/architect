@@ -33,6 +33,20 @@ class AboutInfoTest {
   }
 
   @Test
+  void tabulatesTheOpenModelsWithATotal() {
+    var shop = UmlSamples.shop();
+    var out = new StringBuilder();
+    AboutInfo.table(out, new AboutInfo.Window(null, java.util.List.of(shop, shop), null));
+    var lines = out.toString().lines().toList();
+    assertTrue(lines.get(0).startsWith("Model "), out.toString());
+    assertTrue(lines.get(0).endsWith("Shapes  Lines"), out.toString());
+    var total = lines.stream().filter(l -> l.startsWith("Total ")).findFirst().orElseThrow();
+    assertTrue(total.endsWith(" " + 2 * shop.edges().size()), total);
+    int width = lines.get(0).length();
+    for (var l : lines.subList(0, lines.size() - 1)) assertEquals(width, l.length(), l);
+  }
+
+  @Test
   void listsWhatTheOtherWindowsHaveOpen() {
     var shop = UmlSamples.shop();
     var text =

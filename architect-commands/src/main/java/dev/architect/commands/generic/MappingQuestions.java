@@ -186,7 +186,9 @@ public final class MappingQuestions {
     var nodePresentations = new TreeMap<String, Integer>();
     var edgePresentations = new TreeMap<String, Integer>();
     for (var n : snapshot.nodes().values())
-      if (target.notation(n.presentation()).isEmpty())
+      if (target.notation(n.presentation()).isEmpty()
+          && !(dev.architect.model.generic.NodeView.FOREIGN_REFERENCE.equals(n.presentation())
+              && snapshot.isForeign(n.itemId())))
         nodePresentations.merge(n.presentation(), 1, Integer::sum);
     for (var e : snapshot.edges().values())
       if (target.notation(e.presentation()).isEmpty())
