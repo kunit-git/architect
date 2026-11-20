@@ -1,0 +1,55 @@
+{
+  "id": "local.engineering.fmea",
+  "label": "Failure Mode and Effects Analysis (FMEA)",
+  "packageVersion": "1.0.0",
+  "schemaVersion": 2,
+  "baseline": "UML 2.5.1",
+  "license": "NOASSERTION",
+  "dependencies": [
+    {
+      "id": "org.architect.uml",
+      "version": "1.2.0"
+    }
+  ],
+  "rootStereotype": "org.architect.uml:Model",
+  "entryPoints": {
+    "diagrams": [
+      "org.architect.uml:ClassDiagram",
+      "org.architect.uml:ComponentDiagram",
+      "org.architect.uml:CompositeStructureDiagram",
+      "org.architect.uml:UseCaseDiagram",
+      "org.architect.uml:PackageDiagram",
+      "org.architect.uml:ProfileDiagram",
+      "org.architect.uml:DeploymentDiagram",
+      "org.architect.uml:ActivityDiagram",
+      "org.architect.uml:StateMachineDiagram",
+      "org.architect.uml:SequenceDiagram",
+      "org.architect.uml:ObjectDiagram"
+    ]
+  },
+  "files": {
+    "stereotypes": [
+      "stereotypes/study.json",
+      "stereotypes/assessment.json",
+      "stereotypes/recommended-action.json"
+    ],
+    "diagrams": [
+      "diagrams/worksheet.json",
+      "diagrams/action-register.json"
+    ],
+    "rules": [
+      "rules/fmea-range-severity.json",
+      "rules/fmea-range-occurrence.json",
+      "rules/fmea-range-detection.json",
+      "rules/fmea-range-residualseverity.json",
+      "rules/fmea-range-residualoccurrence.json",
+      "rules/fmea-range-residualdetection.json",
+      "rules/fmea-incomplete-assessment.json",
+      "rules/fmea-incomplete-action.json"
+    ],
+    "notation": [],
+    "assets": [],
+    "examples": []
+  },
+  "description": "Design and process FMEA. Use one assessment per function, failure mode, effect and cause combination. Higher ratings indicate greater severity, more frequent occurrence or poorer detection. Reassess after actions are verified."
+}

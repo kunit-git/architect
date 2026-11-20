@@ -1,0 +1,10 @@
+.architect-local/
+
+# Operating system files
+.DS_Store
+.AppleDouble
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini

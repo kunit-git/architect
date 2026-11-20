@@ -1,0 +1,13 @@
+{
+  "id": "47e8c4dc-6deb-4d3b-9305-edede75795c8",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureMode",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Flow continues after a close command",
+    "visibility": "public"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "id": "Assessment",
+  "label": "FMEA assessment",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "properties": [
+    {
+      "key": "subject",
+      "label": "Analyzed item",
+      "type": {
+        "reference": [
+          "org.architect.uml:NamedElement"
+        ]
+      }
+    },
+    {
+      "key": "intendedFunction",
+      "label": "Intended function",
+      "type": "text"
+    },
+    {
+      "key": "failureMode",
+      "label": "Failure mode",
+      "type": "text"
+    },
+    {
+      "key": "effect",
+      "label": "Effect of failure",
+      "type": "text"
+    },
+    {
+      "key": "cause",
+      "label": "Cause of failure",
+      "type": "text"
+    },
+    {
+      "key": "prevention",
+      "label": "Current prevention controls",
+      "type": "text"
+    },
+    {
+      "key": "detectionControls",
+      "label": "Current detection controls",
+      "type": "text"
+    },
+    {
+      "key": "severity",
+      "label": "Severity (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "occurrence",
+      "label": "Occurrence (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "detection",
+      "label": "Detection difficulty (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "rpn",
+      "label": "Initial RPN",
+      "type": "integer",
+      "derived": true,
+      "derivation": {
+        "expr": {
+          "mul": [
+            {
+              "mul": [
+                {
+                  "prop": "severity"
+                },
+                {
+                  "prop": "occurrence"
+                }
+              ]
+            },
+            {
+              "prop": "detection"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "residualSeverity",
+      "label": "Residual Severity (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "residualOccurrence",
+      "label": "Residual Occurrence (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "residualDetection",
+      "label": "Residual Detection difficulty (1–10)",
+      "type": "integer"
+    },
+    {
+      "key": "residualRpn",
+      "label": "Residual RPN",
+      "type": "integer",
+      "derived": true,
+      "derivation": {
+        "expr": {
+          "mul": [
+            {
+              "mul": [
+                {
+                  "prop": "residualSeverity"
+                },
+                {
+                  "prop": "residualOccurrence"
+                }
+              ]
+            },
+            {
+              "prop": "residualDetection"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

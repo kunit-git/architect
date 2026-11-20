@@ -1,0 +1,14 @@
+{
+  "id": "a7716712-7bc7-4cf1-879b-7b0bb5f2f616",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "org.architect.uml:Component",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isIndirectlyInstantiated": true,
+    "isLeaf": false,
+    "name": "Irrigation valve",
+    "visibility": "public"
+  }
+}

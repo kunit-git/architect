@@ -1,0 +1,13 @@
+{
+  "id": "36d62548-beb4-402b-bdfa-4cd3aa2f38fd",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureMode",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Probe reports wet soil throughout a dry period",
+    "visibility": "public"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "8bc3d54e-b294-4e3b-bed3-03bad3597be2",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureCause",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Moisture enters the unsealed cable joint",
+    "visibility": "public"
+  }
+}

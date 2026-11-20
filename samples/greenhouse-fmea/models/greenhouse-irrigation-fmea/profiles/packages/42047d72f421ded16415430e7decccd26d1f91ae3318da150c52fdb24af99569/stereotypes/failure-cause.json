@@ -1,0 +1,7 @@
+{
+  "id": "FailureCause",
+  "label": "Failure cause",
+  "specializes": [
+    "org.architect.uml:Class"
+  ]
+}

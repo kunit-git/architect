@@ -1,0 +1,13 @@
+{
+  "id": "0eca6848-fef5-4f6f-8b91-0a78938e444a",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureEffect",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "The bench floods and roots become waterlogged",
+    "visibility": "public"
+  }
+}

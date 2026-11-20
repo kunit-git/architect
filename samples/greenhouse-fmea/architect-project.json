@@ -1,0 +1,11 @@
+{
+  "formatVersion": 1,
+  "id": "41c18624-6ccd-42f7-8b74-79ec15700614",
+  "name": "Greenhouse Irrigation FMEA Example",
+  "models": [
+    {
+      "id": "87e286d7-9402-4ff4-9f23-a4691a25c319",
+      "path": "models/greenhouse-irrigation-fmea"
+    }
+  ]
+}

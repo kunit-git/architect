@@ -1,0 +1,18 @@
+{
+  "id": "6259c3ec-987b-4111-ad5d-017411b2fda7",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:RecommendedAction",
+  "properties": {
+    "actionStatus": "Proposed",
+    "assessment": "210942ee-3af5-4ee0-b74e-4edd40dfa1f3",
+    "dueDate": "2026-12-04",
+    "evidence": "Planned test: hold the valve open after a close command and time the alarm. Residual ratings await verification.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Alarm on flow after valve closure",
+    "responsiblePerson": "Irrigation engineer",
+    "visibility": "public"
+  }
+}

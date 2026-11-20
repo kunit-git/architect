@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_SEVERITY",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "severity"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "severity"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "severity"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "severity"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

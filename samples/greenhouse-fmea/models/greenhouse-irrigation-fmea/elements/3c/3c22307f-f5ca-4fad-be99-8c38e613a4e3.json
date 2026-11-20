@@ -1,0 +1,26 @@
+{
+  "id": "3c22307f-f5ca-4fad-be99-8c38e613a4e3",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:Assessment",
+  "properties": {
+    "causeRef": "8bc3d54e-b294-4e3b-bed3-03bad3597be2",
+    "detection": 6,
+    "detectionControls": "Daily visual crop inspection",
+    "effectRef": "91a248ec-c460-4a4c-a708-6ca722aba425",
+    "failureModeRef": "36d62548-beb4-402b-bdfa-4cd3aa2f38fd",
+    "intendedFunction": "Request irrigation when root-zone moisture is low.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Dry soil reads as wet",
+    "occurrence": 4,
+    "prevention": "Cable drip loop",
+    "residualDetection": 3,
+    "residualOccurrence": 2,
+    "residualSeverity": 7,
+    "severity": 7,
+    "subject": "f84d501a-48dc-4983-b60c-fe7a4a17f72b",
+    "visibility": "public"
+  }
+}

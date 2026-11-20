@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_OCCURRENCE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "occurrence"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "occurrence"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "occurrence"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "occurrence"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

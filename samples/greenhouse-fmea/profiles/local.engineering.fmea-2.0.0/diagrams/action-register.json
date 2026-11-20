@@ -1,0 +1,46 @@
+{
+  "id": "ActionRegister",
+  "label": "FMEA action register",
+  "kind": "table",
+  "owners": [
+    "org.architect.uml:Package"
+  ],
+  "table": {
+    "rowTypes": [
+      "RecommendedAction"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "name"
+      },
+      {
+        "id": "assessment",
+        "label": "Assessment",
+        "property": "assessment"
+      },
+      {
+        "id": "responsiblePerson",
+        "label": "Responsible person",
+        "property": "responsiblePerson"
+      },
+      {
+        "id": "dueDate",
+        "label": "Due date",
+        "property": "dueDate"
+      },
+      {
+        "id": "actionStatus",
+        "label": "Status",
+        "property": "actionStatus"
+      },
+      {
+        "id": "evidence",
+        "label": "Verification evidence",
+        "property": "evidence"
+      }
+    ]
+  }
+}

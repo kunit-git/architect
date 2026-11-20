@@ -1,0 +1,8 @@
+{
+  "id": "87e286d7-9402-4ff4-9f23-a4691a25c319",
+  "stereotype": "org.architect.uml:Model",
+  "properties": {
+    "name": "Greenhouse Irrigation FMEA",
+    "visibility": "public"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "RecommendedAction",
+  "label": "FMEA action",
+  "specializes": [
+    "org.architect.uml:Class"
+  ],
+  "properties": [
+    {
+      "key": "assessment",
+      "label": "Assessment",
+      "type": {
+        "reference": [
+          "Assessment"
+        ]
+      }
+    },
+    {
+      "key": "responsiblePerson",
+      "label": "Responsible person",
+      "type": "text"
+    },
+    {
+      "key": "dueDate",
+      "label": "Due date",
+      "type": "text"
+    },
+    {
+      "key": "actionStatus",
+      "label": "Status",
+      "type": {
+        "enum": [
+          "Proposed",
+          "In progress",
+          "Implemented",
+          "Verified"
+        ]
+      }
+    },
+    {
+      "key": "evidence",
+      "label": "Verification evidence",
+      "type": "text"
+    }
+  ]
+}

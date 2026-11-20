@@ -1,0 +1,96 @@
+{
+  "id": "8015aa50-fbdc-4536-9205-b62f09dc5605",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "type": "local.engineering.fmea:Worksheet",
+  "name": "Failure modes and risk scores",
+  "extensions": {
+    "architect:table": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Name",
+          "property": "name"
+        },
+        {
+          "id": "subject",
+          "label": "Analyzed item",
+          "property": "subject"
+        },
+        {
+          "id": "intendedFunction",
+          "label": "Intended function",
+          "property": "intendedFunction"
+        },
+        {
+          "id": "failureMode",
+          "label": "Failure mode",
+          "property": "failureMode"
+        },
+        {
+          "id": "effect",
+          "label": "Effect of failure",
+          "property": "effect"
+        },
+        {
+          "id": "cause",
+          "label": "Cause of failure",
+          "property": "cause"
+        },
+        {
+          "id": "prevention",
+          "label": "Current prevention controls",
+          "property": "prevention"
+        },
+        {
+          "id": "detectionControls",
+          "label": "Current detection controls",
+          "property": "detectionControls"
+        },
+        {
+          "id": "severity",
+          "label": "Severity (1–10)",
+          "property": "severity"
+        },
+        {
+          "id": "occurrence",
+          "label": "Occurrence (1–10)",
+          "property": "occurrence"
+        },
+        {
+          "id": "detection",
+          "label": "Detection difficulty (1–10)",
+          "property": "detection"
+        },
+        {
+          "id": "rpn",
+          "label": "Initial RPN",
+          "property": "rpn"
+        },
+        {
+          "id": "residualSeverity",
+          "label": "Residual Severity (1–10)",
+          "property": "residualSeverity"
+        },
+        {
+          "id": "residualOccurrence",
+          "label": "Residual Occurrence (1–10)",
+          "property": "residualOccurrence"
+        },
+        {
+          "id": "residualDetection",
+          "label": "Residual Detection difficulty (1–10)",
+          "property": "residualDetection"
+        },
+        {
+          "id": "residualRpn",
+          "label": "Residual RPN",
+          "property": "residualRpn"
+        }
+      ],
+      "recursive": true,
+      "rowTypes": [
+        "local.engineering.fmea:Assessment"
+      ]
+    }
+  }
+}

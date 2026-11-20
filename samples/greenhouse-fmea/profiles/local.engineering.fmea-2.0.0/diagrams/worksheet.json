@@ -1,0 +1,96 @@
+{
+  "id": "Worksheet",
+  "label": "FMEA worksheet",
+  "kind": "table",
+  "owners": [
+    "org.architect.uml:Package"
+  ],
+  "table": {
+    "rowTypes": [
+      "Assessment"
+    ],
+    "recursive": true,
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name",
+        "property": "name"
+      },
+      {
+        "id": "subject",
+        "label": "Analyzed item",
+        "property": "subject"
+      },
+      {
+        "id": "intendedFunction",
+        "label": "Intended function",
+        "property": "intendedFunction"
+      },
+      {
+        "id": "failureMode",
+        "label": "Failure mode",
+        "property": "failureModeRef"
+      },
+      {
+        "id": "effect",
+        "label": "Failure effect",
+        "property": "effectRef"
+      },
+      {
+        "id": "cause",
+        "label": "Failure cause",
+        "property": "causeRef"
+      },
+      {
+        "id": "prevention",
+        "label": "Current prevention controls",
+        "property": "prevention"
+      },
+      {
+        "id": "detectionControls",
+        "label": "Current detection controls",
+        "property": "detectionControls"
+      },
+      {
+        "id": "severity",
+        "label": "Severity (1–10)",
+        "property": "severity"
+      },
+      {
+        "id": "occurrence",
+        "label": "Occurrence (1–10)",
+        "property": "occurrence"
+      },
+      {
+        "id": "detection",
+        "label": "Detection difficulty (1–10)",
+        "property": "detection"
+      },
+      {
+        "id": "rpn",
+        "label": "Initial RPN",
+        "property": "rpn"
+      },
+      {
+        "id": "residualSeverity",
+        "label": "Residual Severity (1–10)",
+        "property": "residualSeverity"
+      },
+      {
+        "id": "residualOccurrence",
+        "label": "Residual Occurrence (1–10)",
+        "property": "residualOccurrence"
+      },
+      {
+        "id": "residualDetection",
+        "label": "Residual Detection difficulty (1–10)",
+        "property": "residualDetection"
+      },
+      {
+        "id": "residualRpn",
+        "label": "Residual RPN",
+        "property": "residualRpn"
+      }
+    ]
+  }
+}

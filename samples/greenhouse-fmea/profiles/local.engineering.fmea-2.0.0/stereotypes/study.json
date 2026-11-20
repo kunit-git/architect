@@ -1,0 +1,19 @@
+{
+  "id": "Study",
+  "label": "FMEA study",
+  "specializes": [
+    "org.architect.uml:Package"
+  ],
+  "properties": [
+    {
+      "key": "scope",
+      "label": "Study scope",
+      "type": "text"
+    },
+    {
+      "key": "ratingCriteria",
+      "label": "Rating criteria (1–10)",
+      "type": "text"
+    }
+  ]
+}

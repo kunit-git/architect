@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_DETECTION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "detection"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "detection"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "detection"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "detection"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

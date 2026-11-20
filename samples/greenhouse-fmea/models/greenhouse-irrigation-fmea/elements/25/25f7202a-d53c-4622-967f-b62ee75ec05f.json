@@ -1,0 +1,13 @@
+{
+  "id": "25f7202a-d53c-4622-967f-b62ee75ec05f",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureCause",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Grit lodges in the valve seat",
+    "visibility": "public"
+  }
+}

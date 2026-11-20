@@ -1,0 +1,11 @@
+{
+  "id": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "ownerId": "87e286d7-9402-4ff4-9f23-a4691a25c319",
+  "stereotype": "local.engineering.fmea:Study",
+  "properties": {
+    "name": "Single-zone irrigation study",
+    "ratingCriteria": "Use 1–10. Severity: 1 negligible, 5 recoverable plant stress, 10 crop loss. Occurrence: 1 exceptional, 5 occasional, 10 routine. Detection difficulty: 1 automatic detection before impact, 5 detected on inspection, 10 no warning. Record residual scores after verification.",
+    "scope": "Illustrative design review of one greenhouse bench, from soil sensing to water delivery. All ratings and trial results are fictional.",
+    "visibility": "public"
+  }
+}

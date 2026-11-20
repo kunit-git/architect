@@ -1,0 +1,10 @@
+{
+  "format": "architect-model",
+  "formatVersion": 2,
+  "modelId": "87e286d7-9402-4ff4-9f23-a4691a25c319",
+  "profile": {
+    "id": "local.engineering.fmea",
+    "version": "2.0.0",
+    "digest": "sha256:42047d72f421ded16415430e7decccd26d1f91ae3318da150c52fdb24af99569"
+  }
+}

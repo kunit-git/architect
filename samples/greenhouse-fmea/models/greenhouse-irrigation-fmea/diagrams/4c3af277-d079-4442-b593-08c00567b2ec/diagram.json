@@ -1,0 +1,46 @@
+{
+  "id": "4c3af277-d079-4442-b593-08c00567b2ec",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "type": "local.engineering.fmea:ActionRegister",
+  "name": "Actions and verification",
+  "extensions": {
+    "architect:table": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Name",
+          "property": "name"
+        },
+        {
+          "id": "assessment",
+          "label": "Assessment",
+          "property": "assessment"
+        },
+        {
+          "id": "responsiblePerson",
+          "label": "Responsible person",
+          "property": "responsiblePerson"
+        },
+        {
+          "id": "dueDate",
+          "label": "Due date",
+          "property": "dueDate"
+        },
+        {
+          "id": "actionStatus",
+          "label": "Status",
+          "property": "actionStatus"
+        },
+        {
+          "id": "evidence",
+          "label": "Verification evidence",
+          "property": "evidence"
+        }
+      ],
+      "recursive": true,
+      "rowTypes": [
+        "local.engineering.fmea:RecommendedAction"
+      ]
+    }
+  }
+}

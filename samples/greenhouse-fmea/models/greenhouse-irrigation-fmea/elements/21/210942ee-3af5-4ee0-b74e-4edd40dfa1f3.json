@@ -1,0 +1,23 @@
+{
+  "id": "210942ee-3af5-4ee0-b74e-4edd40dfa1f3",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:Assessment",
+  "properties": {
+    "causeRef": "25f7202a-d53c-4622-967f-b62ee75ec05f",
+    "detection": 7,
+    "detectionControls": "Operator checks the bench each morning.",
+    "effectRef": "0eca6848-fef5-4f6f-8b91-0a78938e444a",
+    "failureModeRef": "47e8c4dc-6deb-4d3b-9305-edede75795c8",
+    "intendedFunction": "Stop flow at the end of each watering cycle.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Valve fails to close",
+    "occurrence": 3,
+    "prevention": "Supply strainer",
+    "severity": 6,
+    "subject": "a7716712-7bc7-4cf1-879b-7b0bb5f2f616",
+    "visibility": "public"
+  }
+}

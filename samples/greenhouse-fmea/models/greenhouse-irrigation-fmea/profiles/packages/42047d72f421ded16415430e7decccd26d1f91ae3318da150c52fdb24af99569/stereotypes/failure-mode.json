@@ -1,0 +1,7 @@
+{
+  "id": "FailureMode",
+  "label": "Failure mode",
+  "specializes": [
+    "org.architect.uml:Class"
+  ]
+}

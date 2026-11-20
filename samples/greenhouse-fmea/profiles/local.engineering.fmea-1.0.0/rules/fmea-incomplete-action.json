@@ -1,0 +1,33 @@
+{
+  "code": "FMEA_INCOMPLETE_ACTION",
+  "targets": [
+    "RecommendedAction"
+  ],
+  "category": "semantic",
+  "severity": "warning",
+  "fields": [
+    "assessment",
+    "responsiblePerson",
+    "actionStatus"
+  ],
+  "message": "{name} is missing information required for review.",
+  "rule": {
+    "and": [
+      {
+        "present": {
+          "prop": "assessment"
+        }
+      },
+      {
+        "present": {
+          "prop": "responsiblePerson"
+        }
+      },
+      {
+        "present": {
+          "prop": "actionStatus"
+        }
+      }
+    ]
+  }
+}

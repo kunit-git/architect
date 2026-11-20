@@ -1,0 +1,7 @@
+{
+  "id": "FailureEffect",
+  "label": "Failure effect",
+  "specializes": [
+    "org.architect.uml:Class"
+  ]
+}

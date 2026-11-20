@@ -1,0 +1,13 @@
+{
+  "id": "91a248ec-c460-4a4c-a708-6ca722aba425",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:FailureEffect",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Watering is skipped and seedlings wilt",
+    "visibility": "public"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "f84d501a-48dc-4983-b60c-fe7a4a17f72b",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "org.architect.uml:Component",
+  "properties": {
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isIndirectlyInstantiated": true,
+    "isLeaf": false,
+    "name": "Soil moisture probe",
+    "visibility": "public"
+  }
+}

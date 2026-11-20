@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_RESIDUALOCCURRENCE",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "residualOccurrence"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "residualOccurrence"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "residualOccurrence"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "residualOccurrence"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

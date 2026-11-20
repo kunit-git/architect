@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_RESIDUALDETECTION",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "residualDetection"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "residualDetection"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "residualDetection"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "residualDetection"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

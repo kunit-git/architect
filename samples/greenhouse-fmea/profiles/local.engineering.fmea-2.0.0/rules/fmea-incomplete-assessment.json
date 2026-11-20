@@ -1,0 +1,87 @@
+{
+  "code": "FMEA_INCOMPLETE_ASSESSMENT",
+  "targets": [
+    "Assessment"
+  ],
+  "category": "semantic",
+  "severity": "warning",
+  "fields": [
+    "intendedFunction",
+    "failureMode",
+    "effect",
+    "cause",
+    "severity",
+    "occurrence",
+    "detection",
+    "causeRef",
+    "failureModeRef",
+    "effectRef"
+  ],
+  "message": "{name} is missing information required for review.",
+  "rule": {
+    "and": [
+      {
+        "present": {
+          "prop": "intendedFunction"
+        }
+      },
+      {
+        "or": [
+          {
+            "present": {
+              "prop": "failureModeRef"
+            }
+          },
+          {
+            "present": {
+              "prop": "failureMode"
+            }
+          }
+        ]
+      },
+      {
+        "or": [
+          {
+            "present": {
+              "prop": "effectRef"
+            }
+          },
+          {
+            "present": {
+              "prop": "effect"
+            }
+          }
+        ]
+      },
+      {
+        "or": [
+          {
+            "present": {
+              "prop": "causeRef"
+            }
+          },
+          {
+            "present": {
+              "prop": "cause"
+            }
+          }
+        ]
+      },
+      {
+        "present": {
+          "prop": "severity"
+        }
+      },
+      {
+        "present": {
+          "prop": "occurrence"
+        }
+      },
+      {
+        "present": {
+          "prop": "detection"
+        }
+      }
+    ]
+  }
+}

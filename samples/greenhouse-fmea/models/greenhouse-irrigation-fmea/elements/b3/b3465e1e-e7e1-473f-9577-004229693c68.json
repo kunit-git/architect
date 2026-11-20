@@ -1,0 +1,18 @@
+{
+  "id": "b3465e1e-e7e1-473f-9577-004229693c68",
+  "ownerId": "07c8ff48-3597-4ddc-a9a5-5352e8cf1c14",
+  "stereotype": "local.engineering.fmea:RecommendedAction",
+  "properties": {
+    "actionStatus": "Verified",
+    "assessment": "3c22307f-f5ca-4fad-be99-8c38e613a4e3",
+    "dueDate": "2026-11-16",
+    "evidence": "Example bench trial: sealed joint stayed dry through ten splash cycles. A fixed wet reading raised an alarm during a simulated dry-down. Severity is unchanged because missed watering still causes wilting.",
+    "isAbstract": false,
+    "isActive": false,
+    "isFinalSpecialization": false,
+    "isLeaf": false,
+    "name": "Seal probe joint and flag a stuck reading",
+    "responsiblePerson": "Controls engineer",
+    "visibility": "public"
+  }
+}

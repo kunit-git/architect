@@ -1,0 +1,41 @@
+{
+  "code": "FMEA_RANGE_RESIDUALSEVERITY",
+  "category": "structural",
+  "severity": "error",
+  "targets": [
+    "Assessment"
+  ],
+  "fields": [
+    "residualSeverity"
+  ],
+  "message": "Rating must be between 1 and 10.",
+  "rule": {
+    "implies": [
+      {
+        "present": {
+          "prop": "residualSeverity"
+        }
+      },
+      {
+        "and": [
+          {
+            "ge": [
+              {
+                "prop": "residualSeverity"
+              },
+              1
+            ]
+          },
+          {
+            "le": [
+              {
+                "prop": "residualSeverity"
+              },
+              10
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
