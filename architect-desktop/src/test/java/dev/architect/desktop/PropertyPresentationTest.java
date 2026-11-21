@@ -71,6 +71,41 @@ class PropertyPresentationTest {
   }
 
   @Test
+  void calculatedValuesHaveTheirOwnCollapsedSection() throws Exception {
+    var dir = UmlWindows.orders(temp.resolve("calculated"));
+    var config = temp.resolve("calculated-settings");
+    Edt.run(
+        () -> {
+          var panel = UmlWindows.panel(new ScriptedDialogs(), UserSettings.load(config));
+          try {
+            assertTrue(panel.open(dir));
+            var form = panel.form();
+            form.show(ORDER);
+            var advanced = toggle(form, "Advanced properties");
+            var calculated = toggle(form, "Calculated properties");
+            assertFalse(calculated.isSelected(), "collapsed at first");
+            advanced.doClick();
+            assertTrue(visibleIn(form, editor(form, "isLeaf")), "stored values stay in Advanced");
+            assertFalse(
+                visibleIn(form, editor(form, "qualifiedName")), "calculated ones are not there");
+            calculated.doClick();
+            assertTrue(visibleIn(form, editor(form, "qualifiedName")));
+            assertTrue(isInside(editor(form, "qualifiedName"), calculated.getParent()));
+            assertTrue(panel.prepareExit());
+            assertEquals(
+                1, UserSettings.load(config).integer("properties.calculated.expanded").orElse(-1));
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  private static boolean isInside(Component component, Container container) {
+    for (var c = component; c != null; c = c.getParent()) if (c == container) return true;
+    return false;
+  }
+
+  @Test
   void labelsAndControlsExplainUmlMeaningAndCalculatedValues() throws Exception {
     var dir = UmlWindows.orders(temp.resolve("hints"));
     Edt.run(
@@ -112,11 +147,15 @@ class PropertyPresentationTest {
   }
 
   private static JToggleButton toggle(Container root) {
+    return toggle(root, "Advanced properties");
+  }
+
+  private static JToggleButton toggle(Container root, String name) {
     for (var c : root.getComponents()) {
-      if (c instanceof JToggleButton b
-          && "Advanced properties".equals(b.getAccessibleContext().getAccessibleName())) return b;
+      if (c instanceof JToggleButton b && name.equals(b.getAccessibleContext().getAccessibleName()))
+        return b;
       if (c instanceof Container child) {
-        var found = toggle(child);
+        var found = toggle(child, name);
         if (found != null) return found;
       }
     }

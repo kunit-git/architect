@@ -35,9 +35,8 @@ final class ProfileModelForm extends JPanel {
   private final JLabel problem = new JLabel(" ");
   private UUID item;
   private final UserSettings settings;
-  private final JToggleButton advancedToggle = new JToggleButton();
-  private final JPanel advancedFields = new JPanel(new GridBagLayout());
-  private boolean advancedExpanded;
+  private final Section advanced;
+  private final Section calculated;
 
   /** Component of each field by value path, for tests and keyboard focus. */
   private final Map<String, JComponent> editors = new LinkedHashMap<>();
@@ -52,17 +51,20 @@ final class ProfileModelForm extends JPanel {
     this.dialogs = dialogs;
     this.failures = failures;
     this.settings = settings;
-    advancedExpanded = settings.integer("properties.advanced.expanded").orElse(0) != 0;
-    advancedToggle.setHorizontalAlignment(SwingConstants.LEFT);
-    advancedToggle.setToolTipText(
-        "Show or hide less common properties and calculated summaries. Your choice is remembered.");
-    advancedToggle.getAccessibleContext().setAccessibleName("Advanced properties");
-    advancedToggle.addActionListener(
-        e -> {
-          advancedExpanded = advancedToggle.isSelected();
-          settings.setInteger("properties.advanced.expanded", advancedExpanded ? 1 : 0);
-          updateAdvanced();
-        });
+    advanced =
+        new Section(
+            "Advanced",
+            "Advanced properties",
+            "properties.advanced.expanded",
+            "Show or hide less common properties. Your choice is remembered.");
+    calculated =
+        new Section(
+            "Calculated",
+            "Calculated properties",
+            "properties.calculated.expanded",
+            "Show or hide values calculated from the model (provided and required interfaces,"
+                + " qualified names, keywords…): read-only, edited through the elements they come"
+                + " from. Your choice is remembered.");
     setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
     header.setFont(header.getFont().deriveFont(Font.BOLD));
     problem.setForeground(new Color(0xB91C1C));
@@ -99,7 +101,8 @@ final class ProfileModelForm extends JPanel {
   /** Re-renders from the current state; called after every model change. */
   void rebuild() {
     fields.removeAll();
-    advancedFields.removeAll();
+    advanced.fields.removeAll();
+    calculated.fields.removeAll();
     editors.clear();
     problem.setText(" ");
     var state = workspace.state();
@@ -122,25 +125,17 @@ final class ProfileModelForm extends JPanel {
     var forms = new Forms(env, s);
     int row = 0;
     int advancedRow = 0;
+    int calculatedRow = 0;
+    // Calculated values matter to few users: they get their own section, after the advanced one.
     for (var field : forms.form(current)) {
-      if (guidance(s, current, field).advanced())
-        advancedRow = add(advancedFields, advancedRow, s, current, field);
+      if (descriptor(s, current, field).derived())
+        calculatedRow = add(calculated.fields, calculatedRow, s, current, field);
+      else if (guidance(s, current, field).advanced())
+        advancedRow = add(advanced.fields, advancedRow, s, current, field);
       else row = add(fields, row, s, current, field);
     }
-    if (advancedRow > 0) {
-      var section = new JPanel(new BorderLayout(0, 4));
-      section.add(advancedToggle, BorderLayout.NORTH);
-      section.add(advancedFields, BorderLayout.CENTER);
-      var constraints = new GridBagConstraints();
-      constraints.gridx = 0;
-      constraints.gridy = row++;
-      constraints.gridwidth = 2;
-      constraints.weightx = 1;
-      constraints.fill = GridBagConstraints.HORIZONTAL;
-      constraints.insets = new Insets(8, 0, 0, 0);
-      fields.add(section, constraints);
-      updateAdvanced();
-    }
+    if (advancedRow > 0) row = advanced.place(row);
+    if (calculatedRow > 0) row = calculated.place(row);
     var filler = new GridBagConstraints();
     filler.gridy = row;
     filler.weighty = 1;
@@ -149,12 +144,51 @@ final class ProfileModelForm extends JPanel {
     fields.repaint();
   }
 
-  private void updateAdvanced() {
-    advancedToggle.setSelected(advancedExpanded);
-    advancedToggle.setText((advancedExpanded ? "▾ " : "▸ ") + "Advanced");
-    advancedFields.setVisible(advancedExpanded);
-    fields.revalidate();
-    fields.repaint();
+  /** A collapsible group of fields below the main ones, its expansion remembered per user. */
+  private final class Section {
+    final JToggleButton toggle = new JToggleButton();
+    final JPanel fields = new JPanel(new GridBagLayout());
+    private final String title;
+    private boolean expanded;
+
+    Section(String title, String accessibleName, String setting, String tooltip) {
+      this.title = title;
+      expanded = settings.integer(setting).orElse(0) != 0;
+      toggle.setHorizontalAlignment(SwingConstants.LEFT);
+      toggle.setToolTipText(tooltip);
+      toggle.getAccessibleContext().setAccessibleName(accessibleName);
+      toggle.addActionListener(
+          e -> {
+            expanded = toggle.isSelected();
+            settings.setInteger(setting, expanded ? 1 : 0);
+            update();
+          });
+    }
+
+    /** Adds the section to the form at {@code row}; the next free row. */
+    int place(int row) {
+      var section = new JPanel(new BorderLayout(0, 4));
+      section.add(toggle, BorderLayout.NORTH);
+      section.add(fields, BorderLayout.CENTER);
+      var constraints = new GridBagConstraints();
+      constraints.gridx = 0;
+      constraints.gridy = row;
+      constraints.gridwidth = 2;
+      constraints.weightx = 1;
+      constraints.fill = GridBagConstraints.HORIZONTAL;
+      constraints.insets = new Insets(8, 0, 0, 0);
+      ProfileModelForm.this.fields.add(section, constraints);
+      update();
+      return row + 1;
+    }
+
+    private void update() {
+      toggle.setSelected(expanded);
+      toggle.setText((expanded ? "▾ " : "▸ ") + title);
+      fields.setVisible(expanded);
+      ProfileModelForm.this.fields.revalidate();
+      ProfileModelForm.this.fields.repaint();
+    }
   }
 
   private static PropertyDescriptor descriptor(Snapshot s, Item current, Forms.Field field) {

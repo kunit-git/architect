@@ -98,9 +98,11 @@ remembered per diagram type. Hide the palette with the **‹** in its heading, o
 Palette**; a hidden palette leaves a narrow strip whose **›** shows it again. Hiding or showing
 applies to every open diagram and is remembered.
 
-The **Properties** pane keeps common UML fields visible and puts less common settings and
-calculated summaries under **Advanced**. Advanced starts collapsed; expand it to inspect or edit
-those fields. Your choice is remembered across selections, edits and application restarts.
+The **Properties** pane keeps common UML fields visible and puts less common settings under
+**Advanced** and values calculated from the model (provided and required interfaces, qualified
+names, keywords) under **Calculated**, read-only. Both start collapsed; expand them to inspect
+or edit those fields. Your choice is remembered across selections, edits and application
+restarts.
 Hover over a field label or control for an explanation. Calculated fields also explain that their
 source elements or relationships must be edited instead. For example, **Leaf** prevents
 redefinition of an element; **Final specialization** prevents subclasses.

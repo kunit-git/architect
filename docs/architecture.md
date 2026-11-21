@@ -113,8 +113,9 @@ editing flows can be exercised with scripted answers. Pending field edits remain
 with the item for which the editor was created. Installed language form presentations supply
 common/advanced grouping and explanatory hover text through the compiled environment. This
 presentation guidance does not change pinned profile packages or semantic state. File-defined
-properties use generic help and remain visible by default, with derived summaries in Advanced.
-The desktop remembers Advanced expansion in per-user settings.
+properties use generic help and remain visible by default. Derived properties of every profile
+go to a separate Calculated section. The desktop remembers Advanced and Calculated expansion in
+per-user settings.
 
 The shared scene drives screen rendering, hit testing and export. Geometry is presentation
 state; moving a shape does not rewrite semantics. Nesting is checked against the diagram type;
