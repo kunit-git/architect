@@ -313,6 +313,8 @@ final class UmlChecks implements ConstraintCheck {
     roles.addAll(structure.roles(c.ownerId()));
     for (var e : structure.ends(c)) {
       if (e.role() == null || roles.contains(e.role())) continue;
+      // A role in another model that is not available is an unresolved warning, not out of scope.
+      if (uml.item(e.role()).isEmpty() && uml.model.isForeign(e.role())) continue;
       var part = structure.partWithPort(c, e);
       if (part != null && roles.contains(part)) continue;
       if (part == null && structure.candidateParts(c, e).size() > 1) continue;

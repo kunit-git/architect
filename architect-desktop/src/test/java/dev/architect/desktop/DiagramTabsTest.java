@@ -204,4 +204,74 @@ class DiagramTabsTest {
           }
         });
   }
+
+  static void choose(DocumentTabs tabs, int index, String name) {
+    var item =
+        Arrays.stream(tabs.menu(index).getComponents())
+            .filter(c -> c instanceof JMenuItem i && i.getText().equals(name))
+            .map(JMenuItem.class::cast)
+            .findFirst()
+            .orElseThrow();
+    assertTrue(item.isEnabled(), name);
+    item.doClick();
+  }
+
+  static boolean enabled(DocumentTabs tabs, int index, String name) {
+    return Arrays.stream(tabs.menu(index).getComponents())
+        .anyMatch(c -> c instanceof JMenuItem i && i.getText().equals(name) && i.isEnabled());
+  }
+
+  @Test
+  void tabMenuClosesThisOthersEitherSideOrAll() throws Exception {
+    var dir = UmlWindows.shop(temp.resolve("shop"));
+    Edt.run(
+        () -> {
+          var panel = UmlWindows.panel(new ScriptedDialogs());
+          try {
+            assertTrue(panel.open(dir));
+            var ids = panel.workspace().state().snapshot().diagrams().keySet().stream().toList();
+            assertTrue(ids.size() >= 4, "the sample needs four diagrams");
+            var tabs = (DocumentTabs) tabs(panel.activeCanvas().orElseThrow());
+            java.util.function.Supplier<List<Object>> open =
+                () -> {
+                  ids.subList(0, 4).forEach(panel::openDiagram);
+                  return pages(tabs);
+                };
+
+            choose(tabs, 0, "Close All");
+            var all = open.get();
+            assertEquals(4, all.size());
+            assertFalse(enabled(tabs, 0, "Close Tabs to the Left"));
+            assertFalse(enabled(tabs, 3, "Close Tabs to the Right"));
+            choose(tabs, 1, "Close");
+            assertEquals(List.of(all.get(0), all.get(2), all.get(3)), pages(tabs));
+
+            choose(tabs, 1, "Close Others");
+            assertEquals(List.of(all.get(2)), pages(tabs));
+            assertFalse(enabled(tabs, 0, "Close Others"));
+
+            choose(tabs, 0, "Close All");
+            assertEquals(0, tabs.getTabCount());
+            assertTrue(panel.activeCanvas().isEmpty());
+            assertNull(tabs.menu(0));
+
+            open.get();
+            var order = pages(tabs);
+            choose(tabs, 2, "Close Tabs to the Right");
+            assertEquals(order.subList(0, 3), pages(tabs));
+            choose(tabs, 2, "Close Tabs to the Left");
+            assertEquals(order.subList(2, 3), pages(tabs));
+            assertTrue(panel.workspace().isOpen());
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  static List<Object> pages(JTabbedPane tabs) {
+    return java.util.stream.IntStream.range(0, tabs.getTabCount())
+        .mapToObj(tabs::getComponentAt)
+        .map(Object.class::cast)
+        .toList();
+  }
 }

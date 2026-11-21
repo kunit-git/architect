@@ -118,6 +118,26 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
             public void closeAll() {
               closeAllModels();
             }
+
+            @Override
+            public void newModel() {
+              ProfileModelPanel.this.newModel();
+            }
+
+            @Override
+            public void importModel() {
+              ProfileModelPanel.this.importModel();
+            }
+
+            @Override
+            public void addProfile() {
+              addProfileVersion();
+            }
+
+            @Override
+            public void upgradeProfile() {
+              upgradeProfileModels();
+            }
           });
   private boolean syncing;
 
@@ -1560,9 +1580,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
-   * Removes a model the user picks from the project: its folder is deleted or moved out of the
-   * project. Other models that reference it are named first (their references become warnings); the
-   * open model is closed first, asking about unsaved edits.
+   * Removes the models the user checks from the project: their folders are deleted or moved out of
+   * the project. Other models that reference them are named first (their references become
+   * warnings); open models are closed first, asking about unsaved edits.
    */
   boolean removeModelFromProject() {
     if (project == null) {
@@ -1575,52 +1595,108 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       dialogs.error("No models", "The project has no models.");
       return false;
     }
-    int pick =
-        dialogs.choose(
-            "Remove model",
-            "Remove which model from '" + project.name() + "'?",
+    var picks =
+        dialogs.chooseMany(
+            "Remove models",
+            "Remove which models from '" + project.name() + "'?",
             models.stream()
                 .map(m -> project.name(m, capabilities) + "  (" + m.path() + ")")
                 .toList());
-    if (pick < 0) return false;
-    var entry = models.get(pick);
-    var name = project.name(entry, capabilities);
-    var dependents =
-        dev.architect.project.ProjectReferences.dependents(project, entry.id(), capabilities);
-    var message =
-        new StringBuilder("Remove '" + name + "' (" + entry.path() + ") from the project?");
+    if (picks.isEmpty()) return false;
+    return removeModels(picks.stream().map(models::get).toList());
+  }
+
+  /**
+   * Removes the open model {@code id} from the project, as {@link #removeModelFromProject} does for
+   * a checked one; false when the model is not one of the project's.
+   */
+  boolean deleteModel(UUID id) {
+    var entry = project == null ? null : project.model(id).orElse(null);
+    return entry != null && removeModels(List.of(entry));
+  }
+
+  /** Asks how to remove {@code entries} (delete or move their folders), then removes them. */
+  private boolean removeModels(List<dev.architect.project.ProjectManifest.ModelEntry> entries) {
+    var capabilities = workspace.runtime().capabilities();
+    var removed = entries.stream().map(e -> e.id()).collect(java.util.stream.Collectors.toSet());
+    var names = entries.stream().map(e -> project.name(e, capabilities)).toList();
+    var message = new StringBuilder();
+    if (entries.size() == 1) {
+      message.append(
+          "Remove '"
+              + names.getFirst()
+              + "' ("
+              + entries.getFirst().path()
+              + ") from the project?");
+    } else {
+      message.append("Remove these " + entries.size() + " models from the project?");
+      for (int i = 0; i < entries.size(); i++)
+        message
+            .append("\n  ")
+            .append(names.get(i))
+            .append("  (")
+            .append(entries.get(i).path())
+            .append(")");
+    }
+    var dependents = new java.util.LinkedHashSet<String>();
+    for (var entry : entries)
+      for (var d :
+          dev.architect.project.ProjectReferences.dependents(project, entry.id(), capabilities))
+        if (!removed.contains(d.model().id())) dependents.add(d.modelName());
     if (!dependents.isEmpty()) {
       message.append(
-          "\n\nOther models reference or show its elements; they will show warnings until"
+          "\n\nOther models reference or show their elements; they will show warnings until"
               + " changed:");
       for (var d : dependents) message.append("\n  ").append(d);
     }
+    boolean one = entries.size() == 1;
     int how =
         dialogs.choose(
-            "Remove model",
+            "Remove models",
             message.toString(),
-            List.of("Delete Its Folder", "Move It Out of the Project…", "Cancel"));
+            List.of(
+                one ? "Delete Its Folder" : "Delete Their Folders",
+                one ? "Move It Out of the Project…" : "Move Them Out of the Project…",
+                "Cancel"));
     if (how < 0 || how == 2) return false;
-    Path target = null;
+    Path dir = null;
     if (how == 1) {
-      var dir = dialogs.chooseDirectory("Move the model into: choose a folder", "Move");
+      dir =
+          dialogs.chooseDirectory(
+              one
+                  ? "Move the model into: choose a folder"
+                  : "Move the models into: choose a folder",
+              "Move");
       if (dir == null) return false;
-      target = dir.resolve(project.folder(entry).getFileName().toString());
     }
-    var openOne = workspace.model(entry.id()).orElse(null);
-    if (openOne != null && !closeModel(openOne)) return false;
+    for (var entry : entries) {
+      var openOne = workspace.model(entry.id()).orElse(null);
+      if (openOne != null && !closeModel(openOne)) return false;
+    }
+    var done = new ArrayList<String>();
     try {
-      setProject(project.removeModel(entry.id(), target));
+      for (int i = 0; i < entries.size(); i++) {
+        var entry = entries.get(i);
+        var target =
+            dir == null ? null : dir.resolve(project.folder(entry).getFileName().toString());
+        setProject(project.removeModel(entry.id(), target));
+        done.add(names.get(i));
+      }
     } catch (IOException | dev.architect.project.ProjectException e) {
-      dialogs.error("Cannot remove model", String.valueOf(e.getMessage()));
+      showProject();
+      dialogs.error(
+          "Cannot remove model",
+          String.valueOf(e.getMessage())
+              + (done.isEmpty() ? "" : "\n\nAlready removed: " + String.join(", ", done)));
       return false;
     }
     showProject();
     setStatus(
-        "Removed model '"
-            + name
-            + "'"
-            + (target == null ? "; its folder was deleted" : "; moved to " + target));
+        "Removed "
+            + (one ? "model '" + names.getFirst() + "'" : entries.size() + " models")
+            + (dir == null
+                ? (one ? "; its folder was deleted" : "; their folders were deleted")
+                : "; moved to " + dir));
     return true;
   }
 
@@ -3960,7 +4036,20 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   private void showPopup(Component invoker, int x, int y) {
+    treeMenu().show(invoker, x, y);
+  }
+
+  /** The containment tree's context menu for its selected row. */
+  JPopupMenu treeMenu() {
     var menu = new JPopupMenu();
+    var row = tree.selectedRow();
+    if (row != null
+        && !row.diagram()
+        && workspace.isOpen()
+        && row.id().equals(workspace.state().snapshot().modelId())) {
+      modelMenu(menu, workspace.active());
+      return menu;
+    }
     menu.add(new JMenuItem(actions.get("newElement")));
     showOnDiagram().ifPresent(menu::add);
     menu.addSeparator();
@@ -3971,15 +4060,22 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     menu.addSeparator();
     menu.add(new JMenuItem(actions.get("usages")));
     menu.add(new JMenuItem(actions.get("delete")));
-    // A model's own row closes it (selecting the row made it the active model).
-    var row = tree.selectedRow();
-    if (row != null
-        && !row.diagram()
-        && workspace.isOpen()
-        && row.id().equals(workspace.state().snapshot().modelId())) {
-      menu.addSeparator();
-      menu.add(new JMenuItem(actions.get("close")));
-    }
-    menu.show(invoker, x, y);
+    return menu;
+  }
+
+  /**
+   * A model row's menu (selecting the row made {@code model} the active model): what applies to the
+   * model as a whole, not what edits elements.
+   */
+  private void modelMenu(JPopupMenu menu, ModelWorkspace model) {
+    menu.add(new JMenuItem(actions.get("close")));
+    menu.add(new JMenuItem(actions.get("exportModel")));
+    menu.addSeparator();
+    var id = model.state().snapshot().modelId();
+    var delete = new JMenuItem("Delete Model…");
+    delete.setEnabled(project != null && project.model(id).isPresent());
+    if (!delete.isEnabled()) delete.setToolTipText("Only a project's models can be deleted");
+    delete.addActionListener(e -> deleteModel(id));
+    menu.add(delete);
   }
 }

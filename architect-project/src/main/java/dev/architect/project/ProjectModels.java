@@ -44,6 +44,14 @@ public final class ProjectModels implements ForeignModels {
   }
 
   @Override
+  public List<dev.architect.model.generic.Item> children(UUID owner) {
+    var found = find(owner);
+    if (found.isEmpty()) return List.of();
+    var model = snapshots().get(found.get().model());
+    return model == null ? List.of() : model.children(owner);
+  }
+
+  @Override
   public String sourceName(Foreign target, dev.architect.profiles.ProfileEnvironment fallback) {
     var source = snapshots().get(target.model());
     return Names.storedName(source == null ? fallback : source.environment(), target.item());

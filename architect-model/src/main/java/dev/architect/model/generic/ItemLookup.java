@@ -28,6 +28,17 @@ public interface ItemLookup {
     return false;
   }
 
+  /**
+   * The children of {@code owner} when it is an item of another model this model references
+   * (docs/projects.md), read-only and as that model holds them; empty for the model's own items and
+   * everything else. Only for reading a foreign element's contents, as inheritance does: {@link
+   * #children} stays the model's own, so ownership, deletion and edits never see these, and a
+   * profile decides which of them it exposes.
+   */
+  default List<Item> foreignChildren(UUID owner) {
+    return List.of();
+  }
+
   /** An in-memory lookup of {@code items}; a later item replaces an earlier one with its ID. */
   static ItemLookup of(Collection<Item> items) {
     var byId = new TreeMap<UUID, Item>();

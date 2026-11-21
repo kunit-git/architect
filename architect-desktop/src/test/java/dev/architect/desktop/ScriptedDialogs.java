@@ -76,6 +76,14 @@ final class ScriptedDialogs implements Dialogs {
     return (Integer) next("choose row: " + title + ": " + message + " " + rows);
   }
 
+  /** Answers with a {@code List<Integer>} of checked indices. */
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<Integer> chooseMany(String title, String message, List<String> options) {
+    var answer = next("choose many: " + title + ": " + message + " " + options);
+    return answer == null ? List.of() : (List<Integer>) answer;
+  }
+
   @Override
   public void error(String title, String message) {
     asked.add("error: " + title + ": " + message);

@@ -24,6 +24,14 @@ public interface ForeignModels {
   /** The item with this ID in another model of the project, if there is one. */
   Optional<Foreign> find(UUID item);
 
+  /**
+   * The items that {@code owner}, an item of another model, owns in that model, read-only; empty
+   * when the owner is unknown or its contents are not available.
+   */
+  default java.util.List<Item> children(UUID owner) {
+    return java.util.List.of();
+  }
+
   /** Every item of the other models, for reference pickers; empty when not enumerable. */
   default java.util.List<Foreign> all() {
     return java.util.List.of();

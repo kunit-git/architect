@@ -54,6 +54,12 @@ public interface Dialogs {
    */
   int chooseRow(String title, String message, List<String> headings, List<List<String>> rows);
 
+  /**
+   * The indices (ascending) of the options checked in a scrolling list of check boxes, none checked
+   * at first; empty if cancelled or nothing was checked. For picking several of many options.
+   */
+  List<Integer> chooseMany(String title, String message, List<String> options);
+
   void error(String title, String message);
 
   /**

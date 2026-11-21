@@ -227,6 +227,57 @@ public final class SwingDialogs implements Dialogs {
   }
 
   @Override
+  public List<Integer> chooseMany(String title, String message, List<String> options) {
+    if (options.isEmpty()) return List.of();
+    var boxes = new ArrayList<JCheckBox>();
+    var list = new JPanel();
+    list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+    list.setBackground(UIManager.getColor("List.background"));
+    for (var option : options) {
+      var box = new JCheckBox(option);
+      box.setOpaque(false);
+      boxes.add(box);
+      list.add(box);
+    }
+    var scroll = new JScrollPane(list);
+    var rowHeight = boxes.getFirst().getPreferredSize().height;
+    scroll.getVerticalScrollBar().setUnitIncrement(rowHeight);
+    var width = Math.min(640, list.getPreferredSize().width + 24);
+    scroll.setPreferredSize(new Dimension(width, rowHeight * Math.min(14, options.size()) + 8));
+    var all = new JButton("Select All");
+    var none = new JButton("Select None");
+    all.addActionListener(e -> boxes.forEach(b -> b.setSelected(true)));
+    none.addActionListener(e -> boxes.forEach(b -> b.setSelected(false)));
+    var buttons = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
+    buttons.add(all);
+    buttons.add(Box.createHorizontalStrut(6));
+    buttons.add(none);
+    var label = new JLabel(message);
+    label.setLabelFor(boxes.getFirst());
+    var panel = new JPanel(new BorderLayout(0, 6));
+    panel.add(label, BorderLayout.NORTH);
+    panel.add(scroll, BorderLayout.CENTER);
+    panel.add(buttons, BorderLayout.SOUTH);
+    panel.addAncestorListener(
+        new AncestorListener() {
+          @Override
+          public void ancestorAdded(AncestorEvent e) {
+            boxes.getFirst().requestFocusInWindow();
+          }
+
+          @Override
+          public void ancestorRemoved(AncestorEvent e) {}
+
+          @Override
+          public void ancestorMoved(AncestorEvent e) {}
+        });
+    if (showPanel(title, panel, List.of("OK", "Cancel")) != 0) return List.of();
+    var out = new ArrayList<Integer>();
+    for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).isSelected()) out.add(i);
+    return out;
+  }
+
+  @Override
   public int showPanel(String title, JComponent panel, List<String> buttons) {
     var array = buttons.toArray();
     var pane =

@@ -22,12 +22,69 @@ final class DocumentTabs extends JTabbedPane {
           @Override
           public void mouseClicked(MouseEvent e) {
             if (!SwingUtilities.isMiddleMouseButton(e)) return;
-            int index = indexAtLocation(e.getX(), e.getY());
-            if (index >= 0
-                && getTabComponentAt(index) instanceof JComponent header
-                && header.getClientProperty(CLOSE) instanceof Runnable close) close.run();
+            var close = closer(indexAtLocation(e.getX(), e.getY()));
+            if (close != null) close.run();
+          }
+
+          // The popup trigger arrives on press on macOS and Linux, and on release on Windows.
+          @Override
+          public void mousePressed(MouseEvent e) {
+            if (e.isPopupTrigger()) showMenu(e);
+          }
+
+          @Override
+          public void mouseReleased(MouseEvent e) {
+            if (e.isPopupTrigger()) showMenu(e);
           }
         });
+  }
+
+  /** How the tab at the index closes, or null when it has no close button (or there is none). */
+  private Runnable closer(int index) {
+    return index >= 0
+            && index < getTabCount()
+            && getTabComponentAt(index) instanceof JComponent header
+            && header.getClientProperty(CLOSE) instanceof Runnable close
+        ? close
+        : null;
+  }
+
+  private void showMenu(MouseEvent e) {
+    int index = indexAtLocation(e.getX(), e.getY());
+    var menu = menu(index);
+    if (menu != null) menu.show(this, e.getX(), e.getY());
+  }
+
+  /**
+   * The context menu of the closable tab at the index: close it, the others, those to either side
+   * or all of them. Null when that tab cannot be closed.
+   */
+  JPopupMenu menu(int index) {
+    if (closer(index) == null) return null;
+    var menu = new JPopupMenu();
+    menu.add(item("Close", index, index + 1, -1));
+    menu.add(item("Close Others", 0, getTabCount(), index));
+    menu.add(item("Close Tabs to the Left", 0, index, -1));
+    menu.add(item("Close Tabs to the Right", index + 1, getTabCount(), -1));
+    menu.addSeparator();
+    menu.add(item("Close All", 0, getTabCount(), -1));
+    return menu;
+  }
+
+  /**
+   * An item that closes the closable tabs from {@code from} up to {@code to}, except {@code keep}.
+   */
+  private JMenuItem item(String name, int from, int to, int keep) {
+    var closers = new java.util.ArrayList<Runnable>();
+    for (int i = from; i < to; i++) {
+      var close = i == keep ? null : closer(i);
+      if (close != null) closers.add(close);
+    }
+    var item = new JMenuItem(name);
+    item.setEnabled(!closers.isEmpty());
+    // Each closer finds its own tab when run, so earlier closes do not shift later ones.
+    item.addActionListener(a -> closers.forEach(Runnable::run));
+    return item;
   }
 
   @Override

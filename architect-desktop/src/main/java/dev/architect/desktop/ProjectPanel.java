@@ -20,7 +20,8 @@ import javax.swing.tree.*;
  * The open project (docs/projects.md): its models, with the profile version each uses, and the
  * versions in its profile library. Double-click or Enter opens a model; the open one is bold. The
  * context menu (right-click, Shift+F10 or the Menu key) opens, closes and exports the model under
- * it, and opens or closes them all.
+ * it, creates or imports a model, and opens or closes them all; under Profiles it adds a profile
+ * version to the library or upgrades the models of a profile.
  */
 final class ProjectPanel extends JPanel {
   /** A model row: the entry, its name and the profile it pins. */
@@ -47,11 +48,24 @@ final class ProjectPanel extends JPanel {
 
     /** Closes every open model, asking about each one's unsaved changes. */
     void closeAll();
+
+    /** Creates a model in the project. */
+    void newModel();
+
+    /** Copies a model folder the user chooses into the project. */
+    void importModel();
+
+    /** Adds a profile folder the user chooses to the project's library as a new version. */
+    void addProfile();
+
+    /** Moves the models of a profile the user picks to its newest version. */
+    void upgradeProfile();
   }
 
   private final JTree tree = new JTree(new DefaultMutableTreeNode("No project"));
   private final Commands commands;
   private Set<UUID> openModels = Set.of();
+  private DefaultMutableTreeNode profilesNode;
   private int modelCount;
 
   ProjectPanel(Commands commands) {
@@ -143,12 +157,27 @@ final class ProjectPanel extends JPanel {
     menu().show(tree, e.getX(), e.getY());
   }
 
+  /** True when the selection is the Profiles row or one of its profiles. */
+  private boolean profilesSelected() {
+    var path = tree.getSelectionPath();
+    return profilesNode != null
+        && path != null
+        && path.getPathCount() > 1
+        && path.getPathComponent(1) == profilesNode;
+  }
+
   /**
-   * The context menu for the selection: on a model row, what opens, closes or exports that model;
-   * on any row, what opens or closes all of them.
+   * The context menu for the selection: under Profiles, what adds a profile version or upgrades the
+   * models of a profile; elsewhere, on a model row what opens, closes or exports that model, and on
+   * any row what creates or imports a model and opens or closes all of them.
    */
   JPopupMenu menu() {
     var menu = new JPopupMenu();
+    if (profilesSelected()) {
+      menu.add(item("Add Profile Version…", true, commands::addProfile));
+      menu.add(item("Upgrade Models of a Profile…", modelCount > 0, commands::upgradeProfile));
+      return menu;
+    }
     var m = selectedModel();
     if (m != null) {
       boolean isOpen = openModels.contains(m.entry().id());
@@ -157,6 +186,10 @@ final class ProjectPanel extends JPanel {
       menu.add(item("Export Model…", true, () -> commands.export(m.entry())));
       menu.addSeparator();
     }
+    boolean hasProject = profilesNode != null;
+    menu.add(item("New Model…", hasProject, commands::newModel));
+    menu.add(item("Import Model…", hasProject, commands::importModel));
+    menu.addSeparator();
     menu.add(item("Open All Models", openModels.size() < modelCount, commands::openAll));
     menu.add(item("Close All Models", !openModels.isEmpty(), commands::closeAll));
     return menu;
@@ -183,6 +216,18 @@ final class ProjectPanel extends JPanel {
     return false;
   }
 
+  /** Selects the first row whose text starts with {@code prefix}, for tests; false if none. */
+  boolean selectRow(String prefix) {
+    for (int i = 0; i < tree.getRowCount(); i++) {
+      var path = tree.getPathForRow(i);
+      if (String.valueOf(path.getLastPathComponent()).startsWith(prefix)) {
+        tree.setSelectionPath(path);
+        return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Shows {@code project} (null: none) with its {@code open} models marked; their rows come from
    * the open snapshots, the others' from one read of their folders.
@@ -190,6 +235,7 @@ final class ProjectPanel extends JPanel {
   void show(Project project, Map<UUID, Snapshot> open, Capabilities capabilities) {
     this.openModels = Set.copyOf(open.keySet());
     this.modelCount = project == null ? 0 : project.models().size();
+    this.profilesNode = null;
     if (project == null) {
       tree.setModel(new DefaultTreeModel(new DefaultMutableTreeNode("No project")));
       return;
@@ -207,6 +253,7 @@ final class ProjectPanel extends JPanel {
     for (var p : library.all())
       profiles.add(new DefaultMutableTreeNode(p.manifest().label() + "  —  " + p.key(), false));
     root.add(profiles);
+    profilesNode = profiles;
     for (var d : project.diagnostics()) root.add(new DefaultMutableTreeNode(d.toString(), false));
     tree.setModel(new DefaultTreeModel(root));
     for (int i = 0; i < tree.getRowCount(); i++) tree.expandRow(i);

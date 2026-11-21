@@ -118,14 +118,14 @@ class ProjectWindowTest {
 
     int shopIndex = Project.open(project.root()).models().indexOf(shop.model());
     // Cancelled at the second question: nothing changes.
-    dialogs.then(shopIndex, 2);
+    dialogs.then(List.of(shopIndex), 2);
     Edt.run(() -> assertFalse(panel.removeModelFromProject()));
     assertEquals(2, Project.open(project.root()).models().size());
 
     // The open model is closed and its folder deleted.
-    dialogs.then(shopIndex, 0);
+    dialogs.then(List.of(shopIndex), 0);
     Edt.run(() -> assertTrue(panel.removeModelFromProject(), dialogs.asked.toString()));
-    assertTrue(dialogs.asked.stream().anyMatch(q -> q.startsWith("choose: Remove model")));
+    assertTrue(dialogs.asked.stream().anyMatch(q -> q.startsWith("choose many: Remove models")));
     assertFalse(panel.workspace().isOpen());
     assertFalse(Files.exists(shopFolder));
     assertEquals(1, panel.project().models().size());
@@ -135,7 +135,7 @@ class ProjectWindowTest {
     var out = temp.resolve("moved");
     Files.createDirectories(out);
     var left = panel.project().models().getFirst();
-    dialogs.then(0, 1, out);
+    dialogs.then(List.of(0), 1, out);
     Edt.run(() -> assertTrue(panel.removeModelFromProject(), dialogs.asked.toString()));
     assertTrue(panel.project().models().isEmpty());
     assertTrue(
@@ -143,6 +143,79 @@ class ProjectWindowTest {
             out.resolve(Path.of(left.path()).getFileName().toString())
                 .resolve(dev.architect.storage.ModelLayout.MANIFEST)));
     assertFalse(Files.exists(project.root().resolve(left.path())));
+  }
+
+  /** The labels of the containment tree's context menu, with "-" for disabled ones. */
+  List<String> treeMenuItems() {
+    var out = new ArrayList<String>();
+    for (var c : panel.treeMenu().getComponents())
+      if (c instanceof javax.swing.JMenuItem i) out.add((i.isEnabled() ? "" : "-") + i.getText());
+    return out;
+  }
+
+  @Test
+  void aModelRowInTheTreeOffersModelCommandsNotElementOnes() throws Exception {
+    var project = Project.create(temp.resolve("p"), "P");
+    var shop =
+        project.importModel(UmlWindows.shop(temp.resolve("src/shop")), UmlSamples.capabilities());
+    var shopFolder = shop.project().folder(shop.model());
+    Edt.run(() -> assertTrue(panel.open(shopFolder)));
+    Edt.run(
+        () -> {
+          var snapshot = panel.workspace().state().snapshot();
+          panel.navigate(snapshot.modelId());
+          assertEquals(List.of("Close Model", "Export Model…", "Delete Model…"), treeMenuItems());
+
+          // An element row keeps the editing commands.
+          panel.navigate(snapshot.children(snapshot.modelId()).getFirst().id());
+          var items = treeMenuItems();
+          assertTrue(items.contains("Rename…"), items.toString());
+          assertFalse(items.contains("Close Model"), items.toString());
+        });
+
+    // Deleting from the model row removes that model, asking only how.
+    dialogs.then(0);
+    Edt.run(
+        () -> {
+          panel.navigate(panel.workspace().state().snapshot().modelId());
+          for (var c : panel.treeMenu().getComponents())
+            if (c instanceof javax.swing.JMenuItem i && i.getText().equals("Delete Model…"))
+              i.doClick();
+        });
+    assertFalse(dialogs.asked.stream().anyMatch(q -> q.startsWith("choose many:")));
+    assertFalse(panel.workspace().isOpen());
+    assertFalse(Files.exists(shopFolder));
+    assertTrue(panel.project().models().isEmpty());
+  }
+
+  @Test
+  void severalModelsAreRemovedAtOnce() throws Exception {
+    var project = Project.create(temp.resolve("p"), "P");
+    var shop =
+        project.importModel(UmlWindows.shop(temp.resolve("src/shop")), UmlSamples.capabilities());
+    shop.project().createModel("Orders", UmlSamples.environment());
+    shop.project().createModel("Billing", UmlSamples.environment());
+    var shopFolder = shop.project().folder(shop.model());
+    Edt.run(() -> assertTrue(panel.open(shopFolder)));
+    var models = Project.open(project.root()).models();
+    assertEquals(3, models.size());
+    int shopIndex = models.indexOf(shop.model());
+    int other = shopIndex == 0 ? 1 : 0;
+
+    // Nothing checked: nothing happens.
+    dialogs.then(List.of());
+    Edt.run(() -> assertFalse(panel.removeModelFromProject()));
+    assertEquals(3, Project.open(project.root()).models().size());
+
+    dialogs.then(List.of(Math.min(shopIndex, other), Math.max(shopIndex, other)), 0);
+    Edt.run(() -> assertTrue(panel.removeModelFromProject(), dialogs.asked.toString()));
+    assertTrue(
+        dialogs.asked.stream().anyMatch(q -> q.contains("Delete Their Folders")),
+        dialogs.asked.toString());
+    assertFalse(panel.workspace().isOpen());
+    assertFalse(Files.exists(shopFolder));
+    assertEquals(1, panel.project().models().size());
+    assertEquals(1, Project.open(project.root()).models().size());
   }
 
   @Test
@@ -458,7 +531,18 @@ class ProjectWindowTest {
     Edt.run(
         () -> {
           assertFalse(panel.workspace().isOpen());
-          assertEquals(List.of("Open All Models", "-Close All Models"), menuItems());
+          assertEquals(
+              List.of("New Model…", "Import Model…", "Open All Models", "-Close All Models"),
+              menuItems());
+          assertTrue(panel.projectPanel().selectRow("Models ("));
+          assertEquals(
+              List.of("New Model…", "Import Model…", "Open All Models", "-Close All Models"),
+              menuItems());
+
+          // The Profiles row and its profiles offer profile commands, not model ones.
+          assertTrue(panel.projectPanel().selectRow("Profiles ("));
+          assertEquals(
+              List.of("Add Profile Version…", "Upgrade Models of a Profile…"), menuItems());
 
           // A closed model exports from its folder without being opened.
           assertTrue(panel.projectPanel().selectModel("Shop"));
@@ -467,6 +551,8 @@ class ProjectWindowTest {
                   "Open Model",
                   "-Close Model",
                   "Export Model…",
+                  "New Model…",
+                  "Import Model…",
                   "Open All Models",
                   "-Close All Models"),
               menuItems());
@@ -477,7 +563,9 @@ class ProjectWindowTest {
 
           click("Open All Models");
           assertEquals(2, panel.workspace().models().size());
-          assertEquals(List.of("-Open All Models", "Close All Models"), menuItems());
+          assertEquals(
+              List.of("New Model…", "Import Model…", "-Open All Models", "Close All Models"),
+              menuItems());
 
           assertTrue(panel.projectPanel().selectModel("Orders"));
           click("Close Model");
@@ -675,11 +763,8 @@ class ProjectWindowTest {
               .contains("\"enabled\": true"),
           "access left on starts again when the project is reopened");
     } finally {
-      try {
-        agent.closeGracefully();
-      } catch (RuntimeException ignored) {
-        // The endpoint has stopped.
-      }
+      // Access is off, so the endpoint has stopped: a graceful close would wait for it in vain.
+      agent.close();
     }
   }
 
@@ -824,28 +909,25 @@ class ProjectWindowTest {
           agent.callTool(
               new io.modelcontextprotocol.spec.McpSchema.CallToolRequest("list_models", Map.of()));
       assertFalse(Boolean.TRUE.equals(models.isError()), models.toString());
-
-      // Turning access off is remembered; the clients stay and can be managed while it is off.
-      dialogs.then(true);
-      Edt.run(() -> panel.agents().toggle());
-      Edt.run(
-          () -> {
-            assertFalse(panel.agentAccess().isEnabled());
-            assertEquals(2, panel.agents().clientsTable().getRowCount());
-            assertTrue(
-                panel.agents().stateText().contains("Port " + port), panel.agents().stateText());
-            panel.agents().clientsTable().setRowSelectionInterval(1, 1);
-          });
-      dialogs.then(true);
-      Edt.run(() -> panel.agents().removeSelected());
-      Edt.run(() -> assertEquals(1, panel.agents().clientsTable().getRowCount()));
     } finally {
-      try {
-        agent.closeGracefully();
-      } catch (RuntimeException ignored) {
-        // The endpoint has stopped.
-      }
+      // Before access goes off: once the endpoint stops, closing waits for it in vain.
+      agent.closeGracefully();
     }
+
+    // Turning access off is remembered; the clients stay and can be managed while it is off.
+    dialogs.then(true);
+    Edt.run(() -> panel.agents().toggle());
+    Edt.run(
+        () -> {
+          assertFalse(panel.agentAccess().isEnabled());
+          assertEquals(2, panel.agents().clientsTable().getRowCount());
+          assertTrue(
+              panel.agents().stateText().contains("Port " + port), panel.agents().stateText());
+          panel.agents().clientsTable().setRowSelectionInterval(1, 1);
+        });
+    dialogs.then(true);
+    Edt.run(() -> panel.agents().removeSelected());
+    Edt.run(() -> assertEquals(1, panel.agents().clientsTable().getRowCount()));
     Edt.run(() -> assertTrue(panel.openProject(other)));
     Edt.run(
         () -> {

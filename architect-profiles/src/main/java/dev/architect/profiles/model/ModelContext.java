@@ -8,7 +8,9 @@ import java.util.*;
  * A model with the other models it references (docs/projects.md): its own items, plus the foreign
  * items its {@link ForeignRefs} table declares, resolved read-only through {@link ForeignModels}.
  * {@link #items()} and {@link #children} are the model's own, so validation and edits never touch
- * another model; {@link #item} also finds declared foreign targets.
+ * another model; {@link #item} also finds declared foreign targets, and {@link #foreignChildren}
+ * reads the contents of items of the models it references, which inheritance from a foreign general
+ * needs.
  */
 public final class ModelContext implements ItemLookup {
   private final Snapshot snapshot;
@@ -93,17 +95,44 @@ public final class ModelContext implements ItemLookup {
     return snapshot.isForeign(id);
   }
 
+  @Override
+  public List<Item> foreignChildren(UUID owner) {
+    return foreignChildren(snapshot, referenced(), foreign, owner);
+  }
+
+  private volatile Set<UUID> referenced;
+
+  /** The models the reference table names: the only ones whose contents this model reads. */
+  private Set<UUID> referenced() {
+    var r = referenced;
+    if (r == null) referenced = r = ForeignRefs.models(snapshot);
+    return r;
+  }
+
+  /**
+   * The children of {@code owner} in its own model, when it is not one of {@code own}'s items and
+   * belongs to a model in {@code models}.
+   */
+  private static List<Item> foreignChildren(
+      ItemLookup own, Set<UUID> models, ForeignModels foreign, UUID owner) {
+    if (owner == null || own.item(owner).isPresent()) return List.of();
+    var found = foreign.find(owner);
+    if (found.isEmpty() || !models.contains(found.get().model())) return List.of();
+    return foreign.children(owner);
+  }
+
   /**
    * This model with {@code added} items added or replaced ({@link Snapshot#with}), still finding
    * declared foreign targets, as a recipe's validation needs.
    */
   @Override
   public ItemLookup with(Collection<Item> added) {
-    return new WithForeign(snapshot.with(added), foreign);
+    return new WithForeign(snapshot.with(added), referenced(), foreign);
   }
 
   /** {@code own}, also finding the foreign items it declares. */
-  private record WithForeign(ItemLookup own, ForeignModels foreign) implements ItemLookup {
+  private record WithForeign(ItemLookup own, Set<UUID> models, ForeignModels foreign)
+      implements ItemLookup {
     @Override
     public Optional<Item> item(UUID id) {
       var found = own.item(id);
@@ -127,8 +156,13 @@ public final class ModelContext implements ItemLookup {
     }
 
     @Override
+    public List<Item> foreignChildren(UUID owner) {
+      return ModelContext.foreignChildren(own, models, foreign, owner);
+    }
+
+    @Override
     public ItemLookup with(Collection<Item> more) {
-      return new WithForeign(own.with(more), foreign);
+      return new WithForeign(own.with(more), models, foreign);
     }
   }
 }

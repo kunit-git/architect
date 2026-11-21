@@ -138,7 +138,34 @@ public final class Uml {
 
   /** The items {@code owner} owns of UML kind {@code kind}, in order (key, then ID). */
   public List<Item> children(UUID owner, String kind) {
-    return model.children(owner).stream().filter(i -> is(i, kind)).sorted(Ordering.ORDER).toList();
+    return contents(owner).stream().filter(i -> is(i, kind)).sorted(Ordering.ORDER).toList();
+  }
+
+  /**
+   * What UML's queries read in {@code owner}: its children, or for an element of another model the
+   * model references, only what that element exposes ({@link #exposed}). Never for ownership:
+   * {@link #parts} and the generic structure use the model's own children.
+   */
+  public List<Item> contents(UUID owner) {
+    var own = model.children(owner);
+    if (!own.isEmpty()) return own;
+    var foreign = model.foreignChildren(owner);
+    return foreign.isEmpty() ? own : foreign.stream().filter(this::exposed).toList();
+  }
+
+  /**
+   * True if another model sees this child of a foreign element: a port, generalization, interface
+   * realization or usage that is neither private nor package-visible, which is the element's
+   * contract (its ports and its provided and required interfaces, inherited ones included). Its
+   * parts, connectors, behaviors and nested elements stay hidden.
+   */
+  public boolean exposed(Item child) {
+    if (!is(child, "Port")
+        && !is(child, "Generalization")
+        && !is(child, "InterfaceRealization")
+        && !is(child, "Usage")) return false;
+    var visibility = literal(child, "visibility");
+    return !visibility.equals("private") && !visibility.equals("package");
   }
 
   /** The items {@code owner} holds in containment role {@code role}, in order (key, then ID). */
@@ -230,7 +257,7 @@ public final class Uml {
         var type = ref(element, "type");
         if (type != null) queue.add(type);
       } else if (is(element, "Class") || is(element, "Component")) {
-        for (var child : model.children(next)) {
+        for (var child : contents(next)) {
           if (is(child, "InterfaceRealization") && ref(child, "contract") != null)
             provided.add(ref(child, "contract"));
           else if (is(child, "Usage") && ref(child, "supplier") != null)
@@ -252,7 +279,7 @@ public final class Uml {
   public Interfaces direct(UUID classifier) {
     var provided = new TreeSet<UUID>();
     var required = new TreeSet<UUID>();
-    for (var child : model.children(classifier)) {
+    for (var child : contents(classifier)) {
       if (is(child, "InterfaceRealization") && ref(child, "contract") != null)
         provided.add(ref(child, "contract"));
       if (is(child, "Usage") && ref(child, "supplier") != null)
