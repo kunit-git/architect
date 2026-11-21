@@ -190,6 +190,51 @@ class ProfileModelPanelTest {
         });
   }
 
+  @Test
+  void calculatedListsDisableTheirEditingButtons() throws Exception {
+    var dir = UmlWindows.shop(temp.resolve("calculated"));
+    Edt.run(
+        () -> {
+          var panel = UmlWindows.panel(dialogs);
+          try {
+            assertTrue(panel.open(dir));
+            var port =
+                panel.workspace().state().snapshot().items().stream()
+                    .filter(i -> i.stereotype().name().equals("Port"))
+                    .filter(i -> i.get("name").equals(Optional.of(new Text("orders"))))
+                    .findFirst()
+                    .orElseThrow();
+            panel.form().show(port.id());
+            var buttons = new ArrayList<JButton>();
+            collect(panel.form(), buttons);
+            var remove =
+                buttons.stream()
+                    .filter(b -> named(b).startsWith("Remove Provided interfaces"))
+                    .toList();
+            assertFalse(remove.isEmpty(), "the calculated members are listed");
+            assertTrue(remove.stream().noneMatch(JButton::isEnabled), "and cannot be removed");
+            assertFalse(panel.form().editor("provided+").orElseThrow().isEnabled());
+            assertTrue(
+                panel.form().editor("redefinedPort+").orElseThrow().isEnabled(),
+                "a stored list is still chosen");
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  private static String named(JButton b) {
+    var name = b.getAccessibleContext().getAccessibleName();
+    return name == null ? "" : name;
+  }
+
+  private static void collect(Container c, List<JButton> out) {
+    for (var child : c.getComponents()) {
+      if (child instanceof JButton b) out.add(b);
+      if (child instanceof Container k) collect(k, out);
+    }
+  }
+
   /** The label of the root the tree displays, not the one it keeps for rebuilds. */
   static String shownRoot(ProfileModelPanel panel) {
     return String.valueOf(panel.tree().getModel().getRoot());

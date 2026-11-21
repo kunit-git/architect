@@ -251,6 +251,8 @@ final class ProfileModelForm extends JPanel {
     panel.setBorder(new TitledBorder(c.label()));
     panel.setToolTipText(tooltip(s, current, c));
     int row = 0;
+    // A calculated list (a port's provided interfaces) stores nothing: its buttons are disabled.
+    var d = descriptor(s, current, c);
     var members = c.members();
     for (int i = 0; i < members.size(); i++) {
       var member = members.get(i);
@@ -266,17 +268,18 @@ final class ProfileModelForm extends JPanel {
             button(
                 "↑",
                 c.label() + " " + (i + 1) + " up",
-                index > 0,
+                !d.derived() && index > 0,
                 () -> move(c, index, index - 1)));
         buttons.add(
             button(
                 "↓",
                 c.label() + " " + (i + 1) + " down",
-                index < members.size() - 1,
+                !d.derived() && index < members.size() - 1,
                 () -> move(c, index, index + 1)));
       }
       buttons.add(
-          button("Remove", "Remove " + c.label() + " " + (i + 1), true, () -> remove(member)));
+          button(
+              "Remove", "Remove " + c.label() + " " + (i + 1), !d.derived(), () -> remove(member)));
       var gc = new GridBagConstraints();
       gc.gridx = 0;
       gc.gridy = r;
@@ -293,7 +296,6 @@ final class ProfileModelForm extends JPanel {
       panel.add(memberPanel, mc);
     }
     // A list of references is chosen as a whole, with check boxes; other lists add one member.
-    var d = descriptor(s, current, c);
     var add =
         d.type() instanceof ValueType.Reference
             ? button("Choose…", "Choose " + c.label(), !d.derived(), () -> add(c))
