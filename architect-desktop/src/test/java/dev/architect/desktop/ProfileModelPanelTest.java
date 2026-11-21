@@ -80,11 +80,14 @@ class ProfileModelPanelTest {
             ((JButton) panel.form().editor("consumes+").orElseThrow()).doClick();
             assertEquals(before, panel.workspace().state().revision());
             dialogs.then(
-                (java.util.function.Function<List<Dialogs.Choice>, UUID>)
-                    choices -> {
-                      assertEquals(
-                          List.of(invoices), choices.stream().map(Dialogs.Choice::id).toList());
-                      return invoices;
+                (java.util.function.Function<ScriptedDialogs.ReferenceQuestion, List<UUID>>)
+                    q -> {
+                      assertTrue(q.many(), "a list is chosen with check boxes");
+                      assertFalse(q.allowNone());
+                      assertEquals(List.of("Topic"), q.labels());
+                      assertEquals(List.of(invoices), q.ids("Topic"));
+                      assertEquals(List.of(), q.selected());
+                      return List.of(invoices);
                     });
             ((JButton) panel.form().editor("consumes+").orElseThrow()).doClick();
             var expected = new Many(List.of(new Ref(invoices)));
@@ -108,6 +111,79 @@ class ProfileModelPanelTest {
             assertEquals(
                 Optional.of(expected),
                 panel.workspace().state().snapshot().item(ledger).orElseThrow().get("consumes"));
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
+
+  @Test
+  void singleReferencesAreChosenByKindAndCanBeClearedOrKept() throws Exception {
+    var dir = temp.resolve("single-reference");
+    try (var store =
+        dev.architect.storage.GenericStore.create(
+            dir, dev.architect.testkit.ServicesModel.build())) {}
+    var billing = dev.architect.testkit.ServicesModel.BILLING;
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    var platform = dev.architect.testkit.ServicesModel.PLATFORM;
+    Edt.run(
+        () -> {
+          var panel = panel();
+          try {
+            assertTrue(panel.open(dir));
+            panel.form().show(billing);
+            var button = (JButton) panel.form().editor("onCall").orElseThrow();
+            assertTrue(button.getText().startsWith("Payments"), button.getText());
+            dialogs.then(
+                (java.util.function.Function<ScriptedDialogs.ReferenceQuestion, List<UUID>>)
+                    q -> {
+                      assertFalse(q.many(), "a single reference selects one row");
+                      assertTrue(q.allowNone(), "an optional reference can be cleared");
+                      assertEquals(List.of("Team"), q.labels());
+                      assertEquals(List.of(payments, platform), q.ids("Team"));
+                      assertEquals(List.of(payments), q.selected());
+                      return List.of(platform);
+                    });
+            button.doClick();
+            assertEquals(
+                Optional.of(new Ref(platform)),
+                panel.workspace().state().snapshot().item(billing).orElseThrow().get("onCall"));
+
+            var before = panel.workspace().state().revision();
+            dialogs.then(ScriptedDialogs.NULL);
+            ((JButton) panel.form().editor("onCall").orElseThrow()).doClick();
+            assertEquals(before, panel.workspace().state().revision(), "cancel changes nothing");
+
+            dialogs.then(List.of());
+            ((JButton) panel.form().editor("onCall").orElseThrow()).doClick();
+            assertTrue(
+                panel
+                    .workspace()
+                    .state()
+                    .snapshot()
+                    .item(billing)
+                    .orElseThrow()
+                    .get("onCall")
+                    .isEmpty(),
+                "None clears the reference");
+            assertTrue(
+                ((JButton) panel.form().editor("onCall").orElseThrow())
+                    .getText()
+                    .startsWith("(none)"));
+
+            // Unchecking a member of a list removes it; the list keeps its order.
+            dialogs.then(List.of());
+            ((JButton) panel.form().editor("consumes+").orElseThrow()).doClick();
+            assertTrue(
+                panel
+                    .workspace()
+                    .state()
+                    .snapshot()
+                    .item(billing)
+                    .orElseThrow()
+                    .get("consumes")
+                    .map(v -> ((Many) v).values().isEmpty())
+                    .orElse(true));
           } finally {
             panel.workspace().close();
           }

@@ -292,7 +292,12 @@ final class ProfileModelForm extends JPanel {
       mc.fill = GridBagConstraints.HORIZONTAL;
       panel.add(memberPanel, mc);
     }
-    var add = button("Add", "Add " + c.label(), c.canAdd(), () -> add(c));
+    // A list of references is chosen as a whole, with check boxes; other lists add one member.
+    var d = descriptor(s, current, c);
+    var add =
+        d.type() instanceof ValueType.Reference
+            ? button("Choose…", "Choose " + c.label(), !d.derived(), () -> add(c))
+            : button("Add", "Add " + c.label(), c.canAdd(), () -> add(c));
     editors.put(c.path() + "+", add);
     var ac = new GridBagConstraints();
     ac.gridx = 0;
@@ -328,38 +333,134 @@ final class ProfileModelForm extends JPanel {
         yield box;
       }
       case Forms.Picker p -> {
-        var box = new JComboBox<Choice>();
-        box.addItem(new Choice(null, "(none)"));
-        var candidates = new ArrayList<>(p.candidates());
-        var current_ = p.value() instanceof Ref r ? r.target() : null;
-        if (current_ != null && !candidates.contains(current_)) candidates.add(current_);
-        Choice selected = box.getItemAt(0);
-        for (var id : candidates) {
-          var c = new Choice(id, ProfileModelTree.label(s, id));
-          box.addItem(c);
-          if (id.equals(current_)) selected = c;
-        }
-        // Elements of the project's other models that fit the reference (docs/projects.md).
-        for (var f : foreignTargets(p.path())) {
-          if (candidates.contains(f.id())) continue;
-          box.addItem(new Choice(f.id(), f.label()));
-        }
-        box.setSelectedItem(selected);
-        box.setEnabled(p.editable());
-        box.addActionListener(
-            e -> {
-              var chosen = (Choice) box.getSelectedItem();
-              var next = chosen == null || chosen.id() == null ? null : new Ref(chosen.id());
-              if (!Objects.equals(next, p.value())) set(p.path(), next);
-            });
-        yield box;
+        // A button showing the target; it opens the reference dialog (kind, then element).
+        var target = p.value() instanceof Ref r ? r.target() : null;
+        var text = target == null ? "(none)" : ProfileModelTree.label(s, target);
+        var button = new JButton(p.editable() ? text + "  …" : text);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        var item = target == null ? null : s.item(target).orElse(null);
+        if (item != null) button.setIcon(TreeIcons.forItem(s, item));
+        button.setEnabled(p.editable());
+        button.addActionListener(e -> choose(p));
+        yield button;
       }
       default -> throw new IllegalArgumentException(field.toString());
     };
   }
 
+  /**
+   * Asks for the single reference {@code p}'s target: a member of a list is replaced (it is removed
+   * with its Remove button), an optional reference may also be cleared ("None").
+   */
+  private void choose(Forms.Picker p) {
+    var current = current();
+    var state = workspace.state();
+    if (current == null || state == null) return;
+    var s = state.snapshot();
+    var descriptor = descriptor(s, current, p);
+    if (!(descriptor.type() instanceof ValueType.Reference reference)) return;
+    boolean member = p.path().segments().getLast() instanceof Integer;
+    var target = p.value() instanceof Ref r ? r.target() : null;
+    var candidates = new ArrayList<>(p.candidates());
+    if (target != null && !candidates.contains(target) && s.item(target).isPresent())
+      candidates.add(target);
+    var chosen =
+        dialogs.pickReferences(
+            p.label(),
+            referenceKinds(s, reference, candidates, foreignTargets(p.path())),
+            false,
+            !member && descriptor.lower() == 0,
+            1,
+            target == null ? java.util.List.of() : java.util.List.of(target));
+    if (chosen == null) return;
+    var next = chosen.isEmpty() ? null : new Ref(chosen.getFirst());
+    if (!Objects.equals(next, p.value())) set(p.path(), next);
+  }
+
+  /**
+   * The reference dialog's drop-down: one entry per stereotype the reference accepts (or, when it
+   * accepts any item, per stereotype of the candidates) with the candidates of that kind, those
+   * with elements first, each by label.
+   */
+  static java.util.List<Dialogs.ReferenceKind> referenceKinds(
+      Snapshot s,
+      ValueType.Reference reference,
+      java.util.List<UUID> local,
+      java.util.List<ForeignTarget> foreign) {
+    var env = s.environment();
+    record Row(dev.architect.model.generic.StereotypeId stereotype, Dialogs.ReferenceChoice c) {}
+    var rows = new ArrayList<Row>();
+    var seen = new HashSet<UUID>();
+    for (var id : local) {
+      var item = s.item(id).orElse(null);
+      if (item == null || !seen.add(id)) continue;
+      rows.add(
+          new Row(
+              item.stereotype(),
+              new Dialogs.ReferenceChoice(
+                  id,
+                  ProfileModelTree.label(s, id),
+                  ProfileModelTree.kind(s, item),
+                  location(s, item),
+                  TreeIcons.forItem(s, item))));
+    }
+    for (var f : foreign) {
+      if (!seen.add(f.id())) continue;
+      rows.add(
+          new Row(
+              f.stereotype(),
+              new Dialogs.ReferenceChoice(
+                  f.id(),
+                  f.name() + " ↗",
+                  env.stereotype(f.stereotype())
+                      .map(Stereotype::label)
+                      .orElse(f.stereotype().name()),
+                  f.modelName(),
+                  TreeIcons.forStereotype(env, f.stereotype()))));
+    }
+    var targets = new LinkedHashSet<>(reference.targets());
+    if (targets.isEmpty()) rows.forEach(r -> targets.add(r.stereotype()));
+    var byName =
+        Comparator.comparing((Dialogs.ReferenceChoice c) -> c.name(), String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(Dialogs.ReferenceChoice::location, String.CASE_INSENSITIVE_ORDER);
+    var kinds = new ArrayList<Dialogs.ReferenceKind>();
+    for (var t : targets) {
+      var label = env.stereotype(t).map(Stereotype::label).orElse(t.name());
+      var choices =
+          rows.stream()
+              .filter(r -> env.isAnyOf(r.stereotype(), Set.of(t)))
+              .map(Row::c)
+              .sorted(byName)
+              .toList();
+      kinds.add(new Dialogs.ReferenceKind(label, choices));
+    }
+    kinds.sort(
+        Comparator.comparing((Dialogs.ReferenceKind k) -> k.choices().isEmpty())
+            .thenComparing(Dialogs.ReferenceKind::label, String.CASE_INSENSITIVE_ORDER));
+    return kinds;
+  }
+
+  /** Where an item sits: its owners' labels from the model root down, or "(model root)". */
+  static String location(Snapshot s, Item item) {
+    var path = new ArrayDeque<String>();
+    var owner = item.ownerId();
+    for (int depth = 0; owner != null && depth < 64; depth++) {
+      var o = s.item(owner).orElse(null);
+      if (o == null) break;
+      path.addFirst(ProfileModelTree.label(s, o.id()));
+      owner = o.ownerId();
+    }
+    return path.isEmpty() ? "(model root)" : String.join(" › ", path);
+  }
+
   /** An element of another model of the project a reference may point at. */
-  record ForeignTarget(UUID id, String label, String detail) {}
+  record ForeignTarget(
+      UUID id,
+      String label,
+      String detail,
+      String name,
+      dev.architect.model.generic.StereotypeId stereotype,
+      String modelName) {}
 
   /**
    * The items of the project's other models that the reference at {@code path} of the current item
@@ -387,17 +488,12 @@ final class ProfileModelForm extends JPanel {
           new ForeignTarget(
               f.item().id(),
               name + " — " + f.modelName() + " ↗",
-              stereotype.name() + " in " + f.modelName()));
+              stereotype.name() + " in " + f.modelName(),
+              name,
+              stereotype,
+              f.modelName()));
     }
     return out;
-  }
-
-  /** A reference picker entry. */
-  record Choice(UUID id, String label) {
-    @Override
-    public String toString() {
-      return label;
-    }
   }
 
   private JComponent scalar(Forms.Scalar sc) {
@@ -474,27 +570,30 @@ final class ProfileModelForm extends JPanel {
       var candidates =
           snapshot.items().stream()
               .filter(i -> env.isAnyOf(i.stereotype(), reference.targets()))
-              .map(
-                  i ->
-                      new Dialogs.Choice(
-                          i.id(),
-                          ProfileModelTree.label(snapshot, i.id()),
-                          i.stereotype().name(),
-                          null))
+              .map(Item::id)
               .toList();
-      var all = new ArrayList<>(candidates);
-      for (var f : foreignTargets(c.path()))
-        all.add(new Dialogs.Choice(f.id(), f.label(), f.detail(), null));
-      var selected = dialogs.pick("Add " + c.label(), all);
-      if (selected == null) return;
+      var kinds = referenceKinds(snapshot, reference, candidates, foreignTargets(c.path()));
       var members =
-          new ArrayList<Value>(
-              Values.get(current, c.path())
-                  .filter(Many.class::isInstance)
-                  .map(v -> ((Many) v).values())
-                  .orElse(java.util.List.of()));
-      members.add(new Ref(selected));
-      whole(c.path(), Values.set(current, c.path(), new Many(members)));
+          Values.get(current, c.path())
+              .filter(Many.class::isInstance)
+              .map(v -> ((Many) v).values())
+              .orElse(java.util.List.of());
+      var checked = new ArrayList<UUID>();
+      for (var m : members)
+        if (m instanceof Ref r && !checked.contains(r.target())) checked.add(r.target());
+      var chosen =
+          dialogs.pickReferences(c.label(), kinds, true, false, descriptor.upper(), checked);
+      if (chosen == null) return;
+      var offered = new HashSet<UUID>();
+      kinds.forEach(k -> k.choices().forEach(x -> offered.add(x.id())));
+      // Members keep their order; ones the dialog did not offer (it cannot uncheck them) stay.
+      var next = new ArrayList<Value>();
+      for (var m : members)
+        if (!(m instanceof Ref r) || chosen.contains(r.target()) || !offered.contains(r.target()))
+          next.add(m);
+      for (var id : chosen) if (!next.contains(new Ref(id))) next.add(new Ref(id));
+      if (next.equals(members)) return;
+      whole(c.path(), Values.set(current, c.path(), new Many(next)));
       return;
     }
     var forms = new Forms(env, snapshot);

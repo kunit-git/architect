@@ -909,8 +909,13 @@ text (see below). All models use native format
   selected views from the diagram, **Edit › Delete from Model…** deletes items after showing what
   goes with them.
 - **Properties:** the form beside the diagram is generated from the stereotype: text, numbers,
-  choices, references offering only valid targets, lists with **Add**, **Remove** and arrows, and
-  nested structures. A value the profile's rules refuse is not applied, and the reason is shown.
+  choices, references, lists with **Add**, **Remove** and arrows, and nested structures. A
+  reference is a button showing its target; it opens a dialog with a **Kind** drop-down of the
+  kinds the reference accepts (and **None** when it may be empty) above a filterable table of the
+  model's elements of that kind: select one row and confirm (or double-click it). A list of
+  references has **Choose…** instead of **Add**: the same dialog with a check box per row, its
+  members checked; checks are kept while switching kinds. A value the profile's rules refuse is
+  not applied, and the reason is shown.
 - **Change type:** **Edit › Change Type…** (also in the tree's context menu) turns the selected
   items into a more specific or more general type of their own, such as a UML component into a
   microservice of a profile derived from UML, and back. The items keep their identity, owner,

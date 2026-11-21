@@ -88,4 +88,25 @@ public interface Dialogs {
   default UUID pickGrouped(String title, List<Choice> choices) {
     return pick(title, choices);
   }
+
+  /** An element a reference may point at: one row of {@link #pickReferences}. */
+  record ReferenceChoice(UUID id, String name, String kind, String location, Icon icon) {}
+
+  /** One entry of {@link #pickReferences}'s kind drop-down, with the elements of that kind. */
+  record ReferenceKind(String label, List<ReferenceChoice> choices) {}
+
+  /**
+   * The elements chosen for a reference, or null if cancelled. A drop-down offers {@code kinds}
+   * (after "None" when {@code allowNone}); a table below lists the chosen kind's elements. With
+   * {@code many} each row has a check box, checks are kept while switching kinds and at most {@code
+   * max} may be checked (-1: no limit); otherwise one row is selected. {@code selected} starts
+   * checked or selected. "None", or nothing checked, answers an empty list.
+   */
+  List<UUID> pickReferences(
+      String title,
+      List<ReferenceKind> kinds,
+      boolean many,
+      boolean allowNone,
+      int max,
+      List<UUID> selected);
 }

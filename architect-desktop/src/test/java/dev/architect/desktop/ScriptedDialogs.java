@@ -112,6 +112,44 @@ final class ScriptedDialogs implements Dialogs {
     return (UUID) answer;
   }
 
+  /** The last reference question's arguments, for assertions. */
+  record ReferenceQuestion(
+      List<ReferenceKind> kinds, boolean many, boolean allowNone, int max, List<UUID> selected) {
+    /** The kind labels in drop-down order. */
+    List<String> labels() {
+      return kinds.stream().map(ReferenceKind::label).toList();
+    }
+
+    /** The IDs offered under the kind labelled {@code label}. */
+    List<UUID> ids(String label) {
+      return kinds.stream()
+          .filter(k -> k.label().equals(label))
+          .flatMap(k -> k.choices().stream())
+          .map(ReferenceChoice::id)
+          .toList();
+    }
+  }
+
+  /**
+   * Answers with a {@code List<UUID>}, or a {@code Function<ReferenceQuestion, List<UUID>>} that
+   * may inspect the question first.
+   */
+  @Override
+  @SuppressWarnings("unchecked")
+  public List<UUID> pickReferences(
+      String title,
+      List<ReferenceKind> kinds,
+      boolean many,
+      boolean allowNone,
+      int max,
+      List<UUID> selected) {
+    var answer = next("references: " + title);
+    var question = new ReferenceQuestion(kinds, many, allowNone, max, List.copyOf(selected));
+    if (answer instanceof Function<?, ?> f)
+      return ((Function<ReferenceQuestion, List<UUID>>) f).apply(question);
+    return (List<UUID>) answer;
+  }
+
   /**
    * Answers with an Integer, or a {@code Function<JComponent, Integer>} that may operate the panel
    * (for example make decisions in the conflict resolver) before choosing a button.

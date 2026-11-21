@@ -532,4 +532,368 @@ public final class SwingDialogs implements Dialogs {
       dispose();
     }
   }
+
+  @Override
+  public List<UUID> pickReferences(
+      String title,
+      List<ReferenceKind> kinds,
+      boolean many,
+      boolean allowNone,
+      int max,
+      List<UUID> selected) {
+    var owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
+    var dialog = new ReferenceDialog(owner, title, kinds, many, allowNone, max, selected);
+    dialog.setVisible(true);
+    return dialog.result;
+  }
+
+  /**
+   * Chooses a reference's targets: a drop-down of kinds ("None" first when the reference may be
+   * empty) above a filterable table of the chosen kind's elements. A single reference selects one
+   * row (double-click or Enter confirms); a list checks rows with check boxes (Space toggles the
+   * selected row), keeping checks while switching kinds.
+   */
+  static final class ReferenceDialog extends JDialog {
+    private final List<ReferenceKind> kinds;
+    private final boolean many;
+    private final boolean allowNone;
+    private final int max;
+    private final JComboBox<String> kind = new JComboBox<>();
+    private final JTextField filter = new JTextField(24);
+    private final Rows rows = new Rows();
+    private final JTable table = new JTable(rows);
+    private final javax.swing.table.TableRowSorter<Rows> sorter =
+        new javax.swing.table.TableRowSorter<>(rows);
+    private final JLabel info = new JLabel(" ");
+    private final JButton ok = new JButton("OK");
+    private final Set<UUID> checked = new LinkedHashSet<>();
+    private UUID single;
+    List<UUID> result;
+
+    ReferenceDialog(
+        Window owner,
+        String title,
+        List<ReferenceKind> kinds,
+        boolean many,
+        boolean allowNone,
+        int max,
+        List<UUID> selected) {
+      super(owner, title, ModalityType.APPLICATION_MODAL);
+      this.kinds = List.copyOf(kinds);
+      this.many = many;
+      this.allowNone = allowNone;
+      this.max = max;
+      // The table was built before the mode was known: rebuild its columns for it.
+      rows.fireTableStructureChanged();
+      if (many) checked.addAll(selected);
+      else if (!selected.isEmpty()) single = selected.getFirst();
+
+      var content = new JPanel(new BorderLayout(4, 6));
+      content.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+      var top = new JPanel(new GridBagLayout());
+      var kindLabel = new JLabel("Kind:");
+      kindLabel.setDisplayedMnemonic('K');
+      kindLabel.setLabelFor(kind);
+      var filterLabel = new JLabel("Filter:");
+      filterLabel.setDisplayedMnemonic('F');
+      filterLabel.setLabelFor(filter);
+      kind.getAccessibleContext().setAccessibleName("Kind");
+      filter.getAccessibleContext().setAccessibleName("Filter");
+      if (allowNone) kind.addItem("None");
+      for (var k : this.kinds) kind.addItem(k.label() + " (" + k.choices().size() + ")");
+      var gc = new GridBagConstraints();
+      gc.insets = new Insets(0, 0, 0, 6);
+      gc.anchor = GridBagConstraints.WEST;
+      top.add(kindLabel, gc);
+      top.add(kind, gc);
+      gc.insets = new Insets(0, 12, 0, 6);
+      top.add(filterLabel, gc);
+      gc.insets = new Insets(0, 0, 0, 0);
+      gc.weightx = 1;
+      gc.fill = GridBagConstraints.HORIZONTAL;
+      top.add(filter, gc);
+      content.add(top, BorderLayout.NORTH);
+
+      table.setRowSorter(sorter);
+      table.setFillsViewportHeight(true);
+      table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+      table.getAccessibleContext().setAccessibleName("Elements");
+      table.setDefaultRenderer(
+          Object.class,
+          new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(
+                JTable t, Object value, boolean sel, boolean focus, int row, int column) {
+              super.getTableCellRendererComponent(t, value, sel, focus, row, column);
+              setIcon(
+                  t.convertColumnIndexToModel(column) == rows.nameColumn()
+                      ? rows.at(t.convertRowIndexToModel(row)).icon()
+                      : null);
+              return this;
+            }
+          });
+      if (many) {
+        var box = table.getColumnModel().getColumn(0);
+        box.setMaxWidth(32);
+        box.setMinWidth(32);
+      }
+      table
+          .getSelectionModel()
+          .addListSelectionListener(
+              e -> {
+                if (e.getValueIsAdjusting() || many) return;
+                var row = table.getSelectedRow();
+                if (row >= 0) single = rows.at(table.convertRowIndexToModel(row)).id();
+                update();
+              });
+      table.addMouseListener(
+          new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+              if (e.getClickCount() == 2 && !many && table.getSelectedRow() >= 0) accept();
+            }
+          });
+      var enter = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0);
+      table.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).put(enter, "architect-ok");
+      table.getActionMap().put("architect-ok", action(this::accept));
+      if (many) {
+        var space = KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0);
+        table.getInputMap(JComponent.WHEN_FOCUSED).put(space, "architect-toggle");
+        table.getActionMap().put("architect-toggle", action(this::toggleSelected));
+      }
+      var scroll = new JScrollPane(table);
+      scroll.setPreferredSize(new Dimension(640, 340));
+      content.add(scroll, BorderLayout.CENTER);
+
+      var cancel = new JButton("Cancel");
+      ok.addActionListener(e -> accept());
+      cancel.addActionListener(e -> dispose());
+      var buttons = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+      buttons.add(ok);
+      buttons.add(cancel);
+      var bottom = new JPanel(new BorderLayout());
+      bottom.add(info, BorderLayout.WEST);
+      bottom.add(buttons, BorderLayout.EAST);
+      content.add(bottom, BorderLayout.SOUTH);
+      setContentPane(content);
+      getRootPane().setDefaultButton(ok);
+      getRootPane()
+          .registerKeyboardAction(
+              e -> dispose(),
+              KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+              JComponent.WHEN_IN_FOCUSED_WINDOW);
+      Keys.bind(filter, KeyEvent.VK_DOWN, 0, "architect-next", () -> step(1));
+      Keys.bind(filter, KeyEvent.VK_UP, 0, "architect-previous", () -> step(-1));
+      filter
+          .getDocument()
+          .addDocumentListener(
+              new DocumentListener() {
+                @Override
+                public void insertUpdate(DocumentEvent e) {
+                  refilter();
+                }
+
+                @Override
+                public void removeUpdate(DocumentEvent e) {
+                  refilter();
+                }
+
+                @Override
+                public void changedUpdate(DocumentEvent e) {
+                  refilter();
+                }
+              });
+      kind.setSelectedIndex(initialKind(selected));
+      showKind();
+      kind.addActionListener(e -> showKind());
+      pack();
+      setLocationRelativeTo(owner);
+    }
+
+    private static Action action(Runnable run) {
+      return new AbstractAction() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+          run.run();
+        }
+      };
+    }
+
+    /** The kind of the first selected element, else the first kind with elements. */
+    private int initialKind(List<UUID> selected) {
+      int offset = allowNone ? 1 : 0;
+      for (var id : selected)
+        for (int i = 0; i < kinds.size(); i++)
+          if (kinds.get(i).choices().stream().anyMatch(c -> c.id().equals(id))) return i + offset;
+      if (!many && allowNone && selected.isEmpty() && kinds.stream().allMatch(this::empty))
+        return 0;
+      for (int i = 0; i < kinds.size(); i++) if (!empty(kinds.get(i))) return i + offset;
+      return kinds.isEmpty() ? 0 : offset;
+    }
+
+    private boolean empty(ReferenceKind k) {
+      return k.choices().isEmpty();
+    }
+
+    /** The kind the drop-down shows, or null for "None". */
+    private ReferenceKind shownKind() {
+      int index = kind.getSelectedIndex() - (allowNone ? 1 : 0);
+      return index < 0 || index >= kinds.size() ? null : kinds.get(index);
+    }
+
+    private void showKind() {
+      var k = shownKind();
+      rows.show(k == null ? List.of() : k.choices());
+      table.setEnabled(k != null);
+      filter.setEnabled(k != null);
+      refilter();
+    }
+
+    private void refilter() {
+      var text = filter.getText().strip();
+      sorter.setRowFilter(
+          text.isEmpty()
+              ? null
+              : RowFilter.regexFilter(
+                  "(?iu)" + java.util.regex.Pattern.quote(text),
+                  rows.nameColumn(),
+                  rows.nameColumn() + 2));
+      if (!many) {
+        int at = -1;
+        for (int r = 0; r < table.getRowCount(); r++)
+          if (rows.at(table.convertRowIndexToModel(r)).id().equals(single)) at = r;
+        if (at >= 0) {
+          table.setRowSelectionInterval(at, at);
+          table.scrollRectToVisible(table.getCellRect(at, 0, true));
+        } else table.clearSelection();
+      } else if (table.getRowCount() > 0 && table.getSelectedRow() < 0)
+        table.setRowSelectionInterval(0, 0);
+      update();
+    }
+
+    private void step(int delta) {
+      int n = table.getRowCount();
+      if (n == 0) return;
+      int row = Math.max(0, Math.min(n - 1, table.getSelectedRow() + delta));
+      table.setRowSelectionInterval(row, row);
+      table.scrollRectToVisible(table.getCellRect(row, 0, true));
+    }
+
+    private void toggleSelected() {
+      int row = table.getSelectedRow();
+      if (row < 0) return;
+      int model = table.convertRowIndexToModel(row);
+      rows.setValueAt(!checked.contains(rows.at(model).id()), model, 0);
+    }
+
+    private void update() {
+      var k = shownKind();
+      String text;
+      if (k == null) text = "No element: the reference is cleared.";
+      else if (k.choices().isEmpty())
+        text = "The model has no " + k.label() + " this reference accepts.";
+      else if (many)
+        text =
+            checked.size()
+                + " checked"
+                + (max > 0 ? " (at most " + max + ")" : "")
+                + (table.getRowCount() < k.choices().size()
+                    ? " · showing " + table.getRowCount() + " of " + k.choices().size()
+                    : "");
+      else
+        text =
+            table.getRowCount() < k.choices().size()
+                ? "Showing " + table.getRowCount() + " of " + k.choices().size()
+                : k.choices().size() + " element(s)";
+      info.setText(text);
+      ok.setEnabled(many || k == null || table.getSelectedRow() >= 0);
+    }
+
+    private void accept() {
+      if (!ok.isEnabled()) return;
+      if (many) result = List.copyOf(checked);
+      else if (shownKind() == null) result = List.of();
+      else {
+        int row = table.getSelectedRow();
+        if (row < 0) return;
+        result = List.of(rows.at(table.convertRowIndexToModel(row)).id());
+      }
+      dispose();
+    }
+
+    /** The shown kind's elements: [checked,] name, kind, location. */
+    private final class Rows extends javax.swing.table.AbstractTableModel {
+      private List<ReferenceChoice> shown = List.of();
+
+      void show(List<ReferenceChoice> choices) {
+        shown = List.copyOf(choices);
+        fireTableDataChanged();
+      }
+
+      ReferenceChoice at(int row) {
+        return shown.get(row);
+      }
+
+      int nameColumn() {
+        return many ? 1 : 0;
+      }
+
+      @Override
+      public int getRowCount() {
+        return shown.size();
+      }
+
+      @Override
+      public int getColumnCount() {
+        return nameColumn() + 3;
+      }
+
+      @Override
+      public String getColumnName(int column) {
+        return switch (column - nameColumn()) {
+          case 0 -> "Name";
+          case 1 -> "Kind";
+          case 2 -> "Location";
+          default -> "";
+        };
+      }
+
+      @Override
+      public Class<?> getColumnClass(int column) {
+        return many && column == 0 ? Boolean.class : String.class;
+      }
+
+      @Override
+      public boolean isCellEditable(int row, int column) {
+        return many && column == 0;
+      }
+
+      @Override
+      public Object getValueAt(int row, int column) {
+        var c = shown.get(row);
+        return switch (column - nameColumn()) {
+          case -1 -> checked.contains(c.id());
+          case 0 -> c.name();
+          case 1 -> c.kind();
+          default -> c.location();
+        };
+      }
+
+      @Override
+      public void setValueAt(Object value, int row, int column) {
+        if (!many || column != 0) return;
+        var id = shown.get(row).id();
+        if (Boolean.TRUE.equals(value)) {
+          if (max > 0 && !checked.contains(id) && checked.size() >= max) {
+            Toolkit.getDefaultToolkit().beep();
+            info.setText("At most " + max + " may be checked.");
+            return;
+          }
+          checked.add(id);
+        } else checked.remove(id);
+        fireTableRowsUpdated(row, row);
+        update();
+      }
+    }
+  }
 }
