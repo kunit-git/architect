@@ -3474,7 +3474,19 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         new AbstractAction(label) {
           @Override
           public void actionPerformed(ActionEvent e) {
-            run.run();
+            if (!Trace.ENABLED) {
+              run.run();
+              return;
+            }
+            // Loads started in the background by the action (validation) are not included.
+            long start = System.nanoTime();
+            var loads = Trace.Loads.mark();
+            try {
+              run.run();
+            } finally {
+              Trace.log(
+                  "action %s: %.0f ms, model loads %s", name, Trace.ms(start), loads.describe());
+            }
           }
         };
     if (key != null) a.putValue(Action.ACCELERATOR_KEY, key);

@@ -210,6 +210,8 @@ public final class GitPanel extends JPanel {
 
   /** Reads the repository status of the project or the open model. */
   public void refresh() {
+    long start = System.nanoTime();
+    var loads = dev.architect.storage.Trace.Loads.mark();
     deferred.cancel();
     status = null;
     projectStatus = null;
@@ -282,6 +284,9 @@ public final class GitPanel extends JPanel {
     operation.setText(String.join("\n", notes));
     initialize.setVisible(noRepository);
     update();
+    dev.architect.storage.Trace.log(
+        "git view refresh: %.0f ms, model loads %s",
+        dev.architect.storage.Trace.ms(start), loads.describe());
   }
 
   private void update() {

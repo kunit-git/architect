@@ -131,6 +131,18 @@ public final class ReviewPanel extends JPanel {
   }
 
   private void load() {
+    long start = System.nanoTime();
+    var loads = dev.architect.storage.Trace.Loads.mark();
+    try {
+      read();
+    } finally {
+      dev.architect.storage.Trace.log(
+          "review read %s: %.0f ms, model loads %s",
+          baseRevision, dev.architect.storage.Trace.ms(start), loads.describe());
+    }
+  }
+
+  private void read() {
     var text = revision.getText().strip();
     var repository = git.modelRepository();
     baseRevision = text.isEmpty() ? "HEAD" : text;

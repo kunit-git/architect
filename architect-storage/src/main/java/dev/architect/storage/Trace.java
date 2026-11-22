@@ -7,7 +7,8 @@ import java.util.*;
 /**
  * Opt-in diagnostics for load and save cost, enabled with {@code -Darchitect.trace=true}: stage
  * timings and, per save, which records changed and in which fields, printed to standard error. Off
- * by default; never affects behaviour.
+ * by default; never affects behaviour. {@link Loads} counts full model loads by reason whether or
+ * not tracing is on.
  */
 public final class Trace {
   public static final boolean ENABLED = Boolean.getBoolean("architect.trace");
@@ -22,6 +23,111 @@ public final class Trace {
   /** Milliseconds since {@code startNanos}. */
   public static double ms(long startNanos) {
     return (System.nanoTime() - startNanos) / 1e6;
+  }
+
+  /**
+   * Full model loads ({@link GenericReader#load}) counted by reason, the method that asked for the
+   * load (for example {@code Project.name} or {@code ProjectModels.index}). Always on: a count and
+   * a stack walk cost nothing next to a load. Global to the JVM, across threads; read a {@link
+   * #mark()} before an action and {@link Mark#since()} after it.
+   */
+  public static final class Loads {
+    private static final java.util.concurrent.ConcurrentHashMap<
+            String, java.util.concurrent.atomic.LongAdder>
+        COUNTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final StackWalker WALKER = StackWalker.getInstance();
+
+    private Loads() {}
+
+    /** Counts one load and returns its reason. */
+    static String record() {
+      var reason = reason();
+      COUNTS.computeIfAbsent(reason, r -> new java.util.concurrent.atomic.LongAdder()).increment();
+      if (STACKS) {
+        var trace = new StringBuilder();
+        for (var e : Thread.currentThread().getStackTrace())
+          if (e.getClassName().startsWith("dev.architect.")) trace.append("\n    at ").append(e);
+        System.err.printf(
+            Locale.ROOT,
+            "[architect] load for %s on %s:%s%n",
+            reason,
+            Thread.currentThread().getName(),
+            trace);
+      }
+      return reason;
+    }
+
+    /** {@code -Darchitect.trace.loads=true}: also print who asked for each load. */
+    private static final boolean STACKS = Boolean.getBoolean("architect.trace.loads");
+
+    /** {@code Class.method} of the first caller outside the reader and this class. */
+    private static String reason() {
+      return WALKER
+          .walk(
+              frames ->
+                  frames
+                      .filter(
+                          f ->
+                              !f.getClassName().equals(GenericReader.class.getName())
+                                  && !f.getClassName().startsWith(Trace.class.getName()))
+                      .findFirst())
+          .map(
+              f -> {
+                var name = f.getClassName();
+                var simple = name.substring(name.lastIndexOf('.') + 1);
+                int nested = simple.indexOf('$');
+                if (nested > 0) simple = simple.substring(0, nested);
+                var method = f.getMethodName();
+                // lambda$loadGeneric$3 → loadGeneric
+                if (method.startsWith("lambda$")) {
+                  int end = method.indexOf('$', "lambda$".length());
+                  method = method.substring("lambda$".length(), end < 0 ? method.length() : end);
+                }
+                return simple + "." + method;
+              })
+          .orElse("unknown");
+    }
+
+    /** Every load since the JVM started, by reason. */
+    public static SortedMap<String, Long> counts() {
+      var out = new TreeMap<String, Long>();
+      COUNTS.forEach((reason, n) -> out.put(reason, n.sum()));
+      return out;
+    }
+
+    /** The current counts, to compare with later. */
+    public static Mark mark() {
+      return new Mark(counts());
+    }
+
+    /** Counts at one moment. */
+    public record Mark(SortedMap<String, Long> at) {
+      /** The loads since this mark, by reason; reasons without a new load are left out. */
+      public SortedMap<String, Long> since() {
+        var out = new TreeMap<String, Long>();
+        counts()
+            .forEach(
+                (reason, n) -> {
+                  long d = n - at.getOrDefault(reason, 0L);
+                  if (d > 0) out.put(reason, d);
+                });
+        return out;
+      }
+
+      /** The number of loads since this mark. */
+      public long total() {
+        return since().values().stream().mapToLong(Long::longValue).sum();
+      }
+
+      /** For example {@code 14 (ProjectReferences.incoming 7, ProjectReferences.shown 7)}. */
+      public String describe() {
+        var since = since();
+        if (since.isEmpty()) return "0";
+        var parts = new ArrayList<String>();
+        since.forEach((reason, n) -> parts.add(reason + " " + n));
+        return total() + " (" + String.join(", ", parts) + ")";
+      }
+    }
   }
 
   /** Named stage timings logged on one line; does nothing when tracing is off. */

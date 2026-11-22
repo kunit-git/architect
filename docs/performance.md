@@ -5,7 +5,9 @@ These are targets. Phase 1 storage measurements are in
 in-memory edit measurements are in [edit-benchmark.md](edit-benchmark.md) and Phase 3
 desktop edit latency (including UI refresh) in [desktop-benchmark.md](desktop-benchmark.md)
 and Phase 4 diagram drag frames in [diagram-benchmark.md](diagram-benchmark.md) (cloud
-container, JDK 21, not yet the reference machine).
+container, JDK 21, not yet the reference machine). Projects with several open models that
+reference each other (open, Find Usages, Git view, save, Review, with model-load counts and live
+heap) are measured in [project-benchmark.md](project-benchmark.md).
 
 | Scenario | Initial target | Measurement stage |
 | --- | --- | --- |

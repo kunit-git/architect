@@ -123,6 +123,7 @@ public final class GenericReader {
       return result(null);
     }
     long start = System.nanoTime();
+    var reason = Trace.Loads.record();
     var manifest = manifest();
     if (manifest == null) return result(null);
     checkJournal();
@@ -139,8 +140,15 @@ public final class GenericReader {
     double diagramsMs = Trace.ms(diagramsStart);
     var snapshot = builder.build();
     Trace.log(
-        "load %s: %.0f ms (manifest+profile %.0f, items %.0f, diagrams %.0f); %d files read",
-        root.getFileName(), Trace.ms(start), profileMs, itemsMs, diagramsMs, baseline.size());
+        "load %s for %s: %.0f ms (manifest+profile %.0f, items %.0f, diagrams %.0f); %d files"
+            + " read",
+        root.getFileName(),
+        reason,
+        Trace.ms(start),
+        profileMs,
+        itemsMs,
+        diagramsMs,
+        baseline.size());
     return result(snapshot);
   }
 

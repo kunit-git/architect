@@ -199,6 +199,16 @@ public final class ProblemsPanel extends JPanel {
         });
   }
 
+  /**
+   * Waits until every background validation queued so far has run, for tests and benchmarks that
+   * count the model loads an action causes (validation resolves references to other models).
+   */
+  static void awaitBackground() throws InterruptedException {
+    var done = new java.util.concurrent.CountDownLatch(1);
+    BACKGROUND.execute(done::countDown);
+    done.await();
+  }
+
   /** Completes a pending validation on the calling (event dispatch) thread; for tests. */
   void awaitFindings() {
     if (state != null && pending == state) {
