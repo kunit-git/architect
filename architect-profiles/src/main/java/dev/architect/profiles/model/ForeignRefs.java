@@ -32,8 +32,16 @@ public final class ForeignRefs {
   }
 
   public static SortedMap<UUID, Entry> of(Item root) {
+    return parse(root.extensions().values().get(KEY));
+  }
+
+  /**
+   * The table stored as the extension's JSON value (for example read straight from the root
+   * record); empty when it is absent or not an object, without its malformed entries.
+   */
+  public static SortedMap<UUID, Entry> parse(JsonValue value) {
     var out = new TreeMap<UUID, Entry>();
-    if (!(root.extensions().values().get(KEY) instanceof JsonObject table)) return out;
+    if (!(value instanceof JsonObject table)) return out;
     for (var e : table.members().entrySet()) {
       try {
         var o = (JsonObject) e.getValue();

@@ -92,15 +92,35 @@ public final class GenericReader {
     if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
     var manifest = reader.manifest();
     if (manifest == null) return Optional.empty();
-    var path = ModelLayout.element(manifest.modelId());
-    var bytes = reader.readFile(path, ModelLayout.MAX_RECORD_BYTES);
-    var json = bytes == null ? null : reader.parse(path, bytes);
     var name = "";
-    if (json instanceof JsonValue.JsonObject record
+    if (reader.rootRecord(manifest) instanceof JsonValue.JsonObject record
         && record.members().get("properties") instanceof JsonValue.JsonObject properties
         && properties.members().get(PropertyRole.NAME.defaultKey())
             instanceof JsonValue.JsonString s) name = s.value();
     return Optional.of(new Summary(manifest, name));
+  }
+
+  /**
+   * The root item's stored extension {@code key}, read as {@link #summary} reads the name: from the
+   * manifest and the root record only, without checking it against the profile. Empty when the
+   * model or its root record cannot be read or has no such extension.
+   */
+  public static Optional<JsonValue> rootExtension(Path root, String key) {
+    var reader = new GenericReader(root, Capabilities.none(), false);
+    if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
+    var manifest = reader.manifest();
+    if (manifest == null) return Optional.empty();
+    if (reader.rootRecord(manifest) instanceof JsonValue.JsonObject record
+        && record.members().get("extensions") instanceof JsonValue.JsonObject extensions)
+      return Optional.ofNullable(extensions.members().get(key));
+    return Optional.empty();
+  }
+
+  /** The root item's record as parsed JSON, or null when it cannot be read. */
+  private JsonValue rootRecord(Manifest manifest) {
+    var path = ModelLayout.element(manifest.modelId());
+    var bytes = readFile(path, ModelLayout.MAX_RECORD_BYTES);
+    return bytes == null ? null : parse(path, bytes);
   }
 
   /**

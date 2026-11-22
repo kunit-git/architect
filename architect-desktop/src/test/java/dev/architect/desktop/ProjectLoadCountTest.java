@@ -15,8 +15,8 @@ import org.junit.jupiter.api.io.TempDir;
  * (PERFORMANCE_PLAN.md phase 0). Counts, unlike timings, are deterministic, so they belong in the
  * standard suite: a change that reads more models from disk fails here.
  *
- * <p>The expected counts pin <b>today's</b> behaviour, and the comment on each states the plan's
- * target. Each improvement lowers the expected count in the same change.
+ * <p>The expected counts pin today's behaviour; a change that lowers one updates it in the same
+ * change, and one that raises it has to justify the new reads.
  *
  * <p>The project has three models, A1 (the hub), A2 and A3; A2 and A3 reference and show classes of
  * A1, and A3 references A2. All three are open in the window.
@@ -76,16 +76,14 @@ class ProjectLoadCountTest {
   }
 
   @Test
-  void findUsagesReadsTheOtherModelsFromDisk() throws Exception {
+  void findUsagesReadsNothingWhenEveryModelIsOpen() throws Exception {
     openAll();
     var hub = fixture.hubClass();
     Edt.run(() -> panel.navigate(hub));
     settle();
     var loads = loads(() -> panel.showUsages(hub));
-    // One pass reads both other models for references and diagrams (phase 1.2); labelling the
-    // results resolves A1's foreign items, which reads them again. Target (phase 2): nothing,
-    // every model is open.
-    assertEquals(counts("ProjectModels.index", 2, "ProjectReferences.usages", 2), loads, "loads");
+    // Every model is open: the saved models and their reference tables are in memory (phase 2).
+    assertEquals(counts(), loads, "loads");
     Edt.run(
         () -> {
           var shown = panel.usages().usageList().getModel();
@@ -114,28 +112,25 @@ class ProjectLoadCountTest {
   }
 
   @Test
-  void savingOneModelMakesTheOthersReloadTheirNeighbours() throws Exception {
+  void savingOneModelReadsNothing() throws Exception {
     openAll();
     var loads = saveTheHubThenEditA3();
-    // A2 and A3 get a fresh, empty view of the other models; their open diagrams show A1's
-    // classes, so the canvas refresh reads both of their neighbours again, on the event dispatch
-    // thread. Target (phase 2): nothing; only A1's entry changes, from memory.
-    assertEquals(counts("ProjectModels.index", 4), loads.get(0), "save");
-    // Already read by the canvas refresh during the save.
+    // A2 and A3 see A1's new saved state from memory; their canvases redraw A1's classes without
+    // reading a file (phase 2).
+    assertEquals(counts(), loads.get(0), "save");
+    // Setting a reference to A1 resolves it from memory (phase 2.6).
     assertEquals(counts(), loads.get(1), "activate and edit after another save");
   }
 
   @Test
-  void withoutForeignViewsTheReloadMovesToTheFirstEditAfterAnotherModelsSave() throws Exception {
+  void withoutForeignViewsTheFirstEditAfterAnotherModelsSaveReadsNothing() throws Exception {
     fixture = ProjectFixture.create(temp.resolve("no-views"), SIZES, 20261122L, 6, 0, true);
     openAll();
     var loads = saveTheHubThenEditA3();
     // No canvas shows another model's element, so the save itself reads nothing.
     assertEquals(counts(), loads.get(0), "save");
-    // A3's first edit (and its validation) after A1's save reads both of A3's neighbours again,
-    // although only A1 changed. Target (phase 2): nothing.
-    assertEquals(
-        counts("ProjectModels.index", 2), loads.get(1), "activate and edit after another save");
+    // A3's view was never emptied: its edit and validation resolve A1 and A2 from memory.
+    assertEquals(counts(), loads.get(1), "activate and edit after another save");
   }
 
   /**
@@ -210,7 +205,7 @@ class ProjectLoadCountTest {
                 Optional.empty(),
                 panel.tryExecute(
                     "Rename", List.of(SetValue.of(hub, "name", new Value.Text("Hub"))))));
-    // The save's own event and each other model's renewed view arrive as one (phase 1.3).
+    // The save's own event and each dependent model's refresh arrive as one (phase 1.3).
     assertEquals(List.of("workspace"), events(() -> assertTrue(panel.save())));
   }
 
@@ -258,10 +253,121 @@ class ProjectLoadCountTest {
   @Test
   void openingTheProjectsModels() throws Exception {
     var loads = loads(this::openAllOnEdt);
-    // Each model's first diagram and its validation resolve the other models: A2 and A3 read
-    // both of theirs (A1 references nothing). Target (phase 2.8): one load per model (3), seeding
-    // the shared saved models.
-    assertEquals(counts("GenericStore.open", 3, "ProjectModels.index", 4), loads, "loads");
+    // One load per model: each model's references resolve into the models opened before it, from
+    // memory (phase 2.8).
+    assertEquals(counts("GenericStore.open", 3), loads, "loads");
+  }
+
+  /** What the Usages panel lists for {@code id}, found from the active model. */
+  List<Dialogs.Choice> usagesOf(UUID id) throws Exception {
+    return Edt.call(
+        () -> {
+          panel.showUsages(id);
+          var shown = panel.usages().usageList().getModel();
+          var out = new ArrayList<Dialogs.Choice>();
+          for (int i = 0; i < shown.getSize(); i++) out.add(shown.getElementAt(i));
+          return out;
+        });
+  }
+
+  static List<UUID> ids(List<Dialogs.Choice> choices) {
+    return choices.stream().map(Dialogs.Choice::id).toList();
+  }
+
+  @Test
+  void aModelThatIsNotOpenIsReadOnceUntilItsFilesChange() throws Exception {
+    // A1 and A3 open, A2 not: A3 references A2, so its validation reads A2 once.
+    var opened =
+        loads(
+            () -> {
+              assertTrue(panel.openProject(fixture.root()), dialogs.asked.toString());
+              assertTrue(panel.open(fixture.folder(0)), dialogs.asked.toString());
+              assertTrue(panel.open(fixture.folder(2)), dialogs.asked.toString());
+            });
+    assertEquals(counts("GenericStore.open", 2, "SavedModels.load", 1), opened, "open");
+    var hub = fixture.hubClass();
+    Edt.run(() -> panel.navigate(hub));
+    settle();
+    var mark = Trace.Loads.mark();
+    var first = usagesOf(hub);
+    assertEquals(counts(), mark.since(), "A2 is already read, and unchanged");
+    assertTrue(
+        first.stream().anyMatch(c -> c.label().startsWith("A2 › ")),
+        first.stream().map(Dialogs.Choice::label).toList().toString());
+    // Changed outside Architect: the next lookup reads A2 again.
+    var record = fixture.folder(1).resolve(dev.architect.storage.ModelLayout.MANIFEST);
+    java.nio.file.Files.setLastModifiedTime(
+        record,
+        java.nio.file.attribute.FileTime.fromMillis(
+            java.nio.file.Files.getLastModifiedTime(record).toMillis() + 5_000));
+    mark = Trace.Loads.mark();
+    assertEquals(ids(first), ids(usagesOf(hub)));
+    assertEquals(counts("SavedModels.load", 1), mark.since(), "A2 changed on disk");
+  }
+
+  @Test
+  void otherModelsAreSeenAsSaved() throws Exception {
+    openAll();
+    var hub = fixture.hubClass();
+    var a1 = Edt.call(() -> panel.workspace().models().get(0));
+    var a3 = Edt.call(() -> panel.workspace().models().get(2));
+    var attribute =
+        a3.state().snapshot().items().stream()
+            .filter(i -> i.stereotype().name().equals("Property"))
+            .map(i -> i.id())
+            .sorted()
+            .toList()
+            .getLast();
+    Edt.run(
+        () -> {
+          panel.navigate(attribute);
+          assertEquals(
+              Optional.empty(),
+              panel.tryExecute(
+                  "Type", List.of(SetValue.of(attribute, "type", new Value.Ref(hub)))));
+          panel.navigate(hub);
+          assertEquals(
+              Optional.empty(),
+              panel.tryExecute(
+                  "Rename", List.of(SetValue.of(hub, "name", new Value.Text("Renamed hub")))));
+        });
+    // Unsaved: A1 lists A3's saved usages only, and A3 sees A1's saved name.
+    assertFalse(ids(usagesOf(hub)).contains(attribute));
+    assertNotEquals(
+        new Value.Text("Renamed hub"),
+        Edt.call(() -> a3.state().foreign().find(hub).orElseThrow().item().values().get("name")));
+    Edt.run(() -> panel.workspace().activate(a3.modelId()));
+    Edt.run(() -> assertTrue(panel.save()));
+    Edt.run(() -> panel.workspace().activate(a1.modelId()));
+    assertTrue(ids(usagesOf(hub)).contains(attribute));
+    Edt.run(() -> assertTrue(panel.save()));
+    assertEquals(
+        new Value.Text("Renamed hub"),
+        Edt.call(() -> a3.state().foreign().find(hub).orElseThrow().item().values().get("name")));
+  }
+
+  @Test
+  void aSaveRefreshesOnlyTheModelsThatDependOnIt() throws Exception {
+    openAll();
+    settle();
+    var models = Edt.call(() -> panel.workspace().models());
+    var a1 = models.get(0);
+    var a2 = models.get(1);
+    var a3 = models.get(2);
+    var a1Before = Edt.call(() -> a1.state());
+    var a3Before = Edt.call(() -> a3.state());
+    Edt.run(
+        () -> {
+          panel.workspace().activate(a2.modelId());
+          var root = a2.state().snapshot().modelId();
+          assertEquals(
+              Optional.empty(),
+              panel.tryExecute("Rename", List.of(SetValue.of(root, "name", new Value.Text("B")))));
+          assertTrue(panel.save());
+        });
+    // A1 references nothing: it keeps its state and cached findings. A3 references A2.
+    assertSame(a1Before, Edt.call(() -> a1.state()));
+    assertNotSame(a3Before, Edt.call(() -> a3.state()));
   }
 
   private void openAllOnEdt() {

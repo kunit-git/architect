@@ -6,12 +6,16 @@ import dev.architect.profiles.model.ForeignRefs;
 import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.project.ProjectManifest.ModelEntry;
-import dev.architect.storage.GenericReader;
 import java.util.*;
 
 /**
  * Impact analysis across a project (docs/projects.md): which items of other models reference items
- * of a model, read from their saved folders. Used before deleting or renaming and by Find Usages.
+ * of a model, as saved. Used before deleting or renaming and by Find Usages.
+ *
+ * <p>Each lookup reads the models from a {@link SavedModelSource}: a window's or MCP host's shared
+ * saved models (open models from memory), or, given a {@link Project}, each model read once. Only
+ * models whose {@linkplain SavedModelSource#references reference table} lists a target are
+ * searched; the others cost at most their root record.
  */
 public final class ProjectReferences {
   private ProjectReferences() {}
@@ -36,13 +40,14 @@ public final class ProjectReferences {
    */
   public static List<Incoming> incoming(
       Project project, UUID owner, Set<UUID> targets, Capabilities capabilities) {
+    return incoming(new ProjectModels.FromDisk(project, capabilities), owner, targets);
+  }
+
+  /** {@link #incoming(Project, UUID, Set, Capabilities)} read from {@code source}. */
+  public static List<Incoming> incoming(SavedModelSource source, UUID owner, Set<UUID> targets) {
     var out = new ArrayList<Incoming>();
-    if (targets.isEmpty()) return out;
-    for (var m : project.models()) {
-      if (m.id().equals(owner)) continue;
-      var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() != null) incoming(m, load.snapshot(), targets, out);
-    }
+    for (var e : candidates(source, owner, targets).entrySet())
+      incoming(e.getKey(), e.getValue(), targets, out);
     return sortIncoming(out);
   }
 
@@ -66,13 +71,14 @@ public final class ProjectReferences {
    */
   public static List<Shown> shown(
       Project project, UUID owner, Set<UUID> targets, Capabilities capabilities) {
+    return shown(new ProjectModels.FromDisk(project, capabilities), owner, targets);
+  }
+
+  /** {@link #shown(Project, UUID, Set, Capabilities)} read from {@code source}. */
+  public static List<Shown> shown(SavedModelSource source, UUID owner, Set<UUID> targets) {
     var out = new ArrayList<Shown>();
-    if (targets.isEmpty()) return out;
-    for (var m : project.models()) {
-      if (m.id().equals(owner)) continue;
-      var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() != null) shown(m, load.snapshot(), targets, out);
-    }
+    for (var e : candidates(source, owner, targets).entrySet())
+      shown(e.getKey(), e.getValue(), targets, out);
     return sortShown(out);
   }
 
@@ -90,17 +96,35 @@ public final class ProjectReferences {
    */
   public static Usages usages(
       Project project, UUID owner, Set<UUID> targets, Capabilities capabilities) {
+    return usages(new ProjectModels.FromDisk(project, capabilities), owner, targets);
+  }
+
+  /** {@link #usages(Project, UUID, Set, Capabilities)} read from {@code source}. */
+  public static Usages usages(SavedModelSource source, UUID owner, Set<UUID> targets) {
     var incoming = new ArrayList<Incoming>();
     var shown = new ArrayList<Shown>();
-    if (targets.isEmpty()) return new Usages(incoming, shown);
-    for (var m : project.models()) {
-      if (m.id().equals(owner)) continue;
-      var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() == null) continue;
-      incoming(m, load.snapshot(), targets, incoming);
-      shown(m, load.snapshot(), targets, shown);
+    for (var e : candidates(source, owner, targets).entrySet()) {
+      incoming(e.getKey(), e.getValue(), targets, incoming);
+      shown(e.getKey(), e.getValue(), targets, shown);
     }
     return new Usages(sortIncoming(incoming), sortShown(shown));
+  }
+
+  /**
+   * The other models whose reference table lists one of {@code targets}, as saved, in project
+   * order; the source first checks the models that are not open against their files.
+   */
+  private static Map<ModelEntry, Snapshot> candidates(
+      SavedModelSource source, UUID owner, Set<UUID> targets) {
+    var out = new LinkedHashMap<ModelEntry, Snapshot>();
+    if (targets.isEmpty()) return out;
+    source.refresh();
+    for (var m : source.project().models()) {
+      if (m.id().equals(owner)) continue;
+      if (source.references(m).keySet().stream().noneMatch(targets::contains)) continue;
+      source.saved(m).ifPresent(s -> out.put(m, s));
+    }
+    return out;
   }
 
   /** Adds the references to {@code targets} from model {@code m}, saved as {@code s}. */
@@ -167,15 +191,25 @@ public final class ProjectReferences {
    * removing it would leave unresolved.
    */
   public static List<Dependent> dependents(Project project, UUID owner, Capabilities capabilities) {
+    return dependents(new ProjectModels.FromDisk(project, capabilities), owner);
+  }
+
+  /**
+   * {@link #dependents(Project, UUID, Capabilities)} read from {@code source}: only the reference
+   * tables, so a model that is not in memory costs its root record.
+   */
+  public static List<Dependent> dependents(SavedModelSource source, UUID owner) {
+    source.refresh();
     var out = new ArrayList<Dependent>();
+    var project = source.project();
     for (var m : project.models()) {
       if (m.id().equals(owner)) continue;
-      var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() == null) continue;
-      var s = load.snapshot();
       var count =
-          (int) ForeignRefs.of(s).values().stream().filter(e -> owner.equals(e.model())).count();
-      if (count > 0) out.add(new Dependent(m, Names.name(s, s.modelId()), count));
+          (int) source.references(m).values().stream().filter(e -> owner.equals(e.model())).count();
+      if (count == 0) continue;
+      var name =
+          source.inMemory(m).map(s -> Names.name(s, s.modelId())).orElseGet(() -> project.name(m));
+      out.add(new Dependent(m, name, count));
     }
     out.sort(Comparator.comparing(Dependent::modelName));
     return out;

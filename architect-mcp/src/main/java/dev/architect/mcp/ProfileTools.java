@@ -537,7 +537,7 @@ public final class ProfileTools implements McpTools {
             p -> {
               var usages =
                   dev.architect.project.ProjectReferences.usages(
-                      p, s.modelId(), Set.of(id), runtime.capabilities());
+                      savedModels(p), s.modelId(), Set.of(id));
               for (var u : usages.incoming()) {
                 var o = new LinkedHashMap<String, Object>();
                 o.put("modelId", u.model().id().toString());
@@ -560,6 +560,16 @@ public final class ProfileTools implements McpTools {
     out.put("otherModels", other);
     out.put("otherDiagrams", otherDiagrams);
     return out;
+  }
+
+  /**
+   * The project's models as saved: an open session's shared saved models (open models from memory),
+   * else each model of {@code p} read once.
+   */
+  private dev.architect.project.SavedModelSource savedModels(dev.architect.project.Project p) {
+    if (source.session().map(x -> x.state().foreign()).orElse(null)
+        instanceof dev.architect.project.ProjectModels view) return view.source();
+    return new dev.architect.project.ProjectModels.FromDisk(p, runtime.capabilities());
   }
 
   /** The project holding the model, if any (docs/projects.md). */

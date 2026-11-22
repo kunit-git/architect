@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Models of one project open side by side (docs/projects.md): each sees the others as saved, and a
- * save of one renews the view of the others.
+ * Models of one project open side by side (docs/projects.md): each sees the others as saved, from
+ * one shared {@link SavedModels}, and a save of one refreshes the models that depend on it.
  */
 class OpenModelsTest {
   static final ApplicationRuntime RUNTIME = ApplicationRuntime.standard();
@@ -46,7 +46,7 @@ class OpenModelsTest {
   }
 
   @Test
-  void twoModelsOpenSideBySideAndASaveRenewsTheOthersView() throws Exception {
+  void twoModelsOpenSideBySideAndASaveRefreshesTheModelsThatDependOnIt() throws Exception {
     var events = new ArrayList<String>();
     try (var models = new OpenModels(project(), new ModelSessions(RUNTIME))) {
       models.addListener(
@@ -81,10 +81,36 @@ class OpenModelsTest {
       search.save();
       assertEquals("Search", landscape.state().foreign().find(team).orElseThrow().modelName());
       assertTrue(search.state().foreign().find(ServicesModel.PAYMENTS).isPresent());
+      // Landscape references nothing in Search: its state, cached findings included, is kept.
+      assertEquals(List.of("opened", "opened"), events);
+
+      // Search references Landscape's Payments: a save of Landscape refreshes Search.
+      var service =
+          search
+              .execute(
+                  new CreateItem(
+                      new StereotypeId(TestProfiles.SERVICES, "Service"),
+                      team,
+                      Map.of("name", new Text("Indexer"))))
+              .created()
+              .getFirst();
+      search.execute(
+          dev.architect.commands.generic.SetValue.of(
+              service,
+              "onCall",
+              new dev.architect.model.generic.Value.Ref(ServicesModel.PAYMENTS)));
+      var before = search.state();
+      addTeam(landscape, "Platform");
+      landscape.save();
+      assertEquals(List.of("opened", "opened", "refreshed"), events);
+      assertNotSame(before, search.state(), "findings are computed again");
+      assertEquals(before.snapshot(), search.state().snapshot());
+      // Nothing of either model was read from disk: both are open.
+      assertEquals(0, models.saved().readFromDisk());
 
       models.close(searchId);
       assertFalse(models.isOpen(searchId));
-      assertEquals(List.of("opened", "opened", "refreshed", "refreshed", "closed"), events);
+      assertEquals(List.of("opened", "opened", "refreshed", "closed"), events);
     }
   }
 

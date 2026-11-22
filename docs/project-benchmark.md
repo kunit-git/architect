@@ -111,20 +111,61 @@ Open, the disk check, Review, the edit and the heap are within noise of the base
   canvases reload their neighbours once rather than after each of the 3 saves: 56 loads instead
   of 126. The p95 of 8.5 s is one slow iteration; the max equals it.
 
+## 2026-11-22, macOS, scale 1.0, after phase 2
+
+Same machine, seed and project. Every model now sees the others through one shared `SavedModels`:
+open models from memory, others read once.
+
+| Step | Baseline (ms) | After phase 2 (ms) | Model loads after phase 2 |
+| --- | ---: | ---: | --- |
+| Open project and all models (cold, once) | 6067 | 1459 | 8 (GenericStore.open 8), was 57 |
+| Find Usages | 1257.4 / 1264.3 / 1264.3 | 4.0 / 5.1 / 5.1 | 0, was 14 |
+| Git view refresh | 866.9 / 878.1 / 878.1 | 87.5 / 99.1 / 99.1 | 0 |
+| Save one edit (A1, including refresh) | 5109.5 / 5353.1 / 5353.1 | 201.2 / 202.7 / 202.7 | 0, was 49 |
+| Save All, 3 dirty models | 13074.1 / 13380.3 / 13380.3 | 167.5 / 172.9 / 172.9 | 0, was 126 |
+| Disk check after a save | 64.8 / 68.6 / 68.6 | 68.3 / 70.2 / 70.2 | 1 (Session.checkDisk 1) |
+| Review compare with HEAD (A8) | 836.1 / 844.2 / 844.2 | 840.8 / 881.2 / 881.2 | 1 (Git.loadGeneric 1) |
+| Edit in A8 (including refresh) | 212.3 / 219.0 / 219.0 | 222.7 / 226.2 / 226.2 | |
+| Review diff after that edit (A8) | 2.2 / 2.5 / 2.5 | 2.3 / 2.6 / 2.6 | |
+
+| Live heap after a full GC | Baseline (MiB) | After phase 2 (MiB) |
+| --- | ---: | ---: |
+| before opening | 11 | 11 |
+| 1 model open | 17 | 17 |
+| 4 models open | 134 | 32 |
+| all 8 models open | 294 | 61 |
+| after the saves | 326 | 62 |
+| at the end | 300 | 68 |
+
+- **No step reads another model from disk** when every model is open: open, Find Usages, save and
+  Save All do one load per model opened and nothing else.
+- **Save** meets its 1 s target (0.2 s, including the refresh). Save All is faster than one save
+  was before: the dependents' refresh happens once, at the end.
+- **Find Usages** (4 ms) meets its 100 ms target without the per-snapshot reverse index of plan
+  step 2.7: only the models whose reference table lists the target are scanned, in memory.
+- **Memory grows in line with the model count:** about 7.5 MiB per model at this size, one copy
+  each. 61 MiB for 8 models, against 294 MiB before.
+- **Unchanged:** the ordinary edit (still above its 100 ms target: the refresh rebuilds every open
+  model's trees and views; phase 6.3), Review compare (phase 4) and the disk check (phase 3).
+
 ### Load-count tests
 
 `ProjectLoadCountTest` (standard suite) pins the same behaviour on a 3-model project, by reason:
 
 | Action | Loads today |
 | --- | --- |
-| Open 3 models | GenericStore.open 3, ProjectModels.index 4 |
-| Find Usages | ProjectReferences.usages 2, ProjectModels.index 2 (phase 1.2; was incoming 2, shown 2) |
+| Open 3 models | GenericStore.open 3 (phase 2; was also ProjectModels.index 4) |
+| Find Usages | none (phase 2; was incoming 2, shown 2, index 2) |
 | Git view refresh | none, and 3 git processes (phase 1.1, 1.4; was Project.name 3) |
-| Save one edit, other models show A1 on open diagrams | ProjectModels.index 4 (during the save) |
-| Same, without foreign views: the first edit in another model afterwards | ProjectModels.index 2 |
+| Save one edit, other models show A1 on open diagrams | none (phase 2; was ProjectModels.index 4) |
+| Same, without foreign views: the first edit in another model afterwards | none (phase 2; was ProjectModels.index 2) |
+| Open A1 and A3 only: A2, which A3 references, is read once | GenericStore.open 2, SavedModels.load 1 |
+| Then Find Usages, A2 unchanged / after its files changed | none / SavedModels.load 1 |
 | Review compare | Git.loadGeneric 1 |
 
-It also checks that a save and a Save All each send the window one workspace event (phase 1.3).
+It also checks that a save and a Save All each send the window one workspace event (phase 1.3),
+that other models are seen as saved (an unsaved reference or rename shows only after its save), and
+that a save refreshes only the models that depend on the saved one.
 Each improvement lowers its expected count in the same change.
 
 To see who asked for each load in a running application, use `-Darchitect.trace.loads=true`. It

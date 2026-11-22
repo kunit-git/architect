@@ -14,8 +14,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * The models of one project open for editing side by side (docs/projects.md): the desktop window
  * and an MCP server each hold one. Every model is opened through {@link ModelSessions}; another
- * model is seen as saved, so a save of one model (or a model added to the project) gives every
- * other open model a fresh view of the project.
+ * model is seen as saved.
+ *
+ * <p>All open models share one {@link SavedModels}: each sees the others through a {@link
+ * ProjectModels} view of it, which serves open models from memory and reads a model that is not
+ * open once. When a model's saved state changes (save, reload, recovery), only the open models
+ * whose reference table points into it are {@linkplain Listener#refreshed refreshed}: their cached
+ * findings are dropped. The others keep their state.
  *
  * <p>Closing never asks about unsaved changes: the caller decides (the desktop prompts, MCP
  * refuses).
@@ -27,19 +32,31 @@ public final class OpenModels implements AutoCloseable {
 
     void closed(UUID model);
 
-    /** {@code model}'s view of the other models was renewed (its {@code foreign()} changed). */
+    /**
+     * Another model that {@code model} references or shows changed as saved, or the project's
+     * models changed: {@code model}'s findings and drawn foreign items are computed again.
+     */
     default void refreshed(UUID model) {}
   }
 
   private final ModelSessions sessions;
+  private final SavedModels saved;
   private Project project;
   private final Map<UUID, Session> open = new LinkedHashMap<>();
+  private final Map<UUID, ProjectModels> views = new HashMap<>();
   private final Map<UUID, Runnable> saveHooks = new HashMap<>();
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
   public OpenModels(Project project, ModelSessions sessions) {
     this.project = Objects.requireNonNull(project);
     this.sessions = Objects.requireNonNull(sessions);
+    this.saved = new SavedModels(this::project, this::get, sessions.runtime().capabilities());
+    saved.onChanged(this::changedOnDisk);
+  }
+
+  /** The project's models as saved, shared by the open models' views (open ones from memory). */
+  public SavedModels saved() {
+    return saved;
   }
 
   public void addListener(Listener listener) {
@@ -59,7 +76,8 @@ public final class OpenModels implements AutoCloseable {
     synchronized (this) {
       project = Project.open(project.root());
     }
-    refreshAll(null);
+    saved.refresh();
+    refresh(all().keySet());
   }
 
   /** The open models in opening order. */
@@ -96,10 +114,13 @@ public final class OpenModels implements AutoCloseable {
               .model(model)
               .orElseThrow(
                   () -> new ProjectException("NOT_FOUND", "The project has no model " + model));
-      session = sessions.open(project.folder(entry), options);
-      add(model, session);
+      var view = new ProjectModels(saved, model);
+      session = sessions.open(project.folder(entry), options, view);
+      saved.forget(model);
+      add(model, session, view);
     }
     for (var l : listeners) l.opened(model, session);
+    saved.refresh();
     return session;
   }
 
@@ -114,9 +135,8 @@ public final class OpenModels implements AutoCloseable {
       project = created.project();
       entry = created.model();
     }
-    var session = open(entry.id());
-    refreshAll(entry.id());
-    return session;
+    // No open model can reference the new one yet; their views list it from now on.
+    return open(entry.id());
   }
 
   /** Closes {@code model}, discarding unsaved changes; nothing happens when it is not open. */
@@ -125,8 +145,9 @@ public final class OpenModels implements AutoCloseable {
     synchronized (this) {
       session = open.remove(model);
       if (session == null) return;
+      views.remove(model);
       var hook = saveHooks.remove(model);
-      if (hook != null) session.removeSaveListener(hook);
+      if (hook != null) session.removeSavedListener(hook);
     }
     try {
       session.close();
@@ -150,26 +171,54 @@ public final class OpenModels implements AutoCloseable {
     if (failure != null) throw failure;
   }
 
-  private void add(UUID model, Session session) {
+  private void add(UUID model, Session session, ProjectModels view) {
     open.put(model, session);
-    Runnable hook = () -> refreshAll(model);
+    views.put(model, view);
+    Runnable hook = () -> savedChanged(model);
     saveHooks.put(model, hook);
-    session.addSaveListener(hook);
+    session.addSavedListener(hook);
   }
 
-  /** Gives every open model except {@code saved} a fresh view of the other models as saved. */
-  private void refreshAll(UUID saved) {
-    Map<UUID, Session> others;
-    Project current;
-    synchronized (this) {
-      others = new LinkedHashMap<>(open);
-      current = project;
+  /**
+   * {@code changed}'s saved state changed: refreshes the open models that depend on it, by their
+   * current reference table (which lists every target of their unsaved edits too).
+   */
+  private void savedChanged(UUID changed) {
+    refresh(dependents(Set.of(changed)));
+    // A save is also when models that are not open are checked against their files, as each save
+    // renewed every view before (changedOnDisk refreshes their dependents).
+    saved.refresh();
+  }
+
+  /** Models that are not open changed on disk: refreshes the open models that depend on them. */
+  private void changedOnDisk(Set<UUID> changed) {
+    refresh(dependents(changed));
+  }
+
+  /** The open models, other than {@code changed}, whose reference table points into one of them. */
+  private List<UUID> dependents(Set<UUID> changed) {
+    var out = new ArrayList<UUID>();
+    for (var e : all().entrySet()) {
+      if (changed.contains(e.getKey())) continue;
+      var references =
+          dev.architect.profiles.model.ForeignRefs.models(e.getValue().state().snapshot());
+      if (changed.stream().anyMatch(references::contains)) out.add(e.getKey());
     }
-    others.remove(saved);
-    var caps = sessions.runtime().capabilities();
-    for (var e : others.entrySet()) {
-      e.getValue().setForeignModels(new ProjectModels(current, e.getKey(), caps));
-      for (var l : listeners) l.refreshed(e.getKey());
+    return out;
+  }
+
+  /** Drops the cached findings of {@code models}, which see the others through their views. */
+  private void refresh(Collection<UUID> models) {
+    for (var model : models) {
+      Session session;
+      ProjectModels view;
+      synchronized (this) {
+        session = open.get(model);
+        view = views.get(model);
+      }
+      if (session == null) continue;
+      session.setForeignModels(view);
+      for (var l : listeners) l.refreshed(model);
     }
   }
 }

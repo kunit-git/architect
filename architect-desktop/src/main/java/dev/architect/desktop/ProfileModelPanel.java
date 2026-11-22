@@ -586,7 +586,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var env = state.snapshot().environment();
     var usages =
         dev.architect.project.ProjectReferences.usages(
-            project, state.snapshot().modelId(), Set.of(id), workspace.runtime().capabilities());
+            savedModels(), state.snapshot().modelId(), Set.of(id));
     for (var u : usages.incoming()) {
       foreignUsages.put(u.item(), u.model());
       var property =
@@ -1636,8 +1636,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     }
     var dependents = new java.util.LinkedHashSet<String>();
     for (var entry : entries)
-      for (var d :
-          dev.architect.project.ProjectReferences.dependents(project, entry.id(), capabilities))
+      for (var d : dev.architect.project.ProjectReferences.dependents(savedModels(), entry.id()))
         if (!removed.contains(d.model().id())) dependents.add(d.modelName());
     if (!dependents.isEmpty()) {
       message.append(
@@ -2785,7 +2784,18 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   List<dev.architect.project.ProjectReferences.Incoming> referencesFromOtherModels(Set<UUID> ids) {
     if (project == null || !workspace.isOpen()) return List.of();
     return dev.architect.project.ProjectReferences.incoming(
-        project, workspace.state().snapshot().modelId(), ids, workspace.runtime().capabilities());
+        savedModels(), workspace.state().snapshot().modelId(), ids);
+  }
+
+  /**
+   * The project's models as saved: the window's shared saved models (open models from memory), or
+   * each model read once when the window has no open models of the project.
+   */
+  private dev.architect.project.SavedModelSource savedModels() {
+    var open = workspace.openModels();
+    if (open != null) return open.saved();
+    return new dev.architect.project.ProjectModels.FromDisk(
+        project, workspace.runtime().capabilities());
   }
 
   void selectAll() {

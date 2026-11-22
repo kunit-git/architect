@@ -30,7 +30,10 @@ public final class Session implements AutoCloseable {
   private final Capabilities capabilities;
   private final Editor editor;
   private GenericStore store;
-  private Snapshot clean;
+
+  /** The state as last loaded or saved; read without the session's lock. */
+  private volatile Snapshot clean;
+
   private Status status = Status.OPEN;
 
   /** How the store writes; replaced only by fault-injection tests. */
@@ -40,15 +43,32 @@ public final class Session implements AutoCloseable {
 
   Saver saver = GenericStore::save;
 
-  private final List<Runnable> saveListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+  private final List<Runnable> savedListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-  /** Runs {@code listener} after every successful {@link #save()}, on the saving thread. */
-  public void addSaveListener(Runnable listener) {
-    saveListeners.add(Objects.requireNonNull(listener));
+  /**
+   * Runs {@code listener} whenever the {@linkplain #savedSnapshot saved state} changed: after every
+   * successful {@link #save()}, and after a reload or recovery that adopted the files. Runs on the
+   * thread that changed it, holding the session's lock.
+   */
+  public void addSavedListener(Runnable listener) {
+    savedListeners.add(Objects.requireNonNull(listener));
   }
 
-  public void removeSaveListener(Runnable listener) {
-    saveListeners.remove(listener);
+  public void removeSavedListener(Runnable listener) {
+    savedListeners.remove(listener);
+  }
+
+  /**
+   * The model as last loaded or saved: what the files hold, as far as this session knows, and what
+   * the project's other models see (docs/projects.md). Immutable and read without I/O or the
+   * session's lock; a later save, reload or recovery replaces it.
+   */
+  public Snapshot savedSnapshot() {
+    return clean;
+  }
+
+  private void savedChanged() {
+    for (var listener : savedListeners) listener.run();
   }
 
   private Session(
@@ -207,7 +227,7 @@ public final class Session implements AutoCloseable {
       if (store.isRecoveryRequired()) status = Status.RECOVERY_REQUIRED;
       throw e;
     }
-    for (var listener : saveListeners) listener.run();
+    savedChanged();
     return result;
   }
 
@@ -290,6 +310,7 @@ public final class Session implements AutoCloseable {
     var applied = Delta.between(current, next);
     editor.reload(
         next, disk.snapshot(), discardLocal ? "Reload from disk" : "Reload external changes");
+    savedChanged();
     return new Reload(Reload.Outcome.RELOADED, changed, new TreeSet<>(), List.of(), applied);
   }
 
@@ -338,6 +359,7 @@ public final class Session implements AutoCloseable {
     clean = disk;
     editor.reload(merge.merged(), disk, "Recover interrupted save");
     status = Status.OPEN;
+    savedChanged();
     return new Reload(
         Reload.Outcome.RELOADED,
         new TreeSet<>(),

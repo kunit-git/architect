@@ -59,6 +59,18 @@ public final class ModelSessions {
   }
 
   /**
+   * Opens {@code model} for editing, seeing the other models of its project through {@code foreign}
+   * (the project's shared saved models, {@link OpenModels}).
+   */
+  public Session open(
+      Path model, OpenOptions options, dev.architect.profiles.model.ForeignModels foreign)
+      throws IOException {
+    var session =
+        Session.open(model, runtime.capabilities(), options.ids(), options.historyLimit());
+    return attached(session, () -> foreign);
+  }
+
+  /**
    * Creates a model selecting {@code environment}'s root profile in an absent or empty directory,
    * and opens it as {@link #open} does.
    */
@@ -82,10 +94,18 @@ public final class ModelSessions {
   }
 
   private Session attached(Session session, Path folder) throws IOException {
+    return attached(
+        session,
+        () ->
+            ProjectModels.forModel(
+                folder, session.state().snapshot().modelId(), runtime.capabilities()));
+  }
+
+  private Session attached(
+      Session session, Supplier<dev.architect.profiles.model.ForeignModels> foreign)
+      throws IOException {
     try {
-      session.setForeignModels(
-          ProjectModels.forModel(
-              folder, session.state().snapshot().modelId(), runtime.capabilities()));
+      session.setForeignModels(foreign.get());
       return session;
     } catch (RuntimeException | Error e) {
       try {
