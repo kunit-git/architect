@@ -245,7 +245,7 @@ public final class ProjectTools implements McpTools {
   private ModelEntry entry(String key) {
     var project = host.project();
     return project
-        .find(key, runtime.capabilities())
+        .find(key)
         .orElseThrow(
             () ->
                 new ToolError(

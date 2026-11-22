@@ -82,18 +82,10 @@ class ProjectLoadCountTest {
     Edt.run(() -> panel.navigate(hub));
     settle();
     var loads = loads(() -> panel.showUsages(hub));
-    // Each of incoming and shown reads both other models; labelling the results resolves A1's
-    // foreign items, which reads them a third time. Target (phase 2): nothing, every model is open.
-    assertEquals(
-        counts(
-            "ProjectModels.index",
-            2,
-            "ProjectReferences.incoming",
-            2,
-            "ProjectReferences.shown",
-            2),
-        loads,
-        "loads");
+    // One pass reads both other models for references and diagrams (phase 1.2); labelling the
+    // results resolves A1's foreign items, which reads them again. Target (phase 2): nothing,
+    // every model is open.
+    assertEquals(counts("ProjectModels.index", 2, "ProjectReferences.usages", 2), loads, "loads");
     Edt.run(
         () -> {
           var shown = panel.usages().usageList().getModel();
@@ -105,11 +97,20 @@ class ProjectLoadCountTest {
   }
 
   @Test
-  void theGitViewLoadsEveryModelForItsName() throws Exception {
+  void theGitViewLoadsNoModel() throws Exception {
     openAll();
+    long processes = dev.architect.git.Git.processes();
     var loads = loads(() -> panel.git().refresh());
-    // Target (phase 1.1): nothing; names come from the sessions or GenericReader.summary.
-    assertEquals(counts("Project.name", 3), loads, "loads");
+    // Names come from the sessions or GenericReader.summary (phase 1.1).
+    assertEquals(counts(), loads, "loads");
+    // git version and rev-parse to open the repository, one status for branch and files (1.4).
+    assertEquals(3, dev.architect.git.Git.processes() - processes, "git processes");
+    // An open model is named by its session: no summary read either.
+    Edt.run(
+        () ->
+            assertEquals(
+                List.of("A1", "A2", "A3"),
+                panel.gitActions().folders(panel.project()).stream().map(m -> m.name()).toList()));
   }
 
   @Test
@@ -172,6 +173,72 @@ class ProjectLoadCountTest {
                       "Type", List.of(SetValue.of(attribute, "type", new Value.Ref(hub)))));
             });
     return List.of(save, edit);
+  }
+
+  /** The workspace events {@code action} sends: "workspace" and "model" per event, in order. */
+  List<String> events(Edt.Task action) throws Exception {
+    var out = new ArrayList<String>();
+    var listener =
+        new ProfileModelWorkspace.Listener() {
+          @Override
+          public void modelChanged(dev.architect.commands.generic.Event event) {
+            out.add("model");
+          }
+
+          @Override
+          public void workspaceChanged() {
+            out.add("workspace");
+          }
+        };
+    Edt.run(() -> panel.workspace().addListener(listener));
+    try {
+      Edt.run(action);
+    } finally {
+      Edt.run(() -> panel.workspace().removeListener(listener));
+    }
+    return out;
+  }
+
+  @Test
+  void aSaveRefreshesTheWindowOnce() throws Exception {
+    openAll();
+    var hub = fixture.hubClass();
+    Edt.run(() -> panel.navigate(hub));
+    Edt.run(
+        () ->
+            assertEquals(
+                Optional.empty(),
+                panel.tryExecute(
+                    "Rename", List.of(SetValue.of(hub, "name", new Value.Text("Hub"))))));
+    // The save's own event and each other model's renewed view arrive as one (phase 1.3).
+    assertEquals(List.of("workspace"), events(() -> assertTrue(panel.save())));
+  }
+
+  @Test
+  void saveAllRefreshesOnceAndKeepsTheActiveModel() throws Exception {
+    openAll();
+    var models = Edt.call(() -> panel.workspace().models());
+    for (var model : models) {
+      var root = Edt.call(() -> model.state().snapshot().modelId());
+      Edt.run(
+          () -> {
+            panel.workspace().activate(root);
+            assertEquals(
+                Optional.empty(),
+                panel.tryExecute(
+                    "Rename",
+                    List.of(SetValue.of(root, "name", new Value.Text(model.name() + "x")))));
+          });
+    }
+    var active = Edt.call(() -> panel.workspace().active());
+    assertEquals(models.getLast(), active);
+    Edt.run(() -> panel.workspace().activate(models.getFirst().modelId()));
+    assertEquals(List.of("workspace"), events(() -> assertTrue(panel.saveAll())));
+    Edt.run(
+        () -> {
+          assertSame(models.getFirst(), panel.workspace().active());
+          for (var model : models) assertFalse(model.session().isDirty(), model.name());
+        });
   }
 
   @Test

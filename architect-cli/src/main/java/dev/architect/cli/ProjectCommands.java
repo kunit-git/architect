@@ -219,7 +219,7 @@ final class ProjectCommands {
           load.snapshot() == null
               ? "cannot be read; run 'project validate'"
               : load.snapshot().manifest().profile() + "@" + load.snapshot().manifest().version();
-      out.println("  " + m.path() + "  " + project.name(m, capabilities) + "  " + detail);
+      out.println("  " + m.path() + "  " + project.name(m) + "  " + detail);
     }
     out.println("Profiles:");
     var library = project.profiles().repository().all();
@@ -465,12 +465,12 @@ final class ProjectCommands {
       Project project, String key, Path moveTo, boolean force, PrintStream out, PrintStream err)
       throws IOException {
     var capabilities = ModelCommands.RUNTIME.capabilities();
-    var entry = project.find(key, capabilities);
+    var entry = project.find(key);
     if (entry.isEmpty()) {
       err.println("No single model '" + key + "' in project '" + project.name() + "'");
       return ModelCommands.FAILED;
     }
-    var name = project.name(entry.get(), capabilities);
+    var name = project.name(entry.get());
     var dependents =
         dev.architect.project.ProjectReferences.dependents(project, entry.get().id(), capabilities);
     if (!dependents.isEmpty()) {

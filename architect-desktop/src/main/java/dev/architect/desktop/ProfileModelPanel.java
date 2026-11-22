@@ -584,7 +584,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var out = new ArrayList<Dialogs.Choice>();
     var state = workspace.state();
     var env = state.snapshot().environment();
-    for (var u : referencesFromOtherModels(Set.of(id))) {
+    var usages =
+        dev.architect.project.ProjectReferences.usages(
+            project, state.snapshot().modelId(), Set.of(id), workspace.runtime().capabilities());
+    for (var u : usages.incoming()) {
       foreignUsages.put(u.item(), u.model());
       var property =
           state
@@ -600,12 +603,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
               "refers to it as " + property + " (another model)",
               null));
     }
-    for (var d :
-        dev.architect.project.ProjectReferences.shown(
-            project,
-            workspace.state().snapshot().modelId(),
-            Set.of(id),
-            workspace.runtime().capabilities())) {
+    for (var d : usages.shown()) {
       foreignUsages.put(d.diagram(), d.model());
       out.add(
           new Dialogs.Choice(
@@ -1599,9 +1597,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         dialogs.chooseMany(
             "Remove models",
             "Remove which models from '" + project.name() + "'?",
-            models.stream()
-                .map(m -> project.name(m, capabilities) + "  (" + m.path() + ")")
-                .toList());
+            models.stream().map(m -> project.name(m) + "  (" + m.path() + ")").toList());
     if (picks.isEmpty()) return false;
     return removeModels(picks.stream().map(models::get).toList());
   }
@@ -1619,7 +1615,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   private boolean removeModels(List<dev.architect.project.ProjectManifest.ModelEntry> entries) {
     var capabilities = workspace.runtime().capabilities();
     var removed = entries.stream().map(e -> e.id()).collect(java.util.stream.Collectors.toSet());
-    var names = entries.stream().map(e -> project.name(e, capabilities)).toList();
+    var names = entries.stream().map(e -> project.name(e)).toList();
     var message = new StringBuilder();
     if (entries.size() == 1) {
       message.append(
@@ -1836,16 +1832,20 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
               + result.deleted().size()
               + " deleted");
       return true;
-    } catch (ExternalChangeException e) {
-      dialogs.error(
-          "Files changed on disk",
-          "Model files changed since they were loaded; nothing was written. Reload first.\n"
-              + String.join("\n", e.paths()));
     } catch (IOException e) {
-      dialogs.error("Save failed", String.valueOf(e.getMessage()));
+      saveFailed(e);
     }
     updateTitle();
     return false;
+  }
+
+  private void saveFailed(IOException e) {
+    if (e instanceof ExternalChangeException x)
+      dialogs.error(
+          "Files changed on disk",
+          "Model files changed since they were loaded; nothing was written. Reload first.\n"
+              + String.join("\n", x.paths()));
+    else dialogs.error("Save failed", String.valueOf(e.getMessage()));
   }
 
   /** Closes the active model, asking about unsaved changes; false if the user cancelled. */
@@ -1896,20 +1896,52 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     return true;
   }
 
-  /** Saves every open model with unsaved changes; false when one failed. */
+  /**
+   * Saves every open model with unsaved changes, in opening order, then refreshes once; the active
+   * model stays active unless a save fails, which stops there and activates the model it failed
+   * for. False when one failed.
+   */
   @Override
   public boolean saveAll() {
-    var active = workspace.active();
+    if (!workspace.isOpen()) return true;
+    if (!documentation.commitPendingEdit()) return false;
+    long start = System.nanoTime();
+    var failed =
+        new Object() {
+          ModelWorkspace model;
+          IOException error;
+        };
+    int saved;
     try {
-      for (var model : workspace.models()) {
-        if (!model.session().isDirty()) continue;
-        workspace.activate(model.modelId());
-        if (!save()) return false;
-      }
-      return true;
-    } finally {
-      if (active.isOpen()) workspace.activate(active.modelId());
+      saved =
+          workspace.batch(
+              () -> {
+                int n = 0;
+                for (var model : workspace.models()) {
+                  if (!model.session().isDirty()) continue;
+                  try {
+                    workspace.save(model);
+                    n++;
+                  } catch (IOException e) {
+                    failed.model = model;
+                    failed.error = e;
+                    break;
+                  }
+                }
+                return n;
+              });
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e); // the batch catches every save's failure
     }
+    Trace.log("save all in window (including refresh): %.0f ms", Trace.ms(start));
+    if (failed.model != null) {
+      workspace.activate(failed.model.modelId());
+      saveFailed(failed.error);
+      updateTitle();
+      return false;
+    }
+    setStatus(saved == 0 ? "Nothing to save" : "Saved " + saved + " model(s)");
+    return true;
   }
 
   boolean prepareExit() {

@@ -281,7 +281,7 @@ final class GitCommands {
     var capabilities = Installation.RUNTIME.capabilities();
     var out = new ArrayList<Git.ModelFolder>();
     for (var entry : project.models())
-      out.add(new Git.ModelFolder(entry.path(), entry.id(), project.name(entry, capabilities)));
+      out.add(new Git.ModelFolder(entry.path(), entry.id(), project.name(entry)));
     return out;
   }
 

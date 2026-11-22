@@ -32,19 +32,35 @@ public final class Git {
   private final String prefix;
   private final String version;
 
+  /**
+   * The work tree's own Git directory ({@code .git}, or {@code .git/worktrees/<name>} for a linked
+   * work tree), which holds {@code MERGE_HEAD} and the other files of an operation in progress.
+   */
+  private final Path gitDir;
+
+  /**
+   * Whether refs live in a reftable, where {@code REBASE_HEAD}, {@code CHERRY_PICK_HEAD} and {@code
+   * REVERT_HEAD} are refs rather than files of {@link #gitDir}.
+   */
+  private final boolean reftable;
+
   private Git(
       String executable,
       Map<String, String> environment,
       Path workTree,
       Path modelDir,
       String prefix,
-      String version) {
+      String version,
+      Path gitDir,
+      Path commonDir) {
     this.executable = executable;
     this.environment = environment;
     this.workTree = workTree;
     this.modelDir = modelDir;
     this.prefix = prefix;
     this.version = version;
+    this.gitDir = gitDir;
+    this.reftable = Files.isDirectory(commonDir.resolve("reftable"));
   }
 
   /** The repository of a model directory, using the {@code git} found on the PATH. */
@@ -82,7 +98,17 @@ public final class Git {
     Output located;
     try {
       located =
-          run(executable, env, dir, List.of("rev-parse", "--show-toplevel", "--show-prefix"), null);
+          run(
+              executable,
+              env,
+              dir,
+              List.of(
+                  "rev-parse",
+                  "--show-toplevel",
+                  "--show-prefix",
+                  "--absolute-git-dir",
+                  "--git-common-dir"),
+              null);
     } catch (IOException e) {
       throw new GitException("Cannot run Git in " + dir + ": " + e.getMessage());
     }
@@ -90,10 +116,12 @@ public final class Git {
       throw new GitException(
           dir + " is not inside a Git work tree", located.exitCode(), located.error());
     var lines = located.text().split("\n", -1);
-    if (lines.length < 2) throw new GitException("Unexpected rev-parse output: " + located.text());
+    if (lines.length < 4) throw new GitException("Unexpected rev-parse output: " + located.text());
     var top = Path.of(lines[0].trim());
     var prefix = lines[1].trim();
-    return new Git(executable, env, top, dir, prefix, version);
+    var gitDir = Path.of(lines[2].trim());
+    var commonDir = dir.resolve(lines[3].trim()).normalize();
+    return new Git(executable, env, top, dir, prefix, version, gitDir, commonDir);
   }
 
   /**
@@ -165,29 +193,29 @@ public final class Git {
 
   // ---- state and status -------------------------------------------------------------------
 
-  /** Branch, HEAD, upstream distance and any operation in progress with its three revisions. */
+  /**
+   * Branch, HEAD, upstream distance and any operation in progress with its three revisions. One
+   * {@code git status} gives the branch; an operation is read from its files in the Git directory,
+   * so a repository with none in progress costs no further process.
+   */
   public RepositoryState state() throws IOException {
-    var branch = optional("symbolic-ref", "--quiet", "--short", "HEAD");
-    var head = commitId("HEAD");
-    String upstream = null;
-    int ahead = 0, behind = 0;
-    if (branch != null && head != null) {
-      upstream = optional("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}");
-      if (upstream != null) {
-        var counts = optional("rev-list", "--left-right", "--count", "HEAD...@{upstream}");
-        if (counts != null) {
-          var parts = counts.trim().split("\\s+");
-          ahead = Integer.parseInt(parts[0]);
-          behind = Integer.parseInt(parts[1]);
-        }
-      }
-    }
+    return state(porcelain(false).branch());
+  }
+
+  /** The {@code # branch.*} headers of {@code git status --porcelain=v2 --branch}. */
+  private record Branch(String branch, String head, String upstream, int ahead, int behind) {}
+
+  private RepositoryState state(Branch b) throws IOException {
+    var branch = b.branch();
+    var head = b.head();
+    var upstream = b.upstream();
+    int ahead = b.ahead(), behind = b.behind();
     var operation = Operation.NONE;
     MergeInputs inputs = null;
-    var mergeHead = commitId("MERGE_HEAD");
-    var rebaseHead = commitId("REBASE_HEAD");
-    var pickHead = commitId("CHERRY_PICK_HEAD");
-    var revertHead = commitId("REVERT_HEAD");
+    var mergeHead = operationHead("MERGE_HEAD");
+    var rebaseHead = operationHead("REBASE_HEAD");
+    var pickHead = operationHead("CHERRY_PICK_HEAD");
+    var revertHead = operationHead("REVERT_HEAD");
     if (mergeHead != null) {
       operation = Operation.MERGE;
       var heads = readGitFile("MERGE_HEAD").lines().filter(s -> !s.isBlank()).count();
@@ -257,22 +285,33 @@ public final class Git {
     return new RepositoryState(branch, head, operation, upstream, ahead, behind, inputs);
   }
 
-  private boolean isRebasing() throws IOException {
+  /**
+   * The commit an operation's head ({@code MERGE_HEAD}, {@code REBASE_HEAD}, …) names, or null when
+   * there is none. Only resolved when its file exists ({@code MERGE_HEAD} is a file in every ref
+   * format, the others in the files format).
+   */
+  private String operationHead(String name) throws IOException {
+    if (!Files.isRegularFile(gitDir.resolve(name)) && (name.equals("MERGE_HEAD") || !reftable))
+      return null;
+    return commitId(name);
+  }
+
+  private boolean isRebasing() {
     for (var dir : List.of("rebase-merge", "rebase-apply"))
-      if (Files.isDirectory(gitPath(dir))) return true;
+      if (Files.isDirectory(gitDir.resolve(dir))) return true;
     return false;
   }
 
   private String rebaseFile(String name) throws IOException {
     for (var dir : List.of("rebase-merge", "rebase-apply")) {
-      var file = gitPath(dir).resolve(name);
+      var file = gitDir.resolve(dir).resolve(name);
       if (Files.isRegularFile(file)) return Files.readString(file, StandardCharsets.UTF_8);
     }
     return null;
   }
 
   private String readGitFile(String name) throws IOException {
-    var file = gitPath(name);
+    var file = gitDir.resolve(name);
     return Files.isRegularFile(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
   }
 
@@ -303,11 +342,12 @@ public final class Git {
 
   /** Changed files of the whole work tree, model files first resolved to their records. */
   public RepositoryStatus status() throws IOException {
-    var state = state();
+    var porcelain = porcelain(true);
+    var state = state(porcelain.branch());
     var modelId = currentModelId();
     var model = new ArrayList<FileStatus>();
     var other = new ArrayList<FileStatus>();
-    for (var f : changedFiles()) {
+    for (var f : porcelain.files()) {
       if (f.path().startsWith(prefix)) {
         var modelPath = f.path().substring(prefix.length());
         model.add(inModel(f, modelPath, modelId));
@@ -337,7 +377,8 @@ public final class Git {
    * its own is reported with that repository's changes, which this repository cannot stage.
    */
   public ProjectStatus projectStatus(List<ModelFolder> models) throws IOException {
-    var state = state();
+    var porcelain = porcelain(true);
+    var state = state(porcelain.branch());
     var folders = new ArrayList<>(models);
     folders.sort(Comparator.comparing((ModelFolder m) -> m.path().length()).reversed());
     var grouped = new LinkedHashMap<ModelFolder, List<FileStatus>>();
@@ -356,7 +397,7 @@ public final class Git {
     var project = new ArrayList<FileStatus>();
     var outside = new ArrayList<FileStatus>();
     next:
-    for (var f : changedFiles()) {
+    for (var f : porcelain.files()) {
       if (!f.path().startsWith(prefix)) {
         outside.add(f);
         continue;
@@ -400,20 +441,55 @@ public final class Git {
         RecordRef.ofPath(modelPath, modelId).orElse(null));
   }
 
-  /** Every changed path of the work tree, without model information. */
-  private List<FileStatus> changedFiles() throws IOException {
+  /**
+   * One {@code git status}: the branch headers and every changed path, without model information.
+   */
+  private record Porcelain(Branch branch, List<FileStatus> files) {}
+
+  /**
+   * Runs {@code git status --porcelain=v2 --branch}; {@code untracked} lists untracked files, else
+   * only the branch and tracked changes are wanted.
+   */
+  private Porcelain porcelain(boolean untracked) throws IOException {
     var out =
         run(
-            List.of("status", "--porcelain=v2", "-z", "--untracked-files=all"),
+            List.of(
+                "status",
+                "--porcelain=v2",
+                "--branch",
+                "-z",
+                untracked ? "--untracked-files=all" : "--untracked-files=no"),
             null,
             Map.of("GIT_OPTIONAL_LOCKS", "0"));
     if (out.exitCode() != 0)
       throw new GitException("git status failed", out.exitCode(), out.error());
     var files = new ArrayList<FileStatus>();
+    String branch = null, head = null, upstream = null;
+    int ahead = 0, behind = 0;
+    boolean counted = false;
     var fields = out.text().split("\0", -1);
     for (int i = 0; i < fields.length; i++) {
       var line = fields[i];
       if (line.isEmpty()) continue;
+      if (line.startsWith("# branch.")) {
+        int space = line.indexOf(' ', 2);
+        if (space < 0) continue;
+        var key = line.substring(2, space);
+        var value = line.substring(space + 1);
+        switch (key) {
+          case "branch.oid" -> head = value.equals("(initial)") ? null : value;
+          case "branch.head" -> branch = value.equals("(detached)") ? null : value;
+          case "branch.upstream" -> upstream = value;
+          case "branch.ab" -> {
+            var parts = value.split(" ");
+            ahead = Integer.parseInt(parts[0].substring(1));
+            behind = Integer.parseInt(parts[1].substring(1));
+            counted = true;
+          }
+          default -> {}
+        }
+        continue;
+      }
       String path, original = null;
       char x, y;
       boolean unmerged = false;
@@ -449,7 +525,9 @@ public final class Git {
       }
       files.add(new FileStatus(path, original, x, y, unmerged, null, null));
     }
-    return files;
+    // Git lists an upstream that no longer exists without counts; like @{upstream}, report none.
+    if (branch == null || head == null || !counted) upstream = null;
+    return new Porcelain(new Branch(branch, head, upstream, ahead, behind), files);
   }
 
   /**
@@ -656,6 +734,17 @@ public final class Git {
 
   // ---- process plumbing -------------------------------------------------------------------
 
+  private static final java.util.concurrent.atomic.LongAdder PROCESSES =
+      new java.util.concurrent.atomic.LongAdder();
+
+  /**
+   * How many {@code git} processes this JVM has started; always counted, for tests and traces
+   * (PERFORMANCE_PLAN.md).
+   */
+  public static long processes() {
+    return PROCESSES.sum();
+  }
+
   record Output(int exitCode, byte[] stdout, String error) {
     String text() {
       return new String(stdout, StandardCharsets.UTF_8);
@@ -701,6 +790,7 @@ public final class Git {
     e.remove("GIT_WORK_TREE");
     e.remove("GIT_INDEX_FILE");
     e.putAll(env);
+    PROCESSES.increment();
     var process = builder.start();
     var stderr = new ByteArrayOutputStream();
     var errors =

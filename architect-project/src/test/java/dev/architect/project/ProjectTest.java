@@ -83,12 +83,9 @@ class ProjectTest {
         "DUPLICATE_MODEL",
         assertThrows(ProjectException.class, () -> again.importModel(source, NONE)).code());
     assertEquals(
-        imported.model(),
-        project.find("Shop landscape", NONE).orElseThrow(),
-        "found by model name");
-    assertEquals(imported.model(), project.find("shop-landscape", NONE).orElseThrow());
-    assertEquals(
-        imported.model(), project.find(imported.model().id().toString(), NONE).orElseThrow());
+        imported.model(), project.find("Shop landscape").orElseThrow(), "found by model name");
+    assertEquals(imported.model(), project.find("shop-landscape").orElseThrow());
+    assertEquals(imported.model(), project.find(imported.model().id().toString()).orElseThrow());
   }
 
   @Test

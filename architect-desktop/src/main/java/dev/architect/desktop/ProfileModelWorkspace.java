@@ -23,6 +23,10 @@ import javax.swing.SwingUtilities;
  * <p>Inside a project the models are opened through {@link OpenModels}: each sees the others as
  * saved, and a save renews the others' view. Call on the event dispatch thread; listeners are
  * notified there.
+ *
+ * <p>A save is one {@linkplain #batch batch}: the events it causes (its own, each other model's
+ * renewed view) reach the listeners as one {@link Listener#workspaceChanged}, so the window
+ * refreshes once per save rather than once per open model.
  */
 final class ProfileModelWorkspace implements AutoCloseable {
   interface Listener {
@@ -50,6 +54,15 @@ final class ProfileModelWorkspace implements AutoCloseable {
   private ModelWorkspace active;
   private Project project;
   private OpenModels openModels;
+
+  /** How many {@link #batch} calls are running; their events wait until the outermost ends. */
+  private int batchDepth;
+
+  /** A {@link Listener#workspaceChanged} waits for the batch to end. */
+  private boolean workspacePending;
+
+  /** The last model event held by the batch, or null. */
+  private Event modelPending;
 
   private final OpenModels.Listener refreshes =
       new OpenModels.Listener() {
@@ -299,7 +312,41 @@ final class ProfileModelWorkspace implements AutoCloseable {
   }
 
   SaveResult save() throws IOException {
-    return active.save();
+    return save(active);
+  }
+
+  /** Saves one open model, as one {@linkplain #batch batch}; the active model stays as it is. */
+  SaveResult save(ModelWorkspace model) throws IOException {
+    return batch(model::save);
+  }
+
+  /** Work whose listener events are held back, then sent once when the outermost batch ends. */
+  interface Batch<T> {
+    T run() throws IOException;
+  }
+
+  /**
+   * Runs {@code work} holding back listener events, then sends them at once: one {@link
+   * Listener#workspaceChanged} when any was due, which listeners answer with a full refresh, so the
+   * model events it would repeat are dropped; else the last {@link Listener#modelChanged}. Batches
+   * nest; only the outermost sends. Events still reach the listeners when {@code work} fails.
+   */
+  <T> T batch(Batch<T> work) throws IOException {
+    batchDepth++;
+    try {
+      return work.run();
+    } finally {
+      if (--batchDepth == 0) flush();
+    }
+  }
+
+  private void flush() {
+    boolean workspace = workspacePending;
+    var model = modelPending;
+    workspacePending = false;
+    modelPending = null;
+    if (workspace) fireWorkspaceChanged();
+    else if (model != null) fireModelChanged(model);
   }
 
   Reload reload() throws IOException {
@@ -312,7 +359,7 @@ final class ProfileModelWorkspace implements AutoCloseable {
     return new ModelWorkspace.Listener() {
       @Override
       public void modelChanged(Event event) {
-        for (var l : listeners) l.modelChanged(event);
+        fireModelChanged(event);
       }
 
       @Override
@@ -329,7 +376,19 @@ final class ProfileModelWorkspace implements AutoCloseable {
   }
 
   private void fireWorkspaceChanged() {
+    if (batchDepth > 0) {
+      workspacePending = true;
+      return;
+    }
     for (var l : listeners) l.workspaceChanged();
+  }
+
+  private void fireModelChanged(Event event) {
+    if (batchDepth > 0) {
+      modelPending = event;
+      return;
+    }
+    for (var l : listeners) l.modelChanged(event);
   }
 
   private static void onEdt(Runnable action) {

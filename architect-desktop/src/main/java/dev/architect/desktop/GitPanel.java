@@ -212,6 +212,7 @@ public final class GitPanel extends JPanel {
   public void refresh() {
     long start = System.nanoTime();
     var loads = dev.architect.storage.Trace.Loads.mark();
+    long processes = dev.architect.git.Git.processes();
     deferred.cancel();
     status = null;
     projectStatus = null;
@@ -285,8 +286,10 @@ public final class GitPanel extends JPanel {
     initialize.setVisible(noRepository);
     update();
     dev.architect.storage.Trace.log(
-        "git view refresh: %.0f ms, model loads %s",
-        dev.architect.storage.Trace.ms(start), loads.describe());
+        "git view refresh: %.0f ms, model loads %s, git processes %d",
+        dev.architect.storage.Trace.ms(start),
+        loads.describe(),
+        dev.architect.git.Git.processes() - processes);
   }
 
   private void update() {

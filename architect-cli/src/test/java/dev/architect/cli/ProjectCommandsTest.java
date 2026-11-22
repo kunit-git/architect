@@ -267,9 +267,8 @@ class ProjectCommandsTest {
             "--profile",
             "com.example.services"));
     var project = Project.open(p);
-    var search = project.find("Search", ModelCommands.RUNTIME.capabilities()).orElseThrow();
-    var landscape =
-        project.find("Shop landscape", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var search = project.find("Search").orElseThrow();
+    var landscape = project.find("Shop landscape").orElseThrow();
     var payments =
         dev.architect.storage.GenericReader.load(project.folder(landscape))
             .snapshot()
@@ -405,9 +404,8 @@ class ProjectCommandsTest {
             "--profile",
             "com.example.services"));
     var project = Project.open(p);
-    var search = project.find("Search", ModelCommands.RUNTIME.capabilities()).orElseThrow();
-    var landscape =
-        project.find("Shop landscape", ModelCommands.RUNTIME.capabilities()).orElseThrow();
+    var search = project.find("Search").orElseThrow();
+    var landscape = project.find("Shop landscape").orElseThrow();
     var payments =
         dev.architect.storage.GenericReader.load(project.folder(landscape))
             .snapshot()

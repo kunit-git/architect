@@ -1,6 +1,7 @@
 package dev.architect.desktop;
 
 import dev.architect.git.*;
+import dev.architect.profiles.model.Names;
 import dev.architect.project.Project;
 import dev.architect.project.ProjectException;
 import dev.architect.project.ProjectManifest;
@@ -108,12 +109,19 @@ public final class GitActions {
     return host.open(dir);
   }
 
-  /** The project's model folders, named, for {@link Git#projectStatus}. */
+  /**
+   * The project's model folders, named, for {@link Git#projectStatus}: an open model by its
+   * session, the others by their {@linkplain Project#name summary}. No model is loaded.
+   */
   List<Git.ModelFolder> folders(Project project) {
-    var capabilities = runtime().capabilities();
     var out = new ArrayList<Git.ModelFolder>();
-    for (var entry : project.models())
-      out.add(new Git.ModelFolder(entry.path(), entry.id(), project.name(entry, capabilities)));
+    for (var entry : project.models()) {
+      var name =
+          openState(entry.id())
+              .map(s -> Names.name(s.snapshot(), s.snapshot().modelId()))
+              .orElseGet(() -> project.name(entry));
+      out.add(new Git.ModelFolder(entry.path(), entry.id(), name));
+    }
     return out;
   }
 

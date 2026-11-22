@@ -285,7 +285,7 @@ public final class Architect {
       // A model of the project by ID, folder (models/x or x) or name.
       try {
         var p = dev.architect.project.Project.open(project);
-        var entry = p.find(modelKey, Installation.RUNTIME.capabilities());
+        var entry = p.find(modelKey);
         if (entry.isEmpty()) {
           err.println(
               "No single model '"

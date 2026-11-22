@@ -1,6 +1,7 @@
 # Project benchmark results
 
-Baseline for [PERFORMANCE_PLAN.md](../PERFORMANCE_PLAN.md), measured before any of its fixes. It
+Baseline for [PERFORMANCE_PLAN.md](../PERFORMANCE_PLAN.md), measured before any of its fixes,
+then again after each phase. It
 comes from the opt-in `ProjectBenchmark` (architect-desktop): a project of 8 generated UML models
 shaped like the reference project, which all reference one hub model, all open in one window and
 committed to Git. Each step reports its time, the full model loads it caused (`GenericReader.load`,
@@ -90,6 +91,26 @@ are counted during the last iteration, including background validation the step 
 All of it was measured on APFS with a warm cache. On Windows (NTFS, Defender) each file read costs
 more, so every load above costs more there. A Windows run is still to do.
 
+## 2026-11-22, macOS, scale 1.0, after phase 1
+
+Same machine, seed and project as the baseline above; only the changed steps are listed.
+
+| Step | Baseline (ms) | After phase 1 (ms) | Model loads after phase 1 |
+| --- | ---: | ---: | --- |
+| Find Usages | 1257.4 / 1264.3 / 1264.3 | 656.7 / 730.8 / 730.8 | 7 (ProjectReferences.usages 7), was 14 |
+| Git view refresh | 866.9 / 878.1 / 878.1 | 89.5 / 93.6 / 93.6 | 0, was 8; 3 git processes, was 12 |
+| Save one edit (A1, including refresh) | 5109.5 / 5353.1 / 5353.1 | 4722.0 / 4864.5 / 4864.5 | 49 (ProjectModels.index 49), unchanged |
+| Save All, 3 dirty models | 13074.1 / 13380.3 / 13380.3 | 5345.2 / 8509.4 / 8509.4 | 56 (ProjectModels.index 56), was 126 |
+
+Open, the disk check, Review, the edit and the heap are within noise of the baseline.
+
+- **Find Usages and the Git view** halve and drop by 90%, as planned.
+- **Save one edit** still takes 4.7 s: the 49 reloads come from the other models' fresh, empty
+  views (root cause 2), which only phase 2 removes. The single refresh saves about 0.4 s.
+- **Save All** drops from 13.1 s to 5.3 s. With one refresh at the end, the other models'
+  canvases reload their neighbours once rather than after each of the 3 saves: 56 loads instead
+  of 126. The p95 of 8.5 s is one slow iteration; the max equals it.
+
 ### Load-count tests
 
 `ProjectLoadCountTest` (standard suite) pins the same behaviour on a 3-model project, by reason:
@@ -97,12 +118,13 @@ more, so every load above costs more there. A Windows run is still to do.
 | Action | Loads today |
 | --- | --- |
 | Open 3 models | GenericStore.open 3, ProjectModels.index 4 |
-| Find Usages | ProjectReferences.incoming 2, ProjectReferences.shown 2, ProjectModels.index 2 |
-| Git view refresh | Project.name 3 |
+| Find Usages | ProjectReferences.usages 2, ProjectModels.index 2 (phase 1.2; was incoming 2, shown 2) |
+| Git view refresh | none, and 3 git processes (phase 1.1, 1.4; was Project.name 3) |
 | Save one edit, other models show A1 on open diagrams | ProjectModels.index 4 (during the save) |
 | Same, without foreign views: the first edit in another model afterwards | ProjectModels.index 2 |
 | Review compare | Git.loadGeneric 1 |
 
+It also checks that a save and a Save All each send the window one workspace event (phase 1.3).
 Each improvement lowers its expected count in the same change.
 
 To see who asked for each load in a running application, use `-Darchitect.trace.loads=true`. It

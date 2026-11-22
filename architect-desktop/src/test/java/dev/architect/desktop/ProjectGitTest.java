@@ -41,7 +41,7 @@ class ProjectGitTest {
             .importModel(UmlWindows.shop(temp.resolve("src/shop")), UmlSamples.capabilities())
             .project();
     project = project.createModel("Orders", UmlSamples.environment()).project();
-    for (var e : project.models()) entries.put(project.name(e, UmlSamples.capabilities()), e);
+    for (var e : project.models()) entries.put(project.name(e), e);
     if (git) {
       Files.writeString(repo.dir().resolve("README.md"), "Repository\n");
       repo.commitAll("base");

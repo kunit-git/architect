@@ -168,22 +168,32 @@ public final class Project {
    * A model by model ID, folder path ({@code models/shop}), folder name ({@code shop}) or model
    * name; empty when none or several match.
    */
-  public Optional<ModelEntry> find(String key, Capabilities capabilities) {
+  public Optional<ModelEntry> find(String key) {
     var matches = new LinkedHashSet<ModelEntry>();
     for (var m : manifest.models())
       if (m.id().toString().equals(key)
           || m.path().equals(key)
           || m.path().equals(MODELS + "/" + key)) matches.add(m);
-    if (matches.isEmpty())
-      for (var m : manifest.models()) if (key.equals(name(m, capabilities))) matches.add(m);
+    if (matches.isEmpty()) for (var m : manifest.models()) if (key.equals(name(m))) matches.add(m);
     return matches.size() == 1 ? Optional.of(matches.iterator().next()) : Optional.empty();
   }
 
-  /** The model's name, read from its folder; its folder name when it cannot be read. */
-  public String name(ModelEntry entry, Capabilities capabilities) {
-    var load = GenericReader.load(folder(entry), capabilities);
-    if (load.snapshot() == null) return entry.path().substring(MODELS.length() + 1);
-    return Names.name(load.snapshot(), load.snapshot().modelId());
+  /**
+   * The model's name: the root item's stored name, read from its {@linkplain GenericReader#summary
+   * summary} (the manifest and the root record, no profile compiled); its folder name when that
+   * cannot be read or is blank. The stored name is the root's name for bundled profiles and their
+   * extensions, which declare no other name or label property on a root.
+   */
+  public String name(ModelEntry entry) {
+    return GenericReader.summary(folder(entry))
+        .map(GenericReader.Summary::name)
+        .filter(n -> !n.isBlank())
+        .orElseGet(() -> folderName(entry));
+  }
+
+  /** The model's folder name, {@code shop} for {@code models/shop}. */
+  public static String folderName(ModelEntry entry) {
+    return entry.path().substring(MODELS.length() + 1);
   }
 
   // ---- profile library ------------------------------------------------------------------------

@@ -531,12 +531,14 @@ public final class ProfileTools implements McpTools {
     }
     out.put("views", views);
     var other = new ArrayList<Map<String, Object>>();
+    var otherDiagrams = new ArrayList<Map<String, Object>>();
     project()
         .ifPresent(
             p -> {
-              for (var u :
-                  dev.architect.project.ProjectReferences.incoming(
-                      p, s.modelId(), Set.of(id), runtime.capabilities())) {
+              var usages =
+                  dev.architect.project.ProjectReferences.usages(
+                      p, s.modelId(), Set.of(id), runtime.capabilities());
+              for (var u : usages.incoming()) {
                 var o = new LinkedHashMap<String, Object>();
                 o.put("modelId", u.model().id().toString());
                 o.put("model", u.modelName());
@@ -545,15 +547,7 @@ public final class ProfileTools implements McpTools {
                 o.put("property", u.property());
                 other.add(o);
               }
-            });
-    out.put("otherModels", other);
-    var otherDiagrams = new ArrayList<Map<String, Object>>();
-    project()
-        .ifPresent(
-            p -> {
-              for (var d :
-                  dev.architect.project.ProjectReferences.shown(
-                      p, s.modelId(), Set.of(id), runtime.capabilities())) {
+              for (var d : usages.shown()) {
                 var o = new LinkedHashMap<String, Object>();
                 o.put("modelId", d.model().id().toString());
                 o.put("model", d.modelName());
@@ -563,6 +557,7 @@ public final class ProfileTools implements McpTools {
                 otherDiagrams.add(o);
               }
             });
+    out.put("otherModels", other);
     out.put("otherDiagrams", otherDiagrams);
     return out;
   }
@@ -588,7 +583,7 @@ public final class ProfileTools implements McpTools {
     for (var m : p.models()) {
       var o = new LinkedHashMap<String, Object>();
       o.put("id", m.id().toString());
-      o.put("name", p.name(m, runtime.capabilities()));
+      o.put("name", p.name(m));
       o.put("path", m.path());
       if (m.id().equals(self)) o.put("current", true);
       models.add(o);

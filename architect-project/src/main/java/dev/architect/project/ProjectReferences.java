@@ -4,6 +4,7 @@ import dev.architect.model.generic.Value;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.model.ForeignRefs;
 import dev.architect.profiles.model.Names;
+import dev.architect.profiles.model.Snapshot;
 import dev.architect.project.ProjectManifest.ModelEntry;
 import dev.architect.storage.GenericReader;
 import java.util.*;
@@ -40,21 +41,9 @@ public final class ProjectReferences {
     for (var m : project.models()) {
       if (m.id().equals(owner)) continue;
       var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() == null) continue;
-      var s = load.snapshot();
-      var table = ForeignRefs.of(s);
-      if (table.keySet().stream().noneMatch(targets::contains)) continue;
-      var modelName = Names.name(s, s.modelId());
-      for (var item : s.items())
-        for (var e : item.values().entrySet())
-          for (var target : refs(e.getValue()))
-            if (targets.contains(target) && table.containsKey(target))
-              out.add(
-                  new Incoming(
-                      m, modelName, item.id(), Names.name(s, item.id()), e.getKey(), target));
+      if (load.snapshot() != null) incoming(m, load.snapshot(), targets, out);
     }
-    out.sort(Comparator.comparing(Incoming::modelName).thenComparing(Incoming::itemName));
-    return out;
+    return sortIncoming(out);
   }
 
   /** A diagram of another model that shows {@code target}, with how many views. */
@@ -82,32 +71,85 @@ public final class ProjectReferences {
     for (var m : project.models()) {
       if (m.id().equals(owner)) continue;
       var load = GenericReader.load(project.folder(m), capabilities);
-      if (load.snapshot() == null) continue;
-      var s = load.snapshot();
-      var table = ForeignRefs.of(s);
-      if (table.keySet().stream().noneMatch(targets::contains)) continue;
-      var counts = new TreeMap<UUID, Map<UUID, Integer>>();
-      for (var n : s.nodes().values())
-        if (targets.contains(n.itemId()) && table.containsKey(n.itemId()))
-          counts
-              .computeIfAbsent(n.diagramId(), d -> new TreeMap<>())
-              .merge(n.itemId(), 1, Integer::sum);
-      var modelName = Names.name(s, s.modelId());
-      counts.forEach(
-          (diagram, byTarget) ->
-              byTarget.forEach(
-                  (target, views) ->
-                      out.add(
-                          new Shown(
-                              m,
-                              modelName,
-                              diagram,
-                              s.diagrams().containsKey(diagram)
-                                  ? s.diagrams().get(diagram).name()
-                                  : diagram.toString(),
-                              target,
-                              views))));
+      if (load.snapshot() != null) shown(m, load.snapshot(), targets, out);
     }
+    return sortShown(out);
+  }
+
+  /** What Find Usages lists from other models: their references to the targets and diagrams. */
+  public record Usages(List<Incoming> incoming, List<Shown> shown) {
+    public Usages {
+      incoming = List.copyOf(incoming);
+      shown = List.copyOf(shown);
+    }
+  }
+
+  /**
+   * Both {@link #incoming} and {@link #shown} for {@code targets} (items of model {@code owner}),
+   * from one read of each other model, as saved.
+   */
+  public static Usages usages(
+      Project project, UUID owner, Set<UUID> targets, Capabilities capabilities) {
+    var incoming = new ArrayList<Incoming>();
+    var shown = new ArrayList<Shown>();
+    if (targets.isEmpty()) return new Usages(incoming, shown);
+    for (var m : project.models()) {
+      if (m.id().equals(owner)) continue;
+      var load = GenericReader.load(project.folder(m), capabilities);
+      if (load.snapshot() == null) continue;
+      incoming(m, load.snapshot(), targets, incoming);
+      shown(m, load.snapshot(), targets, shown);
+    }
+    return new Usages(sortIncoming(incoming), sortShown(shown));
+  }
+
+  /** Adds the references to {@code targets} from model {@code m}, saved as {@code s}. */
+  private static void incoming(ModelEntry m, Snapshot s, Set<UUID> targets, List<Incoming> out) {
+    var table = ForeignRefs.of(s);
+    if (table.keySet().stream().noneMatch(targets::contains)) return;
+    var modelName = Names.name(s, s.modelId());
+    for (var item : s.items())
+      for (var e : item.values().entrySet())
+        for (var target : refs(e.getValue()))
+          if (targets.contains(target) && table.containsKey(target))
+            out.add(
+                new Incoming(
+                    m, modelName, item.id(), Names.name(s, item.id()), e.getKey(), target));
+  }
+
+  /** Adds the diagrams of model {@code m}, saved as {@code s}, that show {@code targets}. */
+  private static void shown(ModelEntry m, Snapshot s, Set<UUID> targets, List<Shown> out) {
+    var table = ForeignRefs.of(s);
+    if (table.keySet().stream().noneMatch(targets::contains)) return;
+    var counts = new TreeMap<UUID, Map<UUID, Integer>>();
+    for (var n : s.nodes().values())
+      if (targets.contains(n.itemId()) && table.containsKey(n.itemId()))
+        counts
+            .computeIfAbsent(n.diagramId(), d -> new TreeMap<>())
+            .merge(n.itemId(), 1, Integer::sum);
+    var modelName = Names.name(s, s.modelId());
+    counts.forEach(
+        (diagram, byTarget) ->
+            byTarget.forEach(
+                (target, views) ->
+                    out.add(
+                        new Shown(
+                            m,
+                            modelName,
+                            diagram,
+                            s.diagrams().containsKey(diagram)
+                                ? s.diagrams().get(diagram).name()
+                                : diagram.toString(),
+                            target,
+                            views))));
+  }
+
+  private static List<Incoming> sortIncoming(List<Incoming> out) {
+    out.sort(Comparator.comparing(Incoming::modelName).thenComparing(Incoming::itemName));
+    return out;
+  }
+
+  private static List<Shown> sortShown(List<Shown> out) {
     out.sort(Comparator.comparing(Shown::modelName).thenComparing(Shown::diagramName));
     return out;
   }
