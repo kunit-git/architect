@@ -3,7 +3,7 @@
 Baseline for [PERFORMANCE_PLAN.md](../PERFORMANCE_PLAN.md), measured before any of its fixes,
 then again after each phase. It
 comes from the opt-in `ProjectBenchmark` (architect-desktop): a project of 8 generated UML models
-shaped like the reference project, which all reference one hub model, all open in one window and
+shaped like the reference project (a real 8-model user project), which all reference one hub model, all open in one window and
 committed to Git. Each step reports its time, the full model loads it caused (`GenericReader.load`,
 by reason, from `Trace.Loads`) and the live heap after a full GC.
 
@@ -147,6 +147,89 @@ open models from memory, others read once.
   each. 61 MiB for 8 models, against 294 MiB before.
 - **Unchanged:** the ordinary edit (still above its 100 ms target: the refresh rebuilds every open
   model's trees and views; phase 6.3), Review compare (phase 4) and the disk check (phase 3).
+
+## 2026-11-22/23, the reference project on Windows, after phase 2
+
+The reference project itself (8 models, 6,827 elements, 1,718 connections, 125 diagrams), on the user's
+Windows 11 machine (28 processors, Oracle OpenJDK 27.0.1, heap limit 7.92 GB), with
+`-Darchitect.stats=true` and the figures from Help ▸ About.
+
+**Run 1:** open all 8 models, Find Usages, Git view, Review. The statistics were not reset after
+opening.
+
+| Operation | Count | Median ms | p95 / max ms | Loads |
+| --- | ---: | ---: | ---: | --- |
+| UI event ≥ 100 ms (stall) | 6 | 557.6 | 5477.5 | |
+| model load (full) › GenericStore.open | 8 | 221.6 | 563.5 | 8 |
+| model load (full) › SavedModels.load | 7 | 240.3 | 1118.6 | 7 |
+| open model › session | 8 | 388.0 | 716.8 | |
+| open model (after session) › first diagram | 8 | 19.2 | 1703.0 | |
+| menu Find Usages | 1 | 6.0 | 6.0 | 0 |
+| git view refresh | 2 | 2.4 | 1142.4 | 0 |
+| review › read revision | 1 | 2193.9 | 2193.9 | 1 |
+| review › diff | 1 | 6.5 | 6.5 | |
+| refresh | 9 | 38.9 | 66.2 | |
+
+Live heap after a full GC: 80.5 MB with all 8 models open. Before phase 2, About reported 585.6 MB
+used, garbage included.
+
+**Run 2:** statistics reset after opening, then edits (rename, form, shape moves, align), undo,
+Save and Save All.
+
+| Operation | Count | Median ms | p95 / max ms | Loads |
+| --- | ---: | ---: | ---: | --- |
+| edit (including refresh) | 16 | 151.7 | 238.3 | 0 |
+| refresh | 23 | 80.7 | 88.0 / 89.6 | |
+| refresh › canvases and views | 23 | 51.7 | 55.8 | |
+| refresh › tree | 23 | 26.4 | 29.2 / 53.8 | |
+| menu Save | 1 | 92.8 | 92.8 | 0 |
+| menu Save All | 1 | 210.9 | 210.9 | 0 |
+| save › write files | 3 | 42.7 | 81.2 | |
+| disk check (file watcher) | 4 | 357.7 | 396.8 | 4 |
+| validation (background) | 18 | 59.2 | 156.6 | 0 |
+| diagram paint | 452 | 3.2 | 8.4 / 26.5 | |
+| UI event ≥ 100 ms (stall) | 13 | 149.6 | 240.0 | |
+
+Live heap: 107.5 MB.
+
+What they show:
+
+- **Phase 2 holds on Windows.** Find Usages takes 6 ms, saves take 93–211 ms, and no edit or save
+  reads a model.
+- **One full model load costs 220–240 ms here** (up to 1.1 s), against about 100 ms for a larger
+  model on macOS. Every remaining load (open, Review, the disk check) is therefore 2–3× dearer.
+- **Opening reads 7 models twice.** While a model opens, its validation and first diagram resolve
+  references into models not open yet; those are read (`SavedModels.load`), then read again when
+  they open (`GenericStore.open`). The benchmark project only references earlier models, so it
+  never showed this. Open All is one 5.5 s event on the UI thread.
+- **Review compare blocks the window for 2.2 s** (0.8 s on macOS): writing the revision to temp
+  files and reading it back.
+- **The disk check after a save costs 358 ms** on the watcher thread, holding the session lock
+  (phase 3).
+- **Edits are above target: 152 ms median, 238 ms p95.** The 13 stalls are all edits. About 80 ms
+  is the refresh; most of the rest is the structural check before commit (see below).
+
+## 2026-11-23, macOS, the edit broken down, and cached stereotype lookups
+
+`ProjectBenchmark` with `-Darchitect.stats=true` now appends the statistics of its edit loop
+(renames in A8, 2,411 items). New `command` stages split `Editor.execute`.
+
+| Stage (median ms) | Before | After caching |
+| --- | ---: | ---: |
+| edit (including refresh) | 219.6 | 60.9 |
+| command › apply edits | 0.8 | 0.8 |
+| command › structural check | 163.3 | 19.5 |
+| command › listeners (window refresh) | 55.7 | 40.4 |
+| refresh › canvases and views | 32.0 | 27.3 |
+| refresh › tree | 22.3 | 11.8 |
+| validation (background) | 159.6 | 77.0 |
+
+A Flight Recorder profile of the structural check showed 65% of it in
+`ProfileEnvironment.constraints(id)`, which filters every constraint of the profile per item, and
+49% in `isA`, a `List.contains` over the linearization. Neither answer changes once a profile is
+compiled. `isA` now uses a cached ancestor set, and `constraints(id)`, `ownerRoles` and
+`defaultRoles` are cached per stereotype (pair). The other steps after this change: save one edit
+129 ms (was 201), Save All 158 ms (was 168), open 1.4 s.
 
 ### Load-count tests
 

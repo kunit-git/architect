@@ -853,6 +853,31 @@ flush and apply, and the time spent refreshing the window. Each save also lists 
 wrote and which fields changed in them. An ordinary edit should write one or a few files. If a
 save writes many files, the listed fields show what changed them.
 
+### Collecting performance statistics
+
+To measure how Architect performs on your own models, start it with statistics on:
+
+```sh
+java -Darchitect.stats=true -jar architect.jar
+```
+
+or set the environment variable `ARCHITECT_STATS=1` before starting it. Work as usual, then open
+**Help ▸ About Architect**. Below the memory figures it lists the live heap after a full garbage
+collection, the Java version and operating system, and one row per operation:
+
+- menu commands, such as Save, Save All, Find Usages and Open Model;
+- edits, undo and redo, each including the window refresh, and the stages of the refresh;
+- background validation, the Git view refresh, Review's revision read and diff, painting a
+  diagram, writing files on save, and the file watcher's disk check;
+- every full model read, by the code that asked for it;
+- every event the window handled, and those that took 100 ms or more (stalls).
+
+Each row gives the count, median, 95th percentile and maximum in milliseconds, the total time,
+and the full model reads that started while it ran. **Copy to clipboard** copies the whole report.
+**Help ▸ Reset Performance Statistics** starts again, for example after opening the models, to
+measure only what follows. Without the option, nothing is collected and About says how to turn it
+on.
+
 ## 8. Models with a custom profile
 
 Every model selects the modeling language it is written in, an **Architect profile**: a folder

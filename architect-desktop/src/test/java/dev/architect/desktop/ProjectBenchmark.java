@@ -172,6 +172,8 @@ class ProjectBenchmark {
     var classes = ProjectFixture.classes(largest.state().snapshot());
     var edit = new ArrayList<Double>();
     var diff = new ArrayList<Double>();
+    // With -Darchitect.stats=true, the report breaks the edits down (command stages, refresh).
+    Trace.Stats.reset();
     for (int i = 0; i < warmups + iterations; i++) {
       int n = i;
       var times =
@@ -197,6 +199,8 @@ class ProjectBenchmark {
     }
     row("Edit in " + largestName + " (including refresh)", DesktopBenchmark.stats(edit), null);
     row("Review diff after that edit (" + largestName + ")", DesktopBenchmark.stats(diff), null);
+    var editStats = new StringBuilder();
+    if (Trace.Stats.ENABLED) AboutInfo.statistics(editStats);
     heap("at the end");
     Edt.run(() -> panel.workspace().close());
 
@@ -233,6 +237,11 @@ class ProjectBenchmark {
     report.append(rows).append('\n');
     report.append("| Live heap after a full GC | MiB |\n| --- | ---: |\n");
     report.append(heap);
+    if (!editStats.isEmpty())
+      report
+          .append("\nStatistics of the edits, warmups included:\n\n```\n")
+          .append(editStats)
+          .append("```\n");
     Files.createDirectories(Path.of("target"));
     Files.writeString(Path.of("target/project-benchmark.md"), report);
     System.out.println(report);

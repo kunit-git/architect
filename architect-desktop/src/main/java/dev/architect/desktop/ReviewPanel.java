@@ -136,6 +136,8 @@ public final class ReviewPanel extends JPanel {
     try {
       read();
     } finally {
+      dev.architect.storage.Trace.Stats.record(
+          "review › read revision", dev.architect.storage.Trace.ms(start), loads.total());
       dev.architect.storage.Trace.log(
           "review read %s: %.0f ms, model loads %s",
           baseRevision, dev.architect.storage.Trace.ms(start), loads.describe());
@@ -168,7 +170,9 @@ public final class ReviewPanel extends JPanel {
       diff = null;
       summary.setText("No model open");
     } else if (base != null) {
-      diff = GenericDiff.between(base, state.snapshot());
+      try (var t = dev.architect.storage.Trace.Stats.start("review › diff")) {
+        diff = GenericDiff.between(base, state.snapshot());
+      }
       summary.setText("Since " + baseRevision + ": " + diff.summary());
     } else {
       diff = null;

@@ -692,7 +692,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       return false;
     }
     double sessionMs = Trace.ms(start);
-    var stages = Trace.stages("open in window, after session " + Math.round(sessionMs) + " ms");
+    Trace.Stats.record("open model › session", sessionMs, 0);
+    Trace.log("open in window: session %.0f ms", sessionMs);
+    var stages = Trace.stages("open model (after session)");
     openFirstDiagram();
     stages.mark("first diagram");
     remember(dir);
@@ -3516,16 +3518,24 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
         new AbstractAction(label) {
           @Override
           public void actionPerformed(ActionEvent e) {
-            if (!Trace.ENABLED) {
+            if (!Trace.ENABLED && !Trace.Stats.ENABLED) {
               run.run();
               return;
             }
             // Loads started in the background by the action (validation) are not included.
             long start = System.nanoTime();
             var loads = Trace.Loads.mark();
+            long dialogs = EdtStats.nestedEvents();
             try {
               run.run();
             } finally {
+              // About collects garbage for its live heap figure; neither it nor a reset is work.
+              // A command that showed a dialog measured the user, not the application.
+              if (!name.equals("about")
+                  && !name.equals("resetStats")
+                  && EdtStats.nestedEvents() == dialogs)
+                Trace.Stats.record(
+                    "menu " + label.replace("…", ""), Trace.ms(start), loads.total());
               Trace.log(
                   "action %s: %.0f ms, model loads %s", name, Trace.ms(start), loads.describe());
             }
@@ -3592,6 +3602,14 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     define("info", "Profile Information…", null, this::profileInfo);
     define("changeProfile", "Change Profile…", null, this::changeProfile);
     define("about", "About " + AboutInfo.PRODUCT + "…", null, this::about);
+    define(
+        "resetStats",
+        "Reset Performance Statistics",
+        null,
+        () -> {
+          Trace.Stats.reset();
+          setStatus("Performance statistics reset; Help ▸ About shows them");
+        });
     define(
         "exit",
         "Close Window",
@@ -3907,6 +3925,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var help = new JMenu("Help");
     help.setMnemonic('H');
     help.add(new JMenuItem(actions.get("about")));
+    if (Trace.Stats.ENABLED) help.add(new JMenuItem(actions.get("resetStats")));
     bar.add(help);
     return bar;
   }

@@ -30,6 +30,7 @@ public final class DesktopApplication {
    * @param model a model directory to open, or null
    */
   public static void launch(Path model, ApplicationRuntime runtime) {
+    EdtStats.install();
     SwingUtilities.invokeLater(() -> open(model, runtime));
   }
 

@@ -285,6 +285,8 @@ public final class GitPanel extends JPanel {
     operation.setText(String.join("\n", notes));
     initialize.setVisible(noRepository);
     update();
+    dev.architect.storage.Trace.Stats.record(
+        "git view refresh", dev.architect.storage.Trace.ms(start), loads.total());
     dev.architect.storage.Trace.log(
         "git view refresh: %.0f ms, model loads %s, git processes %d",
         dev.architect.storage.Trace.ms(start),

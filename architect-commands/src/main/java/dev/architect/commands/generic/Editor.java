@@ -84,7 +84,9 @@ public final class Editor {
       String label, Long expectedRevision, String expectedEnvironment, List<? extends Edit> edits) {
     checkNotNotifying();
     checkCurrent(expectedRevision, expectedEnvironment);
+    var stages = dev.architect.storage.Trace.stages("command");
     var preview = compute(edits);
+    stages.mark("apply edits");
     if (preview.delta().isEmpty())
       return new CommitResult(
           new Transaction(
@@ -92,6 +94,7 @@ public final class Editor {
           state,
           preview.created());
     rejectIntroduced(preview);
+    stages.mark("structural check");
     var transaction =
         new Transaction(
             UUID.randomUUID(),
@@ -107,6 +110,8 @@ public final class Editor {
         preview.delta(),
         Event.Kind.EXECUTE,
         label);
+    stages.mark("listeners (window refresh)");
+    stages.log();
     return new CommitResult(transaction, state, preview.created());
   }
 

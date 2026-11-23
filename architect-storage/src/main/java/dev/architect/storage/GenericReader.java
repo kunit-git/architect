@@ -159,6 +159,7 @@ public final class GenericReader {
     readDiagrams(builder);
     double diagramsMs = Trace.ms(diagramsStart);
     var snapshot = builder.build();
+    Trace.Stats.record("model load (full) › " + reason, Trace.ms(start), 1);
     Trace.log(
         "load %s for %s: %.0f ms (manifest+profile %.0f, items %.0f, diagrams %.0f); %d files"
             + " read",

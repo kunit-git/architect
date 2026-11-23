@@ -219,7 +219,7 @@ public final class Session implements AutoCloseable {
     refreshReferences();
     var snapshot = editor.state().snapshot();
     SaveResult result;
-    try {
+    try (var t = Trace.Stats.start("save › write files")) {
       result = saver.save(store, snapshot);
       clean = snapshot;
       editor.markSaved();
@@ -255,7 +255,9 @@ public final class Session implements AutoCloseable {
 
   public synchronized SortedSet<String> checkDisk() {
     requireStore();
-    return store.changedOnDisk(GenericReader.load(root, capabilities));
+    try (var t = Trace.Stats.start("disk check (file watcher)")) {
+      return store.changedOnDisk(GenericReader.load(root, capabilities));
+    }
   }
 
   /**

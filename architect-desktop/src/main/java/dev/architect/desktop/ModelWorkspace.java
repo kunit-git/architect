@@ -170,20 +170,33 @@ final class ModelWorkspace implements AutoCloseable {
     }
   }
 
+  /*
+   * Every edit of the window ends here, from the tree, form, diagrams, tables and matrices alike;
+   * with statistics on, each is timed including the refresh its listeners run.
+   */
+
   CommitResult execute(String label, List<? extends Edit> edits) {
-    return session().execute(label, edits);
+    try (var t = dev.architect.storage.Trace.Stats.start("edit (including refresh)")) {
+      return session().execute(label, edits);
+    }
   }
 
   CommitResult execute(Edit edit) {
-    return session().execute(edit);
+    try (var t = dev.architect.storage.Trace.Stats.start("edit (including refresh)")) {
+      return session().execute(edit);
+    }
   }
 
   Optional<CommitResult> undo() {
-    return session().undo();
+    try (var t = dev.architect.storage.Trace.Stats.start("undo (including refresh)")) {
+      return session().undo();
+    }
   }
 
   Optional<CommitResult> redo() {
-    return session().redo();
+    try (var t = dev.architect.storage.Trace.Stats.start("redo (including refresh)")) {
+      return session().redo();
+    }
   }
 
   SaveResult save() throws IOException {

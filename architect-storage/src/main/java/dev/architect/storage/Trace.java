@@ -130,6 +130,125 @@ public final class Trace {
     }
   }
 
+  /**
+   * Performance statistics, collected only when enabled with {@code -Darchitect.stats=true} or the
+   * environment variable {@code ARCHITECT_STATS=1}, and reported in Help ▸ About so a user can copy
+   * them (PERFORMANCE_PLAN.md). Each named operation keeps its count, total, maximum and the last
+   * {@value #SAMPLES} durations for the median and 95th percentile, and the full model loads that
+   * started while it ran (on any thread, so background validation counts too). Off, every call
+   * returns at once.
+   */
+  public static final class Stats {
+    public static final boolean ENABLED =
+        Boolean.getBoolean("architect.stats")
+            || Set.of("1", "true", "yes")
+                .contains(
+                    Objects.requireNonNullElse(System.getenv("ARCHITECT_STATS"), "")
+                        .strip()
+                        .toLowerCase(Locale.ROOT));
+
+    private static final int SAMPLES = 1000;
+    private static final java.util.concurrent.ConcurrentHashMap<String, Series> SERIES =
+        new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile long since = System.currentTimeMillis();
+
+    private Stats() {}
+
+    /** One operation's statistics. */
+    public record Summary(
+        long count, double medianMs, double p95Ms, double maxMs, double totalMs, long loads) {}
+
+    private static final class Series {
+      private final double[] samples = new double[SAMPLES];
+      private long count;
+      private double total;
+      private double max;
+      private long loads;
+
+      synchronized void add(double ms, long newLoads) {
+        samples[(int) (count % SAMPLES)] = ms;
+        count++;
+        total += ms;
+        max = Math.max(max, ms);
+        loads += newLoads;
+      }
+
+      synchronized Summary summary() {
+        int n = (int) Math.min(count, SAMPLES);
+        var sorted = Arrays.copyOf(samples, n);
+        Arrays.sort(sorted);
+        return new Summary(
+            count, percentile(sorted, 0.5), percentile(sorted, 0.95), max, total, loads);
+      }
+    }
+
+    /** Nearest-rank percentile of sorted values; 0 when there are none. */
+    static double percentile(double[] sorted, double p) {
+      if (sorted.length == 0) return 0;
+      int rank = (int) Math.ceil(p * sorted.length);
+      return sorted[Math.max(0, Math.min(sorted.length - 1, rank - 1))];
+    }
+
+    /** Records one run of {@code name} that took {@code ms} and caused {@code loads} loads. */
+    public static void record(String name, double ms, long loads) {
+      if (!ENABLED) return;
+      SERIES.computeIfAbsent(name, k -> new Series()).add(ms, loads);
+    }
+
+    /** Records one run of {@code name} that started at {@code startNanos}. */
+    public static void record(String name, long startNanos) {
+      if (ENABLED) record(name, ms(startNanos), 0);
+    }
+
+    /** A running operation; {@link Timer#close} records it. */
+    public static Timer start(String name) {
+      return ENABLED ? new Timer(name) : Timer.NONE;
+    }
+
+    /** Times one operation, with the model loads it caused, across threads. */
+    public static final class Timer implements AutoCloseable {
+      static final Timer NONE = new Timer();
+      private final String name;
+      private final long start;
+      private final Loads.Mark loads;
+
+      private Timer() {
+        name = null;
+        start = 0;
+        loads = null;
+      }
+
+      private Timer(String name) {
+        this.name = name;
+        this.start = System.nanoTime();
+        this.loads = Loads.mark();
+      }
+
+      @Override
+      public void close() {
+        if (name != null) record(name, ms(start), loads.total());
+      }
+    }
+
+    /** Every operation recorded since the start or the last {@link #reset}, by name. */
+    public static SortedMap<String, Summary> summary() {
+      var out = new TreeMap<String, Summary>();
+      SERIES.forEach((name, series) -> out.put(name, series.summary()));
+      return out;
+    }
+
+    /** When the statistics started: the start of the JVM or the last reset. */
+    public static long since() {
+      return since;
+    }
+
+    /** Forgets every recorded operation, to measure from now on. */
+    public static void reset() {
+      SERIES.clear();
+      since = System.currentTimeMillis();
+    }
+  }
+
   /** Named stage timings logged on one line; does nothing when tracing is off. */
   public static Stages stages(String name) {
     return new Stages(name);
@@ -145,14 +264,22 @@ public final class Trace {
       this.name = name;
     }
 
+    /**
+     * Ends a stage; with {@linkplain Stats statistics} on, each stage is also recorded as "name ›
+     * stage".
+     */
     public void mark(String stage) {
-      if (!ENABLED) return;
+      if (!ENABLED && !Stats.ENABLED) return;
       long now = System.nanoTime();
-      parts.append(String.format(Locale.ROOT, " %s %.0f,", stage, (now - last) / 1e6));
+      double ms = (now - last) / 1e6;
+      if (ENABLED) parts.append(String.format(Locale.ROOT, " %s %.0f,", stage, ms));
+      Stats.record(name + " › " + stage, ms, 0);
       last = now;
     }
 
+    /** Logs the stages; with {@linkplain Stats statistics} on, also records the total as "name". */
     public void log() {
+      Stats.record(name, ms(start), 0);
       if (!ENABLED) return;
       Trace.log("%s: %.0f ms (%s)", name, ms(start), parts.toString().strip().replaceAll(",$", ""));
     }

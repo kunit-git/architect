@@ -180,7 +180,7 @@ public final class ProblemsPanel extends JPanel {
     validation.execute(
         () -> {
           if (pending != newState) return;
-          try {
+          try (var t = dev.architect.storage.Trace.Stats.start("validation (background)")) {
             newState.findings();
           } catch (RuntimeException e) {
             SwingUtilities.invokeLater(

@@ -81,7 +81,90 @@ final class AboutInfo {
     }
     out.append('\n');
     memory(out, Runtime.getRuntime());
+    out.append('\n');
+    statistics(out);
     return out.toString();
+  }
+
+  /**
+   * The performance statistics (PERFORMANCE_PLAN.md), or how to turn them on. With them on, a full
+   * garbage collection gives the live heap first, so the figure is comparable between runs.
+   */
+  static void statistics(StringBuilder out) {
+    if (!dev.architect.storage.Trace.Stats.ENABLED) {
+      out.append(
+          "Performance statistics: off. Start Architect with -Darchitect.stats=true (or the"
+              + " environment variable ARCHITECT_STATS=1) to collect them here.\n");
+      return;
+    }
+    var runtime = Runtime.getRuntime();
+    System.gc();
+    out.append("Live heap after a full GC: ")
+        .append(bytes(runtime.totalMemory() - runtime.freeMemory()))
+        .append('\n');
+    out.append("Java: ")
+        .append(System.getProperty("java.vendor", ""))
+        .append(' ')
+        .append(System.getProperty("java.runtime.version", ""))
+        .append(" · ")
+        .append(System.getProperty("os.name", ""))
+        .append(' ')
+        .append(System.getProperty("os.version", ""))
+        .append(' ')
+        .append(System.getProperty("os.arch", ""))
+        .append('\n');
+    out.append("Git processes started: ")
+        .append(count(dev.architect.git.Git.processes()))
+        .append(" (since launch)\n");
+    out.append('\n');
+    out.append("Performance statistics since ")
+        .append(format(Instant.ofEpochMilli(dev.architect.storage.Trace.Stats.since())))
+        .append(" (Help ▸ Reset Performance Statistics starts again):\n");
+    var summary = dev.architect.storage.Trace.Stats.summary();
+    if (summary.isEmpty()) {
+      out.append("  nothing recorded yet\n");
+      return;
+    }
+    var rows = new ArrayList<List<String>>();
+    rows.add(List.of("Operation", "Count", "Median ms", "p95 ms", "Max ms", "Total s", "Loads"));
+    summary.forEach(
+        (name, s) ->
+            rows.add(
+                List.of(
+                    name,
+                    count(s.count()),
+                    String.format(Locale.ROOT, "%.1f", s.medianMs()),
+                    String.format(Locale.ROOT, "%.1f", s.p95Ms()),
+                    String.format(Locale.ROOT, "%.1f", s.maxMs()),
+                    String.format(Locale.ROOT, "%.2f", s.totalMs() / 1000),
+                    count(s.loads()))));
+    columns(out, rows, 1);
+    out.append(
+        "Median and p95 are over the last 1,000 runs of each operation; loads are full model reads"
+            + " that started while it ran, on any thread.\n");
+  }
+
+  /** {@code rows} as aligned columns, the first {@code left} of them left-aligned. */
+  private static void columns(StringBuilder out, List<List<String>> rows, int left) {
+    var widths = new int[rows.getFirst().size()];
+    for (var row : rows)
+      for (int i = 0; i < widths.length; i++) widths[i] = Math.max(widths[i], row.get(i).length());
+    for (int r = 0; r < rows.size(); r++) {
+      var row = rows.get(r);
+      var line = new StringBuilder("  ");
+      for (int i = 0; i < widths.length; i++) {
+        if (i > 0) line.append("  ");
+        var pad = " ".repeat(widths[i] - row.get(i).length());
+        if (i < left) line.append(row.get(i)).append(pad);
+        else line.append(pad).append(row.get(i));
+      }
+      out.append(line.toString().stripTrailing()).append('\n');
+      if (r == 0) {
+        int width = 2 * widths.length;
+        for (int w : widths) width += w;
+        out.append("  ").append("-".repeat(width - 2)).append('\n');
+      }
+    }
   }
 
   static String version() {

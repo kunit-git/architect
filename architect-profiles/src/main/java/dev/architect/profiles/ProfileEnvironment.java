@@ -262,9 +262,26 @@ public final class ProfileEnvironment {
     return Optional.empty();
   }
 
+  /**
+   * Per-stereotype answers, computed on first use: the environment never changes once compiled, and
+   * validation asks the same questions for every item of a model (PERFORMANCE_PLAN.md).
+   */
+  private final Map<StereotypeId, Set<StereotypeId>> ancestors =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  private final Map<StereotypeId, List<Constraint>> constraintsOf =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
+  private record Pair(StereotypeId owner, StereotypeId child) {}
+
+  private final Map<Pair, List<String>> ownerRolesOf =
+      new java.util.concurrent.ConcurrentHashMap<>();
+  private final Map<Pair, List<String>> defaultRolesOf =
+      new java.util.concurrent.ConcurrentHashMap<>();
+
   /** True if {@code id} is {@code general} or specializes it. */
   public boolean isA(StereotypeId id, StereotypeId general) {
-    return linearization(id).contains(general);
+    return ancestors.computeIfAbsent(id, k -> Set.copyOf(linearization(k))).contains(general);
   }
 
   /** True if {@code id} is or specializes one of {@code generals}; any stereotype if empty. */
@@ -400,10 +417,13 @@ public final class ProfileEnvironment {
 
   /** The containment roles of {@code owner} that can hold an item of {@code child}. */
   public List<String> ownerRoles(StereotypeId owner, StereotypeId child) {
-    return containments(owner).stream()
-        .filter(c -> isAnyOf(child, c.targets()))
-        .map(Containment::role)
-        .toList();
+    return ownerRolesOf.computeIfAbsent(
+        new Pair(owner, child),
+        k ->
+            containments(owner).stream()
+                .filter(c -> isAnyOf(child, c.targets()))
+                .map(Containment::role)
+                .toList());
   }
 
   /**
@@ -413,6 +433,11 @@ public final class ProfileEnvironment {
    * role may still be any of {@link #ownerRoles}.
    */
   public List<String> defaultRoles(StereotypeId owner, StereotypeId child) {
+    return defaultRolesOf.computeIfAbsent(
+        new Pair(owner, child), k -> computeDefaultRoles(owner, child));
+  }
+
+  private List<String> computeDefaultRoles(StereotypeId owner, StereotypeId child) {
     var matching = new LinkedHashMap<String, Set<StereotypeId>>();
     for (var c : containments(owner)) {
       var kinds = new HashSet<StereotypeId>();
@@ -569,7 +594,8 @@ public final class ProfileEnvironment {
 
   /** The constraints that apply to items of {@code id}. */
   public List<Constraint> constraints(StereotypeId id) {
-    return constraints.stream().filter(c -> isAnyOf(id, c.targets())).toList();
+    return constraintsOf.computeIfAbsent(
+        id, k -> constraints.stream().filter(c -> isAnyOf(k, c.targets())).toList());
   }
 
   /**

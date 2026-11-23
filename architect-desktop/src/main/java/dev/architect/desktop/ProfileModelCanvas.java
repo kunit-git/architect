@@ -956,6 +956,12 @@ final class ProfileModelCanvas extends JComponent implements Scrollable {
 
   @Override
   protected void paintComponent(Graphics graphics) {
+    try (var t = dev.architect.storage.Trace.Stats.start("diagram paint")) {
+      paintDiagram(graphics);
+    }
+  }
+
+  private void paintDiagram(Graphics graphics) {
     var g = (Graphics2D) graphics.create();
     try {
       g.setColor(Color.WHITE);
