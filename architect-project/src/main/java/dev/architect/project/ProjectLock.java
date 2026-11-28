@@ -1,5 +1,6 @@
 package dev.architect.project;
 
+import dev.architect.storage.SafeFiles;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -53,10 +54,7 @@ public final class ProjectLock implements AutoCloseable {
     }
     if (held.local.getHoldCount() > 1) return new ProjectLock(held);
     try {
-      var folder = key.resolve(FOLDER);
-      Files.createDirectories(folder);
-      var ignore = folder.resolve(".gitignore");
-      if (!Files.exists(ignore)) Files.writeString(ignore, "*\n");
+      var folder = SafeFiles.localFolder(key);
       var channel =
           FileChannel.open(
               folder.resolve(FILE),

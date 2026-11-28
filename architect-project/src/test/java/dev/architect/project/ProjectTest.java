@@ -148,4 +148,33 @@ class ProjectTest {
         List.of("MISSING_MODEL"), registered.diagnostics().stream().map(Diagnostic::code).toList());
     assertTrue(ProjectValidation.validate(registered, NONE).hasErrors());
   }
+
+  /** A project may come from someone else, and Git checks out symbolic links. */
+  @Test
+  void projectWritesNeverFollowALinkPlantedInTheProject() throws Exception {
+    var victim = temp.resolve("home").resolve("rc");
+    Files.createDirectories(victim.getParent());
+    Files.writeString(victim, "precious");
+    var project = Project.create(temp.resolve("p"), "P");
+    Files.createSymbolicLink(project.root().resolve(ProjectManifest.FILE + ".tmp"), victim);
+    project = project.createModel("Billing", TestProfiles.services()).project();
+    assertEquals("precious", Files.readString(victim));
+    assertEquals(1, Project.open(project.root()).models().size());
+
+    // A linked models folder: nothing is created, moved or deleted outside the project.
+    var outside = Files.createDirectories(temp.resolve("outside-models"));
+    var models = project.root().resolve("models");
+    var kept = Files.move(models, project.root().resolve("kept-models"));
+    Files.createSymbolicLink(models, outside);
+    var linked = project;
+    assertThrows(
+        java.io.IOException.class, () -> linked.createModel("Payments", TestProfiles.services()));
+    var id = linked.models().getFirst().id();
+    Files.move(kept.resolve("billing"), outside.resolve("billing"));
+    assertThrows(java.io.IOException.class, () -> linked.removeModel(id, null));
+    assertTrue(Files.isDirectory(outside.resolve("billing")));
+    try (var names = Files.list(outside)) {
+      assertEquals(List.of(outside.resolve("billing")), names.toList());
+    }
+  }
 }

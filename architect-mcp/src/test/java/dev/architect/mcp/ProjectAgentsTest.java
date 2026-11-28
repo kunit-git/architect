@@ -54,4 +54,22 @@ class ProjectAgentsTest {
     Files.writeString(ProjectAgents.file(temp), "{\"formatVersion\": 2}");
     assertThrows(IOException.class, () -> ProjectAgents.load(temp));
   }
+
+  @Test
+  void savingNeverWritesThroughALinkPlantedInTheProject() throws IOException {
+    var victim =
+        Files.writeString(Files.createDirectories(temp.resolve("home")).resolve("rc"), "x");
+    var project = Files.createDirectories(temp.resolve("p"));
+    var local = Files.createDirectories(project.resolve(".architect-local"));
+    Files.createSymbolicLink(local.resolve("agents.json.tmp"), victim);
+    ProjectAgents.NONE.withPort(41234).save(project);
+    assertEquals("x", Files.readString(victim));
+    assertEquals(41234, ProjectAgents.load(project).port());
+
+    var linked = Files.createDirectories(temp.resolve("linked"));
+    Files.createSymbolicLink(linked.resolve(".architect-local"), victim.getParent());
+    assertThrows(IOException.class, () -> ProjectAgents.NONE.save(linked));
+    assertFalse(Files.exists(victim.getParent().resolve("agents.json")));
+    assertFalse(Files.exists(victim.getParent().resolve(".gitignore")));
+  }
 }

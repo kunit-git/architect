@@ -126,11 +126,9 @@ public final class GenericConflictSession {
     var root = new LinkedHashMap<String, JsonValue>();
     root.put("revisions", new JsonObject(revisions));
     root.put("resolutions", new JsonObject(decisions));
-    var file = draftFile();
-    Files.createDirectories(file.getParent());
-    var temp = file.resolveSibling(DRAFT + ".tmp");
-    Files.write(temp, StrictJson.write(new JsonObject(root)));
-    Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    var model = git.modelDirectory();
+    SafeFiles.localFolder(model);
+    SafeFiles.replace(model, draftFile(), StrictJson.write(new JsonObject(root)));
   }
 
   /**
@@ -258,6 +256,10 @@ public final class GenericConflictSession {
   private Path backup() throws IOException {
     var root = git.modelDirectory();
     var target = root.resolve(ModelLayout.LOCAL).resolve("merge").resolve(BACKUP);
+    // Deleted and refilled: never through a link to a folder outside the model.
+    SafeFiles.localFolder(root);
+    SafeFiles.directories(root, target.getParent());
+    SafeFiles.check(root, target);
     Git.deleteTree(target);
     Files.createDirectories(target);
     var manifest = root.resolve(ModelLayout.MANIFEST);

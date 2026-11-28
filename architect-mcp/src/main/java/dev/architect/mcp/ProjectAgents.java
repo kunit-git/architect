@@ -4,6 +4,7 @@ import dev.architect.model.json.JsonSyntaxException;
 import dev.architect.model.json.JsonValue;
 import dev.architect.model.json.StrictJson;
 import dev.architect.storage.ModelLayout;
+import dev.architect.storage.SafeFiles;
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.Instant;
@@ -94,18 +95,8 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
 
   /** Writes the configuration atomically, creating the self-ignoring local folder if needed. */
   public void save(Path projectRoot) throws IOException {
-    var file = file(projectRoot);
-    var folder = file.getParent();
-    Files.createDirectories(folder);
-    var ignore = folder.resolve(".gitignore");
-    if (!Files.exists(ignore)) Files.writeString(ignore, "*\n");
-    var temp = folder.resolve(FILE + ".tmp");
-    Files.write(temp, StrictJson.write(encode()));
-    try {
-      Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-    } catch (AtomicMoveNotSupportedException e) {
-      Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-    }
+    SafeFiles.localFolder(projectRoot);
+    SafeFiles.replace(projectRoot, file(projectRoot), StrictJson.write(encode()));
   }
 
   public ProjectAgents withPort(int port) {

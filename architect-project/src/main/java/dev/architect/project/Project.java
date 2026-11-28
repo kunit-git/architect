@@ -10,6 +10,7 @@ import dev.architect.project.ProjectManifest.ModelEntry;
 import dev.architect.storage.GenericReader;
 import dev.architect.storage.GenericStore;
 import dev.architect.storage.ModelLayout;
+import dev.architect.storage.SafeFiles;
 import java.io.IOException;
 import java.nio.file.*;
 import java.text.Normalizer;
@@ -77,8 +78,9 @@ public final class Project {
           throw new ProjectException("NOT_EMPTY", dir + " is not empty");
       }
     }
-    Files.createDirectories(dir.resolve(MODELS));
-    Files.createDirectories(dir.resolve(PROFILES));
+    Files.createDirectories(dir);
+    SafeFiles.directories(dir, dir.resolve(MODELS));
+    SafeFiles.directories(dir, dir.resolve(PROFILES));
     var manifest = ProjectManifest.create(name);
     write(dir, manifest);
     return open(dir);
@@ -245,7 +247,8 @@ public final class Project {
     if (Files.exists(target))
       throw new ProjectException(
           "PROFILE_FOLDER_EXISTS", target + " exists but does not hold " + p.key());
-    var staging = Files.createTempDirectory(profilesFolder(), ".adding-");
+    var staging =
+        Files.createTempDirectory(SafeFiles.directories(root, profilesFolder()), ".adding-");
     try {
       for (var path : p.paths()) {
         var file = staging.resolve(path);
@@ -385,6 +388,8 @@ public final class Project {
     }
     var path = freePath(Names.name(snapshot, snapshot.modelId()));
     var target = root.resolve(path);
+    SafeFiles.directories(root, target.getParent());
+    SafeFiles.check(root, target);
     copyModel(source, target);
     var added = new ArrayList<String>();
     try {
@@ -421,6 +426,8 @@ public final class Project {
     }
     var path = freePath(name);
     var target = root.resolve(path);
+    SafeFiles.directories(root, target.getParent());
+    SafeFiles.check(root, target);
     var snapshot = Snapshot.create(UUID.randomUUID(), name, environment);
     try (var store = GenericStore.create(target, snapshot)) {}
     var added = new ArrayList<String>();
@@ -466,6 +473,8 @@ public final class Project {
             .model(id)
             .orElseThrow(() -> new ProjectException("NOT_FOUND", "The project has no model " + id));
     var folder = folder(entry);
+    // Moved and then deleted: never through a link to a folder outside the project.
+    SafeFiles.check(root, folder);
     if (moveTo != null) {
       moveTo = moveTo.toAbsolutePath().normalize();
       if (moveTo.startsWith(root))
@@ -559,11 +568,9 @@ public final class Project {
     }
   }
 
+  /** Replaces the project file atomically, never through a link planted in the folder. */
   private static void write(Path dir, ProjectManifest manifest) throws IOException {
-    var file = dir.resolve(ProjectManifest.FILE);
-    var temp = dir.resolve(ProjectManifest.FILE + ".tmp");
-    Files.write(temp, manifest.bytes());
-    Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    SafeFiles.replace(dir, dir.resolve(ProjectManifest.FILE), manifest.bytes());
   }
 
   private static void deleteTree(Path dir) throws IOException {
