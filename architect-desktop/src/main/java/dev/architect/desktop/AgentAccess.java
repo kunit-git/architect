@@ -4,10 +4,13 @@ import dev.architect.commands.CommandException;
 import dev.architect.commands.generic.CommitResult;
 import dev.architect.commands.generic.Session;
 import dev.architect.mcp.*;
+import dev.architect.project.Project;
+import dev.architect.project.ProjectManifest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.*;
@@ -21,12 +24,18 @@ import javax.swing.SwingUtilities;
  * the profile tools of each model's language.
  *
  * <p>Inside a project the endpoint serves the project ({@link ProjectTools}): agents list, open,
- * create and close its models, which appear in the window. The project keeps its agent
- * configuration on this machine ({@link ProjectAgents}): a port, fixed once the user chooses it;
- * whether access is on; and its clients, each with its mode, whether it is active and its
- * credential's hash. So an agent configured once reconnects whenever the project is open, and
- * access the user left on starts again when the project is opened. Closing the project stops the
- * endpoint without changing that configuration; turning access off is remembered.
+ * create and close its models, which appear in the window. Each project has its own agent
+ * configuration ({@link ProjectAgents}): a port, fixed once the user chooses it; whether access is
+ * on; and its clients, each with its mode, whether it is active and its credential's hash. So an
+ * agent configured once reconnects whenever the project is open, and access the user left on starts
+ * again when the project is opened. Closing the project stops the endpoint without changing that
+ * configuration; turning access off is remembered.
+ *
+ * <p>The configuration is the user's, kept in their settings ({@link AgentStore}) for the project's
+ * folder and ID, never in the project: a folder from someone else brings no grants. Settings that
+ * might belong to the project but that the user has not confirmed (left in the folder by an earlier
+ * version, kept for another project in this folder, or kept for this project in a folder it has
+ * left) are only {@link #offer() offered}: they apply once the user accepts them.
  *
  * <p>A standalone model is served alone, on any free port, while it stays open: its clients and
  * credentials exist only in memory and die with the endpoint.
@@ -44,7 +53,26 @@ public final class AgentAccess implements AutoCloseable {
     default void activity(ActivityLog.Entry entry) {}
   }
 
+  /**
+   * Agent settings that need the user's decision before they apply to the open project.
+   *
+   * @param kind where they come from
+   * @param agents the settings
+   * @param from the folder they were kept for: the project's own, or where the project was before
+   */
+  public record Offer(Kind kind, ProjectAgents agents, Path from) {
+    public enum Kind {
+      /** Left in the project folder by an earlier version; may have come with the folder. */
+      LEGACY,
+      /** Kept for this folder, but for a project with another ID that was there before. */
+      OTHER_PROJECT,
+      /** Kept for this project in another folder that no longer holds it: the project moved. */
+      MOVED
+    }
+  }
+
   private final ProfileModelWorkspace workspace;
+  private final AgentStore store;
   private final Clock clock;
   private final List<Listener> listeners = new CopyOnWriteArrayList<>();
   private LocalEndpoint endpoint;
@@ -54,10 +82,14 @@ public final class AgentAccess implements AutoCloseable {
 
   private Path boundProject;
 
-  /** The open project's folder and agent configuration; null outside a project. */
+  /** The open project's folder (resolved), ID and agent configuration; null outside a project. */
   private Path configRoot;
 
+  private UUID projectId;
   private ProjectAgents config;
+
+  /** Settings that await the user's decision, or null. */
+  private Offer offer;
 
   /** Why the project's configuration could not be read, or access could not start again. */
   private String problem;
@@ -67,12 +99,13 @@ public final class AgentAccess implements AutoCloseable {
   private final java.util.function.Consumer<ActivityLog.Entry> activityListener =
       entry -> onEdt(() -> fireActivity(entry));
 
-  AgentAccess(ProfileModelWorkspace workspace) {
-    this(workspace, Clock.systemUTC());
+  AgentAccess(ProfileModelWorkspace workspace, AgentStore store) {
+    this(workspace, store, Clock.systemUTC());
   }
 
-  AgentAccess(ProfileModelWorkspace workspace, Clock clock) {
+  AgentAccess(ProfileModelWorkspace workspace, AgentStore store, Clock clock) {
     this.workspace = Objects.requireNonNull(workspace);
+    this.store = Objects.requireNonNull(store);
     this.clock = Objects.requireNonNull(clock);
     workspace.addListener(
         new ProfileModelWorkspace.Listener() {
@@ -120,37 +153,129 @@ public final class AgentAccess implements AutoCloseable {
     return problem;
   }
 
+  /** Agent settings found for the open project that apply only once the user accepts them. */
+  public Optional<Offer> offer() {
+    return Optional.ofNullable(offer);
+  }
+
   /**
    * Stops the endpoint when what it serves closed, and loads (and resumes) a newly open project.
    */
   private void followWorkspace() {
     if (endpoint != null && !stillServed()) stop();
     var project = workspace.project();
-    var root = project == null ? null : project.root();
-    if (Objects.equals(root, configRoot)) return;
+    var root = project == null ? null : AgentStore.canonical(project.root());
+    var id = project == null ? null : project.manifest().id();
+    if (Objects.equals(root, configRoot) && Objects.equals(id, projectId)) return;
     configRoot = root;
+    projectId = id;
     config = null;
+    offer = null;
     problem = null;
     if (root != null) {
+      config = ProjectAgents.NONE;
       try {
-        config = ProjectAgents.load(root);
+        load();
       } catch (IOException e) {
-        config = ProjectAgents.NONE;
         problem = "Could not read this project's agent settings: " + e.getMessage();
       }
-      if (config.enabled() && config.port() != 0 && endpoint == null) {
-        try {
-          start();
-        } catch (Exception e) {
-          problem =
-              "Agent access could not start again on port "
-                  + config.port()
-                  + ", the port fixed for this project: "
-                  + reason(e);
-        }
-      }
+      resume();
     }
     fireAccessChanged();
+  }
+
+  /**
+   * The user's configuration for the open project, when it is kept for this folder and this
+   * project; anything else that might be meant for it becomes the {@link #offer}.
+   */
+  private void load() throws IOException {
+    var entry = store.find(configRoot);
+    if (entry.isPresent()) {
+      if (entry.get().projectId().equals(projectId)) config = entry.get().agents();
+      else offer = new Offer(Offer.Kind.OTHER_PROJECT, entry.get().agents(), configRoot);
+      return;
+    }
+    var legacy = ProjectAgents.legacy(configRoot);
+    if (legacy.isPresent()) {
+      offer = new Offer(Offer.Kind.LEGACY, legacy.get(), configRoot);
+      return;
+    }
+    for (var e : store.entries())
+      if (e.projectId().equals(projectId)
+          && !e.root().equals(configRoot)
+          && !holdsProject(e.root(), projectId)) {
+        offer = new Offer(Offer.Kind.MOVED, e.agents(), e.root());
+        return;
+      }
+  }
+
+  /** Whether {@code root} still holds project {@code id}: a clone or worktree, not a move. */
+  private static boolean holdsProject(Path root, UUID id) {
+    try {
+      if (!Project.isProject(root)) return false;
+      var manifest = Files.readAllBytes(root.resolve(ProjectManifest.FILE));
+      return ProjectManifest.read(manifest).id().equals(id);
+    } catch (IOException | RuntimeException e) {
+      return false;
+    }
+  }
+
+  /** Starts access again when the user left it on for the open project. */
+  private void resume() {
+    if (config == null || !config.enabled() || config.port() == 0 || endpoint != null) return;
+    try {
+      start();
+    } catch (Exception e) {
+      problem =
+          "Agent access could not start again on port "
+              + config.port()
+              + ", the port fixed for this project: "
+              + reason(e);
+    }
+  }
+
+  /**
+   * Applies the {@link #offer}ed settings to the open project, replacing its current ones, and
+   * starts access if they have it on. Settings left in the project folder are then deleted there;
+   * those of the project's earlier folder are moved. Only while access is off.
+   */
+  public void acceptOffer() throws IOException {
+    var accepted = requireOffer();
+    if (endpoint != null) throw new IllegalStateException("Turn agent access off first");
+    save(accepted.agents());
+    offer = null;
+    problem = null;
+    try {
+      switch (accepted.kind()) {
+        case LEGACY -> ProjectAgents.deleteLegacy(configRoot);
+        case MOVED -> store.delete(accepted.from());
+        case OTHER_PROJECT -> {}
+      }
+    } catch (IOException e) {
+      problem = "The settings apply, but the old copy could not be deleted: " + e.getMessage();
+    }
+    resume();
+    fireAccessChanged();
+  }
+
+  /** Discards the {@link #offer}ed settings: they are deleted and never offered again. */
+  public void discardOffer() throws IOException {
+    var discarded = requireOffer();
+    switch (discarded.kind()) {
+      case LEGACY -> ProjectAgents.deleteLegacy(configRoot);
+      case MOVED -> store.delete(discarded.from());
+      case OTHER_PROJECT -> {
+        if (store.find(configRoot).filter(e -> !e.projectId().equals(projectId)).isPresent())
+          store.delete(configRoot);
+      }
+    }
+    offer = null;
+    fireAccessChanged();
+  }
+
+  private Offer requireOffer() {
+    if (offer == null) throw new IllegalStateException("No agent settings to review");
+    return offer;
   }
 
   /** Whether what the endpoint serves is still open: the project, or the standalone model. */
@@ -357,9 +482,12 @@ public final class AgentAccess implements AutoCloseable {
     }
   }
 
+  /** Keeps the open project's configuration in the user's settings, for its folder and ID. */
   private void save(ProjectAgents changed) throws IOException {
-    changed.save(configRoot);
+    store.save(new AgentStore.Entry(configRoot, projectId, changed));
     config = changed;
+    // Another project's settings for this folder are replaced by these.
+    if (offer != null && offer.kind() == Offer.Kind.OTHER_PROJECT) offer = null;
   }
 
   /**

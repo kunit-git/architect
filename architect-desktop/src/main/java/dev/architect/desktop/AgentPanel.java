@@ -15,7 +15,9 @@ import javax.swing.table.AbstractTableModel;
  * The Agents view: turns the local MCP endpoint on or off, chooses a project's fixed port,
  * authorizes clients with a mode, changes their mode, deactivates, activates or removes them, shows
  * connection instructions and the agents' activity, and undoes an agent's change. A project's
- * clients and port are kept with the project, so they can be managed while access is off.
+ * clients and port are kept in the user's settings for that project, so they can be managed while
+ * access is off. Settings found for the project that the user never confirmed here are reviewed
+ * first: accepted, discarded, or left for later.
  */
 public final class AgentPanel extends JPanel {
   private static final DateTimeFormatter TIME =
@@ -29,6 +31,7 @@ public final class AgentPanel extends JPanel {
   private final JButton toggle = new JButton();
   private final JButton add = new JButton("Add client…");
   private final JButton changePort = new JButton("Change port…");
+  private final JButton review = new JButton("Review agent settings…");
   private final JButton readOnly = new JButton("Read-only");
   private final JButton readWrite = new JButton("Read/write");
   private final JButton activate = new JButton("Deactivate");
@@ -58,6 +61,8 @@ public final class AgentPanel extends JPanel {
     toggle.setMnemonic('G');
     add.setMnemonic('A');
     changePort.setMnemonic('T');
+    review.setMnemonic('R');
+    topButtons.add(review);
     topButtons.add(toggle);
     topButtons.add(add);
     topButtons.add(changePort);
@@ -100,6 +105,7 @@ public final class AgentPanel extends JPanel {
     readOnly.addActionListener(e -> setSelectedMode(AccessMode.READ_ONLY));
     readWrite.addActionListener(e -> setSelectedMode(AccessMode.READ_WRITE));
     changePort.addActionListener(e -> changePort());
+    review.addActionListener(e -> reviewOffer());
     activate.addActionListener(e -> toggleSelectedActive());
     remove.addActionListener(e -> removeSelected());
     undo.addActionListener(e -> undoSelected());
@@ -227,6 +233,78 @@ public final class AgentPanel extends JPanel {
     if (choosePort()) status.accept("Agents of this project use port " + access.port());
   }
 
+  /**
+   * Asks what to do with agent settings found for the project that the user has not confirmed: use
+   * them, discard them, or decide later. They grant agents access, so they never apply by
+   * themselves.
+   */
+  void reviewOffer() {
+    var found = access.offer().orElse(null);
+    if (found == null) return;
+    var agents = found.agents();
+    var where =
+        switch (found.kind()) {
+          case LEGACY ->
+              "This project folder contains agent settings saved by an earlier version of"
+                  + " Architect. A folder copied or cloned from someone else can bring such"
+                  + " settings: use them only if you set them up yourself on this computer.";
+          case OTHER_PROJECT ->
+              "Your agent settings for this folder were made for a different project that was"
+                  + " here before.";
+          case MOVED ->
+              "You made agent settings for this project in "
+                  + found.from()
+                  + ", which no longer holds it.";
+        };
+    var current = access.clients().stream().filter(c -> !c.isRevoked()).count();
+    var message =
+        where
+            + "\n\n"
+            + describe(agents)
+            + (current == 0
+                ? ""
+                : "\n\nUsing them replaces the "
+                    + current
+                    + " client(s) configured for this project now; their credentials stop"
+                    + " working.");
+    var use = found.kind() == AgentAccess.Offer.Kind.MOVED ? "Move them here" : "Use them";
+    var choice =
+        dialogs.choose("Review agent settings", message, List.of(use, "Discard", "Decide later"));
+    try {
+      if (choice == 0) {
+        access.acceptOffer();
+        status.accept(
+            access.isEnabled()
+                ? "Agent access enabled at " + access.endpoint().orElseThrow().url()
+                : "Agent settings applied to this project");
+      } else if (choice == 1) {
+        access.discardOffer();
+        status.accept("Agent settings discarded");
+      }
+    } catch (Exception e) {
+      dialogs.error("Review agent settings", e.getMessage());
+    }
+  }
+
+  /** The settings in words: the port, whether access was on, and each client with its access. */
+  static String describe(ProjectAgents agents) {
+    var text = new StringBuilder();
+    text.append(
+        agents.port() == 0 ? "No port chosen" : "Port " + agents.port() + " on this computer");
+    text.append(agents.enabled() ? "; access starts when the project opens." : "; access off.");
+    if (agents.clients().isEmpty()) text.append("\nNo clients.");
+    else {
+      text.append("\nClients:");
+      for (var c : agents.clients())
+        text.append("\n  ")
+            .append(c.name())
+            .append(" — ")
+            .append(c.mode().id())
+            .append(c.active() ? "" : ", inactive");
+    }
+    return text.toString();
+  }
+
   /** Authorizes a new client and shows its credential and setup instructions once. */
   void addClient() {
     if (!access.isEnabled()) return;
@@ -343,6 +421,8 @@ public final class AgentPanel extends JPanel {
     toggle.setEnabled(enabled || access.canEnable());
     add.setEnabled(enabled);
     changePort.setVisible(access.isProject());
+    review.setVisible(access.offer().isPresent());
+    review.setEnabled(access.offer().isPresent() && !enabled);
     changePort.setEnabled(access.isProject() && !enabled);
     var configured = access.clients().stream().filter(c -> !c.isRevoked()).toList();
     var inactive = configured.stream().filter(c -> !c.isActive()).count();
@@ -375,6 +455,15 @@ public final class AgentPanel extends JPanel {
           open
               ? "Agent access off. Enable it to let MCP agents analyze or edit this open model."
               : "Open a model or a project to enable agent access.";
+    if (access.offer().isPresent())
+      text +=
+          switch (access.offer().get().kind()) {
+                case LEGACY -> " This folder has agent settings from an earlier version";
+                case OTHER_PROJECT -> " Agent settings for another project in this folder are kept";
+                case MOVED -> " Agent settings for this project's earlier folder are kept";
+              }
+              + ": review them before they apply"
+              + (enabled ? ", after turning access off." : ".");
     if (access.problem() != null) text += " " + access.problem();
     state.setText(text);
     var client = selectedClient();

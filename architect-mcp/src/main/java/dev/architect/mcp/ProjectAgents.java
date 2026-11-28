@@ -12,12 +12,15 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
- * A project's agent access configuration, kept on this machine in the project's {@code
- * .architect-local/agents.json} (a folder that ignores itself in Git): the loopback port, fixed
- * once chosen so configured agents always find the endpoint; whether access is on, so it starts
- * again when the project is opened; and the authorized clients with their mode, whether they are
- * active and the SHA-256 hash of their credential. A credential itself is never stored: the agent
- * keeps it in its own configuration.
+ * A project's agent access configuration: the loopback port, fixed once chosen so configured agents
+ * always find the endpoint; whether access is on, so it starts again when the project is opened;
+ * and the authorized clients with their mode, whether they are active and the SHA-256 hash of their
+ * credential. A credential itself is never stored: the agent keeps it in its own configuration.
+ *
+ * <p>It is kept outside the project, per user, in an {@link AgentStore} (ADR 0020): a project
+ * folder may come from someone else, and must not bring grants the user never approved. Earlier
+ * versions kept it in the project's {@code .architect-local/agents.json}; {@link #legacy} reads
+ * such a file only so that the user can choose to import it.
  *
  * @param port the endpoint's loopback port, or 0 while none has been chosen
  * @param enabled whether agent access is on, and so starts when the project is opened
@@ -76,27 +79,33 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
     }
   }
 
-  public static Path file(Path projectRoot) {
+  /** Where earlier versions kept a project's configuration, inside the project folder. */
+  public static Path legacyFile(Path projectRoot) {
     return projectRoot.resolve(ModelLayout.LOCAL).resolve(FILE);
   }
 
-  /** The project's configuration, or {@link #NONE} when it has none. */
-  public static ProjectAgents load(Path projectRoot) throws IOException {
-    var file = file(projectRoot);
-    if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return NONE;
+  /**
+   * The configuration an earlier version left in the project folder, if any. It is never applied by
+   * itself: it may have come with the folder from someone else.
+   */
+  public static Optional<ProjectAgents> legacy(Path projectRoot) throws IOException {
+    var file = legacyFile(projectRoot);
+    SafeFiles.check(projectRoot, file);
+    if (!Files.exists(file, LinkOption.NOFOLLOW_LINKS)) return Optional.empty();
     if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
       throw new IOException(file + " is not a regular file");
     try {
-      return decode(StrictJson.parse(Files.readAllBytes(file)));
+      return Optional.of(decode(StrictJson.parse(Files.readAllBytes(file))));
     } catch (JsonSyntaxException | IllegalArgumentException | ClassCastException e) {
       throw new IOException("Invalid agent settings in " + file + ": " + e.getMessage(), e);
     }
   }
 
-  /** Writes the configuration atomically, creating the self-ignoring local folder if needed. */
-  public void save(Path projectRoot) throws IOException {
-    SafeFiles.localFolder(projectRoot);
-    SafeFiles.replace(projectRoot, file(projectRoot), StrictJson.write(encode()));
+  /** Deletes the configuration an earlier version left in the project folder. */
+  public static void deleteLegacy(Path projectRoot) throws IOException {
+    var file = legacyFile(projectRoot);
+    SafeFiles.check(projectRoot, file);
+    Files.deleteIfExists(file);
   }
 
   public ProjectAgents withPort(int port) {
@@ -126,7 +135,8 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
     return new ProjectAgents(port, enabled, list);
   }
 
-  private JsonValue encode() {
+  /** The configuration's members, without its format version. */
+  Map<String, JsonValue> encode() {
     var list = new ArrayList<JsonValue>();
     for (var c : clients) {
       var m = new LinkedHashMap<String, JsonValue>();
@@ -139,18 +149,23 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
       list.add(new JsonValue.JsonObject(m));
     }
     var root = new LinkedHashMap<String, JsonValue>();
-    root.put("formatVersion", new JsonValue.JsonNumber(Integer.toString(FORMAT_VERSION)));
     root.put("port", new JsonValue.JsonNumber(Integer.toString(port)));
     root.put("enabled", new JsonValue.JsonBoolean(enabled));
     root.put("clients", new JsonValue.JsonArray(list));
-    return new JsonValue.JsonObject(root);
+    return root;
   }
 
+  /** The configuration of a legacy file: its format version, then the members. */
   private static ProjectAgents decode(JsonValue value) {
     var root = object(value, "the file");
     var version = integer(root, "formatVersion");
     if (version != FORMAT_VERSION)
       throw new IllegalArgumentException("Unsupported formatVersion " + version);
+    return decodeMembers(root);
+  }
+
+  /** The configuration held by {@code root}'s members (see {@link #encode}). */
+  static ProjectAgents decodeMembers(JsonValue.JsonObject root) {
     var clients = new ArrayList<Client>();
     var array = root.members().get("clients");
     if (!(array instanceof JsonValue.JsonArray a))
@@ -175,12 +190,12 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
     return new ProjectAgents(integer(root, "port"), bool(root, "enabled"), clients);
   }
 
-  private static JsonValue.JsonObject object(JsonValue value, String what) {
+  static JsonValue.JsonObject object(JsonValue value, String what) {
     if (value instanceof JsonValue.JsonObject o) return o;
     throw new IllegalArgumentException(what + " must be an object");
   }
 
-  private static String string(JsonValue.JsonObject o, String key) {
+  static String string(JsonValue.JsonObject o, String key) {
     if (o.members().get(key) instanceof JsonValue.JsonString s) return s.value();
     throw new IllegalArgumentException("'" + key + "' must be a string");
   }
@@ -190,7 +205,7 @@ public record ProjectAgents(int port, boolean enabled, List<Client> clients) {
     throw new IllegalArgumentException("'" + key + "' must be true or false");
   }
 
-  private static int integer(JsonValue.JsonObject o, String key) {
+  static int integer(JsonValue.JsonObject o, String key) {
     if (o.members().get(key) instanceof JsonValue.JsonNumber n) {
       try {
         return Integer.parseInt(n.lexeme());

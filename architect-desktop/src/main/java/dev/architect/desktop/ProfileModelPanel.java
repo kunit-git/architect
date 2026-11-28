@@ -161,7 +161,12 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     usages = new UsagesPanel(this::navigate);
     search = new SearchPanel(this::navigate, this::selectedTreeItem);
     documentation = new DocumentationPanel(this);
-    agentAccess = new AgentAccess(workspace);
+    agentAccess =
+        new AgentAccess(
+            workspace,
+            settings.file() == null
+                ? dev.architect.mcp.AgentStore.inMemory()
+                : dev.architect.mcp.AgentStore.at(settings.file().getParent()));
     agents = new AgentPanel(agentAccess, workspace, dialogs, this::setStatus);
     gitActions = new GitActions(this, this::setStatus);
     gitPanel = new GitPanel(gitActions, this::navigate);

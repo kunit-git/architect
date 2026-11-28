@@ -91,9 +91,12 @@ its models, which appear in the window's tree without changing the user's active
 closing a model keeps access.
 
 **A project keeps its agents** ([ADR 0020](adr/0020-project-agent-access.md)). Its clients
-(name, mode, active or not, credential hash) and its port are stored on this machine in the
-project's `.architect-local/agents.json`, which Git ignores. Configure an agent once and it
-reconnects whenever the project is open with agent access on:
+(name, mode, active or not, credential hash) and its port are kept in your own settings folder
+(`~/Library/Application Support/Architect/agents/` on macOS, `%APPDATA%\Architect\agents\` on
+Windows, `~/.config/architect/agents/` elsewhere), one file per project, for that project's
+folder and ID. Nothing is stored in the project, so a project copied or cloned from someone
+else brings no grants with it, and grants made for one project never apply to another.
+Configure an agent once and it reconnects whenever the project is open with agent access on:
 
 - **The port is fixed.** The first **Enable agent access** asks for a loopback port (a free one is
   suggested); it then stays the same. If another program holds it, enabling fails and says so.
@@ -102,6 +105,14 @@ reconnects whenever the project is open with agent access on:
 - **On or off is remembered.** Access left on starts again when the project is opened; access
   turned off stays off. Closing the project or the window stops the endpoint without changing
   either.
+- **Unconfirmed settings are reviewed first.** Settings that may be meant for the project but
+  that you have not confirmed for it are never applied by themselves. The Agents view says so,
+  and **Review agent settings…** shows their port and clients and offers to use them, discard
+  them or decide later. This covers settings an earlier version left in the project's
+  `.architect-local/agents.json` (import them once per project; they are then deleted there),
+  your settings for this folder made for a different project that was there before, and your
+  settings for this project in a folder that no longer holds it (the project moved). A clone or
+  worktree of a project you configured starts with no agents: the original still holds it.
 
 A standalone model's credentials live only in memory, on any free port, and stop working when
 access is disabled or the model is closed.

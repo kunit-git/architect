@@ -42,6 +42,33 @@ class ProjectWindowTest {
     Edt.run(() -> panel.workspace().close());
   }
 
+  /** The agent settings the window keeps, beside the user's other settings. */
+  dev.architect.mcp.AgentStore agentStore() {
+    return dev.architect.mcp.AgentStore.at(settings.file().getParent());
+  }
+
+  String storedAgentSettings() throws java.io.IOException {
+    var text = new StringBuilder();
+    try (var files = Files.list(settings.file().getParent().resolve("agents"))) {
+      for (var f : files.toList()) text.append(Files.readString(f));
+    }
+    return text.toString();
+  }
+
+  /** Settings as an earlier version left them in the project folder, with access on. */
+  static void legacyAgentSettings(Path root, int port, String client) throws java.io.IOException {
+    var file = dev.architect.mcp.ProjectAgents.legacyFile(root);
+    Files.createDirectories(file.getParent());
+    Files.writeString(
+        file,
+        """
+        {"formatVersion": 1, "port": %d, "enabled": true, "clients": [{"id": "0a1b2c3d",
+         "name": "%s", "mode": "read-write", "active": true, "credentialSha256": "%s",
+         "added": "2026-11-17T10:00:00Z"}]}
+        """
+            .formatted(port, client, "b".repeat(64)));
+  }
+
   static Path real(Path p) throws java.io.IOException {
     return p.toRealPath();
   }
@@ -759,8 +786,7 @@ class ProjectWindowTest {
           });
       assertThrows(Exception.class, () -> new java.net.Socket("127.0.0.1", port).close());
       assertTrue(
-          Files.readString(dev.architect.mcp.ProjectAgents.file(root))
-              .contains("\"enabled\": true"),
+          agentStore().find(root).orElseThrow().agents().enabled(),
           "access left on starts again when the project is reopened");
     } finally {
       // Access is off, so the endpoint has stopped: a graceful close would wait for it in vain.
@@ -875,10 +901,11 @@ class ProjectWindowTest {
     dialogs.then("Reader", 0);
     Edt.run(() -> panel.agents().addClient());
 
-    // Only hashes are kept, in the project's local (Git-ignored) folder.
-    var stored = Files.readString(dev.architect.mcp.ProjectAgents.file(root));
+    // Only hashes are kept, in the user's settings and never in the project.
+    var stored = storedAgentSettings();
     assertFalse(stored.contains(credential));
     assertTrue(stored.contains("\"enabled\": true"), stored);
+    assertFalse(Files.exists(dev.architect.mcp.ProjectAgents.legacyFile(root)));
 
     // Deactivate the reader; leave access on and close the project.
     Edt.run(
@@ -950,12 +977,152 @@ class ProjectWindowTest {
   }
 
   @Test
+  void agentSettingsInACopiedProjectNeverApplyByThemselves() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    var port = AgentAccess.freePort();
+    legacyAgentSettings(root, port, "Planted");
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertFalse(panel.agentAccess().isEnabled(), "settings in the folder never start access");
+          assertEquals(0, panel.agents().clientsTable().getRowCount());
+          assertTrue(panel.agentAccess().needsPort());
+          var offer = panel.agentAccess().offer().orElseThrow();
+          assertEquals(AgentAccess.Offer.Kind.LEGACY, offer.kind());
+          assertTrue(
+              panel.agents().stateText().contains("review them"), panel.agents().stateText());
+        });
+    assertThrows(Exception.class, () -> new java.net.Socket("127.0.0.1", port).close());
+
+    // Discarding deletes them from the folder; they are not offered again.
+    dialogs.then(1);
+    Edt.run(() -> panel.agents().reviewOffer());
+    assertTrue(dialogs.asked.getLast().contains("Planted"), dialogs.asked.toString());
+    assertFalse(Files.exists(dev.architect.mcp.ProjectAgents.legacyFile(root)));
+    var other = temp.resolve("other");
+    Project.create(other, "Other");
+    Edt.run(() -> assertTrue(panel.openProject(other)));
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertTrue(panel.agentAccess().offer().isEmpty());
+          assertFalse(panel.agentAccess().isEnabled());
+        });
+  }
+
+  @Test
+  void settingsTheUserImportsMoveToTheirSettingsAndStartAccess() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    var port = AgentAccess.freePort();
+    legacyAgentSettings(root, port, "Claude");
+    Edt.run(() -> assertTrue(panel.openProject(root)));
+
+    // Deciding later changes nothing.
+    dialogs.then(2);
+    Edt.run(() -> panel.agents().reviewOffer());
+    Edt.run(() -> assertTrue(panel.agentAccess().offer().isPresent()));
+    assertTrue(Files.exists(dev.architect.mcp.ProjectAgents.legacyFile(root)));
+
+    dialogs.then(0);
+    Edt.run(
+        () -> {
+          panel.agents().reviewOffer();
+          assertTrue(panel.agentAccess().isEnabled(), "access was on in the imported settings");
+          assertEquals(port, panel.agentAccess().port());
+          assertEquals(1, panel.agents().clientsTable().getRowCount());
+          assertTrue(panel.agentAccess().offer().isEmpty());
+        });
+    assertFalse(Files.exists(dev.architect.mcp.ProjectAgents.legacyFile(root)));
+    assertEquals(port, agentStore().find(root).orElseThrow().agents().port());
+    Edt.run(() -> panel.agentAccess().disable());
+  }
+
+  @Test
+  void settingsForAnotherProjectInTheSameFolderAreOffered() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    agentStore()
+        .save(
+            new dev.architect.mcp.AgentStore.Entry(
+                root,
+                UUID.randomUUID(),
+                new dev.architect.mcp.ProjectAgents(AgentAccess.freePort(), true, List.of())));
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(root));
+          assertFalse(panel.agentAccess().isEnabled());
+          assertEquals(
+              AgentAccess.Offer.Kind.OTHER_PROJECT,
+              panel.agentAccess().offer().orElseThrow().kind());
+        });
+    dialogs.then(1);
+    Edt.run(() -> panel.agents().reviewOffer());
+    assertTrue(agentStore().find(root).isEmpty());
+  }
+
+  @Test
+  void aMovedProjectsSettingsAreOfferedButAClonesAreNot() throws Exception {
+    twoModelProject();
+    var root = temp.resolve("p");
+    var id = Project.open(root).manifest().id();
+    var port = AgentAccess.freePort();
+    var agents = new dev.architect.mcp.ProjectAgents(port, false, List.of());
+    agentStore().save(new dev.architect.mcp.AgentStore.Entry(root, id, agents));
+
+    // A copy of the project beside it: the original still holds it, so nothing is offered.
+    var copy = temp.resolve("copy");
+    copyTree(root, copy);
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(copy));
+          assertTrue(panel.agentAccess().offer().isEmpty());
+          assertTrue(panel.agentAccess().needsPort());
+        });
+
+    // The project moved: its settings are offered for the new folder.
+    var moved = temp.resolve("moved");
+    Files.move(root, moved);
+    Edt.run(
+        () -> {
+          assertTrue(panel.openProject(moved));
+          var offer = panel.agentAccess().offer().orElseThrow();
+          assertEquals(AgentAccess.Offer.Kind.MOVED, offer.kind());
+          assertTrue(panel.agentAccess().needsPort(), "nothing applies before the user accepts");
+        });
+    dialogs.then(0);
+    Edt.run(
+        () -> {
+          panel.agents().reviewOffer();
+          assertEquals(port, panel.agentAccess().port());
+        });
+    assertTrue(agentStore().find(root).isEmpty());
+    assertEquals(agents, agentStore().find(moved).orElseThrow().agents());
+  }
+
+  static void copyTree(Path from, Path to) throws java.io.IOException {
+    try (var walk = Files.walk(from)) {
+      for (var p : walk.toList()) {
+        var target = to.resolve(from.relativize(p).toString());
+        if (Files.isDirectory(p)) Files.createDirectories(target);
+        else Files.copy(p, target);
+      }
+    }
+  }
+
+  @Test
   void aBusyFixedPortIsReportedAndNeverReplaced() throws Exception {
     twoModelProject();
     var root = temp.resolve("p");
     try (var blocker = new java.net.ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
       var port = blocker.getLocalPort();
-      new dev.architect.mcp.ProjectAgents(port, true, List.of()).save(root);
+      agentStore()
+          .save(
+              new dev.architect.mcp.AgentStore.Entry(
+                  root,
+                  Project.open(root).manifest().id(),
+                  new dev.architect.mcp.ProjectAgents(port, true, List.of())));
       Edt.run(
           () -> {
             assertTrue(panel.openProject(root));
