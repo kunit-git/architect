@@ -1,6 +1,6 @@
-com.fasterxml.jackson.core:jackson-annotations:2.21
+com.fasterxml.jackson.core:jackson-annotations:2.22
 License: Apache-2.0
-Unmodified upstream source: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21-sources.jar
+Unmodified upstream source: https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22-sources.jar
 
 META-INF/LICENSE
 

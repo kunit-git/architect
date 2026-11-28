@@ -33,7 +33,11 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     <project.build.outputTimestamp>2026-10-20T00:00:00Z</project.build.outputTimestamp>
     <junit.version>5.13.4</junit.version>
-    <mcp.version>2.1.0</mcp.version>
+    <mcp.version>2.2.0</mcp.version>
+    <!-- One Jackson minor version for every module; SDK 2.2.0 mixes 3.1.8 and 3.2.1. -->
+    <jackson.version>3.2.4</jackson.version>
+    <!-- SDK 2.2.0 depends on 3.9.0-RC1; the GA release replaces it. -->
+    <reactor.version>3.9.0</reactor.version>
     <jetty.version>12.1.14</jetty.version>
   </properties>
   <dependencyManagement>
@@ -155,6 +159,18 @@
         <version>${junit.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>tools.jackson</groupId>
+        <artifactId>jackson-bom</artifactId>
+        <version>${jackson.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.projectreactor</groupId>
+        <artifactId>reactor-core</artifactId>
+        <version>${reactor.version}</version>
       </dependency>
       <dependency>
         <groupId>io.modelcontextprotocol.sdk</groupId>

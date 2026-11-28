@@ -1112,6 +1112,37 @@ class ProjectWindowTest {
   }
 
   @Test
+  void aboutCountsEveryModelOfTheProjectOpenOrNot() throws Exception {
+    var folders = twoModelProject();
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          addTeam("Unsaved team");
+        });
+    var about = Edt.call(() -> panel.aboutPanel());
+    // The closed model is read in the background and fills in its row.
+    for (int i = 0; i < 200 && Edt.call(about::pending) > 0; i++) Thread.sleep(20);
+    var rows = Edt.call(about::projectRowsText);
+    assertEquals(3, rows.size(), rows.toString());
+    var landscape = rows.stream().filter(r -> r.startsWith("Shop landscape |")).findFirst();
+    assertTrue(landscape.orElseThrow().contains(" | open, active, unsaved | "), rows.toString());
+    var search = rows.stream().filter(r -> r.startsWith("Search |")).findFirst();
+    assertTrue(search.orElseThrow().contains(" | closed | "), rows.toString());
+    assertFalse(search.get().contains("…"), "counted once read");
+    assertTrue(rows.getLast().startsWith("Total |  |  | "), rows.getLast());
+
+    // Help ▸ About shows it in the dialog with one Close button.
+    dialogs.then(
+        (java.util.function.Function<javax.swing.JComponent, Integer>)
+            c -> {
+              assertInstanceOf(AboutPanel.class, c);
+              return 0;
+            });
+    Edt.run(() -> panel.about());
+    assertEquals("panel: About Architect [Close]", dialogs.last());
+  }
+
+  @Test
   void aBusyFixedPortIsReportedAndNeverReplaced() throws Exception {
     twoModelProject();
     var root = temp.resolve("p");

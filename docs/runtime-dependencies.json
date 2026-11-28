@@ -7,32 +7,32 @@
     "source": "https://repo.maven.apache.org/maven2/com/ethlo/time/itu/1.14.0/itu-1.14.0-sources.jar"
   },
   {
-    "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+    "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.22",
     "license": "Apache-2.0",
-    "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b",
-    "notice": "jackson-annotations-2.21.txt",
-    "source": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21-sources.jar"
+    "sha256": "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0",
+    "notice": "jackson-annotations-2.22.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22-sources.jar"
   },
   {
-    "coordinate": "tools.jackson.core:jackson-core:3.1.4",
+    "coordinate": "tools.jackson.core:jackson-core:3.2.4",
     "license": "Apache-2.0",
-    "sha256": "3bda1cd6eff0a8d47bdfcaeae7c2bd5311d6c8ed494ef5f3e51029bb44aa9bdf",
-    "notice": "jackson-core-3.1.4.txt",
-    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.1.4/jackson-core-3.1.4-sources.jar"
+    "sha256": "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651",
+    "notice": "jackson-core-3.2.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-core/3.2.4/jackson-core-3.2.4-sources.jar"
   },
   {
-    "coordinate": "tools.jackson.core:jackson-databind:3.1.4",
+    "coordinate": "tools.jackson.core:jackson-databind:3.2.4",
     "license": "Apache-2.0",
-    "sha256": "14034bfdf392b6ebec1b4bb6c1de29d604f0aa97251259a19d5f19af8719bb20",
-    "notice": "jackson-databind-3.1.4.txt",
-    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-databind/3.1.4/jackson-databind-3.1.4-sources.jar"
+    "sha256": "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d",
+    "notice": "jackson-databind-3.2.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/core/jackson-databind/3.2.4/jackson-databind-3.2.4-sources.jar"
   },
   {
-    "coordinate": "tools.jackson.dataformat:jackson-dataformat-yaml:3.1.4",
+    "coordinate": "tools.jackson.dataformat:jackson-dataformat-yaml:3.2.4",
     "license": "Apache-2.0",
-    "sha256": "f583bd16b6d39a0ec900e37948507616bb651caea58fb882560d7e63efbe56db",
-    "notice": "jackson-dataformat-yaml-3.1.4.txt",
-    "source": "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-yaml/3.1.4/jackson-dataformat-yaml-3.1.4-sources.jar"
+    "sha256": "b5edac76d73f983dee7bc929557aa68c38424b9a3b851caf8a382aaca67a9f32",
+    "notice": "jackson-dataformat-yaml-3.2.4.txt",
+    "source": "https://repo.maven.apache.org/maven2/tools/jackson/dataformat/jackson-dataformat-yaml/3.2.4/jackson-dataformat-yaml-3.2.4-sources.jar"
   },
   {
     "coordinate": "jakarta.servlet:jakarta.servlet-api:6.0.0",
@@ -91,32 +91,39 @@
     "source": "https://repo.maven.apache.org/maven2/org/eclipse/jetty/jetty-util/12.1.14/jetty-util-12.1.14-sources.jar"
   },
   {
-    "coordinate": "com.networknt:json-schema-validator:3.0.6",
+    "coordinate": "org.jspecify:jspecify:1.0.0",
     "license": "Apache-2.0",
-    "sha256": "f6f727370bbc53de6d1321710b7e90288774042e69e3bb6992d6801048f56800",
-    "notice": "json-schema-validator-3.0.6.txt",
-    "source": "https://repo.maven.apache.org/maven2/com/networknt/json-schema-validator/3.0.6/json-schema-validator-3.0.6-sources.jar"
+    "sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+    "notice": "jspecify-1.0.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0-sources.jar"
   },
   {
-    "coordinate": "io.modelcontextprotocol.sdk:mcp:2.1.0",
-    "license": "MIT",
-    "sha256": "34df64fbfa961786021ec3a6b1830c4fe92f64e34b9a41191ae2a7482db26fb1",
-    "notice": "mcp-2.1.0.txt",
-    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp/2.1.0/mcp-2.1.0-sources.jar"
+    "coordinate": "com.networknt:json-schema-validator:3.0.8",
+    "license": "Apache-2.0",
+    "sha256": "d3f4c61ba35c3543bdf1ab42462bf89721542f4adea5b092ee7b430dfd467181",
+    "notice": "json-schema-validator-3.0.8.txt",
+    "source": "https://repo.maven.apache.org/maven2/com/networknt/json-schema-validator/3.0.8/json-schema-validator-3.0.8-sources.jar"
   },
   {
-    "coordinate": "io.modelcontextprotocol.sdk:mcp-core:2.1.0",
+    "coordinate": "io.modelcontextprotocol.sdk:mcp:2.2.0",
     "license": "MIT",
-    "sha256": "450eb2278a8bd8ba694064667f84d26a52e2d6845ec81dfb42885cd5e96a7f75",
-    "notice": "mcp-core-2.1.0.txt",
-    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-core/2.1.0/mcp-core-2.1.0-sources.jar"
+    "sha256": "43d09f6df40f94aec08af0f95bc40b2161985f92a27e3980dcc1e58f48965753",
+    "notice": "mcp-2.2.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp/2.2.0/mcp-2.2.0-sources.jar"
   },
   {
-    "coordinate": "io.modelcontextprotocol.sdk:mcp-json-jackson3:2.1.0",
+    "coordinate": "io.modelcontextprotocol.sdk:mcp-core:2.2.0",
     "license": "MIT",
-    "sha256": "cb7a41816f457ab9db70e58b224d0d5a928608717c437a0255591f0d13358fdf",
-    "notice": "mcp-json-jackson3-2.1.0.txt",
-    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-json-jackson3/2.1.0/mcp-json-jackson3-2.1.0-sources.jar"
+    "sha256": "92859034871b85dde8e2d1523c8d0b5764f282255e6af145e804a6d6419ce672",
+    "notice": "mcp-core-2.2.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-core/2.2.0/mcp-core-2.2.0-sources.jar"
+  },
+  {
+    "coordinate": "io.modelcontextprotocol.sdk:mcp-json-jackson3:2.2.0",
+    "license": "MIT",
+    "sha256": "22fdf263183f2b497f58d193716dcac9364233d93df864c2e8319093a13b2f3c",
+    "notice": "mcp-json-jackson3-2.2.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-json-jackson3/2.2.0/mcp-json-jackson3-2.2.0-sources.jar"
   },
   {
     "coordinate": "org.reactivestreams:reactive-streams:1.0.4",
@@ -126,11 +133,11 @@
     "source": "https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4-sources.jar"
   },
   {
-    "coordinate": "io.projectreactor:reactor-core:3.7.0",
+    "coordinate": "io.projectreactor:reactor-core:3.9.0",
     "license": "Apache-2.0",
-    "sha256": "14aebad4882def1f88389656cf9b46177f6b090bb00a0707025d76aeacaaead2",
-    "notice": "reactor-core-3.7.0.txt",
-    "source": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.7.0/reactor-core-3.7.0-sources.jar"
+    "sha256": "545d1f6da7e326568bbf71b56954785c4a88c4256206bb6f3294b79a7577c792",
+    "notice": "reactor-core-3.9.0.txt",
+    "source": "https://repo.maven.apache.org/maven2/io/projectreactor/reactor-core/3.9.0/reactor-core-3.9.0-sources.jar"
   },
   {
     "coordinate": "org.slf4j:slf4j-api:2.0.17",

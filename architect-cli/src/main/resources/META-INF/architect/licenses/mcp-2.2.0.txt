@@ -1,6 +1,6 @@
-io.modelcontextprotocol.sdk:mcp-core:2.1.0
+io.modelcontextprotocol.sdk:mcp:2.2.0
 License: MIT
-Unmodified upstream source: https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp-core/2.1.0/mcp-core-2.1.0-sources.jar
+Unmodified upstream source: https://repo.maven.apache.org/maven2/io/modelcontextprotocol/sdk/mcp/2.2.0/mcp-2.2.0-sources.jar
 
 MIT License
 

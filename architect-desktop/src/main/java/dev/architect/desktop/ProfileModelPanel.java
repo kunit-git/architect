@@ -2207,10 +2207,18 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
-   * Help ▸ About: version and build, this window's project and open models with their statistics,
-   * what the other windows have open, and memory use.
+   * Help ▸ About ({@link AboutPanel}): version and build, this window's project with the statistics
+   * of each of its models, what the other windows have open, the system, and the open-source
+   * packages with their licenses.
    */
   void about() {
+    dialogs.showPanel("About " + AboutInfo.PRODUCT, aboutPanel(), List.of("Close"));
+  }
+
+  /**
+   * The About dialog's content; a project's models that are not open are read in the background.
+   */
+  AboutPanel aboutPanel() {
     var others = new ArrayList<AboutInfo.Window>();
     for (var frame : Frame.getFrames()) {
       if (frame.isDisplayable()
@@ -2218,16 +2226,27 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           && f.getContentPane() instanceof ProfileModelPanel other
           && other != this) others.add(other.aboutWindow());
     }
-    dialogs.showText(
-        "About " + AboutInfo.PRODUCT, AboutInfo.heading(), AboutInfo.text(aboutWindow(), others));
+    var saved = project == null ? null : savedModels();
+    return new AboutPanel(
+        aboutWindow(),
+        others,
+        entry -> saved == null ? Optional.empty() : saved.saved(entry),
+        ThirdPartyNotices.bundled(),
+        task -> Thread.ofPlatform().daemon().name("about-statistics").start(task));
   }
 
   /** What this window has open, for Help ▸ About. */
   AboutInfo.Window aboutWindow() {
     var models = new ArrayList<Snapshot>();
-    for (var m : workspace.models()) if (m.isOpen()) models.add(m.state().snapshot());
+    var unsaved = new HashSet<UUID>();
+    for (var m : workspace.models())
+      if (m.isOpen()) {
+        var snapshot = m.state().snapshot();
+        models.add(snapshot);
+        if (m.session().isDirty()) unsaved.add(snapshot.modelId());
+      }
     var active = workspace.isOpen() ? workspace.state().snapshot() : null;
-    return new AboutInfo.Window(project, models, active);
+    return new AboutInfo.Window(project, models, active, unsaved);
   }
 
   String profileText(Snapshot s) {

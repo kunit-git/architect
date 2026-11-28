@@ -32,11 +32,21 @@ final class AboutInfo {
 
   /**
    * What a window has open: its project (null for a standalone model or an empty window), its open
-   * models in opening order and the active one among them (null when none is open).
+   * models in opening order, the active one among them (null when none is open) and the IDs of the
+   * open models with unsaved changes.
    */
-  record Window(dev.architect.project.Project project, List<Snapshot> models, Snapshot active) {
+  record Window(
+      dev.architect.project.Project project,
+      List<Snapshot> models,
+      Snapshot active,
+      java.util.Set<java.util.UUID> unsaved) {
     Window {
       models = List.copyOf(models);
+      unsaved = java.util.Set.copyOf(unsaved);
+    }
+
+    Window(dev.architect.project.Project project, List<Snapshot> models, Snapshot active) {
+      this(project, models, active, java.util.Set.of());
     }
 
     /** One line naming what the window has open, for the other windows' About. */
@@ -185,6 +195,55 @@ final class AboutInfo {
     }
   }
 
+  /** A label and its value, for the About dialog's forms. */
+  record Fact(String label, String value) {}
+
+  /** The product and the platform it runs on. */
+  static List<Fact> productFacts() {
+    return List.of(
+        new Fact("Version", version()),
+        new Fact(
+            "Built",
+            buildTime().map(AboutInfo::format).orElse("not recorded (reproducible build)")),
+        new Fact(
+            "Java runtime",
+            System.getProperty("java.runtime.version", System.getProperty("java.version"))),
+        new Fact(
+            "Java VM",
+            System.getProperty("java.vm.name", "unknown VM")
+                + " ("
+                + System.getProperty("java.vendor", "unknown vendor")
+                + ")"),
+        new Fact(
+            "Operating system",
+            System.getProperty("os.name")
+                + " "
+                + System.getProperty("os.version")
+                + " ("
+                + System.getProperty("os.arch")
+                + ")"));
+  }
+
+  /** The Java runtime's memory and processors, and the Git processes started. */
+  static List<Fact> systemFacts(Runtime runtime) {
+    long total = runtime.totalMemory();
+    long max = runtime.maxMemory();
+    return List.of(
+        new Fact("Memory used", bytes(total - runtime.freeMemory())),
+        new Fact("Memory reserved", bytes(total)),
+        new Fact("Memory limit", max == Long.MAX_VALUE ? "unlimited" : bytes(max)),
+        new Fact("Processors", Integer.toString(runtime.availableProcessors())),
+        new Fact(
+            "Git processes started", count(dev.architect.git.Git.processes()) + " since launch"));
+  }
+
+  /** The performance statistics, or how to turn them on ({@link #statistics}). */
+  static String statisticsText() {
+    var out = new StringBuilder();
+    statistics(out);
+    return out.toString();
+  }
+
   /** The dialog heading: product, version and build time, so they are visible without scrolling. */
   static String heading() {
     return PRODUCT + " " + version() + " · " + built();
@@ -331,12 +390,12 @@ final class AboutInfo {
     out.append("Tables include matrices; shapes and lines are views on diagrams.\n");
   }
 
-  private static String profile(Snapshot s) {
+  static String profile(Snapshot s) {
     var root = s.environment().root();
     return root.label() + " " + root.packageVersion();
   }
 
-  private static String modelName(Snapshot s) {
+  static String modelName(Snapshot s) {
     var root = s.item(s.modelId()).orElse(null);
     var stored = root == null ? "" : Names.storedName(s.environment(), root);
     return stored.isBlank() ? s.modelId().toString() : stored;
@@ -363,7 +422,7 @@ final class AboutInfo {
     return String.format(Locale.ROOT, "%.2f GB", mb / 1024);
   }
 
-  private static String count(long n) {
+  static String count(long n) {
     return String.format(Locale.ROOT, "%,d", n);
   }
 
