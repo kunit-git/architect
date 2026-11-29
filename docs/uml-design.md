@@ -5,7 +5,7 @@ runtime. Explanations of earlier representations are historical rationale, not p
 The [profile definition](profile-definition.md), [native format](format-v2.md),
 [user guide](user-guide.md) and [coverage map](standards/uml-coverage.csv) provide the corresponding
 contracts and evidence. Earlier decisions remain in ADRs 0005–0010; the decisions here record
-their later refinements. Unfinished work is in the [roadmap](roadmap.md).
+their later refinements.
 
 ## Runtime integration
 
@@ -23,7 +23,7 @@ Design choices within the confirmed scope, recorded here and in the references:
   name `architect-profile-uml`.
 - **Bundled packages in models.** A model's copy of an `org.architect` package is accepted only when
   its digest is a bundled package's (`UNKNOWN_BUNDLED_PACKAGE`). Packages from earlier releases must
-  stay registered for their models to open. Release-package retention is tracked in the [roadmap](roadmap.md#profile-lifecycle).
+  stay registered for their models to open. See [bundled profile releases](release.md#bundled-profile-releases).
 - **UML names.** Stereotypes use UML metaclass names (format-1 `Attribute` is `Property`, labelled
   *Attribute*). Reference fields drop the `Id` suffix (`general`, `receiver`, `extensionLocation`).
   Absent replaces the empty string. Device and ExecutionEnvironment specialize Node, PrimitiveType
@@ -340,7 +340,7 @@ Design choices within the confirmed scope, recorded here and in the references:
   `-Darchitect.updateFixtures=true`), and XMI writes and reads `isAbstract` for them.
 - **Released packages are immutable.** During pre-release development the bundled UML package
   retained version 1.0.0 while its digest changed. A published version must retain its digest;
-  released packages must remain registered for existing models (see the roadmap).
+  released packages must remain registered for existing models.
 
 ## Diagnostic mapping from format 1
 

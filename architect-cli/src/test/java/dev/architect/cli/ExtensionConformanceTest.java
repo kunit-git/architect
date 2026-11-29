@@ -17,12 +17,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * The extension conformance kit (FIX_ARCH.md PX0) run against every bundled language: a minimal
- * custom profile specializing one classifier and one connection of the language compiles, and a
- * model of it is created, edited, validated, saved and reopened; the language's rules and derived
- * values reach the specialization; items change type along the hierarchy; an existing model of the
- * language adopts and drops the extension; every installed file format of the language exports the
- * model and reports what it leaves out; and a text view keeps the specialization.
+ * The extension conformance kit run against every bundled language: a minimal custom profile
+ * specializing one classifier and one connection of the language compiles, and a model of it is
+ * created, edited, validated, saved and reopened; the language's rules and derived values reach the
+ * specialization; items change type along the hierarchy; an existing model of the language adopts
+ * and drops the extension; every installed file format of the language exports the model and
+ * reports what it leaves out; and a text view keeps the specialization.
  */
 class ExtensionConformanceTest {
   static final Capabilities CAPABILITIES = Installation.RUNTIME.capabilities();

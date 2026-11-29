@@ -11,10 +11,10 @@ import java.util.function.Supplier;
 
 /**
  * OMG XMI 2.5.1 of UML 2.5.1 for models of the bundled UML profile and of profiles that extend it
- * (ADR 0008 §6, docs/uml-design.md, FIX_ARCH.md PX3): {@link XmiWriter} exports, {@link XmiReader}
- * plans imports. A model of an extension is exported as plain UML ({@link UmlProjection}), with a
- * loss for every extension stereotype, value and diagram the file does not carry. The composition
- * root lists it in the application's {@link dev.architect.interchange.FormatCatalog}.
+ * (ADR 0008 §6, docs/uml-design.md): {@link XmiWriter} exports, {@link XmiReader} plans imports. A
+ * model of an extension is exported as plain UML ({@link UmlProjection}), with a loss for every
+ * extension stereotype, value and diagram the file does not carry. The composition root lists it in
+ * the application's {@link dev.architect.interchange.FormatCatalog}.
  */
 public final class UmlXmi implements ModelFormat {
   public static final String ID = "uml-xmi";

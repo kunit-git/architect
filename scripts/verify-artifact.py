@@ -8,6 +8,7 @@ Unicode, and validates, checks and exports the shipped sample project (also as X
 the new model).
 """
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -20,6 +21,15 @@ jar = Path(sys.argv[1] if len(sys.argv) > 1 else 'architect-cli/target/architect
 with zipfile.ZipFile(jar) as archive:
     names = archive.namelist()
     assert 'META-INF/architect/licenses/INDEX.txt' in names
+    root = Path(__file__).resolve().parents[1]
+    libraries = 'third-party/sysml-model-libraries/'
+    for notice in ('LICENSE', libraries + 'COPYING', libraries + 'COPYING.LESSER', libraries + 'README.md'):
+        assert archive.read('META-INF/architect/' + notice) == (root / notice).read_bytes(), notice
+    manifest = json.loads((root / 'docs/standards/artifacts.json').read_text(encoding='utf-8'))
+    for item in manifest['artifacts']:
+        if item['path'].endswith('.kpar'):
+            source = archive.read('META-INF/architect/' + libraries + item['path'])
+            assert hashlib.sha256(source).hexdigest() == item['sha256'], item['path']
     assert not any(n.startswith('org/junit/') or n.endswith(('.dll', '.dylib', '.so')) for n in names)
 with tempfile.TemporaryDirectory(prefix='architect-smoke-') as directory:
     work = Path(directory)

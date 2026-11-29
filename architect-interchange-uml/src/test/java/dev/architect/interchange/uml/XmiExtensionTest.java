@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * UML XMI of a model of a profile that extends UML (FIX_ARCH.md PX3, first cut): the base content
- * is written and read back as UML, and what the extension adds is reported as losses.
+ * UML XMI of a model of a profile that extends UML: the base content is written and read back as
+ * UML, and what the extension adds is reported as losses.
  */
 class XmiExtensionTest {
   static final String NS = "com.example.umlservices";

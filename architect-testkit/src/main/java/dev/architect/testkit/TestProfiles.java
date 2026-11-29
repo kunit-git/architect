@@ -64,7 +64,7 @@ public final class TestProfiles {
 
   /**
    * The schema 2 tasks sample, which names items by {@code title}, documents them in {@code notes}
-   * and derives a caption, all without Java (FIX_ARCH.md P4).
+   * and derives a caption, all without Java.
    */
   public static Path tasksDir() {
     return sampleDir("tasks");

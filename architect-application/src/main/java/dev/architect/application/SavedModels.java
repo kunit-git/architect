@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /**
  * The single source of "model M as saved" for one set of {@link OpenModels} (a desktop window or an
- * MCP project host), shared by every open model's view of the others (PERFORMANCE_PLAN.md phase 2):
+ * MCP project host), shared by every open model's view of the others:
  *
  * <ul>
  *   <li>an open model is its session's {@linkplain Session#savedSnapshot saved snapshot}, from

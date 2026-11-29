@@ -14,9 +14,9 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Changing an item's type along its hierarchy (PX2 of FIX_ARCH.md): a UML component becomes a
- * microservice of the derived {@code uml-services} profile and back, keeping its ID, references,
- * views and connection ends.
+ * Changing an item's type along its hierarchy: a UML component becomes a microservice of the
+ * derived {@code uml-services} profile and back, keeping its ID, references, views and connection
+ * ends.
  */
 class RetypeTest {
   static final String NS = UmlDerivedProfileTest.NS;

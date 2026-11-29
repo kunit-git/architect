@@ -6,7 +6,7 @@ import java.util.*;
 /**
  * The standard-file adapters an application runtime offers, in the order the composition root
  * listed them. Immutable: two runtimes in one process may offer different formats, and nothing is
- * installed process-wide (FIX_ARCH.md C3). Generic modules never name an adapter implementation.
+ * installed process-wide. Generic modules never name an adapter implementation.
  */
 public record FormatCatalog(List<ModelFormat> formats) {
   public static final FormatCatalog EMPTY = new FormatCatalog(List.of());

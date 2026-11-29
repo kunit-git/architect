@@ -214,7 +214,7 @@ class ProfileModelCommandsTest {
     assertEquals(0, run("check", dir.toString()), output());
   }
 
-  /** SysML 1 extends UML, so its models export UML XMI, with losses (PX3 of FIX_ARCH.md). */
+  /** SysML 1 extends UML, so its models export UML XMI, with losses. */
   @Test
   void aSysml1ModelExportsUmlXmi() throws Exception {
     var dir = temp.resolve("vehicle");

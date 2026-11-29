@@ -19,7 +19,13 @@ merge explain changes by model element.
 - [Documentation index](docs/README.md), [architecture](docs/architecture.md) and
   [profile definitions](docs/profile-definition.md)
 - [Release information](docs/release.md)
-- [Unfinished work](docs/roadmap.md), including SysML 2, BPMN and profile lifecycle tooling
+
+## License
+
+Architect's own code is licensed under the [Apache License 2.0](LICENSE).
+The [model-library sources and notices](third-party/sysml-model-libraries/README.md)
+and the [runtime dependency inventory](docs/dependencies.md) identify the terms for bundled material.
+Sample profiles carry their own license declarations.
 
 ## Build and run
 
@@ -42,7 +48,7 @@ not needed at runtime. The JAR may live in a read-only directory. Do not distrib
 `original-architect.jar`, which is the intermediate unshaded artifact.
 
 `./mvnw -Prelease verify` builds and tests everything, then writes the release package
-`bin/architect-<version>.zip` (the JAR with its checksum, this README, `docs/` and `samples/`)
+`bin/architect-<version>.zip` (the JAR with its checksum, this README, `LICENSE`, `third-party/`, `docs/` and `samples/`)
 and its `.sha256`. Pause IDE auto-builds while it runs: an IDE compiling into `target/`
 races `clean` and can put its own class files into the JAR.
 
@@ -54,7 +60,8 @@ races `clean` and can put its own class files into the JAR.
 java -cp architect-cli/target/architect.jar scripts/PackagedSmoke.java
 java -cp architect-cli/target/architect.jar scripts/PackagedSmoke.java --ui target/ui-smoke.png
 ./mvnw -Prelease verify               # tests, then bin/architect-<version>.zip and .sha256
-./mvnw clean install -DskipTests && ./mvnw clean verify artifact:compare -DskipTests
+./mvnw clean install -DskipTests -Darchitect.buildTime=reproducible
+./mvnw clean verify artifact:compare -DskipTests -Darchitect.buildTime=reproducible
                                       # reproducibility: rebuild and compare with the reference
 ```
 

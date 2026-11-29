@@ -7,11 +7,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * The extension conformance kit (FIX_ARCH.md PX0): a minimal profile extending a compiled bundled
- * profile, built in memory, as a custom profile written against that language would be. It
- * specializes one classifier ({@code Thing}, adding the text property {@code extra}) and one
- * connection ({@code Link}), gives each a notation, and adds one rule ({@code EXT_EXTRA_MISSING}, a
- * warning on a {@code Thing} without {@code extra}).
+ * The extension conformance kit: a minimal profile extending a compiled bundled profile, built in
+ * memory, as a custom profile written against that language would be. It specializes one classifier
+ * ({@code Thing}, adding the text property {@code extra}) and one connection ({@code Link}), gives
+ * each a notation, and adds one rule ({@code EXT_EXTRA_MISSING}, a warning on a {@code Thing}
+ * without {@code extra}).
  */
 public final class ExtensionKit {
   private ExtensionKit() {}

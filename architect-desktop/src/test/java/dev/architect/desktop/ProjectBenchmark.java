@@ -13,10 +13,9 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Opt-in benchmark of a project with several open models that reference each other
- * (PERFORMANCE_PLAN.md phase 0): opening, Find Usages, the Git view, Save, Save All, the disk check
- * after a save, and Review. Each step reports its time, the full model loads it caused by reason,
- * and the live heap after a full GC. Run with:
+ * Opt-in benchmark of a project with several open models that reference each other: opening, Find
+ * Usages, the Git view, Save, Save All, the disk check after a save, and Review. Each step reports
+ * its time, the full model loads it caused by reason, and the live heap after a full GC. Run with:
  *
  * <pre>
  * ./mvnw -pl architect-desktop -am test -Djacoco.skip=true -Dtest=ProjectBenchmark \

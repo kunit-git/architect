@@ -25,9 +25,7 @@ the text would be, unresolved references shown; recipes that place a library ite
 evaluation, the stereotype `viewContent` and the browser and grid views; the Pilot oracle suite
 (`scripts/pilot.py`, `PilotOracleTest`, CI job `oracle`). The geometry view and drawing a view
 usage's exposed elements on the graphical views are open. kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8.
-The text notation contract, text view and interchange are the
-[phased plan](../roadmap.md#sysml-2-and-kerml).
-Date: 2026-11-15. Review: [FIX_SYSML_V2.md](../../FIX_SYSML_V2.md) (SV2-01…14).
+Date: 2026-11-15.
 
 ## Context
 
@@ -105,4 +103,4 @@ root profile whose dependencies are ingredients.
 - Coverage is tracked row by row in `docs/standards/kerml-coverage.csv` and
   `sysml-coverage.csv`, with ratchets on the open rows (`Sysml2CoverageTest`). Until the KerML
   profile exists, KerML evidence resolves against the SysML profile.
-- A synchronized text editor is no longer outside the delivery (docs/architecture.md, roadmap).
+- A synchronized text editor is no longer outside the delivery (docs/architecture.md).

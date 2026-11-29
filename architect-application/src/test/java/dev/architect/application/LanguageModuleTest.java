@@ -12,10 +12,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Installing a language (FIX_ARCH.md A2, P3): one {@link LanguageModule} contributes a language's
- * services, here a constraint check and a scene layout, and one line of the composition installs
- * it; the compiler finds the layout, validation runs the check and the runtime draws with the
- * layout, with no change to {@link Capabilities}.
+ * Installing a language: one {@link LanguageModule} contributes a language's services, here a
+ * constraint check and a scene layout, and one line of the composition installs it; the compiler
+ * finds the layout, validation runs the check and the runtime draws with the layout, with no change
+ * to {@link Capabilities}.
  */
 class LanguageModuleTest {
   static final CapabilityRef CHECK = new CapabilityRef("test.language.check", 1);

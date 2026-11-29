@@ -16,11 +16,11 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * The cost of whole-model rule queries as a model grows (FIX_ARCH.md B1, P0a and P1), measured in
- * evaluation steps, never in time. The fixture is the services sample with two test-only rules:
- * every team is on call for at most one service ({@code referrers}), and team names are unique (an
- * item-scoped rule over {@code items}). Before P1 both scanned the whole model for every team, so
- * their cost grew with its size and a large valid model reported {@code RULE_LIMIT_EXCEEDED}.
+ * The cost of whole-model rule queries as a model grows, measured in evaluation steps, never in
+ * time. The fixture is the services sample with two test-only rules: every team is on call for at
+ * most one service ({@code referrers}), and team names are unique (an item-scoped rule over {@code
+ * items}). Before P1 both scanned the whole model for every team, so their cost grew with its size
+ * and a large valid model reported {@code RULE_LIMIT_EXCEEDED}.
  *
  * <p>The 20,000 and 40,000 item cases run with {@code -Darchitect.benchmark=true}.
  */

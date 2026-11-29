@@ -17,8 +17,8 @@ import java.util.*;
  * may be installed with no service of a kind; a constraint or derived property naming it then
  * reports that it is unavailable. Form presentations (by profile) and record migrations are
  * installed beside them; profiles do not reference those, the form and the upgrade find them.
- * Everything is added through one {@link Builder} (FIX_ARCH.md A2); a language contributes its part
- * through a {@link LanguageModule}.
+ * Everything is added through one {@link Builder}; a language contributes its part through a {@link
+ * LanguageModule}.
  *
  * <p>Only bundled packages may use the reserved {@code org.architect} namespace. A model's copy of
  * a reserved package is accepted when its digest is that of a bundled package, so a model pins the

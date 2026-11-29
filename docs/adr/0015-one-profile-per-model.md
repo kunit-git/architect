@@ -24,7 +24,7 @@ Design reference: [architecture](../architecture.md).
    offered as a new model with the matching profile; it never changes an existing model's
    language.
 6. **Upgrades are explicit.** A new package version is adopted only by an upgrade transaction
-   that previews affected items and rewrites the lock (see the [profile lifecycle roadmap](../roadmap.md#profile-lifecycle)); opening a model with
+   that previews affected items and rewrites the lock; opening a model with
    a newer bundled package installed changes nothing.
 
 ## Rejected

@@ -10,10 +10,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Expression derivations and the operators of schema 2 (FIX_ARCH.md P4c, ADR 0019 §5): a derived
- * property computed by the rule language, read like a stored one by templates and rules, under one
- * budget shared with the derivations it reads; results that do not fit are absent and reported, and
- * a cycle among definitions fails to compile.
+ * Expression derivations and the operators of schema 2 (ADR 0019 §5): a derived property computed
+ * by the rule language, read like a stored one by templates and rules, under one budget shared with
+ * the derivations it reads; results that do not fit are absent and reported, and a cycle among
+ * definitions fails to compile.
  */
 class DerivationExpressionTest {
   private static final String T = "com.example.test";

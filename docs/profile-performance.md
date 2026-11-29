@@ -1,7 +1,6 @@
 # Profile performance budgets
 
-These proposed budgets await agreement (Q4 in the
-[roadmap](roadmap.md#unresolved-product-decisions)). They extend the
+These proposed budgets extend the
 [performance measurement contract](performance.md), whose method (reference machine, 5 warm-ups
 and at least 30 measured iterations, median/p95/max, GC pauses and EDT stalls recorded, no
 wall-clock assertions in the unit suite) applies unchanged.

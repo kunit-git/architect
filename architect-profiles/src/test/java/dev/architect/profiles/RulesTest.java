@@ -143,8 +143,8 @@ class RulesTest {
   }
 
   /**
-   * Incoming references are answered from maps built once per run (FIX_ARCH.md P1): a rule pays for
-   * the referrers it yields, each once, not for the references scanned to find them.
+   * Incoming references are answered from maps built once per run: a rule pays for the referrers it
+   * yields, each once, not for the references scanned to find them.
    */
   @Test
   void incomingReferencesAreChargedPerReferrerNotPerReference() {

@@ -9,8 +9,7 @@ Architect bundles two SysML profiles. Each model selects one of them, like any p
 
 Both are data compiled and run by the generic engine, so the desktop, CLI and MCP offer them with
 no SysML-specific code. `init --profile org.architect.sysml1` (or `org.architect.sysml2`) creates
-a model. What they do not yet cover is listed in the roadmap for [SysML 1](roadmap.md#sysml-1)
-and [SysML 2](roadmap.md#sysml-2-and-kerml).
+a model.
 
 ## SysML v1
 

@@ -89,8 +89,7 @@ for implemented behavior.
 
 Each row's outcome on `org.architect.uml@1.1.0`, with its evidence in `architect-profile-uml`'s
 `UmlBehaviorTest` (one test per row, named after it). The following sections retain the representation outcomes. The original simplification list
-above is historical; UMLDI is now implemented, with coverage reconciliation tracked separately
-in the [roadmap](../roadmap.md).
+above is historical. The [UML coverage inventory](uml-coverage.csv) tracks implementation coverage.
 
 | Row | Outcome | How |
 | --- | --- | --- |

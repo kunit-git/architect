@@ -133,10 +133,9 @@ public final class Trace {
   /**
    * Performance statistics, collected only when enabled with {@code -Darchitect.stats=true} or the
    * environment variable {@code ARCHITECT_STATS=1}, and reported in Help ▸ About so a user can copy
-   * them (PERFORMANCE_PLAN.md). Each named operation keeps its count, total, maximum and the last
-   * {@value #SAMPLES} durations for the median and 95th percentile, and the full model loads that
-   * started while it ran (on any thread, so background validation counts too). Off, every call
-   * returns at once.
+   * them. Each named operation keeps its count, total, maximum and the last {@value #SAMPLES}
+   * durations for the median and 95th percentile, and the full model loads that started while it
+   * ran (on any thread, so background validation counts too). Off, every call returns at once.
    */
   public static final class Stats {
     public static final boolean ENABLED =

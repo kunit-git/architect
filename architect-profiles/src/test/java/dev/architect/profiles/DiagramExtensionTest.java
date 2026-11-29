@@ -8,7 +8,7 @@ import dev.architect.model.generic.StereotypeId;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Schema 2 diagram extension and inheritance (ADR 0019 §2, FIX_ARCH.md PX5). */
+/** Schema 2 diagram extension and inheritance (ADR 0019 §2). */
 class DiagramExtensionTest {
   private static final String BASE = "com.example.base";
   private static final String EXT = "com.example.ext";

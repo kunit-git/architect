@@ -11,8 +11,9 @@ inventoried for future providers. Changing a baseline requires an explicit desig
 | BPMN | BPMN 2.0.2 (`formal/13-12-09`; machine-readable files dated 20100501) | `BPMN20.cmof`, `BPMNDI.cmof`, `DC.cmof`, `DI.cmof`, `Infrastructure.cmof`, `BPMN20.xsd`, `Semantic.xsd`, `BPMNDI.xsd`, `DC.xsd`, `DI.xsd` |
 
 Each specification PDF is pinned as well. [artifacts.json](artifacts.json) lists the pinned files with
-URL, size and SHA-256, retrieved 2026-10-27. The artifacts are not committed (OMG distributes
-them); they are fetched into `target/standards` and verified.
+URL, size and SHA-256, retrieved 2026-10-27. The ten model-library source archives are included
+with their [redistribution notices](../../third-party/sysml-model-libraries/README.md).
+The verification workflow downloads the pinned artifacts into `target/standards` and checks them.
 
 ## Reproducing the inventories
 
@@ -150,7 +151,7 @@ The recorded differences on 2026-11-16 (17), by cause:
 
 [capability-constraints.csv](capability-constraints.csv) lists every constraint of a bundled
 package that a Java capability checks, with the capability and version the package pins and the
-reason the rule language cannot express it (FIX_ARCH.md P4d). `CapabilityContractCoverageTest`
+reason the rule language cannot express it. `CapabilityContractCoverageTest`
 fails when a capability-backed constraint has no row or a row no longer matches one. Rows whose
 reason starts with "candidate" could become schema 2 rules when their package's next version is
 cut.

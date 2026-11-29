@@ -159,7 +159,7 @@ class ProfileUpgradeToolsTest {
     }
   }
 
-  /** A model of an extension of UML drops it by naming UML (PX1 of FIX_ARCH.md). */
+  /** A model of an extension of UML drops it by naming UML. */
   @Test
   @SuppressWarnings("unchecked")
   void anAgentChangesAModelToTheProfileItsProfileExtends() throws Exception {

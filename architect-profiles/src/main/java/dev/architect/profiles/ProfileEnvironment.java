@@ -264,7 +264,7 @@ public final class ProfileEnvironment {
 
   /**
    * Per-stereotype answers, computed on first use: the environment never changes once compiled, and
-   * validation asks the same questions for every item of a model (PERFORMANCE_PLAN.md).
+   * validation asks the same questions for every item of a model.
    */
   private final Map<StereotypeId, Set<StereotypeId>> ancestors =
       new java.util.concurrent.ConcurrentHashMap<>();

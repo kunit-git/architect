@@ -59,7 +59,7 @@ public sealed interface ProfileEdit {
 
   /**
    * Sets the version of the dependency on profile {@code id}: moves an extension to another release
-   * of the profile it extends (FIX_ARCH.md PX4).
+   * of the profile it extends.
    */
   record SetDependency(String id, Version version) implements ProfileEdit {}
 

@@ -265,10 +265,7 @@ class ProfileUpgradeCommandsTest {
     assertEquals(2, run("profile", "upgrade", "a", "--bogus"));
   }
 
-  /**
-   * A UML model adopts an extension of UML from its folder and drops it again by ID (PX1 of
-   * FIX_ARCH.md).
-   */
+  /** A UML model adopts an extension of UML from its folder and drops it again by ID. */
   @Test
   void aModelAdoptsAnExtensionOfItsProfileAndDropsIt() throws IOException {
     var model = temp.resolve("uml");
@@ -302,7 +299,7 @@ class ProfileUpgradeCommandsTest {
     assertTrue(output().contains("neither extends"), output());
   }
 
-  /** An extension moves to a newer base, or is told what breaks (PX4 of FIX_ARCH.md). */
+  /** An extension moves to a newer base, or is told what breaks. */
   @Test
   void rebaseMovesAnExtensionToANewBaseOrListsWhatBreaks() throws IOException {
     var umlServices =

@@ -47,11 +47,8 @@ representations; the current format, profile reference and UML design describe t
 | [0017](adr/0017-projects.md) | Projects |
 | [0018](adr/0018-kerml-engine-and-text-notation.md) | KerML profile and engine, text notation, record migrations |
 
-## Measurements and unfinished work
+## Measurements
 
 [Storage](storage-benchmark.md), [editing](edit-benchmark.md),
 [desktop](desktop-benchmark.md) and [diagram](diagram-benchmark.md) benchmarks retain their
 measurement conditions; historical measurements are not current performance guarantees.
-
-The [roadmap](roadmap.md) contains only unfinished work and unresolved decisions. Completed
-implementation plans and session status reports are available in Git history.

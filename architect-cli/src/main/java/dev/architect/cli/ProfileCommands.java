@@ -22,11 +22,10 @@ final class ProfileCommands {
   /** Prints every problem and a summary; exit 1 when there are errors (warnings pass). */
   /**
    * Moves the profile in {@code dir} to another version of a profile it depends on ({@code base},
-   * {@code <id>@<version>}, FIX_ARCH.md PX4): compiles a copy with the dependency changed and
-   * prints either success with the version the copy should take, or every broken reference with its
-   * file and JSON pointer, followed by the changes of the base that can break extensions. With
-   * {@code output} a successful rebase is written there with that version. Exit 0 when the profile
-   * moves cleanly.
+   * {@code <id>@<version>}): compiles a copy with the dependency changed and prints either success
+   * with the version the copy should take, or every broken reference with its file and JSON
+   * pointer, followed by the changes of the base that can break extensions. With {@code output} a
+   * successful rebase is written there with that version. Exit 0 when the profile moves cleanly.
    */
   static int rebase(
       Path dir,

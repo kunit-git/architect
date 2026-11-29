@@ -43,8 +43,8 @@ public final class ProfileUpgrades {
   /**
    * The profile to change the model to: {@code profile} is null for a version of the model's own
    * root profile, else the ID of another profile, bundled or in {@code repositories}, which must
-   * extend the model's root profile or be one it extends (FIX_ARCH.md PX1, {@link ChangeProfile}).
-   * {@code version} picks a version; the newest is used without one.
+   * extend the model's root profile or be one it extends ({@link ChangeProfile}). {@code version}
+   * picks a version; the newest is used without one.
    */
   public static Target target(
       Snapshot snapshot,

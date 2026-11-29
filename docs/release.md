@@ -9,7 +9,7 @@ capabilities; it is not a claim that a final release or standards certification 
 | --- | --- |
 | `architect.jar` | Desktop editor, CLI and MCP server for every supported platform |
 | `architect.jar.sha256` | Checksum written by the `release` Maven profile |
-| `bin/architect-<version>.zip` | Release package from `./mvnw -Prelease verify`: the JAR, its checksum, README, `docs/` and `samples/`, with a `.sha256` beside it |
+| `bin/architect-<version>.zip` | The release build packages the JAR, its checksum, README, `LICENSE`, `third-party/`, `docs/` and `samples/`, and writes a `.sha256` beside the ZIP |
 | [Samples](../samples/README.md) | UML model, independent services profile and derived UML profile |
 | [User guide](user-guide.md), [agent guide](agent-guide.md), [MCP reference](mcp.md) | User and integration documentation |
 
@@ -79,13 +79,12 @@ notation, interchange or vendor conformance.
 
 ## Boundaries and limitations
 
-- SysML v2 is bundled as definitions, notation and rules only: standard libraries, KerML name
-  resolution and implicit specialization, SysML interchange and some views are
-  [unfinished work](roadmap.md#sysml-2-and-kerml), as are parts of [SysML v1](roadmap.md#sysml-1), as are BPMN, profile scaffolding/packing
-  commands and upgrade preview/rollback.
+- The [SysML design](sysml-design.md) describes the supported SysML 1 and SysML 2 views.
+  [ADR 0018](adr/0018-kerml-engine-and-text-notation.md) records KerML library support,
+  text editing and interchange. BPMN remains outside the bundled languages.
 - Each model selects one root profile. Switching to an unrelated language requires an explicit
   conversion, which is not offered. Format-1 models are rejected without modification.
-- There is no execution/simulation engine or synchronized SysML text editor.
+- Architect models behavior and provides no execution or simulation engine.
 - XMI imports report unsupported constructs and extensions. Re-import never deletes elements
   missing from the file. Independently importing the same source on two branches can create
   duplicate external identities; import on one branch and merge that work.
@@ -93,7 +92,7 @@ notation, interchange or vendor conformance.
   repositories; bend-point lists merge as one value and complex merge topology stays with Git.
 - Save journals cover process-crash recovery. Windows has no directory-flush power-loss
   guarantee; broader real-filesystem durability qualification remains open.
-- Screen-reader, high-DPI and external pilot/client qualification are tracked in the roadmap.
+- Screen-reader, high-DPI and external pilot/client qualification remain open.
 
 Release qualification must use current cross-platform CI, packaged-artifact, reproducibility
 and performance evidence. Historical benchmark reports retain their original environments.

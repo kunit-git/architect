@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Adopting and dropping an extension of the model's profile (PX1 of FIX_ARCH.md): a saved UML model
- * changes to the derived {@code uml-services} profile without touching a record, and back once no
- * record uses what the extension adds.
+ * Adopting and dropping an extension of the model's profile: a saved UML model changes to the
+ * derived {@code uml-services} profile without touching a record, and back once no record uses what
+ * the extension adds.
  */
 class ExtensionAdoptionTest {
   static final StereotypeId MICROSERVICE = RetypeTest.MICROSERVICE;

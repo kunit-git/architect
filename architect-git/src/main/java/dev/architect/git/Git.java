@@ -737,10 +737,7 @@ public final class Git {
   private static final java.util.concurrent.atomic.LongAdder PROCESSES =
       new java.util.concurrent.atomic.LongAdder();
 
-  /**
-   * How many {@code git} processes this JVM has started; always counted, for tests and traces
-   * (PERFORMANCE_PLAN.md).
-   */
+  /** How many {@code git} processes this JVM has started; always counted, for tests and traces. */
   public static long processes() {
     return PROCESSES.sum();
   }

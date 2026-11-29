@@ -9,10 +9,10 @@ import java.util.*;
 
 /**
  * The whole-model queries of the rule language ({@code items} and {@code referrers}), answered from
- * maps built once per validation run instead of a scan per evaluated item (FIX_ARCH.md B1, P1).
- * Both maps are built lazily, on the first query, by one pass over {@code lookup.items()}: the
- * authored items only, so resident-library and foreign items are never in an extent or among
- * referrers. Results keep the order of {@code lookup.items()}, as the scans they replace did.
+ * maps built once per validation run instead of a scan per evaluated item. Both maps are built
+ * lazily, on the first query, by one pass over {@code lookup.items()}: the authored items only, so
+ * resident-library and foreign items are never in an extent or among referrers. Results keep the
+ * order of {@code lookup.items()}, as the scans they replace did.
  *
  * <p>An instance describes one immutable lookup; build a new one for another state. It is not
  * thread-safe beyond the synchronized initialization.

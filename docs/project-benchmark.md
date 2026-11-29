@@ -1,8 +1,6 @@
 # Project benchmark results
 
-Baseline for [PERFORMANCE_PLAN.md](../PERFORMANCE_PLAN.md), measured before any of its fixes,
-then again after each phase. It
-comes from the opt-in `ProjectBenchmark` (architect-desktop): a project of 8 generated UML models
+The measurements before and after each performance change come from the opt-in `ProjectBenchmark` (architect-desktop): a project of 8 generated UML models
 shaped like the reference project (a real 8-model user project), which all reference one hub model, all open in one window and
 committed to Git. Each step reports its time, the full model loads it caused (`GenericReader.load`,
 by reason, from `Trace.Loads`) and the live heap after a full GC.

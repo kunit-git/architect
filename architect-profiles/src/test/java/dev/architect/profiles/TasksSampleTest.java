@@ -14,8 +14,8 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * The schema 2 sample {@code samples/profiles/tasks} (FIX_ARCH.md P4 exit gate): property roles,
- * expression derivations and a model-scoped uniqueness rule in one custom profile without Java.
+ * The schema 2 sample {@code samples/profiles/tasks}: property roles, expression derivations and a
+ * model-scoped uniqueness rule in one custom profile without Java.
  */
 class TasksSampleTest {
   static final Path DIR = Path.of("..", "samples", "profiles", "tasks");

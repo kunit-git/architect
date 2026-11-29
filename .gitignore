@@ -6,4 +6,12 @@
 __pycache__/
 *.py[cod]
 bin/
-/PERFORMANCE_PLAN.md
+/*PLAN*.md
+/FIX_*.md
+/.claude/projects/
+/.claude/sessions/
+/.claude/transcripts/
+/.claude/settings.local.json
+/.codex/sessions/
+/.codex/archived_sessions/
+/.opencode/sessions/

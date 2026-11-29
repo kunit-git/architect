@@ -9,9 +9,9 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Model-scoped uniqueness (FIX_ARCH.md P4a, ADR 0019 §3): targets grouped by ({@code within},
- * {@code uniqueBy}), one finding per member of a group of two or more, and the whole-model
- * operators rejected inside the keys.
+ * Model-scoped uniqueness (ADR 0019 §3): targets grouped by ({@code within}, {@code uniqueBy}), one
+ * finding per member of a group of two or more, and the whole-model operators rejected inside the
+ * keys.
  */
 class ModelRuleTest {
   private static final String T = "com.example.test";

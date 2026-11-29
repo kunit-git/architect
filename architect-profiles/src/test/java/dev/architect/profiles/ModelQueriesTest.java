@@ -13,10 +13,10 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link ModelQueries} answers exactly what the whole-model scans it replaced did (FIX_ARCH.md P1):
- * extents include specializations, referrers are found through nested structures by the last key of
- * the value path, each referrer once, in the lookup's order; items the lookup resolves but does not
- * list (resident libraries, other models) are never in an extent or among referrers.
+ * {@link ModelQueries} answers exactly what the whole-model scans it replaced did: extents include
+ * specializations, referrers are found through nested structures by the last key of the value path,
+ * each referrer once, in the lookup's order; items the lookup resolves but does not list (resident
+ * libraries, other models) are never in an extent or among referrers.
  */
 class ModelQueriesTest {
   private static final String T = "com.example.queries";

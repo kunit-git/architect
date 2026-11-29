@@ -97,8 +97,8 @@ final class AboutInfo {
   }
 
   /**
-   * The performance statistics (PERFORMANCE_PLAN.md), or how to turn them on. With them on, a full
-   * garbage collection gives the live heap first, so the figure is comparable between runs.
+   * The performance statistics, or how to turn them on. With them on, a full garbage collection
+   * gives the live heap first, so the figure is comparable between runs.
    */
   static void statistics(StringBuilder out) {
     if (!dev.architect.storage.Trace.Stats.ENABLED) {

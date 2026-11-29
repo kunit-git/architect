@@ -1,10 +1,10 @@
 # Changes between releases of one major version that ReleaseCompatibility reports and that were
-# accepted, with the reason (FIX_ARCH.md PX4). One key per line; never remove a line.
+# accepted, with the reason. One key per line; never remove a line.
 #
 # 2.1.0 (in development) adds the sequence view's event occurrence tool, recipe and presentation.
 # The change is additive, but ProfileDiff classifies every changed diagram type that is not
 # presentation-only as breaking.
 2.0.0 -> 2.1.0 CHANGED DIAGRAM_TYPE org.architect.sysml2:SequenceView
-# 2.1.0 changes the systems library's content (phase 8 of PLAN_FIX_SYSML_V2.md); ProfileDiff
+# 2.1.0 changes the systems library's content; ProfileDiff
 # classifies any changed library as breaking.
 2.0.0 -> 2.1.0 CHANGED LIBRARY org.architect.sysml2:SystemsLibrary

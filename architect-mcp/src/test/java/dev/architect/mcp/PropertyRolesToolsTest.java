@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * An agent works with the tasks sample (FIX_ARCH.md P4b): items are named by {@code title}, shown
- * by their derived caption and documented in {@code notes}, through the same tools as any profile.
+ * An agent works with the tasks sample: items are named by {@code title}, shown by their derived
+ * caption and documented in {@code notes}, through the same tools as any profile.
  */
 class PropertyRolesToolsTest {
   @TempDir Path temp;

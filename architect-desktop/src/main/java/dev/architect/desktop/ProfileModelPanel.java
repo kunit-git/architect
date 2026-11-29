@@ -859,9 +859,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
   }
 
   /**
-   * Changes the model to a profile that extends its own or that its own extends (FIX_ARCH.md PX1),
-   * chosen among the bundled profiles and the project library: adopting an extension keeps every
-   * record; dropping one is refused while items, diagrams or views use it.
+   * Changes the model to a profile that extends its own or that its own extends, chosen among the
+   * bundled profiles and the project library: adopting an extension keeps every record; dropping
+   * one is refused while items, diagrams or views use it.
    */
   void changeProfile() {
     if (!workspace.isOpen()) return;

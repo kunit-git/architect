@@ -41,7 +41,7 @@ final class Sysml2Kinds {
 
   /**
    * The phrase of {@code stereotype} or, for a specialization a profile extending the language
-   * adds, of the nearest stereotype it specializes that has one (FIX_ARCH.md PX3); null if none.
+   * adds, of the nearest stereotype it specializes that has one; null if none.
    */
   static String phrase(
       Language language, dev.architect.profiles.ProfileEnvironment env, StereotypeId stereotype) {

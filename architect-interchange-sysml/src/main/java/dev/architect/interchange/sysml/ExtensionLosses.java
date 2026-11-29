@@ -9,10 +9,10 @@ import dev.architect.profiles.model.Snapshot;
 import java.util.*;
 
 /**
- * What a KerML or SysML file does not carry of a model whose profile extends the language
- * (FIX_ARCH.md PX3): each item of a specialization the extension adds is written as the nearest
- * language kind, so its own stereotype and the values only it declares are lost. Carrying them as
- * SysML metadata is a later option (ADR 0018 follow-ups).
+ * What a KerML or SysML file does not carry of a model whose profile extends the language: each
+ * item of a specialization the extension adds is written as the nearest language kind, so its own
+ * stereotype and the values only it declares are lost. Carrying them as SysML metadata is a later
+ * option (ADR 0018 follow-ups).
  */
 final class ExtensionLosses {
   private ExtensionLosses() {}

@@ -15,8 +15,8 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * SysML files of a model whose profile extends SysML 2 (FIX_ARCH.md PX3): a specialization is
- * written as its SysML kind, and every format reports the lost stereotype and values.
+ * SysML files of a model whose profile extends SysML 2: a specialization is written as its SysML
+ * kind, and every format reports the lost stereotype and values.
  */
 class ExtensionExportTest {
   static final StereotypeId ENGINE = new StereotypeId("com.example.powertrain", "EngineUsage");

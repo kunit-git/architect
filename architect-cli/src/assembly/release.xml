@@ -15,8 +15,15 @@
     <file>
       <source>${project.basedir}/../README.md</source>
     </file>
+    <file>
+      <source>${project.basedir}/../LICENSE</source>
+    </file>
   </files>
   <fileSets>
+    <fileSet>
+      <directory>${project.basedir}/../third-party</directory>
+      <outputDirectory>third-party</outputDirectory>
+    </fileSet>
     <!-- docs/ cross-links freely, so it ships whole. -->
     <fileSet>
       <directory>${project.basedir}/../docs</directory>

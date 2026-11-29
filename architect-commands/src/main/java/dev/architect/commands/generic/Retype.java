@@ -6,13 +6,13 @@ import java.util.*;
 
 /**
  * Changes an item's stereotype to one of its specializations or generalizations, keeping its ID,
- * owner, references to and from it, order key, extensions and views (docs/requirements.md, PX2 of
- * FIX_ARCH.md). Values the target declares are kept when they conform to its declaration; the
- * target's defaults fill what it adds; every other value is dropped ({@link #dropped}). A stored
- * owner role is kept when the owner still offers it for the target. A view whose presentation
- * cannot show the target, or is not allowed on its diagram, switches to the most specific one that
- * is; when there is none the edit is rejected naming the diagram. The result is validated like any
- * transaction, so a retype that breaks a reference target, a role or a containment is rejected.
+ * owner, references to and from it, order key, extensions and views (docs/requirements.md). Values
+ * the target declares are kept when they conform to its declaration; the target's defaults fill
+ * what it adds; every other value is dropped ({@link #dropped}). A stored owner role is kept when
+ * the owner still offers it for the target. A view whose presentation cannot show the target, or is
+ * not allowed on its diagram, switches to the most specific one that is; when there is none the
+ * edit is rejected naming the diagram. The result is validated like any transaction, so a retype
+ * that breaks a reference target, a role or a containment is rejected.
  */
 public record Retype(UUID item, StereotypeId target) implements Edit {
   public Retype {

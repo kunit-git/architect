@@ -3,7 +3,6 @@
 Status: accepted on 2026-11-15. The owner answered Q2 (keep the SysML 2.0 / KerML 1.0 baseline)
 and Q3 (development and CI may download the checksum-pinned Pilot `2026-04` as a test-only oracle).
 The hands-on fixture run (§Evidence) is part of the oracle suite. Date: 2026-10-27.
-Unfinished work: [SysML roadmap](../roadmap.md#sysml-2-and-kerml).
 
 Update 2026-11-15: [ADR 0018](0018-kerml-engine-and-text-notation.md) refines this decision. KerML
 becomes its own bundled profile with an engine module, the capability of item 2 is renamed

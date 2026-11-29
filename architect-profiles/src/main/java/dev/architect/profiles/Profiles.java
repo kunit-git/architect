@@ -28,7 +28,7 @@ public final class Profiles {
   /** Loads the package in {@code dir}, resolving dependencies from {@code repositories}. */
   /**
    * One note per dependency of {@code manifest} on a bundled profile of which a newer version is
-   * bundled: the extension can be rebased onto it (FIX_ARCH.md PX4, {@code profile rebase}).
+   * bundled: the extension can be rebased onto it ({@code profile rebase}).
    */
   public static List<String> newerBundledDependencies(
       ProfileManifest manifest, Capabilities capabilities) {

@@ -1971,9 +1971,9 @@ public final class Compiler {
   }
 
   /**
-   * One version of a capability per closure (FIX_ARCH.md P3): the environment resolves a service by
-   * ID in the version the closure pins, so two packages requiring different versions of one
-   * capability cannot be combined.
+   * One version of a capability per closure: the environment resolves a service by ID in the
+   * version the closure pins, so two packages requiring different versions of one capability cannot
+   * be combined.
    */
   private void checkOneVersionPerCapability(List<ProfilePackage> packages) {
     var first = new HashMap<String, Map.Entry<Integer, ProfilePackage>>();

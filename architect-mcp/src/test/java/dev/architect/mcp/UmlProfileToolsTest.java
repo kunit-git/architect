@@ -55,7 +55,7 @@ class UmlProfileToolsTest {
         ProfileSource.disk(dir, runtime()), AccessMode.READ_ONLY, new ActivityLog(), runtime());
   }
 
-  /** An agent changes a class into a component, keeping its ID (PX2 of FIX_ARCH.md). */
+  /** An agent changes a class into a component, keeping its ID. */
   @Test
   void anAgentRetypesAnItemAlongItsHierarchy() throws Exception {
     try (var session =

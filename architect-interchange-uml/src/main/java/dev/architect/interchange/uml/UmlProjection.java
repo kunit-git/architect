@@ -10,11 +10,11 @@ import dev.architect.profiles.model.Snapshot;
 import java.util.*;
 
 /**
- * A model of a profile that extends UML, seen as plain UML for XMI (FIX_ARCH.md PX3, first cut):
- * each item of an extension stereotype becomes an instance of the nearest UML stereotype it
- * specializes, values UML does not declare are dropped, views switch to the nearest UML
- * presentation, and diagrams of extension diagram types are left out. Everything left out is
- * reported as a {@link Loss}; a model of UML itself is returned unchanged.
+ * A model of a profile that extends UML, seen as plain UML for XMI: each item of an extension
+ * stereotype becomes an instance of the nearest UML stereotype it specializes, values UML does not
+ * declare are dropped, views switch to the nearest UML presentation, and diagrams of extension
+ * diagram types are left out. Everything left out is reported as a {@link Loss}; a model of UML
+ * itself is returned unchanged.
  *
  * <p>Writing the extension as a UML profile with stereotype applications is the second cut.
  */

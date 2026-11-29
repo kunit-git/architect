@@ -3,8 +3,7 @@
 Architect is a portable Java modeling application with a shared desktop, CLI and MCP editing
 engine. UML 2.5.1, SysML 1.7 (derived from UML) and SysML 2.0 are the bundled languages;
 independent and derived file-defined
-profiles use the same runtime. SysML library, semantic and interchange support and BPMN are
-[unfinished work](roadmap.md).
+profiles use the same runtime. The [release notes](release.md#boundaries-and-limitations) describe the current limits.
 
 ## Product boundaries
 
@@ -80,8 +79,7 @@ A connection that loses a required end is removed with that end. Removing a view
 views, lifting them to its parent without changing their absolute positions.
 
 `ChangeProfile` validates every record against another version of the same root profile.
-Changing the root is a conversion and is refused. User-facing upgrade comparison, preview and
-rollback remain [planned](roadmap.md#profile-lifecycle).
+Changing the root is a conversion and is refused. The [profile editing guide](profile-editing.md) describes upgrade and migration tools.
 
 The normative contracts are [profile definitions](profile-definition.md),
 [format 2](format-v2.md), and ADRs [0011](adr/0011-generic-semantic-representation.md),

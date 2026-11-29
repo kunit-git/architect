@@ -77,6 +77,19 @@
   </dependencies>
   <build>
     <finalName>architect</finalName>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <targetPath>META-INF/architect</targetPath>
+        <includes>
+          <include>LICENSE</include>
+          <include>third-party/sysml-model-libraries/**</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

@@ -11,9 +11,9 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * How many full model loads ({@code GenericReader.load}) each project action causes, by reason
- * (PERFORMANCE_PLAN.md phase 0). Counts, unlike timings, are deterministic, so they belong in the
- * standard suite: a change that reads more models from disk fails here.
+ * How many full model loads ({@code GenericReader.load}) each project action causes, by reason.
+ * Counts, unlike timings, are deterministic, so they belong in the standard suite: a change that
+ * reads more models from disk fails here.
  *
  * <p>The expected counts pin today's behaviour; a change that lowers one updates it in the same
  * change, and one that raises it has to justify the new reads.

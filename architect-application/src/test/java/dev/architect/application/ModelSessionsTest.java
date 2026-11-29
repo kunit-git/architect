@@ -27,10 +27,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Opening models (FIX_ARCH.md C1, C3, P2): every front end opens through {@link ModelSessions},
- * which attaches the model's project before anyone sees the session, so a reference to another
- * model of the project resolves the same way everywhere; runtimes are values, so two of them work
- * side by side in one JVM.
+ * Opening models: every front end opens through {@link ModelSessions}, which attaches the model's
+ * project before anyone sees the session, so a reference to another model of the project resolves
+ * the same way everywhere; runtimes are values, so two of them work side by side in one JVM.
  */
 class ModelSessionsTest {
   static final ApplicationRuntime RUNTIME = ApplicationRuntime.standard();

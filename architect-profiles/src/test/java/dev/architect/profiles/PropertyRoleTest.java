@@ -10,9 +10,9 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Property roles (FIX_ARCH.md P4b, ADR 0019 §4): a profile names its items by {@code title} and
- * documents them in {@code notes}, and generic code finds both by role; schema 1 profiles keep the
- * {@code name} and {@code documentation} defaults.
+ * Property roles (ADR 0019 §4): a profile names its items by {@code title} and documents them in
+ * {@code notes}, and generic code finds both by role; schema 1 profiles keep the {@code name} and
+ * {@code documentation} defaults.
  */
 class PropertyRoleTest {
   private static final String T = "com.example.test";

@@ -12,13 +12,12 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /**
- * The contract of a capability-backed constraint is its tests (docs/profile-definition.md §9,
- * FIX_ARCH.md P3): a Java check stays at its capability version while it keeps doing what its
- * constraint documents, so every such constraint of a bundled profile must be exercised by a test
- * that names its code. Constraints not yet exercised are listed in {@code
- * uncovered-capability-constraints.txt}; the list may only shrink. A new capability-backed
- * constraint without a test fails here, and so does a listed one that gained a test until it is
- * removed from the list.
+ * The contract of a capability-backed constraint is its tests (docs/profile-definition.md §9): a
+ * Java check stays at its capability version while it keeps doing what its constraint documents, so
+ * every such constraint of a bundled profile must be exercised by a test that names its code.
+ * Constraints not yet exercised are listed in {@code uncovered-capability-constraints.txt}; the
+ * list may only shrink. A new capability-backed constraint without a test fails here, and so does a
+ * listed one that gained a test until it is removed from the list.
  */
 class CapabilityContractCoverageTest {
   static final List<String> PROFILES =
@@ -124,11 +123,10 @@ class CapabilityContractCoverageTest {
   }
 
   /**
-   * The Java share stays visible (FIX_ARCH.md P4d): {@code
-   * docs/standards/capability-constraints.csv} has one row per capability-backed constraint of a
-   * bundled package, with its capability, the version the package pins and why it needs Java. A new
-   * one without a row fails, and so does a row whose constraint moved to a rule file or changed
-   * capability or version.
+   * The Java share stays visible: {@code docs/standards/capability-constraints.csv} has one row per
+   * capability-backed constraint of a bundled package, with its capability, the version the package
+   * pins and why it needs Java. A new one without a row fails, and so does a row whose constraint
+   * moved to a rule file or changed capability or version.
    */
   @Test
   void everyCapabilityBackedConstraintSaysWhyItNeedsJava() throws Exception {

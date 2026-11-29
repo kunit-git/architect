@@ -14,7 +14,7 @@ import java.util.*;
  * be part of the same transaction.
  *
  * <p>The new profile is another version of the model's root profile, or an extension of it, or a
- * profile it extends (FIX_ARCH.md PX1), and in every case keeps the root stereotype:
+ * profile it extends, and in every case keeps the root stereotype:
  *
  * <ul>
  *   <li><b>Adopting an extension:</b> the new closure contains the current root profile (at any

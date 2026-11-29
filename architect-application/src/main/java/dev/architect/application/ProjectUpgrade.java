@@ -68,7 +68,7 @@ public final class ProjectUpgrade {
   /**
    * {@link #run(Project, ProfileId, String, Object, boolean, Capabilities, Map)} changing the
    * models of {@code profile} to another profile, {@code target}, that extends it or that it
-   * extends (FIX_ARCH.md PX1); {@code target} null means a version of {@code profile}.
+   * extends; {@code target} null means a version of {@code profile}.
    */
   public static List<ModelResult> run(
       Project project,

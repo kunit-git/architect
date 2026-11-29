@@ -3,7 +3,7 @@
 Status: accepted and implemented: §1 and diagram extension (§2), with
 `samples/profiles/uml-services` 1.2.0 as the worked example; model-scoped uniqueness (§3), property
 roles (§4) and expression derivations (§5), with `samples/profiles/tasks` as the worked example.
-Date: 2026-11-17. Review: [FIX_ARCH.md](../../FIX_ARCH.md) D3, A1, A4 (work package P4).
+Date: 2026-11-17.
 Design reference: [profile definition](../profile-definition.md).
 
 ## Context
@@ -12,7 +12,7 @@ Schema 1 lets a package specialize a dependency's stereotypes but not add to its
 An extension of UML that wants its `Microservice` on UML's component diagram can only define a new
 diagram type and restate every base tool it still needs: `samples/profiles/uml-services` restates
 UML's package, interface, realization and usage recipes, and bundled SysML 1 restates ten UML
-creations. Restated recipes drift when the base improves them (FIX_ARCH.md D3).
+creations. Restated recipes drift when the base improves them.
 
 Two further gaps are declarative ones (A1, A4): a model-wide uniqueness rule can only be written as
 a quadratic item rule over `items`; `name` and `documentation` are property keys the code assumes
@@ -118,7 +118,7 @@ property is absent and reported, never stored.
 
 - An extension's tools appear on base diagrams of models of the extension, in the desktop palette,
   `catalog` and MCP `get_catalog`, with no change to those surfaces.
-- Dropping an extension (FIX_ARCH.md PX1) leaves the base diagram type, so its diagrams stay;
+- Dropping an extension leaves the base diagram type, so its diagrams stay;
   views with contributed presentations are retyped or remapped first, as for any removed
   presentation.
 - A base release that removes a recipe named by `<type>#<recipe>` or used by an inheriting type

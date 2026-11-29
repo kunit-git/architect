@@ -18,7 +18,7 @@ import java.util.*;
  * allocation; exceeding it throws {@link LimitExceeded}, which validation reports as {@code
  * RULE_LIMIT_EXCEEDED} rather than treating the rule as satisfied. The whole-model queries {@code
  * items} and {@code referrers} are answered by {@link ModelQueries} and cost one step plus one per
- * member they yield, so a rule's cost does not grow with unrelated items (FIX_ARCH.md B1).
+ * member they yield, so a rule's cost does not grow with unrelated items.
  */
 final class Evaluator {
   /** The step budget of one constraint evaluated for one item. */
@@ -90,7 +90,7 @@ final class Evaluator {
 
   /**
    * The value of {@code property}'s expression derivation for {@code item}, with a fresh budget
-   * that nested derivations share (FIX_ARCH.md P4c). Throws {@link LimitExceeded} past it.
+   * that nested derivations share. Throws {@link LimitExceeded} past it.
    */
   Derived derive(Item item, PropertyDescriptor property) {
     remaining = BUDGET;

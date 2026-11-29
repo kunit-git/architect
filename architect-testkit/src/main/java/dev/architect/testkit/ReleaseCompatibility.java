@@ -8,12 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * Keeps a bundled profile's releases safe for the profiles that extend it (FIX_ARCH.md PX4):
- * between consecutive versions with the same major version, nothing an extension can reference may
- * break. That is every change {@link ProfileDiff} classifies as breaking for models, and also every
- * removed presentation or diagram type, which models survive but extensions name by ID. Known
- * exceptions are listed in a checked-in allow-list, one {@link #key} per line, so the rule is never
- * weakened silently.
+ * Keeps a bundled profile's releases safe for the profiles that extend it: between consecutive
+ * versions with the same major version, nothing an extension can reference may break. That is every
+ * change {@link ProfileDiff} classifies as breaking for models, and also every removed presentation
+ * or diagram type, which models survive but extensions name by ID. Known exceptions are listed in a
+ * checked-in allow-list, one {@link #key} per line, so the rule is never weakened silently.
  */
 public final class ReleaseCompatibility {
   private ReleaseCompatibility() {}

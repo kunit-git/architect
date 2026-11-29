@@ -13,10 +13,10 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * The one way to open a model for editing (FIX_ARCH.md C1, P2): with the runtime's capabilities,
- * and with the model's project, when it is in one, resolving its references to the project's other
- * models before anyone sees the session. Every front end opens models here, so a model is validated
- * with the same inputs whether the desktop, the CLI or MCP opened it.
+ * The one way to open a model for editing: with the runtime's capabilities, and with the model's
+ * project, when it is in one, resolving its references to the project's other models before anyone
+ * sees the session. Every front end opens models here, so a model is validated with the same inputs
+ * whether the desktop, the CLI or MCP opened it.
  */
 public final class ModelSessions {
   /** How a session is opened: the ID supplier for new records and the undo history limit. */

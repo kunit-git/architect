@@ -27,8 +27,7 @@ public final class Sysml2Profile {
   /**
    * False while {@link #VERSION} is being developed (ADR 0018: 2.0.0 is frozen once its
    * representation has carried the libraries and the vehicle model through text); the release test
-   * then accepts an unfrozen package. Set it when the version is frozen, and before a release
-   * (PLAN_FIX_SYSML_V2.md: after phase 8).
+   * then accepts an unfrozen package. Set it when the version is frozen, and before a release.
    */
   public static final boolean FROZEN = false;
 

@@ -1,4 +1,4 @@
-# Capability-backed constraints of the bundled profiles that no test names yet (FIX_ARCH.md P3).
+# Capability-backed constraints of the bundled profiles that no test names yet.
 # CapabilityContractCoverageTest keeps this list exact; it may only shrink. Add a test that
 # exercises a constraint, then delete its line.
 

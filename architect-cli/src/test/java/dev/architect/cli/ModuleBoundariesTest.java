@@ -48,11 +48,11 @@ class ModuleBoundariesTest {
               + "|ModelValidator)\\b|\"org\\.architect\\.(?:uml|kerml|sysml[0-9]*)[:.\"]");
 
   /**
-   * Reading or writing an item's {@code name} or {@code documentation} by key (FIX_ARCH.md P4b):
-   * {@code item.get("name")}, {@code values().get("name")}, {@code with("name", …)}, {@code
-   * property(s, "documentation")}, {@code SetValue.of(id, "name", …)} or {@code values.put("name",
-   * new Value…)}. JSON fields called {@code name} ({@code members().get("name")}, {@code
-   * o.put("name", …)}) are not item properties and do not match.
+   * Reading or writing an item's {@code name} or {@code documentation} by key: {@code
+   * item.get("name")}, {@code values().get("name")}, {@code with("name", …)}, {@code property(s,
+   * "documentation")}, {@code SetValue.of(id, "name", …)} or {@code values.put("name", new
+   * Value…)}. JSON fields called {@code name} ({@code members().get("name")}, {@code o.put("name",
+   * …)}) are not item properties and do not match.
    */
   static final Pattern ITEM_NAME_KEY =
       Pattern.compile(
@@ -105,7 +105,7 @@ class ModuleBoundariesTest {
 
   /**
    * Generic code asks for a stereotype's name and documentation properties by role, never by key,
-   * so a custom profile may name them {@code title} and {@code notes} (FIX_ARCH.md P4b).
+   * so a custom profile may name them {@code title} and {@code notes}.
    */
   @Test
   void genericMainCodeReadsNamesAndDocumentationByRole() throws IOException {
@@ -129,10 +129,10 @@ class ModuleBoundariesTest {
   }
 
   /**
-   * KerML is the base of SysML 2 and must not name it (FIX_ARCH.md A6): the Maven dependency points
-   * from SysML to KerML, so a SysML namespace inside KerML would be an edge in the other direction
-   * that the POM check cannot see. The shared parser keeps SysML's dialect, but SysML's stereotypes
-   * and capabilities reach it through the {@code Language} SysML supplies.
+   * KerML is the base of SysML 2 and must not name it: the Maven dependency points from SysML to
+   * KerML, so a SysML namespace inside KerML would be an edge in the other direction that the POM
+   * check cannot see. The shared parser keeps SysML's dialect, but SysML's stereotypes and
+   * capabilities reach it through the {@code Language} SysML supplies.
    */
   @Test
   void theKermlModuleDoesNotNameSysml() throws IOException {

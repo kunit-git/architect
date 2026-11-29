@@ -11,7 +11,7 @@ import java.util.Objects;
  * layout services of the capabilities ({@link #layouts}). The composition root (the CLI's {@code
  * Installation}) builds one and hands the same value to the desktop, headless commands and MCP, so
  * every client compiles, validates, draws and exchanges a profile the same way. It is passed, never
- * installed process-wide, so two runtimes can coexist in one JVM (FIX_ARCH.md C3).
+ * installed process-wide, so two runtimes can coexist in one JVM.
  */
 public record ApplicationRuntime(Capabilities capabilities, FormatCatalog formats) {
   public ApplicationRuntime {

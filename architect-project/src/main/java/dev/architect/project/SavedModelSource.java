@@ -9,7 +9,7 @@ import java.util.*;
  * The models of a project as saved (docs/projects.md: another model is seen as saved), shared by
  * everything that reads other models: {@link ProjectModels} views, {@link ProjectReferences} and
  * Find Usages. An implementation serves an open model from memory and reads a model that is not
- * open from its folder, at most once until its files change (PERFORMANCE_PLAN.md phase 2).
+ * open from its folder, at most once until its files change.
  *
  * <p>Snapshots are immutable, so a caller may keep one; whether it is still the saved state is told
  * by asking again. Safe to call from any thread.

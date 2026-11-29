@@ -42,7 +42,7 @@ This is not the production command queue or undo architecture.
 | Criterion | Eclipse UML2 / EMF | Custom typed subset |
 | --- | --- | --- |
 | Coverage | Established UML 2.x metamodel, generated APIs and ecosystem | Only explicitly implemented UML constructs |
-| Licensing | EPL-2.0 project; redistributed EMF/UML components need notice/source review | Project license is an owner decision; no UML library runtime obligation |
+| Licensing | EPL-2.0 project; redistributed EMF/UML components need notice/source review | Architect code uses Apache-2.0. Bundled third-party material carries its upstream terms. |
 | Dependencies | EMF resources/Ecore plus UML packages and standalone registry setup | Java records/sealed types and small explicit dependencies |
 | API complexity | EObject/resource lifecycle, generated interfaces, reflective metadata | Product-specific types and explicit invariants |
 | Stable IDs | Adapt resource/XMI identity to immutable native UUIDs | UUID is primary identity from inception |

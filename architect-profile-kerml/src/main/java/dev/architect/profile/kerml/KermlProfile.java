@@ -26,8 +26,7 @@ public final class KermlProfile {
 
   /**
    * False while {@link #VERSION} is being developed; the release test then accepts an unfrozen
-   * package. Set it when the version is frozen, and before a release (PLAN_FIX_SYSML_V2.md: after
-   * phase 8).
+   * package. Set it when the version is frozen, and before a release.
    */
   public static final boolean FROZEN = false;
 

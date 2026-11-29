@@ -12,10 +12,10 @@ import java.io.UncheckedIOException;
 import java.util.*;
 
 /**
- * A profile package bundled with Architect as resources of a language module (FIX_ARCH.md A3): the
- * archive the build packs from the package folder (the release JAR ships only the archive), or the
- * folder itself where a development build has not packed it, plus the frozen released versions in
- * its {@code released/} folder ({@link BundledReleases}). Both are read once and cached.
+ * A profile package bundled with Architect as resources of a language module: the archive the build
+ * packs from the package folder (the release JAR ships only the archive), or the folder itself
+ * where a development build has not packed it, plus the frozen released versions in its {@code
+ * released/} folder ({@link BundledReleases}). Both are read once and cached.
  */
 public final class BundledProfile {
   private final Class<?> anchor;

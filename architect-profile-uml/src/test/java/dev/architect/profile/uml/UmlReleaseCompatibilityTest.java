@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * No release of the bundled profile breaks what profiles extending it reference within a major
- * version (FIX_ARCH.md PX4); recorded exceptions are in {@code release-compatibility.txt}.
+ * version; recorded exceptions are in {@code release-compatibility.txt}.
  */
 class UmlReleaseCompatibilityTest {
   @Test

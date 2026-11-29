@@ -3,7 +3,9 @@
 The exact runtime artifact coordinates, SHA-256 digests and upstream source URLs are
 in [runtime-dependencies.json](runtime-dependencies.json). Per-artifact license and
 notice text is committed in `architect-cli/src/main/resources/META-INF/architect/licenses`
-and bundled in the release JAR. This inventory does not assign a license to Architect.
+and bundled in the release JAR. Architect's own code uses the [Apache License 2.0](../LICENSE).
+The [model-library notices and sources](../third-party/sysml-model-libraries/README.md)
+cover the generated KerML and SysML library data, including copies in frozen profile packages.
 
 | Runtime family | Purpose | License choice |
 | --- | --- | --- |

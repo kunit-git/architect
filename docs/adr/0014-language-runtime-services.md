@@ -84,7 +84,7 @@ package version of the language that requires it. One capability that dispatches
 codes (`org.architect.uml.rules`) is not split for this: each of its codes is pinned by a test
 naming it, enforced by `CapabilityContractCoverageTest`. A closure uses one version of each
 capability, and services are registered per capability, version and contract type
-(`Capabilities.Builder`, FIX_ARCH.md A2).
+(`Capabilities.Builder`).
 
 ## Rejected
 

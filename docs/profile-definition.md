@@ -830,8 +830,7 @@ documents instead of writing them (UML's XMI writes `PrimitiveTypes.xmi#String`)
 
 ## 12. Not yet in the schema
 
-Profile upgrade previews and rollback, `profile new` and `profile pack` remain in the
-[roadmap](roadmap.md#profile-lifecycle). Layout, constraint and derived-value capabilities are
+Layout, constraint and derived-value capabilities are
 installed with bundled UML; UML XMI and diagram interchange are implemented in its adapter.
 
 Capabilities are installed with an Architect release: a custom profile can declare only those that

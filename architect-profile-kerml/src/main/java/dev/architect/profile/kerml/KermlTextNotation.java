@@ -254,7 +254,7 @@ public final class KermlTextNotation implements TextNotation {
   /**
    * The kind the text writes an item of {@code stereotype} as: the stereotype itself when it is the
    * language's, else the nearest language stereotype it specializes (a specialization a profile
-   * extending the language adds, FIX_ARCH.md PX3).
+   * extending the language adds).
    */
   java.util.function.Function<StereotypeId, StereotypeId> kinds(ProfileEnvironment env) {
     var namespaces = new HashSet<String>();

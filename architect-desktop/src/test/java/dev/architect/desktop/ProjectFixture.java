@@ -16,7 +16,7 @@ import java.util.*;
 
 /**
  * A project of several generated UML models that reference each other, committed to Git, for the
- * project benchmark and the load-count tests (PERFORMANCE_PLAN.md phase 0).
+ * project benchmark and the load-count tests.
  *
  * <p>Model {@code i} ({@code i ≥ 1}) types {@code references} attributes with classes of model
  * {@code i − 1} and of model 0, the hub, and shows {@code views} of model 0's classes on its first

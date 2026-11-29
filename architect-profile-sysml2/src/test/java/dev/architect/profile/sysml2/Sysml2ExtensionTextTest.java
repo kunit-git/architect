@@ -23,9 +23,9 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * The text view of a model of a profile that extends SysML 2 (FIX_ARCH.md PX3): a specialization of
- * a SysML kind prints with its base kind's phrase, and editing the text keeps its stereotype, ID
- * and the values only it declares.
+ * The text view of a model of a profile that extends SysML 2: a specialization of a SysML kind
+ * prints with its base kind's phrase, and editing the text keeps its stereotype, ID and the values
+ * only it declares.
  */
 class Sysml2ExtensionTextTest {
   static final String NS = "com.example.powertrain";

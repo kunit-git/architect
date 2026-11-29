@@ -74,7 +74,7 @@ public record Language(
   /**
    * The namespace of this language's own stereotypes: KerML's for KerML, else the one namespace
    * besides KerML's its kinds use (SysML's for SysML), so the shared parser and printer name a
-   * language built on KerML without knowing it (FIX_ARCH.md A6).
+   * language built on KerML without knowing it.
    */
   public String namespace() {
     String own = null;

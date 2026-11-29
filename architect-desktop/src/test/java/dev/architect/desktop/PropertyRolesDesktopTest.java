@@ -15,8 +15,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * A profile that names items by {@code title} and documents them in {@code notes} (the tasks
- * sample, FIX_ARCH.md P4b): creating a model, tree labels, rename, numbered copies, search and
- * documentation editing all follow the declared roles, with no Java for the profile.
+ * sample): creating a model, tree labels, rename, numbered copies, search and documentation editing
+ * all follow the declared roles, with no Java for the profile.
  */
 class PropertyRolesDesktopTest {
   @TempDir Path temp;
