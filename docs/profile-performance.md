@@ -57,8 +57,8 @@ and the same generated UML model; absolute budgets apply to every bundled profil
 
 ## New fixtures needed
 
-The current generator (`ModelGenerator`) produces classes, attributes, operations, parameters,
-associations and generalizations only. Budgets are measured on:
+The current generator (`UmlGenerator`, in the architect-profile-uml test kit) produces packages, primitive types, classes, attributes,
+operations, parameters, associations, generalizations and class diagrams with their nodes and edges. Budgets are measured on:
 
 - **UML**: the generator extended to every stereotype in the UML profile with realistic ratios,
   plus 1k/10k/100k sizes as today.

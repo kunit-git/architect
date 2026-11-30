@@ -253,8 +253,9 @@ and resizing it leaves its contents where they are.
 - Ports stay on their component's border; sequence diagrams lay themselves out and have no
   nested shapes. Diagrams drawn before this feature have their shapes free-standing even when
   they lie inside another: drag each once (or use **Show contents**) to nest it. Moving an
-  element to another owner in the tree leaves its shape where it is; the problems view reports a
-  shape drawn inside a shape that no longer contains it (`VIEW_NOT_CONTAINED`).
+  element to another owner in the tree leaves its shape where it is: nesting is presentation and
+  is not compared with ownership. The problems view reports a shape nested inside a shape the
+  diagram type does not allow as its parent (`NESTING_NOT_ALLOWED`).
 
 ## 4a. Classes, data types and operations
 
@@ -925,9 +926,10 @@ text (see below). All models use native format
   elements of the project's other models (reference fields offer them as "Name — Model ↗") and show
   them on its diagrams (**Diagram › Show Element from Another Model…**); they stay read-only and
   open in their own model on double-click.
-- **Create:** **File › New Model…** asks which language the model uses (a bundled profile, or a
-  **Profile folder…**, whose problems are reported first), then for an empty folder and a name,
-  and opens the new model with a first diagram. `java -jar architect.jar init <dir>` creates a
+- **Create:** **File › New Model…** creates the model inside the open project (with no project
+  open, it first offers to create one). It asks for a name and the language the model uses (the
+  newest version of a profile in the project's library, of a bundled profile, or a **Profile folder…**, whose problems are reported first), and opens the new
+  model with a first diagram. `java -jar architect.jar init <dir>` creates a
   UML model and `init <dir> --profile <profile-dir>` one with a custom profile. The model keeps a
   copy of the profile, so it opens on any machine without the profile folder.
 - **Draw:** the palette at the left of a diagram lists the diagram type's tools. Click a tool, then click

@@ -48,7 +48,7 @@ drawing problems and the sample's findings, and can write the sample model and o
 diagram; it exits 1 unless every tool ran. `init --profile` creates a model selecting the profile;
 the model pins a copy of every package, so it opens without the profile folder. The desktop offers
 the same as *Validate profile folder…*, *Preview profile folder…* (a temporary model deleted on
-close) and *New profile model…*; MCP describes the selected profile with the same catalog. All of
+close) and *New Model…* (choosing *Profile folder…*); MCP describes the selected profile with the same catalog. All of
 them use the same loader (`Profiles`), environment and catalog.
 
 ## 2. Package layout
@@ -88,7 +88,7 @@ depend on where or how the files were read.
 
 A package declares IDs only in its own namespace (`FOREIGN_NAMESPACE`). `org.architect` and its
 subnamespaces are reserved for bundled profiles (`RESERVED_NAMESPACE`). Five versions stay
-independent: the native model format, this definition schema (`schemaVersion`, now 1), the package
+independent: the native model format, this definition schema (`schemaVersion`, 1 or 2), the package
 version (`packageVersion`, `MAJOR.MINOR.PATCH`), the language baseline (`baseline`, free text such
 as `UML 2.5.1`) and each capability's contract version.
 
@@ -847,10 +847,10 @@ version of its package is cut anyway; the rows marked as candidates are the firs
 
 ## 13. Bundled profiles
 
-Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1)
-`org.architect.sysml1` (SysML 1.7, derived from UML) and `org.architect.sysml2` (SysML 2.0); see
-the [SysML design](sysml-design.md). `init --profile org.architect.uml`
-(or a SysML profile) and the desktop's *New Profile Model…* create a
+Profiles in the reserved `org.architect` namespace ship with Architect: `org.architect.uml` (UML 2.5.1),
+`org.architect.sysml1` (SysML 1.7, derived from UML), `org.architect.kerml` (KerML 1.0) and
+`org.architect.sysml2` (SysML 2.0, built on KerML); see the [SysML design](sysml-design.md). `init --profile org.architect.uml`
+(or a SysML profile) and the desktop's *New Model…* create a
 model with the newest bundled version. A model pins a copy of the package, like any other. A copy
 of a reserved package inside a model is accepted only when its digest is that of a package this
 Architect bundles. Anything else is `UNKNOWN_BUNDLED_PACKAGE`, so nothing else can claim the

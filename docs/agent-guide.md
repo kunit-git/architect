@@ -78,8 +78,8 @@ and moves models to it with `plan_profile_upgrade` / `apply_profile_upgrade`.
    http_headers = { Authorization = "Bearer arch_…" }
    ```
 
-4. The **Agents** view (Alt+5) lists clients and every tool call. Change a client's mode or
-   **Revoke** it at any time; it takes effect on the next request. **Undo agent change** reverts
+4. The **Agents** view (Alt+5) lists clients and every tool call. Change a client's mode,
+   **Deactivate** it or **Remove** it at any time; it takes effect on the next request. **Undo agent change** reverts
    one agent change set when nothing later touched the same records; agent edits also appear in
    Edit › Undo as "Agent ‹name›: …".
 
@@ -120,6 +120,6 @@ first.
 | `STALE_REVISION` | Someone else edited meanwhile: the agent should re-read and rebuild its change set |
 | `STALE_ENVIRONMENT` | The model's profile version changed: re-read `get_model_info` and rebuild |
 | Server exits with `UNSUPPORTED_FORMAT_VERSION` | The model is in format 1, which Architect no longer opens |
-| `ACCESS_DENIED` | The client is read-only or was revoked; change its mode in the Agents view |
+| `ACCESS_DENIED` | The client is read-only (give it read-write access in the Agents view), deactivated (**Activate** it again in the Agents view) or removed (its credential never works again: add a new client and connect with the new credential); or the agent tried to undo another client's change set (agents can undo only their own, so changing access does not help) |
 | `EXTERNAL_CHANGE` on save | Files changed on disk (for example `git pull`): reload in the desktop, then save |
 | Unsaved agent edits lost | A stdio read-write server was stopped before `save_model` |

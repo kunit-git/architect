@@ -23,21 +23,22 @@ locally). The
 ## Bundled profile releases
 
 Models pin the exact bundled profile they were saved with. To keep them opening, each profile
-module (`architect-profile-uml`, `-sysml1`, `-sysml2`) keeps every released version as a frozen
+module (`architect-profile-uml`, `-sysml1`, `-kerml`, `-sysml2`) keeps every released version as a frozen
 archive in `src/main/resources/dev/architect/profile/<name>/released/`, listed in `index.txt`.
 `<Name>ReleasesTest` fails when the package content differs from the released archive of its
 version. To change a bundled profile:
 
 1. Raise `packageVersion` in its `profile.json` and the profile class's `VERSION`, and the
    dependency version in profiles depending on it (SysML v1 and `samples/profiles/uml-services`
-   on UML).
+   on UML, SysML v2 on KerML).
 2. Freeze it: `./mvnw test -pl architect-profile-<name> -Dtest=<Name>ReleasesTest
    -Darchitect.freezeBundled=true`, and commit the new archive and index line. Never edit or remove
    an existing one.
 3. Rebundle the UML fixtures (`-Dtest=UmlSamplesTest -Darchitect.updateFixtures=true`).
 
-The first frozen versions are UML, SysML v1 and SysML v2 1.1.0. Models saved by development builds
-before them pin unreleased `1.0.0` packages that are not retained.
+The first frozen versions are UML, SysML v1 and SysML v2 1.1.0 and KerML 1.0.0. Models saved by development builds
+before them pin unreleased UML, SysML v1 or SysML v2 `1.0.0` packages that are not retained; KerML's
+`1.0.0` archive is retained.
 
 ## Runtime requirements
 

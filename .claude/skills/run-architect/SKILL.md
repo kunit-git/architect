@@ -100,9 +100,9 @@ Screen-Recording permissions an agent session does not have.
 ## CLI checks (no window)
 
 ```sh
-java -jar $J validate $S/vehicle
-java -jar $J export $S/vehicle --diagram Requirements --output $S/req.csv   # tables/matrices → CSV
-java -jar $J export $S/shop --diagram Checkout --output $S/checkout.svg     # diagrams → SVG
+java -jar $J validate $S/p/models/vehicle
+java -jar $J export $S/p/models/vehicle --diagram Requirements --output $S/req.csv   # tables/matrices → CSV
+java -jar $J export $S/p/models/shop --diagram Checkout --output $S/checkout.svg     # diagrams → SVG
 ```
 
 ## Test
