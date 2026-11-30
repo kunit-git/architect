@@ -78,8 +78,12 @@ are separate. References declare deletion and copying policies (`onCopy` default
 A connection that loses a required end is removed with that end. Removing a view keeps nested
 views, lifting them to its parent without changing their absolute positions.
 
-`ChangeProfile` validates every record against another version of the same root profile.
-Changing the root is a conversion and is refused. The [profile editing guide](profile-editing.md) describes upgrade and migration tools.
+`ChangeProfile` validates every record against the new profile: another version of the root
+profile, an extension of it (adopting the extension), or a profile it extends (dropping the
+extension, refused with `PROFILE_IN_USE` while records still use what would be removed). Adopting or dropping
+an extension also requires both profiles to have the same root stereotype. Any other change,
+including to a related profile with a different root stereotype, is a conversion and is refused
+(`PROFILE_CHANGE_UNSUPPORTED`). The [profile editing guide](profile-editing.md) describes upgrade and migration tools.
 
 The normative contracts are [profile definitions](profile-definition.md),
 [format 2](format-v2.md), and ADRs [0011](adr/0011-generic-semantic-representation.md),

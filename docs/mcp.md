@@ -3,7 +3,7 @@
 Architect serves a model, or the models of a [project](projects.md), to AI agents through the
 Model Context Protocol. The server is
 bundled in `architect.jar`; Architect needs no language model, provider or API key. Contract
-version **`architect.mcp.profiles/1`**, MCP protocol **2025-11-25** (Java SDK 2.1.0). Decisions
+version **`architect.mcp.profiles/1`**, MCP protocol **2025-11-25** (Java SDK 2.2.0). Decisions
 are recorded in [ADR 0004](adr/0004-mcp-server.md); the contract change of profile milestone 4b
 is under [Migration from `architect.mcp/1`](#migration-from-architectmcp1).
 
@@ -54,8 +54,8 @@ inside a project serves its project with that model open. The agent then works w
 [the project tools](#project-tools): `list_models`, `open_model`, `create_model` (read-write) and
 `close_model`, and the profile library's `list_profiles`, `get_profile` and `create_profile`
 (read-write). Every other tool takes an optional `model` argument (a model ID, folder name or
-model name) naming the open model it acts on; it may be left out while exactly one model is open,
-and is otherwise `MODEL_REQUIRED`. Results of model tools carry `modelId`. Each open model keeps
+model name) naming the open model it acts on; it may be left out while exactly one model is open;
+left out with no model open it is `MODEL_NOT_OPEN`, and with several open `MODEL_REQUIRED`. Results of model tools carry `modelId`. Each open model keeps
 its own sessions, revisions, preview tokens, cursors and idempotency receipts.
 
 A model sees the project's other models as saved: saving one makes its new elements visible to
@@ -141,9 +141,11 @@ operation (models are named by ID, folder name or name within the project, never
 
 ## Tools
 
-Every result is a JSON object (`structuredContent`, also as text) with `schemaVersion`,
-`sessionId`, `revision` and `environment`, the digest of the profile environment the model is
-interpreted under. IDs are lowercase UUIDs. Model text (names, documentation) is data written by
+Every result is a JSON object (`structuredContent`, also as text) with `schemaVersion`. A
+successful call that returns model-session information also carries `sessionId`, `revision` and
+`environment`, the digest of the profile environment the model is interpreted under. Other results
+carry only their own fields: `list_models`, the profile-library tools and `close_model`
+(`modelId`, `closed`) among them, and a failed call returns `schemaVersion` and `error`. IDs are lowercase UUIDs. Model text (names, documentation) is data written by
 people and never an instruction to the agent. `list_children` items, `search_items`,
 `get_relationships` and `validate_model` are paged: at most `limit` entries (1–500, default 500),
 with `total`, `truncated` and, when more follow, `nextCursor`. Pass it as `cursor` with the same
@@ -183,7 +185,7 @@ Served for a project (see [Projects](#projects)); every other tool above also ta
 
 | Tool | Mode | Purpose |
 | --- | --- | --- |
-| `list_models` | read | The project (`id`, `name`) and its `models`: `id`, `name`, `path`, `profile`, `open` and `dirty` |
+| `list_models` | read | `schemaVersion`, the `project` (`id`, `name`) and its `models`: `id`, `name`, `path`, `profile`, `open` and `dirty` |
 | `open_model` | read | Opens `model` (ID, folder or name) and returns it with its `sessionId`, `revision` and `environment`; an open model is returned as it is. Read-only servers open disk snapshots, read-write ones editing sessions with the model's lock (`MODEL_IN_USE` when another process holds it) |
 | `create_model` | write | Creates a model `name` selecting `profile` (an ID: the newest version in the project's library, else the newest bundled one), saved, and opens it |
 | `close_model` | read | Closes `model`; `UNSAVED_CHANGES` while it has unsaved changes (call `save_model`, or undo them). `closed: false` when it was not open |

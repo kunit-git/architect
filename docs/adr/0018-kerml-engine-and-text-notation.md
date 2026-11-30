@@ -24,7 +24,7 @@ the text would be, unresolved references shown; recipes that place a library ite
 `done`); event occurrences on lifelines; derived `exposedElements` of view usages with filter
 evaluation, the stereotype `viewContent` and the browser and grid views; the Pilot oracle suite
 (`scripts/pilot.py`, `PilotOracleTest`, CI job `oracle`). The geometry view and drawing a view
-usage's exposed elements on the graphical views are open. kerml 1.1.0 and sysml2 2.1.0 are frozen after phase 8.
+usage's exposed elements on the graphical views are open. kerml 1.1.0 and sysml2 2.1.0 are still in development (`FROZEN = false`) and are to be frozen after phase 8; the latest frozen releases are kerml 1.0.0 and sysml2 2.0.0.
 Date: 2026-11-15.
 
 ## Context

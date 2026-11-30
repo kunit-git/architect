@@ -648,8 +648,9 @@ parsed by the capability its `text.notation` names
 The notation must be one of the package's declared `capabilities` (`UNDECLARED_CAPABILITY`). Like a
 table, a text view is not drawn: `presentations`, `palette`, `recipes`, `nesting`, `layout`,
 `frame`, `subject`, `table` and `matrix` are `INVALID_DEFINITION`, and drawing edits are
-`NOT_GRAPHICAL`. A text view stores only its owner. Opening and exporting one needs the text
-notation contract, which is not available yet; until then the desktop and `export` say so.
+`NOT_GRAPHICAL`. A text view stores only its owner. It opens in the desktop as an editable text
+of its owner's members (Apply is one undoable edit), and `export --diagram` writes it as its text,
+through the text notation the view names (below).
 
 ## 9. Rules
 
@@ -672,9 +673,11 @@ derivation or policy it implements does, as its constraint's message and the lan
 documentation state it. A fix that makes a check do what its constraint documents keeps the
 version. A change of intent (a check that reports something else, a derivation that computes
 another value) is a new capability version or ID, in a new package version of the language. The
-tests are the contract: every capability-backed constraint of a bundled profile is exercised by a
-test that names its code (`CapabilityContractCoverageTest`, which lists the few not yet exercised
-and lets the list only shrink), so an accidental change of behaviour fails a test. Capabilities
+tests are the contract. `CapabilityContractCoverageTest` checks that the diagnostic code of every
+capability-backed constraint of a bundled profile is named in Java test source, apart from a listed
+set of exemptions that may only shrink. A code appearing in test source does not by itself show
+that a test exercises the behaviour, so this guards against untested codes rather than proving
+every behaviour is covered. Capabilities
 are installed with an Architect release; a custom profile cannot add one, and a custom Java check
 needs a source contribution to Architect.
 
@@ -883,7 +886,10 @@ diagram type is removed or renamed, and no property becomes required or narrower
 module has a test that compares its consecutive releases with `ProfileDiff` and fails on such a
 change (`*ReleaseCompatibilityTest`); accepted exceptions are listed, with the reason, in the
 module's `release-compatibility.txt`. Additions (new stereotypes, properties, presentations,
-recipes) and presentation changes may come in any minor release.
+recipes) and presentation changes may come in any minor release. The test does not yet catch a
+removed recipe: `ProfileDiff` rates any change to a recipe list as additive, so a release that
+drops a recipe an extension names (`<type>#<recipe>`) or inherits would pass it
+([ADR 0019](adr/0019-definition-schema-2.md)).
 
 **Moving to a new base.** A dependency names an exact version, so an extension keeps working on
 the release it was written for while Architect retains it. `profile validate` and the desktop's

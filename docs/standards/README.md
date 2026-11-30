@@ -1,12 +1,13 @@
 # Standards baseline and coverage inventories
 
-UML is implemented against the pinned baseline below. SysML/KerML and BPMN artifacts are
-inventoried for future providers. Changing a baseline requires an explicit design decision.
+UML, SysML 2.0 and KerML are implemented against the pinned baselines below: Architect registers
+their language modules and interchange formats. BPMN artifacts are inventoried for a future
+provider. Changing a baseline requires an explicit design decision.
 
 | Profile | Standard | Pinned machine-readable artifacts |
 | --- | --- | --- |
 | UML | UML 2.5.1 (`formal/17-12-05`, URI `http://www.omg.org/spec/UML/20161101`) | `UML.xmi`, `PrimitiveTypes.xmi`, `StandardProfile.xmi`, `UMLDI.xmi` |
-| SysML | SysML 2.0 (URI `…/SysML/20250201`) | `SysML.xmi`, `SysML.json`, 7 library `.kpar` files, the normative vehicle example `ptc/25-04-31.sysml` |
+| SysML | SysML 2.0 (URI `…/SysML/20250201`) | `SysML.xmi`, `SysML.json`, 7 library `.kpar` files, the informative vehicle example `ptc/25-04-31.sysml` (a machine-readable example, not normative) |
 | SysML (foundation) | KerML 1.0 (URI `…/KerML/20250201`) | `KerML.xmi`, `KerML.json`, `KerML-Model-Interchange.json`, 3 library `.kpar` files |
 | BPMN | BPMN 2.0.2 (`formal/13-12-09`; machine-readable files dated 20100501) | `BPMN20.cmof`, `BPMNDI.cmof`, `DC.cmof`, `DI.cmof`, `Infrastructure.cmof`, `BPMN20.xsd`, `Semantic.xsd`, `BPMNDI.xsd`, `DC.xsd`, `DI.xsd` |
 
@@ -90,7 +91,7 @@ proof that diagram interchange is absent or as a full conformance claim.
 
 SysML 93 metaclasses, 218 properties, 365 constraints, 7 libraries with 58 packages, 8 standard
 view definitions; KerML 82 metaclasses, 210 properties, 258 constraints, 3 libraries; BPMN 139
-metaclasses, 330 properties, 4 diagram kinds, plus DI (providers not yet implemented).
+metaclasses, 330 properties, 4 diagram kinds, plus DI.
 
 ## What the generated rows do not cover
 

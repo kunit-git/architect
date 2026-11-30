@@ -120,8 +120,9 @@ java -jar $J export $S/shop --diagram Checkout --output $S/checkout.svg     # di
 
 - **Opening a model opens its first diagram/view in a tab** (here the Requirements table),
   so `tabs` shows one before any `open`. Only the root's children are visible at launch:
-  `expand` before `select`/`open` of anything deeper. (`.architect-local/` holds only the
-  save journal and lock; deleting it changes nothing.)
+  `expand` before `select`/`open` of anything deeper. (`.architect-local/` holds the lock,
+  the save journal — staged files and backups for recovering an interrupted save — and any saved
+  merge-resolution draft; do not delete it while a save is pending recovery or a draft is wanted.)
 - **Tree rows open on double-click only** — there is no Enter binding. `open` synthesizes a
   double-click; `select` alone does not open anything.
 - **Text views** are created from **Model › New Element…**: `select` the owner, then

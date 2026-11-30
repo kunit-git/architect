@@ -78,7 +78,7 @@ JVMs, as [scripts/sysml-study](../../scripts/sysml-study/README.md) describes:
 - No AWT or Swing class is loaded headlessly.
 - The library folder must be passed as an absolute path ending in a slash: a relative one fails
   on the spaces in its folder names.
-- The Pilot reports 7 errors in the normative vehicle example (four "Must reference an
+- The Pilot reports 7 errors in the informative vehicle example (four "Must reference an
   occurrence", two "Subject must be first parameter", one inaccessible feature), does not report
   the specialization cycle in `invalid.sysml`, and does not check units (Architect reports
   `velocity = 0 [m]` at line 1264 as a unit mismatch).

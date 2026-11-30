@@ -50,7 +50,7 @@ All of these run without a display and never create Git commits. Exit codes: `0`
 | `recover <dir>` | Finish or undo an interrupted save |
 | `export <dir> --diagram <id or name> --output <file>` | Write a diagram as SVG, a table or matrix as CSV, a text view as its text |
 | `export <dir> --format <id> --output <file>` | Write the model as a standard file: `uml-xmi`, `sysml-text` (`.sysml`), `kerml-text` (`.kerml`), `kpar` (`.kpar` project archive), `sysml-xmi` / `kerml-xmi` (XMI of the SysML or KerML abstract syntax) |
-| `import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]` | Import a standard file as one transaction and save. Additive: a re-imported text file or archive updates the elements it names (a rename keeps the ID) and keeps the rest, and XMI updates elements by ID; `--replace` also deletes what the target holds and the file does not |
+| `import <dir> <file> --format <id> [--into <package>] [--replace] [--dry-run] [--json]` | Import a standard file as one transaction and save. Additive: a re-imported text file or archive updates the elements it matches and keeps the rest: top-level elements match by name, so a renamed top-level element is added alongside the old one, while within a matched parent a renamed child can keep its ID, and XMI updates elements by ID; `--replace` also deletes what the target holds and the file does not, for `sysml-text`, `kerml-text`, `kpar`, `sysml-xmi` and `kerml-xmi` (`uml-xmi` refuses it) |
 | `text <dir> <id\|A::B\|/>` | Print an element's members (`/`: the root's) in the textual notation of a SysML or KerML model |
 | `export-xmi <dir> --output <file.xmi>` | Write the model as OMG XMI 2.5.1 (§5h); `export --format uml-xmi`, or `sysml-xmi`/`kerml-xmi` for SysML v2 and KerML models |
 | `import-xmi <dir> <file.xmi> [--into <package>] [--dry-run] [--json]` | Import XMI and save; `--dry-run` only reports (§5h); `import --format uml-xmi` |
@@ -244,7 +244,8 @@ and resizing it leaves its contents where they are.
   dragging; dropping an action on another lane makes that lane's element execute it instead.
 - Dragging a shape out of every shape that contains it makes it free-standing again; its element
   keeps its owner.
-- Removing a shape from the diagram removes the shapes drawn inside it as well.
+- Removing a shape from the diagram keeps the shapes drawn inside it: they move to the removed
+  shape's parent (or the diagram) at the same place. Lines attached to the removed shape go.
 - A line's labels (its name and the labels at its ends, such as an association end's role and
   multiplicity) can be dragged to where they read best; pressing one selects its line. They keep
   their distance from where they would be drawn, so they follow the line when its shapes move.
@@ -841,8 +842,11 @@ java -Djava.awt.headless=true -jar architect.jar review my-model origin/main HEA
 ## 7. Recovery
 
 Saves are journaled. If Architect or the computer stops during a save, the next open offers to
-recover (or run `java -jar architect.jar recover my-model`): the save is either completed or
-undone, never half applied. If a save fails while editing, editing is blocked until you recover;
+recover (or run `java -jar architect.jar recover my-model`): a successful recovery either
+completes or undoes the save, never leaving it half applied. If a file the save touched was
+edited after the interruption, recovery stops (`BLOCKED`), changes nothing and keeps the journal,
+so you can resolve the edit and recover again. On Windows this holds when Architect itself stops; a power loss or
+operating-system crash during a save is not covered there ([format details](format-v1.md)). If a save fails while editing, editing is blocked until you recover;
 **Save a copy…** keeps your unsaved work in another directory.
 
 ### Diagnosing slow opens and saves

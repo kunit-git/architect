@@ -22,7 +22,7 @@ into a new empty directory outside the repository, check the checksum, and unzip
 
 | File | What it exercises |
 | --- | --- |
-| `target/standards/SysML-2.0/ptc-25-04-31.sysml` | OMG's normative vehicle example (fetched by `scripts/standards.py fetch`): large, imports ISQ/SI libraries |
+| `target/standards/SysML-2.0/ptc-25-04-31.sysml` | OMG's informative vehicle example (fetched by `scripts/standards.py fetch`): large, imports ISQ/SI libraries |
 | `fixtures/redefinition.sysml` | Specialization, redefinition (`redefines`, `:>>`), subsetting, multiplicity on parts, implicit library supertypes |
 | `fixtures/connections.sysml` | A three-end connection definition and usage, binary `connect`, `flow`, `allocation` |
 | `fixtures/behavior.sysml` | Actions with succession, a state machine with accept triggers, a requirement with a constraint over quantities and units, a view definition with a filter |

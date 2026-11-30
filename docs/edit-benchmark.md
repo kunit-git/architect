@@ -24,7 +24,9 @@ machine with JDK 25 before treating these as certified numbers.
 
 - At 10,000 elements every edit kind is far inside the 100 ms target (p95 ≤ 17 ms). UI
   update time (Phase 3) is not included.
-- At 100,000 elements edits take about 0.2 s (median) with GC-driven p95 up to 1.4 s. Cost
+- At 100,000 elements edits take about 0.2 s (median), with p95 up to about 1.2 s (open:
+  1,176 ms; rename: 1,019 ms) and a slowest single rename of 1.4 s. The tail has not been
+  attributed: GC pauses were not measured. Cost
   is linear: each commit copies the snapshot maps and re-runs structural validation. This
   remains an exploration size; persistent maps and incremental structural checks are the
   identified optimizations if pilots need it.

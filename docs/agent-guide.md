@@ -48,7 +48,9 @@ model in the desktop first (or use the desktop endpoint below). Edits stay in me
 agent calls `save_model`; unsaved edits are discarded when the server stops.
 
 For a [project](projects.md), pass `--project /absolute/path/project` instead (optionally with
-`--model <name>` to open one at startup). The agent calls `list_models`, `open_model` and
+`--model <name>` to open one at startup). `--model` alone does not limit the agent to one model:
+when the folder is a model inside a project, the server serves the whole project with that model
+open, so the agent can list and open the project's other models. The agent calls `list_models`, `open_model` and
 `create_model`, names the model with `model` in other tools while several are open, saves with
 `save_model` (so the other models see its new elements), and `close_model` when done. To extend a
 modeling language, the agent reads the profiles with `list_profiles` and `get_profile`, starts an

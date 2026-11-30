@@ -30,8 +30,11 @@ Design choices within the confirmed scope, recorded here and in the references:
   specializes DataType and DataStoreNode specializes CentralBufferNode, as in UML. Generalization
   follows UML `maySpecializeType`: a classifier may specialize its own kind or a general kind
   (format 1 required the exact same kind).
-- **Every diagram type allows every presentation, and the palettes differ.** Format 1 drew any
-  element on any diagram, and the converted models keep that. On activity diagrams classes,
+- **Each diagram type declares the presentations it accepts.** Format 1 drew any element on any
+  diagram; the diagram types carried over from it (class, activity, state machine and others)
+  accept nearly every presentation, and their palettes differ. Others are narrow: the timing
+  diagram accepts only lifelines, messages, comments and constraints, and the communication,
+  interaction overview, profile and composite structure diagrams have short lists of their own. On activity diagrams classes,
   components, objects and actors are lanes.
 - **Siblings are painted largest first.** A frame that is drawn behind shapes it does not hold (the
   format-1 sample's state machine) no longer hides them; hit testing finds the smaller shape.
