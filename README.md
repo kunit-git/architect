@@ -20,6 +20,8 @@ merge explain changes by model element.
   [profile definitions](docs/profile-definition.md)
 - [Release information](docs/release.md)
 
+Architect was built using [Claude Code](https://claude.com/product/claude-code) and [Codex](https://openai.com/codex/).
+
 ## License
 
 Architect's own code is licensed under the [Apache License 2.0](LICENSE).
