@@ -23,6 +23,52 @@ class CrossModelToolsTest {
   final AgentClient writer = new AgentClient("w", "Writer", AccessMode.READ_WRITE);
 
   @Test
+  void findUsagesFromADiagramWhoseOnlyLinkToTheTargetIsAForeignShape() throws Exception {
+    var none = Capabilities.none();
+    var source = temp.resolve("outside/landscape");
+    try (var store = GenericStore.create(source, ServicesModel.build())) {}
+    var landscape = Project.create(temp.resolve("p"), "P").importModel(source, none);
+    var maps = landscape.project().createModel("Maps", TestProfiles.services());
+    try (var session = Session.open(maps.project().folder(maps.model()))) {
+      session.setForeignModels(new ProjectModels(maps.project(), maps.model().id(), none));
+      var diagram =
+          session
+              .execute(
+                  new CreateDiagram(
+                      new dev.architect.model.generic.DiagramTypeId(
+                          TestProfiles.SERVICES, "ServiceMap"),
+                      maps.model().id(),
+                      "Billing map"))
+              .created()
+              .getFirst();
+      session.execute(
+          new dev.architect.commands.generic.AddNode(
+              diagram, ServicesModel.BILLING, dev.architect.model.Bounds.of(0, 0, 120, 60)));
+      assertFalse(session.state().snapshot().foreignRefs().containsKey(ServicesModel.PAYMENTS));
+      var tools =
+          new ProfileTools(
+              ProfileSource.live(session, "desktop-session"),
+              AccessMode.READ_ONLY,
+              new ActivityLog(),
+              ApplicationRuntime.standard());
+      var usages =
+          tools.call(writer, "find_usages", Map.of("id", ServicesModel.PAYMENTS.toString()));
+      assertEquals(
+          Map.of("modelId", landscape.model().id().toString(), "name", "Payments"),
+          usages.get("fromModel"));
+      assertEquals(List.of(), usages.get("references"));
+      assertEquals(List.of(), usages.get("views"));
+      var shown = (List<?>) usages.get("diagramsThrough");
+      assertEquals(1, shown.size());
+      var map = (Map<?, ?>) shown.getFirst();
+      assertEquals(diagram.toString(), map.get("diagramId"));
+      var way = (Map<?, ?>) ((List<?>) map.get("through")).getFirst();
+      assertEquals(ServicesModel.BILLING.toString(), way.get("sourceId"));
+      assertEquals("onCall", way.get("property"));
+    }
+  }
+
+  @Test
   void aChangeSetMayReferenceAnotherModelsElement() throws Exception {
     var none = Capabilities.none();
     var source = temp.resolve("outside/landscape");
@@ -131,6 +177,94 @@ class CrossModelToolsTest {
           (List<Map<String, Object>>)
               tools.call(writer, "get_diagram", Map.of("id", map.toString())).get("edges");
       assertEquals(2, edges.size(), "the dependency and the event bus: " + edges);
+
+      // The other model's team has usages here and in its own model.
+      var foreignUsages =
+          tools.call(writer, "find_usages", Map.of("id", ServicesModel.PAYMENTS.toString()));
+      assertEquals(
+          Map.of("modelId", ServicesModel.MODEL.toString(), "name", "Payments"),
+          foreignUsages.get("fromModel"));
+      var here = (List<?>) foreignUsages.get("references");
+      assertEquals(1, here.size(), foreignUsages.toString());
+      assertEquals(service.toString(), ((Map<?, ?>) here.getFirst()).get("sourceId"));
+      assertEquals(1, ((List<?>) foreignUsages.get("views")).size(), foreignUsages.toString());
+      var inHome = (List<?>) foreignUsages.get("otherModels");
+      assertEquals(1, inHome.size(), foreignUsages.toString());
+      assertEquals("Shop landscape", ((Map<?, ?>) inHome.getFirst()).get("model"));
+      assertEquals(
+          ServicesModel.BILLING.toString(), ((Map<?, ?>) inHome.getFirst()).get("sourceId"));
+      assertEquals("onCall", ((Map<?, ?>) inHome.getFirst()).get("property"));
+      var homeDiagrams = (List<?>) foreignUsages.get("otherDiagrams");
+      assertEquals(1, homeDiagrams.size(), foreignUsages.toString());
+      assertEquals("Service map", ((Map<?, ?>) homeDiagrams.getFirst()).get("diagram"));
+      // The other model's element is read-only here: every change set touching it is rejected.
+      var payments = ServicesModel.PAYMENTS.toString();
+      var revision = session.state().revision();
+      var key = new int[] {0};
+      for (var op :
+          List.<Map<String, Object>>of(
+              Map.of("op", "set", "id", payments, "path", "name", "value", "Renamed"),
+              Map.of("op", "move", "id", payments, "ownerId", root.toString()),
+              Map.of("op", "retype", "id", payments, "stereotype", TestProfiles.SERVICES + ":Team"),
+              Map.of(
+                  "op",
+                  "create",
+                  "stereotype",
+                  TestProfiles.SERVICES + ":Service",
+                  "ownerId",
+                  payments,
+                  "values",
+                  Map.of("name", "Inside")))) {
+        var refused =
+            assertThrows(
+                ToolError.class,
+                () ->
+                    tools.call(
+                        writer,
+                        "apply_change_set",
+                        Map.of(
+                            "operations",
+                            List.of(op),
+                            "expectedSessionId",
+                            session.state().sessionId().toString(),
+                            "expectedRevision",
+                            session.state().revision(),
+                            "idempotencyKey",
+                            "foreign-" + key[0]++)),
+                op.toString());
+        assertEquals("REJECTED", refused.code(), op + " → " + refused.getMessage());
+        var problems = (List<?>) refused.details().get("problems");
+        assertEquals(
+            "FOREIGN_READ_ONLY",
+            ((Map<?, ?>) problems.getFirst()).get("code"),
+            op + " → " + refused.getMessage());
+        assertTrue(
+            refused.getMessage().contains("belongs to the model 'Shop landscape'"),
+            refused.getMessage());
+      }
+      // A deletion is previewed first; the preview refuses it.
+      var preview =
+          tools.call(
+              writer,
+              "preview_change_set",
+              Map.of(
+                  "operations",
+                  List.of(Map.of("op", "delete", "ids", List.of(payments))),
+                  "expectedSessionId",
+                  session.state().sessionId().toString(),
+                  "expectedRevision",
+                  session.state().revision()));
+      assertEquals("rejected", preview.get("outcome"), preview.toString());
+      assertEquals("FOREIGN_READ_ONLY", preview.get("code"), preview.toString());
+      assertEquals(revision, session.state().revision(), "nothing changed");
+      assertTrue(session.state().snapshot().item(ServicesModel.PAYMENTS).isEmpty());
+      assertEquals(
+          "NOT_FOUND",
+          assertThrows(
+                  ToolError.class,
+                  () ->
+                      tools.call(writer, "find_usages", Map.of("id", UUID.randomUUID().toString())))
+              .code());
       session.save();
     }
 
@@ -163,6 +297,15 @@ class CrossModelToolsTest {
       var diagrams = (List<?>) usages.get("otherDiagrams");
       assertEquals(1, diagrams.size(), usages.toString());
       assertEquals("Search map", ((Map<?, ?>) diagrams.getFirst()).get("diagram"));
+      // The landscape's map also shows Billing, whose on-call team is Payments.
+      var through = (List<?>) usages.get("diagramsThrough");
+      assertEquals(1, through.size(), usages.toString());
+      var mapThrough = (Map<?, ?>) through.getFirst();
+      assertEquals("Service map", mapThrough.get("diagram"));
+      var via = (Map<?, ?>) ((List<?>) mapThrough.get("through")).getFirst();
+      assertEquals(ServicesModel.BILLING.toString(), via.get("sourceId"));
+      assertEquals("shown", via.get("how"));
+      assertEquals("onCall", via.get("property"));
 
       var edits =
           List.of(

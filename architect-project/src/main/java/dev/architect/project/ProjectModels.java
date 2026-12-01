@@ -60,6 +60,11 @@ public final class ProjectModels implements ForeignModels {
     return source.project();
   }
 
+  /** This model's view of the project, including the other open sessions' edits. */
+  public ProjectModels current() {
+    return new ProjectModels(source.current(), self);
+  }
+
   /** The model this view is for, which it leaves out. */
   public UUID self() {
     return self;
@@ -134,7 +139,8 @@ public final class ProjectModels implements ForeignModels {
     return out;
   }
 
-  private Optional<Snapshot> snapshot(UUID model) {
+  @Override
+  public Optional<Snapshot> snapshot(UUID model) {
     return source.project().model(model).flatMap(source::saved);
   }
 

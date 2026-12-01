@@ -141,8 +141,10 @@ model's profile knows and the property allows. Models of the same language, or o
 on it (SysML v1 and `uml-services` on UML), can therefore reference each other; a UML model cannot
 point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
 
-- **Read-only.** Another model's elements are never edited or owned from this model; they are
-  changed in their own model.
+- **Read-only.** Another model's elements are never edited, owned, moved, retyped, deleted or
+  copied under their own ID from this model, in the desktop, through MCP or by an import; they
+  are changed in their own model. Such an edit is rejected as `FOREIGN_READ_ONLY`, naming the
+  element's model, and changes nothing.
 - **Recorded in the model.** Each foreign target is listed in the root item's extension
   `architect:references` (`{"<item id>": {"model", "stereotype", "name"}}`), written by the edit
   that first references it. The model is therefore self-describing: saved, undone, diffed and merged
@@ -160,8 +162,13 @@ point at a SysML v2 element (`CROSS_MODEL_PROFILE`).
 - **Impact.** Deleting elements in their own model lists the items of other models that reference
   them (they keep the warning until changed). **Find Usages** lists, after the model's own
   usages, the items of other models that reference the element and their diagrams that show it
-  (as saved, marked ↗); opening one opens that model there. MCP `find_usages` gives them as
-  `otherModels` and `otherDiagrams`.
+  (marked ↗), including diagrams that show it only through an element typed by it (a part or
+  port) or a compartment listing one; opening one opens that model there. A model open beside it is searched as it is
+  now, unsaved edits included; the others as saved. Validation still sees other models as saved. Find Usages on another model's
+  element shown on a diagram lists this model's usages of it, then the usages in every other model
+  of the project, its own model included. MCP `find_usages` gives them as `otherModels` and
+  `otherDiagrams`, and accepts the ID of another model's element this model references or shows
+  (with `fromModel` naming its model).
   Renaming needs no update: references are by ID; only the cached names follow (see above).
 
 In the desktop, reference fields and **Add** lists offer matching elements of other models as
@@ -183,7 +190,9 @@ element through `architect:references`.
 - A node from another model carries a ↗ in its top right corner. Its accessible text ends
   "(from another model)", and MCP `get_diagram` gives its `foreignModel`.
 - You can move, resize, or remove the view. A relationship can use the element as an endpoint
-  when its profile allows that type. Double-click the view to edit the element in its own model.
+  when its profile allows that type. Selecting the view shows the element's properties read-only,
+  with that model's profile, and **Open in <model>**; double-click the view to edit the element in
+  its own model.
   Saving that model refreshes the element in the other open models.
 - Showing another element later also draws the relationships between it and what is already on
   the diagram. Lines can be removed from the diagram like any view.

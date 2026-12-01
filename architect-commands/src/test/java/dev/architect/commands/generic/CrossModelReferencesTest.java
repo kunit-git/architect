@@ -84,18 +84,37 @@ class CrossModelReferencesTest {
   }
 
   @Test
-  void foreignItemsAreNeverEditedOrOwned() {
-    var edit =
-        assertThrows(
-            CommandException.class,
-            () -> editor.execute(SetValue.of(ServicesModel.PAYMENTS, "name", new Text("X"))));
-    assertEquals("NOT_FOUND", edit.code());
-    assertThrows(
-        CommandException.class,
-        () ->
-            editor.execute(
-                new CreateItem(
-                    s("Service"), ServicesModel.PAYMENTS, Map.of("name", new Text("Y")))));
+  void foreignItemsAreNeverEditedOwnedMovedOrCopied() {
+    var payments = ServicesModel.PAYMENTS;
+    var item = A.item(payments).orElseThrow();
+    var edits = new LinkedHashMap<String, Edit>();
+    edits.put("set", SetValue.of(payments, "name", new Text("X")));
+    edits.put("delete", new DeleteItems(Set.of(payments)));
+    edits.put("move it here", new MoveItem(payments, B));
+    edits.put("move into it", new MoveItem(service, payments));
+    edits.put("retype", new Retype(payments, s("Team")));
+    edits.put("reorder", new Reorder(payments, null));
+    edits.put("duplicate it", new DuplicateItems(Set.of(payments), B));
+    edits.put("duplicate into it", new DuplicateItems(Set.of(service), payments));
+    edits.put(
+        "create in it", new CreateItem(s("Service"), payments, Map.of("name", new Text("Y"))));
+    // A record of this model with its ID would take its place here: a local, edited copy.
+    edits.put(
+        "create with its ID",
+        new CreateItem(payments, s("Team"), B, null, Map.of("name", new Text("Copy"))));
+    edits.put(
+        "import with its ID",
+        new ImportItems(
+            "Import",
+            List.of(new Item(payments, B, item.stereotype(), Map.of("name", new Text("Copy"))))));
+    var before = editor.state().snapshot();
+    edits.forEach(
+        (what, edit) -> {
+          var e = assertThrows(CommandException.class, () -> editor.execute(edit), what);
+          assertEquals("FOREIGN_READ_ONLY", e.code(), what);
+          assertTrue(e.getMessage().contains("belongs to the model 'A'"), e.getMessage());
+          assertEquals(before, editor.state().snapshot(), what + " changed nothing");
+        });
     assertTrue(ForeignRefs.of(editor.state().snapshot()).isEmpty());
   }
 

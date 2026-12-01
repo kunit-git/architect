@@ -496,8 +496,32 @@ public final class ProfileTools implements McpTools {
     var id = a.id("id", true);
     var v = view();
     var s = v.snapshot();
-    if (s.item(id).isEmpty()) throw new ToolError("NOT_FOUND", "No item " + id);
+    // An item of another model this model references or shows has usages here and elsewhere.
+    var models = project().map(p -> savedModels(p).current()).orElse(null);
+    if (models != null) models.refresh();
+    var foreign =
+        models == null
+            ? dev.architect.profiles.model.ForeignModels.NONE
+            : new dev.architect.project.ProjectModels(models, s.modelId());
+    var localDiagrams =
+        dev.architect.profiles.model.ShownIn.of(s, v.index(), id, foreign::snapshot);
     var out = envelope(v);
+    var home = s.modelId();
+    if (s.item(id).isEmpty()) {
+      var declared = s.foreignRefs().get(id);
+      String name;
+      if (declared != null) {
+        home = declared.model();
+        name = declared.name();
+      } else {
+        // A foreign shape may be the only link from this model to its classifier.
+        if (localDiagrams.isEmpty()) throw new ToolError("NOT_FOUND", "No item " + id);
+        var found = foreign.find(id).orElseThrow(() -> new ToolError("NOT_FOUND", "No item " + id));
+        home = found.model();
+        name = foreign.sourceName(found, s.environment());
+      }
+      out.put("fromModel", Map.of("modelId", home.toString(), "name", name));
+    }
     var references = new ArrayList<Map<String, Object>>();
     for (var u : v.index().incoming(id)) {
       var o = new LinkedHashMap<String, Object>();
@@ -530,35 +554,70 @@ public final class ProfileTools implements McpTools {
       views.add(o);
     }
     out.put("views", views);
+    // Diagrams showing a part, port or instance typed by it, or a box listing one.
+    var shownThrough = new ArrayList<Map<String, Object>>();
+    localDiagrams.forEach(
+        (diagram, ways) -> {
+          var through = through(ways);
+          if (through.isEmpty()) return;
+          var o = new LinkedHashMap<String, Object>();
+          o.put("diagramId", diagram.toString());
+          o.put("diagram", s.diagrams().get(diagram).name());
+          o.put("through", through);
+          shownThrough.add(o);
+        });
+    out.put("diagramsThrough", shownThrough);
     var other = new ArrayList<Map<String, Object>>();
     var otherDiagrams = new ArrayList<Map<String, Object>>();
-    project()
-        .ifPresent(
-            p -> {
-              var usages =
-                  dev.architect.project.ProjectReferences.usages(
-                      savedModels(p), s.modelId(), Set.of(id));
-              for (var u : usages.incoming()) {
-                var o = new LinkedHashMap<String, Object>();
-                o.put("modelId", u.model().id().toString());
-                o.put("model", u.modelName());
-                o.put("sourceId", u.item().toString());
-                o.put("source", u.itemName());
-                o.put("property", u.property());
-                other.add(o);
-              }
-              for (var d : usages.shown()) {
-                var o = new LinkedHashMap<String, Object>();
-                o.put("modelId", d.model().id().toString());
-                o.put("model", d.modelName());
-                o.put("diagramId", d.diagram().toString());
-                o.put("diagram", d.diagramName());
-                o.put("views", d.views());
-                otherDiagrams.add(o);
-              }
-            });
+    if (models != null) {
+      var usages = dev.architect.project.ProjectReferences.usages(models, s, home, Set.of(id));
+      for (var u : usages.incoming()) {
+        var o = new LinkedHashMap<String, Object>();
+        o.put("modelId", u.model().id().toString());
+        o.put("model", u.modelName());
+        o.put("sourceId", u.item().toString());
+        o.put("source", u.itemName());
+        o.put("property", u.property());
+        other.add(o);
+      }
+      for (var d : usages.shown()) {
+        var o = new LinkedHashMap<String, Object>();
+        o.put("modelId", d.model().id().toString());
+        o.put("model", d.modelName());
+        o.put("diagramId", d.diagram().toString());
+        o.put("diagram", d.diagramName());
+        o.put("views", d.views());
+        var through = through(d.ways());
+        if (!through.isEmpty()) o.put("through", through);
+        otherDiagrams.add(o);
+      }
+    }
     out.put("otherModels", other);
     out.put("otherDiagrams", otherDiagrams);
+    return out;
+  }
+
+  /**
+   * The views of a diagram that show an element through another one: a view of an item that refers
+   * to it, or of that item's owner whose compartment lists it.
+   */
+  private static List<Map<String, Object>> through(
+      List<dev.architect.profiles.model.ShownIn.Way> ways) {
+    var out = new ArrayList<Map<String, Object>>();
+    for (var w : ways) {
+      if (w.how() == dev.architect.profiles.model.ShownIn.How.ITSELF) continue;
+      var o = new LinkedHashMap<String, Object>();
+      o.put("viewId", w.view().toString());
+      o.put("how", w.how() == dev.architect.profiles.model.ShownIn.How.LISTED ? "listed" : "shown");
+      o.put("sourceId", w.source().toString());
+      o.put("source", w.sourceName());
+      o.put("property", w.property());
+      if (w.owner() != null) {
+        o.put("ownerId", w.owner().toString());
+        o.put("owner", w.ownerName());
+      }
+      out.add(o);
+    }
     return out;
   }
 

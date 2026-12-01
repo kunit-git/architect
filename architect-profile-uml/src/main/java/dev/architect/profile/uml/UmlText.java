@@ -67,6 +67,16 @@ import java.util.*;
  */
 final class UmlText implements Derivation {
   @Override
+  public boolean showsChildProperty(
+      ProfileEnvironment env, Item item, String key, Item child, String childKey) {
+    return key.equals("signature")
+        && childKey.equals("type")
+        && env.isA(child.stereotype(), id("Parameter"))
+        && (env.isA(item.stereotype(), id("Operation"))
+            || env.isA(item.stereotype(), id("Reception")));
+  }
+
+  @Override
   public Value derive(ProfileEnvironment env, ItemLookup model, Item item, PropertyDescriptor p) {
     var uml = Uml.of(env, model);
     return switch (p.key()) {

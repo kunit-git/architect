@@ -13,8 +13,11 @@ import javax.swing.*;
 /**
  * Where an item is used: items that reference it (types, targets, tagged values and other reference
  * properties, with the property's path), connections it is an end of (owner-derived ends included),
- * and the diagrams that show it; in a project, also the items and diagrams of other models that
- * reference or show it (as saved, marked ↗). Enter or a double click navigates to the usage.
+ * and the diagrams that show it, or show an element typed by it (a part, port or instance) or list
+ * one in a compartment; in a project, also the items and diagrams of other models that reference or
+ * show it (as saved, marked ↗). The item may be another model's element shown on this model's
+ * diagrams; then its own model's usages are among them. Enter or a double click navigates to the
+ * usage.
  */
 public final class UsagesPanel extends JPanel {
   private final DefaultListModel<Dialogs.Choice> items = new DefaultListModel<>();
@@ -81,19 +84,34 @@ public final class UsagesPanel extends JPanel {
       return;
     }
     var s = state.snapshot();
-    if (!s.contains(id)) {
-      title.setText("The item no longer exists");
-      return;
+    String subjectText;
+    if (s.contains(id)) {
+      subjectText = Names.kind(s, id).toLowerCase(Locale.ROOT) + " '" + Names.name(s, id) + "'";
+    } else {
+      // An element of another model shown on this model's diagrams (docs/projects.md).
+      var foreign = state.foreign().find(id).orElse(null);
+      if (foreign == null) {
+        title.setText("The item no longer exists");
+        return;
+      }
+      var env = s.environment();
+      var kind =
+          env.stereotype(foreign.item().stereotype())
+              .map(st -> st.label())
+              .orElse(foreign.item().stereotype().name());
+      subjectText =
+          kind.toLowerCase(Locale.ROOT)
+              + " '"
+              + state.foreign().sourceName(foreign, env)
+              + "' of "
+              + foreign.modelName();
     }
     for (var u : usages(state, id)) items.addElement(u);
     for (var u : elsewhere) items.addElement(u);
     title.setText(
         items.size()
             + " usage(s) of "
-            + Names.kind(s, id).toLowerCase(Locale.ROOT)
-            + " '"
-            + Names.name(s, id)
-            + "'"
+            + subjectText
             + (elsewhere.isEmpty() ? "" : ", " + elsewhere.size() + " in other models"));
   }
 
@@ -127,23 +145,21 @@ public final class UsagesPanel extends JPanel {
     for (var end : state.index().ends(id))
       if (listed.add(end.connection()) && s.contains(end.connection()))
         connections.add(connection(state, end.connection(), id));
-    var diagrams = new TreeMap<UUID, Integer>();
-    for (var viewId : state.index().views(id)) {
-      var node = s.nodes().get(viewId);
-      var edge = s.edges().get(viewId);
-      var diagramId = node != null ? node.diagramId() : edge != null ? edge.diagramId() : null;
-      if (diagramId != null && s.diagrams().containsKey(diagramId))
-        diagrams.merge(diagramId, 1, Integer::sum);
-    }
+    // Diagrams showing it, or a part, port or instance typed by it, or a box listing one.
     var shown = new ArrayList<Dialogs.Choice>();
-    diagrams.forEach(
-        (diagramId, count) ->
-            shown.add(
-                new Dialogs.Choice(
-                    diagramId,
-                    "Diagram " + Names.qualified(s, diagramId),
-                    "shows it" + (count > 1 ? " " + count + " times" : ""),
-                    null)));
+    var foreign =
+        state.foreign() instanceof dev.architect.project.ProjectModels project
+            ? project.current()
+            : state.foreign();
+    dev.architect.profiles.model.ShownIn.of(s, state.index(), id, foreign::snapshot)
+        .forEach(
+            (diagramId, ways) ->
+                shown.add(
+                    new Dialogs.Choice(
+                        diagramId,
+                        "Diagram " + Names.qualified(s, diagramId),
+                        dev.architect.profiles.model.ShownIn.describe(ways),
+                        null)));
     Comparator<Dialogs.Choice> order =
         Comparator.comparing(Dialogs.Choice::label)
             .thenComparing(Dialogs.Choice::detail)

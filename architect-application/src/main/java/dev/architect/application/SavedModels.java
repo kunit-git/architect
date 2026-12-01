@@ -107,6 +107,45 @@ public final class SavedModels implements SavedModelSource {
     if (!stale.isEmpty()) changed.accept(Collections.unmodifiableSet(stale));
   }
 
+  /**
+   * The open models in their sessions' current state, unsaved edits included; a model that is not
+   * open as saved, from this source.
+   */
+  @Override
+  public SavedModelSource current() {
+    var saved = this;
+    return new SavedModelSource() {
+      @Override
+      public Project project() {
+        return saved.project();
+      }
+
+      @Override
+      public Optional<Snapshot> saved(ModelEntry model) {
+        var open = sessions.apply(model.id());
+        return open.isPresent() ? Optional.of(open.get().state().snapshot()) : saved.saved(model);
+      }
+
+      @Override
+      public Optional<Snapshot> inMemory(ModelEntry model) {
+        var open = sessions.apply(model.id());
+        return open.isPresent()
+            ? Optional.of(open.get().state().snapshot())
+            : saved.inMemory(model);
+      }
+
+      @Override
+      public void refresh() {
+        saved.refresh();
+      }
+
+      @Override
+      public SavedModelSource current() {
+        return this;
+      }
+    };
+  }
+
   void onChanged(java.util.function.Consumer<Set<UUID>> listener) {
     changed = Objects.requireNonNull(listener);
   }

@@ -347,10 +347,13 @@ final class ProfileChangeSet {
   private StereotypeId stereotypeOf(UUID item, String where) {
     var s = created.get(item);
     if (s != null) return s;
-    return snapshot
-        .item(item)
-        .map(Item::stereotype)
-        .orElseThrow(() -> new ToolError("NOT_FOUND", where + ": no item " + item));
+    var own = snapshot.item(item).map(Item::stereotype);
+    if (own.isPresent()) return own.get();
+    // Another model's item this model references: the edit is refused as read-only
+    // (docs/projects.md).
+    var foreign = dev.architect.profiles.model.ForeignRefs.of(snapshot).get(item);
+    if (foreign != null) return foreign.stereotype();
+    throw new ToolError("NOT_FOUND", where + ": no item " + item);
   }
 
   private SortedMap<String, Value> values(

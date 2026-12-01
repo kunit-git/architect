@@ -44,4 +44,13 @@ public interface SavedModelSource {
    * warning); nothing to do for a source that reads each model once.
    */
   default void refresh() {}
+
+  /**
+   * This source with each open model in its current state, unsaved edits included: for lookups that
+   * show the user what is there now (Find Usages). Validation keeps reading the saved state. A
+   * source with no open models is its own current view.
+   */
+  default SavedModelSource current() {
+    return this;
+  }
 }

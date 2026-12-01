@@ -588,6 +588,102 @@ class EditingWorkflowTest {
   }
 
   @Test
+  void usagesListDiagramsShowingAPartTypedByTheElementOrAnAttributeLine() throws Exception {
+    Edt.run(
+        () -> {
+          var w = panel.workspace();
+          java.util.function.BiFunction<String, String, UUID> component =
+              (kind, name) ->
+                  w.execute(
+                          new CreateItem(Uml(kind), ORDERING, Map.of("name", new Value.Text(name))))
+                      .created()
+                      .getFirst();
+          var payments = component.apply("Component", "Payments");
+          var shop = component.apply("Component", "Shop");
+          var holder = component.apply("Class", "Holder");
+          java.util.function.BiFunction<UUID, String, UUID> attribute =
+              (owner, name) ->
+                  w.execute(
+                          new CreateItem(
+                              Uml("Property"),
+                              owner,
+                              Map.of(
+                                  "name", new Value.Text(name), "type", new Value.Ref(payments))))
+                      .created()
+                      .getFirst();
+          var part = attribute.apply(shop, "pay");
+          var field = attribute.apply(holder, "billing");
+          // A component diagram shows Shop with its part typed by Payments; Payments itself is not
+          // on it.
+          var parts =
+              w.execute(
+                      new CreateDiagram(
+                          dev.architect.model.generic.DiagramTypeId.parse(
+                              "org.architect.uml:ComponentDiagram"),
+                          ORDERING,
+                          "Parts"))
+                  .created()
+                  .getFirst();
+          var shopView =
+              w.execute(new AddNode(parts, shop, dev.architect.model.Bounds.of(100, 100, 300, 200)))
+                  .created()
+                  .getFirst();
+          w.execute(
+              new AddNode(
+                  null,
+                  parts,
+                  part,
+                  "org.architect.uml:Property.part",
+                  shopView,
+                  dev.architect.model.Bounds.of(20, 60, 120, 60)));
+          var submit =
+              w.execute(
+                      new CreateItem(
+                          Uml("Operation"), holder, Map.of("name", new Value.Text("submit"))))
+                  .created()
+                  .getFirst();
+          var parameter =
+              w.execute(
+                      new CreateItem(
+                          Uml("Parameter"),
+                          submit,
+                          Map.of(
+                              "name", new Value.Text("payment"), "type", new Value.Ref(payments))))
+                  .created()
+                  .getFirst();
+          // A class diagram shows Holder, whose attributes compartment lists "billing : Payments".
+          var classes =
+              w.execute(
+                      new CreateDiagram(
+                          dev.architect.model.generic.DiagramTypeId.parse(
+                              "org.architect.uml:ClassDiagram"),
+                          ORDERING,
+                          "Classes"))
+                  .created()
+                  .getFirst();
+          w.execute(
+              new AddNode(classes, holder, dev.architect.model.Bounds.of(100, 100, 200, 120)));
+
+          assertTrue(panel.tree().select(payments));
+          run("usages");
+          var listed = new LinkedHashMap<UUID, String>();
+          var model = panel.usages().usageList().getModel();
+          for (int i = 0; i < model.getSize(); i++)
+            listed.put(model.getElementAt(i).id(), model.getElementAt(i).detail());
+          assertEquals("refers to it as type", listed.get(part), listed.toString());
+          assertEquals("refers to it as type", listed.get(field), listed.toString());
+          assertEquals(
+              "shows it as the type of attribute 'pay'", listed.get(parts), listed.toString());
+          assertEquals("refers to it as type", listed.get(parameter));
+          assertEquals(
+              Set.of(
+                  "lists attribute 'billing' (type) in 'Holder'",
+                  "lists parameter 'payment' (type) in 'Holder'"),
+              Set.of(listed.get(classes).split("; ")));
+        });
+  }
+
+  @Test
   void theDocumentationViewEditsItemsAndDiagramsAsOneCommandAndCommitsBeforeSaving()
       throws Exception {
     Edt.run(

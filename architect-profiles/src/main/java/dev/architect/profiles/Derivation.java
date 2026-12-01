@@ -15,4 +15,10 @@ import dev.architect.model.generic.Value;
 public interface Derivation {
   /** The value of {@code property} of {@code item}; null when it has none. */
   Value derive(ProfileEnvironment env, ItemLookup model, Item item, PropertyDescriptor property);
+
+  /** Whether this derived text on an item displays the given property of its child. */
+  default boolean showsChildProperty(
+      ProfileEnvironment env, Item item, String key, Item child, String childKey) {
+    return false;
+  }
 }

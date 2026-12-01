@@ -373,6 +373,80 @@ class ProjectCommandsTest {
     assertTrue(output().contains("other model not available"), output());
   }
 
+  /**
+   * Importing another model's XMI never takes over its elements: the detail model gets its own
+   * copies under new IDs, and the high-level element it specializes stays the other model's,
+   * read-only.
+   */
+  @Test
+  void importingAnotherModelsXmiLeavesItsElementsToIt() throws Exception {
+    var p = temp.resolve("p");
+    assertEquals(0, run("project", "init", p.toString()));
+    for (var name : java.util.List.of("High", "Detail"))
+      assertEquals(
+          0,
+          run("project", "new", p.toString(), "--name", name, "--profile", "org.architect.uml"),
+          output());
+    var project = Project.open(p);
+    var high = project.find("High").orElseThrow();
+    var detail = project.find("Detail").orElseThrow();
+    var caps = ModelCommands.RUNTIME.capabilities();
+    java.util.function.Function<String, dev.architect.model.generic.StereotypeId> uml =
+        name -> new dev.architect.model.generic.StereotypeId("org.architect.uml", name);
+    java.util.function.Function<String, java.util.Map<String, dev.architect.model.generic.Value>>
+        named = name -> java.util.Map.of("name", new dev.architect.model.generic.Value.Text(name));
+    java.util.UUID payments;
+    try (var session =
+        dev.architect.commands.generic.Session.open(
+            project.folder(high), caps, java.util.UUID::randomUUID, 100)) {
+      payments =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      uml.apply("Component"),
+                      session.state().snapshot().modelId(),
+                      named.apply("Payments")))
+              .created()
+              .getFirst();
+      session.save();
+    }
+    try (var session =
+        dev.architect.commands.generic.Session.open(
+            project.folder(detail), caps, java.util.UUID::randomUUID, 100)) {
+      session.setForeignModels(new dev.architect.project.ProjectModels(project, detail.id(), caps));
+      var impl =
+          session
+              .execute(
+                  new dev.architect.commands.generic.CreateItem(
+                      uml.apply("Component"),
+                      session.state().snapshot().modelId(),
+                      named.apply("Payments impl")))
+              .created()
+              .getFirst();
+      session.execute(
+          new dev.architect.commands.generic.CreateItem(
+              uml.apply("Generalization"),
+              impl,
+              java.util.Map.of("general", new dev.architect.model.generic.Value.Ref(payments))));
+      session.save();
+    }
+    var xmi = temp.resolve("high.xmi");
+    assertEquals(
+        0,
+        run("export-xmi", project.folder(high).toString(), "--output", xmi.toString()),
+        output());
+    assertTrue(Files.readString(xmi).contains("_" + payments), "the XMI carries its ID");
+    assertEquals(0, run("import-xmi", project.folder(detail).toString(), xmi.toString()), output());
+
+    var saved = dev.architect.storage.GenericReader.load(project.folder(detail), caps).snapshot();
+    assertTrue(saved.item(payments).isEmpty(), "no record of the detail model took its ID");
+    assertEquals(
+        high.id(),
+        dev.architect.profiles.model.ForeignRefs.of(saved).get(payments).model(),
+        "still the high-level model's element");
+    assertEquals(0, run("project", "validate", p.toString()), output());
+  }
+
   @Test
   void aModelIsRemovedUnlessOthersReferenceIt() throws Exception {
     var p = temp.resolve("p");

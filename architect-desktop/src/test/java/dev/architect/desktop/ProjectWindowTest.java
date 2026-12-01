@@ -715,6 +715,49 @@ class ProjectWindowTest {
   }
 
   @Test
+  void findUsagesListsTheUnsavedUsagesOfTheOtherOpenModels() throws Exception {
+    var folders = twoModelProject();
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(folders.get(0)));
+          assertTrue(panel.open(folders.get(1)), dialogs.asked.toString());
+          assertEquals("Search", modelName());
+          // Search references the landscape's Payments, not saved yet.
+          var team = addTeam("Search team");
+          var indexer =
+              panel
+                  .workspace()
+                  .execute(
+                      new dev.architect.commands.generic.CreateItem(
+                          dev.architect.testkit.ServicesModel.stereotype("Service"),
+                          team,
+                          Map.of("name", new dev.architect.model.generic.Value.Text("Indexer"))))
+                  .created()
+                  .getFirst();
+          panel
+              .workspace()
+              .execute(
+                  dev.architect.commands.generic.SetValue.of(
+                      indexer, "onCall", new dev.architect.model.generic.Value.Ref(payments)));
+
+          // Find Usages from the landscape lists it, as the open Search holds it now.
+          assertTrue(panel.tree().select(payments));
+          assertEquals("Shop landscape", modelName());
+          panel.findUsages();
+          var listed = listedUsages();
+          var use = listed.get(indexer);
+          assertNotNull(use, listed.toString());
+          assertEquals("Search › Indexer ↗", use.label());
+          assertEquals("refers to it as on-call team (another model)", use.detail());
+          // Opening it goes to the unsaved element in Search.
+          panel.navigate(indexer);
+          assertEquals("Search", modelName());
+          assertEquals(indexer, panel.form().item());
+        });
+  }
+
+  @Test
   void closingTheProjectClosesItsModelsAndCancelKeepsItOpen() throws Exception {
     var folders = twoModelProject();
     Edt.run(
@@ -1229,8 +1272,12 @@ class ProjectWindowTest {
         });
   }
 
-  @Test
-  void aDiagramShowsAnotherModelsElementAndOpensItsModel() throws Exception {
+  /**
+   * A project of the services landscape and a Search model whose Indexer is on call by Payments.
+   */
+  record Search(Path folder, UUID map, UUID indexer) {}
+
+  Search searchReferencingPayments() throws Exception {
     var caps = UmlSamples.capabilities();
     var source = temp.resolve("outside/landscape");
     try (var store =
@@ -1241,6 +1288,7 @@ class ProjectWindowTest {
     var b = project.createModel("Search", dev.architect.testkit.TestProfiles.services());
     project = b.project();
     UUID map;
+    UUID indexer;
     try (var session = dev.architect.commands.generic.Session.open(project.folder(b.model()))) {
       map =
           session
@@ -1263,7 +1311,7 @@ class ProjectWindowTest {
                       Map.of("name", new dev.architect.model.generic.Value.Text("Search"))))
               .created()
               .getFirst();
-      var indexer =
+      indexer =
           session
               .execute(
                   new dev.architect.commands.generic.CreateItem(
@@ -1280,9 +1328,15 @@ class ProjectWindowTest {
                   dev.architect.testkit.ServicesModel.PAYMENTS)));
       session.save();
     }
+    return new Search(project.folder(b.model()), map, indexer);
+  }
+
+  @Test
+  void aDiagramShowsAnotherModelsElementAndOpensItsModel() throws Exception {
+    var fixture = searchReferencingPayments();
     var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
-    var search = project.folder(b.model());
-    var shownMap = map;
+    var search = fixture.folder();
+    var shownMap = fixture.map();
     var offered = new ArrayList<Dialogs.Choice>();
     dialogs.then(
         (java.util.function.Function<List<Dialogs.Choice>, UUID>)
@@ -1354,7 +1408,9 @@ class ProjectWindowTest {
                   .findFirst()
                   .orElseThrow(() -> new AssertionError(panel.usages().title()));
           assertEquals("Search › Diagram Search map ↗", elsewhere.label());
-          assertEquals("shows it (another model)", elsewhere.detail());
+          assertEquals(
+              "shows it; shows it as the on-call team of service 'Billing' (another model)",
+              elsewhere.detail());
           assertTrue(
               panel.usages().title().endsWith(", 2 in other models"), panel.usages().title());
           var reference =
@@ -1367,6 +1423,98 @@ class ProjectWindowTest {
           panel.navigate(shownMap);
           assertEquals("Search", modelName());
           assertEquals(shownMap, panel.activeCanvas().orElseThrow().diagramId());
+        });
+  }
+
+  /** Every component inside {@code root}, depth first. */
+  static void collect(java.awt.Container root, List<java.awt.Component> out) {
+    for (var c : root.getComponents()) {
+      out.add(c);
+      if (c instanceof java.awt.Container k && !(c instanceof javax.swing.JComboBox<?>))
+        collect(k, out);
+    }
+  }
+
+  /** The Usages panel's rows, by ID. */
+  Map<UUID, Dialogs.Choice> listedUsages() {
+    var listed = panel.usages().usageList().getModel();
+    var out = new LinkedHashMap<UUID, Dialogs.Choice>();
+    for (int i = 0; i < listed.getSize(); i++)
+      out.put(listed.getElementAt(i).id(), listed.getElementAt(i));
+    return out;
+  }
+
+  @Test
+  void anotherModelsElementOnADiagramShowsItsPropertiesAndAllItsUsages() throws Exception {
+    var fixture = searchReferencingPayments();
+    var payments = dev.architect.testkit.ServicesModel.PAYMENTS;
+    dialogs.then((java.util.function.Function<List<Dialogs.Choice>, UUID>) choices -> payments);
+    Edt.run(
+        () -> {
+          assertTrue(panel.open(fixture.folder()));
+          var canvas = panel.openDiagram(fixture.map());
+          panel.showFromAnotherModel();
+          var view =
+              canvas.scene().nodes().stream()
+                  .filter(n -> n.itemId().equals(payments))
+                  .findFirst()
+                  .orElseThrow()
+                  .id();
+          canvas.select(List.of(view));
+
+          // The secondary panel shows the element read-only, as its own model holds it.
+          var form = panel.form();
+          assertEquals(payments, form.item());
+          assertTrue(form.readOnly());
+          var name = (javax.swing.JTextField) form.editor("name").orElseThrow();
+          assertEquals("Payments", name.getText());
+          assertFalse(name.isEditable());
+          var email = (javax.swing.JTextField) form.editor("email").orElseThrow();
+          assertEquals("pay@example.com", email.getText());
+          assertFalse(email.isEditable());
+          var open = (javax.swing.JButton) form.editor("architect:open-model").orElseThrow();
+          assertEquals("Open in Shop landscape", open.getText());
+          assertTrue(open.isEnabled());
+          // View only: nothing to type into, choose from or press, except opening its model.
+          var controls = new ArrayList<java.awt.Component>();
+          collect(form, controls);
+          for (var c : controls) {
+            if (c instanceof javax.swing.text.JTextComponent t)
+              assertFalse(t.isEditable(), "editable " + t.getText());
+            assertFalse(c instanceof javax.swing.JComboBox<?>, "a choice: " + c);
+            if (c instanceof javax.swing.JCheckBox b) assertFalse(b.isEnabled(), "a check box");
+            else if (c instanceof javax.swing.AbstractButton b
+                && !(c instanceof javax.swing.JToggleButton))
+              assertSame(open, b, "a button: " + b.getText());
+          }
+
+          // Find Usages lists this model's usages, then the other models', its own included.
+          panel.findUsages();
+          assertEquals(payments, panel.usages().subject());
+          var title = panel.usages().title();
+          assertTrue(title.contains("of team 'Payments' of Shop landscape"), title);
+          assertTrue(title.endsWith(", 2 in other models"), title);
+          var listed = listedUsages();
+          assertEquals("refers to it as on-call team", listed.get(fixture.indexer()).detail());
+          assertEquals(
+              "shows it; shows it as the on-call team of service 'Billing'",
+              listed.get(fixture.map()).detail());
+          var billing = listed.get(dev.architect.testkit.ServicesModel.BILLING);
+          assertNotNull(billing, listed.toString());
+          assertEquals("Shop landscape › Billing ↗", billing.label());
+          assertEquals("refers to it as on-call team (another model)", billing.detail());
+          var map = listed.get(dev.architect.testkit.ServicesModel.MAP);
+          assertNotNull(map, listed.toString());
+          assertEquals("Shop landscape › Diagram Service map ↗", map.label());
+          assertEquals(4, listed.size(), listed.toString());
+
+          // Opening the model from the form opens it at the element, now editable.
+          open.doClick();
+          assertEquals("Shop landscape", modelName());
+          assertEquals(payments, panel.form().item());
+          assertFalse(panel.form().readOnly());
+          assertTrue(
+              ((javax.swing.JTextField) panel.form().editor("name").orElseThrow()).isEditable());
         });
   }
 }

@@ -64,12 +64,43 @@ public final class EditScope {
 
   /**
    * The item, or a {@code NOT_FOUND} rejection; a {@code LIBRARY_READ_ONLY} rejection for an item
-   * of a resident library, which a model shows and references but never edits (ADR 0018).
+   * of a resident library, which a model shows and references but never edits (ADR 0018), and a
+   * {@code FOREIGN_READ_ONLY} rejection for an item of another model of the project, which it shows
+   * and references but never edits, owns or moves (docs/projects.md).
    */
   public Item require(UUID id) {
-    var item = item(id).orElseThrow(() -> Reject.of(Reject.NOT_FOUND, "No item " + id, id));
+    var item = item(id).orElse(null);
+    if (item == null) {
+      var foreign = base.foreign().find(id);
+      if (foreign.isPresent()) throw foreignReadOnly(foreign.get());
+      throw Reject.of(Reject.NOT_FOUND, "No item " + id, id);
+    }
     if (snapshot().isResident(id)) throw readOnly(item);
     return item;
+  }
+
+  private static dev.architect.commands.CommandException foreignReadOnly(
+      dev.architect.profiles.model.ForeignModels.Foreign foreign) {
+    var id = foreign.item().id();
+    return Reject.of(
+        Reject.FOREIGN_READ_ONLY,
+        "The item "
+            + id
+            + " belongs to the model '"
+            + foreign.modelName()
+            + "' and is read-only here; edit it in its own model",
+        id);
+  }
+
+  /**
+   * Rejects writing a record with {@code id} when it is an item of another model of the project:
+   * this model's own record would take its place here, a local copy that edits it.
+   */
+  private void rejectForeignId(UUID id) {
+    var foreign = base.foreign();
+    if (foreign == dev.architect.profiles.model.ForeignModels.NONE) return;
+    var found = foreign.find(id);
+    if (found.isPresent()) throw foreignReadOnly(found.get());
   }
 
   private dev.architect.commands.CommandException readOnly(Item item) {
@@ -139,12 +170,16 @@ public final class EditScope {
   UUID claim(UUID id) {
     if (id == null) return newId();
     if (inUse(id)) throw Reject.of(Reject.DUPLICATE_ID, "The ID " + id + " is in use", id);
+    rejectForeignId(id);
     issued.add(id);
     return id;
   }
 
   public void put(Item item) {
     if (env().isResident(item.id())) throw readOnly(item);
+    // A record that is neither the model's nor issued here may be another model's item.
+    if (!base.snapshot().contains(item.id()) && !issued.contains(item.id()))
+      rejectForeignId(item.id());
     builder.put(item);
     for (var v : item.values().values()) collectMembers(v);
     touch();

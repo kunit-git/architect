@@ -115,6 +115,73 @@ class OpenModelsTest {
   }
 
   @Test
+  void findUsagesSeesTheOtherOpenModelsUnsavedEdits() throws Exception {
+    try (var models = new OpenModels(project(), new ModelSessions(RUNTIME))) {
+      var landscapeId = models.project().models().getFirst().id();
+      var landscape = models.open(landscapeId);
+      var search = models.create("Search", TestProfiles.services());
+      var team = addTeam(search, "Search team");
+      var service =
+          search
+              .execute(
+                  new CreateItem(
+                      new StereotypeId(TestProfiles.SERVICES, "Service"),
+                      team,
+                      Map.of("name", new Text("Indexer"))))
+              .created()
+              .getFirst();
+      search.execute(
+          dev.architect.commands.generic.SetValue.of(
+              service,
+              "onCall",
+              new dev.architect.model.generic.Value.Ref(ServicesModel.PAYMENTS)));
+      var targets = Set.of(ServicesModel.PAYMENTS);
+
+      // Not saved yet: validation's view does not have it, Find Usages' does.
+      assertEquals(
+          List.of(),
+          dev.architect.project.ProjectReferences.usages(models.saved(), landscapeId, targets)
+              .incoming());
+      var now =
+          dev.architect.project.ProjectReferences.usages(
+              models.saved().current(), landscapeId, targets);
+      assertEquals(
+          List.of("Search › Indexer (onCall)"),
+          now.incoming().stream().map(Object::toString).toList());
+      assertEquals(service, now.incoming().getFirst().item());
+      // From Search, Landscape's element includes Landscape's own unsaved usages.
+      var platform = addTeam(landscape, "Platform");
+      var billing =
+          landscape
+              .execute(
+                  new CreateItem(
+                      new StereotypeId(TestProfiles.SERVICES, "Service"),
+                      platform,
+                      Map.of("name", new Text("Gateway"))))
+              .created()
+              .getFirst();
+      landscape.execute(
+          dev.architect.commands.generic.SetValue.of(
+              billing,
+              "onCall",
+              new dev.architect.model.generic.Value.Ref(ServicesModel.PAYMENTS)));
+      var searchId = search.state().snapshot().modelId();
+      assertTrue(
+          dev.architect.project.ProjectReferences.usagesOfForeign(
+                  models.saved().current(), searchId, landscapeId, targets)
+              .incoming()
+              .stream()
+              .anyMatch(u -> u.item().equals(billing)));
+      assertFalse(
+          dev.architect.project.ProjectReferences.usagesOfForeign(
+                  models.saved(), searchId, landscapeId, targets)
+              .incoming()
+              .stream()
+              .anyMatch(u -> u.item().equals(billing)));
+    }
+  }
+
+  @Test
   void closingReleasesTheLockAndAnUnknownModelIsRefused() throws Exception {
     var project = project();
     var id = project.models().getFirst().id();

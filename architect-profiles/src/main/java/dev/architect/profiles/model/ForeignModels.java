@@ -32,6 +32,14 @@ public interface ForeignModels {
     return java.util.List.of();
   }
 
+  /**
+   * The other model {@code model} of the project, read-only and as saved, for showing one of its
+   * items with that model's profile and names; empty when it cannot be read.
+   */
+  default Optional<Snapshot> snapshot(UUID model) {
+    return Optional.empty();
+  }
+
   /** Every item of the other models, for reference pickers; empty when not enumerable. */
   default java.util.List<Foreign> all() {
     return java.util.List.of();

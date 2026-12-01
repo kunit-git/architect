@@ -157,6 +157,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     this.dialogs = dialogs;
     this.settings = settings;
     this.form = new ProfileModelForm(workspace, dialogs, this::rejected, settings);
+    form.onOpenForeign(this::openForeign);
     problemsPanel = new ProblemsPanel(this::navigate);
     usages = new UsagesPanel(this::navigate);
     search = new SearchPanel(this::navigate, this::selectedTreeItem);
@@ -580,8 +581,9 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
       new HashMap<>();
 
   /**
-   * The items and diagrams of the project's other models that reference or show {@code id}, as
-   * saved (docs/projects.md), for the Usages panel.
+   * The items and diagrams of the project's other models that reference or show {@code id}, for the
+   * Usages panel: open models as they are now, the others as saved (docs/projects.md). For an
+   * element of another model shown here, they include that model's own usages of it.
    */
   private List<Dialogs.Choice> usagesInOtherModels(UUID id) {
     foreignUsages.clear();
@@ -589,16 +591,27 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
     var out = new ArrayList<Dialogs.Choice>();
     var state = workspace.state();
     var env = state.snapshot().environment();
+    var self = state.snapshot().modelId();
+    var home =
+        state.snapshot().contains(id)
+            ? self
+            : state.foreign().find(id).map(f -> f.model()).orElse(self);
     var usages =
         dev.architect.project.ProjectReferences.usages(
-            savedModels(), state.snapshot().modelId(), Set.of(id));
+            savedModels().current(), state.snapshot(), home, Set.of(id));
     for (var u : usages.incoming()) {
       foreignUsages.put(u.item(), u.model());
+      // The source's stereotype as listed: from its open model, else as saved.
+      var stereotype =
+          workspace
+              .model(u.model().id())
+              .filter(ModelWorkspace::isOpen)
+              .flatMap(m -> m.state().snapshot().item(u.item()))
+              .map(i -> i.stereotype())
+              .or(() -> state.foreign().find(u.item()).map(f -> f.item().stereotype()));
       var property =
-          state
-              .foreign()
-              .find(u.item())
-              .flatMap(f -> env.property(f.item().stereotype(), u.property()))
+          stereotype
+              .flatMap(st -> env.property(st, u.property()))
               .map(p -> p.label().toLowerCase(Locale.ROOT))
               .orElse(u.property());
       out.add(
@@ -614,7 +627,7 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
           new Dialogs.Choice(
               d.diagram(),
               d.modelName() + " › Diagram " + d.diagramName() + " " + ProfileScene.FOREIGN_MARK,
-              "shows it" + (d.views() > 1 ? " " + d.views() + " times" : "") + " (another model)",
+              d.detail() + " (another model)",
               null));
     }
     return out;
@@ -2742,9 +2755,10 @@ final class ProfileModelPanel extends JPanel implements ModelHost {
 
   void findUsages() {
     var id = selectedItems().stream().findFirst().orElse(null);
-    if (id != null && workspace.state().snapshot().contains(id)) {
-      showUsages(id);
-    }
+    if (id == null) return;
+    var state = workspace.state();
+    // An element of another model shown on a diagram has usages here and in the other models.
+    if (state.snapshot().contains(id) || state.foreign().find(id).isPresent()) showUsages(id);
   }
 
   /**

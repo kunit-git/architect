@@ -306,7 +306,7 @@ class ProjectLoadCountTest {
   }
 
   @Test
-  void otherModelsAreSeenAsSaved() throws Exception {
+  void otherModelsAreSeenAsSavedButFindUsagesSeesTheOpenOnesNow() throws Exception {
     openAll();
     var hub = fixture.hubClass();
     var a1 = Edt.call(() -> panel.workspace().models().get(0));
@@ -331,15 +331,16 @@ class ProjectLoadCountTest {
               panel.tryExecute(
                   "Rename", List.of(SetValue.of(hub, "name", new Value.Text("Renamed hub")))));
         });
-    // Unsaved: A1 lists A3's saved usages only, and A3 sees A1's saved name.
-    assertFalse(ids(usagesOf(hub)).contains(attribute));
+    // Unsaved: A3 sees A1's saved name, while Find Usages in A1 lists A3's usage as it is now.
+    assertTrue(ids(usagesOf(hub)).contains(attribute));
     assertNotEquals(
         new Value.Text("Renamed hub"),
         Edt.call(() -> a3.state().foreign().find(hub).orElseThrow().item().values().get("name")));
+    // Undone before any save: the usage is gone from Find Usages at once.
     Edt.run(() -> panel.workspace().activate(a3.modelId()));
-    Edt.run(() -> assertTrue(panel.save()));
+    Edt.run(() -> panel.workspace().undo());
     Edt.run(() -> panel.workspace().activate(a1.modelId()));
-    assertTrue(ids(usagesOf(hub)).contains(attribute));
+    assertFalse(ids(usagesOf(hub)).contains(attribute));
     Edt.run(() -> assertTrue(panel.save()));
     assertEquals(
         new Value.Text("Renamed hub"),

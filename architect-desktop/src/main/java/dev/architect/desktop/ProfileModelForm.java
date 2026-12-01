@@ -7,6 +7,7 @@ import dev.architect.model.generic.Value;
 import dev.architect.model.generic.Value.*;
 import dev.architect.model.generic.ValuePath;
 import dev.architect.profiles.*;
+import dev.architect.profiles.model.ForeignModels;
 import dev.architect.profiles.model.Names;
 import dev.architect.profiles.model.Snapshot;
 import java.awt.*;
@@ -34,6 +35,11 @@ final class ProfileModelForm extends JPanel {
   private final JLabel header = new JLabel(" ");
   private final JLabel problem = new JLabel(" ");
   private UUID item;
+
+  /** True while an element of another model is shown: nothing can be edited. */
+  private boolean readOnly;
+
+  private Consumer<UUID> openForeign;
   private final UserSettings settings;
   private final Section advanced;
   private final Section calculated;
@@ -86,6 +92,16 @@ final class ProfileModelForm extends JPanel {
     return item;
   }
 
+  /** What opens the model of an element of another model, at that element. */
+  void onOpenForeign(Consumer<UUID> open) {
+    openForeign = open;
+  }
+
+  /** True when the item shown belongs to another model of the project and is read-only. */
+  boolean readOnly() {
+    return readOnly;
+  }
+
   /**
    * The editor component of the field at {@code path} ({@code name}, {@code endpoints[0].port}).
    */
@@ -105,8 +121,16 @@ final class ProfileModelForm extends JPanel {
     calculated.fields.removeAll();
     editors.clear();
     problem.setText(" ");
+    readOnly = false;
     var state = workspace.state();
     var current = state == null || item == null ? null : state.snapshot().item(item).orElse(null);
+    if (current == null && state != null && item != null) {
+      var foreign = state.foreign().find(item).orElse(null);
+      if (foreign != null) {
+        showForeign(state, foreign);
+        return;
+      }
+    }
     if (current == null) {
       header.setText(" ");
       item = null;
@@ -122,8 +146,60 @@ final class ProfileModelForm extends JPanel {
                 .orElse(current.stereotype().name())
             + " · "
             + ProfileModelTree.label(s, current.id()));
+    layout(s, current, 0);
+  }
+
+  /**
+   * Shows an element of another model of the project, shown on this model's diagrams, read-only
+   * with that model's profile and names, as saved (docs/projects.md); a button opens its model.
+   */
+  private void showForeign(State state, ForeignModels.Foreign foreign) {
+    readOnly = true;
+    var s = state.foreign().snapshot(foreign.model()).orElse(null);
+    var env = s == null ? state.snapshot().environment() : s.environment();
+    var stereotype = foreign.item().stereotype();
+    header.setText(
+        env.stereotype(stereotype).map(Stereotype::label).orElse(stereotype.name())
+            + " · "
+            + state.foreign().sourceName(foreign, state.snapshot().environment())
+            + " "
+            + dev.architect.diagrams.profile.ProfileScene.FOREIGN_MARK);
+    var banner = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+    var note = new JLabel("From " + foreign.modelName() + ", read-only.  ");
+    banner.add(note);
+    var open =
+        button(
+            "Open in " + foreign.modelName(),
+            "Open " + foreign.modelName() + " at this element",
+            openForeign != null,
+            () -> openForeign.accept(foreign.item().id()));
+    editors.put("architect:open-model", open);
+    banner.add(open);
+    var c = new GridBagConstraints();
+    c.gridx = 0;
+    c.gridy = 0;
+    c.gridwidth = 2;
+    c.weightx = 1;
+    c.anchor = GridBagConstraints.WEST;
+    c.insets = new Insets(0, 0, 6, 0);
+    fields.add(banner, c);
+    if (s == null || env.stereotype(stereotype).isEmpty()) {
+      // Its model cannot be read now, or its profile is unknown here: only what the diagram shows.
+      var filler = new GridBagConstraints();
+      filler.gridy = 1;
+      filler.weighty = 1;
+      fields.add(Box.createGlue(), filler);
+      fields.revalidate();
+      fields.repaint();
+      return;
+    }
+    layout(s, foreign.item(), 1);
+  }
+
+  /** Lays out the form of {@code current}, an item of {@code s}, from {@code row} down. */
+  private void layout(Snapshot s, Item current, int row) {
+    var env = s.environment();
     var forms = new Forms(env, s);
-    int row = 0;
     int advancedRow = 0;
     int calculatedRow = 0;
     // Calculated values matter to few users: they get their own section, after the advanced one.
@@ -295,31 +371,37 @@ final class ProfileModelForm extends JPanel {
       if (member instanceof Forms.Group g)
         for (var f : g.fields()) r = add(memberPanel, r, s, current, f);
       else r = add(memberPanel, r, s, current, member);
-      var buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
-      int index = i;
-      if (c.ordered()) {
+      // Another model's element is only viewed: no buttons that would change it.
+      if (!readOnly) {
+        var buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+        int index = i;
+        if (c.ordered()) {
+          buttons.add(
+              button(
+                  "↑",
+                  c.label() + " " + (i + 1) + " up",
+                  !d.derived() && index > 0,
+                  () -> move(c, index, index - 1)));
+          buttons.add(
+              button(
+                  "↓",
+                  c.label() + " " + (i + 1) + " down",
+                  !d.derived() && index < members.size() - 1,
+                  () -> move(c, index, index + 1)));
+        }
         buttons.add(
             button(
-                "↑",
-                c.label() + " " + (i + 1) + " up",
-                !d.derived() && index > 0,
-                () -> move(c, index, index - 1)));
-        buttons.add(
-            button(
-                "↓",
-                c.label() + " " + (i + 1) + " down",
-                !d.derived() && index < members.size() - 1,
-                () -> move(c, index, index + 1)));
+                "Remove",
+                "Remove " + c.label() + " " + (i + 1),
+                !d.derived(),
+                () -> remove(member)));
+        var gc = new GridBagConstraints();
+        gc.gridx = 0;
+        gc.gridy = r;
+        gc.gridwidth = 2;
+        gc.anchor = GridBagConstraints.EAST;
+        memberPanel.add(buttons, gc);
       }
-      buttons.add(
-          button(
-              "Remove", "Remove " + c.label() + " " + (i + 1), !d.derived(), () -> remove(member)));
-      var gc = new GridBagConstraints();
-      gc.gridx = 0;
-      gc.gridy = r;
-      gc.gridwidth = 2;
-      gc.anchor = GridBagConstraints.EAST;
-      memberPanel.add(buttons, gc);
       memberPanel.setBorder(
           BorderFactory.createMatteBorder(i == 0 ? 0 : 1, 0, 0, 0, Color.LIGHT_GRAY));
       var mc = new GridBagConstraints();
@@ -329,16 +411,20 @@ final class ProfileModelForm extends JPanel {
       mc.fill = GridBagConstraints.HORIZONTAL;
       panel.add(memberPanel, mc);
     }
+    var ac = new GridBagConstraints();
+    ac.gridx = 0;
+    ac.gridy = row;
+    ac.anchor = GridBagConstraints.WEST;
+    if (readOnly) {
+      if (members.isEmpty()) panel.add(new JLabel("(none)"), ac);
+      return panel;
+    }
     // A list of references is chosen as a whole, with check boxes; other lists add one member.
     var add =
         d.type() instanceof ValueType.Reference
             ? button("Choose…", "Choose " + c.label(), !d.derived(), () -> add(c))
             : button("Add", "Add " + c.label(), c.canAdd(), () -> add(c));
     editors.put(c.path() + "+", add);
-    var ac = new GridBagConstraints();
-    ac.gridx = 0;
-    ac.gridy = row;
-    ac.anchor = GridBagConstraints.WEST;
     panel.add(add, ac);
     return panel;
   }
@@ -353,6 +439,7 @@ final class ProfileModelForm extends JPanel {
   }
 
   private JComponent editor(Snapshot s, Item current, Forms.Field field) {
+    if (readOnly) return viewOnly(s, field);
     return switch (field) {
       case Forms.Scalar sc -> scalar(sc);
       case Forms.Choice ch -> {
@@ -532,6 +619,39 @@ final class ProfileModelForm extends JPanel {
     return out;
   }
 
+  /**
+   * A value of another model's element, view only: a check box that cannot be changed, or its text
+   * on the panel's background, selectable for copying but not editable.
+   */
+  private JComponent viewOnly(Snapshot s, Forms.Field field) {
+    var value =
+        switch (field) {
+          case Forms.Scalar sc -> sc.value();
+          case Forms.Choice ch -> ch.value();
+          case Forms.Picker p -> p.value();
+          default -> throw new IllegalArgumentException(field.toString());
+        };
+    if (field instanceof Forms.Scalar sc && sc.type() == ValueType.Primitive.BOOLEAN) {
+      var check = new JCheckBox();
+      check.setSelected(value instanceof Bool b && b.value());
+      check.setEnabled(false);
+      return check;
+    }
+    var text =
+        switch (value) {
+          case null -> field instanceof Forms.Picker ? "(none)" : "";
+          case Ref r -> ProfileModelTree.label(s, r.target());
+          case Literal l -> l.name();
+          default -> display(value);
+        };
+    var shown = new JTextField(text, 16);
+    shown.setEditable(false);
+    shown.setOpaque(false);
+    shown.setBorder(BorderFactory.createEmptyBorder(2, 2, 2, 2));
+    shown.setCaretPosition(0);
+    return shown;
+  }
+
   private JComponent scalar(Forms.Scalar sc) {
     if (sc.type() == ValueType.Primitive.BOOLEAN) {
       var check = new JCheckBox();
@@ -665,6 +785,7 @@ final class ProfileModelForm extends JPanel {
   }
 
   private void execute(Edit edit) {
+    if (readOnly) return;
     try {
       workspace.execute(edit);
     } catch (CommandException e) {

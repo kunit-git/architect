@@ -141,7 +141,10 @@ changed files.
 - **Delete from Model…** (Ctrl+Delete) shows everything the deletion affects and asks first. On a diagram,
   Delete removes the shape only; Ctrl+Delete deletes the element from the model.
 - **Find usages** (Ctrl+Shift+U) lists references, the classes, components and ports that provide or
-  require an interface, and the diagrams showing the element.
+  require an interface, and the diagrams showing the element. A diagram also counts when it shows a
+  part, port, or instance typed by the element, even if the shape and the typed element belong to
+  different models. Class compartments count when an attribute or an operation parameter uses the
+  type. For example, searching for `Payment` finds a class box that lists `submit(payment : Payment)`.
 - **Search** (Ctrl+Shift+F): type text and press Enter. Choose the scope (whole model or the
   element selected when the search started), a kind, and whether to search documentation.
   Results update as the model changes; Enter opens a result.
@@ -925,7 +928,9 @@ text (see below). All models use native format
   `import`, `new`, `list` and `validate` do the same from the command line. A model may reference
   elements of the project's other models (reference fields offer them as "Name — Model ↗") and show
   them on its diagrams (**Diagram › Show Element from Another Model…**); they stay read-only and
-  open in their own model on double-click.
+  open in their own model on double-click. Selected on a diagram, such an element shows its
+  properties read-only, and **Find Usages** lists its usages in this model and in every other
+  model of the project, its own included.
 - **Create:** **File › New Model…** creates the model inside the open project (with no project
   open, it first offers to create one). It asks for a name and the language the model uses (the
   newest version of a profile in the project's library, of a bundled profile, or a **Profile folder…**, whose problems are reported first), and opens the new

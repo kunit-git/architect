@@ -160,7 +160,7 @@ listing restarts without one, so the pages of one listing always come from one s
 | `list_children` | read | Items and diagrams owned by `ownerId` (default: the root), in tree order |
 | `get_items` | read | Canonical records (the format's item JSON) of up to 100 IDs, with owner paths and views; unknown IDs in `missing` |
 | `search_items` | read | Items and diagrams whose name contains `query`, optionally of `stereotypes` (specializations included) |
-| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views; in a project, `otherModels` (items of the project's other models, as saved, that reference it) and `otherDiagrams` (their diagrams that show it) |
+| `find_usages` | read | References with path and deletion policy, connection ends (owner-derived ones included) and views; in a project, `otherModels` (items of the project's other models that reference it: models open in the same window or project host as they are now, unsaved edits included, the others as saved) and `otherDiagrams` (their diagrams that show it, with `views` of the element itself and, when it is shown through another element, `through`). `diagramsThrough` lists this model's diagrams that show it through another element, including diagrams that also show it directly: each `through` entry gives the `viewId`, `how` (`shown`: a view of `sourceId`, such as a part typed by it; `listed`: a view of `ownerId` whose compartment displays the reference, including an operation parameter type) and the `property` of the source that refers to it. Also accepts an element of another model that this model references or shows: `fromModel` names its model, and the other-model results include that model's own usages |
 | `get_relationships` | read | Connections with an end at item `id` (`direction`: `both`, `outgoing` for the first end, `incoming` for the others), each with its ends by role, item and member |
 | `get_diagram` | read | Node views (stored bounds, `drawnAt`, label), edge views (ends by view, role and member; points or hub) and what the scene could not draw |
 | `export_diagram_svg` | read | The diagram as SVG, the same bytes as the desktop and `export` |
@@ -308,7 +308,7 @@ A failed tool call returns `isError: true` and `{"schemaVersion": …, "error": 
 | `STALE_ENVIRONMENT` | `expectedEnvironment` names another profile environment | No |
 | `PREVIEW_REQUIRED` / `PREVIEW_MISMATCH` | A deleting change set lacks a matching `previewToken` | No |
 | `IDEMPOTENCY_CONFLICT` / `IN_PROGRESS` | See retries | No |
-| `REJECTED` | The edit was refused; `problems` lists finding codes and IDs | No |
+| `REJECTED` | The edit was refused; `problems` lists finding codes and IDs (`FOREIGN_READ_ONLY` for an element of another model of the project, which is edited only in its own model) | No |
 | `UNSUPPORTED_FORMAT` | No standard-file format of that ID is installed for the model's profile | No |
 | `UNDO_UNAVAILABLE` / `UNDO_CONFLICT` | The change set cannot be reverted alone | No |
 | `EXTERNAL_CHANGE` | Files changed on disk; the user must reload | No (session stays dirty) |

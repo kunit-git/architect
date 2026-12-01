@@ -3,7 +3,9 @@ package dev.architect.project;
 import dev.architect.model.generic.Value;
 import dev.architect.profiles.Capabilities;
 import dev.architect.profiles.model.ForeignRefs;
+import dev.architect.profiles.model.Index;
 import dev.architect.profiles.model.Names;
+import dev.architect.profiles.model.ShownIn;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.project.ProjectManifest.ModelEntry;
 import java.util.*;
@@ -13,9 +15,10 @@ import java.util.*;
  * of a model, as saved. Used before deleting or renaming and by Find Usages.
  *
  * <p>Each lookup reads the models from a {@link SavedModelSource}: a window's or MCP host's shared
- * saved models (open models from memory), or, given a {@link Project}, each model read once. Only
- * models whose {@linkplain SavedModelSource#references reference table} lists a target are
- * searched; the others cost at most their root record.
+ * saved models (open models from memory; their {@linkplain SavedModelSource#current current view}
+ * for Find Usages), or, given a {@link Project}, each model read once. Only models whose
+ * {@linkplain SavedModelSource#references reference table} lists a target or one of its referrers,
+ * and the target's own model, are searched; the others cost at most their root record.
  */
 public final class ProjectReferences {
   private ProjectReferences() {}
@@ -58,7 +61,21 @@ public final class ProjectReferences {
       UUID diagram,
       String diagramName,
       UUID target,
-      int views) {
+      List<ShownIn.Way> ways) {
+    public Shown {
+      ways = List.copyOf(ways);
+    }
+
+    /** How many views show the target itself. */
+    public int views() {
+      return (int) ways.stream().filter(w -> w.how() == ShownIn.How.ITSELF).count();
+    }
+
+    /** What the diagram shows: "shows it", "shows it as the type of property 'x'", … */
+    public String detail() {
+      return ShownIn.describe(ways);
+    }
+
     @Override
     public String toString() {
       return modelName + " › " + diagramName;
@@ -76,10 +93,7 @@ public final class ProjectReferences {
 
   /** {@link #shown(Project, UUID, Set, Capabilities)} read from {@code source}. */
   public static List<Shown> shown(SavedModelSource source, UUID owner, Set<UUID> targets) {
-    var out = new ArrayList<Shown>();
-    for (var e : candidates(source, owner, targets).entrySet())
-      shown(e.getKey(), e.getValue(), targets, out);
-    return sortShown(out);
+    return usages(source, owner, targets).shown();
   }
 
   /** What Find Usages lists from other models: their references to the targets and diagrams. */
@@ -101,13 +115,112 @@ public final class ProjectReferences {
 
   /** {@link #usages(Project, UUID, Set, Capabilities)} read from {@code source}. */
   public static Usages usages(SavedModelSource source, UUID owner, Set<UUID> targets) {
+    return usagesOfForeign(source, owner, owner, targets);
+  }
+
+  /**
+   * What Find Usages lists, from model {@code from}, for {@code targets} that are items of another
+   * model, {@code home}, which {@code from} shows or references: the references and diagrams of the
+   * project's models other than {@code from}, as saved, including {@code home}'s own references,
+   * connection ends and diagrams, which its reference table does not list.
+   */
+  public static Usages usagesOfForeign(
+      SavedModelSource source, UUID from, UUID home, Set<UUID> targets) {
+    return usages(source, from, home, targets, null);
+  }
+
+  /** Uses the caller's snapshot for the active model, including edits in a standalone session. */
+  public static Usages usages(
+      SavedModelSource source, Snapshot current, UUID home, Set<UUID> targets) {
+    return usages(source, current.modelId(), home, targets, current);
+  }
+
+  private record IndexedModel(Snapshot snapshot, Index index) {
+    IndexedModel(Snapshot snapshot) {
+      this(snapshot, Index.of(snapshot));
+    }
+  }
+
+  private static Usages usages(
+      SavedModelSource source, UUID from, UUID home, Set<UUID> targets, Snapshot current) {
+    if (targets.isEmpty()) return new Usages(List.of(), List.of());
+    source.refresh();
+    var tables = new LinkedHashMap<ModelEntry, Set<UUID>>();
+    var homes = new HashMap<UUID, IndexedModel>();
+    var viewSubjects = new HashSet<>(targets);
     var incoming = new ArrayList<Incoming>();
+    // First find the elements that reference a target, including ones in its owning model.
+    for (var m : source.project().models()) {
+      var active = current != null && m.id().equals(from);
+      var references = active ? current.foreignRefs().keySet() : source.references(m).keySet();
+      tables.put(m, references);
+      if (!m.id().equals(home) && Collections.disjoint(references, targets)) continue;
+      var s = active ? current : source.saved(m).orElse(null);
+      if (s == null) continue;
+      var model = new IndexedModel(s);
+      homes.put(m.id(), model);
+      var index = model.index();
+      for (var target : targets)
+        for (var usage : index.incoming(target)) viewSubjects.add(usage.source());
+      if (!m.id().equals(from)) {
+        if (m.id().equals(home)) ownReferences(m, s, index, targets, incoming);
+        else incoming(m, s, targets, incoming);
+      }
+    }
+    // A diagram can name the referrer without naming its type anywhere in its model.
     var shown = new ArrayList<Shown>();
-    for (var e : candidates(source, owner, targets).entrySet()) {
-      incoming(e.getKey(), e.getValue(), targets, incoming);
-      shown(e.getKey(), e.getValue(), targets, shown);
+    var orderedTargets = new TreeSet<>(targets);
+    for (var entry : tables.entrySet()) {
+      var m = entry.getKey();
+      if (m.id().equals(from)
+          || (!homes.containsKey(m.id()) && Collections.disjoint(entry.getValue(), viewSubjects)))
+        continue;
+      var model = homes.get(m.id());
+      if (model == null) model = source.saved(m).map(IndexedModel::new).orElse(null);
+      if (model == null) continue;
+      var s = model.snapshot();
+      var modelName = Names.name(s, s.modelId());
+      for (var target : orderedTargets) {
+        var diagrams =
+            ShownIn.of(
+                s,
+                model.index(),
+                target,
+                id -> Optional.ofNullable(homes.get(id)).map(IndexedModel::snapshot));
+        for (var diagram : diagrams.entrySet()) {
+          var d = s.diagrams().get(diagram.getKey());
+          shown.add(new Shown(m, modelName, d.id(), d.name(), target, diagram.getValue()));
+        }
+      }
     }
     return new Usages(sortIncoming(incoming), sortShown(shown));
+  }
+
+  /** References and connection ends in the model that owns the target. */
+  private static void ownReferences(
+      ModelEntry m, Snapshot s, Index index, Set<UUID> targets, List<Incoming> incoming) {
+    var modelName = Names.name(s, s.modelId());
+    for (var target : targets) {
+      if (!s.contains(target)) continue;
+      var listed = new HashSet<UUID>();
+      for (var u : index.incoming(target)) {
+        if (!s.contains(u.source())) continue;
+        listed.add(u.source());
+        incoming.add(
+            new Incoming(
+                m, modelName, u.source(), Names.name(s, u.source()), u.path().key(), target));
+      }
+      for (var e : index.ends(target))
+        if (s.contains(e.connection()) && listed.add(e.connection()))
+          incoming.add(
+              new Incoming(
+                  m,
+                  modelName,
+                  e.connection(),
+                  Names.name(s, e.connection()),
+                  e.end().role(),
+                  target));
+    }
   }
 
   /**
@@ -139,33 +252,6 @@ public final class ProjectReferences {
             out.add(
                 new Incoming(
                     m, modelName, item.id(), Names.name(s, item.id()), e.getKey(), target));
-  }
-
-  /** Adds the diagrams of model {@code m}, saved as {@code s}, that show {@code targets}. */
-  private static void shown(ModelEntry m, Snapshot s, Set<UUID> targets, List<Shown> out) {
-    var table = ForeignRefs.of(s);
-    if (table.keySet().stream().noneMatch(targets::contains)) return;
-    var counts = new TreeMap<UUID, Map<UUID, Integer>>();
-    for (var n : s.nodes().values())
-      if (targets.contains(n.itemId()) && table.containsKey(n.itemId()))
-        counts
-            .computeIfAbsent(n.diagramId(), d -> new TreeMap<>())
-            .merge(n.itemId(), 1, Integer::sum);
-    var modelName = Names.name(s, s.modelId());
-    counts.forEach(
-        (diagram, byTarget) ->
-            byTarget.forEach(
-                (target, views) ->
-                    out.add(
-                        new Shown(
-                            m,
-                            modelName,
-                            diagram,
-                            s.diagrams().containsKey(diagram)
-                                ? s.diagrams().get(diagram).name()
-                                : diagram.toString(),
-                            target,
-                            views))));
   }
 
   private static List<Incoming> sortIncoming(List<Incoming> out) {
