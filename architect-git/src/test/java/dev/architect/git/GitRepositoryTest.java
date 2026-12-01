@@ -134,11 +134,13 @@ class GitRepositoryTest {
 
   @Test
   void stagesAndUnstagesMorePathsThanFitOnACommandLine() throws Exception {
-    // About 1.5 MB of paths: more than ARG_MAX on macOS (1 MB) and far beyond Windows (32 KB).
+    // More paths than a command line holds: about 1.5 MB, over macOS' 1 MB ARG_MAX; on Windows,
+    // where creating and staging files is far slower, about 160 KB, well over its 32 KB.
     // Names stay short enough that the full path fits Windows' 260-character MAX_PATH.
+    boolean windows = System.getProperty("os.name").startsWith("Windows");
     var dir = Files.createDirectories(repo.dir().resolve("many"));
     var paths = new ArrayList<String>();
-    for (int i = 0; i < 14_000; i++) {
+    for (int i = 0; i < (windows ? 1_500 : 14_000); i++) {
       var name = String.format("%05d-%s.txt", i, "x".repeat(90));
       Files.writeString(dir.resolve(name), "file " + i + "\n");
       paths.add("many/" + name);
