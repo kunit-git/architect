@@ -12,7 +12,6 @@ import dev.architect.profile.kerml.KermlProfile;
 import dev.architect.profiles.*;
 import dev.architect.profiles.model.Snapshot;
 import dev.architect.storage.GenericStore;
-import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
 import java.util.*;
@@ -197,7 +196,7 @@ class TextViewEditorTest {
     Edt.run(
         () -> {
           var view = openTextView();
-          int menu = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+          int menu = ProfileModelPanel.MENU_SHORTCUT;
           var inputs = view.area.getInputMap();
           assertEquals(
               "architect-apply-text", inputs.get(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, menu)));

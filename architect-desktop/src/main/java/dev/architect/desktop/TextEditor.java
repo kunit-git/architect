@@ -9,7 +9,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.FlowLayout;
-import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.util.*;
 import java.util.List;
@@ -111,9 +110,7 @@ final class TextEditor extends ViewEditor {
 
     var row = toolbarRow();
     String shortcut =
-        (Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx() & KeyEvent.META_DOWN_MASK) != 0
-            ? "⌘↵"
-            : "Ctrl+Enter";
+        (ProfileModelPanel.MENU_SHORTCUT & KeyEvent.META_DOWN_MASK) != 0 ? "⌘↵" : "Ctrl+Enter";
     apply = button("Apply", "Apply the text to the model (" + shortcut + ")", this::apply);
     row.add(apply);
     row.add(button("Reload", "Discard the edits and show the model's text", this::reload));
@@ -133,7 +130,7 @@ final class TextEditor extends ViewEditor {
     Keys.bind(
         area,
         KeyEvent.VK_ENTER,
-        Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx(),
+        ProfileModelPanel.MENU_SHORTCUT,
         "architect-apply-text",
         this::apply);
     checkTimer = new Timer(CHECK_DELAY, e -> check());

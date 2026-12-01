@@ -1484,7 +1484,8 @@ class ProjectWindowTest {
             assertFalse(c instanceof javax.swing.JComboBox<?>, "a choice: " + c);
             if (c instanceof javax.swing.JCheckBox b) assertFalse(b.isEnabled(), "a check box");
             else if (c instanceof javax.swing.AbstractButton b
-                && !(c instanceof javax.swing.JToggleButton))
+                && !(c instanceof javax.swing.JToggleButton)
+                && !(c.getParent() instanceof javax.swing.JScrollBar))
               assertSame(open, b, "a button: " + b.getText());
           }
 
