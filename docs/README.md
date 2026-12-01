@@ -5,6 +5,7 @@
 - [User guide](user-guide.md): installation, editing, diagrams, interchange and Git.
 - [Agent setup](agent-guide.md) and [MCP reference](mcp.md): connections, tools and error semantics.
 - [Release information](release.md): shipped capabilities, artifacts and limitations.
+- [Changelog](changelog.md): what changed in each update after the first release.
 - [Samples](../samples/README.md): UML models and independent and derived profiles.
 
 ## Design and specifications

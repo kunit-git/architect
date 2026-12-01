@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 class AboutInfoTest {
   @Test
   void reportsTheBuildVersionAndTimeWithoutAModel() {
-    assertEquals("0.1.0-SNAPSHOT", AboutInfo.version(), "build.properties is filtered");
+    assertEquals("0.1.1-SNAPSHOT", AboutInfo.version(), "build.properties is filtered");
     assertTrue(AboutInfo.buildTime().isPresent());
     var text = AboutInfo.text(null);
-    assertTrue(text.startsWith("Architect 0.1.0-SNAPSHOT\n"), text);
-    assertTrue(AboutInfo.heading().startsWith("Architect 0.1.0-SNAPSHOT · built 20"));
+    assertTrue(text.startsWith("Architect 0.1.1-SNAPSHOT\n"), text);
+    assertTrue(AboutInfo.heading().startsWith("Architect 0.1.1-SNAPSHOT · built 20"));
     assertTrue(text.contains("Model: none open"), text);
     assertTrue(text.contains("Memory used: "), text);
     assertFalse(text.contains("Built: unknown"), text);

@@ -146,7 +146,7 @@ public final class Architect {
     var runtime = Installation.RUNTIME;
     if (Arrays.equals(args, new String[] {"--version"})) {
       out.println(
-          "Architect 0.1.0-SNAPSHOT (profile milestone 4b; native format 2;"
+          "Architect 0.1.1-SNAPSHOT (profile milestone 4b; native format 2;"
               + " MCP 2025-11-25; Java 25+)");
       return 0;
     }

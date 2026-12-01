@@ -3,7 +3,7 @@
   <parent>
     <groupId>dev.architect</groupId>
     <artifactId>architect-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
   </parent>
   <artifactId>architect-profile-kerml</artifactId>
   <!-- The KerML language (ADR 0018): the org.architect.kerml profile package, its capabilities

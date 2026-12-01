@@ -1,6 +1,7 @@
 # Release information
 
-The build version is currently `0.1.0-SNAPSHOT`. This page describes the repository's shipped
+The build version is currently `0.1.1-SNAPSHOT`, a patch update to 0.1.0; the
+[changelog](changelog.md) lists what changed. This page describes the repository's shipped
 capabilities; it is not a claim that a final release or standards certification has occurred.
 
 ## Artifacts

@@ -26,7 +26,7 @@ public final class ArchitectMcp {
   public static final String CLIENT = "architect.client";
 
   /** The server version announced at initialization. */
-  public static final String SERVER_VERSION = "0.1.0";
+  public static final String SERVER_VERSION = "0.1.1";
 
   private ArchitectMcp() {}
 
