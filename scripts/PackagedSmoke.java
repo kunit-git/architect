@@ -125,6 +125,11 @@ class PackagedSmoke {
     check(status == 0, "init failed for " + dir);
   }
 
+  static void cli(String... args) {
+    var status = Architect.run(args, System.out, System.err);
+    check(status == 0, String.join(" ", args) + " failed");
+  }
+
   static Session open(Path dir) throws Exception {
     return Session.open(dir, RUNTIME.capabilities(), java.util.UUID::randomUUID, Editor.DEFAULT_HISTORY_LIMIT);
   }
@@ -163,10 +168,13 @@ class PackagedSmoke {
     }
     if (args.length > 0 && args[0].equals("--ui")) {
       // Keyboard-only editor workflow on a real display: open, create, rename, save, exit.
+      // The editor keeps models in projects and offers to import a model opened outside one.
       var temp = Files.createTempDirectory("architect-smoke");
-      var model = temp.resolve("modèle ✓");
+      var project = temp.resolve("projet ✓");
       System.setProperty("architect.config.dir", temp.resolve("config").toString());
-      init(model, "Smoke");
+      cli("project", "init", project.toString(), "--name", "Smoke project");
+      cli("project", "new", project.toString(), "--name", "Smoke");
+      var model = project.resolve("models").resolve("smoke");
       try {
         Architect.main(new String[] {"open", model.toString()});
         await(() -> edt(() -> Frame.getFrames().length > 0 && Frame.getFrames()[0].isShowing()));
