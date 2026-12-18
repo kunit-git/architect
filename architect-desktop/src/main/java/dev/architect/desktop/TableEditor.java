@@ -25,6 +25,7 @@ import javax.swing.table.AbstractTableModel;
  */
 final class TableEditor extends ViewEditor {
   final JTable table;
+  final RowNumbers numbers;
   private final Rows rows = new Rows();
   private final JButton scope =
       button("", "The package whose elements are rows", this::chooseScope);
@@ -42,10 +43,14 @@ final class TableEditor extends ViewEditor {
     // Columns keep their widths (the user's, or fitted to content) and scroll horizontally when
     // they do not fit; the last column takes up any space left over.
     table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+    // A click marks one cell; a click on a row number (or a tree selection) marks the whole row.
+    table.setCellSelectionEnabled(true);
     table.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
     table.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
     table.getTableHeader().setReorderingAllowed(false);
+    table.getTableHeader().setDefaultRenderer(new HeaderRenderer(SwingConstants.LEADING));
     gridLines(table);
+    numbers = new RowNumbers(table);
     table
         .getSelectionModel()
         .addListSelectionListener(
@@ -59,10 +64,33 @@ final class TableEditor extends ViewEditor {
         new MouseAdapter() {
           @Override
           public void mouseClicked(MouseEvent e) {
-            if (e.getClickCount() != 2) return;
+            if (e.getClickCount() != 2 || !SwingUtilities.isLeftMouseButton(e)) return;
             int r = table.rowAtPoint(e.getPoint());
             int c = table.columnAtPoint(e.getPoint());
             if (r >= 0 && c >= 0 && !rows.isCellEditable(r, c)) open(r, c);
+          }
+        });
+    installPopup(table, false, this::cellMenu);
+    installPopup(numbers, true, this::cellMenu);
+    // The "#" heading selects the whole table (then Ctrl+C or its menu copies it).
+    var corner = numbers.getTableHeader();
+    corner.setToolTipText("Select the whole table");
+    corner.addMouseListener(
+        new MouseAdapter() {
+          @Override
+          public void mousePressed(MouseEvent e) {
+            if (e.isPopupTrigger()) cornerMenu(e);
+            else if (SwingUtilities.isLeftMouseButton(e)) selectAll();
+          }
+
+          @Override
+          public void mouseReleased(MouseEvent e) {
+            if (e.isPopupTrigger()) cornerMenu(e);
+          }
+
+          private void cornerMenu(MouseEvent e) {
+            selectAll();
+            show(tableMenu(), corner, e.getX(), e.getY());
           }
         });
     nested.setToolTipText("Also list elements in nested packages");
@@ -87,6 +115,7 @@ final class TableEditor extends ViewEditor {
     toolbar.add(subtypes);
     toolbar.add(button("Columns…", "Add, remove and order the columns", this::editColumns));
     var scroll = new JScrollPane(table);
+    numbers.install(scroll);
     scroll
         .getViewport()
         .addComponentListener(
@@ -137,6 +166,8 @@ final class TableEditor extends ViewEditor {
     for (int r = 0; r < rows.items.size(); r++)
       if (rows.items.get(r).id().equals(item)) {
         table.addRowSelectionInterval(r, r);
+        if (table.getColumnCount() > 0)
+          table.setColumnSelectionInterval(0, table.getColumnCount() - 1);
         table.scrollRectToVisible(table.getCellRect(r, 0, true));
       }
   }
@@ -182,6 +213,85 @@ final class TableEditor extends ViewEditor {
       }
       case Column.Custom ignored -> host.navigate(item.id());
     }
+  }
+
+  // ------------------------------------------------------------------ context menu
+
+  /**
+   * The context menu of a cell, or of a row number when {@code column} is -1: Find for the row
+   * element and for the elements the cell shows, editing for cells edited in place, and copying.
+   */
+  /** Selects every cell, so Ctrl+C copies the whole table. */
+  void selectAll() {
+    if (table.isEditing()) table.getCellEditor().stopCellEditing();
+    table.selectAll();
+    table.requestFocusInWindow();
+  }
+
+  /** The whole table as tab-separated text, its headings first, for pasting into a spreadsheet. */
+  String tableText() {
+    var lines = new ArrayList<String>();
+    lines.add(String.join("\t", spec.columns().stream().map(Column::label).toList()));
+    for (var line : rows.texts) lines.add(String.join("\t", line));
+    return String.join("\n", lines);
+  }
+
+  /** The context menu of the "#" heading. */
+  JPopupMenu tableMenu() {
+    var menu = new JPopupMenu();
+    menu.add(menuItem("Select All", this::selectAll));
+    menu.add(copyItem("Copy Table", tableText()));
+    return menu;
+  }
+
+  JPopupMenu cellMenu(int row, int column) {
+    var menu = new JPopupMenu();
+    if (row < 0 || row >= rows.items.size()) return menu;
+    var item = rows.items.get(row);
+    if (column < 0) {
+      menu.add(findItem(item.id()));
+      menu.addSeparator();
+      menu.add(copyItem("Copy Row", String.join("\t", rows.texts.get(row))));
+      return menu;
+    }
+    var c = spec.columns().get(column);
+    var shown = new LinkedHashSet<UUID>();
+    switch (c) {
+      case Column.Related r ->
+          query().related(item, r.relationship(), r.outgoing()).forEach(i -> shown.add(i.id()));
+      case Column.Property p ->
+          env().value(snapshot(), item, p.key()).ifPresent(v -> references(v, shown));
+      case Column.Custom ignored -> {}
+    }
+    shown.remove(item.id());
+    shown.removeIf(id -> snapshot().item(id).isEmpty() && !snapshot().diagrams().containsKey(id));
+    addFindItems(menu, shown, c.label());
+    menu.add(findItem(item.id()));
+    if (rows.isCellEditable(row, column)) {
+      menu.addSeparator();
+      menu.add(menuItem("Edit Cell", () -> edit(row, column)));
+      if (c instanceof Column.Custom)
+        menu.add(menuItem("Clear Cell", () -> rows.setValueAt("", row, column)))
+            .setEnabled(!rows.getValueAt(row, column).toString().isEmpty());
+    }
+    menu.addSeparator();
+    menu.add(copyItem("Copy", rows.getValueAt(row, column).toString()));
+    return menu;
+  }
+
+  private static void references(Value value, Set<UUID> into) {
+    switch (value) {
+      case Value.Ref ref -> into.add(ref.target());
+      case Value.Many many -> many.values().forEach(v -> references(v, into));
+      default -> {}
+    }
+  }
+
+  private void edit(int row, int column) {
+    int view = table.convertColumnIndexToView(column);
+    table.changeSelection(row, view, false, false);
+    if (table.editCellAt(row, view) && table.getEditorComponent() != null)
+      table.getEditorComponent().requestFocusInWindow();
   }
 
   // ------------------------------------------------------------------ model
@@ -397,11 +507,18 @@ final class TableEditor extends ViewEditor {
         if (d.lower() == 0) options.add("");
         options.addAll(en.literals());
         var box = new JComboBox<>(options.toArray(String[]::new));
+        // Aqua and FlatLaf draw a compact combo box that fits the row with this property.
+        box.putClientProperty("JComboBox.isTableCellEditor", Boolean.TRUE);
         box.setSelectedItem(text);
         box.addActionListener(e -> stopCellEditing());
         editor = box;
       } else {
         var field = new JTextField(text);
+        // The look and feel's own border (Aqua's focus ring, padding) is taller than a row and
+        // cuts off the text; a plain line, as JTable's default editor uses, fits the cell.
+        var border = UIManager.getBorder("Table.focusCellHighlightBorder");
+        field.setBorder(
+            border != null ? border : BorderFactory.createLineBorder(java.awt.Color.GRAY));
         field.addActionListener(e -> stopCellEditing());
         editor = field;
       }

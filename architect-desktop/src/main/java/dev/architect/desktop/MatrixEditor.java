@@ -48,6 +48,7 @@ final class MatrixEditor extends ViewEditor {
     table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
     table.getTableHeader().setReorderingAllowed(false);
+    table.getTableHeader().setDefaultRenderer(new HeaderRenderer(SwingConstants.LEADING));
     gridLines(table);
     table.setRowHeight(Math.max(table.getRowHeight(), 22));
     var centered = new DefaultTableCellRenderer();
@@ -59,11 +60,33 @@ final class MatrixEditor extends ViewEditor {
           public void mouseClicked(MouseEvent e) {
             int r = table.rowAtPoint(e.getPoint());
             int c = table.columnAtPoint(e.getPoint());
-            if (r < 0 || c < 0) return;
+            // Only a plain left click toggles: never the click that opened the context menu.
+            if (r < 0 || c < 0 || !SwingUtilities.isLeftMouseButton(e) || popupGesture()) return;
             if (c == 0) selected(cells.grid.rows().get(r).id());
             else if (e.getClickCount() == 1) toggle(r, c - 1);
           }
         });
+    installPopup(table, false, this::cellMenu);
+    table
+        .getTableHeader()
+        .addMouseListener(
+            new MouseAdapter() {
+              @Override
+              public void mousePressed(MouseEvent e) {
+                popup(e);
+              }
+
+              @Override
+              public void mouseReleased(MouseEvent e) {
+                popup(e);
+              }
+
+              private void popup(MouseEvent e) {
+                if (!e.isPopupTrigger()) return;
+                int c = table.columnAtPoint(e.getPoint());
+                if (c > 0) show(headerMenu(c), table.getTableHeader(), e.getX(), e.getY());
+              }
+            });
     table
         .getInputMap(JComponent.WHEN_FOCUSED)
         .put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "toggleRelationship");
@@ -161,6 +184,51 @@ final class MatrixEditor extends ViewEditor {
 
   ViewQuery.Grid grid() {
     return cells.grid;
+  }
+
+  // ------------------------------------------------------------------ context menu
+
+  /**
+   * The context menu of a cell: Find for its relationships and for the row and column elements, and
+   * creating or deleting the relationship. In column 0 (the row labels): Find for the row element.
+   */
+  JPopupMenu cellMenu(int row, int column) {
+    var menu = new JPopupMenu();
+    var grid = cells.grid;
+    if (row < 0 || row >= grid.rows().size()) return menu;
+    var from = grid.rows().get(row);
+    if (column <= 0) {
+      menu.add(findItem(from.id()));
+      return menu;
+    }
+    var to = grid.columns().get(column - 1);
+    var existing = grid.at(from.id(), to.id());
+    addFindItems(menu, existing, "Relationships");
+    menu.add(findItem(from.id()));
+    menu.add(findItem(to.id()));
+    menu.addSeparator();
+    if (existing.isEmpty()) {
+      var relationship = query().creatable(spec.relationships(), from, to).orElse(null);
+      var create =
+          menuItem(
+              relationship == null ? "Create Relationship" : "Create " + typeLabel(relationship),
+              () -> toggle(row, column - 1));
+      create.setEnabled(relationship != null);
+      menu.add(create);
+    } else
+      menu.add(
+          menuItem(
+              existing.size() == 1 ? "Delete Relationship" : "Delete Relationships",
+              () -> toggle(row, column - 1)));
+    return menu;
+  }
+
+  /** The context menu of a column heading: Find for the column element. */
+  JPopupMenu headerMenu(int column) {
+    var menu = new JPopupMenu();
+    if (column > 0 && column <= cells.grid.columns().size())
+      menu.add(findItem(cells.grid.columns().get(column - 1).id()));
+    return menu;
   }
 
   // ------------------------------------------------------------------ editing
@@ -303,6 +371,12 @@ final class MatrixEditor extends ViewEditor {
     VerticalHeader() {
       setBorder(UIManager.getBorder("TableHeader.cellBorder"));
       setFont(UIManager.getFont("TableHeader.font"));
+      setOpaque(true);
+    }
+
+    @Override
+    public Color getBackground() {
+      return headerBackground();
     }
 
     @Override
@@ -322,6 +396,8 @@ final class MatrixEditor extends ViewEditor {
     @Override
     protected void paintComponent(Graphics g) {
       var g2 = (Graphics2D) g.create();
+      g2.setColor(getBackground());
+      g2.fillRect(0, 0, getWidth(), getHeight());
       g2.setRenderingHint(
           RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
       g2.setColor(UIManager.getColor("TableHeader.foreground"));

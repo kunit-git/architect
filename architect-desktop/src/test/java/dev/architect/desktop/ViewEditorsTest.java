@@ -229,4 +229,126 @@ class ViewEditorsTest {
           }
         });
   }
+
+  private static List<String> texts(javax.swing.JPopupMenu menu) {
+    var texts = new ArrayList<String>();
+    for (var c : menu.getComponents())
+      if (c instanceof javax.swing.JMenuItem item) texts.add(item.getText());
+    return texts;
+  }
+
+  private static javax.swing.JMenuItem item(javax.swing.JPopupMenu menu, String text) {
+    for (var c : menu.getComponents())
+      if (c instanceof javax.swing.JMenuItem item && item.getText().equals(text)) return item;
+    throw new AssertionError("no " + text + " in " + texts(menu));
+  }
+
+  @Test
+  void rowNumbersSelectRowsCellsSelectAloneAndMenusFindElements() throws Exception {
+    var dir = model();
+    var dialogs = new ScriptedDialogs();
+    Edt.run(
+        () -> {
+          var panel = UmlWindows.panel(dialogs);
+          try {
+            assertTrue(panel.open(dir));
+            dialogs.then("Dependencies");
+            panel.createDiagram(pkg, type(panel, "DependencyMatrix"));
+            var matrix = (MatrixEditor) panel.activeView().orElseThrow();
+
+            // A right click on an empty cell opens the menu; it does not create a relationship.
+            var at = matrix.table.getCellRect(0, 2, false);
+            matrix.table.dispatchEvent(
+                new java.awt.event.MouseEvent(
+                    matrix.table,
+                    java.awt.event.MouseEvent.MOUSE_CLICKED,
+                    0,
+                    0,
+                    at.x + 2,
+                    at.y + 2,
+                    1,
+                    false,
+                    java.awt.event.MouseEvent.BUTTON3));
+            assertEquals(List.of(), matrix.grid().at(a, b));
+            assertTrue(texts(matrix.cellMenu(0, 2)).contains("Create Dependency"));
+
+            matrix.toggle(0, 1);
+            var dependency = matrix.grid().at(a, b).getFirst();
+            var menu = matrix.cellMenu(0, 2);
+            assertTrue(texts(menu).contains("Delete Relationship"), texts(menu).toString());
+            assertTrue(texts(menu).contains("Find \u201cA\u201d"));
+            assertTrue(texts(menu).contains("Find \u201cB\u201d"));
+            assertEquals(3, texts(menu).stream().filter(t -> t.startsWith("Find")).count());
+            assertEquals(List.of("Find \u201cB\u201d"), texts(matrix.headerMenu(2)));
+            assertTrue(
+                matrix.table.getTableHeader().getDefaultRenderer()
+                    instanceof ViewEditor.HeaderRenderer);
+
+            dialogs.then("Classes");
+            panel.createDiagram(pkg, type(panel, "ClassTable"));
+            var view = (TableEditor) panel.activeView().orElseThrow();
+            var table = view.table;
+
+            // The # column numbers the rows; a number selects its whole row.
+            assertEquals(2, view.numbers.getRowCount());
+            assertEquals(1, view.numbers.getValueAt(0, 0));
+            assertEquals(2, view.numbers.getValueAt(1, 0));
+            view.numbers.changeSelection(1, 0, false, false);
+            assertArrayEquals(new int[] {1}, table.getSelectedRows());
+            assertEquals(table.getColumnCount(), table.getSelectedColumnCount());
+            assertEquals(b, panel.tree().selectedRow().id(), "the row's element is selected");
+
+            // Any other cell is selected alone.
+            table.changeSelection(0, 1, false, false);
+            assertArrayEquals(new int[] {0}, table.getSelectedRows());
+            assertArrayEquals(new int[] {1}, table.getSelectedColumns());
+            assertEquals(a, panel.tree().selectedRow().id());
+
+            // The header is painted in the header colour.
+            var header =
+                table
+                    .getTableHeader()
+                    .getDefaultRenderer()
+                    .getTableCellRendererComponent(table, "Name", false, false, -1, 0);
+            assertEquals(ViewEditor.headerBackground(), header.getBackground());
+            assertNotEquals(table.getBackground(), header.getBackground());
+
+            // A related cell finds the related element; a custom one is edited or cleared.
+            var related = view.cellMenu(0, column(view, "dependsOn"));
+            item(related, "Find \u201cB\u201d").doClick();
+            assertEquals(b, panel.tree().selectedRow().id());
+            item(view.cellMenu(0, column(view, "name")), "Find \u201cA\u201d").doClick();
+            assertEquals(a, panel.tree().selectedRow().id());
+            var custom = texts(view.cellMenu(0, column(view, "notes")));
+            assertTrue(custom.containsAll(List.of("Edit Cell", "Clear Cell")), custom.toString());
+            assertTrue(
+                texts(view.cellMenu(1, -1)).containsAll(List.of("Find \u201cB\u201d", "Copy Row")));
+            assertNotNull(dependency);
+
+            // The "#" heading selects the whole table, which copies with its headings.
+            view.numbers
+                .getTableHeader()
+                .dispatchEvent(
+                    new java.awt.event.MouseEvent(
+                        view.numbers.getTableHeader(),
+                        java.awt.event.MouseEvent.MOUSE_PRESSED,
+                        0,
+                        0,
+                        2,
+                        2,
+                        1,
+                        false,
+                        java.awt.event.MouseEvent.BUTTON1));
+            assertEquals(table.getRowCount(), table.getSelectedRowCount());
+            assertEquals(table.getColumnCount(), table.getSelectedColumnCount());
+            var copied = view.tableText().split("\n");
+            assertEquals(3, copied.length);
+            assertTrue(copied[0].startsWith("Name\t"), copied[0]);
+            assertTrue(copied[1].startsWith("A\t"), copied[1]);
+            assertEquals(List.of("Select All", "Copy Table"), texts(view.tableMenu()));
+          } finally {
+            panel.workspace().close();
+          }
+        });
+  }
 }

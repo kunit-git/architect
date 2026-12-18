@@ -40,6 +40,7 @@ java -jar $J project init $S/p
 java -jar $J project import $S/p samples/shop
 # … or a SysML v1 model with requirements, blocks, Satisfy links,
 #   a Requirements table and a Satisfy matrix
+java -jar $J project init $S/p   # skip if the project exists already
 java -jar $J project new $S/p --name Vehicle --profile org.architect.sysml1
 java -cp $J .claude/skills/run-architect/Seed.java $S/p/models/vehicle
 java -jar $J validate $S/p/models/vehicle # 0 error(s), 0 warning(s)
@@ -80,6 +81,9 @@ Commands (full list in the `Drive.java` header):
 | `tabs` / `tab TEXT` | list (selected marked `*`) / switch editor tabs |
 | `table` | dump the largest visible JTable (table editor, matrix — column 0 is row labels) |
 | `cell R C` | select cell and press Space (toggles a matrix relationship) |
+| `editcell R C` | start editing a cell, as a double-click does (then `ss` shows the editor) |
+| `click R C` / `rownum R` | select one cell / click a table's `#` row number (whole row); prints the selection |
+| `popup R C` / `pick TEXT` | right-click a cell (`C` = `#` for the row number) and print the context menu / choose an item of it |
 | `button TEXT` / `menu File/Save` | press by text or tooltip / menu path |
 | `windows` / `buttons` / `dialog OK` / `type TEXT` | inspect and answer modal dialogs |
 | `text` / `edit OLD => NEW` | print / edit the visible text view (`\n` for a line break); then `button Apply` |

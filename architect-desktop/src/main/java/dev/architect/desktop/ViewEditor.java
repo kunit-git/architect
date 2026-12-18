@@ -146,8 +146,7 @@ abstract class ViewEditor extends JPanel {
     table.setIntercellSpacing(new java.awt.Dimension(1, 1));
     var bg = table.getBackground();
     if (bg == null) bg = java.awt.Color.WHITE;
-    var luminance = (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) / 255;
-    table.setGridColor(luminance > 0.5 ? shade(bg, -0.18) : shade(bg, 0.25));
+    table.setGridColor(luminance(bg) > 0.5 ? shade(bg, -0.18) : shade(bg, 0.25));
   }
 
   private static java.awt.Color shade(java.awt.Color c, double amount) {
@@ -157,6 +156,183 @@ abstract class ViewEditor extends JPanel {
         (int) Math.round(c.getRed() + (target - c.getRed()) * f),
         (int) Math.round(c.getGreen() + (target - c.getGreen()) * f),
         (int) Math.round(c.getBlue() + (target - c.getBlue()) * f));
+  }
+
+  private static double luminance(java.awt.Color c) {
+    return (0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue()) / 255;
+  }
+
+  private static java.awt.Color uiColor(String key, java.awt.Color fallback) {
+    var c = UIManager.getColor(key);
+    return c == null ? fallback : c;
+  }
+
+  private static java.awt.Color mix(java.awt.Color a, java.awt.Color b, double t) {
+    return new java.awt.Color(
+        (int) Math.round(a.getRed() + (b.getRed() - a.getRed()) * t),
+        (int) Math.round(a.getGreen() + (b.getGreen() - a.getGreen()) * t),
+        (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t));
+  }
+
+  /**
+   * The background of table and matrix headings: the table background tinted with the look and
+   * feel's accent colour, so headings stand out in light and dark themes alike. Read from the look
+   * and feel each time, so it follows a theme change.
+   */
+  static java.awt.Color headerBackground() {
+    var bg = uiColor("Table.background", java.awt.Color.WHITE);
+    var accent =
+        uiColor("Component.accentColor", uiColor("textHighlight", new java.awt.Color(0x2f6fdf)));
+    double amount;
+    if (luminance(bg) <= 0.5) amount = 0.30;
+    // A pale accent (a selection colour, as on macOS) needs more of it to show on white.
+    else amount = luminance(accent) > 0.6 ? 0.55 : 0.22;
+    return mix(bg, accent, amount);
+  }
+
+  /** Headings in the header colour, bold, with the grid's lines between them. */
+  static final class HeaderRenderer extends javax.swing.table.DefaultTableCellRenderer {
+    HeaderRenderer(int alignment) {
+      setHorizontalAlignment(alignment);
+      setOpaque(true);
+    }
+
+    @Override
+    public java.awt.Component getTableCellRendererComponent(
+        JTable table, Object value, boolean selected, boolean focus, int row, int column) {
+      setText(value == null ? "" : value.toString());
+      var font = UIManager.getFont("TableHeader.font");
+      if (font == null && table != null) font = table.getFont();
+      if (font != null) setFont(font.deriveFont(java.awt.Font.BOLD));
+      setForeground(
+          uiColor(
+              "TableHeader.foreground",
+              table == null ? java.awt.Color.BLACK : table.getForeground()));
+      setBackground(headerBackground());
+      var line = table == null ? java.awt.Color.GRAY : table.getGridColor();
+      setBorder(
+          BorderFactory.createCompoundBorder(
+              BorderFactory.createMatteBorder(0, 0, 1, 1, line),
+              BorderFactory.createEmptyBorder(3, 6, 3, 6)));
+      return this;
+    }
+  }
+
+  // ------------------------------------------------------------------ context menus
+
+  private boolean popupGesture;
+
+  /**
+   * True when the mouse button last pressed opened a context menu, so a click handler does not also
+   * act on it (Control-click on macOS is a left click).
+   */
+  boolean popupGesture() {
+    return popupGesture;
+  }
+
+  /**
+   * Opens {@code menu(row, column)} on a right-click (or Shift+F10 or the menu key) in {@code
+   * table}, after selecting the cell under the mouse unless it is already selected. The column is
+   * the model column, or -1 for a {@code rowHeader} table.
+   */
+  void installPopup(
+      JTable table,
+      boolean rowHeader,
+      java.util.function.BiFunction<Integer, Integer, JPopupMenu> menu) {
+    table.addMouseListener(
+        new java.awt.event.MouseAdapter() {
+          @Override
+          public void mousePressed(java.awt.event.MouseEvent e) {
+            popupGesture = e.isPopupTrigger();
+            popup(e);
+          }
+
+          @Override
+          public void mouseReleased(java.awt.event.MouseEvent e) {
+            popup(e);
+          }
+
+          private void popup(java.awt.event.MouseEvent e) {
+            if (!e.isPopupTrigger()) return;
+            popupGesture = true;
+            int r = table.rowAtPoint(e.getPoint());
+            int c = table.columnAtPoint(e.getPoint());
+            if (r < 0 || c < 0) return;
+            if (!table.isCellSelected(r, c)) table.changeSelection(r, c, false, false);
+            show(
+                menu.apply(r, rowHeader ? -1 : table.convertColumnIndexToModel(c)),
+                table,
+                e.getX(),
+                e.getY());
+            e.consume();
+          }
+        });
+    var key = "showContextMenu";
+    var keys = table.getInputMap(JComponent.WHEN_FOCUSED);
+    keys.put(
+        KeyStroke.getKeyStroke(
+            java.awt.event.KeyEvent.VK_F10, java.awt.event.InputEvent.SHIFT_DOWN_MASK),
+        key);
+    keys.put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_CONTEXT_MENU, 0), key);
+    table
+        .getActionMap()
+        .put(
+            key,
+            new AbstractAction() {
+              @Override
+              public void actionPerformed(java.awt.event.ActionEvent e) {
+                int r = table.getSelectionModel().getLeadSelectionIndex();
+                int c =
+                    Math.max(0, table.getColumnModel().getSelectionModel().getLeadSelectionIndex());
+                if (r < 0 || r >= table.getRowCount() || c >= table.getColumnCount()) return;
+                var at = table.getCellRect(r, c, false);
+                show(
+                    menu.apply(r, rowHeader ? -1 : table.convertColumnIndexToModel(c)),
+                    table,
+                    at.x + at.width / 2,
+                    at.y + at.height / 2);
+              }
+            });
+  }
+
+  static void show(JPopupMenu menu, java.awt.Component on, int x, int y) {
+    if (menu != null && menu.getComponentCount() > 0) menu.show(on, x, y);
+  }
+
+  /** "Find …": selects the element in the containment tree and shows the tree. */
+  JMenuItem findItem(UUID id) {
+    var item = new JMenuItem("Find “" + label(id) + "”");
+    item.setToolTipText("Select it in the containment tree");
+    item.addActionListener(e -> host.navigate(id));
+    return item;
+  }
+
+  /** Adds a Find item for each of {@code ids}, in a submenu when there are many. */
+  void addFindItems(JPopupMenu menu, Collection<UUID> ids, String many) {
+    if (ids.size() <= 8) {
+      for (var id : ids) menu.add(findItem(id));
+      return;
+    }
+    var sub = new JMenu(many + " (" + ids.size() + ")");
+    for (var id : ids) sub.add(findItem(id));
+    menu.add(sub);
+  }
+
+  static JMenuItem copyItem(String label, String text) {
+    var item = new JMenuItem(label);
+    item.setEnabled(text != null && !text.isEmpty());
+    item.addActionListener(
+        e ->
+            java.awt.Toolkit.getDefaultToolkit()
+                .getSystemClipboard()
+                .setContents(new java.awt.datatransfer.StringSelection(text), null));
+    return item;
+  }
+
+  static JMenuItem menuItem(String label, Runnable run) {
+    var item = new JMenuItem(label);
+    item.addActionListener(e -> run.run());
+    return item;
   }
 
   static JButton button(String text, String tip, Runnable run) {

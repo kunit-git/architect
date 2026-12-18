@@ -35,6 +35,11 @@ import javax.swing.tree.TreePath;
  * tab TEXT               select an editor tab
  * table                  print the visible JTable (header and cells)
  * cell ROW COL           select a table cell (0-based) and press Space (toggles matrix cells)
+ * click ROW COL          select a table cell (0-based) as a plain click does, and print the selection
+ * editcell ROW COL       start editing a table cell (0-based), as a double-click does
+ * rownum ROW             click a table's row number in its "#" column, and print the selection
+ * popup ROW COL          right-click a table cell (COL "#" for the row number) and print the menu
+ * pick TEXT              choose an item of the open context menu (asynchronously)
  * button TEXT            press a button by text or tooltip (asynchronously; dialogs may open)
  * menu A/B               press a menu item by its path, e.g. "File/Save"
  * buttons                list the labelled buttons of the front-most dialog (else the main window)
@@ -160,6 +165,75 @@ public class Drive {
               t.requestFocusInWindow();
             });
         key(t, java.awt.event.KeyEvent.VK_SPACE);
+      }
+      case "click" -> {
+        var p = arg.split("\\s+");
+        int r = Integer.parseInt(p[0]), c = Integer.parseInt(p[1]);
+        edt(
+            () -> {
+              var t = visibleTable();
+              t.changeSelection(r, c, false, false);
+              printSelection(t);
+            });
+      }
+      case "editcell" -> {
+        var p = arg.split("\\s+");
+        int r = Integer.parseInt(p[0]), c = Integer.parseInt(p[1]);
+        edt(
+            () -> {
+              var t = visibleTable();
+              t.changeSelection(r, c, false, false);
+              System.out.println(t.editCellAt(r, c) ? "editing" : "not editable");
+              if (t.getEditorComponent() != null) t.getEditorComponent().requestFocusInWindow();
+            });
+      }
+      case "rownum" ->
+          edt(
+              () -> {
+                var t = visibleTable();
+                rowHeader(t).changeSelection(Integer.parseInt(arg.trim()), 0, false, false);
+                printSelection(t);
+              });
+      case "popup" -> {
+        var p = arg.split("\\s+");
+        edt(
+            () -> {
+              var t = visibleTable();
+              int r = Integer.parseInt(p[0]);
+              var on = p[1].equals("#") ? rowHeader(t) : t;
+              var at = on.getCellRect(r, p[1].equals("#") ? 0 : Integer.parseInt(p[1]), false);
+              int x = at.x + at.width / 2, y = at.y + at.height / 2;
+              for (int id : new int[] {MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED})
+                on.dispatchEvent(
+                    new MouseEvent(
+                        on, id, System.currentTimeMillis(), 0, x, y, 1,
+                        id == MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON3));
+              var menu = openPopup();
+              if (menu == null) throw new IllegalStateException("no context menu");
+              for (var c : menu.getComponents())
+                System.out.println(
+                    c instanceof JMenuItem i
+                        ? "  " + i.getText() + (i.isEnabled() ? "" : "  (disabled)")
+                        : "  ---");
+            });
+      }
+      case "pick" -> {
+        var item =
+            callEdt(
+                () -> {
+                  var menu = openPopup();
+                  if (menu == null) throw new IllegalStateException("no context menu");
+                  for (var c : menu.getComponents())
+                    if (c instanceof JMenuItem i && i.getText().toLowerCase().contains(arg.toLowerCase()))
+                      return i;
+                  throw new IllegalArgumentException("no menu item " + arg);
+                });
+        SwingUtilities.invokeLater(
+            () -> {
+              MenuSelectionManager.defaultManager().clearSelectedPath();
+              item.doClick(0);
+            });
+        Thread.sleep(300);
       }
       case "button" -> {
         var b = callEdt(() -> find(focusedWindow(), AbstractButton.class, x -> matches(x, arg)));
@@ -341,6 +415,26 @@ public class Drive {
       if (t.isShowing() && (best == null || area(t) > area(best))) best = t;
     if (best == null) throw new IllegalStateException("no table showing");
     return best;
+  }
+
+  static JTable rowHeader(JTable t) {
+    var scroll = (JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class, t);
+    if (scroll == null || scroll.getRowHeader() == null
+        || !(scroll.getRowHeader().getView() instanceof JTable h))
+      throw new IllegalStateException("the table has no row numbers");
+    return h;
+  }
+
+  static JPopupMenu openPopup() {
+    for (var e : MenuSelectionManager.defaultManager().getSelectedPath())
+      if (e instanceof JPopupMenu p && p.isVisible()) return p;
+    return null;
+  }
+
+  static void printSelection(JTable t) {
+    System.out.println(
+        "  rows " + Arrays.toString(t.getSelectedRows())
+            + " columns " + Arrays.toString(t.getSelectedColumns()));
   }
 
   static void printTable() {
